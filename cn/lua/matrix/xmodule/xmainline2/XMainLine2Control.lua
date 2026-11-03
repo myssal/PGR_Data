@@ -8,6 +8,7 @@ local ChapterId2Cls = {
     [1142] = "XUi/XUiMainLine2/CustomUiChapter/XUiMainLine2PanelChapter4P7",
     [1242] = "XUi/XUiMainLine2/CustomUiChapter/XUiMainLine2PanelChapter4P7",
     [2016] = "XUi/XUiMainLine2/CustomUiChapter/XUiMainLine2PanelChapter4P6",
+    [1044] = "XUi/XUiMainLine2/CustomUiChapter/XUiMainLine2PanelChapter4P7",
 }
 
 function XMainLine2Control:OnInit()

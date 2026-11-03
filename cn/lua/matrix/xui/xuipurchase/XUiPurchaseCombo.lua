@@ -9,6 +9,12 @@ function XUiPurchaseCombo:OnStart(purchaseLBCb)
     self.PurchaseLBCb = purchaseLBCb
 end
 
+--- 埋点：注入详情计时回调（来自根界面 helper，下行分发给格子链）
+---@param trackReportFunc function
+function XUiPurchaseCombo:SetTrackReportFunc(trackReportFunc)
+    self._TrackReportFunc = trackReportFunc
+end
+
 function XUiPurchaseCombo:OnEnable()
     self.GridBundleLb.gameObject:SetActiveEx(false)
 end
@@ -44,6 +50,8 @@ end
 
 function XUiPurchaseCombo:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
+        -- 埋点：ATK 序=DynamicTableNormal dataSource 行序（1-based）
+        grid:SetTrackInfo(self._TrackReportFunc, index)
         grid:Update(self.DynamicTableNormal:GetData(index))
     end
 end

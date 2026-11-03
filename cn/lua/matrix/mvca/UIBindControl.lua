@@ -191,6 +191,7 @@ local UIBindControl = {
     UiConnectingLineReward = ModuleId.XConnectingLine,
     UiConnectingLineTableTask = ModuleId.XConnectingLine,
     UiFightHackerGameV440 = ModuleId.XConnectingLine,
+    UiFightHackerGameV449 = ModuleId.XConnectingLine,
     --endregion
 
     --region 分包下载
@@ -333,6 +334,8 @@ local UIBindControl = {
     UiReform2 = ModuleId.XReform,
     UiReformList = ModuleId.XReform,
     UiReformCombatSettleWin = ModuleId.XReform,
+    UiReformEnterTips = ModuleId.XReform,
+    UiReformBalance = ModuleId.XReform,
     --endregion
 
     --region 2.10言灵
@@ -470,6 +473,27 @@ local UIBindControl = {
     UiRestaurantPopupChat = ModuleId.XRestaurant,
     UiRestaurantPopupStory = ModuleId.XRestaurant,
     UiRestaurantPopupUpgrade = ModuleId.XRestaurant,
+    --endregion
+
+    --region 通天塔
+    UiSkyTowerMain = ModuleId.XSkyTower,
+    UiSkyTowerCommon = ModuleId.XSkyTower,
+    UiSkyTowerBill = ModuleId.XSkyTower,
+    UiSkyTowerPopup = ModuleId.XSkyTower,
+    UiSkyTowerExamine = ModuleId.XSkyTower,
+    UiSkyTowerWork = ModuleId.XSkyTower,
+    UiSkyTowerCook = ModuleId.XSkyTower,
+    UiSkyTowerShop = ModuleId.XSkyTower,
+    UiSkyTowerTask = ModuleId.XSkyTower,
+    UiSkyTowerMenu = ModuleId.XSkyTower,
+    UiSkyTowerEntrance = ModuleId.XSkyTower,
+    UiSkyTowerObtain = ModuleId.XSkyTower,
+    UiSkyTowerUnlockFood = ModuleId.XSkyTower,
+    UiSkyTowerPopupChat = ModuleId.XSkyTower,
+    UiSkyTowerPopupStory = ModuleId.XSkyTower,
+    UiSkyTowerLevelUp = ModuleId.XSkyTower,
+    UiSkyTowerLoading = ModuleId.XSkyTower,
+    UiSkyTowerAcceleratePopup = ModuleId.XSkyTower,
     --endregion
 
     --region Dlc猫鼠游戏
@@ -1353,12 +1377,22 @@ local UIBindControl = {
     UiTransfiniteTowerSettlement = ModuleId.XTransfiniteTower,
     UiTransfiniteTowerSettlementPopup = ModuleId.XTransfiniteTower,
 
+    --region XRegression4
+    UiRegression4Activity = ModuleId.XRegression4,
+    UiRegression4AutoWindow = ModuleId.XRegression4,
+    UiRegression4Tips = ModuleId.XRegression4,
+    --endregion
+
     --region XPunishaar
     UiPunishaarChallengeSettlement = ModuleId.XPunishaar,
     UiPunishaarStagePause = ModuleId.XPunishaar,
     UiPunishaarMainCardLevelupTip = ModuleId.XPunishaar,
     UiPunishaarEventSettlement = ModuleId.XPunishaar,
     UiPunishaarSellCardTip = ModuleId.XPunishaar,
+    --endregion
+
+    --region 周年前瞻预热
+    UiAnniversaryPreHeating = ModuleId.XAnniversaryPreHeating,
     --endregion
 }
 

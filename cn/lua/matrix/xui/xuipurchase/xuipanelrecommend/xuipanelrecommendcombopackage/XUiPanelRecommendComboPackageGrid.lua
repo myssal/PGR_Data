@@ -11,6 +11,14 @@ function XUiPanelRecommendComboPackageGrid:Ctor(ui, rootUi, buyFinished, notEnou
     self.NotEnoughCb = notEnoughCb
 end
 
+--- 埋点：注入详情计时回调与礼包序（由推荐捆绑包面板下发）
+---@param trackReportFunc function|nil
+---@param giftOrder number
+function XUiPanelRecommendComboPackageGrid:SetTrackInfo(trackReportFunc, giftOrder)
+    self._TrackReportFunc = trackReportFunc
+    self._TrackGiftOrder = giftOrder
+end
+
 ---@param data XPurchaseComboData
 function XUiPanelRecommendComboPackageGrid:Update(data)
     -- 当前价格
@@ -70,6 +78,10 @@ end
 
 --todo
 function XUiPanelRecommendComboPackageGrid:OnOpenBuyTips()
+    -- 埋点：点捆绑包推荐格开详情计时（B），序=注入的按钮位序
+    if self._Data and self._TrackReportFunc then
+        self._TrackReportFunc(self._Data.Name, self._TrackGiftOrder or 1)
+    end
     -- 特殊处理，通过checkFunc字段传递进去
     if not XTool.IsTableEmpty(self._Data.SubDatas) then
         XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.NotEnoughCb, self.BuyFinished)

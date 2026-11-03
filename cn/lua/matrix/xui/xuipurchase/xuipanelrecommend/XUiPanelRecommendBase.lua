@@ -1,4 +1,5 @@
 ---@class XUiPanelRecommendBase 通用礼包
+---@field TrackHelper XUiPurchaseTrackHelper|nil 埋点宿主（推荐列向下注入；类被复用时可能为 nil）
 local XUiPanelRecommendBase = XClass(nil, "XUiPanelRecommendBase")
 
 function XUiPanelRecommendBase:Ctor()
@@ -6,6 +7,7 @@ function XUiPanelRecommendBase:Ctor()
     self.Recommend = nil
     self.SkipFunc = nil
     self.BuyFinished = nil
+    self.TrackHelper = nil
     self.BtnGiftNameList = {}
     self:OnInit()
 end
@@ -50,10 +52,37 @@ function XUiPanelRecommendBase:OnClickPackage(package)
     end
     local buyData = self.Recommend:GetPurchasePackage()
     if buyData then
-        self.PurchaseManager.OpenPurchaseBuyUiByPurchasePackage(package, function(_, payCount)
-            self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
-        end, nil, self.BuyFinished)
+        -- 埋点：点推荐礼包开详情计时（B），序=GetPurchasePackage() 注册序（找不到则 0）
+        -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+        if self.TrackHelper then
+            self.TrackHelper:StartDetailTimer(package:GetName(), self:_GetGiftOrder(package))
+        end
+        self:_OpenPurchaseBuyUiByPackage(package)
     end
+end
+
+--- 埋点：礼包在推荐礼包列表中的实时序（本类与子类直开点共用），找不到则 0
+---@param package XPurchasePackage
+---@return number
+function XUiPanelRecommendBase:_GetGiftOrder(package)
+    local giftOrder = 0
+    local packageList = self.Recommend:GetPurchasePackage()
+    for index, packageData in ipairs(packageList) do
+        if packageData == package then
+            giftOrder = index
+            break
+        end
+    end
+    return giftOrder
+end
+
+---@param package XPurchasePackage
+function XUiPanelRecommendBase:_OpenPurchaseBuyUiByPackage(package)
+    -- 4.9 已移除 fashionCardListData 能力（CreatePurchaseFashionCardListData 与
+    -- OpenPurchaseBuyUiByPurchasePackage 第 5 参均不存在），按 4.9 四参签名调用
+    self.PurchaseManager.OpenPurchaseBuyUiByPurchasePackage(package, function(_, payCount)
+        self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
+    end, nil, self.BuyFinished)
 end
 
 function XUiPanelRecommendBase:SetData(data, skipFunc, buyFinished)

@@ -870,5 +870,74 @@
         "AssetTypes": [
             2
         ]
+    },
+    {
+        "Id": 30006903,
+        "Titles": [
+            "过驱招式",
+            "阈限反演",
+            "反演破拆",
+            "破限极御"
+        ],
+        "Contents": [
+            "Boss可以消耗“饱和阈限值”发动强力的过驱招式，这类招式具有更高的伤害。\\n\\n玩家需要使用“阈限临界”闪避，使用普通闪避仍然会被削减“饱和阈限值”。",
+            "玩家通过阈限临界闪避Boss的过驱招式攻击后，进入“阈限反演”窗口：在“阈限反演”期间，Boss会暴露出过驱招式的破绽颜色（红/绿）。\\n\\n玩家需根据破绽颜色，选择相同颜色的阈限反振（普攻）/阈限反振（消球）来反演破拆Boss招式。",
+            "若反演破拆成功，将打断Boss的过驱招式，角色将回复大量的饱和阈限值和必杀能量。\\n\\n若反演破拆失败，角色与Boss的攻击都会被打断，角色将回复少量的必杀能量。\\n\\n若错过阈限反演窗口，Boss将继续释放后续的过驱招式。",
+            "此外，玩家可以通过长按阈限临界键，释放全部阈限临界值，进行一次小范围的破限爆发，该爆发可以精准抵挡Boss的过驱招式。\\n\\n若角色在破限极御期间受到Boss的过驱招式攻击，则完全免疫此次攻击，并回复大量饱和阈限值并破拆boss的过驱招式；否则在爆发结束后，角色的饱和阈限值清空，并会进入虚损状态。"
+        ],
+        "AssetPaths": [
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial1.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial2.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial3.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial4.png"
+        ],
+        "AssetTypes": [
+            2,
+            2,
+            2,
+            2
+        ]
+    },
+    {
+        "Id": 130216041,
+        "Titles": [
+            "连连看教学：连接方式",
+            "连连看教学：完成游戏",
+            "连连看教学：结束方式"
+        ],
+        "Contents": [
+            "游戏界面出现后 \\n<color=#ADD8E6>通过连接对应颜色的各个模块，</color><color=#34D2FF>填满</color><color=#ADD8E6>方格区域</color>",
+            "<color=#ADD8E6>完全</color><color=#34D2FF>填满</color><color=#ADD8E6>方格区域时，方可链接成功</color>\\n连线混乱时，可通过右上方按钮重置",
+            "链接成功后\\n<color=#ADD8E6>使用界面中心按钮完成游戏</color>"
+        ],
+        "AssetPaths": [
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial11.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial12.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial13.png"
+        ],
+        "AssetTypes": [
+            2,
+            2,
+            2
+        ]
+    },
+    {
+        "Id": 30006907,
+        "Titles": [
+            "危险能控限制",
+            "操作评分"
+        ],
+        "Contents": [
+            "玩家无法通过常规途径获取必杀能量，但可以通过与Boss交互获取。\\n玩家的大招击中Boss时可以打穿Boss的OD状态，且瞬间清空Boss的斗气，使Boss进入虚损状态。",
+            "玩家与Boss交互成功会增加操作评分，加分规则如下：\\n -闪避成功：+500\\n -拼刀成功：+1000\\n -闪避过驱招式成功：+2000\\n -阈限反演成功：+3000\\n -破限极御成功：+5000\\n -角色释放必杀技：+15000\\n -Boss进入虚损状态：+20000"
+        ],
+        "AssetPaths": [
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial5.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial6.png"
+        ],
+        "AssetTypes": [
+            2,
+            2
+        ]
     }
 ]

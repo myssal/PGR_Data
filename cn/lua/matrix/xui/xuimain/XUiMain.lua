@@ -211,10 +211,9 @@ function XUiMain:OnDisable()
         XUiHelper.StopClockTimeTempFun(self, self.ClockTimer)
         self.ClockTimer = nil
     end
-    if self.CloseMaskTimerId ~= nil then
+    if XScheduleManagerPro.HasSchedule(self._OnCloseMaskTimer, self) then
         XLuaUiManager.SetMask(false)
-        XScheduleManager.UnSchedule(self.CloseMaskTimerId)
-        self.CloseMaskTimerId = nil
+        XScheduleManagerPro.UnSchedule(self._OnCloseMaskTimer, self)
     end
     
     self.HasUpdataThemed = false
@@ -425,6 +424,10 @@ function XUiMain:UpdateRightMenu()
     end
 end
 
+function XUiMain:_OnCloseMaskTimer()
+    XLuaUiManager.SetMask(false)
+end
+
 --播放主界面打开动画
 function XUiMain:PlayEnterAnim()
     local anim, endCb
@@ -453,10 +456,7 @@ function XUiMain:PlayEnterAnim()
             XLoginManager.SetStartGuide(true)
             XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_ENABLE)
             XEventManager.DispatchEvent(XEventId.EVENT_CARD_REFRESH_WELFARE_BTN)
-            self.CloseMaskTimerId = XScheduleManager.ScheduleNextFrame(function()
-                XLuaUiManager.SetMask(false)
-                self.CloseMaskTimerId = nil
-            end)
+            XScheduleManagerPro.ScheduleNextFrame(self._OnCloseMaskTimer, self)
             -- if XDataCenter.UiPcManager.IsPc() then 
             --     CS.XPCCheat.BeginCheatCheck()
             -- end

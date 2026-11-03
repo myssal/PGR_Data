@@ -125,16 +125,12 @@ function XUiConcertPreHeatingMain:RemoveEvent()
 end
 
 function XUiConcertPreHeatingMain:StartTimer()
-    self._RefreshTimer = XScheduleManager.ScheduleForever(function()
-        self:RefreshCountdown()
-    end, XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleForever(XUiConcertPreHeatingMain._OnRefreshCountdownScheduleCb, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiConcertPreHeatingMain:StopTimer()
-    XScheduleManager.UnSchedule(self._RefreshTimer)
-    self._RefreshTimer = nil
-    XScheduleManager.UnSchedule(self._MiddleCdTimer)
-    self._MiddleCdTimer = nil
+    XScheduleManagerPro.UnSchedule(XUiConcertPreHeatingMain._OnRefreshCountdownScheduleCb, self)
+    XScheduleManagerPro.UnSchedule(XUiConcertPreHeatingMain._OnRefreshMiddleCountdownScheduleCb, self)
 end
 
 function XUiConcertPreHeatingMain:OnConcertPreHeatingEventRefresh()
@@ -432,11 +428,7 @@ function XUiConcertPreHeatingMain:PlayMainPerformance()
 
     -- 仅直播前倒计时在动画期间会走动，此时每秒刷新避免快照漂移。
     if isBeforeLive then
-        self._MiddleCdTimer = XScheduleManager.ScheduleForever(function()
-            local state = XMVCA.XConcertPreHeating:GetLiveState()
-            local before = XMVCA.XConcertPreHeating:IsBeforeLive(state)
-            self:SetCdText(self._MiddleCdTextUi, before and state.LeftTime or 0)
-        end, XScheduleManager.SECOND)
+        XScheduleManagerPro.ScheduleForever(XUiConcertPreHeatingMain._OnRefreshMiddleCountdownScheduleCb, self, XScheduleManagerPro.SECOND)
     end
 
     self:ShowFinalSpineLoop()
@@ -544,6 +536,16 @@ end
 
 function XUiConcertPreHeatingMain:OnBtnFMAgainClick()
     self:OpenSelectedStage()
+end
+
+function XUiConcertPreHeatingMain:_OnRefreshCountdownScheduleCb()
+    self:RefreshCountdown()
+end
+
+function XUiConcertPreHeatingMain:_OnRefreshMiddleCountdownScheduleCb()
+    local state = XMVCA.XConcertPreHeating:GetLiveState()
+    local before = XMVCA.XConcertPreHeating:IsBeforeLive(state)
+    self:SetCdText(self._MiddleCdTextUi, before and state.LeftTime or 0)
 end
 
 return XUiConcertPreHeatingMain

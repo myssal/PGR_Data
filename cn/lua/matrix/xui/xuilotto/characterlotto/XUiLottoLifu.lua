@@ -48,26 +48,25 @@ end
 
 --region Ui - AutoClose
 function XUiLottoLifu:StartAutoCloseTimer()
-    if self.Timer then
+    if XScheduleManagerPro.HasSchedule(self._OnStartAutoCloseTimerScheduleCb, self) then
         self:StopAutoCloseTimer()
     end
-    self.Timer = XScheduleManager.ScheduleForever(function()
+    XScheduleManagerPro.ScheduleForever(self._OnStartAutoCloseTimerScheduleCb, self, XScheduleManagerPro.SECOND, 0)
+end
+
+function XUiLottoLifu:_OnStartAutoCloseTimerScheduleCb()
         local now = XTime.GetServerNowTimestamp()
-        local drawData = self._LottoGroupData:GetDrawData()
-        local timeId = drawData:GetTimeId()
-        local endTime = XFunctionManager.GetEndTimeByTimeId(timeId)
-        if now > endTime then
-            XUiManager.TipText("LottoActivityOver")
-            XLuaUiManager.RunMain()
-        end
-    end, XScheduleManager.SECOND, 0)
+                local drawData = self._LottoGroupData:GetDrawData()
+                local timeId = drawData:GetTimeId()
+                local endTime = XFunctionManager.GetEndTimeByTimeId(timeId)
+                if now > endTime then
+                    XUiManager.TipText("LottoActivityOver")
+                    XLuaUiManager.RunMain()
+                end
 end
 
 function XUiLottoLifu:StopAutoCloseTimer()
-    if self.Timer then
-        XScheduleManager.UnSchedule(self.Timer)
-        self.Timer = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._OnStartAutoCloseTimerScheduleCb, self)
 end
 --endregion
 
@@ -192,10 +191,12 @@ function XUiLottoLifu:_PlayLongEnableAnimation(time)
     longDirector:Play()
     XLuaUiManager.SetMask(true)
     self.AnimationStart1:GetComponent(typeof(CS.UnityEngine.Playables.PlayableDirector)):Stop()
-    XScheduleManager.ScheduleOnce(function()
+    XScheduleManagerPro.ScheduleOnce(self._OnPlayLongEnableAnimationScheduleCb, self, longDirector.duration * XScheduleManagerPro.SECOND)
+end
+
+function XUiLottoLifu:_OnPlayLongEnableAnimationScheduleCb()
         XLuaUiManager.SetMask(false)
         self:ShowExtraReward()
-    end, longDirector.duration * XScheduleManager.SECOND)
 end
 
 function XUiLottoLifu:_PlayShortEnableAnimation()

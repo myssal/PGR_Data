@@ -49775,6 +49775,1300 @@
         ]
     },
     {
+        "StageId": 10430101,
+        "Type": 87,
+        "Name": "前往奥夫巴赫",
+        "Description": "三股势力，一个目的地。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07101BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430102
+        ]
+    },
+    {
+        "StageId": 10430102,
+        "Type": 87,
+        "Name": "缓慢进军",
+        "Description": "源源不断的感染体正有秩序地执行战术。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4402.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4402.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 2,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430101
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07102BA"
+        ],
+        "BeginConditions": [
+            1007273
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172543
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true,
+        "NextStageId": [
+            10430199,
+            10430103
+        ]
+    },
+    {
+        "StageId": 10430199,
+        "Type": 87,
+        "Name": "缓慢进军",
+        "Description": "源源不断的感染体正有秩序地执行战术。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4402.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4402.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 2,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430102
+        ],
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172537
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true
+    },
+    {
+        "StageId": 10430103,
+        "Type": 87,
+        "Name": "群星中的祈愿",
+        "Description": "“让我设想，在群星之中，有一粒星是指导着我的生命通过不可知的黑暗的。”",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 3,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430102
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07103BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430104
+        ]
+    },
+    {
+        "StageId": 10430104,
+        "Type": 87,
+        "Name": "幽灵行动",
+        "Description": "哈喽——幽灵先生~幽灵小姐~有在看吗——",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 4,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430103
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07104BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430105
+        ]
+    },
+    {
+        "StageId": 10430105,
+        "Type": 87,
+        "Name": "树与蜉蝣",
+        "Description": "餍其所妄，必丧其常。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 5,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430104
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07105BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430106
+        ]
+    },
+    {
+        "StageId": 10430106,
+        "Type": 87,
+        "Name": "空降奇兵",
+        "Description": "尼科拉准备的后手。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 6,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430105
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07106BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430107
+        ]
+    },
+    {
+        "StageId": 10430107,
+        "Type": 87,
+        "Name": "某日，人造晴天",
+        "Description": "呼呼呼！我是来自异世界的狗狐大法师！",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 7,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430106
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07107BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430108
+        ]
+    },
+    {
+        "StageId": 10430108,
+        "Type": 87,
+        "Name": "记忆与大椿",
+        "Description": "……欢迎回来。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 8,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430107
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07108BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430109
+        ]
+    },
+    {
+        "StageId": 10430109,
+        "Type": 87,
+        "Name": "下陷",
+        "Description": "这座城市不复以往模样。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 9,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430108
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07109BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430110
+        ]
+    },
+    {
+        "StageId": 10430110,
+        "Type": 87,
+        "Name": "斩首行动",
+        "Description": "放手去做吧。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4410.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4410.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 10,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430109
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07110BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172542,
+            172543
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true,
+        "NextStageId": [
+            10430198,
+            10430111
+        ]
+    },
+    {
+        "StageId": 10430198,
+        "Type": 87,
+        "Name": "斩首行动",
+        "Description": "放手去做吧。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4410.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4410.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 10,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430110
+        ],
+        "KeepPlayingStory": 1,
+        "EndStoryIds": [
+            "ZX07110EA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172541
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true
+    },
+    {
+        "StageId": 10430111,
+        "Type": 87,
+        "Name": "反向刺杀",
+        "Description": "看在过去的面子上，我给你一句遗言的时间。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 11,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430110
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07111BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430112,
+            10430117
+        ]
+    },
+    {
+        "StageId": 10430112,
+        "Type": 87,
+        "Name": "你的道路",
+        "Description": "审判刽子手的人是另一名刽子手……这不讽刺吗？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 12,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430111
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07112BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430113
+        ]
+    },
+    {
+        "StageId": 10430113,
+        "Type": 87,
+        "Name": "某日，阴雨不绝",
+        "Description": "这就是你的【渴望】。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 13,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430112
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07113BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430114
+        ]
+    },
+    {
+        "StageId": 10430114,
+        "Type": 87,
+        "Name": "她的独白",
+        "Description": "我想要离开清庭白鹭……",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 14,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430113
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07114BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430115
+        ]
+    },
+    {
+        "StageId": 10430115,
+        "Type": 87,
+        "Name": "强制隔离",
+        "Description": "远方的梦境攫取战士们的神志。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 15,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430114
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07115BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430116
+        ]
+    },
+    {
+        "StageId": 10430116,
+        "Type": 87,
+        "Name": "科学与仪式",
+        "Description": "没有奇迹发生，一切如常。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 16,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430115
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07116BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430120
+        ]
+    },
+    {
+        "StageId": 10430117,
+        "Type": 87,
+        "Name": "太阳对我诉说",
+        "Description": "雪山之巅，一名先知戴上草冠。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 17,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430111
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07117BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430118
+        ]
+    },
+    {
+        "StageId": 10430118,
+        "Type": 87,
+        "Name": "同伴召我前来",
+        "Description": "巴别塔下，志同道合的人汇聚一堂。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 18,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430117
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07118BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430119
+        ]
+    },
+    {
+        "StageId": 10430119,
+        "Type": 87,
+        "Name": "夜晚催我远去",
+        "Description": "生日会后，猴子飞往月亮。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 19,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430118
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07119BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430120
+        ]
+    },
+    {
+        "StageId": 10430120,
+        "Type": 87,
+        "Name": "被放逐者",
+        "Description": "这里是赫尔沃耶观测点，收到请回答。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 20,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430116,
+            10430119
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07120BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430121
+        ]
+    },
+    {
+        "StageId": 10430121,
+        "Type": 87,
+        "Name": "新生活",
+        "Description": "仿佛过去的几千个夜晚，没有任何区别。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 21,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430120
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07121BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430122
+        ]
+    },
+    {
+        "StageId": 10430122,
+        "Type": 87,
+        "Name": "真实的谎言",
+        "Description": "对于莱亚来说，现在她正处于未来多于过去的年龄，而对于埃里克来说，则恰好相反。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 22,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430121
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07122BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430123
+        ]
+    },
+    {
+        "StageId": 10430123,
+        "Type": 87,
+        "Name": "出走的决心",
+        "Description": "一切似乎都回到了那个女孩到来之前的样子。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 23,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430122
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07123BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430124
+        ]
+    },
+    {
+        "StageId": 10430124,
+        "Type": 87,
+        "Name": "真相的尽头",
+        "Description": "少女在他的面前蹲了下来，笑靥如花。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 24,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430123
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07124BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430125
+        ]
+    },
+    {
+        "StageId": 10430125,
+        "Type": 87,
+        "Name": "不属于我的奇迹",
+        "Description": "一定有那么一个世界，没有任何痛苦，一定有那么一个时空，你拥有着永恒美丽的人生。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4425.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4425.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 25,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430124
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07125BA"
+        ],
+        "EndStoryIds": [
+            "ZX07125EA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172537
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleBoss",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true,
+        "NextStageId": [
+            10430126
+        ]
+    },
+    {
+        "StageId": 10430126,
+        "Type": 87,
+        "Name": "丘撒奇-巍卡",
+        "Description": "燃烧自己的平庸者短暂获得了改变一切的力量。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 26,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430125
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07126BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430127
+        ]
+    },
+    {
+        "StageId": 10430127,
+        "Type": 87,
+        "Name": "逝去与归来",
+        "Description": "“都把枪放下吧，让我来。”",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 27,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430126
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07127BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430128
+        ]
+    },
+    {
+        "StageId": 10430128,
+        "Type": 87,
+        "Name": "未知笼罩",
+        "Description": "红色覆盖地面，天幕包裹家园。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 28,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430127
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07128BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430129,
+            10430130
+        ]
+    },
+    {
+        "StageId": 10430129,
+        "Type": 87,
+        "Name": "漫长救世之旅",
+        "Description": "自杀流行病患者打破了沉没于海底的苍白人偶的安宁，再次将其拉回这地狱。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 29,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430128
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07129BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 10430130,
+        "Type": 87,
+        "Name": "我闭上双眼",
+        "Description": "你曾有的，将有的，都属于我了。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 30,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430128
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07130BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
         "StageId": 17010101,
         "Type": 1,
         "Name": "黑星坠落",
@@ -54007,6 +55301,35 @@
         "StageId": 17014401,
         "Type": 87,
         "Name": "歧海循光",
+        "BgmId": 101,
+        "LoadingType": 10101,
+        "EventId": 2410015,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "击破所有敌人"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 17014501,
+        "Type": 87,
+        "Name": "远信回响",
         "BgmId": 101,
         "LoadingType": 10101,
         "EventId": 2410015,
@@ -110024,6 +111347,116 @@
         ]
     },
     {
+        "StageId": 30100249,
+        "Type": 36,
+        "Name": "A1",
+        "Description": "核心技能",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaTutorial.png",
+        "BgmId": 5063,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "注意教学提示",
+            "理解构造体实战技巧",
+            "全员存活通过关卡"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2343
+        ],
+        "RebootId": 3,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            30100250
+        ]
+    },
+    {
+        "StageId": 30100250,
+        "Type": 36,
+        "Name": "A2",
+        "Description": "实战流程",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaTutorial.png",
+        "BgmId": 5063,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100249
+        ],
+        "FirstRewardShow": 30100801,
+        "FirstRewardId": 30100801,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "注意教学提示",
+            "理解构造体实战技巧",
+            "全员存活通过关卡"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2343
+        ],
+        "RebootId": 3,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            30100251
+        ]
+    },
+    {
+        "StageId": 30100251,
+        "Type": 36,
+        "Name": "A3",
+        "Description": "实战演练",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaTutorial.png",
+        "BgmId": 5063,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100250
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "注意教学提示",
+            "理解构造体实战技巧",
+            "全员存活通过关卡"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2343
+        ],
+        "RebootId": 3,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "GeneralSkillIds": [
+            5
+        ]
+    },
+    {
         "StageId": 30161301,
         "Type": 49,
         "Name": "蔷薇之剑",
@@ -117231,6 +118664,111 @@
         "Restartable": true,
         "GeneralSkillIds": [
             3
+        ]
+    },
+    {
+        "StageId": 30100252,
+        "Type": 36,
+        "Name": 1,
+        "Description": "角色挑战",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaChallenge.png",
+        "BgmId": 5071,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "顺利通关关卡",
+            "通关时间不超过180秒",
+            "全员存活通过关卡"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "StageGridStyle": "Rectangle",
+        "FightControlId": 30160537,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true,
+        "GeneralSkillIds": [
+            9999
+        ],
+        "NextStageId": [
+            30100253
+        ]
+    },
+    {
+        "StageId": 30100253,
+        "Type": 36,
+        "Name": 2,
+        "Description": "角色挑战",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaChallenge.png",
+        "BgmId": 5071,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100252
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "顺利通关关卡",
+            "通关时间不超过180秒",
+            "全员存活通过关卡"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "StageGridStyle": "Rectangle",
+        "FightControlId": 30160538,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true,
+        "GeneralSkillIds": [
+            9999
+        ],
+        "NextStageId": [
+            30100254
+        ]
+    },
+    {
+        "StageId": 30100254,
+        "Type": 36,
+        "Name": 3,
+        "Description": "角色挑战",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaChallenge.png",
+        "BgmId": 5071,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100253
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "顺利通关关卡",
+            "通关时间不超过180秒",
+            "全员存活通过关卡"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "StageGridStyle": "Rectangle",
+        "FightControlId": 30160539,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true,
+        "GeneralSkillIds": [
+            5
         ]
     },
     {
@@ -176913,6 +178451,136 @@
         "Restartable": true
     },
     {
+        "StageId": 30006903,
+        "Type": 16,
+        "Name": "诸星迷寂-1",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt1.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "击败极化枢蛉后",
+            "死亡次数不超过5次",
+            "死亡次数不超过3次"
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006904,
+        "Type": 16,
+        "Name": "诸星迷寂-2",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt2.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 2,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "击败极化枢蛉后",
+            "死亡次数不超过5次",
+            "死亡次数不超过3次"
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006905,
+        "Type": 16,
+        "Name": "诸星迷寂-3",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt3.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 3,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "击败极化枢蛉后",
+            "死亡次数不超过5次",
+            "死亡次数不超过3次"
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006906,
+        "Type": 16,
+        "Name": "诸星迷寂-4",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt4.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 4,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "击败极化枢蛉后",
+            "死亡次数不超过3次",
+            "死亡次数不超过1次"
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006907,
+        "Type": 16,
+        "Name": "诸星迷寂-5",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt5.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 5,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "击败极化枢蛉后",
+            "死亡次数不超过1次",
+            "不死亡任何成员"
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
         "StageId": 30010007,
         "Name": "漫展包队伍",
         "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt5.png",
@@ -209356,6 +211024,97 @@
         "FunctionRightBtn": 1,
         "RobotId": [
             2342
+        ],
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 30101150,
+        "Type": 13,
+        "Name": "霜尘拥月",
+        "Description": "在广袤宇宙中，有一颗星，它既不寒冷，也不滚烫。 \\n这是一颗尚且年轻、充满希望的星球，正逢来自封冻世界的女王投来一瞥。 \\n在这抬眸即逝的瞬间里，一滴血液滴入霜雪。可正是这一滴，却让那颗被冰封已久的心，如熔岩般翻涌，沸腾。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "BgmId": 101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "LimitBuffId": 1,
+        "FirstRewardShow": 12051,
+        "FirstRewardId": 12051,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172545
+        ],
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 30101151,
+        "Type": 13,
+        "Name": "揽光一瞬",
+        "Description": "我要拍咯——3、2、1，茄子！\"\\n耀眼的花火在少女指尖流淌，短暂的一瞬过后，只留下鲜明而温馨的回忆，深深印在那张相纸上。\\n\"发什么呆呢，来，给你，接下来换你给我拍一张了。\"\\n少女收起镜头，改为用澄亮的蓝瞳直直地看向自己——仿佛连收下照片时那抹情绪，都要被她一并珍藏进回忆里。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "BgmId": 101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "LimitBuffId": 1,
+        "FirstRewardShow": 12051,
+        "FirstRewardId": 12051,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172544
+        ],
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 30101152,
+        "Type": 43,
+        "Name": "聆璃",
+        "Description": "聆璃描述",
+        "Icon": "Assets/Product/Texture/Image/UiPartnerTeaching/Chapter/UiPartnerTeachingChapterGemfoxStage01.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiPartnerTeaching/Chapter/UiPartnerTeachingChapterMaoStage01.png",
+        "BgmId": 101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "LimitBuffId": 1,
+        "FirstRewardShow": 12051,
+        "FirstRewardId": 12051,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "注意辅助机教学提示",
+            "理解辅助机·聆璃的实战技巧"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2345
         ],
         "StageGridStyle": "Rectangle",
         "NeedJobType": [
@@ -308005,6 +309764,127 @@
         "Restartable": true
     },
     {
+        "StageId": 13021601,
+        "Type": 95,
+        "Name": "茶杯与小屋",
+        "Description": "糟糕！退队大危机？",
+        "OrderId": 1,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17001BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021602
+        ]
+    },
+    {
+        "StageId": 13021602,
+        "Type": 95,
+        "Name": "沙漠与玻璃",
+        "Description": "细沙因其松散而坚不可摧，玻璃因其美丽而脆弱。",
+        "OrderId": 1,
+        "PreStageId": [
+            13021601
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17002BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021603
+        ]
+    },
+    {
+        "StageId": 13021603,
+        "Type": 95,
+        "Name": "蛋糕与手雷",
+        "Description": "下得了厨房，上得了战场。",
+        "OrderId": 1,
+        "PreStageId": [
+            13021602
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17003BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021604
+        ]
+    },
+    {
+        "StageId": 13021604,
+        "Type": 95,
+        "Name": "星星与泡泡",
+        "Description": "独属于我们的色彩，独属于我们的联系。",
+        "OrderId": 1,
+        "PreStageId": [
+            13021603
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17004BA"
+        ],
+        "EndStoryIds": [
+            "HG17004EA"
+        ],
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172537
+        ],
+        "StageType": 1,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021605
+        ]
+    },
+    {
+        "StageId": 13021605,
+        "Type": 95,
+        "Name": "太阳与毛绒",
+        "Description": "喜欢你身上的气味，喜欢你身上的温度。",
+        "OrderId": 1,
+        "PreStageId": [
+            13021604
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17005BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021606
+        ]
+    },
+    {
+        "StageId": 13021606,
+        "Type": 95,
+        "Name": "夜的未完成时",
+        "Description": "明亮的她，未完成时态的夜晚。",
+        "OrderId": 1,
+        "PreStageId": [
+            13021605
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17006BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true
+    },
+    {
         "StageId": 30063100,
         "Type": 97,
         "Name": "异构阵线·绝域前锋",
@@ -309592,6 +311472,204 @@
         "Name": "Placeholder_战双兄弟二期·08",
         "Description": "Placeholder_战双兄弟二期·08",
         "OrderId": 1,
+        "Restartable": true
+    },
+    {
+        "StageId": 30162552,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162553,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162554,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162555,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162556,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162557,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162558,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162559,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162560,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162561,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162562,
+        "Type": 44,
+        "Name": "魇愿失衡",
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
         "Restartable": true
     }
 ]

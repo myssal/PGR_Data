@@ -1147,21 +1147,11 @@ end
 function XFavorabilityAgency:StartBreakTimer(stopTime)
     self:StopBreakTimer()
     self._Model._StopTime = stopTime
-    self._Model._Timer = XScheduleManager.ScheduleForeverEx(function ()
-        if self._Model._StopTime < 0 then
-            self:StopBreakTimer()
-            return
-        end
-        self._Model._StopTime = self._Model._StopTime - self._Model._Delay / 1000
-        self:OnBreakClick()
-    end, self._Model._Delay)
+    XScheduleManagerPro.ScheduleForeverEx(self._OnStopBreakTimerScheduleCb, self, self._Model._Delay)
 end
 
 function XFavorabilityAgency:StopBreakTimer()
-    if self._Model._Timer then
-        XScheduleManager.UnSchedule(self._Model._Timer)
-        self._Model._Timer = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._OnStopBreakTimerScheduleCb, self)
     self._Model._StopTime = 0
 end
 
@@ -1434,9 +1424,7 @@ end
 function XFavorabilityAgency:RequestTouchBoard(characterId)
     if self._Model._RequestTouchBoardLock then return end
     self._Model._RequestTouchBoardLock = true
-    XScheduleManager.ScheduleOnce(function()
-        self._Model._RequestTouchBoardLock = false;
-    end, XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleOnce(self._OnRequestTouchBoardScheduleCb, self, XScheduleManagerPro.SECOND)
     XNetwork.Call(XEnumConst.Favorability.REQUEST_NAME.ClickRequest, {
         CharacterId = characterId
     } , function(response) end)
@@ -1632,5 +1620,17 @@ OnLoginSuccessEvent=function(self)
     CS.UnityEngine.PlayerPrefs.SetInt(key, self._Model._LoginTime)
 end
 --endregion----------private end----------
+
+function XFavorabilityAgency:_OnRequestTouchBoardScheduleCb()
+    self._Model._RequestTouchBoardLock = false;
+end
+function XFavorabilityAgency:_OnStopBreakTimerScheduleCb()
+    if self._Model._StopTime < 0 then
+        self:StopBreakTimer()
+        return
+    end
+    self._Model._StopTime = self._Model._StopTime - self._Model._Delay / 1000
+    self:OnBreakClick()
+end
 
 return XFavorabilityAgency

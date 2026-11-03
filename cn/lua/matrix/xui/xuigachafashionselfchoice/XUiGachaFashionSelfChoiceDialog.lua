@@ -8,19 +8,9 @@ function XUiGachaFashionSelfChoiceDialog:OnAwake()
     self.EnableClickBtnYes = false
     local cdTime = CS.XGame.ClientConfig:GetInt("XUiGachaFashionSelfChoiceDialogConfirmCD")
     self.CDTime = cdTime
-    self.BtnYes:SetNameByGroup(1, string.format("%dS", self.CDTime / XScheduleManager.SECOND))
+    self.BtnYes:SetNameByGroup(1, string.format("%dS", self.CDTime / XScheduleManagerPro.SECOND))
     self.BtnYes:SetDisable(true)
-    self.Timer = XScheduleManager.ScheduleForever(function() 
-        self.CDTime = self.CDTime - XScheduleManager.SECOND
-
-        if self.CDTime < 0 then
-            self.EnableClickBtnYes = true
-            self.BtnYes:SetDisable(false)
-            self:StopTimer()
-        else
-            self.BtnYes:SetNameByGroup(1, string.format("%dS", self.CDTime / XScheduleManager.SECOND))
-        end
-    end, XScheduleManager.SECOND, 0)
+    XScheduleManagerPro.ScheduleForever(self._OnStopTimerScheduleCb, self, XScheduleManagerPro.SECOND, 0)
 end
 
 function XUiGachaFashionSelfChoiceDialog:InitButton()
@@ -87,8 +77,17 @@ function XUiGachaFashionSelfChoiceDialog:OnDestroy()
 end
 
 function XUiGachaFashionSelfChoiceDialog:StopTimer()
-    if self.Timer then
-        XScheduleManager.UnSchedule(self.Timer)
-        self.Timer = nil
+        XScheduleManagerPro.UnSchedule(self._OnStopTimerScheduleCb, self)
+end
+
+function XUiGachaFashionSelfChoiceDialog:_OnStopTimerScheduleCb()
+    self.CDTime = self.CDTime - XScheduleManagerPro.SECOND
+
+    if self.CDTime < 0 then
+        self.EnableClickBtnYes = true
+        self.BtnYes:SetDisable(false)
+        self:StopTimer()
+    else
+        self.BtnYes:SetNameByGroup(1, string.format("%dS", self.CDTime / XScheduleManagerPro.SECOND))
     end
 end

@@ -287,7 +287,7 @@ function XUiMusicPlayerCDView:_RefreshSPMusicInfo(musicID)
     self.GoMusicOtherInfo.gameObject:SetActive(isSPMusic)
     if not isSPMusic then return end
 
-    -- 吉他态: 已获得 + 当前处于该歌所属音乐场景 + 场景切到音乐模式
+    -- 默认吉他；已获得且处于该歌所属音乐场景时，常规模式为吉他，音乐模式为人声
     -- 未获得时会被强制切回常规音轨(见_SwitchToGuitarVersionIfNotOwned), 直接显示常规状态
     local isGuitar = true
     local useStatus = XMVCA.XMusicPlayer.Util.GetMusicUseStatus(spMusicId)

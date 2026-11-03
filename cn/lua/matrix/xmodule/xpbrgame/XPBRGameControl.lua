@@ -310,10 +310,7 @@ end
 --region 活动时间定时器
 
 function XPBRGameControl:StopActivityTimer()
-    if self._ActivityTimerId then
-        XScheduleManager.UnSchedule(self._ActivityTimerId)
-        self._ActivityTimerId = nil
-    end
+    XScheduleManagerPro.UnSchedule(XPBRGameControl.UpdateActivityTimer, self)
     self._TimeTickOutCallBack = nil
 end
 
@@ -322,11 +319,11 @@ function XPBRGameControl:StartActivityTimer()
     
     self:UpdateActivityTimer()
     
-    self._ActivityTimerId = XScheduleManager.ScheduleForever(handler(self, self.UpdateActivityTimer), XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleForever(XPBRGameControl.UpdateActivityTimer, self, XScheduleManagerPro.SECOND)
 end
 
 function XPBRGameControl:GetIsActivityTimerStart()
-    return XTool.IsNumberValidEx(self._ActivityTimerId)
+    return XScheduleManagerPro.HasSchedule(XPBRGameControl.UpdateActivityTimer, self)
 end
 
 function XPBRGameControl:UpdateActivityTimer()
@@ -373,11 +370,7 @@ function XPBRGameControl:TryDoTimeTickOut()
         if XMVCA.XPBRGame:DoSafeFightExit() then
             self.InGameControl:SetFightExitType(XMVCA.XPBRGame.EnumConst.FightExitType.GiveUp)
             XLuaUiManager.SetMask(true)
-            self._TickOutTimerId = XScheduleManager.ScheduleNextFrame(function()
-                XLuaUiManager.RunMain()
-                XLuaUiManager.SetMask(false)
-                self._TickOutTimerId = nil
-            end)
+            XScheduleManagerPro.ScheduleNextFrame(XPBRGameControl._OnTickOutNextFrameScheduleCb, self)
         else
             XLuaUiManager.RunMain()
         end
@@ -414,11 +407,9 @@ function XPBRGameControl:RemoveTimeEventListener(func, obj)
 end
 
 function XPBRGameControl:_StopTickOutTimer()
-    if self._TickOutTimerId then
-        XScheduleManager.UnSchedule(self._TickOutTimerId)
+    if XScheduleManagerPro.HasSchedule(XPBRGameControl._OnTickOutNextFrameScheduleCb, self) then
+        XScheduleManagerPro.UnSchedule(XPBRGameControl._OnTickOutNextFrameScheduleCb, self)
         XLuaUiManager.SetMask(false)
-        
-        self._TickOutTimerId = nil
     end
 end
 --endregion
@@ -494,5 +485,10 @@ function XPBRGameControl:GetClientBattleShopBackTips()
 end
 
 --endregion
+
+function XPBRGameControl:_OnTickOutNextFrameScheduleCb()
+    XLuaUiManager.RunMain()
+    XLuaUiManager.SetMask(false)
+end
 
 return XPBRGameControl

@@ -78,25 +78,12 @@ function XUiMusicPlayerCDPlayCellView:_SetEvent(flag)
         self._Control:AddEventListener(XMusicPlayerEventId.EVENT_VIEW_UPDATE_STATE, self._OnMainViewStatusChange, self)
         self._Control:AddEventListener(XMusicPlayerEventId.EVENT_CHANGE_UI_COLOR_STYLE, self._OnColorStyleChange, self)
         self._Control:AddEventListener(XMusicPlayerEventId.EVENT_COLOR_MATERIAL_LOADED, self._OnColorMaterialLoaded, self)
-        if not self._LimitTimeTimerId then
-            self._LimitTimeTimerId = XScheduleManager.ScheduleForever(function()
-                self:_RefreshLimitTime(self._MusicID)
-            end, 1000, 0)
-        end
-        if not self._RotationTickId then
-            self._RotationTickId = XScheduleManager.ScheduleForever(function()
-                self:_TickRotation()
-            end, 0)
-        end
+        XScheduleManagerPro.ScheduleForever(self._OnRefreshLimitTimeScheduleCb, self, 1000, 0)
+        XScheduleManagerPro.ScheduleForever(self._OnTickRotationScheduleCb, self, 0)
     else
-        if self._LimitTimeTimerId then
-            XScheduleManager.UnSchedule(self._LimitTimeTimerId)
-            self._LimitTimeTimerId = nil
-        end
-        if self._RotationTickId then
-            XScheduleManager.UnSchedule(self._RotationTickId)
-            self._RotationTickId = nil
-        end
+        XScheduleManagerPro.UnSchedule(self._OnRefreshLimitTimeScheduleCb, self)
+        XScheduleManagerPro.UnSchedule(self._OnTickRotationScheduleCb, self)
+        XScheduleManagerPro.UnSchedule(self._OnInImmerseHideNoPlayCDNextFrameScheduleCb, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_PLAYER_MUSIC_CHANGE, self._OnCurPlayMusicChange, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_PLAYER_PLAY_STATE_CHANGE, self._OnPlayStateChange, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_VIEW_ZHEN_ENABLE_COMPLETE, self._OnZhenEnableComplete, self)
@@ -105,6 +92,14 @@ function XUiMusicPlayerCDPlayCellView:_SetEvent(flag)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_CHANGE_UI_COLOR_STYLE, self._OnColorStyleChange, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_COLOR_MATERIAL_LOADED, self._OnColorMaterialLoaded, self)
     end
+end
+
+function XUiMusicPlayerCDPlayCellView:_OnRefreshLimitTimeScheduleCb()
+    self:_RefreshLimitTime(self._MusicID)
+end
+
+function XUiMusicPlayerCDPlayCellView:_OnTickRotationScheduleCb()
+    self:_TickRotation()
 end
 
 function XUiMusicPlayerCDPlayCellView:_OnCurPlayMusicChange()
@@ -300,13 +295,19 @@ function XUiMusicPlayerCDPlayCellView:Refresh(musicID)
     end
 
     
-    XScheduleManager.ScheduleOnce(function()
-        self:_InImmerseHideNoPlayCD()
-    end, 0)
+    XScheduleManagerPro.ScheduleOnce(self._OnInImmerseHideNoPlayCDNextFrameScheduleCb, self, 0)
 
     self:_RefreachRotateStatus()
     self:_RefreshPlayFXState()
     self:_RefreshLimitTime(musicID)
+end
+
+function XUiMusicPlayerCDPlayCellView:_OnInImmerseHideNoPlayCDNextFrameScheduleCb()
+    self:_InImmerseHideNoPlayCD()
+end
+
+function XUiMusicPlayerCDPlayCellView:_OnInImmerseHideNoPlayCDScheduleCb()
+    self:_InImmerseHideNoPlayCD()
 end
 
 function XUiMusicPlayerCDPlayCellView:_RefreshLimitTime(musicID)
@@ -355,10 +356,8 @@ end
 function XUiMusicPlayerCDPlayCellView:_UpdateImmerseTick()
     if not self._ParentView then return end
     if self:_ISInImmerse() then
-        if not self._ImmerseTickId then
-            self._ImmerseTickId = XScheduleManager.ScheduleForever(function()
-                self:_InImmerseHideNoPlayCD()
-            end, 0)
+        if not XScheduleManagerPro.HasSchedule(self._OnInImmerseHideNoPlayCDScheduleCb, self) then
+            XScheduleManagerPro.ScheduleForever(self._OnInImmerseHideNoPlayCDScheduleCb, self, 0)
         end
     else
         self:_StopImmerseTick()
@@ -366,12 +365,8 @@ function XUiMusicPlayerCDPlayCellView:_UpdateImmerseTick()
 end
 
 function XUiMusicPlayerCDPlayCellView:_StopImmerseTick()
-    if self._ImmerseTickId then
-        XScheduleManager.UnSchedule(self._ImmerseTickId)
-        self._ImmerseTickId = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._OnInImmerseHideNoPlayCDScheduleCb, self)
 end
-
 
 function XUiMusicPlayerCDPlayCellView:_InImmerseHideNoPlayCD()
     if not self._ParentView then return end

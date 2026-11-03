@@ -17,8 +17,31 @@ function XUiGridWheelchairManualMainTab:OnStart(tabId)
     self.ReddotEvent = self:AddRedPointEvent(self, self.OnReddotEvent, self, { XMVCA.XWheelchairManual:GetRedPointConditionTypeByTabType(self.TabType) })
     
     self.GameObject.name = 'BtnTab' .. tostring(self.TabId)
+    
+    self.GridBtn:ShowTag(false)
 end
 
+function XUiGridWheelchairManualMainTab:OnEnable()
+    self:RefreshPurchaseCountdown()
+    if self.TabType == XEnumConst.WheelchairManual.TabType.BPReward then
+        XScheduleManagerPro.ScheduleForever(self.RefreshPurchaseCountdown,self,XScheduleManagerPro.SECOND)
+    end
+end
+
+function XUiGridWheelchairManualMainTab:RefreshPurchaseCountdown()
+    if self.TabType ~= XEnumConst.WheelchairManual.TabType.BPReward then
+        self.GridBtn:ShowTag(false)
+        return
+    end
+    local show,text = XMVCA.XWheelchairManual:GetSeniorManualBuyCountdownText()
+    if show then
+        self.TxtBuyCountdown.text = text
+    end
+    self.GridBtn:ShowTag(show)
+end
+function XUiGridWheelchairManualMainTab:OnDisable()
+    XScheduleManagerPro.UnSchedule(self.RefreshPurchaseCountdown,self)
+end
 function XUiGridWheelchairManualMainTab:OnClickEvent()
     self:RefreshReddot()
 end

@@ -55,8 +55,10 @@
 ---@field XArchive XArchiveAgency
 ---@field XLeftTime XLeftTimeAgency
 ---@field XAprilFoolDay XAprilFoolDayAgency
+---@field XRegression4 XRegression4Agency
 ---@field XAudio XAudioAgency
 ---@field XRestaurant XRestaurantAgency
+---@field XSkyTower XSkyTowerAgency
 ---@field XDlcMultiplayer XDlcMultiplayerAgency
 ---@field XDlcMultiMouseHunter XDlcMultiMouseHunterAgency
 ---@field XDunhuang XDunhuangAgency
@@ -155,6 +157,7 @@
 ---@field XPartner XPartnerAgency
 ---@field XPunishaar XPunishaarAgency
 ---@field XTransfiniteTower XTransfiniteTowerAgency
+---@field XAnniversaryPreHeating XAnniversaryPreHeatingAgency
 local XMVCACls = require("MVCA/XMVCACls")
 
 ---常用的一些模块放在这里初始化
@@ -220,8 +223,10 @@ function XMVCACls:InitModule()
     self:RegisterAgency(ModuleId.XLinkCraftActivity)
     self:RegisterAgency(ModuleId.XLeftTime)
     self:RegisterAgency(ModuleId.XAprilFoolDay)
+    self:RegisterAgency(ModuleId.XRegression4)
     self:RegisterAgency(ModuleId.XAudio)
     self:RegisterAgency(ModuleId.XRestaurant)
+    self:RegisterAgency(ModuleId.XSkyTower)
     self:RegisterAgency(ModuleId.XDlcMultiplayer)
     self:RegisterAgency(ModuleId.XDlcMultiMouseHunter)
     self:RegisterAgency(ModuleId.XBossInshot)
@@ -306,6 +311,8 @@ function XMVCACls:InitModule()
     self:RegisterAgency(ModuleId.XPunishaar)
 
     self:RegisterAgency(ModuleId.XTransfiniteTower)
+
+    self:RegisterAgency(ModuleId.XAnniversaryPreHeating)
 end
 
 ---@type XMVCACls

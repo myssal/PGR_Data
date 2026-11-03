@@ -93,6 +93,8 @@ end
 function XDataCenter.InitBeforeLogin()
     local SchedulePrivate = require("XCommon/XScheduleManager")
     SchedulePrivate.__Clear__()
+    local ScheduleProPrivate = require("XCommon/XScheduleManagerPro/XScheduleManagerPro")
+    ScheduleProPrivate.__Clear__()
 
     XGame.InitBreakPointTimer()
 

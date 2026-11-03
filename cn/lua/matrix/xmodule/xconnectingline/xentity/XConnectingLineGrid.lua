@@ -56,7 +56,8 @@ function XConnectingLineGrid:IsEmpty()
 end
 
 function XConnectingLineGrid:IsHole()
-    return self:GetAvatarId() == -1
+    -- 负数都视为空洞: -1 用 V4.4 空洞图, -2 用 V4.9 空洞图
+    return self:GetAvatarId() < 0
 end
 
 function XConnectingLineGrid:GetAvatarId()

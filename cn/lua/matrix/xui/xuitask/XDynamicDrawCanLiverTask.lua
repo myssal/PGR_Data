@@ -31,6 +31,10 @@ function XDynamicDrawCanLiverTask:SetIsUpdateWeeklyTime(flag)
     self.IsUpdateWeeklyTime = flag
 end
 
+function XDynamicDrawCanLiverTask:SetIsUpdateRegressionTime(flag)
+    self.IsUpdateRegressionTime = flag
+end
+
 function XDynamicDrawCanLiverTask:ResetData(data)
     if not data then
         self.GameObject:SetActiveEx(false)
@@ -134,6 +138,12 @@ function XDynamicDrawCanLiverTask:UpdateTimes()
         return
     end
 
+    -- 回归注入的勤务任务：倒计时跟随回归活动结束时间（而非 Task.tab 的 EndTime）
+    if self.IsUpdateRegressionTime then
+        self:UpdateRegressionTime()
+        return
+    end
+
     local isShowPanelTime = self.Data.State ~= XDataCenter.TaskManager.TaskState.Finish and not self.Data.ReceiveAll
     if self.PanelTime and self.TxtTime then
         self.PanelTime.gameObject:SetActiveEx(isShowPanelTime)
@@ -147,6 +157,18 @@ function XDynamicDrawCanLiverTask:UpdateTimes()
             self.TxtTime.text = text
             return
         end
+    end
+end
+
+--- 回归勤务任务的倒计时：显示距回归活动结束的剩余时间
+function XDynamicDrawCanLiverTask:UpdateRegressionTime()
+    self.PanelTime.gameObject:SetActive(true)
+
+    local leftSeconds = XMVCA.XRegression4:GetLeftSeconds()
+    if leftSeconds > 0 then
+        self.TxtTime.text = CS.XTextManager.GetText("Residue") .. XUiHelper.GetTime(leftSeconds, XUiHelper.TimeFormatType.ACTIVITY)
+    else
+        self.PanelTime.gameObject:SetActiveEx(false)
     end
 end
 

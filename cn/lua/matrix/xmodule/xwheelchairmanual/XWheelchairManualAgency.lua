@@ -172,18 +172,194 @@ end
 
 -- 判断当前活动引导入口位置是否已经从主界面左上角转移到版本活动公告内
 function XWheelchairManualAgency:CheckCurActivityEntranceChanged()
-    -- 倒计时需未结束
-    local hasLeftTime, leftTime = self._Model:GetLeftTime()
-    if hasLeftTime and leftTime <= 0 then
+    ---- 倒计时需未结束
+    --local hasLeftTime, leftTime = self._Model:GetLeftTime()
+    --if hasLeftTime and leftTime <= 0 then
+    --    return false
+    --end
+    --
+    ---- 阶段奖励和普通手册奖励领取完毕
+    --if self:CheckAllPlanRewardIsGot() and self:CheckCommonPassportAllGet() then
+    --    return true
+    --end
+    --
+    --return false
+    
+    
+    -- v4.9 手册入口保留在主界面，不再迁入活动面板
+    return false
+end
+
+--- 当前付费 BP 是否已过购买截止时间
+function XWheelchairManualAgency:CheckSeniorManualSaleEnded()
+    local manualId = self._Model:GetCurActivitySeniorManualId()
+    if not XTool.IsNumberValid(manualId) then
         return false
     end
-    
-    -- 阶段奖励和普通手册奖励领取完毕
-    if self:CheckAllPlanRewardIsGot() and self:CheckCommonPassportAllGet() then
+
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg or not XTool.IsNumberValid(cfg.BuyTimeId) then
+        return false
+    end
+
+    local endTime = XFunctionManager.GetEndTimeByTimeId(cfg.BuyTimeId)
+    if not XTool.IsNumberValid(endTime) then
+        return false
+    end
+
+    return XTime.GetServerNowTimestamp() >= endTime
+end
+
+--- 当前付费 BP 是否允许购买
+function XWheelchairManualAgency:CheckSeniorManualCanBuy()
+    if not self:GetIsOpen(nil, true) then
+        return false
+    end
+
+    if self._Model:GetIsSeniorManualUnLock() then
+        return false
+    end
+
+    local manualId = self._Model:GetCurActivitySeniorManualId()
+    if not XTool.IsNumberValid(manualId) then
+        return false
+    end
+
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg then
+        return false
+    end
+
+    -- 没配置购买时间：沿用原有常驻购买规则
+    if not XTool.IsNumberValid(cfg.BuyTimeId) then
         return true
     end
+
+    -- 配置了购买时间：必须处于售卖时间内
+    return XFunctionManager.CheckInTimeByTimeId(cfg.BuyTimeId)
+end
+
+--- 当前付费 BP 的奖励是否需要显示
+function XWheelchairManualAgency:CheckSeniorManualRewardVisible()
+    -- 已购买玩家始终保留奖励展示
+    if self._Model:GetIsSeniorManualUnLock() then
+        return true
+    end
+
+    -- 未购买玩家，下架后隐藏付费奖励
+    return not self:CheckSeniorManualSaleEnded()
+end
+
+--是否显示购买倒计时，以及剩余秒数
+function XWheelchairManualAgency:GetSeniorManualBuyCountdown()
+    if not self:CheckSeniorManualCanBuy() then
+        return false,0
+    end
+    local manualId = self._Model:GetCurActivitySeniorManualId()
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg or not XTool.IsNumberValid(cfg.BuyTimeId) then
+        return false,0
+    end
     
-    return false
+    local endTime = XFunctionManager.GetEndTimeByTimeId(cfg.BuyTimeId)
+    if not XTool.IsNumberValid(endTime) then
+        return false,0
+    end
+    local leftTime = endTime - XTime.GetServerNowTimestamp()
+    if leftTime <= 0 then
+        return false,0
+    end
+    return true, leftTime
+end
+
+--- 用于手册入口：当前 BP 部分是否已经完成
+function XWheelchairManualAgency:CheckPassportCompletedForEntrance()
+    -- 免费奖励必须全部领取
+    if not self:CheckCommonPassportAllGet() then
+        return false
+    end
+
+    -- 买过付费 BP：必须领完付费奖励，不受下架时间影响
+    if self._Model:GetIsSeniorManualUnLock() then
+        return self:CheckSeniorPassportAllGet()
+    end
+
+    -- 没买过付费 BP：下架后才视为 BP 部分完成
+    return self:CheckSeniorManualSaleEnded()
+end
+
+--- 当前手册范围内的免费礼包是否都已领取完
+function XWheelchairManualAgency:CheckCurActivityFreeGiftPackAllGot()
+    local uiType = self._Model:GetCurActivityPurchaseUiType()
+    if not XTool.IsNumberValid(uiType) then
+        return false
+    end
+
+    local datas = XDataCenter.PurchaseManager.GetDatasByUiType(uiType)
+    if datas == nil then
+        -- 礼包数据尚未获取，不能当作全部完成
+        return false
+    end
+
+    local showPackageIds = self._Model:GetCurActivityShowPurchaseIds()
+    local hasPackageFilter = not XTool.IsTableEmpty(showPackageIds)
+    local nowTime = XTime.GetServerNowTimestamp()
+
+    for _, data in pairs(datas) do
+        local inManual = not hasPackageFilter
+            or table.contains(showPackageIds, data.Id)
+
+        if inManual and (data.ConsumeCount or 0) == 0 then
+            local endTime = data.TimeToUnShelve or 0
+            local isExpired = endTime > 0 and nowTime >= endTime
+            local buyLimit = data.BuyLimitTimes or 0
+            local buyTimes = data.BuyTimes or 0
+            local isAllGot = buyLimit > 0 and buyTimes >= buyLimit
+
+            if not data.IsSelloutHide and not isExpired and not isAllGot then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+--- 对当前玩家而言，付费 BP 是否已下架
+function XWheelchairManualAgency:CheckSeniorManualDelistedForPlayer()
+    return not self._Model:GetIsSeniorManualUnLock() and self:CheckSeniorManualSaleEnded()    
+end
+
+
+function XWheelchairManualAgency:GetSeniorManualBuyCountdownText()
+    local show, leftTime = self:GetSeniorManualBuyCountdown()
+    if not show then
+        return false, ""
+    end
+
+    local timeText = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+
+    local format = self:GetWheelchairManualConfigString("BpBuyCountdownFormat")
+
+    return true, XUiHelper.FormatText(format, timeText)
+end
+
+---玩家点击购买时检查是否可以购买并弹提示
+function XWheelchairManualAgency:CheckSeniorManualCanBuyWithTips()
+    if self._Model:GetIsSeniorManualUnLock() then
+        return false
+    end
+
+    if self:CheckSeniorManualSaleEnded() then
+        XUiManager.TipMsg(self:GetWheelchairManualConfigString("BpSaleEndedTip"))
+        return false
+    end
+
+    if not self:CheckSeniorManualCanBuy() then
+        XUiManager.TipMsg(self:GetWheelchairManualConfigString("BpBuyUnavailableTip"))
+        return false
+    end
+    return true
 end
 
 function XWheelchairManualAgency:CheckAllPlanRewardIsGot()
@@ -349,16 +525,17 @@ function XWheelchairManualAgency:CheckCurActivityAnyFreeGiftPackCanGet()
     return false
 end
 
-
 function XWheelchairManualAgency:CheckLottoAllDrawGot()
-    local lottoGroupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(self._Model:GetCurActivityLottoId())
+    local lottoId = self._Model:GetCurActivityLottoId()
+    local lottoGroupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(lottoId)
 
-    if not XTool.IsTableEmpty(lottoGroupData) then
-        local drawData = lottoGroupData:GetDrawData()
-        return drawData:IsLottoCountFinish()
+    -- 尚未取得卡池数据，不能视为已经抽完
+    if XTool.IsTableEmpty(lottoGroupData) then
+        return false
     end
-    
-    return true
+
+    local drawData = lottoGroupData:GetDrawData()
+    return drawData ~= nil and drawData:IsLottoCountFinish()
 end
 
 ---@return boolean, number @是否有倒计时，剩余时间
@@ -367,17 +544,17 @@ function XWheelchairManualAgency:GetLeftTime()
 end
 
 function XWheelchairManualAgency:CheckIsCurActivityAllRewardGot()
-    -- 所有阶段奖励领取
-    if self:CheckAllPlanRewardIsGot() then
-        -- 所有BP奖励领取
-        if self:CheckCommonPassportAllGet() and self:CheckSeniorPassportAllGet() then
-            -- 所有教学任务奖励、礼包、卡池领取
-            if self:CheckCurActivityTeachingAllTaskRewardGot() and self:CheckCurActivityGiftPackAllSellOut() and self:CheckLottoAllDrawGot() then
-                return true
-            end
-        end
+    -- 当前没有有效的手册活动，不视为全部完成
+    if not XTool.IsNumberValid(self._Model:GetActivityId()) then
+        return false
     end
-    return false
+
+    -- 以下五项必须全部满足，才视为手册内容全部完成
+    return self:CheckAllPlanRewardIsGot()                  -- 1. 所有阶段奖励已领取
+        and self:CheckPassportCompletedForEntrance()      -- 2. BP 奖励满足入口关闭所要求的完成条件
+        and self:CheckLottoAllDrawGot()                   -- 3. 卡池已抽完
+        and self:CheckCurActivityTeachingAllTaskRewardGot() -- 4. 所有教学任务奖励已领取
+        and self:CheckCurActivityFreeGiftPackAllGot()      -- 5. 免费升级礼包已全部领取
 end
 --endregion
 
@@ -485,10 +662,21 @@ end
 
 --region Network
 function XWheelchairManualAgency:RequestWheelchairManualPurchase(manualId, cb)
-    if not XTool.IsNumberValid(manualId) then
+    local seniorManualId = self._Model:GetCurActivitySeniorManualId()
+
+    if not XTool.IsNumberValid(manualId) or manualId ~= seniorManualId then
+        if cb then
+            cb(false)
+        end
         return
     end
-    
+
+    if not self:CheckSeniorManualCanBuyWithTips() then
+        if cb then
+            cb(false)
+        end
+        return
+    end
     XNetwork.Call("WheelchairManualPurchaseRequest", { ManualId = manualId }, function(res)
         local success = res.Code == XCode.Success
 
@@ -565,7 +753,12 @@ end
 
 --region RPC
 function XWheelchairManualAgency:OnNotifyWheelchairManualActivity(data)
+    local wasPurchased = self._Model:GetIsSeniorManualUnLock()
     self._Model:UpdateManualData(data)
+    if wasPurchased ~= self._Model:GetIsSeniorManualUnLock() then
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_PASSPORTLIST)
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+    end
 
     if not XTool.IsTableEmpty(data) then
         --lotto数据要提前请求

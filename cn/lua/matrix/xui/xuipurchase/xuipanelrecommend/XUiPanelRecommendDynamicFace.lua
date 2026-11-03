@@ -21,6 +21,11 @@ function XUiPanelRecommendDynamicFace:OnClickPackage(package)
             return
         end
 
+        -- 埋点：点捆绑包子包开详情计时（B），序=该礼包注册序
+        -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+        if self.TrackHelper then
+            self.TrackHelper:StartDetailTimer(comboSubData.Name, self:_GetGiftOrder(package))
+        end
         --弹出捆绑包界面
         XLuaUiManager.Open("UiPurchaseBuyTips", comboSubData, function(_, _, payCount)
             self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
@@ -46,6 +51,11 @@ function XUiPanelRecommendDynamicFace:SetData(data, skipFunc, buyFinished)
 
     --一键购买
     self.BtnTongBlack:AddEventListener(function()
+        -- 埋点：一键购买整捆绑包开详情计时（B），序=首礼包注册序（无捆绑包数据不开）
+        -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+        if comboData and self.TrackHelper then
+            self.TrackHelper:StartDetailTimer(comboData.Name, self:_GetGiftOrder(firstPackage))
+        end
         XLuaUiManager.Open("UiPurchaseBuyTips", comboData, function(_, _, payCount)
             self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
         end, self.BuyFinished)

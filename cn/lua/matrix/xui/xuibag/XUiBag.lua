@@ -338,9 +338,7 @@ function XUiBag:OnDynamicTableEvent(event, index, grid)
             self.GridIndex = self.GridIndex + 1
         end, GridTimeAnimation, self.GridCount, 0)
 
-        XScheduleManager.ScheduleOnce(function()
-            XLuaUiManager.SetMask(false)
-        end, XScheduleManager.SECOND * 0.8)
+        XScheduleManagerPro.ScheduleOnce(XUiBag._OnGridAnimationFinishScheduleCb, self, XScheduleManagerPro.SECOND * 0.8)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
         grid:Recycle()
     end
@@ -877,4 +875,8 @@ end
 
 function XUiBag:OnCheckBtnCollectRed(count)
     self.BtnCollection:ShowReddot(count >= 0)
+end
+
+function XUiBag:_OnGridAnimationFinishScheduleCb()
+    XLuaUiManager.SetMask(false)
 end

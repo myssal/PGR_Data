@@ -166,7 +166,11 @@ function XUiPanelTaskCanLiver:GetTasks()
     end
 
     -- 额外的任务显示：来自其他系统，因为UI整合而放到一起
-    tasks = XMVCA.XReCallActivity:GetRegressionTaskDataList(tasks)
+
+    if not XMVCA.XItemRestrict:IsAllItemsReachMax(XEnumConst.ItemRestrict.Type.DrawCanLiver) then
+        tasks = XMVCA.XReCallActivity:GetRegressionTaskDataList(tasks)
+        tasks = XMVCA.XRegression4:GetCanLiverTaskList(tasks)
+    end
 
     -- 合并后最终再排序
     tasks = XDataCenter.TaskManager.FliterFinishedTaskData(tasks)
@@ -235,6 +239,7 @@ function XUiPanelTaskCanLiver:OnDynamicTableEvent(event, index, grid)
 
         local isSetUpdateWeeklyTime = self.CurrDrawCanLiverWeekTaskList and self.CurrDrawCanLiverWeekTaskList[data.Id]
         grid:SetIsUpdateWeeklyTime(isSetUpdateWeeklyTime)
+        grid:SetIsUpdateRegressionTime(data.Id ~= nil and XMVCA.XRegression4:IsCanLiverTask(data.Id))
         grid:SetTxtTaskLimitVisible(XMVCA.XItemRestrict:IsItemReachMaxByIndex(XEnumConst.ItemRestrict.Type.DrawCanLiver, 1))
 
         grid:ResetData(data)
@@ -247,9 +252,11 @@ function XUiPanelTaskCanLiver:OnDynamicTableEvent(event, index, grid)
 end
 
 ---@param grid XDynamicDrawCanLiverTask
----@param data XTaskData
+---@param data XTaskData|table 头节点
 function XUiPanelTaskCanLiver:ShowGridEx(grid, data)
-    -- 手动判断是不是回归任务
+    if not data.Id then
+        return
+    end
     local taskId = data.Id
 
     grid:SetExLabelShow("PanelDouble", XMVCA.XReCallActivity:CheckIsRegressionTaskById(taskId))

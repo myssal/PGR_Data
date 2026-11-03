@@ -156,8 +156,8 @@
         "UpProbability": "<color=#fee82a>100%</color>",
         "BottomText": "S级保底",
         "DrawRules": [
-            "<color=#ff5f2d>S级角色</color>",
-            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
         ],
         "IsCharacterImage": 1,
         "DrawName": "主题研发",
@@ -193,8 +193,8 @@
         "UpProbability": "<color=#fee82a>70%</color>",
         "BottomText": "S级保底",
         "DrawRules": [
-            "<color=#ff5f2d>S级角色</color>",
-            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
         ],
         "IsCharacterImage": 1,
         "DrawName": "降临狙击",
@@ -388,7 +388,11 @@
         "UpQuality": "<color=#fee82a>S级</color>",
         "UpProbability": "<color=#fee82a>100%</color>",
         "BottomText": "S级保底",
-        "IsNotSelectDefault": true
+        "IsNotSelectDefault": true,
+        "DrawRules": [
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
+        ]
     },
     {
         "Id": 18,
@@ -425,7 +429,11 @@
         "BottomText": "S级保底",
         "SpecialBottomMin": 80,
         "SpecialBottomMax": 100,
-        "IsNotSelectDefault": true
+        "IsNotSelectDefault": true,
+        "DrawRules": [
+            "<color=#ff5f2d>S级角色</color>",
+            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
+        ]
     },
     {
         "Id": 19,
@@ -587,6 +595,10 @@
             4,
             5,
             6
+        ],
+        "DrawRules": [
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
         ]
     },
     {
@@ -634,6 +646,10 @@
             4,
             5,
             6
+        ],
+        "DrawRules": [
+            "<color=#ff5f2d>S级角色</color>",
+            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
         ]
     },
     {
@@ -728,6 +744,10 @@
             4,
             5,
             6
+        ],
+        "DrawRules": [
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
         ]
     },
     {
@@ -774,6 +794,10 @@
             4,
             5,
             6
+        ],
+        "DrawRules": [
+            "<color=#ff5f2d>S级角色</color>",
+            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
         ]
     },
     {
@@ -999,8 +1023,8 @@
         "UpProbability": "<color=#fee82a>100%</color>",
         "BottomText": "S级保底",
         "DrawRules": [
-            "<color=#ff5f2d>S级角色</color>",
-            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
         ],
         "IsCharacterImage": 1,
         "DrawName": "淬炼研发",
@@ -1083,6 +1107,10 @@
         "UpQuality": "<color=#fee82a>S级</color>",
         "UpProbability": "<color=#fee82a>100%</color>",
         "BottomText": "S级保底",
+        "DrawRules": [
+            "<color=#26BBF9>S级角色</color>",
+            "<color=#26BBF9>10回</color>必出<color=#26BBF9>A级</color>或以上角色"
+        ],
         "IsCharacterImage": 1
     },
     {
@@ -1122,6 +1150,10 @@
         "BottomText": "S级保底",
         "SpecialBottomMin": 80,
         "SpecialBottomMax": 100,
+        "DrawRules": [
+            "<color=#ff5f2d>S级角色</color>",
+            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上角色"
+        ],
         "IsCharacterImage": 1
     },
     {
@@ -1146,7 +1178,11 @@
             "抽出六星武器时，如果没有抽到当前选中的目标武器，则会触发校准系统，下次抽出六星武器时，必定为当前选中的自选目标武器。（校准保底同名卡池继承）"
         ],
         "BottomText": "6星保底",
-        "IsShowFilter": 1
+        "IsShowFilter": 1,
+        "DrawRules": [
+            "<color=#ff5f2d>6星武器</color>",
+            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>5星</color>或以上武器"
+        ]
     },
     {
         "Id": 40,
@@ -1171,6 +1207,10 @@
         ],
         "UpType": "异界装备",
         "BottomText": "S级保底",
-        "IsShowFilter": 1
+        "IsShowFilter": 1,
+        "DrawRules": [
+            "<color=#ff5f2d>S级异界装备</color>",
+            "<color=#ff5f2d>10回</color>必出<color=#ff5f2d>A级</color>或以上辅助机"
+        ]
     }
 ]

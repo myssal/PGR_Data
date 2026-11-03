@@ -31,10 +31,7 @@ function XUiDrawRecord:OnStart(defaultDrawId, historyGroupInfos, optionKey)
 end
 
 function XUiDrawRecord:OnDestroy()
-    if self._DrdOpenTimeId then
-        XScheduleManager.UnSchedule(self._DrdOpenTimeId)
-        self._DrdOpenTimeId = nil
-    end
+    XScheduleManagerPro.UnSchedule(self.OnDrawListOpen, self)
 end
 
 --region 初始化
@@ -62,13 +59,8 @@ function XUiDrawRecord:InitDrawDropdown()
     -- 打开下拉框时，为了克隆，Unity会先激活Template，触发enable。之后再执行克隆并改名的操作。
     -- 而节点的数据同步在下一帧执行，因此需要隔一帧
     self.DrdTemplateBehaviour.LuaOnEnable = function()
-
-        if self._DrdOpenTimeId then
-            XScheduleManager.UnSchedule(self._DrdOpenTimeId)
-            self._DrdOpenTimeId = nil
-        end
-
-        self._DrdOpenTimeId = XScheduleManager.ScheduleNextFrame(handler(self, self.OnDrawListOpen))
+        -- Pro 同键（handler+handlerObj）后写覆盖，重复注册无需先取消
+        XScheduleManagerPro.ScheduleNextFrame(self.OnDrawListOpen, self)
     end
 
     local dropdownDataList = XDataCenter.DrawManager.GetDisplayOptionsForRecord(self.HistoryGroupInfos)

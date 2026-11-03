@@ -81,6 +81,7 @@ TaskType = {
     DlcMouseHunter = 96, -- 躲猫猫
     DevilMayCryDraw = 102, -- 鬼泣联动卡池
     DateALiveDraw = 114, -- 约战联动卡池
+    SkyTower = 118, --通天塔
 }
 
 TaskTag = {
@@ -222,6 +223,8 @@ XTaskManagerCreator = function()
 
     --音频解密
     local LivWarmSoundsActivityTaskData = {}
+    --通天塔
+    local SkyTowerTaskData = {}
     
     local TaskResultDataCache = {}
     local _IsInit = false
@@ -661,6 +664,11 @@ XTaskManagerCreator = function()
             local taskType = XTaskConfig.GetTaskType(key)
 
             return taskType == XTaskManager.TaskType.DlcMouseHunter, key, value
+        end)
+        SkyTowerTaskData = XLazy.ApplyLazyerSelector(TotalTaskData, function(key, value)
+            local taskType = XTaskConfig.GetTaskType(key)
+
+            return taskType == XTaskManager.TaskType.SkyTower, key, value
         end)
         TaskDataGroup = XLazy.ApplyLazyerClassifier(TotalTaskData, function(key, value)
             local taskType = XTaskConfig.GetTaskType(key)
@@ -2136,6 +2144,22 @@ XTaskManagerCreator = function()
         return taskDatas
     end
     
+    ---@param groupId number 任务组Id
+    ---@param taskDatas table|nil 复用表
+    ---@return table
+    function XTaskManager.GetTaskListByGroupId(groupId, taskDatas)
+        taskDatas = taskDatas or {}
+
+        for _, taskId in ipairs(XTaskConfig.GetTaskIdsByGroupId(groupId)) do
+            local taskData = XTaskManager.GetTaskDataById(taskId)
+            if CheckTask(taskData) then
+                tableInsert(taskDatas, taskData)
+            end
+        end
+
+        return taskDatas
+    end
+
     function XTaskManager.CheckTimeLimitTaskAnyCanFinishByGroupId(groupId)
         local timeLimitTaskCfg = groupId ~= 0 and XTaskConfig.GetTimeLimitTaskCfg(groupId)
         if not timeLimitTaskCfg then
@@ -2428,6 +2452,8 @@ XTaskManagerCreator = function()
             datas = DateALiveDrawTaskList
         elseif taskType == XTaskManager.TaskType.DlcMouseHunter then
             datas = DlcMouseHunterTaskData
+        elseif taskType == XTaskManager.TaskType.SkyTower then
+            datas = SkyTowerTaskData
         elseif taskType then
             datas = TaskDataGroup[taskType] or {}
         end
@@ -2764,6 +2790,8 @@ XTaskManagerCreator = function()
                 DateALiveDrawTaskList[value.Id] = value
             elseif taskType == XTaskManager.TaskType.DlcMouseHunter then
                 DlcMouseHunterTaskData[value.Id] = value
+            elseif taskType == XTaskManager.TaskType.SkyTower then
+                SkyTowerTaskData[value.Id] = value
             else
                 if not TaskDataGroup[taskType] then
                     TaskDataGroup[taskType] = {}
@@ -2865,6 +2893,8 @@ XTaskManagerCreator = function()
             taskList = DateALiveDrawTaskList
         elseif taskType == XTaskManager.TaskType.DlcMouseHunter then
             taskList = DlcMouseHunterTaskData
+        elseif taskType == XTaskManager.TaskType.SkyTower then
+            taskList = SkyTowerTaskData
         else
             taskList = TaskDataGroup[taskType]
         end

@@ -181,6 +181,7 @@ XNpcAttribType = {
     AllSourceDamageMagic3ChangeAmpP = 178,  --全来源冰元素伤害增幅
     AllSourceDamageMagic4ChangeAmpP = 179,  --全来源暗元素伤害增幅
     AllSourceDamageMagic5ChangeAmpP = 180,  --全来源空元素伤害增幅
+    DamageConversionP = 181,  --伤害转化倍率
     
-    End = 181, --结束标志
+    End = 182, --结束标志
 }

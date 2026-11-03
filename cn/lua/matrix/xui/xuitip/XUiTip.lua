@@ -131,9 +131,14 @@ function XUiTip:OnBtnBackClick()
     self:Close()
 end
 
-function XUiTip:OnBtnGetClick()
+function XUiTip:IsGetButtonBlocked()
     local isShieldBusiness = XMVCA.XBigWorldGamePlay:IsInGame() and XMVCA.XBigWorldFunction:GetShieldOfMainBusiness()
-    if not isShieldBusiness then
+    local isUiBlocked = XMVCA:IsUiBlocked(XEnumConst.UiBlockType.ItemTipGet)
+    return isUiBlocked or isShieldBusiness
+end
+
+function XUiTip:OnBtnGetClick()
+    if not self:IsGetButtonBlocked() then
         XLuaUiManager.Open("UiSkip", self.TemplateId, function()
             self:Close()
         end, self.HideSkipBtn)
@@ -225,8 +230,7 @@ function XUiTip:Refresh(data)
     -- 获取途径按钮
 
     local skipIdParams = XGoodsCommonManager.GetGoodsSkipIdParams(self.TemplateId)
-    local isShieldBusiness = XMVCA.XBigWorldGamePlay:IsInGame() and XMVCA.XBigWorldFunction:GetShieldOfMainBusiness()
-    if skipIdParams and #skipIdParams > 0 and not isShieldBusiness then
+    if skipIdParams and #skipIdParams > 0 and not self:IsGetButtonBlocked() then
         self:SetUiActive(self.BtnGet, true)
     end
 
@@ -421,8 +425,7 @@ function XUiTip:SetTempData(data)
 
     -- 获取途径按钮
     local skipIdParams = data.TemplateId and XGoodsCommonManager.GetGoodsSkipIdParams(data.TemplateId)
-    local isShieldBusiness = XMVCA.XBigWorldGamePlay:IsInGame() and XMVCA.XBigWorldFunction:GetShieldOfMainBusiness()
-    if skipIdParams and #skipIdParams > 0 and not isShieldBusiness then
+    if skipIdParams and #skipIdParams > 0 and not self:IsGetButtonBlocked() then
         self.TemplateId = data.TemplateId
         self:SetUiActive(self.BtnGet, true)
     end

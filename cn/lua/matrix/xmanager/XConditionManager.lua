@@ -1785,6 +1785,11 @@ PlayerCondition = {
             return isInTime, condition.Desc
         end
     end,
+    [17438] = function(condition)
+        local activityId = condition.Params[1]
+        local isOpen = XMVCA.XWheelchairManual:GetIsOpen(activityId, true)
+        return isOpen, condition.Desc
+    end,
     
     --region 2048玩法 Game2048
     [10256] = function(condition)
@@ -2045,6 +2050,10 @@ PlayerCondition = {
     [10224] = function(condition)
         -- 回归3.0活动开启
         return XDataCenter.Regression3rdManager.IsOpen()
+    end,
+    [23601] = function(condition)
+        -- 回归4活动开启（注意：23401 已被超限启航占用，勿混用）
+        return XMVCA.XRegression4:IsOpen()
     end,
     [10225] = function(condition)
         -- 生日活动开启
@@ -2987,6 +2996,30 @@ PlayerCondition = {
             end
         end
         return false, condition.Desc
+    end,
+    --endregion
+
+    --region 通天塔
+    [23501] = function(condition)
+        -- 通天塔建造到指定楼层后解锁
+        local floorId = condition.Params[1]
+        return XMVCA.XSkyTower:CheckConditionFloorBuilt(floorId), condition.Desc
+    end,
+    [23502] = function(condition)
+        -- 通天塔达到指定等级后解锁
+        local needLv = condition.Params[1]
+        return XMVCA.XSkyTower:CheckConditionTowerLevel(needLv), condition.Desc
+    end,
+    [23503] = function(condition)
+        -- 通天塔员工达到指定等级后解锁，角色Id填0表示不限角色
+        local characterId = condition.Params[1]
+        local needLv = condition.Params[2]
+        return XMVCA.XSkyTower:CheckConditionCharacterLevel(characterId, needLv), condition.Desc
+    end,
+    [23504] = function(condition)
+        -- 通天塔事件或订单完成后解锁
+        local performId = condition.Params[1]
+        return XMVCA.XSkyTower:CheckConditionPerformFinish(performId), condition.Desc
     end,
     --endregion
 }

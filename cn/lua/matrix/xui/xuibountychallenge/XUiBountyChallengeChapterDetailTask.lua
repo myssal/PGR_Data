@@ -139,12 +139,15 @@ function XUiBountyChallengeChapterDetailTask:PlayStartAnimation(index)
     end
     
     self:StopAnimation('TaskEnable')
-    local animTimeId = XScheduleManager.ScheduleOnce(function()
-        self:PlayAnimation('TaskEnable')
-    end, fixDelayTime)
+    XScheduleManagerPro.ScheduleOnce(self._OnPlayStartAnimationScheduleCb, self, fixDelayTime)
     
-    self._TweenAnimationAgency:_AddTimerId(animTimeId)
 end
 
+function XUiBountyChallengeChapterDetailTask:OnDestroy()
+    XScheduleManagerPro.UnSchedule(self._OnPlayStartAnimationScheduleCb, self)
+end
 
+function XUiBountyChallengeChapterDetailTask:_OnPlayStartAnimationScheduleCb()
+        self:PlayAnimation('TaskEnable')
+end
 return XUiBountyChallengeChapterDetailTask

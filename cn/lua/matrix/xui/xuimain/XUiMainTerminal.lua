@@ -53,7 +53,7 @@ local XUiMainPanelBase = require("XUi/XUiMain/XUiMainPanelBase")
 local XUiMainTerminal = XClass(XUiMainPanelBase, "XUiMainTerminal")
 
 -- 一分钟
-local Minute = XScheduleManager.SECOND * 60
+local Minute = XScheduleManagerPro.SECOND * 60
 -- Unity Time
 local CsTime = CS.UnityEngine.Time
 -- 音乐图标 旋转速度
@@ -117,22 +117,17 @@ function XUiMainTerminal:_SetEvent(flag)
         XEventManager.AddEventListener(XEventId.EVENT_SIGN_IN_FIVE_OCLOCK_REFRESH, self.RefreshGridTips, self)
         XEventManager.AddEventListener(XEventId.EVENT_MAINUI_TERMINAL_NEED_REFRESH, self.RefreshGridTips, self)
         XEventManager.AddEventListener(XEventId.EVENT_MUSIC_PLAYER_CHANGE, self._OnMusicPlayerChange, self)
-        if self._TimerId then
-            XScheduleManager.UnSchedule(self._TimerId)
-            self._TimerId = nil
-        end
-        self._TimerId = XScheduleManager.ScheduleForever(function()
-            self:RefreshTime()
-        end, Minute)
+        XScheduleManagerPro.ScheduleForever(self._OnRefreshTimeTimer, self, Minute)
     else
         XEventManager.RemoveEventListener(XEventId.EVENT_SIGN_IN_FIVE_OCLOCK_REFRESH, self.RefreshGridTips, self)
         XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_TERMINAL_NEED_REFRESH, self.RefreshGridTips, self)
         XEventManager.RemoveEventListener(XEventId.EVENT_MUSIC_PLAYER_CHANGE, self._OnMusicPlayerChange, self)
-        if self._TimerId then
-            XScheduleManager.UnSchedule(self._TimerId)
-            self._TimerId = nil
-        end
+        XScheduleManagerPro.UnSchedule(self._OnRefreshTimeTimer, self)
     end
+end
+
+function XUiMainTerminal:_OnRefreshTimeTimer()
+    self:RefreshTime()
 end
 
 function XUiMainTerminal:_OnMusicPlayerChange()

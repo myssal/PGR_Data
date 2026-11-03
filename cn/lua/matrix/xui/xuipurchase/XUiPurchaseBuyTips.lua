@@ -19,7 +19,6 @@ local UpdateTimerTypeEnum = {
     SettOff = 1,
     SettOn = 2
 }
-local CurrentSchedule = nil
 -- v1.28 采购优化-购买CD
 local PurchaseBuyPayCD = CS.XGame.ClientConfig:GetInt("PurchaseBuyPayCD") / 1000
 
@@ -892,23 +891,13 @@ function XUiPurchaseBuyTips:StartTimer()
         return
     end
 
-    if CurrentSchedule then
-        XScheduleManager.UnSchedule(CurrentSchedule)
-        CurrentSchedule = nil
-    end
-
-    CurrentSchedule = XScheduleManager.ScheduleForever(function()
-        self:UpdateTimer()
-    end, 1000)
+    XScheduleManagerPro.ScheduleForever(self.UpdateTimer, self, 1000)
     self.IsTimerStart = true
 end
 
 function XUiPurchaseBuyTips:DestroyTimer()
-    if CurrentSchedule then
-        XScheduleManager.UnSchedule(CurrentSchedule)
-        CurrentSchedule = nil
-        self.IsTimerStart = false
-    end
+    XScheduleManagerPro.UnSchedule(self.UpdateTimer, self)
+    self.IsTimerStart = false
 end
 
 function XUiPurchaseBuyTips:UpdateTimer()

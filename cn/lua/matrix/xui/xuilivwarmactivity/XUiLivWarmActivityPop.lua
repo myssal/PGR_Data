@@ -277,19 +277,11 @@ function XUiLivWarmActivityPop:StartActivityTimer()
     end
 
     self:RefreshActivityTime()
-    self.ActivityTimer = XScheduleManager.ScheduleForever(function() 
-        if not XDataCenter.LivWarmActivityManager.CheckActivityIsOpen() then
-            return
-        end
-        self:RefreshActivityTime()
-    end, XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleForever(self._OnRefreshActivityTimeScheduleCb, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiLivWarmActivityPop:StopActivityTimer()
-    if self.ActivityTimer then
-        XScheduleManager.UnSchedule(self.ActivityTimer)
-        self.ActivityTimer = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnRefreshActivityTimeScheduleCb, self)
 end
 
 function XUiLivWarmActivityPop:RefreshActivityTime()
@@ -747,4 +739,11 @@ end
 function XUiLivWarmActivityPop:RefreshPanelEntranceRedPoint()
     local result = XDataCenter.LivWarmSoundsActivityManager.CheckRedPoint()
     self.PanelEntrance:ShowReddot(result)
+end
+
+function XUiLivWarmActivityPop:_OnRefreshActivityTimeScheduleCb()
+    if not XDataCenter.LivWarmActivityManager.CheckActivityIsOpen() then
+        return
+    end
+    self:RefreshActivityTime()
 end

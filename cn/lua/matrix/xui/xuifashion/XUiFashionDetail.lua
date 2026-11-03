@@ -293,7 +293,6 @@ function XUiFashionDetail:InitPriceHandler()
 end
 
 function XUiFashionDetail:ShowBuyPrice()
-    local isMoneyEnough = self:_CheckBuyEnough()
     
     if self.IsEnableGroupSales then
         local dataDict = {}
@@ -314,13 +313,28 @@ function XUiFashionDetail:ShowBuyPrice()
         end
         local totalPrice = self._PriceHandlers.TotalPrice[gainType](datas)
         local realPrice = self._PriceHandlers.RealPrice[gainType](datas)
+        -- 套装货币 Id 按 gainType 分派取首个待购项：礼包(purchase) datas 为数组，取首件 ConsumeId；
+        -- 商店(shop) datas 为以商品数据为 key 的字典，取首商品 ConsumeList[1].Id（与购买流程扣费口径一致）。
+        -- 充足性须按套装总价 + 套装货币判断：沿用单件口径会在单件价足够而套装总价不足时误判足够，红字不触发。
+        local consumeId
+        if gainType == XEnumConst.FashionSuit.GainType.Shop then
+            local goodsData = next(datas)
+            consumeId = goodsData.ConsumeList[1].Id
+        else
+            consumeId = datas[1].ConsumeId
+        end
+        local isMoneyEnough = not XTool.IsNumberValidEx(realPrice)
+                or not XTool.IsNumberValidEx(consumeId)
+                or XDataCenter.ItemManager.GetCount(consumeId) >= realPrice
 
         local readCountStr = isMoneyEnough and tostring(realPrice) or XUiHelper.GetText("PurchaseFashionDetailCoinNotEnough", realPrice)
 
         self.BtnBuy:SetNameByGroup(0, readCountStr)
         self.BtnBuy:SetNameByGroup(1, totalPrice)
-        self.BtnBuy:ActiveTextByGroup(1, XTool.IsNumberValid(totalPrice))
+        -- 仅当有折扣（realPrice < totalPrice）时才显示划线原价，避免无折扣时重复显示与原价相同的数字
+        self.BtnBuy:ActiveTextByGroup(1, XTool.IsNumberValid(totalPrice) and realPrice < totalPrice)
     else
+        local isMoneyEnough = self:_CheckBuyEnough()
         local readCountStr = isMoneyEnough and tostring(self.BuyData.ItemCount) or XUiHelper.GetText("PurchaseFashionDetailCoinNotEnough", self.BuyData.ItemCount)
         
         self.BtnBuy:SetNameByGroup(0, readCountStr)

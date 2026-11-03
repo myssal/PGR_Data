@@ -1,38 +1,38 @@
 [
     {
         "Id": 1,
-        "Desc": "能跑起来的代码，良性代码块的数量是判断是否抢险成功的重要指标。",
+        "Desc": "屏幕色彩的基础载体，回收足量像素豆即可通关。",
         "Type": 1,
-        "Name": "良性代码块",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon07.png"
+        "Name": "像素豆",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon07.png"
     },
     {
         "Id": 2,
-        "Desc": "收集指定数量良性代码块后，进入即可结束工程。",
+        "Desc": "回收足够像素块激活，进入后可离开当前关卡。",
         "Type": 2,
-        "Name": "逻辑块结束点",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon15.png"
+        "Name": "回路信标",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon15.png"
     },
     {
         "Id": 3,
-        "Desc": "拾取后可恢复生命。",
+        "Desc": "跨世纪的祝福，拾取后可恢复体力。",
         "Type": 3,
-        "Name": "语法高亮",
+        "Name": "世纪心晴",
         "Params": [
             1
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon04.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon04.png"
     },
     {
         "Id": 4,
-        "Desc": "进入追击阶段后可拾取，拾取后短时间内可以通过触碰击杀怪物。",
+        "Desc": "拾取后，碰到的病毒将被强制删除。",
         "Type": 4,
-        "Name": "故障排除模式",
+        "Name": "绮幻光波",
         "Params": [
             5,
             10
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon12.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon12.png"
     },
     {
         "Id": 5,
@@ -41,16 +41,15 @@
         "Name": "加速冲刺",
         "Params": [
             5
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon14.png"
+        ]
     },
     {
         "Id": 6,
-        "Desc": "最常见，最好排障的报错，根据固定路线巡逻。",
+        "Desc": "最常见的屏幕杂讯，沿着固定像素网格爬行。",
         "Type": 6,
-        "Name": "语法报错",
+        "Name": "失真噪点",
         "Speed": 55,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon02.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon02.png"
     },
     {
         "Id": 7,
@@ -61,8 +60,7 @@
         "TurningDuration": 1,
         "AlertX": 4,
         "AlertY": 4,
-        "AlertVisibility": true,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon05.png"
+        "AlertVisibility": true
     },
     {
         "Id": 8,
@@ -76,8 +74,7 @@
             90,
             3,
             3
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon03.png"
+        ]
     },
     {
         "Id": 9,
@@ -89,8 +86,7 @@
             5,
             35,
             2
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon20.png"
+        ]
     },
     {
         "Id": 10,
@@ -101,67 +97,65 @@
         "Params": [
             2,
             1
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon08.png"
+        ]
     },
     {
         "Id": 11,
         "Desc": "食物怪",
         "Type": 11,
         "Name": "食物",
-        "Speed": 30,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon06.png"
+        "Speed": 30
     },
     {
         "Id": 12,
-        "Desc": "通过触碰，可以在相同颜色的断点间传送。",
+        "Desc": "跃迁通道，进入后可在同色节点间跳转。",
         "Type": 12,
-        "Name": "循环断点",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon11.png"
+        "Name": "光点跃迁",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon11.png"
     },
     {
         "Id": 13,
-        "Desc": "很像另一款游戏的会出现的存在，会根据固定路线巡逻，吃掉代码块后会变长。",
+        "Desc": "能首尾互换的虫形病毒，吃掉像素豆后身躯变长。",
         "Type": 13,
-        "Name": "栈溢出",
+        "Name": "千禧虫",
         "Speed": 60,
         "Params": [
             7
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon03.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon03.png"
     },
     {
         "Id": 14,
-        "Desc": "报错界的大胃袋，开局会高速吞噬良性代码块，吃饱后会降低移速，无固定路线。",
+        "Desc": "疾速游走的高危病毒，吃饱后速度变缓。",
         "Type": 14,
-        "Name": "内存泄漏",
+        "Name": "贪噬代码",
         "Speed": 80,
         "Params": [
             55,
             12
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon05.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon05.png"
     },
     {
         "Id": 15,
-        "Desc": "拾取后，可令所有报错移动速度降低，更好排查问题。",
+        "Desc": "拾取后，病毒掉帧卡顿，行动变缓。",
         "Type": 15,
-        "Name": "单步调试",
+        "Name": "过载断帧",
         "Params": [
             5000,
             5
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon10.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon10.png"
     },
     {
         "Id": 16,
-        "Desc": "拾取后，可在持续时间内提升移动速度。",
+        "Desc": "装配光能的引擎，拾取后速度提升。",
         "Type": 16,
-        "Name": "快速遍历",
+        "Name": "镭射驱动",
         "Params": [
             5000,
             5
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon14.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon14.png"
     }
 ]

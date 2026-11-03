@@ -46,6 +46,9 @@ XPurchaseConfigs.LittleYKID = CS.XGame.Config:GetInt("LittleYKPurchasePackageId"
 -- 英文服月卡C ID
 XPurchaseConfigs.EnYKCID = CS.XGame.Config:GetInt("YKPurchasePackageEnCID")
 
+-- 回归月卡续费礼包 Id
+XPurchaseConfigs.RegressionYKID = CS.XGame.Config:GetInt("Regression4YKPurchaseGiftId")
+
 XPurchaseConfigs.PurchaseDataConfig = {
     Pay = 1, --充值
     LB = 2, --礼包
@@ -216,9 +219,9 @@ end
 function XPurchaseConfigs.IsYKID(id)
     -- 海外月卡Id
     if not XOverseaManager.IsENRegion() then
-        return id == XPurchaseConfigs.YKID or id == XPurchaseConfigs.LittleYKID
+        return id == XPurchaseConfigs.YKID or id == XPurchaseConfigs.LittleYKID or id == XPurchaseConfigs.RegressionYKID
     else
-        return id == 83028 or id == XPurchaseConfigs.EnYKCID or id == XPurchaseConfigs.LittleYKID
+        return id == 83028 or id == XPurchaseConfigs.EnYKCID or id == XPurchaseConfigs.LittleYKID or id == XPurchaseConfigs.RegressionYKID
     end
 end
 

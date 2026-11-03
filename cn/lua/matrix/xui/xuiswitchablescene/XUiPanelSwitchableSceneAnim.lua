@@ -90,6 +90,11 @@ function XUiPanelSwitchableSceneAnim:Play(sceneId, sceneTran)
     -- 设置场景
     local proxyType = XMVCA.XSwitchableScene:GetSwitchableSceneProxyTypeById(sceneId, true)
 
+    -- 切到非音乐场景时恢复器乐音轨，关闭界面时保留当前播放。
+    if not XMVCA.XMusicScene:IsMusicScene(sceneId) then
+        XMVCA.XMusicScene:ResetMainMusicSourceAisac()
+    end
+
     if proxyType then
         self._Player:SetScene(sceneId, sceneTran, proxyType)
 
@@ -124,6 +129,10 @@ function XUiPanelSwitchableSceneAnim:AutoPlay(sceneId, sceneTran)
     
     -- 设置场景
     local proxyType = XMVCA.XSwitchableScene:GetSwitchableSceneProxyTypeById(sceneId, true)
+
+    if not XMVCA.XMusicScene:IsMusicScene(sceneId) then
+        XMVCA.XMusicScene:ResetMainMusicSourceAisac()
+    end
 
     if proxyType then
         self._Player:SetScene(sceneId, sceneTran, proxyType)

@@ -352,18 +352,13 @@ function XPunishaarFightControl:CollectBattleStats()
 end
 
 function XPunishaarFightControl:_StopUpdaterTimer()
-    if self._UpdaterTimeId then
-        XScheduleManager.UnSchedule(self._UpdaterTimeId)
-        self._UpdaterTimeId = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnStartUpdaterTimerScheduleCb, self)
 end
 
 function XPunishaarFightControl:_StartUpdaterTimer()
     self:_StopUpdaterTimer()
 
-    self._UpdaterTimeId = XScheduleManager.ScheduleForever(function()
-        self._LogicUpdater:Update(XLuaTime.deltaTime)
-    end, 0)
+    XScheduleManagerPro.ScheduleForever(self._OnStartUpdaterTimerScheduleCb, self, 0)
 end
 --endregion
 
@@ -379,5 +374,9 @@ function XPunishaarFightControl:OnResumeEvent()
 end
 
 --endregion
+
+function XPunishaarFightControl:_OnStartUpdaterTimerScheduleCb()
+    self._LogicUpdater:Update(XLuaTime.deltaTime)
+end
 
 return XPunishaarFightControl

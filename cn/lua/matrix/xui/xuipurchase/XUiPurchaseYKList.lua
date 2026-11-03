@@ -13,9 +13,14 @@ function XUiPurchaseYKListItem:Ctor(ui, notEnoughCb)
 end
 
 ---@param data XPurchasePackage
-function XUiPurchaseYKListItem:SetData(data, finishedFunc)
+---@param finishedFunc function|nil
+---@param trackReportFunc function|nil 埋点：注入的详情计时回调（来自根界面 helper）
+---@param giftOrder number 埋点：月卡在 datas 排序后的实时序
+function XUiPurchaseYKListItem:SetData(data, finishedFunc, trackReportFunc, giftOrder)
     self.PurchasePackage = data
     self.FinishedFunc = finishedFunc
+    self.TrackReportFunc = trackReportFunc
+    self.TrackGiftOrder = giftOrder
     self.YKUiItemConfig = XPurchaseConfigs.GetPurchasePackageYKUiConfig(data:GetId())
     local remainDay = not XOverseaManager.IsJP_KR_ENRegion() and data:GetDailyRewardRemainDay() or data:GetDailyRewardRemainDay() - 1
     if remainDay < 0 then
@@ -122,6 +127,10 @@ function XUiPurchaseYKListItem:OnBtnBuyClicked()
             self.NotEnoughCb(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
         end
     end
+    -- 埋点：点月卡开详情计时（B），序=注入的 datas 实时序
+    if self.TrackReportFunc then
+        self.TrackReportFunc(self.PurchasePackage:GetName(), self.TrackGiftOrder or 1)
+    end
     self.PurchaseManager.OpenPurchaseBuyUiByPurchasePackage(self.PurchasePackage, notEnoughCb, nil, buyFnishedFunc)
 end
 
@@ -173,7 +182,9 @@ function XUiPurchaseYKList:OnRefresh(uiType)
 
     for i = 1, math.min(#datas, #placeholders) do
         local item = XUiPurchaseYKListItem.New(placeholders[i], self.NotEnoughCb)
-        item:SetData(datas[i], handler(self, self.OnRefresh))
+        -- 埋点：注入详情计时回调与 datas 序（i=SortWeight 排后实时序）
+        -- 宿主无 TrackHelper 时传 nil（item 侧已对回调判空）
+        item:SetData(datas[i], handler(self, self.OnRefresh), self.UiRoot.TrackHelper and self.UiRoot.TrackHelper:GetReportFunc(), i)
     end
 
     if self.IsEnableDoubleYK() then

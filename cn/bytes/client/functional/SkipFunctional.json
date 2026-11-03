@@ -2276,11 +2276,37 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 40205,
+        "Origin": 2,
+        "UiName": "UiRegression4AutoWindow",
+        "ParamId": 206,
+        "Explain": "v4.8回归活动4期",
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 40206,
         "Origin": 2,
         "UiName": "UiAutoWindow",
         "ParamId": 207,
         "Explain": "4.8跨4.9预热打脸",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40207,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 208,
+        "Explain": "4.9莱亚特效皮",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40208,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 209,
+        "Explain": "4.9小梅特效皮",
         "ConditionId": 1050153,
         "IsHideFunc": true
     },
@@ -3554,6 +3580,15 @@
         "UiName": "UiSignBanner",
         "ParamId": 119,
         "Explain": "【每次新建】v4.8五日周卡签到弹窗跳转",
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 50128,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 120,
+        "Explain": "4.9版本签到",
+        "TimeId": 51910,
         "IsHideFunc": true
     },
     {
@@ -6165,6 +6200,7 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "主线 - 第十七章（查询Share-Fuben-Mainline-Chapter.tab，填写章节第一关Id）",
+        "ConditionId": 1050153,
         "CustomParams": [
             0,
             10170101
@@ -6595,6 +6631,18 @@
         "FunctionalId": 10308,
         "CustomParams": [
             1043
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 538,
+        "Origin": 7,
+        "UiName": "SkipToMainLine2",
+        "Explain": "新主线第四十四章",
+        "ConditionId": 1050153,
+        "FunctionalId": 10308,
+        "CustomParams": [
+            1044
         ],
         "IsHideFunc": true
     },
@@ -11864,6 +11912,7 @@
         "Origin": 7,
         "UiName": "SkipTRPGMain",
         "Explain": "主线 - 第13章（查询Share-Fuben-Mainline-Chapter.tab，填写章节第一关Id）",
+        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "IsHideFunc": true
     },
@@ -11905,6 +11954,7 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "主线 - 第17章（查询Share-Fuben-Mainline-Chapter.tab，填写章节第一关Id）",
+        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             0,
@@ -13056,6 +13106,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 7146,
+        "Origin": 7,
+        "UiName": "SkipToPartnerTeachingChapter",
+        "Explain": "前往辅助机教学试玩-第三十九章",
+        "FunctionalId": 1801,
+        "CustomParams": [
+            39
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 7200,
         "Origin": 1,
         "UiName": "UiNewFuben",
@@ -13109,134 +13170,123 @@
     },
     {
         "SkipId": 7205,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7206,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "前往涂装卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            2,
             2
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7207,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往联动卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             19
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7208,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往降临卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             12
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7209,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往主题卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7210,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往SP卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7211,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往武器狙击",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             4
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7212,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往随行支援单位研发",
         "FunctionalId": 401,
         "StartTime": "2021/4/15 11:00",
         "CustomParams": [
-            1,
             22
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7213,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往活动限定研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             23
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7214,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "涂装研发",
         "FunctionalId": 401,
         "CustomParams": [
-            2,
             2
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7215,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "周年限定研发",
         "FunctionalId": 401,
         "TimeId": 42723,
         "CustomParams": [
-            1,
             17
         ],
         "IsHideFunc": true
@@ -13255,50 +13305,44 @@
     },
     {
         "SkipId": 7217,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往初夏限定研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             27
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7218,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往淬炼主题卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             35
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7219,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "前往源树脉络辅助机研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            22,
             7064
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7220,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "前往狂三联动异界装备研发卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            40,
             7068
         ],
         "IsHideFunc": true
@@ -13544,12 +13588,11 @@
     },
     {
         "SkipId": 7804,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往研发（A成员）",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -13636,12 +13679,11 @@
     },
     {
         "SkipId": 7815,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "前往研发（A成员）",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -14116,14 +14158,10 @@
     },
     {
         "SkipId": 8009,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "前往研发",
         "FunctionalId": 401,
-        "CustomParams": [
-            1,
-            1
-        ],
         "IsHideFunc": true
     },
     {
@@ -16621,8 +16659,6 @@
         "StartTime": "2023/8/24 18:00",
         "CloseTime": "2023/9/22 9:59",
         "CustomParams": [
-            1,
-            25,
             5508
         ],
         "IsHideFunc": true
@@ -16653,8 +16689,6 @@
         "StartTime": "2025/5/22 7:00",
         "CloseTime": "2025/7/3 5:00",
         "CustomParams": [
-            1,
-            31,
             5608
         ],
         "IsHideFunc": true
@@ -16668,8 +16702,6 @@
         "StartTime": "2025/5/22 7:00",
         "CloseTime": "2025/7/3 5:00",
         "CustomParams": [
-            1,
-            29,
             5609
         ],
         "IsHideFunc": true
@@ -16683,8 +16715,6 @@
         "StartTime": "2025/5/22 7:00",
         "CloseTime": "2025/7/3 5:00",
         "CustomParams": [
-            1,
-            34,
             7049
         ],
         "IsHideFunc": true
@@ -17706,6 +17736,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 19085,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "Explain": "前往成员功能",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1431003
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 20000,
         "Origin": 1,
         "UiName": "UiNewFuben",
@@ -17804,13 +17845,12 @@
     },
     {
         "SkipId": 20010,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "主题限定研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            15
+            11
         ],
         "IsHideFunc": true
     },
@@ -17950,12 +17990,11 @@
     },
     {
         "SkipId": 20023,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "独域机体研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
@@ -18839,6 +18878,7 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "主线 - 第十七章（查询Share-Fuben-Mainline-Chapter.tab，填写章节第一关Id）",
+        "ConditionId": 1050153,
         "CustomParams": [
             0,
             10170101
@@ -19091,13 +19131,10 @@
     },
     {
         "SkipId": 20131,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "前往研发",
         "FunctionalId": 401,
-        "CustomParams": [
-            1
-        ],
         "IsHideFunc": true
     },
     {
@@ -20234,7 +20271,7 @@
         "Explain": "新角色主题试玩（33期之后，修改期数）",
         "FunctionalId": 10325,
         "CustomParams": [
-            52
+            53
         ],
         "IsHideFunc": true
     },
@@ -20287,14 +20324,13 @@
     },
     {
         "SkipId": 20240,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【伊什梅尔·幻日】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2024/11/7 7:00",
         "CloseTime": "2024/12/19 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20448,14 +20484,13 @@
     },
     {
         "SkipId": 20253,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【赛琳娜·希声】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/1/23 7:00",
         "CloseTime": "2025/3/6 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20583,14 +20618,13 @@
     },
     {
         "SkipId": 20265,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【洁塔薇·破晓】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/3/6 7:00",
         "CloseTime": "2025/4/10 7:00",
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -20631,14 +20665,13 @@
     },
     {
         "SkipId": 20269,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【薇拉·灼惘】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/4/10 7:00",
         "CloseTime": "2025/5/22 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20713,8 +20746,6 @@
         "StartTime": "2025/5/22 7:00",
         "CloseTime": "2025/7/3 5:00",
         "CustomParams": [
-            1,
-            31,
             5608
         ],
         "IsHideFunc": true
@@ -20728,8 +20759,6 @@
         "StartTime": "2025/5/22 7:00",
         "CloseTime": "2025/7/3 5:00",
         "CustomParams": [
-            1,
-            29,
             5609
         ],
         "IsHideFunc": true
@@ -20784,14 +20813,13 @@
     },
     {
         "SkipId": 20281,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【比安卡·晖暮】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/7/3 7:00",
         "CloseTime": "2025/8/21 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20936,14 +20964,13 @@
     },
     {
         "SkipId": 20294,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【斜奏·裁律】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/8/21 7:00",
         "CloseTime": "2025/9/25 5:00",
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -21012,14 +21039,13 @@
     },
     {
         "SkipId": 20300,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【维罗妮卡·铮骨】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/9/25 7:00",
         "CloseTime": "2025/11/13 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21077,14 +21103,13 @@
     },
     {
         "SkipId": 20305,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【神丽芙】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/11/13 5:00",
         "CloseTime": "2025/12/22 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21164,14 +21189,13 @@
     },
     {
         "SkipId": 20312,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【布偶熊】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/12/23 5:00",
         "CloseTime": "2026/2/2 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21315,14 +21339,13 @@
     },
     {
         "SkipId": 20324,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.3涅缇娅】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/3/17 5:00",
         "CloseTime": "2026/4/21 5:00",
         "CustomParams": [
-            1,
             35
         ],
         "IsHideFunc": true
@@ -21356,14 +21379,13 @@
     },
     {
         "SkipId": 20327,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.2罗塞塔】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/2/3 5:00",
         "CloseTime": "2026/3/17 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21452,14 +21474,13 @@
     },
     {
         "SkipId": 20335,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.4神威】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/4/21 5:00",
         "CloseTime": "2026/6/2 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21742,13 +21763,12 @@
     {
         "SkipId": 20361,
         "Origin": 7,
-        "UiName": "SkipToNewDrawMain",
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "4.4前往心选研发",
         "FunctionalId": 401,
         "StartTime": "2026/4/28 10:00",
         "CloseTime": "2026/6/2 5:00",
         "CustomParams": [
-            1,
             23
         ],
         "IsHideFunc": true
@@ -21789,15 +21809,13 @@
     },
     {
         "SkipId": 20365,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "【v4.5冰毛】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/6/2 5:00",
         "CloseTime": "2026/7/17 5:00",
         "CustomParams": [
-            1,
-            11,
             1488
         ],
         "IsHideFunc": true
@@ -21974,15 +21992,13 @@
     },
     {
         "SkipId": 20381,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "【v4.6海伦汀】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/7/17 5:00",
         "CloseTime": "2026/8/19 5:00",
         "CustomParams": [
-            1,
-            35,
             1499
         ],
         "IsHideFunc": true
@@ -22011,7 +22027,7 @@
         "CustomParams": [
             9,
             47,
-            418
+            424
         ],
         "IsHideFunc": true
     },
@@ -22053,14 +22069,13 @@
     },
     {
         "SkipId": 20387,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.7卡列】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/8/19 5:00",
         "CloseTime": "2026/9/24 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -22089,7 +22104,7 @@
         "CustomParams": [
             9,
             47,
-            428
+            429
         ],
         "IsHideFunc": true
     },
@@ -22133,8 +22148,6 @@
         "StartTime": "2026/9/29 10:00",
         "CloseTime": "2026/11/3 23:59",
         "CustomParams": [
-            1,
-            37,
             5612
         ],
         "IsHideFunc": true
@@ -22327,8 +22340,6 @@
         "StartTime": "2026/9/24 5:00",
         "CloseTime": "2026/11/5 5:00",
         "CustomParams": [
-            1,
-            35,
             1516
         ],
         "IsHideFunc": true
@@ -22369,10 +22380,97 @@
         "StartTime": "2026/9/29 10:00",
         "CloseTime": "2026/11/3 23:59",
         "CustomParams": [
-            1,
-            40,
             7068
         ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20414,
+        "Origin": 7,
+        "UiName": "OpenLotto",
+        "Explain": "启程卡池4.9跳转",
+        "CustomParams": [
+            23
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20415,
+        "Origin": 6,
+        "UiName": "UiFavorabilityStory",
+        "Explain": "前往莱亚好感度剧情",
+        "IsRecord": true,
+        "ConditionId": 1050153,
+        "CustomParams": [
+            1431003
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20416,
+        "Origin": 6,
+        "UiName": "UiFubenPracticeStageListRoot",
+        "Explain": "莱亚赛利卡补习班跳转（33期之后，新增跳转id）",
+        "IsRecord": true,
+        "FunctionalId": 10325,
+        "CustomParams": [
+            53
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20417,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
+        "Explain": "【v4.9莱亚】前往主题卡池",
+        "FunctionalId": 401,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            11
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20418,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "【v4.9莱亚】前往涂装补给包",
+        "FunctionalId": 3,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20419,
+        "Origin": 7,
+        "UiName": "SkipToMainLine2",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            1044
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20420,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1431003
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20421,
+        "Origin": 7,
+        "UiName": "SkipToAnniversaryPreHeating",
+        "FunctionalId": 10522,
         "IsHideFunc": true
     },
     {
@@ -25428,6 +25526,7 @@
         "Origin": 7,
         "UiName": "SkipTRPGMain",
         "Explain": "新主线跑团-终焉福音",
+        "ConditionId": 1050153,
         "FunctionalId": 1304,
         "IsHideFunc": true
     },
@@ -26170,14 +26269,13 @@
     },
     {
         "SkipId": 80003,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "年禧密约",
         "FunctionalId": 401,
         "StartTime": "2021/2/4 10:00",
         "CloseTime": "2021/2/25 10:00",
         "CustomParams": [
-            2,
             1
         ],
         "IsHideFunc": true
@@ -26482,14 +26580,13 @@
     },
     {
         "SkipId": 80026,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "苍蓝无尽夏",
         "FunctionalId": 401,
         "StartTime": "2021/7/15 10:00",
         "CloseTime": "2021/8/12 10:00",
         "CustomParams": [
-            2,
             2
         ],
         "IsHideFunc": true
@@ -30635,6 +30732,111 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 80330,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "购买涂装补给包",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80331,
+        "Origin": 6,
+        "UiName": "UiShop",
+        "ParamId": 3,
+        "Explain": "涂装商店",
+        "FunctionalId": 1001,
+        "StartTime": "2026/12/17 5:00",
+        "CustomParams": [
+            1,
+            0,
+            504
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80332,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "购买涂装补给包",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80333,
+        "Origin": 6,
+        "UiName": "UiShop",
+        "ParamId": 3,
+        "Explain": "涂装商店",
+        "FunctionalId": 1001,
+        "StartTime": "2026/12/17 5:00",
+        "CustomParams": [
+            1,
+            0,
+            502
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80334,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "购买涂装补给包",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80335,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "购买涂装补给包",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80336,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "购买涂装补给包",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/17 5:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 81001,
         "Origin": 7,
         "UiName": "SkipToSpringFestivalActivity",
@@ -31815,6 +32017,12 @@
         "Explain": "音乐会报名"
     },
     {
+        "SkipId": 189074,
+        "Origin": 9,
+        "ParamId": 19,
+        "Explain": "h5拉人回流"
+    },
+    {
         "SkipId": 89074,
         "Origin": 7,
         "UiName": "SkipToTemple2",
@@ -32202,6 +32410,13 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 89115,
+        "Origin": 7,
+        "UiName": "SkipToRegression4",
+        "Explain": "回归活动4期",
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 90000,
         "Origin": 6,
         "UiName": "UiShop",
@@ -32468,7 +32683,7 @@
         "Explain": "吃豆人玩法",
         "IsRecord": true,
         "FunctionalId": 10490,
-        "TimeId": 43701,
+        "TimeId": 51101,
         "IsHideFunc": true
     },
     {
@@ -32727,8 +32942,6 @@
         "Explain": "前往生命树研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            11,
             1438
         ],
         "IsHideFunc": true
@@ -32888,8 +33101,6 @@
         "Explain": "前往生命树白毛研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            11,
             1488
         ],
         "IsHideFunc": true
@@ -32901,8 +33112,6 @@
         "Explain": "前往生命树丽芙研发",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            11,
             1498
         ],
         "IsHideFunc": true
@@ -33077,6 +33286,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 90082,
+        "Origin": 7,
+        "UiName": "SkipToSkyTowerMain",
+        "Explain": "4.9通天塔",
+        "IsRecord": true,
+        "ConditionId": 774800,
+        "FunctionalId": 10514,
+        "TimeId": 51011,
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 1300626,
         "Origin": 2,
         "UiName": "UiAccumulateExpendShopMain",
@@ -33242,8 +33462,8 @@
         "Explain": "BP拍脸",
         "ConditionId": 775500,
         "CustomParams": [
-            1792962000,
-            1793566800
+            1796590800,
+            1797195600
         ]
     },
     {
@@ -33351,6 +33571,26 @@
         "ConditionId": 1050153,
         "CustomParams": [
             138
+        ]
+    },
+    {
+        "SkipId": 1300654,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-4.9莱亚",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            141
+        ]
+    },
+    {
+        "SkipId": 1300655,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-4.9小梅",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            140
         ]
     }
 ]

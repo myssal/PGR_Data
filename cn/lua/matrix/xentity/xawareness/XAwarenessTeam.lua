@@ -186,14 +186,9 @@ function XAwarenessTeam:RefreshGeneralSkills(autoSelect, keepOldData)
 
     self:UpdateGenernalSkillsByEntityIdList(entityIds, keepOldData)
     -- 判断刷新过后，当前队伍的效应技能里还有没有之前选择的
-    local hasLastSelecedGeneralSkill = false
-    if not XTool.IsTableEmpty(self._GenernalSkills) then
-        for generalSkillId, linkCharaList in pairs(self._GenernalSkills) do
-            if generalSkillId == lastSelectGeneralSkill then
-                hasLastSelecedGeneralSkill = true
-                break
-            end
-        end
+    local hasLastSelecedGeneralSkill = lastSelectGeneralSkill == XEnumConst.CHARACTER.GENERALSKILLID_NONESELECT
+    if not hasLastSelecedGeneralSkill and not XTool.IsTableEmpty(self._GenernalSkills) then
+        hasLastSelecedGeneralSkill = self._GenernalSkills[lastSelectGeneralSkill] ~= nil
     end
 
     if hasLastSelecedGeneralSkill then

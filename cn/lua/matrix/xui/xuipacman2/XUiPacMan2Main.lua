@@ -1,21 +1,54 @@
 local XUiPacMan2StageGrid = require("XUi/XUiPacMan2/XUiPacMan2StageGrid")
+local StageTipDisplayMilliseconds = 2000
+local StageTipButtonCount = 5
 
+local StageTipHeadIdleAnimation = "Loop01"
+local StageTipHeadFeedbackAnimation = "Loop02"
 ---@class XUiPacMan2Main : XLuaUi
 ---@field _Control XPacMan2Control
 local XUiPacMan2Main = XLuaUiManager.Register(XLuaUi, "UiPacMan2Main")
 
 function XUiPacMan2Main:OnAwake()
-    self:BindExitBtns()
+    self._IsPlayingExitAnimation = false
+    self:RegisterClickEvent(self.BtnBack, self.OnClickBtnBack)
+    self:RegisterClickEvent(self.BtnMainUi, self.OnClickBtnMainUi)
     self.GridChapter.gameObject:SetActiveEx(false)
-    self:BindHelpBtn(self.BtnHelp, "PacMan2Help")
+    self:BindHelpBtn(self.BtnHelp, "PacMan3Help")
     ---@type XUiPacMan2StageGrid[]
     self._GridStages = {}
     self._IsAnimation = true
     self._LastStageId = false
     self._IsAutoSelect = true
+
+    -- 主界面点击提示只在初始化时读取一次配置。
+    self._StageTipTexts = self._Control:GetMainStageTipTexts()
+    -- 当前已经播放到的文本下标，0表示尚未播放。
+    self._StageTipIndex = 0
+    self._StageTipTimerId = nil
+
+    -- 点击反馈是否生效，避免连续点击时重复启动反馈动画。
+    self._IsStageTipHeadFeedbackActive = false
+
+    self.PanelStageTip.gameObject:SetActiveEx(false)
+
+    -- 左侧五个按钮使用同一个提示响应。
+    for index = 1, StageTipButtonCount do
+        local button = self[string.format("Btn%02d", index)]
+
+        if button then
+            XUiHelper.RegisterClickEvent(self, button, self.OnClickStageTip)
+        else
+            XLog.Error("[XUiPacMan2Main] 缺少主界面提示按钮, index=" .. tostring(index))
+        end
+    end
+
+    -- 右下角大头与左侧五个按钮共用文本轮播和大头点击反馈。
+    XUiHelper.RegisterClickEvent(self, self.BtnStageTipHead, self.OnClickStageTip)
 end
 
 function XUiPacMan2Main:OnStart()
+    -- 10023：记录整个吃豆人玩法的停留时间。
+    XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.PacMan2)
     -- 清除今日红点
     local redPoint = require("XRedPoint/XRedPointConditions/XPacMan2/XRedPointPacMan2")
     redPoint.ClearTodayRed()
@@ -29,10 +62,16 @@ function XUiPacMan2Main:OnStart()
 end
 
 function XUiPacMan2Main:OnDestroy()
+    self:_CancelStageTipTimer()
     if self._Timer then
         XScheduleManager.UnSchedule(self._Timer)
         self._Timer = nil
     end
+end
+
+function XUiPacMan2Main:OnRelease()
+    -- 真正离开吃豆人玩法时结束计时，由公共模块负责上报10023。
+    XMVCA.XFunction:ExitFunction(XFunctionManager.FunctionName.PacMan2)
 end
 
 function XUiPacMan2Main:OnEnable()
@@ -236,4 +275,109 @@ function XUiPacMan2Main:PlayAnimationAndAutoSelect()
     end
 end
 
+---响应左侧五个按钮或右下角大头点击。
+---文本按配置顺序轮播，大头点击反馈与文本共用显示时长。
+---连续点击只更新文本并刷新计时，不重新启动反馈动画。
+function XUiPacMan2Main:OnClickStageTip()
+    local texts = self._StageTipTexts
+    local count = texts and #texts or 0
+
+    if count <= 0 then
+        XLog.Warning("[XUiPacMan2Main] 没有可用的主界面点击提示配置")
+        return
+    end
+
+    -- 播放到最后一条后，从第一条重新开始。
+    self._StageTipIndex = self._StageTipIndex % count + 1
+    self.TxtStageTip.text = texts[self._StageTipIndex]
+    self.PanelStageTip.gameObject:SetActiveEx(true)
+    
+    self:_SetStageTipHeadFeedbackActive(true)
+
+    -- 连续点击时取消旧任务，从本次点击重新显示两秒。
+    self:_CancelStageTipTimer()
+
+    local timerId
+    timerId = XScheduleManager.ScheduleOnce(function()
+        if self._StageTipTimerId ~= timerId then
+            return
+        end
+
+        self._StageTipTimerId = nil
+        self:_HideStageTip()
+    end, StageTipDisplayMilliseconds)
+
+    self._StageTipTimerId = timerId
+end
+
+---取消主界面提示的关闭计时。
+function XUiPacMan2Main:_CancelStageTipTimer()
+    if not self._StageTipTimerId then
+        return
+    end
+
+    XScheduleManager.UnSchedule(self._StageTipTimerId)
+    self._StageTipTimerId = nil
+end
+
+---隐藏主界面提示并停止计时。
+function XUiPacMan2Main:_HideStageTip()
+    self:_CancelStageTipTimer()
+    self.PanelStageTip.gameObject:SetActiveEx(false)
+    self:_SetStageTipHeadFeedbackActive(false)
+end
+
+---返回活动页面
+function XUiPacMan2Main:OnClickBtnBack()
+    self:_PlayExitAnimation(function()
+        self:Close()
+    end)
+end
+
+---返回游戏主界面
+function XUiPacMan2Main:OnClickBtnMainUi()
+    self:_PlayExitAnimation(function()
+        XLuaUiManager.RunMain()
+    end)
+end
+
+---播放退出动画，正常完成后执行对应的退出操作
+---仅由退出按钮调用，不参与进入关卡等普通隐藏流程
+---@param onFinished function 动画正常完成后执行的操作
+function XUiPacMan2Main:_PlayExitAnimation(onFinished)
+    if self._IsPlayingExitAnimation or self:IsDestroy() then
+        return
+    end
+    self._IsPlayingExitAnimation = true
+    self:PlayAnimationWithMask("Disable", function(isFinished)
+        self._IsPlayingExitAnimation = false
+
+        -- 动画被中断或界面已经销毁，不再追加跳转。
+        if not isFinished or self:IsDestroy() then
+            return
+        end
+        
+        onFinished()
+    end)
+end
+
+---开启或结束大头点击反馈。
+---相同状态不重复设置动画，避免连续点击导致反馈动画重播。
+---@param isActive boolean
+function XUiPacMan2Main:_SetStageTipHeadFeedbackActive(isActive)
+    if self._IsStageTipHeadFeedbackActive == isActive then
+        return
+    end
+    self._IsStageTipHeadFeedbackActive = isActive
+    
+    local animationName = isActive and StageTipHeadFeedbackAnimation or StageTipHeadIdleAnimation
+    
+    local trackEntry = self.StageTipHeadSpine.AnimationState:SetAnimation(0, animationName, true)
+    -- 特效要求：动画切换时不使用渐变。
+    trackEntry.MixDuration = 0
+end
+
+function XUiPacMan2Main:OnDisable()
+    self:_HideStageTip()
+end
 return XUiPacMan2Main

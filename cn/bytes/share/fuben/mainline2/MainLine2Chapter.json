@@ -1424,7 +1424,6 @@
         "DifficultName": "普通剧情",
         "DifficultEnName": "N",
         "DifficultColor": "#49E6FF",
-        "ActivityTimeId": 50401,
         "ActivityCondition": 770400,
         "OpenCondition": 770400,
         "StageGroupIds": [
@@ -1442,6 +1441,21 @@
         ],
         "ProgressTextColors": [
             "#ffffff"
+        ],
+        "SkipIds": [
+            538
+        ],
+        "SkipConditions": [
+            1007156
+        ],
+        "SkipIcons": [
+            "Assets/Product/Texture/Image/StoryJump/StoryMainLineJump44.png"
+        ],
+        "SkipNames": [
+            "下一章节"
+        ],
+        "SkipChapterNames": [
+            "流光抛诸寰宇"
         ],
         "SpineStageIndexs": [
             2,
@@ -1486,7 +1500,6 @@
         "DifficultName": "隐藏剧情",
         "DifficultEnName": "H",
         "DifficultColor": "#AF49FF",
-        "ActivityTimeId": 50401,
         "ActivityCondition": 1007269,
         "OpenCondition": 1007269,
         "StageGroupIds": [
@@ -1504,6 +1517,71 @@
         ],
         "ProgressTextColors": [
             "#ffffff"
+        ],
+        "SkipIds": [
+            538
+        ],
+        "SkipConditions": [
+            1007156
+        ],
+        "SkipIcons": [
+            "Assets/Product/Texture/Image/StoryJump/StoryMainLineJump44.png"
+        ],
+        "SkipNames": [
+            "下一章节"
+        ],
+        "SkipChapterNames": [
+            "流光抛诸寰宇"
+        ]
+    },
+    {
+        "ChapterId": 1044,
+        "Difficult": 1,
+        "DifficultName": "普通",
+        "DifficultEnName": "难度",
+        "ActivityTimeId": 51701,
+        "ActivityCondition": 770400,
+        "OpenCondition": 770400,
+        "StageGroupIds": [
+            68,
+            69,
+            70,
+            71,
+            72
+        ],
+        "PrefabName": "Assets/Product/Ui/ComponentPrefab/FuBenNor/FuBenNor44.prefab",
+        "BgStageIndexs": [
+            1
+        ],
+        "TitleTextColors": [
+            "#ffffff"
+        ],
+        "LeftTimeTextColors": [
+            "#0f70BC"
+        ],
+        "ProgressTextColors": [
+            "#ffffff"
+        ],
+        "IdleSpineStageIndexs": [
+            5,
+            11,
+            19,
+            24,
+            30
+        ],
+        "IdleSpineName": [
+            "idle2",
+            "idle",
+            "idle3",
+            "idle4",
+            "idle5"
+        ],
+        "IdleSoundName": [
+            "g_ingame_system_ev4_9_zhuxian_dayamb",
+            "g_ingame_system_ev4_9_zhuxian_dayamb",
+            "g_ingame_system_ev4_9_zhuxian_dayamb",
+            "g_ingame_system_ev4_9_zhuxian_nightamb",
+            "g_ingame_system_ev4_9_zhuxian_nightamb"
         ]
     }
 ]

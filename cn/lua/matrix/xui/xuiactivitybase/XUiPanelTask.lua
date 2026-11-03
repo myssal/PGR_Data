@@ -31,10 +31,7 @@ function XUiPanelTask:OnDestroy()
 end
 
 function XUiPanelTask:RemoveTimer()
-    if self.Timer then
-        XScheduleManager.UnSchedule(self.Timer)
-        self.Timer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiPanelTask._OnUpdateTaskScheduleCb, self)
 end
 
 function XUiPanelTask:RemoveRedPoint()
@@ -87,17 +84,7 @@ end
 
 function XUiPanelTask:UpdateTimer()
     self:RemoveTimer()
-    self.Timer = XScheduleManager.ScheduleForeverEx(function()
-        self:UpdateMultiReward()
-        ---@type XUiDynamicDailyTask[]
-        local grids = self.DynamicTable:GetGrids()
-        for _, grid in pairs(grids) do
-            if grid:GetTaskState() ~= XDataCenter.TaskManager.TaskState.Finish then
-                grid:UpdateTimes()
-                grid:UpdateMultiReward()
-            end
-        end
-    end, XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleForeverEx(XUiPanelTask._OnUpdateTaskScheduleCb, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiPanelTask:UpdateMultiReward()
@@ -171,6 +158,18 @@ end
 
 function XUiPanelTask:UpdateTask()
     self:UpdateDynamicTable()
+end
+
+function XUiPanelTask:_OnUpdateTaskScheduleCb()
+    self:UpdateMultiReward()
+    ---@type XUiDynamicDailyTask[]
+    local grids = self.DynamicTable:GetGrids()
+    for _, grid in pairs(grids) do
+        if grid:GetTaskState() ~= XDataCenter.TaskManager.TaskState.Finish then
+            grid:UpdateTimes()
+            grid:UpdateMultiReward()
+        end
+    end
 end
 
 return XUiPanelTask

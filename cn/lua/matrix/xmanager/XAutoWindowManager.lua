@@ -246,6 +246,11 @@ XAutoWindowManagerCreator = function()
         XEventManager.DispatchEvent(XEventId.EVENT_AUTO_WINDOW_STOP)
     end
 
+    --- 打脸队列是否仍在处理中
+    function XAutoWindowManager.IsRunning()
+        return CurWindow ~= nil or #AutoWindowList > 0
+    end
+
     function XAutoWindowManager.CheckAutoWindow()
         if XUiManager.IsHideFunc then return false end
         if IsFirstOpenAutoWindow then

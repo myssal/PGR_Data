@@ -131,10 +131,8 @@ function XUiMusicPlayerMusicListCellView:_SetEvent(flag)
         self._Control:AddEventListener(XMVCA.XMusicPlayer.EventIds.EVENT_VIEW_MUSIC_LIST_MANAGER_STATE_CHANGE,self._Refreash,self)
         self._Control:AddEventListener(XMVCA.XMusicPlayer.EventIds.EVENT_CHANGE_UI_COLOR_STYLE,self._OnUIColorStyleChange,self)
         self._Control:AddEventListener(XMVCA.XMusicPlayer.EventIds.EVENT_COLOR_MATERIAL_LOADED,self._OnColorMaterialLoaded,self)
-        if not self._LimitTimeTimerId then
-            self._LimitTimeTimerId = XScheduleManager.ScheduleForever(function()
-                self:_RefreshLimitTime()
-            end, 1000, 0)
+        if not XScheduleManagerPro.HasSchedule(self._OnRefreshLimitTimeScheduleCb, self) then
+            XScheduleManagerPro.ScheduleForever(self._OnRefreshLimitTimeScheduleCb, self, 1000, 0)
         end
     else
         self._Control:RemoveEventListener(XMVCA.XMusicPlayer.EventIds.EVENT_MUSICLIST_UPDATE,self._Refreash,self)
@@ -144,11 +142,12 @@ function XUiMusicPlayerMusicListCellView:_SetEvent(flag)
         self._Control:RemoveEventListener(XMVCA.XMusicPlayer.EventIds.EVENT_CHANGE_UI_COLOR_STYLE,self._OnUIColorStyleChange,self)
         self._Control:RemoveEventListener(XMVCA.XMusicPlayer.EventIds.EVENT_COLOR_MATERIAL_LOADED,self._OnColorMaterialLoaded,self)
 
-        if self._LimitTimeTimerId then
-            XScheduleManager.UnSchedule(self._LimitTimeTimerId)
-            self._LimitTimeTimerId = nil
-        end
+        XScheduleManagerPro.UnSchedule(self._OnRefreshLimitTimeScheduleCb, self)
     end
+end
+
+function XUiMusicPlayerMusicListCellView:_OnRefreshLimitTimeScheduleCb()
+    self:_RefreshLimitTime()
 end
 
 function XUiMusicPlayerMusicListCellView:_OnUIColorStyleChange()
@@ -294,6 +293,5 @@ function XUiMusicPlayerMusicListCellView:_refreshColorFX()
         self.RImgMusicCurve2.material = mat
     end
 end
-
 
 return XUiMusicPlayerMusicListCellView

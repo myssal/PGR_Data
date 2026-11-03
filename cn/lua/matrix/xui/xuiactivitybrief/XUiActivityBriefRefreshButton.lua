@@ -1144,6 +1144,15 @@ function XUiActivityBriefRefreshButton:RefreshRestaurant()
     end
 end
 
+--通天塔
+function XUiActivityBriefRefreshButton:RefreshSkyTower()
+    self:RefreshNormal()
+    local btn = self.TlActivityBrieButton[self.ActivityGroupId]
+    if btn then
+        btn:AddRedPointEvent({ XRedPointConditions.Types.CONDITION_SKY_TOWER_ENTRANCE })
+    end
+end
+
 --v2.3 行星环游记
 function XUiActivityBriefRefreshButton:RefreshPlanetRunning()
     self:RefreshNormal()
