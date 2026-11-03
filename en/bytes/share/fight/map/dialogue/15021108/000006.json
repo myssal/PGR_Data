@@ -1,0 +1,74 @@
+{
+    "StageId": 15021108,
+    "GraphId": 6,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 0.0,
+            "EditPosY": 0.0,
+            "OutNodes": [
+                4
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45200",
+            "Value": 999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 1096.0,
+            "EditPosY": 184.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                5
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 1,
+            "Text": 2,
+            "Duration": 5.0,
+            "CVID": 100007708,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 4,
+            "EditPosX": 504.0,
+            "EditPosY": 151.0,
+            "OutNodes": [
+                5
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 120,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 5,
+            "EditPosX": 796.0,
+            "EditPosY": 215.0,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                4
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

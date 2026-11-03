@@ -2268,6 +2268,41 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 40205,
+        "Origin": 2,
+        "UiName": "UiRegression4AutoWindow",
+        "ParamId": 206,
+        "Explain": "Reserved String",
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40206,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 207,
+        "Explain": "4.8跨4.9预热打脸",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40207,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 208,
+        "Explain": "4.9莱亚特效皮",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40208,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 209,
+        "Explain": "4.9小梅特效皮",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 40756,
         "Origin": 7,
         "UiName": "OnOpenRepeatChallengeActivity",
@@ -3537,6 +3572,15 @@
         "UiName": "UiSignBanner",
         "ParamId": 119,
         "Explain": "【每次新建】v4.8五日周卡签到弹窗跳转",
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 50128,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 120,
+        "Explain": "Reserved String",
+        "TimeId": 51910,
         "IsHideFunc": true
     },
     {
@@ -6148,6 +6192,7 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "Main Story - Chapter 17 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
+        "ConditionId": 1050153,
         "CustomParams": [
             0,
             10170101
@@ -6578,6 +6623,18 @@
         "FunctionalId": 10308,
         "CustomParams": [
             1043
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 538,
+        "Origin": 7,
+        "UiName": "SkipToMainLine2",
+        "Explain": "Reserved String",
+        "ConditionId": 1050153,
+        "FunctionalId": 10308,
+        "CustomParams": [
+            1044
         ],
         "IsHideFunc": true
     },
@@ -11847,6 +11904,7 @@
         "Origin": 7,
         "UiName": "SkipTRPGMain",
         "Explain": "Main Story - Chapter 13 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
+        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "IsHideFunc": true
     },
@@ -11888,6 +11946,7 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "Main Story - Chapter 17 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
+        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             0,
@@ -13039,6 +13098,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 7146,
+        "Origin": 7,
+        "UiName": "SkipToPartnerTeachingChapter",
+        "Explain": "To CUB Tutorial Trial - Chapter 39",
+        "FunctionalId": 1801,
+        "CustomParams": [
+            39
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 7200,
         "Origin": 1,
         "UiName": "UiNewFuben",
@@ -13092,134 +13162,123 @@
     },
     {
         "SkipId": 7205,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7206,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "Go to Coating Pool",
         "FunctionalId": 401,
         "CustomParams": [
-            2,
             2
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7207,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Collab Pool",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             19
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7208,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Arrival Pool",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             12
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7209,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Topic Pool",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7210,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to SP Pool",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7211,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Weapon Target",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             4
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7212,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to CUB Research",
         "FunctionalId": 401,
         "StartTime": "2021/4/15 11:00",
         "CustomParams": [
-            1,
             22
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7213,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Event-Limited Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             23
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7214,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "Coating Research",
         "FunctionalId": 401,
         "CustomParams": [
-            2,
             2
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7215,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Anniversary Limited Research",
         "FunctionalId": 401,
         "TimeId": 42723,
         "CustomParams": [
-            1,
             17
         ],
         "IsHideFunc": true
@@ -13238,50 +13297,44 @@
     },
     {
         "SkipId": 7217,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Early Summer-Limited Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             27
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7218,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Crucible Pool",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             35
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7219,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "Go to Phylotree Nexus CUB Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            22,
             7064
         ],
         "IsHideFunc": true
     },
     {
         "SkipId": 7220,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "Go to Kurumi Collab Research - Otherworld Armament",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            40,
             7068
         ],
         "IsHideFunc": true
@@ -13527,12 +13580,11 @@
     },
     {
         "SkipId": 7804,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Research (Member A)",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -13619,12 +13671,11 @@
     },
     {
         "SkipId": 7815,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Go to Research (Member A)",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -14099,14 +14150,10 @@
     },
     {
         "SkipId": 8009,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "Main Story Chapter 7",
         "FunctionalId": 401,
-        "CustomParams": [
-            1,
-            1
-        ],
         "IsHideFunc": true
     },
     {
@@ -16604,8 +16651,6 @@
         "StartTime": "2023/8/24 18:00",
         "CloseTime": "2023/9/22 9:59",
         "CustomParams": [
-            1,
-            25,
             5508
         ],
         "IsHideFunc": true
@@ -16636,8 +16681,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            31,
             5608
         ],
         "IsHideFunc": true
@@ -16651,8 +16694,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            29,
             5609
         ],
         "IsHideFunc": true
@@ -16666,8 +16707,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            34,
             7049
         ],
         "IsHideFunc": true
@@ -17689,6 +17728,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 19085,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "Explain": "Go to Members",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1431003
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 20000,
         "Origin": 1,
         "UiName": "UiNewFuben",
@@ -17787,13 +17837,12 @@
     },
     {
         "SkipId": 20010,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Theme-limited Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            15
+            11
         ],
         "IsHideFunc": true
     },
@@ -17933,12 +17982,11 @@
     },
     {
         "SkipId": 20023,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "Uniframe Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
@@ -18822,6 +18870,7 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "Main Story - Chapter 17 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
+        "ConditionId": 1050153,
         "CustomParams": [
             0,
             10170101
@@ -19074,13 +19123,10 @@
     },
     {
         "SkipId": 20131,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "Go to Research.",
         "FunctionalId": 401,
-        "CustomParams": [
-            1
-        ],
         "IsHideFunc": true
     },
     {
@@ -20217,7 +20263,7 @@
         "Explain": "New Character Theme Trial (Edit event no. after the 33rd event)",
         "FunctionalId": 10325,
         "CustomParams": [
-            52
+            53
         ],
         "IsHideFunc": true
     },
@@ -20270,14 +20316,13 @@
     },
     {
         "SkipId": 20240,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Ishmael: Parhelion] Advance to the themed pool",
         "FunctionalId": 401,
         "StartTime": "2024/11/7 7:00",
         "CloseTime": "2024/12/19 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20431,14 +20476,13 @@
     },
     {
         "SkipId": 20253,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Selena: Pianissimo] Advance to themed pool",
         "FunctionalId": 401,
         "StartTime": "2025/1/23 7:00",
         "CloseTime": "2025/3/6 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20566,14 +20610,13 @@
     },
     {
         "SkipId": 20265,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Jetavie: Daybreak] Advance to themed pool",
         "FunctionalId": 401,
         "StartTime": "2025/3/6 7:00",
         "CloseTime": "2025/4/10 7:00",
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -20614,14 +20657,13 @@
     },
     {
         "SkipId": 20269,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Vera: Geiravor] Advance to themed pool",
         "FunctionalId": 401,
         "StartTime": "2025/4/10 7:00",
         "CloseTime": "2025/5/22 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20696,8 +20738,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            31,
             5608
         ],
         "IsHideFunc": true
@@ -20711,8 +20751,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            29,
             5609
         ],
         "IsHideFunc": true
@@ -20767,14 +20805,13 @@
     },
     {
         "SkipId": 20281,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Bianca: Crepuscule] Proceed to themed pool",
         "FunctionalId": 401,
         "StartTime": "2025/9/19 2:00",
         "CloseTime": "2025/11/12 21:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -20919,14 +20956,13 @@
     },
     {
         "SkipId": 20294,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Discord: Secator] Advance to themed pool",
         "FunctionalId": 401,
         "StartTime": "2025/9/26 7:00",
         "CloseTime": "2025/11/12 21:00",
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -20995,14 +21031,13 @@
     },
     {
         "SkipId": 20300,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "[Veronica: Aegis] Go to themed pool",
         "FunctionalId": 401,
         "StartTime": "2025/10/10 7:00",
         "CloseTime": "2025/11/12 21:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21118,14 +21153,13 @@
     },
     {
         "SkipId": 20312,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【布偶熊】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2025/12/23 5:00",
         "CloseTime": "2026/2/2 5:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21269,14 +21303,13 @@
     },
     {
         "SkipId": 20324,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.3涅缇娅】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/3/17 0:00",
         "CloseTime": "2026/4/20 23:00",
         "CustomParams": [
-            1,
             35
         ],
         "IsHideFunc": true
@@ -21310,14 +21343,13 @@
     },
     {
         "SkipId": 20327,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.2罗塞塔】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/2/3 0:00",
         "CloseTime": "2026/3/16 23:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21406,14 +21438,13 @@
     },
     {
         "SkipId": 20335,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.4神威】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/4/21 0:00",
         "CloseTime": "2026/6/1 23:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -21696,13 +21727,12 @@
     {
         "SkipId": 20361,
         "Origin": 7,
-        "UiName": "SkipToNewDrawMain",
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "4.4前往心选研发",
         "FunctionalId": 401,
         "StartTime": "2026/4/28 10:00",
         "CloseTime": "2026/6/2 5:00",
         "CustomParams": [
-            1,
             23
         ],
         "IsHideFunc": true
@@ -21743,15 +21773,13 @@
     },
     {
         "SkipId": 20365,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "【v4.5冰毛】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/6/2 0:00",
         "CloseTime": "2026/7/16 23:00",
         "CustomParams": [
-            1,
-            11,
             1488
         ],
         "IsHideFunc": true
@@ -21928,15 +21956,13 @@
     },
     {
         "SkipId": 20381,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "【v4.6海伦汀】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/7/17 0:00",
         "CloseTime": "2026/8/18 23:00",
         "CustomParams": [
-            1,
-            35,
             1499
         ],
         "IsHideFunc": true
@@ -21965,7 +21991,7 @@
         "CustomParams": [
             9,
             47,
-            418
+            424
         ],
         "IsHideFunc": true
     },
@@ -22007,14 +22033,13 @@
     },
     {
         "SkipId": 20387,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "【v4.7卡列】前往主题卡池",
         "FunctionalId": 401,
         "StartTime": "2026/8/19 0:00",
         "CloseTime": "2026/9/23 23:00",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -22043,7 +22068,7 @@
         "CustomParams": [
             9,
             47,
-            428
+            429
         ],
         "IsHideFunc": true
     },
@@ -22087,8 +22112,6 @@
         "StartTime": "2026/9/29 10:00",
         "CloseTime": "2026/11/3 23:59",
         "CustomParams": [
-            1,
-            37,
             5612
         ],
         "IsHideFunc": true
@@ -22281,8 +22304,6 @@
         "StartTime": "2026/9/24 0:00",
         "CloseTime": "2026/11/4 23:00",
         "CustomParams": [
-            1,
-            35,
             1516
         ],
         "IsHideFunc": true
@@ -22323,10 +22344,97 @@
         "StartTime": "2026/9/29 10:00",
         "CloseTime": "2026/11/3 23:59",
         "CustomParams": [
-            1,
-            40,
             7068
         ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20414,
+        "Origin": 7,
+        "UiName": "OpenLotto",
+        "Explain": "Reserved String",
+        "CustomParams": [
+            23
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20415,
+        "Origin": 6,
+        "UiName": "UiFavorabilityStory",
+        "Explain": "Go to Leia Affection Story",
+        "IsRecord": true,
+        "ConditionId": 1050153,
+        "CustomParams": [
+            1431003
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20416,
+        "Origin": 6,
+        "UiName": "UiFubenPracticeStageListRoot",
+        "Explain": "Reserved String",
+        "IsRecord": true,
+        "FunctionalId": 10325,
+        "CustomParams": [
+            53
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20417,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
+        "Explain": "Reserved String",
+        "FunctionalId": 401,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            11
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20418,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Reserved String",
+        "FunctionalId": 3,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20419,
+        "Origin": 7,
+        "UiName": "SkipToMainLine2",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            1044
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20420,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1431003
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20421,
+        "Origin": 7,
+        "UiName": "SkipToAnniversaryPreHeating",
+        "FunctionalId": 10522,
         "IsHideFunc": true
     },
     {
@@ -25382,6 +25490,7 @@
         "Origin": 7,
         "UiName": "SkipTRPGMain",
         "Explain": "New Main Roleplay - Fake Ascension",
+        "ConditionId": 1050153,
         "FunctionalId": 1304,
         "IsHideFunc": true
     },
@@ -26124,14 +26233,13 @@
     },
     {
         "SkipId": 80003,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "Secret Pact",
         "FunctionalId": 401,
         "StartTime": "2021/2/4 10:00",
         "CloseTime": "2021/2/25 10:00",
         "CustomParams": [
-            2,
             1
         ],
         "IsHideFunc": true
@@ -26436,14 +26544,13 @@
     },
     {
         "SkipId": 80026,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "OpenLotto",
         "Explain": "Endless Summer Blue",
         "FunctionalId": 401,
         "StartTime": "2021/7/15 10:00",
         "CloseTime": "2021/8/12 10:00",
         "CustomParams": [
-            2,
             2
         ],
         "IsHideFunc": true
@@ -30598,6 +30705,111 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 80330,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 0:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80331,
+        "Origin": 6,
+        "UiName": "UiShop",
+        "ParamId": 3,
+        "Explain": "Coating Shop",
+        "FunctionalId": 1001,
+        "StartTime": "2026/12/16 23:00",
+        "CustomParams": [
+            1,
+            0,
+            504
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80332,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 0:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80333,
+        "Origin": 6,
+        "UiName": "UiShop",
+        "ParamId": 3,
+        "Explain": "Coating Shop",
+        "FunctionalId": 1001,
+        "StartTime": "2026/12/16 23:00",
+        "CustomParams": [
+            1,
+            0,
+            502
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80334,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 0:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80335,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 0:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80336,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/11/5 0:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 81001,
         "Origin": 7,
         "UiName": "SkipToSpringFestivalActivity",
@@ -31772,6 +31984,12 @@
         "Explain": "Strings Workshop"
     },
     {
+        "SkipId": 189074,
+        "Origin": 9,
+        "ParamId": 19,
+        "Explain": "Reserved String"
+    },
+    {
         "SkipId": 89074,
         "Origin": 7,
         "UiName": "SkipToTemple2",
@@ -32159,6 +32377,13 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 89115,
+        "Origin": 7,
+        "UiName": "SkipToRegression4",
+        "Explain": "Reserved String",
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 90000,
         "Origin": 6,
         "UiName": "UiShop",
@@ -32425,7 +32650,7 @@
         "Explain": "Pac-Man Mode",
         "IsRecord": true,
         "FunctionalId": 10490,
-        "TimeId": 43701,
+        "TimeId": 51101,
         "IsHideFunc": true
     },
     {
@@ -32684,8 +32909,6 @@
         "Explain": "Go to Phylotree Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            11,
             1438
         ],
         "IsHideFunc": true
@@ -32845,8 +33068,6 @@
         "Explain": "Go to Phylotree Alpha Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            11,
             1488
         ],
         "IsHideFunc": true
@@ -32858,8 +33079,6 @@
         "Explain": "Go to Phylotree Liv Research",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
-            11,
             1498
         ],
         "IsHideFunc": true
@@ -33031,6 +33250,17 @@
             2004,
             2
         ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 90082,
+        "Origin": 7,
+        "UiName": "SkipToSkyTowerMain",
+        "Explain": "Reserved String",
+        "IsRecord": true,
+        "ConditionId": 774800,
+        "FunctionalId": 10514,
+        "TimeId": 51011,
         "IsHideFunc": true
     },
     {
@@ -33398,13 +33628,12 @@
     },
     {
         "SkipId": 1300124,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.17deeplink联动卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160013,
         "CustomParams": [
-            1,
             19
         ]
     },
@@ -33465,15 +33694,11 @@
     },
     {
         "SkipId": 1300143,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "En1.17deeplink跳转至白毛和服卡池",
         "FunctionalId": 401,
-        "TimeId": 2160018,
-        "CustomParams": [
-            2,
-            100001
-        ]
+        "TimeId": 2160018
     },
     {
         "SkipId": 1300150,
@@ -33498,13 +33723,12 @@
     },
     {
         "SkipId": 1300171,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.18版本Deeplink跳转至赛琳娜授格者卡池",
         "FunctionalId": 106,
         "TimeId": 2160032,
         "CustomParams": [
-            1,
             16
         ]
     },
@@ -33533,45 +33757,41 @@
     },
     {
         "SkipId": 1300174,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.18版本Banner跳转至赛琳娜授格者卡池",
         "FunctionalId": 106,
         "CustomParams": [
-            1,
             16
         ]
     },
     {
         "SkipId": 1300175,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.18版本Banner跳转至成员狙击卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             1
         ]
     },
     {
         "SkipId": 1300176,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.18版本Banner跳转至武器狙击卡池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             4
         ]
     },
     {
         "SkipId": 1300177,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.18版本Banner跳转至S级轮换池",
         "FunctionalId": 401,
         "CustomParams": [
-            1,
             12
         ]
     },
@@ -33603,13 +33823,12 @@
     },
     {
         "SkipId": 1300181,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.19deeplinkr跳转至库洛姆卡池",
         "FunctionalId": 401,
         "TimeId": 2160042,
         "CustomParams": [
-            1,
             11
         ]
     },
@@ -33622,13 +33841,12 @@
     },
     {
         "SkipId": 1300191,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.20deeplink21号抽卡卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160053,
         "CustomParams": [
-            1,
             1
         ]
     },
@@ -33653,13 +33871,12 @@
     },
     {
         "SkipId": 1300201,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.21deeplinkS薇拉卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160072,
         "CustomParams": [
-            1,
             11
         ]
     },
@@ -33690,25 +33907,23 @@
     },
     {
         "SkipId": 1300222,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.22版本+deeplink罗兰卡池跳转+Skipfunctional+正式配置",
         "FunctionalId": 401,
         "TimeId": 2160088,
         "CustomParams": [
-            1,
             16
         ]
     },
     {
         "SkipId": 1300223,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.22版本+deeplink尼尔卡池跳转+Skipfunctional+正式配置",
         "FunctionalId": 401,
         "TimeId": 2160089,
         "CustomParams": [
-            1,
             19
         ]
     },
@@ -33722,13 +33937,12 @@
     },
     {
         "SkipId": 1300225,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.22版本+Banner尼尔武器卡池跳转+Skipfunctional+正式配置",
         "FunctionalId": 401,
         "TimeId": 2160089,
         "CustomParams": [
-            1,
             21
         ]
     },
@@ -33748,13 +33962,12 @@
     },
     {
         "SkipId": 1300232,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN超丽芙版本+deeplink丽芙极昼卡池跳转+Skipfunctional+正式配置",
         "FunctionalId": 401,
         "TimeId": 2160099,
         "CustomParams": [
-            1,
             11
         ]
     },
@@ -33769,13 +33982,12 @@
     },
     {
         "SkipId": 1300234,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.24deeplink赛琳娜卡池跳转",
         "FunctionalId": 401,
         "TimeId": 5206,
         "CustomParams": [
-            1,
             15
         ]
     },
@@ -33795,13 +34007,12 @@
     },
     {
         "SkipId": 1300241,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.25deeplink蒲牢卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160131,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
@@ -33845,13 +34056,12 @@
     },
     {
         "SkipId": 1300261,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.26deeplinkS七实卡池",
         "FunctionalId": 401,
         "TimeId": 2160142,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -33881,13 +34091,12 @@
     },
     {
         "SkipId": 1300272,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.27deeplink哈卡玛卡池",
         "FunctionalId": 401,
         "TimeId": 2160151,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
@@ -33936,7 +34145,7 @@
         "CustomParams": [
             2,
             0,
-            1
+            2
         ]
     },
     {
@@ -33948,13 +34157,12 @@
     },
     {
         "SkipId": 1300286,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.28deeplink卡列卡池",
         "FunctionalId": 401,
         "TimeId": 2160165,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -33977,13 +34185,12 @@
     },
     {
         "SkipId": 1300291,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.29deeplink诺安卡池",
         "FunctionalId": 401,
         "TimeId": 2160171,
         "CustomParams": [
-            1,
             16
         ],
         "IsHideFunc": true
@@ -34005,13 +34212,12 @@
     },
     {
         "SkipId": 1300303,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.30deeplink超比安卡卡池",
         "FunctionalId": 401,
         "TimeId": 2160182,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34058,13 +34264,12 @@
     },
     {
         "SkipId": 1300402,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.31deeplink邦比卡池",
         "FunctionalId": 401,
         "TimeId": 2160194,
         "CustomParams": [
-            1,
             1
         ]
     },
@@ -34077,13 +34282,12 @@
     },
     {
         "SkipId": 1300501,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN1.32deeplink超里卡池",
         "FunctionalId": 401,
         "TimeId": 2160201,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34127,13 +34331,12 @@
     },
     {
         "SkipId": 1300511,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.0deeplink艾拉卡池",
         "FunctionalId": 401,
         "TimeId": 2160228,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34147,13 +34350,12 @@
     },
     {
         "SkipId": 1300521,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.1Deeplink雷白毛卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160241,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34191,13 +34393,12 @@
     },
     {
         "SkipId": 1300531,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.2deeplink含英卡池",
         "FunctionalId": 401,
         "TimeId": 2160263,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -34211,13 +34412,12 @@
     },
     {
         "SkipId": 1300541,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.3版本deeplinkS21号卡池",
         "FunctionalId": 401,
         "TimeId": 2160274,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34231,13 +34431,12 @@
     },
     {
         "SkipId": 1300543,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.4deeplink诺克提卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160287,
         "CustomParams": [
-            1,
             1
         ],
         "IsHideFunc": true
@@ -34258,13 +34457,12 @@
     },
     {
         "SkipId": 1300546,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.5deeplink回音卡池",
         "FunctionalId": 401,
         "TimeId": 2160301,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34288,13 +34486,12 @@
     },
     {
         "SkipId": 1300549,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.6Deeplink拉弥亚卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160331,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34321,8 +34518,6 @@
         "FunctionalId": 401,
         "TimeId": 2160350,
         "CustomParams": [
-            1,
-            25,
             5508
         ],
         "IsHideFunc": true
@@ -34343,13 +34538,12 @@
     },
     {
         "SkipId": 1300555,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.8Deeplink渡边卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160361,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34370,13 +34564,12 @@
     },
     {
         "SkipId": 1300558,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.8Deeplink渡边卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160375,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34475,13 +34668,12 @@
     },
     {
         "SkipId": 1300568,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.12Deeplink露娜卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160407,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34557,15 +34749,14 @@
     },
     {
         "SkipId": 1300576,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.14Deeplink含英卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160441,
         "StartTime": "2025/2/20 2:00",
         "CloseTime": "2025/4/2 1:59",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34704,15 +34895,14 @@
     },
     {
         "SkipId": 1300589,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN2.17Deeplink火露卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160465,
         "StartTime": "2025/4/2 2:00",
         "CloseTime": "2025/5/14 1:59",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34750,15 +34940,14 @@
     },
     {
         "SkipId": 1300593,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN3.1Deeplink慈悲者卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160484,
         "StartTime": "2025/5/14 2:00",
         "CloseTime": "2025/6/25 6:59",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34809,15 +34998,14 @@
     },
     {
         "SkipId": 1200200,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN3.1Deeplink慈悲者卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160504,
         "StartTime": "2025/5/14 2:00",
         "CloseTime": "2025/6/25 1:59",
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -34942,16 +35130,13 @@
     },
     {
         "SkipId": 1300595,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "EN3.4Deeplink卡池跳转",
         "FunctionalId": 401,
         "TimeId": 2160529,
         "StartTime": "2025/6/25 2:00",
         "CloseTime": "2025/8/6 1:59",
-        "CustomParams": [
-            1
-        ],
         "IsHideFunc": true,
         "NotShowUI": [
             1
@@ -35032,8 +35217,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            29,
             5609
         ],
         "IsHideFunc": true
@@ -35048,8 +35231,6 @@
         "StartTime": "2025/8/6 2:00",
         "CloseTime": "2025/9/18 1:59",
         "CustomParams": [
-            1,
-            31,
             5608
         ],
         "IsHideFunc": true
@@ -35170,13 +35351,12 @@
     },
     {
         "SkipId": 1300622,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.0丽芙角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160701,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -35211,13 +35391,12 @@
     },
     {
         "SkipId": 1300625,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.1布偶熊角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160704,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -35238,13 +35417,12 @@
     },
     {
         "SkipId": 1300701,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.2丽芙角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160706,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -35277,13 +35455,12 @@
     },
     {
         "SkipId": 1300704,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.3涅缇娅角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160709,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -35304,13 +35481,12 @@
     },
     {
         "SkipId": 1300706,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.4神威角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160711,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -35331,14 +35507,12 @@
     },
     {
         "SkipId": 1300708,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
         "Explain": "EN4.5神白毛角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160713,
         "CustomParams": [
-            1,
-            11,
             1488
         ],
         "IsHideFunc": true
@@ -35371,13 +35545,12 @@
     },
     {
         "SkipId": 1300711,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.6海伦汀角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160716,
         "CustomParams": [
-            1,
             35
         ],
         "IsHideFunc": true
@@ -35398,13 +35571,12 @@
     },
     {
         "SkipId": 1300713,
-        "Origin": 6,
-        "UiName": "UiNewDrawMain",
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
         "Explain": "EN4.7卡列角色卡池deeplink",
         "FunctionalId": 401,
         "TimeId": 2160718,
         "CustomParams": [
-            1,
             11
         ],
         "IsHideFunc": true
@@ -35461,6 +35633,32 @@
             2,
             0,
             5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 1300718,
+        "Origin": 6,
+        "UiName": "UiActivityBriefBase",
+        "Explain": "EN4.9活动主题面板deeplink",
+        "FunctionalId": 10303,
+        "TimeId": 2160723,
+        "CustomParams": [
+            0,
+            0,
+            0
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 1300719,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
+        "Explain": "EN4.9莱亚卡池deeplink",
+        "FunctionalId": 401,
+        "TimeId": 2160724,
+        "CustomParams": [
+            1526
         ],
         "IsHideFunc": true
     },
@@ -35630,8 +35828,8 @@
         "Explain": "BP Face Close-Up",
         "ConditionId": 775500,
         "CustomParams": [
-            1792962000,
-            1793566800
+            1796590800,
+            1797195600
         ]
     },
     {
@@ -35739,6 +35937,26 @@
         "ConditionId": 1050153,
         "CustomParams": [
             138
+        ]
+    },
+    {
+        "SkipId": 1300654,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-4.9莱亚",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            141
+        ]
+    },
+    {
+        "SkipId": 1300655,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-4.9小梅",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            140
         ]
     }
 ]

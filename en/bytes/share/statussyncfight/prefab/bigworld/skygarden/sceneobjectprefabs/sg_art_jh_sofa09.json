@@ -1,0 +1,77 @@
+{
+    "FileID": 4475842586837939515,
+    "Name": "SG_Art_JH_Sofa09",
+    "GameObjects": [
+        {
+            "FileID": 4475842586837939515,
+            "Name": "SG_Art_JH_Sofa09",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1357719898778910703,
+                    "Parent": 1357719898778910703,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 9009807210621987209,
+            "Name": "SG_Art_WG_Sofa09_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 9022518833827737373,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Art_WG_Sofa09_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5357634391312384398,
+                    "Parent": 1357719898778910703,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

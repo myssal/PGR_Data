@@ -55,29 +55,13 @@ function XUiPanelEnvelopeGuessingCharacterCard:_InitSlider()
 end
 
 function XUiPanelEnvelopeGuessingCharacterCard:_KillReverseOpenPackageAnimation()
-    if self._ReverseOpenPackageSchedule then
-        XScheduleManager.UnSchedule(self._ReverseOpenPackageSchedule)
-        self._ReverseOpenPackageSchedule = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnKillReverseOpenPackageAnimationScheduleCb, self)
 end
 
 function XUiPanelEnvelopeGuessingCharacterCard:_OnRelease()
     if self._ForceOpened then return end
     self:_KillReverseOpenPackageAnimation()
-    self._ReverseOpenPackageSchedule = XScheduleManager.ScheduleForever(function()
-        if XTool.UObjIsNil(self.OpenPackage) then
-            self:_KillReverseOpenPackageAnimation()
-            return
-        end
-        self.OpenPackage.time = self.OpenPackage.time - CS.UnityEngine.Time.deltaTime
-
-        if self.OpenPackage.time <= 0 then
-            self.OpenPackage.time = 0
-            self:_KillReverseOpenPackageAnimation()
-        end
-
-        self.OpenPackage:Evaluate()
-    end, 0, 0)
+    XScheduleManagerPro.ScheduleForever(self._OnKillReverseOpenPackageAnimationScheduleCb, self, 0, 0)
 end
 
 function XUiPanelEnvelopeGuessingCharacterCard:_OnSlide(v)
@@ -105,6 +89,21 @@ function XUiPanelEnvelopeGuessingCharacterCard:ForceOpen(isForceOpen)
     end
 
     self._OnOpenCard()
+end
+
+function XUiPanelEnvelopeGuessingCharacterCard:_OnKillReverseOpenPackageAnimationScheduleCb()
+    if XTool.UObjIsNil(self.OpenPackage) then
+        self:_KillReverseOpenPackageAnimation()
+        return
+    end
+    self.OpenPackage.time = self.OpenPackage.time - CS.UnityEngine.Time.deltaTime
+
+    if self.OpenPackage.time <= 0 then
+        self.OpenPackage.time = 0
+        self:_KillReverseOpenPackageAnimation()
+    end
+
+    self.OpenPackage:Evaluate()
 end
 
 return XUiPanelEnvelopeGuessingCharacterCard

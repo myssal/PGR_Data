@@ -1,0 +1,103 @@
+{
+    "FileID": 8199391383887643629,
+    "Name": "SG1PetMd00001Bear01SG",
+    "GameObjects": [
+        {
+            "FileID": 8199391383887643629,
+            "Name": "SG1PetMd00001Bear01SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3297286554304054931,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.4,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 2185052252777012219,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 1587220177428080516,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "MarkCase": [],
+                        "HitCase": [
+                            3291838127263193781
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4813474419367908479,
+                    "Parent": 4813474419367908479,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3291838127263193781,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1311058813551913027,
+                    "Parent": 4813474419367908479,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.3960001,
+                        "z": 0.243
+                    },
+                    "LocalRotation": {
+                        "x": -0.7071068,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

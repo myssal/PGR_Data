@@ -1,0 +1,138 @@
+{
+    "StageId": 10390117,
+    "GraphId": 1,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 0.0,
+            "EditPosY": 0.0,
+            "OutNodes": [
+                2,
+                4
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeEnableVCamera",
+            "VCameraName": "FO60",
+            "BlendInTime": 0.0,
+            "BlendOutTime": 0.0,
+            "BlendStyle": 0,
+            "PosX": 135.82,
+            "PosY": 53.16,
+            "PosZ": 74.55,
+            "EulerX": -1.148,
+            "EulerY": -92.186,
+            "EulerZ": 0.036,
+            "PosRefNpc": "0",
+            "FollowNpc": "0",
+            "LookAtNpc": "0",
+            "IsAllClient": true,
+            "ClientNpc": "0",
+            "DisableWhenGraphEnd": false,
+            "NodeType": "XTableDGNodeEnableVCamera",
+            "Id": 2,
+            "EditPosX": 248.0,
+            "EditPosY": 120.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeMovieTalk",
+            "PrefabId": 0,
+            "DataCount": 2,
+            "CloseWhenEnd": true,
+            "MainTexts": [
+                2001,
+                2002
+            ],
+            "CVIDs": [
+                100015956,
+                0
+            ],
+            "ShowSkipButton": [
+                false,
+                false
+            ],
+            "ShowNextButton": [
+                true,
+                true
+            ],
+            "NextButtonDelay": [
+                0.0,
+                0.0
+            ],
+            "AutoNextTime": [
+                0.0,
+                0.0
+            ],
+            "IconStayLeft": [
+                true,
+                false
+            ],
+            "JustOneIcon": [
+                false,
+                true
+            ],
+            "ActorIcon": [
+                501217,
+                500618
+            ],
+            "ConvertIcon": [
+                false,
+                false
+            ],
+            "ActorName": [
+                1001,
+                1002
+            ],
+            "FaceExpression": [
+                0,
+                0
+            ],
+            "PlayAdditionNodes": [
+                [],
+                []
+            ],
+            "NodeType": "XTableDGNodeMovieTalk",
+            "Id": 4,
+            "EditPosX": 248.0,
+            "EditPosY": -72.0,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#500011",
+            "Value": 999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 520.0,
+            "EditPosY": -56.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                4
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

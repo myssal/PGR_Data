@@ -1,0 +1,74 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_1002_020",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": null,
+            "HidePlacedSceneObject": null
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaInterTitleDialogTrack",
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 3.033333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaInterTitleDialogClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaInterTitleDialogBehaviour",
+                                        "Fade": {
+                                            "FadeId": "Black",
+                                            "EnterDurationS": 0.001,
+                                            "HoldDurationS": 3.0,
+                                            "ExitDurationS": 0.001
+                                        },
+                                        "DialogTextList": [
+                                            {
+                                                "DialogTextId": "1002001004",
+                                                "TxtHoldDurationS": 3.0
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            }
+        ]
+    }
+}

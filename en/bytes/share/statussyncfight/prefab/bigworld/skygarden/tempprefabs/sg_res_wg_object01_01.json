@@ -1,0 +1,99 @@
+{
+    "FileID": 8485290660582842602,
+    "Name": "SG_Res_WG_Object01_01",
+    "GameObjects": [
+        {
+            "FileID": 8485290660582842602,
+            "Name": "SG_Res_WG_Object01_01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3843425513774238408,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.35,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 1.52,
+                            "y": 0.8,
+                            "z": 1.15
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 374606962016596884,
+                    "Parent": 374606962016596884,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2225226261975311267,
+            "Name": "SG_Res_WG_Object01_01_LOD0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2729984239519950048,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Res_WG_Object01_01_LOD0"
+                    ],
+                    "BoolParam": [
+                        true
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2225226261975744387,
+                    "Parent": 374606962016596884,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

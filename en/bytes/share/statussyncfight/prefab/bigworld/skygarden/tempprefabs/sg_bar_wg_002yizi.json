@@ -1,0 +1,77 @@
+{
+    "FileID": 4894031967715002107,
+    "Name": "SG_Bar_WG_002Yizi",
+    "GameObjects": [
+        {
+            "FileID": 4894031967715002107,
+            "Name": "SG_Bar_WG_002Yizi",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 4894031967714581211,
+                    "Parent": 4894031967714581211,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1447364935777629295,
+            "Name": "SG_Bar_WG_002Yizi_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7889307671665759474,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Bar_WG_002Yizi_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2260175966344179413,
+                    "Parent": 4894031967714581211,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

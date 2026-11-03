@@ -1,0 +1,77 @@
+{
+    "FileID": 6630929985345970575,
+    "Name": "SG_Gen_JH_Bench01",
+    "GameObjects": [
+        {
+            "FileID": 6630929985345970575,
+            "Name": "SG_Gen_JH_Bench01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8417782115842194037,
+                    "Parent": 8417782115842194037,
+                    "LocalPosition": {
+                        "x": 581.891,
+                        "y": 190.49,
+                        "z": 910.86
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": 0.9999886,
+                        "z": -0.0,
+                        "w": -0.004768945
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3348999643082326966,
+            "Name": "SG_Gen_WG_Bench01_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 4733352630467578896,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Gen_WG_Bench01_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 8952656905621168347,
+                    "Parent": 8417782115842194037,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

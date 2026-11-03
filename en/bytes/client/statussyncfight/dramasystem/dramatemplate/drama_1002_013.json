@@ -1,0 +1,87 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_1002_013",
+    "Properties": {
+        "LevelId": 4032,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": false,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.0,
+            "HoldDurationS": 1.0,
+            "ExitDurationS": 0.5
+        },
+        "FadeOut": {
+            "FadeId": "White",
+            "EnterDurationS": 1.0,
+            "HoldDurationS": 1.0,
+            "ExitDurationS": 0.0
+        },
+        "TeleportPlayer": {
+            "Position": {
+                "x": 221.7658,
+                "y": 233.3125,
+                "z": 910.5048
+            },
+            "Euler": {
+                "x": 0.0,
+                "y": 20.0,
+                "z": 0.0
+            },
+            "ResetCamera": true
+        }
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaVideoTrack",
+                        "TrackId": 2,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 5.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaVideoClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaVideoBehaviour",
+                                        "VideoId": 100201,
+                                        "VideoControl": 31
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": null
+            }
+        ]
+    }
+}

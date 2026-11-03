@@ -1,0 +1,84 @@
+{
+    "FileID": 3755815455763448747,
+    "Name": "SG_Zone_JH_Hibernate01",
+    "GameObjects": [
+        {
+            "FileID": 3755815455763448747,
+            "Name": "SG_Zone_JH_Hibernate01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5859439633141863470,
+                    "Parent": 5859439633141863470,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4395766265186825644,
+            "Name": "SG_Zone_JH_Hibernate01_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7929476272403826320,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 2.543741,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 1.952615,
+                            "y": 5.087481,
+                            "z": 1.22756
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3836102680950928878,
+                    "Parent": 5859439633141863470,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

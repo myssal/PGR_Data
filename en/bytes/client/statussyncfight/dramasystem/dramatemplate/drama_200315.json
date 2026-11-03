@@ -1,0 +1,1923 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_200315",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [
+            {
+                "ActorType": 0,
+                "Name": "wanwan",
+                "TemplateId": 101070,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 545.7154,
+                    "y": 168.5649,
+                    "z": 1201.235
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 49.72171,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 1,
+                "Name": "zhihui",
+                "TemplateId": 101068,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 547.2299,
+                    "y": 168.5498,
+                    "z": 1201.799
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 238.3231,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 2,
+                "Name": "zhihui看向",
+                "TemplateId": 0,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 545.7154,
+                    "y": 169.5512,
+                    "z": 1200.738
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "CameraStates": [
+            {
+                "StateName": "cam1",
+                "Position": {
+                    "x": 545.135,
+                    "y": 168.8111,
+                    "z": 1199.3
+                },
+                "Rotation": {
+                    "x": 349.4,
+                    "y": 26.8,
+                    "z": 0.0
+                },
+                "Fov": 35.0
+            },
+            {
+                "StateName": "cam2",
+                "Position": {
+                    "x": 546.5925,
+                    "y": 169.5771,
+                    "z": 1202.298
+                },
+                "Rotation": {
+                    "x": 22.37972,
+                    "y": 218.6961,
+                    "z": 0.0
+                },
+                "Fov": 30.0
+            },
+            {
+                "StateName": "cam3",
+                "Position": {
+                    "x": 546.7057,
+                    "y": 169.8335,
+                    "z": 1200.507
+                },
+                "Rotation": {
+                    "x": 351.2,
+                    "y": 17.1,
+                    "z": 5.075668e-06
+                },
+                "Fov": 25.0
+            },
+            {
+                "StateName": "cam4",
+                "Position": {
+                    "x": 548.3751,
+                    "y": 170.962,
+                    "z": 1203.713
+                },
+                "Rotation": {
+                    "x": 28.00003,
+                    "y": 220.4,
+                    "z": -5.801753e-06
+                },
+                "Fov": 15.0
+            }
+        ],
+        "HideProperties": {
+            "HidePlayerNpc": true,
+            "HideOtherNpc": true,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": true,
+        "NeedCommanderModel": true,
+        "IsUseFPPMode": false,
+        "FadeIn": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.5,
+            "HoldDurationS": 0.5,
+            "ExitDurationS": 0.5
+        },
+        "FadeOut": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.5,
+            "HoldDurationS": 0.5,
+            "ExitDurationS": 0.5
+        },
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 5,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaCharLightTrack",
+                        "TrackId": 18,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 26.89567,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCharLightClip",
+                                    "ClipId": 51,
+                                    "Template": {
+                                        "$type": "DramaCharLightBehaviour",
+                                        "OverrideMainLightRotation": true,
+                                        "UseCameraAngleOffsetYaw": true,
+                                        "UseCameraAngleOffsetPitch": true,
+                                        "CharMainLightEuler": {
+                                            "x": 30.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        },
+                                        "OverrideMainLightColorIntensity": false,
+                                        "CharMainLightColor": {
+                                            "r": 1.0,
+                                            "g": 1.0,
+                                            "b": 1.0,
+                                            "a": 1.0
+                                        },
+                                        "CharMainLightIntensity": 0.0,
+                                        "OverrideCharAmbientColor": false,
+                                        "CharAmbientColor": {
+                                            "r": 1.0,
+                                            "g": 1.0,
+                                            "b": 1.0,
+                                            "a": 1.0
+                                        },
+                                        "OverrideCharShadowColor": false,
+                                        "CharNoShadowColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharOneShadowColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharTwoShadowColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharShadowIntensity": 0.0,
+                                        "OverrideCharSkinShadowColor": false,
+                                        "CharSkinNoShadowColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharSkinOneShadowColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharSkinTwoShadowColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharSkinShadowIntensity": 0.0,
+                                        "OverrideRimLightRotation": false,
+                                        "UseCameraAngleOffsetYawRim": false,
+                                        "UseCameraAngleOffsetPitchRim": false,
+                                        "CharRimLightEuler": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        },
+                                        "OverrideCharRimColor": false,
+                                        "CharRimColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        },
+                                        "CharSkinRimColor": {
+                                            "r": 0.0,
+                                            "g": 0.0,
+                                            "b": 0.0,
+                                            "a": 0.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaBGMTrack",
+                        "TrackId": 19,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 26.93333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaBGMClip",
+                                    "ClipId": 52,
+                                    "Template": {
+                                        "$type": "DramaBGMBehaviour",
+                                        "CueId": 0,
+                                        "Volume": 60,
+                                        "PrevBgmFadeOutTime": 1.0,
+                                        "LevelSFXVolume": 100
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": null
+            },
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 6,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 9,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 3.2,
+                                "Duration": 0.5,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 9,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 2,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 7,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 8,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 20.63333,
+                                "Duration": 0.8376667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 16,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 2,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 9,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 10,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 8,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.66,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 6,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "wanwan",
+                                        "TextId": 1,
+                                        "CanSkipTimeRatio": 0.113,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0,
+                                        "IsHideNextIcon": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 1.66,
+                                "Duration": 2.04,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 8,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "zhihui",
+                                        "TextId": 2,
+                                        "CanSkipTimeRatio": 0.2,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": true,
+                                        "CanSkipTimeType": 0,
+                                        "IsHideNextIcon": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 5.66,
+                                "Duration": 4.06,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 11,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "wanwan",
+                                        "TextId": 3,
+                                        "CanSkipTimeRatio": 0.162,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0,
+                                        "IsHideNextIcon": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 9.72,
+                                "Duration": 2.351,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 13,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "wanwan",
+                                        "TextId": 4,
+                                        "CanSkipTimeRatio": 0.15,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0,
+                                        "IsHideNextIcon": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 12.071,
+                                "Duration": 9.4,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 14,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "wanwan",
+                                        "TextId": 5,
+                                        "CanSkipTimeRatio": 0.162,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": true,
+                                        "CanSkipTimeType": 0,
+                                        "IsHideNextIcon": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 22.86667,
+                                "Duration": 3.929,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 24,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "wanwan",
+                                        "TextId": 6,
+                                        "CanSkipTimeRatio": 0.12,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0,
+                                        "IsHideNextIcon": false
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaCameraTrack",
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "NearClipPlane": 0.1,
+                        "FarClipPlane": 3000.0,
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.66,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 42,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "cam1",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 1.66,
+                                "Duration": 4.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 41,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "cam3",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 5.66,
+                                "Duration": 4.073333,
+                                "InTime": 0.0,
+                                "OutTime": 0.01333333,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "cam4",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 9.72,
+                                "Duration": 2.351,
+                                "InTime": 0.01333333,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 36,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "cam2",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 12.071,
+                                "Duration": 10.8,
+                                "InTime": 0.0,
+                                "OutTime": 0.004333333,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 44,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "cam1",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 22.86667,
+                                "Duration": 4.029,
+                                "InTime": 0.004333333,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 45,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "cam2",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaEndSignal",
+                                "SignalId": 3,
+                                "Time": 26.89567,
+                                "NotificationFlags": 1,
+                                "IsSkip": false
+                            }
+                        ]
+                    }
+                ],
+                "ConditionGroup": null
+            },
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 7,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaActorControlTrack",
+                        "ActorName": "wanwan",
+                        "TrackId": 5,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 26.89567,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorControlClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaActorControlBehaviour",
+                                        "VisibilityControl": {
+                                            "Visible": true
+                                        },
+                                        "ParentControl": null,
+                                        "NodeCaseControl": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorAnimeTrack",
+                        "ActorName": "wanwan",
+                        "LayerHash": 0,
+                        "TrackId": 6,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.833333,
+                                "InTime": 0.0,
+                                "OutTime": 0.1733333,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 26,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_03_Loop",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 1.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 1.66,
+                                "Duration": 9.006667,
+                                "InTime": 0.1733333,
+                                "OutTime": 0.9333333,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 31,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Standby1_loop",
+                                        "OffsetTime": 0.46,
+                                        "DynamicBoneWeight": 1.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 9.733333,
+                                "Duration": 2.5,
+                                "InTime": 0.9333333,
+                                "OutTime": 0.1623333,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 35,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_03_Loop",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 1.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 12.071,
+                                "Duration": 9.4,
+                                "InTime": 0.1623333,
+                                "OutTime": 0.5376667,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 39,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Standby1_loop",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 1.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 20.93333,
+                                "Duration": 6.0,
+                                "InTime": 0.5376667,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 46,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_03_Loop",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 1.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorMoveTrack",
+                        "BindingId": 5,
+                        "IsBindingTrack": true,
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "TrackId": 7,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 26.93333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": {
+                                    "1": {
+                                        "Curves": {
+                                            "0": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 545.7154,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "1": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 168.5649,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "2": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 1201.235,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "3": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "4": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 49.72171,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "5": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 5,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 545.7154,
+                                            "y": 168.5649,
+                                            "z": 1201.235
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": 49.72171,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorControlTrack",
+                        "ActorName": "zhihui",
+                        "TrackId": 2,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 26.93333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorControlClip",
+                                    "ClipId": 3,
+                                    "Template": {
+                                        "$type": "DramaActorControlBehaviour",
+                                        "VisibilityControl": {
+                                            "Visible": true
+                                        },
+                                        "ParentControl": null,
+                                        "NodeCaseControl": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorAnimeTrack",
+                        "ActorName": "zhihui",
+                        "LayerHash": 0,
+                        "TrackId": 3,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.66,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 54,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_01",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 0.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 1.66,
+                                "Duration": 0.9666667,
+                                "InTime": 0.0,
+                                "OutTime": 0.2933333,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 55,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_05_Start",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 0.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 2.333333,
+                                "Duration": 1.366667,
+                                "InTime": 0.2933333,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 30,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_05_Loop",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 1.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 3.7,
+                                "Duration": 1.966667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 57,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_05_End",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 0.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 5.666667,
+                                "Duration": 15.80433,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 58,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_01",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 0.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 21.471,
+                                "Duration": 1.4,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 59,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "Drama_Stand_07_Start",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 0.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorMoveTrack",
+                        "BindingId": 2,
+                        "IsBindingTrack": true,
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "TrackId": 4,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.66,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": {
+                                    "1": {
+                                        "Curves": {
+                                            "0": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 547.2299,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "1": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 168.5498,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "2": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 1201.799,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "3": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "4": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": -121.6769,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "5": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 62,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 547.2299,
+                                            "y": 168.5498,
+                                            "z": 1201.799
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": -121.6769,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 1.66,
+                                "Duration": 4.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 64,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 547.2299,
+                                            "y": 168.5498,
+                                            "z": 1201.799
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": -124.5906,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 5.66,
+                                "Duration": 6.411,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": {
+                                    "1": {
+                                        "Curves": {
+                                            "0": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 547.2299,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "1": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 168.5498,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "2": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 1201.799,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "3": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "4": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": -121.6769,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    },
+                                                    {
+                                                        "Time": 0.06666667,
+                                                        "Value": -92.5,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    }
+                                                ]
+                                            },
+                                            "5": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 63,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 547.2299,
+                                            "y": 168.5498,
+                                            "z": 1201.799
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": -127.6,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 12.071,
+                                "Duration": 14.82467,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": {
+                                    "1": {
+                                        "Curves": {
+                                            "0": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 547.2299,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "1": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 168.5498,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "2": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 1201.799,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "3": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "4": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": -121.6769,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            },
+                                            "5": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.0,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.0,
+                                                        "OutWeight": 0.0
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 4,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 547.2299,
+                                            "y": 168.5498,
+                                            "z": 1201.799
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": -121.6769,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": null
+            },
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 8,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaActorLookAtTrack",
+                        "TrackId": 22,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.66,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorLookAtClip",
+                                    "ClipId": 65,
+                                    "Template": {
+                                        "$type": "DramaActorLookAtBehaviour",
+                                        "ActorName": "zhihui",
+                                        "TargetName": "zhihui看向",
+                                        "TargetPosition": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 3.7,
+                                "Duration": 6.033333,
+                                "InTime": 0.8,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorLookAtClip",
+                                    "ClipId": 61,
+                                    "Template": {
+                                        "$type": "DramaActorLookAtBehaviour",
+                                        "ActorName": "zhihui",
+                                        "TargetName": "zhihui看向",
+                                        "TargetPosition": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 12.071,
+                                "Duration": 10.79567,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorLookAtClip",
+                                    "ClipId": 68,
+                                    "Template": {
+                                        "$type": "DramaActorLookAtBehaviour",
+                                        "ActorName": "zhihui",
+                                        "TargetName": "zhihui看向",
+                                        "TargetPosition": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorControlTrack",
+                        "ActorName": "zhihui看向",
+                        "TrackId": 20,
+                        "TimelineClips": [],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorMoveTrack",
+                        "BindingId": 20,
+                        "IsBindingTrack": true,
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "TrackId": 21,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.7,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 66,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 545.7154,
+                                            "y": 169.5512,
+                                            "z": 1200.738
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 1.7,
+                                "Duration": 8.066667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 67,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 545.7154,
+                                            "y": 169.709,
+                                            "z": 1200.955
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 9.766667,
+                                "Duration": 17.129,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 60,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 545.7154,
+                                            "y": 169.7916,
+                                            "z": 1200.769
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": null
+            }
+        ]
+    }
+}

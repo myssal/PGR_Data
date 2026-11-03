@@ -1,0 +1,305 @@
+{
+    "Id": 1002,
+    "Type": 4,
+    "Category": 0,
+    "NameTextId": 1,
+    "DescTextId": 2,
+    "FinishTipTextId": 3,
+    "GameplayType": 0,
+    "IsAllowAutoActivate": true,
+    "LevelId": 0,
+    "Condition": 0,
+    "PreFinishQuests": [
+        2002
+    ],
+    "PreFinishObjectives": [],
+    "AutoUndertake": false,
+    "SystemUiStyleId": 2,
+    "IsDefaultTrack": false,
+    "TrackPriority": 0,
+    "ScriptId": 1002,
+    "RewardId": 7000233,
+    "FirstStepId": 100201,
+    "ShieldPopViewType": 1,
+    "PopViewType": 2,
+    "IsManualPop": true,
+    "FirstStatusBarPlay": true,
+    "QuestIcon": "Assets/Product/Texture/Atlas/BigWorld/Common/UiCommon/UiBigWorldTaskMainIcon01.png",
+    "QuestBanner": null,
+    "StepList": [
+        {
+            "Id": 100201,
+            "LevelId": 4001,
+            "PreStep": [],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 4,
+            "LocationTextId": 5,
+            "ObjectiveList": [
+                {
+                    "$tag": 1,
+                    "$type": "XTableQuestObjectiveCheckRimSystemCondition",
+                    "ConditionIds": [
+                        50001023
+                    ],
+                    "Id": 10020101,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 6,
+                    "DescriptionTextId": 7,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4001,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 21000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnderTakeSelfQuest"
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 4,
+                    "$type": "XTableQuestObjectiveInstanceComplete",
+                    "InstLevelId": 4032,
+                    "Count": 1,
+                    "AppendHistoryCount": true,
+                    "PassOnLeaveInstLevel": false,
+                    "CanJumpToEnter": true,
+                    "Id": 10020102,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 8,
+                    "DescriptionTextId": 9,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4001,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 100202,
+            "LevelId": 4001,
+            "PreStep": [
+                100201
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 10,
+            "LocationTextId": 11,
+            "ObjectiveList": [
+                {
+                    "$tag": 4,
+                    "$type": "XTableQuestObjectiveInstanceComplete",
+                    "InstLevelId": 4033,
+                    "Count": 1,
+                    "AppendHistoryCount": true,
+                    "PassOnLeaveInstLevel": false,
+                    "CanJumpToEnter": true,
+                    "Id": 10020201,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 12,
+                    "DescriptionTextId": 13,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4001,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 100203,
+            "LevelId": 4001,
+            "PreStep": [
+                100202
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 14,
+            "LocationTextId": 15,
+            "ObjectiveList": [
+                {
+                    "$tag": 4,
+                    "$type": "XTableQuestObjectiveInstanceComplete",
+                    "InstLevelId": 4034,
+                    "Count": 1,
+                    "AppendHistoryCount": true,
+                    "PassOnLeaveInstLevel": false,
+                    "CanJumpToEnter": true,
+                    "Id": 10020301,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 16,
+                    "DescriptionTextId": 17,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4001,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 100204,
+            "LevelId": 4001,
+            "PreStep": [
+                100203
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 18,
+            "LocationTextId": 19,
+            "ObjectiveList": [
+                {
+                    "$tag": 4,
+                    "$type": "XTableQuestObjectiveInstanceComplete",
+                    "InstLevelId": 4035,
+                    "Count": 1,
+                    "AppendHistoryCount": true,
+                    "PassOnLeaveInstLevel": false,
+                    "CanJumpToEnter": true,
+                    "Id": 10020401,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 20,
+                    "DescriptionTextId": 21,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4001,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 100205,
+            "LevelId": 4001,
+            "PreStep": [
+                100204
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": true,
+            "StepTextId": 22,
+            "LocationTextId": 23,
+            "ObjectiveList": [
+                {
+                    "$tag": 4,
+                    "$type": "XTableQuestObjectiveInstanceComplete",
+                    "InstLevelId": 4036,
+                    "Count": 1,
+                    "AppendHistoryCount": true,
+                    "PassOnLeaveInstLevel": true,
+                    "CanJumpToEnter": true,
+                    "Id": 10020501,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 24,
+                    "DescriptionTextId": 25,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4001,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 15003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsOpenQuestProcessPop",
+                                "IsFinish": true
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        }
+    ]
+}

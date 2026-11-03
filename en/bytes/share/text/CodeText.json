@@ -13426,6 +13426,156 @@
         "Text": "20123049 Modified Mission Construct deployment restriction"
     },
     {
+        "Id": 20123050,
+        "Key": "FubenReformBalanceStageDbNotFound",
+        "Text": "20123050 Limit Break: Stage save data does not exist"
+    },
+    {
+        "Id": 20123051,
+        "Key": "FubenReformBalanceStageCfgNotFound",
+        "Text": "20123051 Limit Break: Stage config does not exist"
+    },
+    {
+        "Id": 20123052,
+        "Key": "FubenReformBalanceDataNotFound",
+        "Text": "20123052 Limit Break: Pre-battle weight data is empty"
+    },
+    {
+        "Id": 20123053,
+        "Key": "FubenReformBalancePreFightDataNotFound",
+        "Text": "20123053 Limit Break: Current pre-battle data does not exist"
+    },
+    {
+        "Id": 20123054,
+        "Key": "FubenReformBalanceMassIdError",
+        "Text": "20123054 Limit Break: Invalid Weight ID"
+    },
+    {
+        "Id": 20123055,
+        "Key": "FubenReformBalanceMassCfgNotFound",
+        "Text": "20123055 Limit Break: Weight config does not exist"
+    },
+    {
+        "Id": 20123056,
+        "Key": "FubenReformBalanceMassSideError",
+        "Text": "20123056 Limit Break: Weight type does not match slot type"
+    },
+    {
+        "Id": 20123057,
+        "Key": "FubenReformBalanceMassRepeat",
+        "Text": "20123057 Limit Break: Duplicate weight selected"
+    },
+    {
+        "Id": 20123058,
+        "Key": "FubenReformBalanceSlotOverMax",
+        "Text": "20123058 Limit Break: Weight count exceeds slot capacity"
+    },
+    {
+        "Id": 20123059,
+        "Key": "FubenReformBalanceMassNotEnough",
+        "Text": "20123059 Limit Break: Insufficient weight count"
+    },
+    {
+        "Id": 20123060,
+        "Key": "FubenReformBalanceMassCalcError",
+        "Text": "20123060 Limit Break: Weight Mass calculation error"
+    },
+    {
+        "Id": 20123061,
+        "Key": "FubenReformBalanceMinQualityNotEnough",
+        "Text": "20123061 Limit Break: Wish Mass does not meet stage minimum requirements"
+    },
+    {
+        "Id": 20123062,
+        "Key": "FubenReformBalanceMassTargetError",
+        "Text": "20123062 Limit Break: Weight associated target config error"
+    },
+    {
+        "Id": 20123063,
+        "Key": "FubenReformBalanceMassTypeError",
+        "Text": "20123063 Limit Break: Weight type config error"
+    },
+    {
+        "Id": 20123064,
+        "Key": "FubenReformBalanceAffixCfgNotFound",
+        "Text": "20123064 Limit Break: Affix config does not exist"
+    },
+    {
+        "Id": 20123065,
+        "Key": "FubenReformBalanceEnemyTargetCfgNotFound",
+        "Text": "20123065 Limit Break: Monster target config does not exist"
+    },
+    {
+        "Id": 20123066,
+        "Key": "FubenReformBalanceEnemySpawnCfgError",
+        "Text": "20123066 Limit Break: Monster weight summon config error"
+    },
+    {
+        "Id": 20123067,
+        "Key": "FubenReformBalanceDifficultyBuffCfgNotFound",
+        "Text": "20123067 Limit Break: Mass difficulty bonus config does not exist"
+    },
+    {
+        "Id": 20123068,
+        "Key": "FubenReformBalanceDifficultyCfgCountNotMatch",
+        "Text": "20123068 Limit Break: Mass difficulty threshold and bonus config count mismatch"
+    },
+    {
+        "Id": 20123069,
+        "Key": "FubenReformBalanceCharaGroupCfgNotFound",
+        "Text": "20123069 Limit Break: Selectable character group configuration does not exist"
+    },
+    {
+        "Id": 20123070,
+        "Key": "FubenReformBalanceEnemyGroupCfgNotFound",
+        "Text": "20123070 Limit Break: Selectable monster group configuration does not exist"
+    },
+    {
+        "Id": 20123071,
+        "Key": "FubenReformBalanceAffixGroupCfgNotFound",
+        "Text": "20123071 Limit Break: Selectable affix group configuration does not exist"
+    },
+    {
+        "Id": 20123072,
+        "Key": "FubenReformBalanceCharacterOutOfRange",
+        "Text": "20123072 Limit Break: Character weight not in selectable stage range"
+    },
+    {
+        "Id": 20123073,
+        "Key": "FubenReformBalanceEnemyOutOfRange",
+        "Text": "20123073 Limit Break: Monster weight not in selectable stage range"
+    },
+    {
+        "Id": 20123074,
+        "Key": "FubenReformBalanceAffixOutOfRange",
+        "Text": "20123074 Limit Break: Affix weight not in selectable stage range"
+    },
+    {
+        "Id": 20123075,
+        "Key": "FubenReformBalanceFixedEnemyMissing",
+        "Text": "20123075 Limit Break: Required stage monster weight not selected"
+    },
+    {
+        "Id": 20123076,
+        "Key": "FubenReformBalanceRobotNotInRange",
+        "Text": "20123076 Limit Break: Robot is not in Scale whitelist"
+    },
+    {
+        "Id": 20123077,
+        "Key": "FubenReformBalanceCharacterRepeat",
+        "Text": "20123077 Limit Break: Duplicate selection of character self-unit and robot"
+    },
+    {
+        "Id": 20123078,
+        "Key": "FubenReformBalanceTeamSelectNull",
+        "Text": "20123078 Limit Break: Lineup character selection is empty"
+    },
+    {
+        "Id": 20123079,
+        "Key": "FubenReformBalanceTeamOutOfRange",
+        "Text": "20123079 Limit Break: Lineup character is not in selected weight range"
+    },
+    {
         "Id": 20124001,
         "Key": "ChristmasTreeActivityNotOpen",
         "Text": "Event is not available"
@@ -24905,6 +25055,11 @@
         "Text": "Blue dot tap parameter error"
     },
     {
+        "Id": 20236019,
+        "Key": "WheelchairManualNotInBuyTime",
+        "Text": "20236019 Not within purchase time window"
+    },
+    {
         "Id": 20237001,
         "Key": "HoldRegressionActivityNotOpen",
         "Text": "Event not yet available"
@@ -26753,6 +26908,11 @@
         "Id": 20251007,
         "Key": "PacMan2SettleScoreError",
         "Text": "20251007 Score calculation error"
+    },
+    {
+        "Id": 20251008,
+        "Key": "PacMan2SettleTypeError",
+        "Text": "20251008 Settlement type error"
     },
     {
         "Id": 20260001,
@@ -30073,6 +30233,331 @@
         "Id": 20433001,
         "Key": "RepeatChallengeMultiRewardActivityNotOpen",
         "Text": "20433001 Pre-event bonus activity not open"
+    },
+    {
+        "Id": 20434001,
+        "Key": "SkyTowerActivityNotOpen",
+        "Text": "Event not yet available"
+    },
+    {
+        "Id": 20434002,
+        "Key": "SkyTowerActivityCfgNotExist",
+        "Text": "Event settings not found"
+    },
+    {
+        "Id": 20434003,
+        "Key": "SkyTowerDataNotExist",
+        "Text": "Data not found"
+    },
+    {
+        "Id": 20434004,
+        "Key": "SkyTowerInvalidRequest",
+        "Text": "Invalid request parameters"
+    },
+    {
+        "Id": 20434005,
+        "Key": "SkyTowerSettleTimeError",
+        "Text": "Incorrect result calculation time frame"
+    },
+    {
+        "Id": 20434006,
+        "Key": "SkyTowerSettleFailed",
+        "Text": "Production settlement failed"
+    },
+    {
+        "Id": 20434007,
+        "Key": "SkyTowerMetMaxTowerLevel",
+        "Text": "Highest level reached"
+    },
+    {
+        "Id": 20434008,
+        "Key": "SkyTowerConfigNotFound",
+        "Text": "Corresponding configuration not found"
+    },
+    {
+        "Id": 20434009,
+        "Key": "SkyTowerGoldNotEnough",
+        "Text": "Insufficient Dream Funds"
+    },
+    {
+        "Id": 20434010,
+        "Key": "SkyTowerCharacterNotUnlock",
+        "Text": "Staff not unlocked"
+    },
+    {
+        "Id": 20434011,
+        "Key": "SkyTowerCharacterMetMaxLevel",
+        "Text": "Staff has reached the maximum Level"
+    },
+    {
+        "Id": 20434012,
+        "Key": "SkyTowerCharacterCannotUpLevel",
+        "Text": "This staff cannot be upgraded"
+    },
+    {
+        "Id": 20434013,
+        "Key": "SkyTowerCharacterLvUpItemNotEnough",
+        "Text": "Insufficient Promotion Merit"
+    },
+    {
+        "Id": 20434014,
+        "Key": "SkyTowerCharacterUpLevelConditionNotMet",
+        "Text": "Staff upgrade requirements not met"
+    },
+    {
+        "Id": 20434015,
+        "Key": "SkyTowerWorkPosNotUnlock",
+        "Text": "Workstation not unlocked"
+    },
+    {
+        "Id": 20434016,
+        "Key": "SkyTowerWorkPosNoCharacter",
+        "Text": "No staff at the workstation"
+    },
+    {
+        "Id": 20434017,
+        "Key": "SkyTowerCharacterFloorGroupNotMatch",
+        "Text": "Staff cannot work on this floor range"
+    },
+    {
+        "Id": 20434018,
+        "Key": "SkyTowerWorkPosAppointWorkNotMatch",
+        "Text": "Work content does not match the workstation's assigned task"
+    },
+    {
+        "Id": 20434019,
+        "Key": "SkyTowerConditionNotMet",
+        "Text": "Unlock requirements not met"
+    },
+    {
+        "Id": 20434020,
+        "Key": "SkyTowerPerformNotExist",
+        "Text": "Event does not exist or is not unlocked"
+    },
+    {
+        "Id": 20434021,
+        "Key": "SkyTowerPerformNotAchieved",
+        "Text": "Event objective not achieved"
+    },
+    {
+        "Id": 20434022,
+        "Key": "SkyTowerPerformAlreadyFinish",
+        "Text": "Event reward already claimed"
+    },
+    {
+        "Id": 20434023,
+        "Key": "SkyTowerPerformStoryError",
+        "Text": "Event story dialogue data error"
+    },
+    {
+        "Id": 20434024,
+        "Key": "SkyTowerTowerUpLevelConditionNotMet",
+        "Text": "Building upgrade requirements not met"
+    },
+    {
+        "Id": 20434025,
+        "Key": "SkyTowerSpeedUpItemNotEnough",
+        "Text": "Insufficient dispatch orders"
+    },
+    {
+        "Id": 20434026,
+        "Key": "SkyTowerSpeedUpDailyLimitReached",
+        "Text": "Daily speed-up limit reached"
+    },
+    {
+        "Id": 20434027,
+        "Key": "SkyTowerWorkPosNotWorking",
+        "Text": "Workstation is not in production, cannot speed up"
+    },
+    {
+        "Id": 20434028,
+        "Key": "SkyTowerItemNotExist",
+        "Text": "Item does not exist"
+    },
+    {
+        "Id": 20434029,
+        "Key": "SkyTowerSpeedUpPerUseLimitOver",
+        "Text": "Dispatch order single-use limit exceeded"
+    },
+    {
+        "Id": 20435001,
+        "Key": "Regression4NotInRegression",
+        "Text": "20435001 Returnee 4 - Current player is not in Returnee status"
+    },
+    {
+        "Id": 20435002,
+        "Key": "Regression4ActivityInvalidId",
+        "Text": "20435002 Returnee 4 - Invalid Event ID"
+    },
+    {
+        "Id": 20435003,
+        "Key": "Regression4ActivityNotCurrentId",
+        "Text": "20435003 Returnee 4 - Event ID is not the current Event ID"
+    },
+    {
+        "Id": 20435004,
+        "Key": "Regression4SignInInvalidId",
+        "Text": "20435004 Returnee 4 - Invalid sign-in ID"
+    },
+    {
+        "Id": 20435005,
+        "Key": "Regression4SignInIdNotInActivity",
+        "Text": "20435005 Returnee 4 - Sign-in ID does not belong to current event"
+    },
+    {
+        "Id": 20435006,
+        "Key": "Regression4SignInRewardAlreadyGot",
+        "Text": "20435006 Returnee 4 - Daily sign-in reward already claimed"
+    },
+    {
+        "Id": 20435007,
+        "Key": "Regression4SignInUnsatisfied",
+        "Text": "20435007 Returnee 4 - Daily sign-in reward conditions not met"
+    },
+    {
+        "Id": 20435008,
+        "Key": "Regression4PassportAidNotFoundForRid",
+        "Text": "20435008 Returnee 4 - Pass event does not exist"
+    },
+    {
+        "Id": 20435009,
+        "Key": "Regression4PassportInfoNotExist",
+        "Text": "20435009 Returnee 4 - Pass info does not exist"
+    },
+    {
+        "Id": 20435010,
+        "Key": "Regression4PassportNotUnlock",
+        "Text": "20435010 Returnee 4 - Pass not unlocked"
+    },
+    {
+        "Id": 20435011,
+        "Key": "Regression4PassportAlreadyUnlocked",
+        "Text": "20435011 Returnee 4 - Pass already unlocked"
+    },
+    {
+        "Id": 20435012,
+        "Key": "Regression4PassportInfoActivityIdNotMatch",
+        "Text": "20435012 Returnee 4 - Pass does not exist in current event"
+    },
+    {
+        "Id": 20435013,
+        "Key": "Regression4PassportLevelNotEnough",
+        "Text": "20435013 Returnee 4 - Required level to claim rewards not met"
+    },
+    {
+        "Id": 20435014,
+        "Key": "Regression4PassportNoRewardCanGet",
+        "Text": "20435014 Returnee 4 - No rewards available to claim"
+    },
+    {
+        "Id": 20435015,
+        "Key": "Regression4PassportAlreadyMaxLevel",
+        "Text": "20435015 Returnee 4 - Max level reached"
+    },
+    {
+        "Id": 20435016,
+        "Key": "Regression4PassportLevelCfgNotExist",
+        "Text": "20435016 Returnee 4 - Level info does not exist"
+    },
+    {
+        "Id": 20435017,
+        "Key": "Regression4PassportRewardTemplateNotExist",
+        "Text": "20435017 Returnee 4 - Reward does not exist"
+    },
+    {
+        "Id": 20435018,
+        "Key": "Regression4PassportBuyLevelMustBiggerThanNow",
+        "Text": "20435018 Returnee 4 - Purchased level cannot be lower than current level"
+    },
+    {
+        "Id": 20435019,
+        "Key": "Regression4PassportExpConfigError",
+        "Text": "20435019 Returnee 4 - EXP configuration error"
+    },
+    {
+        "Id": 20435020,
+        "Key": "Regression4PassportRewardAlreadyGot",
+        "Text": "20435020 Returnee 4 - Reward already claimed"
+    },
+    {
+        "Id": 20435021,
+        "Key": "Regression4PassportBuyTimeAlreadyEnd",
+        "Text": "20435021 Returnee 4 - Purchase period for current event has ended"
+    },
+    {
+        "Id": 20435022,
+        "Key": "Regression4PassportBuyExpTranscend",
+        "Text": "20435022 Returnee 4 - Cannot purchase levels in Infinite Zone"
+    },
+    {
+        "Id": 20435023,
+        "Key": "Regression4ConditionStateNotMatch",
+        "Text": "20435023 Returnee 4 - Returnee status mismatch"
+    },
+    {
+        "Id": 20435024,
+        "Key": "Regression4ConditionPassportExpNotEnough",
+        "Text": "20435024 Returnee 4 - Insufficient Battle Pass EXP"
+    },
+    {
+        "Id": 20435025,
+        "Key": "PurchaseRegression4NotInRegression",
+        "Text": "20435025 Player is not in Returnee status"
+    },
+    {
+        "Id": 20435026,
+        "Key": "PurchaseRegression4ActivityIdNotMatch",
+        "Text": "20435026 Pack not applicable to current Returnee Event"
+    },
+    {
+        "Id": 20436001,
+        "Key": "AnniversaryPreHeatingActivityNotOpen",
+        "Text": "20436001 Anniversary preview event is not active"
+    },
+    {
+        "Id": 20436002,
+        "Key": "AnniversaryPreHeatingActivityIdMismatch",
+        "Text": "20436002 Anniversary preheat event period mismatch"
+    },
+    {
+        "Id": 20436003,
+        "Key": "AnniversaryPreHeatingConfigError",
+        "Text": "20436003 Anniversary preheat configuration error"
+    },
+    {
+        "Id": 20436004,
+        "Key": "AnniversaryPreHeatingGroupNotFound",
+        "Text": "20436004 Anniversary preheat chapter does not exist"
+    },
+    {
+        "Id": 20436005,
+        "Key": "AnniversaryPreHeatingGroupNotInActivity",
+        "Text": "20436005 Anniversary preheat chapter does not belong to the current event"
+    },
+    {
+        "Id": 20436006,
+        "Key": "AnniversaryPreHeatingGroupNotOpen",
+        "Text": "20436006 Anniversary preheat chapter not open"
+    },
+    {
+        "Id": 20436007,
+        "Key": "AnniversaryPreHeatingContentNotInGroup",
+        "Text": "20436007 Anniversary preview content does not belong to the current chapter"
+    },
+    {
+        "Id": 20436008,
+        "Key": "AnniversaryPreHeatingGroupNotComplete",
+        "Text": "20436008 Anniversary preview chapter not fully read yet"
+    },
+    {
+        "Id": 20436009,
+        "Key": "AnniversaryPreHeatingRewardAlreadyReceived",
+        "Text": "20436009 Anniversary preview chapter reward already claimed"
+    },
+    {
+        "Id": 20436010,
+        "Key": "AnniversaryPreHeatingDataError",
+        "Text": "20436010 Anniversary preview player data error"
     },
     {
         "Id": 25000001,

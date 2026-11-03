@@ -1,38 +1,38 @@
 [
     {
         "Id": 1,
-        "Desc": "Executable code. The number of Benign Code Blocks determines the success of the emergency repair.",
+        "Desc": "The Foundation carrier of screen color. Recycle enough pixel beans to clear the stage.",
         "Type": 1,
-        "Name": "Benign Code Blocks",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon07.png"
+        "Name": "Pixel Bean",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon07.png"
     },
     {
         "Id": 2,
-        "Desc": "Collect the required number of Benign Code Blocks to complete the project.",
+        "Desc": "Activated by recycling enough Pixel Blocks. Enter it to leave the current stage.",
         "Type": 2,
-        "Name": "Logic Block Endpoint",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon15.png"
+        "Name": "Circuit Beacon",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon15.png"
     },
     {
         "Id": 3,
-        "Desc": "Restores HP when picked up.",
+        "Desc": "A blessing across the centuries. Collect it to restore HP.",
         "Type": 3,
-        "Name": "Syntax Highlighting",
+        "Name": "Century Serenity",
         "Params": [
             1
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon04.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon04.png"
     },
     {
         "Id": 4,
-        "Desc": "Can be collected after entering the Pursuit Phase. When picked up, defeats enemies on contact for a short duration.",
+        "Desc": "Once collected, any virus you touch is forcibly deleted.",
         "Type": 4,
-        "Name": "Troubleshooting Mode",
+        "Name": "Iridescent Waves",
         "Params": [
             5,
             10
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon12.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon12.png"
     },
     {
         "Id": 5,
@@ -41,16 +41,15 @@
         "Name": "Sprinter",
         "Params": [
             5
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon14.png"
+        ]
     },
     {
         "Id": 6,
-        "Desc": "The most common and easiest error to debug. Patrols along a fixed route.",
+        "Desc": "The most common screen noise, crawling along a fixed pixel grid.",
         "Type": 6,
-        "Name": "Syntax Error",
+        "Name": "Distortion Noise",
         "Speed": 55,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon02.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon02.png"
     },
     {
         "Id": 7,
@@ -61,8 +60,7 @@
         "TurningDuration": 1,
         "AlertX": 4,
         "AlertY": 4,
-        "AlertVisibility": true,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon05.png"
+        "AlertVisibility": true
     },
     {
         "Id": 8,
@@ -76,8 +74,7 @@
             90,
             3,
             3
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon03.png"
+        ]
     },
     {
         "Id": 9,
@@ -89,8 +86,7 @@
             5,
             35,
             2
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon20.png"
+        ]
     },
     {
         "Id": 10,
@@ -101,67 +97,65 @@
         "Params": [
             2,
             1
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon08.png"
+        ]
     },
     {
         "Id": 11,
         "Desc": "Food monster",
         "Type": 11,
         "Name": "Food",
-        "Speed": 30,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon06.png"
+        "Speed": 30
     },
     {
         "Id": 12,
-        "Desc": "Touch to teleport between breakpoints of the same color.",
+        "Desc": "A warp channel. Enter it to jump between nodes of the same color.",
         "Type": 12,
-        "Name": "Loop Breakpoint",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon11.png"
+        "Name": "Light Shift",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon11.png"
     },
     {
         "Id": 13,
-        "Desc": "Resembles a creature from a certain classic game. Patrols along a fixed route and grows longer after consuming Code Blocks.",
+        "Desc": "A worm-shaped virus that can swap its head and tail. Its body grows longer as it eats pixel pellets.",
         "Type": 13,
-        "Name": "Stack Overflow",
+        "Name": "Millennium Bug",
         "Speed": 60,
         "Params": [
             7
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon03.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon03.png"
     },
     {
         "Id": 14,
-        "Desc": "The glutton of the error world. Starts by rapidly devouring Benign Code Blocks. Slows down after eating its fill and has no fixed patrol route.",
+        "Desc": "A high-risk virus that darts around at high speed, but slows down once it's full.",
         "Type": 14,
-        "Name": "Memory Leak",
+        "Name": "Ravenous Code",
         "Speed": 80,
         "Params": [
             55,
             12
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon05.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon05.png"
     },
     {
         "Id": 15,
-        "Desc": "When picked up, slows down all errors, making troubleshooting easier.",
+        "Desc": "Once picked up, the viruses lag and stutter, slowing their movement.",
         "Type": 15,
-        "Name": "Step Debugging",
+        "Name": "Overload Dropframe",
         "Params": [
             5000,
             5
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon10.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon10.png"
     },
     {
         "Id": 16,
-        "Desc": "When picked up, moves faster for a duration.",
+        "Desc": "An engine powered by light energy. Collect it for a speed boost.",
         "Type": 16,
-        "Name": "Quick Traversal",
+        "Name": "Laser Drive",
         "Params": [
             5000,
             5
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon14.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon14.png"
     }
 ]

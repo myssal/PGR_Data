@@ -1,0 +1,355 @@
+{
+    "Id": 10,
+    "Name": null,
+    "IdRangeSeqNo": 1,
+    "CollectableSceneObjectCount": 0,
+    "Spots": {},
+    "Zones": {},
+    "SceneObjects": {
+        "100003": {
+            "Id": 100003,
+            "GroupId": 10,
+            "BaseId": 7,
+            "Position": {
+                "x": 17.5,
+                "y": 1.0,
+                "z": -15.0
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": false,
+            "TriggerComponent": {
+                "Triggers": [
+                    {
+                        "Name": "PlatformTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 3,
+                        "Position": {
+                            "x": 0.0,
+                            "y": 0.6092006,
+                            "z": 0.0
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 5.0,
+                            "y": 3.2,
+                            "z": 5.0
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    },
+                    {
+                        "Name": "GearPadEnterTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 3,
+                        "Position": {
+                            "x": 0.0,
+                            "y": 0.1072756,
+                            "z": 0.0
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 1.36,
+                            "y": 0.38,
+                            "z": 1.36
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    },
+                    {
+                        "Name": "GearPadExitTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 3,
+                        "Position": {
+                            "x": 0.0,
+                            "y": 0.1105825,
+                            "z": 0.0
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 2.0,
+                            "y": 0.38,
+                            "z": 2.0
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    }
+                ]
+            },
+            "MoveComponent": {
+                "MoveSpeed": 5.0,
+                "NodeList": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -23.0
+                    }
+                ],
+                "MovePathType": 0,
+                "RotateType": 0,
+                "RotateAxis": 0,
+                "RotateAngleSpeed": 0.0,
+                "DelayTime": 0.0
+            },
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "100004": {
+            "Id": 100004,
+            "GroupId": 10,
+            "BaseId": 8,
+            "Position": {
+                "x": 17.0,
+                "y": 0.0,
+                "z": -12.5
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": false,
+            "TriggerComponent": {
+                "Triggers": [
+                    {
+                        "Name": "SpearMoveTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 2,
+                        "Position": {
+                            "x": 8.119671,
+                            "y": 3.733698,
+                            "z": -27.22083
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 17.53934,
+                            "y": 14.21653,
+                            "z": 10.63215
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    },
+                    {
+                        "Name": "SpearUnusableTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 2,
+                        "Position": {
+                            "x": -8.5,
+                            "y": -2.390104,
+                            "z": 32.4
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 5.0,
+                            "y": 5.780209,
+                            "z": 8.77
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    }
+                ]
+            },
+            "MoveComponent": null,
+            "HookableComponent": {
+                "LandPosOffset": {
+                    "x": 0.32,
+                    "y": 1.36,
+                    "z": 1.32
+                },
+                "HookDistance": 15.0,
+                "EnableCameraLock": true
+            },
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "100005": {
+            "Id": 100005,
+            "GroupId": 10,
+            "BaseId": 8,
+            "Position": {
+                "x": 26.0,
+                "y": 3.0,
+                "z": -40.5
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": false,
+            "TriggerComponent": {
+                "Triggers": [
+                    {
+                        "Name": "SpearMoveTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 2,
+                        "Position": {
+                            "x": -8.555329,
+                            "y": -2.390104,
+                            "z": 30.71639
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 8.383924,
+                            "y": 5.780209,
+                            "z": 10.16367
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    },
+                    {
+                        "Name": "SpearUnusableTrigger",
+                        "ShapeType": 1,
+                        "TouchType": 2,
+                        "Position": {
+                            "x": 0.008094788,
+                            "y": 3.0,
+                            "z": -1.6
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 14.00165,
+                            "y": 4.0,
+                            "z": 3.3
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": null,
+                        "TriggerExitActionGroup": null
+                    }
+                ]
+            },
+            "MoveComponent": null,
+            "HookableComponent": {
+                "LandPosOffset": {
+                    "x": 0.24,
+                    "y": 1.48,
+                    "z": -1.26
+                },
+                "HookDistance": 15.0,
+                "EnableCameraLock": true
+            },
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        }
+    },
+    "Npcs": {},
+    "Routes": {},
+    "MapPins": {},
+    "RandomAtmosphereNpcGroupIds": [],
+    "Folders": {}
+}

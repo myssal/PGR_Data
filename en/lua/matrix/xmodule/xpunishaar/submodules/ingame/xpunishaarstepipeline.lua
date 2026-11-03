@@ -427,18 +427,9 @@ function XPunishaarSTEPipeline.ExecuteOneCardEffects(vm, entityId, control)
     -- 取卡色与球消耗/产出数量（等级战斗内不变，实体字段即该等级值）
     local consumeCount = vm:Read(entityId, STECustomEnum.FieldNameType.BallConsumeCount)
     local productCount = vm:Read(entityId, STECustomEnum.FieldNameType.BallProductCount)
-
-    if XTool.IsNumberValidEx(consumeCount) then
-        consumeCount = math.floor(consumeCount)
-    else
-        consumeCount = 0    
-    end
-
-    if XTool.IsNumberValidEx(productCount) then
-        productCount = math.floor(productCount)
-    else
-        productCount = 0
-    end
+    
+    consumeCount = math.floor(consumeCount)
+    productCount = math.floor(productCount)
 
     -- 「下次触发不消耗球」标签（一次性）：本次跳过球校验+消球，执行后清除
     local noConsumeBall = vm:HasTag(entityId, STECustomEnum.EntityTags.NoConsumeBall)

@@ -345,6 +345,7 @@ function XUiNode:Release()
     self:ReleaseChildNodes() --执行子节点的
 
     self:OnRelease()
+    XScheduleManagerPro.UnScheduleAllByHandlerObject(self) -- 兜底回收该节点名下所有 Pro 定时器，不建议故意不回收
 
     self:UnBindControl() --移除控制器
     self:ReleaseRedPoint()
@@ -452,13 +453,13 @@ function XUiNode:PlayAnimation(animeName, finCb, beginCb, wrapMode)
     animTrans:PlayTimelineAnimation(finCb, nil, wrapMode or CS.UnityEngine.Playables.DirectorWrapMode.Hold)
 end
 
-function XUiNode:StopAnimation(animeName)
-    local animTrans = self:GetTimelineTransform(animeName)
+function XUiNode:StopAnimation(animName, isTriggerCallBack, isEvaluate)
+    local animTrans = self:GetTimelineTransform(animName)
     if not animTrans or not animTrans.gameObject.activeInHierarchy then
         return
     end
 
-    animTrans:StopTimelineAnimation()
+    animTrans:StopTimelineAnimation(isTriggerCallBack, isEvaluate)
 end
 
 -- 完成已开始播放的动画，会结束播放状态并执行完成回调

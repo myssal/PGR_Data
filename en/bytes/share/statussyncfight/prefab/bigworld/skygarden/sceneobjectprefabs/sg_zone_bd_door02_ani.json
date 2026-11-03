@@ -1,0 +1,84 @@
+{
+    "FileID": 177312233183862080,
+    "Name": "SG_Zone_BD_Door02_Ani",
+    "GameObjects": [
+        {
+            "FileID": 177312233183862080,
+            "Name": "SG_Zone_BD_Door02_Ani",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8701232402295697527,
+                    "Parent": 8701232402295697527,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4137186686277288321,
+            "Name": "SG_Com_Glass04T4EDoor02_LOD0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3593335563392812796,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 2.420942,
+                            "y": 3.466211,
+                            "z": -0.1216969
+                        },
+                        {
+                            "x": 4.806856,
+                            "y": 6.37959,
+                            "z": 0.01507549
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3473021695229913838,
+                    "Parent": 8701232402295697527,
+                    "LocalPosition": {
+                        "x": 2.546188,
+                        "y": 0.0,
+                        "z": 2.296753
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": 0.7071068,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

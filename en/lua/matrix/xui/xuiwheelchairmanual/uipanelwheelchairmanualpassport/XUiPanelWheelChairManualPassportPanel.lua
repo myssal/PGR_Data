@@ -26,6 +26,7 @@ function XUiPanelWheelChairManualPassportPanel:OnStart(rootUi)
     end
 
     self.BtnSeniorUnlockLeftGrid.CallBack = handler(self, self.OnBuyClick)
+    self.TxtSeniorLimited.text = XMVCA.XWheelchairManual:GetWheelchairManualConfigString("BpLimitedTag")
 end
 
 function XUiPanelWheelChairManualPassportPanel:OnEnable()
@@ -184,14 +185,27 @@ function XUiPanelWheelChairManualPassportPanel:SetGridCommonPermitEffectActive(i
 end
 
 function XUiPanelWheelChairManualPassportPanel:UpdateLeftGrid()
-    -- 普通手册
+    local agency = XMVCA.XWheelchairManual
+    local purchased = self._Control:GetIsSeniorManualUnLock()
+    local delisted = agency:CheckSeniorManualDelistedForPlayer()
+    local showLimited,_ = agency:GetSeniorManualBuyCountdown()
+    
     self.TxtCommonNameLeftGrid.text = self._Control:GetManualName(self._Control:GetCurActivityCommanManualId())
-    -- 高级手册
-    local isUnLock = self._Control:GetIsSeniorManualUnLock()
     self.TxtSeniorNameLeftGrid.text = self._Control:GetManualName(self._Control:GetCurActivitySeniorManualId())
-    self.ImgSeniorLockLeftGrid.gameObject:SetActiveEx(not isUnLock)
+    
+    self.ImgSeniorLockLeftGrid.gameObject:SetActiveEx(not purchased)
+    self.TagSeniorLimited.gameObject:SetActiveEx(showLimited)
+    
     self.BtnSeniorUnlockLeftGrid.gameObject:SetActiveEx(true)
-    self.BtnSeniorUnlockLeftGrid:SetDisable(isUnLock)
+    
+    --策划要已下架的时候也可以点 显示已下架文案
+    self.BtnSeniorUnlockLeftGrid:SetDisable(purchased,true)
+    
+    local textKey = delisted and "BpSaleEndedLabel" or "BpUnlockLabel"
+    
+    local text = agency:GetWheelchairManualConfigString(textKey)
+    self.TxtSeniorUnlockNormal.text = text
+    self.TxtSeniorUnlockPress.text = text
 end
 
 function XUiPanelWheelChairManualPassportPanel:UpdateDynamicTable()
@@ -223,7 +237,14 @@ function XUiPanelWheelChairManualPassportPanel:GridOnClick(isCommon)
 end
 
 function XUiPanelWheelChairManualPassportPanel:OnBuyClick()
-    XLuaUiManager.Open('UiWheelChairManualPopupPassportCard')
+    local agency = XMVCA.XWheelchairManual
+    if not self._Control:GetIsSeniorManualUnLock() and not agency:CheckSeniorManualCanBuyWithTips() then
+        self:UpdateLeftGrid()
+        return
+    end
+    
+    XLuaUiManager.Open("UiWheelChairManualPopupPassportCard")
+
     if self.Parent.RefreshBtnBuyReddot then
         self.Parent:RefreshBtnBuyReddot()
     end

@@ -1,0 +1,156 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_1002_019",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [
+            {
+                "StateName": "Cam1",
+                "Position": {
+                    "x": 106.2771,
+                    "y": 4.680436,
+                    "z": 61.02942
+                },
+                "Rotation": {
+                    "x": 22.0022,
+                    "y": 115.3306,
+                    "z": 0.282229
+                },
+                "Fov": 60.0
+            }
+        ],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaInterTitleDialogTrack",
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 7.033333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaInterTitleDialogClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaInterTitleDialogBehaviour",
+                                        "Fade": {
+                                            "FadeId": "Black",
+                                            "EnterDurationS": 0.001,
+                                            "HoldDurationS": 7.0,
+                                            "ExitDurationS": 0.005
+                                        },
+                                        "DialogTextList": [
+                                            {
+                                                "DialogTextId": "1002001006",
+                                                "TxtHoldDurationS": 3.0
+                                            },
+                                            {
+                                                "DialogTextId": "1002001007",
+                                                "TxtHoldDurationS": 4.0
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaCameraTrack",
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "NearClipPlane": 0.1,
+                        "FarClipPlane": 3000.0,
+                        "TrackId": 2,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 7.033333,
+                                "Duration": 5.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "Cam1",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaCameraPrioritySignal",
+                                "SignalId": 1,
+                                "Time": 11.0,
+                                "NotificationFlags": 1,
+                                "UseDramaCameraPriority": false,
+                                "BlendTime": 1.0,
+                                "BlendStyle": 3
+                            }
+                        ]
+                    }
+                ],
+                "ConditionGroup": null
+            }
+        ]
+    }
+}

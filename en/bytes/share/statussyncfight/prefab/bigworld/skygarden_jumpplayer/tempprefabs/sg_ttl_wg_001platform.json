@@ -1,0 +1,99 @@
+{
+    "FileID": 7287687407037788362,
+    "Name": "SG_Ttl_WG_001Platform",
+    "GameObjects": [
+        {
+            "FileID": 7287687407037788362,
+            "Name": "SG_Ttl_WG_001Platform",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 4922803919976762739,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Ttl_WG_001Platform_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 8235294519488718192,
+                    "Parent": 8235294519488718192,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5409429508655063809,
+            "Name": "SG_Ttl_WG_001Platform_LOD0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7583197944935292036,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": -1.444113,
+                            "z": -1.192093e-07
+                        },
+                        {
+                            "x": 6.666029,
+                            "y": 2.888226,
+                            "z": 6.666029
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4637009793445722555,
+                    "Parent": 8235294519488718192,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.5,
+                        "y": 1.5,
+                        "z": 1.5
+                    }
+                }
+            ]
+        }
+    ]
+}

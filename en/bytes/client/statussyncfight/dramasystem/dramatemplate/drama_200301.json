@@ -1,0 +1,65 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_200301",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": null,
+            "HidePlacedSceneObject": null
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaCaptionDialogTrack",
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 1.5,
+                                "Duration": 3.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCaptionDialogClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaCaptionDialogBehaviour",
+                                        "CaptionName": "2001",
+                                        "FromId": 2001001,
+                                        "ToId": 2001001
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -39,7 +39,6 @@ XDrawManagerCreator = function()
     local IsHasNewActivityDraw = false
     local CurSelectTabInfo = nil
     local LostSelectDrawGroupId = 0
-    local LostSelectDrawType = 0
     local DrawNewGroupIds = nil
     local DrawDiscountGroupIds = nil
     local DrawDevilMayCryGroupIds = nil
@@ -70,26 +69,138 @@ XDrawManagerCreator = function()
     end
 
     --region Ui
-    function XDrawManager.OpenDrawUi(ruleType, groupId, defaultDrawId, isPop, groupPool, optionKey)
+    --- 解析具体DrawId对应的UI路由；调用成功时已确保目标Group的DrawInfo加载完成
+    ---@param drawId number
+    ---@param cb function
+    ---@param errorCb function|nil
+    function XDrawManager.ResolveDrawRoute(drawId, cb, errorCb)
+        if not XTool.IsNumberValid(drawId) then
+            if errorCb then errorCb() end
+            return
+        end
+
+        XDrawManager.GetDrawGroupList(function()
+            local groupId
+            for optionalGroupId, groupInfo in pairs(DrawGroupInfos) do
+                for _, optionalDrawId in pairs(groupInfo.OptionalDrawIdList or {}) do
+                    if optionalDrawId == drawId then
+                        if groupId and groupId ~= optionalGroupId then
+                            XLog.Error(string.format("XDrawManager.ResolveDrawRoute DrawId重复归属多个Group, DrawId:%s, GroupId:%s/%s", tostring(drawId), tostring(groupId), tostring(optionalGroupId)))
+                            if errorCb then errorCb() end
+                            return
+                        end
+                        groupId = optionalGroupId
+                    end
+                end
+            end
+            if not XTool.IsNumberValid(groupId) then
+                if errorCb then errorCb() end
+                return
+            end
+
+            XDrawManager.GetDrawInfoList(groupId, function()
+                local drawInfo = XDrawManager.GetDrawInfo(drawId)
+                if not drawInfo or drawInfo.GroupId ~= groupId then
+                    if errorCb then errorCb() end
+                    return
+                end
+
+                local groupSubType = drawInfo.GroupSubType or 0
+                local optionKey = XDrawManager._MakeOptionKey(groupId, groupSubType)
+                if not XDrawManager.GetDisplayOptionByKey(optionKey) then
+                    if errorCb then errorCb() end
+                    return
+                end
+
+                cb({
+                    DrawId = drawId,
+                    GroupId = groupId,
+                    GroupSubType = groupSubType,
+                    OptionKey = optionKey,
+                })
+            end)
+        end)
+    end
+
+    local function SelectResolvedDrawAimId(route, cb)
+        local drawId = route.DrawId
+        local groupInfo = XDrawManager.GetDrawGroupInfoByGroupId(route.GroupId)
+        if not groupInfo then
+            XLog.Error("XDrawManager.SelectResolvedDrawAimId 获取不到卡池信息 GroupId:" .. tostring(route.GroupId))
+            return
+        end
+
+        local currentDrawId = (groupInfo.UseDrawIdDict or {})[route.GroupSubType] or 0
+        if currentDrawId == drawId then
+            if cb then cb() end
+            return
+        end
+
+        if XDrawManager.CheckDrawIsTimeOver(drawId) then
+            XUiManager.TipText("DrawAimLeftTimeOver")
+            return
+        end
+
+        local maxSwitchCount = groupInfo.MaxSwitchDrawIdCount
+        local switchDrawIdCount = groupInfo.SwitchDrawIdCount
+        if maxSwitchCount > 0 and switchDrawIdCount >= maxSwitchCount then
+            XUiManager.TipText("DrawSelectNotCountFullText")
+            return
+        end
+
+        local function requestSelect(isChange)
+            if isChange then
+                XDrawManager.SaveDrawAimId(drawId, cb)
+            end
+        end
+
+        if maxSwitchCount > 0 then
+            XLuaUiManager.Open("UiChangeCombination", drawId, maxSwitchCount - switchDrawIdCount, true, requestSelect)
+        else
+            requestSelect(true)
+        end
+    end
+
+    --- 精确选择具体DrawId；GroupId、GroupSubType均由DrawInfo推导
+    function XDrawManager.SelectDrawAimId(drawId, cb)
+        XDrawManager.ResolveDrawRoute(drawId, function(route)
+            SelectResolvedDrawAimId(route, cb)
+        end)
+    end
+
+    local function OpenDrawUiByOptionKey(optionKey, isPop)
+        if isPop then
+            XLuaUiManager.PopThenOpen("UiNewDrawMain", optionKey)
+        else
+            XLuaUiManager.Open("UiNewDrawMain", optionKey)
+        end
+    end
+
+    --- 打开抽卡界面；不传DrawId时恢复上次选择或打开默认卡池
+    --- 传DrawId时会先正式选择目标，成功后再打开其所属Option
+    ---@param drawId number|nil
+    ---@param isPop boolean|nil
+    function XDrawManager.OpenDrawUi(drawId, isPop)
         if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.DrawCard) then
             return
         end
-        XDrawManager.GetDrawGroupList(function()
-            -- 先确保目标 group 的 DrawInfo 就绪，再透传 optionKey 给 UI 层决定默认落点
-            local function doOpen()
-                if isPop then
-                    XLuaUiManager.PopThenOpen("UiNewDrawMain", ruleType, groupId, defaultDrawId, groupPool, optionKey)
-                else
-                    XLuaUiManager.Open("UiNewDrawMain", ruleType, groupId, defaultDrawId, groupPool, optionKey)
-                end
-            end
-            if groupId and groupId ~= 0 then
-                XDrawManager.GetDrawInfoList(groupId, doOpen)
-            else
-                doOpen()
-            end
+
+        if not XTool.IsNumberValid(drawId) then
+            XDrawManager.GetDrawGroupList(function()
+                OpenDrawUiByOptionKey(nil, isPop)
+            end)
+            return
+        end
+
+        XDrawManager.ResolveDrawRoute(drawId, function(route)
+            SelectResolvedDrawAimId(route, function()
+                OpenDrawUiByOptionKey(route.OptionKey, isPop)
+            end)
+        end, function()
+            XUiManager.TipText("NewDrawSkipNotInTime")
         end)
     end
+
     --endregion
 
     ---@param isTenDraw boolean|nil nil时不区分单抽券/十连券，false只取单抽券，true只取十连券
@@ -317,14 +428,6 @@ XDrawManagerCreator = function()
 
     function XDrawManager.SetLostSelectDrawGroupId(groupId)
         LostSelectDrawGroupId = groupId
-    end
-
-    function XDrawManager.GetLostSelectDrawType()
-        return LostSelectDrawType
-    end
-
-    function XDrawManager.SetLostSelectDrawType(type)
-        LostSelectDrawType = type
     end
 
     function XDrawManager.GetDrawInfoListByGroupId(groupId)
@@ -1152,8 +1255,9 @@ XDrawManagerCreator = function()
     --region ActivityTarget 狙击目标
     ---@return XDrawActivityTargetInfo
     function XDrawManager.GetDrawActivityTargetInfo(activityId)
-        if _DrawActivityTargetInfoDir[activityId] and XTool.IsNumberValid(_DrawActivityTargetInfoDir[activityId]:GetTargetCount()) then
-            return _DrawActivityTargetInfoDir[activityId]
+        local data = _DrawActivityTargetInfoDir[activityId]
+        if data and (data:IsAdjustTimesUnlimited() or XTool.IsNumberValid(data:GetTargetCount())) then
+            return data
         end
         return false
     end
@@ -1173,7 +1277,7 @@ XDrawManagerCreator = function()
             XLog.Error(string.format("[XUiDrawOptional]DrawActivityTargetInfoDir里找不到数据 activity=%s", activityId))
             return
         end
-        if not XTool.IsNumberValid(data:GetTargetCount()) then
+        if not data:IsAdjustTimesUnlimited() and not XTool.IsNumberValid(data:GetTargetCount()) then
             XLog.Error(string.format("[XUiDrawOptional]AdjustTimes=%s TargetTimes=%s", data._AdjustTimes, data._TargetTimes))
             return
         end
@@ -1798,17 +1902,28 @@ XDrawManagerCreator = function()
         end)
     end
 
-    function XDrawManager.SaveDrawAimId(drawId, groupId, cb, groupSubtype)
+    function XDrawManager.SaveDrawAimId(drawId, cb)
+        local drawInfo = XDrawManager.GetDrawInfo(drawId)
+        if not drawInfo then
+            XLog.Error("XDrawManager.SaveDrawAimId 获取不到卡池信息 DrawId:" .. tostring(drawId))
+            return
+        end
+
         --保存狙击目标
         XNetwork.Call("DrawSetUseDrawIdRequest", { DrawId = drawId }, function(res)
             if res.Code ~= XCode.Success then
                 XUiManager.TipCode(res.Code)
                 return
             end
+            local groupId = drawInfo.GroupId
             local groupInfo = XDrawManager.GetDrawGroupInfoByGroupId(groupId)
+            if not groupInfo then
+                XLog.Error("XDrawManager.SaveDrawAimId 获取不到卡池信息 GroupId:" .. tostring(groupId))
+                return
+            end
             -- 统一更新 UseDrawIdDict（服务端已废弃 UseDrawId）
             local useDrawIdDict = groupInfo.UseDrawIdDict or {}
-            local subtype = (groupSubtype and groupSubtype > 0) and groupSubtype or 0
+            local subtype = drawInfo.GroupSubType or 0
             useDrawIdDict[subtype] = drawId
             groupInfo.UseDrawIdDict = useDrawIdDict
             groupInfo.SwitchDrawIdCount = res.SwitchDrawIdCount
@@ -1830,7 +1945,11 @@ XDrawManagerCreator = function()
                 XUiManager.TipCode(res.Code)
                 return
             end
-            XDrawManager.GetDrawActivityTargetInfo(activityId):SetTargetId(targetId)
+            local activityTargetInfo = XDrawManager.GetDrawActivityTargetInfo(activityId)
+            if activityTargetInfo:GetTargetId() ~= targetId then
+                activityTargetInfo:SetSwitchDrawIdCount(activityTargetInfo:GetSwitchDrawIdCount() + 1)
+            end
+            activityTargetInfo:SetTargetId(targetId)
             if cb then
                 cb()
             end

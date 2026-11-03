@@ -1,0 +1,84 @@
+{
+    "FileID": 4749555531485179962,
+    "Name": "SG_Ttl_WG_Zhuzi01Variant",
+    "GameObjects": [
+        {
+            "FileID": 4749555531485179962,
+            "Name": "SG_Ttl_WG_Zhuzi01Variant",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5377895247283628672,
+                    "Parent": 5377895247283628672,
+                    "LocalPosition": {
+                        "x": 44.62,
+                        "y": 5.9,
+                        "z": 112.19
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8453910009117428123,
+            "Name": "SG_Ttl_WG_Zhuzi01_LOD0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3592154560161310207,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.05560616,
+                            "y": 23.5496,
+                            "z": -0.2087646
+                        },
+                        {
+                            "x": 8.66386,
+                            "y": 48.40999,
+                            "z": 9.131345
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 9086437691744064289,
+                    "Parent": 5377895247283628672,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": 0.7071068,
+                        "w": -0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 0.3,
+                        "y": 0.8,
+                        "z": 2.0
+                    }
+                }
+            ]
+        }
+    ]
+}

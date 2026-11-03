@@ -1,0 +1,749 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "DramaNPC2200015",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": true,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 0,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 1.5,
+                                "Duration": 1.5,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 1,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 220001502,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 2
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 220001503,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 3
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 3,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 220001504,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 4
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 4,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001523,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            },
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 2,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 1.833333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001501,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            },
+            {
+                "$type": "DramaBranchGroup",
+                "GroupId": 2,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 3,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 3.0,
+                                "Duration": 1.633333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 3,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001505,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 4.633333,
+                                "Duration": 1.733333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 6,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001506,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaEndSignal",
+                                "SignalId": 1,
+                                "Time": 6.333333,
+                                "NotificationFlags": 1,
+                                "IsSkip": false
+                            }
+                        ]
+                    },
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 6,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 6.233333,
+                                "Duration": 0.06666667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 11,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 2,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001510,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 2
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001511,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 2
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            },
+            {
+                "$type": "DramaBranchGroup",
+                "GroupId": 3,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 4,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 3.0,
+                                "Duration": 1.633333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 4,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001507,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 4.633333,
+                                "Duration": 1.633333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 7,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001508,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 6.266667,
+                                "Duration": 1.7,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 9,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001509,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 9,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 7.766667,
+                                "Duration": 0.1333333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 15,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 1,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001511,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001510,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaEndSignal",
+                                "SignalId": 7,
+                                "Time": 7.933333,
+                                "NotificationFlags": 1,
+                                "IsSkip": false
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "$type": "DramaBranchGroup",
+                "GroupId": 4,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 5,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 3.0,
+                                "Duration": 1.633333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 5,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001512,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 4.633333,
+                                "Duration": 1.633333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 8,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001513,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 6.266667,
+                                "Duration": 1.633333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 10,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001514,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 10,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 7.5,
+                                "Duration": 1.533333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 16,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 1,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 220001515,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 5
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 220001516,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 5
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            },
+            {
+                "$type": "DramaBranchGroup",
+                "GroupId": 5,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 11,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 9.033333,
+                                "Duration": 1.466667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 17,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001517,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 10.5,
+                                "Duration": 1.466667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 18,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001518,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 11.96667,
+                                "Duration": 1.566667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 19,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 220001519,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": false,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 12,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 13.4,
+                                "Duration": 0.03333333,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 20,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 1,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001520,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 2,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001521,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            },
+                                            {
+                                                "Id": 3,
+                                                "DecisionType": 1,
+                                                "OptionType": 5,
+                                                "TextId": 220001522,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaEndSignal",
+                                "SignalId": 5,
+                                "Time": 13.53333,
+                                "NotificationFlags": 1,
+                                "IsSkip": false
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

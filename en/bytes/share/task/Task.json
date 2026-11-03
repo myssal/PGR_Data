@@ -14246,7 +14246,7 @@
         "Type": 91,
         "Priority": 1000,
         "Title": "BP Mission",
-        "Desc": "Crimson Weave - Signature acceleration advanced gear reaches 50% completion",
+        "Desc": "Crimson Weave - Signature Booster - Advanced gear reaches 50% completion",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
         "Condition": [
             8017
@@ -29554,6 +29554,30 @@
         "Suffix": "Collect"
     },
     {
+        "Id": 11645,
+        "Type": 116,
+        "Priority": 9741,
+        "Desc": 1,
+        "Condition": [
+            571
+        ],
+        "Result": 1,
+        "RewardId": 3300,
+        "Suffix": "Collect"
+    },
+    {
+        "Id": 11646,
+        "Type": 116,
+        "Priority": 9741,
+        "Desc": 1,
+        "Condition": [
+            571
+        ],
+        "Result": 1,
+        "RewardId": 3300,
+        "Suffix": "Collect"
+    },
+    {
         "Id": 11701,
         "Type": 11,
         "Priority": 10000,
@@ -37037,10 +37061,9 @@
         "Result": 1,
         "RewardId": 68880,
         "StartTime": "2026/5/26 5:00",
-        "EndTime": "2026/7/16 5:00",
+        "EndTime": "2026/11/5 5:00",
         "Suffix": "Event",
-        "GroupId": 599,
-        "ShowCondition": 845030
+        "ShowCondition": 845031
     },
     {
         "Id": 12544,
@@ -37055,10 +37078,9 @@
         "Result": 3,
         "RewardId": 68890,
         "StartTime": "2026/5/26 5:00",
-        "EndTime": "2026/7/16 5:00",
+        "EndTime": "2026/11/5 5:00",
         "Suffix": "Event",
-        "GroupId": 599,
-        "ShowCondition": 845030
+        "ShowCondition": 845031
     },
     {
         "Id": 12545,
@@ -37073,10 +37095,9 @@
         "Result": 7,
         "RewardId": 68900,
         "StartTime": "2026/5/26 5:00",
-        "EndTime": "2026/7/16 5:00",
+        "EndTime": "2026/11/5 5:00",
         "Suffix": "Event",
-        "GroupId": 599,
-        "ShowCondition": 845030
+        "ShowCondition": 845031
     },
     {
         "Id": 12546,
@@ -37092,10 +37113,9 @@
         "RewardId": 68910,
         "SkipId": 40756,
         "StartTime": "2026/5/26 5:00",
-        "EndTime": "2026/7/16 5:00",
+        "EndTime": "2026/11/5 5:00",
         "Suffix": "Event",
-        "GroupId": 599,
-        "ShowCondition": 845030
+        "ShowCondition": 845031
     },
     {
         "Id": 12547,
@@ -37111,10 +37131,9 @@
         "RewardId": 68920,
         "SkipId": 40756,
         "StartTime": "2026/5/26 5:00",
-        "EndTime": "2026/7/16 5:00",
+        "EndTime": "2026/11/5 5:00",
         "Suffix": "Event",
-        "GroupId": 599,
-        "ShowCondition": 845030
+        "ShowCondition": 845031
     },
     {
         "Id": 12548,
@@ -37130,10 +37149,9 @@
         "RewardId": 68930,
         "SkipId": 40756,
         "StartTime": "2026/5/26 5:00",
-        "EndTime": "2026/7/16 5:00",
+        "EndTime": "2026/11/5 5:00",
         "Suffix": "Event",
-        "GroupId": 599,
-        "ShowCondition": 845030
+        "ShowCondition": 845031
     },
     {
         "Id": 12549,
@@ -37277,9 +37295,9 @@
         "Id": 12558,
         "Type": 11,
         "Priority": 10000,
-        "Title": "Cosmic Wonders",
+        "Title": "Cosmic Wonders I",
         "Desc": "Log in to the game for the 1st time today",
-        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveYureguanV305.png",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveYureguanv408.png",
         "Condition": [
             12139
         ],
@@ -37291,9 +37309,9 @@
         "Id": 12559,
         "Type": 11,
         "Priority": 9900,
-        "Title": "Cosmic Wonders",
+        "Title": "Cosmic Wonders II",
         "Desc": "Use a total of 200 Serum today",
-        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveYureguanV305.png",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveYureguanv408.png",
         "Condition": [
             12140
         ],
@@ -37306,9 +37324,9 @@
         "Id": 12560,
         "Type": 11,
         "Priority": 9800,
-        "Title": "Cosmic Wonders",
+        "Title": "Cosmic Wonders III",
         "Desc": "Total Activity has reached 100 points today",
-        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveYureguanV305.png",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveYureguanv408.png",
         "Condition": [
             12141
         ],
@@ -37316,6 +37334,105 @@
         "RewardId": 69472,
         "SkipId": 20038,
         "Suffix": "Event"
+    },
+    {
+        "Id": 12561,
+        "Type": 117,
+        "Priority": 9260,
+        "Title": "Homecoming Missions",
+        "Desc": "Login for a total of 1 day",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            80219
+        ],
+        "Result": 1,
+        "RewardId": 68880,
+        "Suffix": "Event",
+        "GroupId": 789,
+        "ShowCondition": 845031
+    },
+    {
+        "Id": 12562,
+        "Type": 117,
+        "Priority": 9250,
+        "Title": "Homecoming Missions",
+        "Desc": "Login for a total of 3 days",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            80220
+        ],
+        "Result": 3,
+        "RewardId": 68890,
+        "Suffix": "Event",
+        "GroupId": 789,
+        "ShowCondition": 845031
+    },
+    {
+        "Id": 12563,
+        "Type": 117,
+        "Priority": 9240,
+        "Title": "Homecoming Missions",
+        "Desc": "Login for a total of 7 days",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            80221
+        ],
+        "Result": 7,
+        "RewardId": 68900,
+        "Suffix": "Event",
+        "GroupId": 789,
+        "ShowCondition": 845031
+    },
+    {
+        "Id": 12564,
+        "Type": 117,
+        "Priority": 9230,
+        "Title": "Homecoming Missions",
+        "Desc": "Use a total of 500 Serum",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            80222
+        ],
+        "Result": 500,
+        "RewardId": 68910,
+        "SkipId": 40756,
+        "Suffix": "Event",
+        "GroupId": 789,
+        "ShowCondition": 845031
+    },
+    {
+        "Id": 12565,
+        "Type": 117,
+        "Priority": 9220,
+        "Title": "Homecoming Missions",
+        "Desc": "Use a total of 800 Serum",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            80223
+        ],
+        "Result": 800,
+        "RewardId": 68920,
+        "SkipId": 40756,
+        "Suffix": "Event",
+        "GroupId": 789,
+        "ShowCondition": 845031
+    },
+    {
+        "Id": 12566,
+        "Type": 117,
+        "Priority": 9210,
+        "Title": "Homecoming Missions",
+        "Desc": "Use a total of 1200 Serum",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            80224
+        ],
+        "Result": 1200,
+        "RewardId": 68930,
+        "SkipId": 40756,
+        "Suffix": "Event",
+        "GroupId": 789,
+        "ShowCondition": 845031
     },
     {
         "Id": 120001,
@@ -49380,6 +49497,365 @@
         "RewardId": 23601,
         "SkipId": 85015,
         "Suffix": "Event"
+    },
+    {
+        "Id": 22201,
+        "Type": 115,
+        "Priority": 10000,
+        "Title": "Homecoming Daily I",
+        "Desc": "Daily 1st Login",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22101
+        ],
+        "Result": 1,
+        "RewardId": 69713,
+        "Suffix": "Daily"
+    },
+    {
+        "Id": 22202,
+        "Type": 115,
+        "Priority": 9990,
+        "Title": "Homecoming Daily II",
+        "Desc": "Use 300ml of Serum",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22102
+        ],
+        "Result": 300,
+        "RewardId": 69714,
+        "SkipId": 2014,
+        "Suffix": "Daily"
+    },
+    {
+        "Id": 22203,
+        "Type": 115,
+        "Priority": 9970,
+        "Title": "Homecoming Daily III",
+        "Desc": "Total Activity has reached 100 points today",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22203
+        ],
+        "Result": 100,
+        "RewardId": 69715,
+        "SkipId": 20033,
+        "Suffix": "Daily"
+    },
+    {
+        "Id": 22301,
+        "Type": 115,
+        "Priority": 9900,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(1/6) Clear 3 Phantom Pain Cage stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22301
+        ],
+        "Result": 3,
+        "RewardId": 69716,
+        "SkipId": 30001,
+        "Suffix": "Long-Term"
+    },
+    {
+        "Id": 22302,
+        "Type": 115,
+        "Priority": 9890,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(2/6) Clear 6 Phantom Pain Cage stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22302
+        ],
+        "Result": 6,
+        "RewardId": 69717,
+        "SkipId": 30001,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22301
+    },
+    {
+        "Id": 22303,
+        "Type": 115,
+        "Priority": 9880,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(3/6) Clear 9 Phantom Pain Cage stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22303
+        ],
+        "Result": 9,
+        "RewardId": 69718,
+        "SkipId": 30001,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22302
+    },
+    {
+        "Id": 22304,
+        "Type": 115,
+        "Priority": 9870,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(4/6) Clear 12 Phantom Pain Cage stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22304
+        ],
+        "Result": 12,
+        "RewardId": 69719,
+        "SkipId": 30001,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22303
+    },
+    {
+        "Id": 22305,
+        "Type": 115,
+        "Priority": 9860,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(5/6) Clear 15 Phantom Pain Cage stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22305
+        ],
+        "Result": 15,
+        "RewardId": 69720,
+        "SkipId": 30001,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22304
+    },
+    {
+        "Id": 22306,
+        "Type": 115,
+        "Priority": 9850,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(6/6) Clear 18 Phantom Pain Cage stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22306
+        ],
+        "Result": 18,
+        "RewardId": 69721,
+        "SkipId": 30001,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22305
+    },
+    {
+        "Id": 22307,
+        "Type": 115,
+        "Priority": 9840,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(1/4) Clear 1 War Zone stage for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22307
+        ],
+        "Result": 1,
+        "RewardId": 69722,
+        "SkipId": 30013,
+        "Suffix": "Long-Term"
+    },
+    {
+        "Id": 22308,
+        "Type": 115,
+        "Priority": 9830,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(2/4) Clear 2 War Zone stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22308
+        ],
+        "Result": 2,
+        "RewardId": 69723,
+        "SkipId": 30013,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22307
+    },
+    {
+        "Id": 22309,
+        "Type": 115,
+        "Priority": 9820,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(3/4) Clear 3 War Zone stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22309
+        ],
+        "Result": 3,
+        "RewardId": 69724,
+        "SkipId": 30013,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22308
+    },
+    {
+        "Id": 22310,
+        "Type": 115,
+        "Priority": 9810,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(4/4) Clear 4 War Zone stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22310
+        ],
+        "Result": 4,
+        "RewardId": 69725,
+        "SkipId": 30013,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22309
+    },
+    {
+        "Id": 22311,
+        "Type": 115,
+        "Priority": 9800,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(1/4) Use a total of 1,000 Serum",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22311
+        ],
+        "Result": 1000,
+        "RewardId": 69726,
+        "SkipId": 2014,
+        "Suffix": "Long-Term"
+    },
+    {
+        "Id": 22312,
+        "Type": 115,
+        "Priority": 9790,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(2/4) Use a total of 2,000 Serum",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22312
+        ],
+        "Result": 2000,
+        "RewardId": 69727,
+        "SkipId": 2014,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22311
+    },
+    {
+        "Id": 22313,
+        "Type": 115,
+        "Priority": 9780,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(3/4) Use a total of 3,000 Serum",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22313
+        ],
+        "Result": 3000,
+        "RewardId": 69728,
+        "SkipId": 2014,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22312
+    },
+    {
+        "Id": 22314,
+        "Type": 115,
+        "Priority": 9770,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(4/4) Use a total of 4,000 Serum",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22314
+        ],
+        "Result": 4000,
+        "RewardId": 69729,
+        "SkipId": 2014,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22313
+    },
+    {
+        "Id": 22315,
+        "Type": 115,
+        "Priority": 9760,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(1/2) Clear 3 Simulated Siege stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22315
+        ],
+        "Result": 3,
+        "RewardId": 69730,
+        "SkipId": 15001,
+        "Suffix": "Long-Term"
+    },
+    {
+        "Id": 22316,
+        "Type": 115,
+        "Priority": 9750,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(2/2) Clear 6 Simulated Siege stages for the first time",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22316
+        ],
+        "Result": 6,
+        "RewardId": 69731,
+        "SkipId": 15001,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22315
+    },
+    {
+        "Id": 22317,
+        "Type": 115,
+        "Priority": 9740,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(1/4) Participate in Operation Guardians 8 times",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22317
+        ],
+        "Result": 8,
+        "RewardId": 69732,
+        "SkipId": 11737,
+        "Suffix": "Long-Term"
+    },
+    {
+        "Id": 22318,
+        "Type": 115,
+        "Priority": 9730,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(2/4) Participate in Operation Guardians 16 times",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22318
+        ],
+        "Result": 16,
+        "RewardId": 69733,
+        "SkipId": 11737,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22317
+    },
+    {
+        "Id": 22319,
+        "Type": 115,
+        "Priority": 9720,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(3/4) Participate in Operation Guardians 24 times",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22319
+        ],
+        "Result": 24,
+        "RewardId": 69734,
+        "SkipId": 11737,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22318
+    },
+    {
+        "Id": 22320,
+        "Type": 115,
+        "Priority": 9710,
+        "Title": "Homecoming Long-Term",
+        "Desc": "(4/4) Participate in Operation Guardians 32 times",
+        "Icon": "Assets/Product/Texture/Image/UiRegression/UiRegressionTask.png",
+        "Condition": [
+            22320
+        ],
+        "Result": 32,
+        "RewardId": 69735,
+        "SkipId": 11737,
+        "Suffix": "Long-Term",
+        "ShowAfterTaskId": 22319
     },
     {
         "Id": 23001,
@@ -61869,7 +62345,7 @@
         "Type": 51,
         "Priority": 8000,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80136
@@ -62061,7 +62537,7 @@
         "Type": 51,
         "Priority": 9400,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80136
@@ -62202,7 +62678,7 @@
         "Type": 51,
         "Priority": 9400,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80159
@@ -62435,7 +62911,7 @@
         "Type": 51,
         "Priority": 9400,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80175
@@ -62597,7 +63073,7 @@
         "Type": 51,
         "Priority": 9600,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80186
@@ -63226,6 +63702,51 @@
         "Result": 1500,
         "RewardId": 800030,
         "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 80256,
+        "Type": 51,
+        "Priority": 10000,
+        "Title": "Munchy Pixels",
+        "Desc": "Clear 9 stages with any number of stars for the first time",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
+        "Condition": [
+            80256
+        ],
+        "Result": 9,
+        "RewardId": 800037,
+        "SkipId": 90025,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 80257,
+        "Type": 51,
+        "Priority": 9900,
+        "Title": "Dreamhouse Tycoon",
+        "Desc": "Upgrade Kuroro Building to Lv.15",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
+        "Condition": [
+            80257
+        ],
+        "Result": 15,
+        "RewardId": 800038,
+        "SkipId": 90082,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 80258,
+        "Type": 51,
+        "Priority": 9800,
+        "Title": "Dreamscape Disequilibrium",
+        "Desc": "Accumulate 3,000 Wish Mass in Hard mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
+        "Condition": [
+            80258
+        ],
+        "Result": 3000,
+        "RewardId": 800039,
+        "SkipId": 81104,
         "Suffix": "Event"
     },
     {
@@ -84382,6 +84903,141 @@
         "AchvType": 3
     },
     {
+        "Id": 4536,
+        "Type": 4,
+        "Priority": 25131,
+        "Title": "Where the Light Clears I",
+        "Desc": "Upgrade Fortunaster to Lv.10",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4536
+        ],
+        "Result": 1,
+        "RewardId": 34300,
+        "SkipId": 3430,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
+        "Id": 4537,
+        "Type": 4,
+        "Priority": 25130,
+        "Title": "Where the Light Clears II",
+        "Desc": "Upgrade Fortunaster to Lv.20",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4537
+        ],
+        "Result": 1,
+        "RewardId": 34310,
+        "SkipId": 3431,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4536,
+        "AchvType": 3
+    },
+    {
+        "Id": 4538,
+        "Type": 4,
+        "Priority": 25129,
+        "Title": "Where the Light Clears III",
+        "Desc": "Upgrade Fortunaster to Lv.30",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4538
+        ],
+        "Result": 1,
+        "RewardId": 34320,
+        "SkipId": 3432,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4537,
+        "AchvType": 3
+    },
+    {
+        "Id": 4539,
+        "Type": 4,
+        "Priority": 25128,
+        "Title": "Where the Light Clears IV",
+        "Desc": "Upgrade Fortunaster to Lv.40",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4539
+        ],
+        "Result": 1,
+        "RewardId": 34330,
+        "SkipId": 3433,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4538,
+        "AchvType": 3
+    },
+    {
+        "Id": 4540,
+        "Type": 4,
+        "Priority": 25127,
+        "Title": "Where the Light Clears V",
+        "Desc": "Upgrade Fortunaster to Lv.50",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4540
+        ],
+        "Result": 1,
+        "RewardId": 34340,
+        "SkipId": 3434,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4539,
+        "AchvType": 3
+    },
+    {
+        "Id": 4541,
+        "Type": 4,
+        "Priority": 25126,
+        "Title": "Where the Light Clears VI",
+        "Desc": "Upgrade Fortunaster to Lv.60",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4541
+        ],
+        "Result": 1,
+        "RewardId": 34350,
+        "SkipId": 3435,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4540,
+        "AchvType": 3
+    },
+    {
+        "Id": 4542,
+        "Type": 4,
+        "Priority": 25125,
+        "Title": "Where the Light Clears VII",
+        "Desc": "Upgrade Fortunaster to Lv.70",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4542
+        ],
+        "Result": 1,
+        "RewardId": 34360,
+        "SkipId": 3436,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4541,
+        "AchvType": 3
+    },
+    {
+        "Id": 4543,
+        "Type": 4,
+        "Priority": 25124,
+        "Title": "Where the Light Clears VIII",
+        "Desc": "Upgrade Fortunaster to Lv.80",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            4543
+        ],
+        "Result": 1,
+        "RewardId": 34370,
+        "SkipId": 3437,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 4542,
+        "AchvType": 3
+    },
+    {
         "Id": 3130,
         "Type": 4,
         "Priority": 26099,
@@ -87575,6 +88231,38 @@
         "AchvType": 3
     },
     {
+        "Id": 21058611,
+        "Type": 4,
+        "Priority": 25629,
+        "Title": "The True Power of Fortunaster I",
+        "Desc": "Evolve Fortunaster to SS",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            21058611
+        ],
+        "Result": 1,
+        "RewardId": 37086,
+        "SkipId": 3300,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
+        "Id": 21058612,
+        "Type": 4,
+        "Priority": 25628,
+        "Title": "The True Power of Fortunaster II",
+        "Desc": "Evolve Fortunaster to SSS",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            21058612
+        ],
+        "Result": 1,
+        "RewardId": 37186,
+        "SkipId": 3300,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
         "Id": 3500,
         "Type": 4,
         "Priority": 25599,
@@ -89104,6 +89792,22 @@
         "AchvType": 3
     },
     {
+        "Id": 21078601,
+        "Type": 4,
+        "Priority": 25414,
+        "Title": "Fortunaster: Ultima Awaken",
+        "Desc": "Awaken Fortunaster's Ultima Rank",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            21078601
+        ],
+        "Result": 1,
+        "RewardId": 37286,
+        "SkipId": 19085,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
         "Id": 21080101,
         "Type": 4,
         "Priority": 25000,
@@ -90460,6 +91164,22 @@
         "Result": 1,
         "RewardId": 37500,
         "SkipId": 19084,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
+        "Id": 21088601,
+        "Type": 4,
+        "Priority": 24916,
+        "Title": "Fortunaster: Infinitas Awaken",
+        "Desc": "Awaken Fortunaster's Infinitas Rank",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            21088601
+        ],
+        "Result": 1,
+        "RewardId": 37500,
+        "SkipId": 19085,
         "Suffix": "Train",
         "AchvType": 3
     },
@@ -94476,6 +95196,73 @@
         "AchvType": 3
     },
     {
+        "Id": 23014401,
+        "Type": 4,
+        "Priority": 24727,
+        "Title": "Vulpecula Deployed I",
+        "Desc": "Upgrade Vulpecula to Lv.10",
+        "Icon": "Assets/Product/Texture/Image/UIAchievemen/UIAchievementTaskPet45.png",
+        "Condition": [
+            23014401
+        ],
+        "Result": 1,
+        "RewardId": 374211,
+        "SkipId": 20110,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
+        "Id": 23014402,
+        "Type": 4,
+        "Priority": 24726,
+        "Title": "Vulpecula Deployed II",
+        "Desc": "Upgrade Vulpecula to Lv.15",
+        "Icon": "Assets/Product/Texture/Image/UIAchievemen/UIAchievementTaskPet45.png",
+        "Condition": [
+            23014402
+        ],
+        "Result": 1,
+        "RewardId": 374212,
+        "SkipId": 20110,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 23014401,
+        "AchvType": 3
+    },
+    {
+        "Id": 23014403,
+        "Type": 4,
+        "Priority": 24725,
+        "Title": "Vulpecula Deployed III",
+        "Desc": "Upgrade Vulpecula to Lv.25",
+        "Icon": "Assets/Product/Texture/Image/UIAchievemen/UIAchievementTaskPet45.png",
+        "Condition": [
+            23014403
+        ],
+        "Result": 1,
+        "RewardId": 374213,
+        "SkipId": 20110,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 23014402,
+        "AchvType": 3
+    },
+    {
+        "Id": 23014404,
+        "Type": 4,
+        "Priority": 24724,
+        "Title": "Vulpecula Deployed IV",
+        "Desc": "Upgrade Vulpecula to Lv.30",
+        "Icon": "Assets/Product/Texture/Image/UIAchievemen/UIAchievementTaskPet45.png",
+        "Condition": [
+            23014404
+        ],
+        "Result": 1,
+        "RewardId": 374214,
+        "SkipId": 20110,
+        "Suffix": "Train",
+        "ShowAfterTaskId": 23014403,
+        "AchvType": 3
+    },
+    {
         "Id": 23020001,
         "Type": 4,
         "Priority": 24599,
@@ -96151,6 +96938,38 @@
         ],
         "Result": 1,
         "RewardId": 37543,
+        "SkipId": 20110,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
+        "Id": 23044401,
+        "Type": 4,
+        "Priority": 24413,
+        "Title": "Leave That Vulpecula to Me I",
+        "Desc": "Evolve Vulpecula to SS",
+        "Icon": "Assets/Product/Texture/Image/UIAchievemen/UIAchievementTaskPet45.png",
+        "Condition": [
+            23044401
+        ],
+        "Result": 1,
+        "RewardId": 37419,
+        "SkipId": 20110,
+        "Suffix": "Train",
+        "AchvType": 3
+    },
+    {
+        "Id": 23044402,
+        "Type": 4,
+        "Priority": 24412,
+        "Title": "Leave That Vulpecula to Me II",
+        "Desc": "Evolve Vulpecula to SSS",
+        "Icon": "Assets/Product/Texture/Image/UIAchievemen/UIAchievementTaskPet45.png",
+        "Condition": [
+            23044402
+        ],
+        "Result": 1,
+        "RewardId": 37544,
         "SkipId": 20110,
         "Suffix": "Train",
         "AchvType": 3
@@ -98454,6 +99273,22 @@
         ],
         "Result": 1,
         "RewardId": 37385,
+        "SkipId": 3653,
+        "Suffix": "Challenge",
+        "AchvType": 2
+    },
+    {
+        "Id": 31098601,
+        "Type": 4,
+        "Priority": 19516,
+        "Title": "Fortunaster's Gift",
+        "Desc": "Fortunaster's Affection reaches Lv.8",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconR3Laiya.png",
+        "Condition": [
+            31098601
+        ],
+        "Result": 1,
+        "RewardId": 37386,
         "SkipId": 3653,
         "Suffix": "Challenge",
         "AchvType": 2
@@ -142865,6 +143700,32 @@
         "Suffix": "Event"
     },
     {
+        "Id": 99052,
+        "Type": 94,
+        "Priority": 10000,
+        "Title": "Leia Affection 1",
+        "Desc": "Clear Story 3",
+        "Condition": [
+            99073
+        ],
+        "Result": 1,
+        "RewardId": 64880,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 99053,
+        "Type": 94,
+        "Priority": 9900,
+        "Title": "Leia Affection 2",
+        "Desc": "Clear Story 6",
+        "Condition": [
+            99074
+        ],
+        "Result": 1,
+        "RewardId": 64881,
+        "Suffix": "Event"
+    },
+    {
         "Id": 100100,
         "SourceGroupId": 44005,
         "Type": 86,
@@ -155631,6 +156492,21 @@
         "Suffix": "Phylotree"
     },
     {
+        "Id": 131011,
+        "Type": 111,
+        "Priority": 9990,
+        "Title": "Phylotree Dossier",
+        "Desc": "Unlock Dossier - Leia: Fortunaster",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            131011
+        ],
+        "Result": 1,
+        "RewardId": 69080,
+        "SkipId": 20419,
+        "Suffix": "Phylotree"
+    },
+    {
         "Id": 91127,
         "Type": 11,
         "Priority": 9000,
@@ -162936,6 +163812,81 @@
         "Suffix": "Event"
     },
     {
+        "Id": 91192,
+        "Type": 11,
+        "Priority": 9000,
+        "Title": "Permanent Material",
+        "Desc": "Use a total of 240 Serum in material stages",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLineV212.png",
+        "Condition": [
+            91192
+        ],
+        "Result": 240,
+        "RewardId": 67001,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 91193,
+        "Type": 11,
+        "Priority": 8900,
+        "Title": "Permanent Material",
+        "Desc": "Use a total of 840 Serum in material stages",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLineV212.png",
+        "Condition": [
+            91193
+        ],
+        "Result": 840,
+        "RewardId": 67002,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 91194,
+        "Type": 11,
+        "Priority": 8800,
+        "Title": "Permanent Material",
+        "Desc": "Use a total of 1710 Serum in material stages",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLineV212.png",
+        "Condition": [
+            91194
+        ],
+        "Result": 1710,
+        "RewardId": 67003,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 91195,
+        "Type": 11,
+        "Priority": 8700,
+        "Title": "Permanent Material",
+        "Desc": "Use a total of 2820 Serum in material stages",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLineV212.png",
+        "Condition": [
+            91195
+        ],
+        "Result": 2820,
+        "RewardId": 67004,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 91196,
+        "Type": 11,
+        "Priority": 8600,
+        "Title": "Permanent Material",
+        "Desc": "Use a total of 4050 Serum in material stages",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLineV212.png",
+        "Condition": [
+            91196
+        ],
+        "Result": 4050,
+        "RewardId": 67005,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
         "Id": 120531,
         "Type": 11,
         "Priority": 10000,
@@ -166464,6 +167415,188 @@
         ],
         "Result": 14,
         "RewardId": 69520,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120766,
+        "Type": 11,
+        "Priority": 10000,
+        "Title": "Simulated Battlefield",
+        "Desc": "Clear [Simulated Battlefield] once",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLinev409.png",
+        "Condition": [
+            120766
+        ],
+        "Result": 1,
+        "RewardId": 15215,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120767,
+        "Type": 11,
+        "Priority": 9900,
+        "Title": "Simulated Battlefield",
+        "Desc": "Clear [Simulated Battlefield] 5 times",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLinev409.png",
+        "Condition": [
+            120767
+        ],
+        "Result": 5,
+        "RewardId": 15215,
+        "SkipId": 20017,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120768,
+        "Type": 11,
+        "Priority": 9800,
+        "Title": "Munchy Pixels",
+        "Desc": "Clear 2 stages with any number of stars for the first time",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLinev409.png",
+        "Condition": [
+            120768
+        ],
+        "Result": 2,
+        "RewardId": 15216,
+        "SkipId": 90025,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120769,
+        "Type": 11,
+        "Priority": 9700,
+        "Title": "Dreamhouse Tycoon",
+        "Desc": "Upgrade Kuroro Building to Lv.5",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLinev409.png",
+        "Condition": [
+            120769
+        ],
+        "Result": 5,
+        "RewardId": 15216,
+        "SkipId": 90082,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120770,
+        "Type": 11,
+        "Priority": 9600,
+        "Title": "Dreamscape Disequilibrium",
+        "Desc": "Clear [Rising Sun in the Dark]",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLinev409.png",
+        "Condition": [
+            120770
+        ],
+        "Result": 1,
+        "RewardId": 15216,
+        "SkipId": 81104,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120771,
+        "Type": 11,
+        "Priority": 9500,
+        "Title": "Astral Obscura",
+        "Desc": "Clear [Opposition]",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveMainLinev409.png",
+        "Condition": [
+            120771
+        ],
+        "Result": 1,
+        "RewardId": 15219,
+        "SkipId": 11724,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120772,
+        "Type": 11,
+        "Priority": 9400,
+        "Title": "Endeavorer's Charm I",
+        "Desc": "Complete Character Challenge Stage [Nebula Promenade] Stage 1",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveCharacterTryv409.png",
+        "Condition": [
+            120772
+        ],
+        "Result": 1,
+        "RewardId": 15217,
+        "SkipId": 20235,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120773,
+        "Type": 11,
+        "Priority": 9300,
+        "Title": "Endeavorer's Charm II",
+        "Desc": "Complete Character Challenge Stage [Nebula Promenade] Stage 2",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveCharacterTryv409.png",
+        "Condition": [
+            120773
+        ],
+        "Result": 1,
+        "RewardId": 15217,
+        "SkipId": 20235,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120774,
+        "Type": 11,
+        "Priority": 9200,
+        "Title": "Endeavorer's Charm III",
+        "Desc": "Complete Character Challenge Stage [Nebula Promenade] Stage 3",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveCharacterTryv409.png",
+        "Condition": [
+            120774
+        ],
+        "Result": 1,
+        "RewardId": 15217,
+        "SkipId": 20235,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120775,
+        "Type": 11,
+        "Priority": 9100,
+        "Title": "Adaptation Fitting - Vulpecula",
+        "Desc": "Complete [Adaptation Fitting: Vulpecula]",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActivePartnerTryv409.png",
+        "Condition": [
+            120775
+        ],
+        "Result": 1,
+        "RewardId": 15218,
+        "SkipId": 7107,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120776,
+        "SourceGroupId": 49002,
+        "Type": 11,
+        "Priority": 9000,
+        "Title": "Brilliant Instant",
+        "Desc": "Clear the trial stage of Coating: [Brilliant Instant]",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveLeiaEffectCoatingv409.png",
+        "Condition": [
+            120776
+        ],
+        "Result": 1,
+        "RewardId": 15215,
+        "SkipId": 10035,
+        "Suffix": "Event"
+    },
+    {
+        "Id": 120777,
+        "SourceGroupId": 49003,
+        "Type": 11,
+        "Priority": 8900,
+        "Title": "Cradled Moonfrost",
+        "Desc": "Clear the trial stage of Coating: [Cradled Moonfrost]",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconActiveIshmaelEffectCoatingv409.png",
+        "Condition": [
+            120777
+        ],
+        "Result": 1,
+        "RewardId": 15216,
+        "SkipId": 10035,
         "Suffix": "Event"
     },
     {
@@ -181353,7 +182486,7 @@
         "Type": 1001,
         "Priority": 8000,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80136
@@ -183542,7 +184675,7 @@
         "Type": 1001,
         "Priority": 9400,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80136
@@ -185975,7 +187108,7 @@
         "Type": 1001,
         "Priority": 9400,
         "Title": "Special Supply - Simulated Battlefield",
-        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield.",
+        "Desc": "Consume a total of 750 Serum in the Simulated Battlefield",
         "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconLifu1.png",
         "Condition": [
             80159
@@ -203085,5 +204218,1095 @@
         "Suffix": "Event",
         "GroupId": 783,
         "ShowCondition": 1060038
+    },
+    {
+        "Id": 140400,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodA|35|35|0.5/>Twilight Bloom Knot x1",
+        "Condition": [
+            140400
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140401,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodA|35|35|0.5/>Twilight Bloom Knot x1",
+        "Condition": [
+            140401
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140402,
+        "Type": 118,
+        "Desc": "Level up any character to Lv.10",
+        "Condition": [
+            140402
+        ],
+        "Result": 10,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140403,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodC|35|35|0.5/>Lingering Interlude x1",
+        "Condition": [
+            140403
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140404,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodE|35|35|0.5/>Starlit Blossoms x1",
+        "Condition": [
+            140404
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140405,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodF|35|35|0.5/>Dawnlight Ampoule x1",
+        "Condition": [
+            140405
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140406,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodG|35|35|0.5/>Soothing Honey x1",
+        "Condition": [
+            140406
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140407,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodH|35|35|0.5/>Cozy Protein x1",
+        "Condition": [
+            140407
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140408,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodI|35|35|0.5/>Morningstar Spark x1",
+        "Condition": [
+            140408
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140409,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodJ|35|35|0.5/>Sweet Moonmist x5",
+        "Condition": [
+            140409
+        ],
+        "Result": 5,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140410,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodK|35|35|0.5/>Twilight Blend x10",
+        "Condition": [
+            140410
+        ],
+        "Result": 10,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140411,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodL|35|35|0.5/>Crimson Dewstone x15",
+        "Condition": [
+            140411
+        ],
+        "Result": 15,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140412,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodL|35|35|0.5/>Crimson Dewstone x20",
+        "Condition": [
+            140412
+        ],
+        "Result": 20,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140435,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 10000,
+        "Title": "Dreamscape Disequilibrium I",
+        "Desc": "Clear Stage 1 in Normal mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140435
+        ],
+        "Result": 1,
+        "RewardId": 69780
+    },
+    {
+        "Id": 140436,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9900,
+        "Title": "Dreamscape Disequilibrium II",
+        "Desc": "Clear Stage 2 in Normal mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140436
+        ],
+        "Result": 1,
+        "RewardId": 69781
+    },
+    {
+        "Id": 140437,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9800,
+        "Title": "Dreamscape Disequilibrium III",
+        "Desc": "Clear Stage 3 in Normal mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140437
+        ],
+        "Result": 1,
+        "RewardId": 69782
+    },
+    {
+        "Id": 140438,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9700,
+        "Title": "Dreamscape Disequilibrium IV",
+        "Desc": "Clear Stage 4 in Normal mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140438
+        ],
+        "Result": 1,
+        "RewardId": 69783
+    },
+    {
+        "Id": 140439,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9600,
+        "Title": "Dreamscape Disequilibrium V",
+        "Desc": "Clear Stage 5 in Normal mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140439
+        ],
+        "Result": 1,
+        "RewardId": 69784
+    },
+    {
+        "Id": 140440,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9500,
+        "Title": "Dreamscape Disequilibrium VI",
+        "Desc": "Clear Stage 6 in Normal mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140440
+        ],
+        "Result": 1,
+        "RewardId": 69785
+    },
+    {
+        "Id": 140441,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9400,
+        "Title": "Dreamscape Disequilibrium VII",
+        "Desc": "Accumulate 800 Wish Mass in Hard mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140441
+        ],
+        "Result": 800,
+        "RewardId": 69786
+    },
+    {
+        "Id": 140442,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9300,
+        "Title": "Dreamscape Disequilibrium VIII",
+        "Desc": "Accumulate 1,600 Wish Mass in Hard mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140442
+        ],
+        "Result": 1600,
+        "RewardId": 69787
+    },
+    {
+        "Id": 140443,
+        "SourceGroupId": 49007,
+        "Type": 11,
+        "Priority": 9200,
+        "Title": "Dreamscape Disequilibrium IX",
+        "Desc": "Accumulate 3,000 Wish Mass in Hard mode",
+        "Icon": "Assets/Product/Texture/Image/IconTask/TaskIconCommon.png",
+        "Condition": [
+            140443
+        ],
+        "Result": 3000,
+        "RewardId": 69788
+    },
+    {
+        "Id": 140444,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 10000,
+        "Title": "Dreamhouse Tycoon 1",
+        "Desc": "Upgrade Kuroro Building to Lv.5",
+        "Condition": [
+            140444
+        ],
+        "Result": 5,
+        "RewardId": 69789
+    },
+    {
+        "Id": 140445,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9900,
+        "Title": "Dreamhouse Tycoon 2",
+        "Desc": "Upgrade Kuroro Building to Lv.10",
+        "Condition": [
+            140445
+        ],
+        "Result": 10,
+        "RewardId": 69790
+    },
+    {
+        "Id": 140446,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9800,
+        "Title": "Dreamhouse Tycoon 3",
+        "Desc": "Upgrade Kuroro Building to Lv.15",
+        "Condition": [
+            140446
+        ],
+        "Result": 15,
+        "RewardId": 69791
+    },
+    {
+        "Id": 140447,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9700,
+        "Title": "Dreamhouse Tycoon 4",
+        "Desc": "Upgrade Kuroro Building to Lv.20",
+        "Condition": [
+            140447
+        ],
+        "Result": 20,
+        "RewardId": 69792
+    },
+    {
+        "Id": 140448,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9600,
+        "Title": "Dreamhouse Tycoon 5",
+        "Desc": "Upgrade Kuroro Building to Lv.25",
+        "Condition": [
+            140448
+        ],
+        "Result": 25,
+        "RewardId": 69793
+    },
+    {
+        "Id": 140449,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9500,
+        "Title": "Dreamhouse Tycoon 6",
+        "Desc": "Upgrade Kuroro Building to Lv.30",
+        "Condition": [
+            140449
+        ],
+        "Result": 30,
+        "RewardId": 69794
+    },
+    {
+        "Id": 140450,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9400,
+        "Title": "Dreamhouse Tycoon 7",
+        "Desc": "Upgrade Kuroro Building to Lv.35",
+        "Condition": [
+            140450
+        ],
+        "Result": 35,
+        "RewardId": 69795
+    },
+    {
+        "Id": 140451,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9300,
+        "Title": "Dreamhouse Tycoon 8",
+        "Desc": "Upgrade Kuroro Building to Lv.40",
+        "Condition": [
+            140451
+        ],
+        "Result": 40,
+        "RewardId": 69796
+    },
+    {
+        "Id": 140452,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9200,
+        "Title": "Dreamhouse Tycoon 9",
+        "Desc": "Upgrade Kuroro Building to Lv.45",
+        "Condition": [
+            140452
+        ],
+        "Result": 45,
+        "RewardId": 69797
+    },
+    {
+        "Id": 140453,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9100,
+        "Title": "Dreamhouse Tycoon 10",
+        "Desc": "Upgrade Kuroro Building to Lv.50",
+        "Condition": [
+            140453
+        ],
+        "Result": 50,
+        "RewardId": 69798
+    },
+    {
+        "Id": 140454,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 9000,
+        "Title": "Dreamhouse Tycoon 11",
+        "Desc": "Have 1 staff reach Lv.15",
+        "Condition": [
+            140454
+        ],
+        "Result": 1,
+        "RewardId": 69799
+    },
+    {
+        "Id": 140455,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8900,
+        "Title": "Dreamhouse Tycoon 12",
+        "Desc": "Have 2 staff reach Lv.15",
+        "Condition": [
+            140455
+        ],
+        "Result": 2,
+        "RewardId": 69800
+    },
+    {
+        "Id": 140456,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8800,
+        "Title": "Dreamhouse Tycoon 13",
+        "Desc": "Have 2 staff reach Lv.30",
+        "Condition": [
+            140456
+        ],
+        "Result": 2,
+        "RewardId": 69801
+    },
+    {
+        "Id": 140457,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8700,
+        "Title": "Dreamhouse Tycoon 14",
+        "Desc": "Have 5 staff reach Lv.30",
+        "Condition": [
+            140457
+        ],
+        "Result": 5,
+        "RewardId": 69802
+    },
+    {
+        "Id": 140458,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8600,
+        "Title": "Dreamhouse Tycoon 15",
+        "Desc": "Have 10 staff reach Lv.30",
+        "Condition": [
+            140458
+        ],
+        "Result": 10,
+        "RewardId": 69803
+    },
+    {
+        "Id": 140459,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8500,
+        "Title": "Dreamhouse Tycoon 16",
+        "Desc": "Complete 2 daily events",
+        "Condition": [
+            140459
+        ],
+        "Result": 2,
+        "RewardId": 69804
+    },
+    {
+        "Id": 140460,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8400,
+        "Title": "Dreamhouse Tycoon 17",
+        "Desc": "Complete 4 daily events",
+        "Condition": [
+            140460
+        ],
+        "Result": 4,
+        "RewardId": 69805
+    },
+    {
+        "Id": 140461,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8300,
+        "Title": "Dreamhouse Tycoon 18",
+        "Desc": "Complete 6 daily events",
+        "Condition": [
+            140461
+        ],
+        "Result": 6,
+        "RewardId": 69806
+    },
+    {
+        "Id": 140462,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8200,
+        "Title": "Dreamhouse Tycoon 19",
+        "Desc": "Complete 8 daily events",
+        "Condition": [
+            140462
+        ],
+        "Result": 8,
+        "RewardId": 69807
+    },
+    {
+        "Id": 140463,
+        "SourceGroupId": 49004,
+        "Type": 11,
+        "Priority": 8100,
+        "Title": "Dreamhouse Tycoon 20",
+        "Desc": "Complete 10 daily events",
+        "Condition": [
+            140463
+        ],
+        "Result": 10,
+        "RewardId": 69808
+    },
+    {
+        "Id": 140464,
+        "Type": 11,
+        "Priority": 10000,
+        "Title": "Dreamhouse Tycoon - Daily",
+        "Desc": "Obtain 100 Dream Funds",
+        "Condition": [
+            140464
+        ],
+        "Result": 100,
+        "RewardId": 69809
+    },
+    {
+        "Id": 140465,
+        "Type": 11,
+        "Priority": 9900,
+        "Title": "Dreamhouse Tycoon - Daily",
+        "Desc": "Use 3 Dispatch Orders",
+        "Condition": [
+            140465
+        ],
+        "Result": 3,
+        "RewardId": 69810
+    },
+    {
+        "Id": 140472,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientB|35|35|0.5/>Starfall Petals x1",
+        "Condition": [
+            140472
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140473,
+        "Type": 118,
+        "Desc": "Level up Bianca to Lv.3",
+        "Condition": [
+            140473
+        ],
+        "Result": 3,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140474,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodB|35|35|0.5/>Iridescent Flower Crown x1",
+        "Condition": [
+            140474
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140475,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientC|35|35|0.5/>Moon-Woven Silver x1",
+        "Condition": [
+            140475
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140476,
+        "Type": 118,
+        "Desc": "Level up Rosetta to Lv.7",
+        "Condition": [
+            140476
+        ],
+        "Result": 7,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140477,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodC|35|35|0.5/>Lingering Interlude x1",
+        "Condition": [
+            140477
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140478,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientO|35|35|0.5/>Curtainfall Star x1",
+        "Condition": [
+            140478
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140479,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientD|35|35|0.5/>Blue Hour Crystal x1",
+        "Condition": [
+            140479
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140480,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodE|35|35|0.5/>Starlit Blossoms x1",
+        "Condition": [
+            140480
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140481,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientC|35|35|0.5/>Moon-Woven Silver x3",
+        "Condition": [
+            140481
+        ],
+        "Result": 3,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140482,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientD|35|35|0.5/>Blue Hour Crystal x3",
+        "Condition": [
+            140482
+        ],
+        "Result": 3,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140483,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodE|35|35|0.5/>Starlit Blossoms x1",
+        "Condition": [
+            140483
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140484,
+        "Type": 118,
+        "Desc": "Challenge - Reach 12000/h Zone Income",
+        "Condition": [
+            140484
+        ],
+        "Result": 12000,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140485,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodB|35|35|0.5/>Iridescent Flower Crown x1",
+        "Condition": [
+            140485
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140486,
+        "Type": 118,
+        "Desc": "Level up Ishmael to Lv.11",
+        "Condition": [
+            140486
+        ],
+        "Result": 11,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140487,
+        "Type": 118,
+        "Desc": "Level up Leia to Lv.15",
+        "Condition": [
+            140487
+        ],
+        "Result": 15,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140488,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodF|35|35|0.5/>Dawnlight Ampoule x1",
+        "Condition": [
+            140488
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140489,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientF|35|35|0.5/>Wispy Down x1",
+        "Condition": [
+            140489
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140490,
+        "Type": 118,
+        "Desc": "Level up Karenina to Lv.8",
+        "Condition": [
+            140490
+        ],
+        "Result": 8,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140491,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodG|35|35|0.5/>Soothing Honey x1",
+        "Condition": [
+            140491
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140492,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientG|35|35|0.5/>Lumina Matrix x1",
+        "Condition": [
+            140492
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140493,
+        "Type": 118,
+        "Desc": "Level up Wanshi to Lv.10",
+        "Condition": [
+            140493
+        ],
+        "Result": 10,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140494,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodH|35|35|0.5/>Cozy Protein x1",
+        "Condition": [
+            140494
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140495,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientD|35|35|0.5/>Blue Hour Crystal x1",
+        "Condition": [
+            140495
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140496,
+        "Type": 118,
+        "Desc": "Level up Helentine to Lv.12",
+        "Condition": [
+            140496
+        ],
+        "Result": 12,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140497,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodI|35|35|0.5/>Morningstar Spark x1",
+        "Condition": [
+            140497
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140498,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientD|35|35|0.5/>Blue Hour Crystal x1",
+        "Condition": [
+            140498
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140499,
+        "Type": 118,
+        "Desc": "Level up Lucia to Lv.14",
+        "Condition": [
+            140499
+        ],
+        "Result": 14,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140500,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientE|35|35|0.5/>Soothing Amber x1",
+        "Condition": [
+            140500
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140501,
+        "Type": 118,
+        "Desc": "Challenge - Reach 38K/h Zone Income",
+        "Condition": [
+            140501
+        ],
+        "Result": 38000,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140502,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodJ|35|35|0.5/>Sweet Moonmist x1",
+        "Condition": [
+            140502
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140503,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientI|35|35|0.5/>Twilight Crystal Cluster x1",
+        "Condition": [
+            140503
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140504,
+        "Type": 118,
+        "Desc": "Level up Changyu to Lv.10",
+        "Condition": [
+            140504
+        ],
+        "Result": 10,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140505,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodK|35|35|0.5/>Twilight Blend x1",
+        "Condition": [
+            140505
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140506,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientJ|35|35|0.5/>Crimson Nectar x1",
+        "Condition": [
+            140506
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140507,
+        "Type": 118,
+        "Desc": "Level up Hanying to Lv.13",
+        "Condition": [
+            140507
+        ],
+        "Result": 13,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140508,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodL|35|35|0.5/>Crimson Dewstone x1",
+        "Condition": [
+            140508
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140509,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientH|35|35|0.5/>Healing Crystal x1",
+        "Condition": [
+            140509
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140510,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientJ|35|35|0.5/>Crimson Nectar x1",
+        "Condition": [
+            140510
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140511,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientK|35|35|0.5/>Starlight Slumber x1",
+        "Condition": [
+            140511
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140512,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodM|35|35|0.5/>Moontear Blossom x1",
+        "Condition": [
+            140512
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140513,
+        "Type": 118,
+        "Desc": "Challenge - Reach 130K/h Zone Income",
+        "Condition": [
+            140513
+        ],
+        "Result": 130000,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140514,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodN|35|35|0.5/>Opening Score x30",
+        "Condition": [
+            140514
+        ],
+        "Result": 30,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140515,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientM|35|35|0.5/>Jazz Note x1",
+        "Condition": [
+            140515
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140516,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodO|35|35|0.5/>Tipsy Night x1",
+        "Condition": [
+            140516
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140517,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodO|35|35|0.5/>Tipsy Night x30",
+        "Condition": [
+            140517
+        ],
+        "Result": 30,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140518,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientL|35|35|0.5/>Groove Rhythm x1",
+        "Condition": [
+            140518
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140519,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientM|35|35|0.5/>Jazz Note x1",
+        "Condition": [
+            140519
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140520,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientM|35|35|0.5/>Jazz Note x1",
+        "Condition": [
+            140520
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140521,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientN|35|35|0.5/>Iridescent Disc x1",
+        "Condition": [
+            140521
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140522,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodP|35|35|0.5/>Rave Wave x1",
+        "Condition": [
+            140522
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140523,
+        "Type": 118,
+        "Desc": "Sell <Icon=IconFoodP|35|35|0.5/>Rave Wave x30",
+        "Condition": [
+            140523
+        ],
+        "Result": 30,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140524,
+        "Type": 118,
+        "Desc": "Order <Icon=IconIngredientP|35|35|0.5/>Private Audio Box x1",
+        "Condition": [
+            140524
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140525,
+        "Type": 118,
+        "Desc": "Craft <Icon=IconFoodQ|35|35|0.5/>Neon Night Finale x1",
+        "Condition": [
+            140525
+        ],
+        "Result": 1,
+        "EndTime": "2026/12/16 5:00"
+    },
+    {
+        "Id": 140526,
+        "Type": 118,
+        "Desc": "Challenge - Reach 1700K/h Zone Income",
+        "Condition": [
+            140526
+        ],
+        "Result": 1700000,
+        "EndTime": "2026/12/16 5:00"
     }
 ]

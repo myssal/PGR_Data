@@ -3,7 +3,6 @@ local XUiPurchaseLB = XClass(nil, "XUiPurchaseLB")
 local Next = _G.next
 local CSXTextManagerGetText = CS.XTextManager.GetText
 local XUiPurchaseLBListItem = require("XUi/XUiPurchase/XUiPurchaseLBListItem")
-local CurrentSchedule = nil
 
 function XUiPurchaseLB:Ctor(ui,uiRoot, callBack)
     self.CurState = false
@@ -106,7 +105,7 @@ function XUiPurchaseLB:StartLBTimer()
     end
 
     self.IsStart = true
-    CurrentSchedule = XScheduleManager.ScheduleForever(function() self:UpdateLBTimer()end, 1000)
+    XScheduleManagerPro.ScheduleForever(self.UpdateLBTimer, self, 1000)
 end
 
 function XUiPurchaseLB:UpdateLBTimer()
@@ -199,11 +198,8 @@ function XUiPurchaseLB:ShowPanel()
 end
 
 function XUiPurchaseLB:DestroyTimer()
-    if CurrentSchedule then
-        self.IsStart = false
-        XScheduleManager.UnSchedule(CurrentSchedule)
-        CurrentSchedule = nil
-    end
+    self.IsStart = false
+    XScheduleManagerPro.UnSchedule(self.UpdateLBTimer, self)
 end
 
 function XUiPurchaseLB:Init()
@@ -238,6 +234,18 @@ function XUiPurchaseLB:OnDynamicTableEvent(event, index, grid)
 end
 
 function XUiPurchaseLB:OpenPurchaseBuyTips(data)
+    -- 埋点：点礼包开详情计时（B），序=点击时刻 ListData 实时序（周卡直开路径不在列表中则 0）
+    local giftOrder = 0
+    for index, listData in ipairs(self.ListData) do
+        if listData == data then
+            giftOrder = index
+            break
+        end
+    end
+    -- 类被 XUiPanelWheelchairLBList 等复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.UiRoot.TrackHelper then
+        self.UiRoot.TrackHelper:StartDetailTimer(data.Name, giftOrder)
+    end
     XDataCenter.PurchaseManager.RemoveNotInTimeDiscountCoupon(data) -- 移除未到时间的打折券
     self.CurData = data
     XDataCenter.PurchaseManager.OpenPurchaseBuyUiByClientInfo(data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())

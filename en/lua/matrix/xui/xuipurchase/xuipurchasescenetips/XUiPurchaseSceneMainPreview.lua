@@ -193,17 +193,17 @@ end
 --region 其他
 function XUiPurchaseSceneMainPreview:StartScheduleToHideUi(time)
     self:StopScheduleToHideUi()
-    self.HideTimer = XScheduleManager.ScheduleAtTimestamp(function()
-        self:PlayAnimationWithMask("UiDisable")
-        self.InTimer = false
-    end, XTime.GetServerNowTimestamp() + time)
+    XScheduleManagerPro.ScheduleAtTimestamp(self._OnHideUiTimer, self, XTime.GetServerNowTimestamp() + time)
     self.InTimer = true
 end
 
+function XUiPurchaseSceneMainPreview:_OnHideUiTimer()
+    self:PlayAnimationWithMask("UiDisable")
+    self.InTimer = false
+end
+
 function XUiPurchaseSceneMainPreview:StopScheduleToHideUi()
-    if XTool.IsNumberValid(self.HideTimer) then
-        XScheduleManager.UnSchedule(self.HideTimer)
-    end
+    XScheduleManagerPro.UnSchedule(self._OnHideUiTimer, self)
     self.InTimer = false
 end
 

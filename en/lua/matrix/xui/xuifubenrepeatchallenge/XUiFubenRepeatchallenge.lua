@@ -306,33 +306,90 @@ function XUiFubenRepeatchallenge:SetMaxChallengeTimes()
     self:RefreshChallengeTimes()
 end
 
-function XUiFubenRepeatchallenge:RefreshMultiReward()
+-- Regression4Double 回归倍率
+local Regression4Multiple = 2
+
+--- 预热多倍配置；预热未开（不下发活动Id / 不在时间窗内）时为 nil
+---@return XTableRepeatChallengeMultiReward|nil
+function XUiFubenRepeatchallenge:GetWarmupMultiRewardCfg()
     if not XDataCenter.FubenRepeatChallengeManager.IsMultiRewardOpen() then
+        return nil
+    end
+    return XDataCenter.FubenRepeatChallengeManager.GetMultiRewardActivityCfg()
+end
+
+---@return number
+function XUiFubenRepeatchallenge:GetMultiRewardMultiple()
+    local cfg = self:GetWarmupMultiRewardCfg()
+    return cfg and cfg.Multiple or Regression4Multiple
+end
+
+---@return number, number, number, number 预热剩余, 预热今日总额, 回归剩余, 回归总额
+function XUiFubenRepeatchallenge:GetMultiRewardCounts()
+    local warmupLeft, warmupTotal = 0, 0
+    local cfg = self:GetWarmupMultiRewardCfg()
+    if cfg then
+        local dailyLeft = cfg.DailyMultiRewardCount
+                - XDataCenter.FubenRepeatChallengeManager.GetMultiRewardDailyUsedCount()
+        local totalLeft = cfg.MultiRewardCount
+                - XDataCenter.FubenRepeatChallengeManager.GetMultiRewardTotalUsedCount()
+        warmupLeft = math.max(0, math.min(dailyLeft, totalLeft))
+        warmupTotal = cfg.DailyMultiRewardCount
+    end
+
+    local regressionLeft, regressionTotal = 0, 0
+    if XMVCA.XRegression4:IsOpen() then
+        local total, used = XMVCA.XRegression4:GetRepeatChallengeDoubleTimes()
+        regressionLeft = math.max(0, total - used)
+        regressionTotal = total
+    end
+
+    return warmupLeft, warmupTotal, regressionLeft, regressionTotal
+end
+
+--- 任一活动开启就展示
+function XUiFubenRepeatchallenge:RefreshMultiReward()
+    if not XDataCenter.FubenRepeatChallengeManager.IsMultiRewardOpen()
+            and not XMVCA.XRegression4:IsOpen() then
         self.Tag.gameObject:SetActiveEx(false)
         return
     end
-    local multiRewardCfg = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardActivityCfg()
-    local usedCount = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardDailyUsedCount()
-    local dailyMultiRewardCount = multiRewardCfg.DailyMultiRewardCount
-    if usedCount >= dailyMultiRewardCount and self.IsRegressionPlayer then
-        --每日双倍奖励次数用尽且属于回归玩家时，显示回归双倍奖励Tag
-        self.Tag.gameObject:SetActiveEx(false)
-        return
-    end
-    local countStr = XTool.ConvertChineseNumberString(multiRewardCfg.Multiple)
+
+    local warmupLeft, warmupTotal, regressionLeft, regressionTotal = self:GetMultiRewardCounts()
+    local leftCount, totalCount = warmupLeft + regressionLeft, warmupTotal + regressionTotal
+    local countStr = XTool.ConvertChineseNumberString(self:GetMultiRewardMultiple())
     self.Tag.gameObject:SetActiveEx(true)
     self.TextAT.text = XUiHelper.GetText("ActivityRepeatChallengeMultiRewardTimes", countStr)
-    self.TxtATNums.text = string.format("%s/%s", dailyMultiRewardCount - usedCount, dailyMultiRewardCount)
+    self.TxtATNums.text = string.format("%s/%s", leftCount, totalCount)
 end
 
 function XUiFubenRepeatchallenge:OnBtnMultiHelpClick()
-    local multiRewardCfg = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardActivityCfg()
-    local usedCount = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardTotalUsedCount()
-    local leftCount = multiRewardCfg.MultiRewardCount - usedCount
-    local countStr = XTool.ConvertChineseNumberString(multiRewardCfg.Multiple)
+    local cfg = self:GetWarmupMultiRewardCfg()
+    local warmupLeft, _, regressionLeft = self:GetMultiRewardCounts()
+    local countStr = XTool.ConvertChineseNumberString(self:GetMultiRewardMultiple())
     local title = XUiHelper.GetText("ActivityRepeatChallengeMultiRewardTitle")
-    local content = XUiHelper.GetText("ActivityRepeatChallengeMultiRewardDesc",
-            multiRewardCfg.DailyMultiRewardCount, countStr, multiRewardCfg.MultiRewardCount, leftCount)
+
+    local contentList = {}
+    table.insert(contentList, XUiHelper.GetText("ActivityRepeatChallengeMultiRewardDesc1",
+            countStr, warmupLeft + regressionLeft))
+
+    --分项展示：活动未触发则不展示对应分项
+    if XMVCA.XRegression4:IsOpen() then
+        table.insert(contentList, XUiHelper.GetText("ActivityRepeatChallengeMultiRewardDesc2", regressionLeft))
+    end
+    if XDataCenter.FubenRepeatChallengeManager.IsMultiRewardOpen() then
+        table.insert(contentList, XUiHelper.GetText("ActivityRepeatChallengeMultiRewardDesc3", warmupLeft))
+    end
+
+    --该段数字全来自预热配置
+    if cfg then
+        local totalUsedCount = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardTotalUsedCount()
+        table.insert(contentList, XUiHelper.GetText("ActivityRepeatChallengeMultiRewardDesc",
+                cfg.DailyMultiRewardCount, countStr, cfg.MultiRewardCount,
+                math.max(0, cfg.MultiRewardCount - totalUsedCount)))
+    end
+
+    local content = table.concat(contentList, "\\n")
     XLuaUiManager.Open("UiFubenDialog", title, XUiHelper.ReplaceTextNewLine(content))
 end
 

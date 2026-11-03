@@ -88,26 +88,15 @@ function XShopAgency:OpenFashionDetailUi(fashionid, buyData, params)
     --v4.3 涂装套装详情界面支持显示武器涂装
     suitId = suitId or XMVCA.XFashionSuit:GetFashionSuitId(fashionid)
     if suitId then
-        local reqQueue = {}
-        local context = {}
-        --请求商店是否开启
-        table.insert(reqQueue, function(next)
-            self:_CheckFashionShopOpen(suitId, context, next)
-        end)
-        --请求商店折扣
-        table.insert(reqQueue, function(next)
-            self:_GetBaseInfo(next)
-        end)
-        --请求商店商品信息
-        table.insert(reqQueue, function(next)
-            self:_GetShopInfoList(context.hasOpenShopIds, next, XShopManager.ActivityShopType.FashionShop)
-        end)
-        --请求礼包信息
-        table.insert(reqQueue, function(next)
-            XDataCenter.PurchaseManager.LBInfoDataReq(next)
-        end)
-        --开始执行
-        self:RunChain(reqQueue, function()
+        -- 合并商店信息与礼包信息并行请求，全部就绪后再打开详情。
+        self:RunParallel({
+            function(done)
+                self:_GetShopAllInfo(suitId, done)
+            end,
+            function(done)
+                XDataCenter.PurchaseManager.LBInfoDataReq(done)
+            end,
+        }, function()
             XLuaUiManager.Open("UiFashionSuitDetail", suitId, fashionid, skipType, updateCb)
         end)
     else
@@ -128,17 +117,10 @@ function XShopAgency:OpenCommanderDIYDetailUi(partId,buyData, params)
     XMVCA.XBigWorldUI:Open("UiShopPopupSkyGardenFashion", partId, buyData, params)
 end
 
-function XShopAgency:_CheckFashionShopOpen(suitId, context, next)
-    XMVCA.XFashionSuit:CheckFashionShopOpen(suitId, function()
-        context.hasOpenShopIds = {}
-        local shopIds = XMVCA.XFashionSuit:GetSuitShopIds(suitId)
-        for _, shopId in pairs(shopIds) do
-            if XShopManager.IsShopOpen(shopId) then
-                table.insert(context.hasOpenShopIds, shopId)
-            end
-        end
-        next()
-    end)
+--- 请求涂装套装涉及商店的 基础信息+商品信息+开启信息
+function XShopAgency:_GetShopAllInfo(suitId, cb)
+    local shopIds = XMVCA.XFashionSuit:GetSuitShopIds(suitId)
+    XShopManager.GetShopAllInfo(shopIds, cb)
 end
 
 function XShopAgency:_GetShopInfoList(shopIdList, cb, shopType, notTip)
@@ -151,14 +133,32 @@ function XShopAgency:_GetShopInfoList(shopIdList, cb, shopType, notTip)
     XShopManager.GetShopInfoList(shopIdList, cb, shopType, notTip)
 end
 
-function XShopAgency:_GetBaseInfo(cb)
-    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.ShopCommon, nil, true) then
-        if cb then
-            cb()
+--- 并行执行所有请求，全部完成后触发finalCb
+---@param tasks fun(done:function)[] 每个任务完成时调用传入的done
+---@param finalCb function 全部任务完成后的回调
+function XShopAgency:RunParallel(tasks, finalCb)
+    local total = #tasks
+    if total <= 0 then
+        if finalCb then
+            finalCb()
         end
         return
     end
-    XShopManager.GetBaseInfo(cb)
+    local finished = 0
+    for _, task in ipairs(tasks) do
+        local isCalled = false
+        task(function()
+            -- 防止单个任务重复回调导致finalCb提前触发
+            if isCalled then
+                return
+            end
+            isCalled = true
+            finished = finished + 1
+            if finished >= total and finalCb then
+                finalCb()
+            end
+        end)
+    end
 end
 
 function XShopAgency:RunChain(steps, finalCb)

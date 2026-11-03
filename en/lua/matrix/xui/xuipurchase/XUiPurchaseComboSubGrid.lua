@@ -12,8 +12,20 @@ function XUiPurchaseComboSubGrid:SetCallBack(cb)
     self.CallBack = cb
 end
 
+--- 埋点：注入详情计时回调与礼包序（由 Combo/ComboGrid 层分发）
+---@param trackReportFunc function|nil
+---@param giftOrder number
+function XUiPurchaseComboSubGrid:SetTrackInfo(trackReportFunc, giftOrder)
+    self._TrackReportFunc = trackReportFunc
+    self._TrackGiftOrder = giftOrder
+end
+
 function XUiPurchaseComboSubGrid:OnClick()
     if self._Data then
+        -- 埋点：点捆绑包开详情计时（B），序=注入的 dataSource 序
+        if self._TrackReportFunc then
+            self._TrackReportFunc(self._Data.Name, self._TrackGiftOrder or 1)
+        end
         -- 特殊处理，通过checkFunc字段传递进去，实际上callback不是checkFunc
         if not XTool.IsTableEmpty(self._Data.SubDatas) then
             XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.CallBack, function()
@@ -118,18 +130,11 @@ function XUiPurchaseComboSubGrid:Update(data)
 end
 
 function XUiPurchaseComboSubGrid:OnEnable()
-    if not self._Timer then
-        self._Timer = XScheduleManager.ScheduleForever(function()
-            self:UpdateTime()
-        end, XScheduleManager.SECOND)
-    end
+    XScheduleManagerPro.ScheduleForever(self.UpdateTime, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiPurchaseComboSubGrid:OnDisable()
-    if self._Timer then
-        XScheduleManager.UnSchedule(self._Timer)
-        self._Timer = false
-    end
+    XScheduleManagerPro.UnSchedule(self.UpdateTime, self)
 end
 
 function XUiPurchaseComboSubGrid:UpdateTime()
@@ -148,8 +153,7 @@ function XUiPurchaseComboSubGrid:UpdateTime()
             self.TxtUnShelveTime.gameObject:SetActive(false)
             self.ImgSellout.gameObject:SetActive(true)
             self.TxtSetOut.text = XUiHelper.GetText("PurchaseLBSettOff")
-            XScheduleManager.UnSchedule(self._Timer)
-            self._Timer = false
+            XScheduleManagerPro.UnSchedule(self.UpdateTime, self)
         end
     end
 end

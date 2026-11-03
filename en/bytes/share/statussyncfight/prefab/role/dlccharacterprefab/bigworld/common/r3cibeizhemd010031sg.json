@@ -1,0 +1,310 @@
+{
+    "FileID": 8852424046025328577,
+    "Name": "R3CibeizheMd010031SG",
+    "GameObjects": [
+        {
+            "FileID": 8852424046025328577,
+            "Name": "R3CibeizheMd010031SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7408518114477630166,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.04,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.35,
+                        1.92,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7345591213205482386,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 2178510841287656626,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            960297219597473095
+                        ],
+                        "MarkCase": [],
+                        "WeaponCase1": [
+                            8852424046025328403
+                        ],
+                        "WeaponCase2": [
+                            8852424046025328401
+                        ],
+                        "BianshenOff": [],
+                        "BianshenOn": [],
+                        "FaceCase": [],
+                        "SGHide": [],
+                        "EyeCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024905761,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8852424046025328867,
+            "Name": "CameraReference",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024905923,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 1.35,
+                        "z": 0.06
+                    },
+                    "LocalRotation": {
+                        "x": 8.146034e-08,
+                        "y": 0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8852424046025328909,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024906093,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": -6.294648e-07,
+                        "y": 1.497132,
+                        "z": 0.003793001
+                    },
+                    "LocalRotation": {
+                        "x": -0.527356,
+                        "y": 0.4710574,
+                        "z": 0.5273558,
+                        "w": -0.471059
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999999,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 960297219597473095,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 326228895834513188,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": -1.8243e-07,
+                        "y": 1.31153,
+                        "z": 0.1913584
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001993,
+                        "y": 0.4997998,
+                        "z": 0.5001994,
+                        "w": -0.4998012
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8852424046025328397,
+            "Name": "WeaponCaseR",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024905581,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": 0.4466843,
+                        "y": 1.104611,
+                        "z": 0.009521008
+                    },
+                    "LocalRotation": {
+                        "x": -0.5000004,
+                        "y": 0.4999996,
+                        "z": 0.4999996,
+                        "w": 0.5000004
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999998,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8852424046025328401,
+            "Name": "WeaponCase2",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024905585,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": 0.4466843,
+                        "y": 1.104611,
+                        "z": 0.009521008
+                    },
+                    "LocalRotation": {
+                        "x": -0.5000004,
+                        "y": 0.4999996,
+                        "z": 0.4999996,
+                        "w": 0.5000004
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999998,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8852424046025328399,
+            "Name": "WeaponCaseL",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024905583,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": -0.4466842,
+                        "y": 1.104611,
+                        "z": 0.009519815
+                    },
+                    "LocalRotation": {
+                        "x": -0.5000004,
+                        "y": 0.4999996,
+                        "z": 0.4999996,
+                        "w": 0.5000004
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999998,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8852424046025328403,
+            "Name": "WeaponCase1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8852424046024905587,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": -0.4466842,
+                        "y": 1.104611,
+                        "z": 0.009519854
+                    },
+                    "LocalRotation": {
+                        "x": -0.5000004,
+                        "y": 0.4999996,
+                        "z": 0.4999996,
+                        "w": 0.5000004
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999998,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4066308339577327601,
+            "Name": "LookAtNode",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8790883404467110379,
+                    "Parent": 8852424046024905761,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 1.6314,
+                        "z": 0.1142
+                    },
+                    "LocalRotation": {
+                        "x": -0.4999997,
+                        "y": 0.4999997,
+                        "z": 0.4999997,
+                        "w": -0.500001
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

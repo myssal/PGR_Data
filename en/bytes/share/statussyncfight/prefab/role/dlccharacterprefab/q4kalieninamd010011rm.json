@@ -1,0 +1,261 @@
+{
+    "FileID": 3016200946807704542,
+    "Name": "Q4KalieninaMd010011RM",
+    "GameObjects": [
+        {
+            "FileID": 3016200946807704542,
+            "Name": "Q4KalieninaMd010011RM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 3997537178327379499,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 1170056711123486,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.54,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.4,
+                        1.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 339896250556410286,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            5701346855332556771
+                        ],
+                        "MarkCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3016200946807740414,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3016200946807704098,
+            "Name": "Root",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7813666843159366039,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3016200946807740354,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.7071068,
+                        "y": 0.0,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3016200946807704470,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3016200946807740342,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": -3.417953e-07,
+                        "y": 0.524682,
+                        "z": -0.01349455
+                    },
+                    "LocalRotation": {
+                        "x": -0.531693,
+                        "y": 0.4661565,
+                        "z": 0.5316929,
+                        "w": -0.4661581
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3016200946807704450,
+            "Name": "Bip001Head",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 1522027248855748003,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3016200946807740322,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": -4.525843e-07,
+                        "y": 0.5716522,
+                        "z": -0.0411643
+                    },
+                    "LocalRotation": {
+                        "x": -0.4999997,
+                        "y": 0.4999996,
+                        "z": 0.4999997,
+                        "w": -0.500001
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999997
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3016200946807704550,
+            "Name": "Bip001RHand",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6450266189974878914,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3016200946807740294,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": 0.1872667,
+                        "y": 0.3548007,
+                        "z": -0.01440524
+                    },
+                    "LocalRotation": {
+                        "x": 0.003391564,
+                        "y": 0.001657426,
+                        "z": -0.9281791,
+                        "w": -0.3721147
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5701346855332556771,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5732269805705441047,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": -8.195639e-08,
+                        "y": 0.4130002,
+                        "z": 0.06599978
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001987,
+                        "y": 0.4998004,
+                        "z": 0.5001987,
+                        "w": -0.4998021
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4641355505882192868,
+            "Name": "CameraReference",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8911243020218285477,
+                    "Parent": 3016200946807740414,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.4210001,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

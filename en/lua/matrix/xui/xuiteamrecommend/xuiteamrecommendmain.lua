@@ -125,7 +125,7 @@ end
 
 --region ========== Tab 切换 ==========
 
---- 刷新当前Tab数据（OnEnable等场景，只刷数据不改变按钮选中态）
+--- 刷新当前Tab数据（OnEnable等场景，阵容页签随可用数据校正）
 function XUiTeamRecommendMain:RefreshCurTab()
     self:RefreshTabPanel()
     if self.CurLeftTabIndex == XEnumConst.TeamRecommend.MainTabIndex.Character then
@@ -174,8 +174,6 @@ function XUiTeamRecommendMain:OnSelectLeftTab(index)
         self.CurLeftTabIndex = XEnumConst.TeamRecommend.MainTabIndex.Formation
         self:RefreshTabPanel()
         self.CurStageType = StageTypeBySubTabIndex[index - StageTypeSubTabStartIndex]
-        -- 记忆的页签在当前玩法下没有条目时，选中第一个有条目的页签
-        self.PanelTabRight:SelectIndex(self:GetFormationTabSelectIndex())
         self:RefreshTeamList()
         self.CharDynamicTable:SetActive(false)
         self.TeamDynamicTable:SetActive(true)
@@ -238,6 +236,17 @@ end
 function XUiTeamRecommendMain:RefreshTeamList()
     -- 先按数据刷新右侧页签显隐
     self:RefreshFormationTabState()
+    -- 回包或重新启用后，保留有效页签，否则回落到第一个有数据的页签。
+    local selectIndex = self:GetFormationTabSelectIndex()
+    self.CurFormationTabIndex = selectIndex
+    self.CurFormationType = selectIndex
+    LastTabState.FormationTabIndex = selectIndex
+    -- 初始索引为1不代表属性队按钮已选中，还需检查按钮的实际状态。
+    local selectButton = self.PanelTabRight:GetButtonByIndex(selectIndex)
+    local isSelected = self.PanelTabRight.CurSelectId == selectIndex and selectButton:GetToggleState()
+    if self:HasFormationData(self.CurStageType, selectIndex) and not isSelected then
+        self.PanelTabRight:SelectIndex(selectIndex, false)
+    end
     local gridList = XMVCA.XTeamRecommend:BuildFormationGridList(self.CurStageType, self.CurFormationType, self.CharacterId)
     self:ApplyTeamDataList(gridList)
 end
@@ -272,6 +281,9 @@ end
 
 function XUiTeamRecommendMain:ApplyTeamDataList(gridList)
     self.TeamDataList = gridList
+    if self.PanelNone then
+        self.PanelNone.gameObject:SetActiveEx(XTool.IsTableEmpty(self.TeamDataList))
+    end
     self.TeamDynamicTable:SetDataSource(gridList)
     self.TeamDynamicTable:ReloadDataSync()
     self:RefreshMyChoiceGrid()

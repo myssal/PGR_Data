@@ -1,0 +1,151 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_1002_027",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [
+            {
+                "StateName": "Cam1",
+                "Position": {
+                    "x": 252.6853,
+                    "y": 234.054,
+                    "z": 927.2083
+                },
+                "Rotation": {
+                    "x": 16.56929,
+                    "y": 121.9334,
+                    "z": 359.7472
+                },
+                "Fov": 60.0
+            }
+        ],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaCameraTrack",
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "NearClipPlane": 0.1,
+                        "FarClipPlane": 3000.0,
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 5.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "Cam1",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaCameraPrioritySignal",
+                                "SignalId": 1,
+                                "Time": 4.0,
+                                "NotificationFlags": 1,
+                                "UseDramaCameraPriority": false,
+                                "BlendTime": 1.0,
+                                "BlendStyle": 3
+                            },
+                            {
+                                "$type": "DramaCameraPrioritySignal",
+                                "SignalId": 2,
+                                "Time": 0.0,
+                                "NotificationFlags": 1,
+                                "UseDramaCameraPriority": true,
+                                "BlendTime": 1.0,
+                                "BlendStyle": 2
+                            }
+                        ]
+                    },
+                    {
+                        "$type": "DramaCaptionDialogTrack",
+                        "TrackId": 2,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 1.0,
+                                "Duration": 3.0,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCaptionDialogClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaCaptionDialogBehaviour",
+                                        "CaptionName": "Caption100316",
+                                        "FromId": 100316001,
+                                        "ToId": 100316001
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            }
+        ]
+    }
+}

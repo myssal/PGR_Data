@@ -1,0 +1,708 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_2006_05",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [
+            {
+                "ActorType": 1,
+                "Name": "指挥官",
+                "TemplateId": 101068,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 0,
+                "Name": "赛琳娜",
+                "TemplateId": 101177,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 0,
+                "Name": "npc男",
+                "TemplateId": 101220,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "CameraStates": [
+            {
+                "StateName": "1",
+                "Position": {
+                    "x": 550.6035,
+                    "y": 193.9472,
+                    "z": 836.1059
+                },
+                "Rotation": {
+                    "x": 42.76702,
+                    "y": 180.0,
+                    "z": 0.0
+                },
+                "Fov": 30.0
+            },
+            {
+                "StateName": "2",
+                "Position": {
+                    "x": 550.6035,
+                    "y": 193.9079,
+                    "z": 835.9609
+                },
+                "Rotation": {
+                    "x": 42.76704,
+                    "y": 161.2982,
+                    "z": -5.814941e-07
+                },
+                "Fov": 30.0
+            }
+        ],
+        "HideProperties": {
+            "HidePlayerNpc": true,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": false,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [],
+                "ConditionGroup": null,
+                "Index": 0,
+                "ChildGroupTracks": [
+                    {
+                        "$type": "DramaNormalGroup",
+                        "GroupId": 2,
+                        "ChildTracks": [
+                            {
+                                "$type": "DramaDecisionTrack",
+                                "TrackId": 2,
+                                "TimelineClips": [
+                                    {
+                                        "StartTime": 0.6666667,
+                                        "Duration": 0.3333333,
+                                        "InTime": 0.0,
+                                        "OutTime": 0.0,
+                                        "ClipIn": 0.0,
+                                        "ClipExtrapolation": 0,
+                                        "PostExtrapolationTime": 0.0,
+                                        "MixInCurve": null,
+                                        "MixOutCurve": null,
+                                        "Curves": null,
+                                        "ClipAsset": {
+                                            "$type": "DramaDecisionClip",
+                                            "ClipId": 2,
+                                            "Template": {
+                                                "$type": "DramaDecisionBehaviour",
+                                                "PauseFlag": 1,
+                                                "Decisions": [
+                                                    {
+                                                        "Id": 1,
+                                                        "DecisionType": 1,
+                                                        "OptionType": 1,
+                                                        "TextId": 1,
+                                                        "Implement": {
+                                                            "$type": "DramaDecisionBranch",
+                                                            "Branch": 0
+                                                        },
+                                                        "ShowCondition": {
+                                                            "$type": "DramaDecisionOtherDecisionShowCondition",
+                                                            "DecisionId": []
+                                                        }
+                                                    }
+                                                ],
+                                                "TimeLimit": 0.0
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "StartTime": 2.666667,
+                                        "Duration": 0.3333333,
+                                        "InTime": 0.0,
+                                        "OutTime": 0.0,
+                                        "ClipIn": 0.0,
+                                        "ClipExtrapolation": 0,
+                                        "PostExtrapolationTime": 0.0,
+                                        "MixInCurve": null,
+                                        "MixOutCurve": null,
+                                        "Curves": null,
+                                        "ClipAsset": {
+                                            "$type": "DramaDecisionClip",
+                                            "ClipId": 6,
+                                            "Template": {
+                                                "$type": "DramaDecisionBehaviour",
+                                                "PauseFlag": 1,
+                                                "Decisions": [
+                                                    {
+                                                        "Id": 1,
+                                                        "DecisionType": 1,
+                                                        "OptionType": 1,
+                                                        "TextId": 2,
+                                                        "Implement": {
+                                                            "$type": "DramaDecisionBranch",
+                                                            "Branch": 0
+                                                        },
+                                                        "ShowCondition": null
+                                                    }
+                                                ],
+                                                "TimeLimit": 0.0
+                                            }
+                                        }
+                                    }
+                                ],
+                                "Signals": []
+                            },
+                            {
+                                "$type": "DramaLineTrack",
+                                "TrackId": 3,
+                                "TimelineClips": [],
+                                "Signals": [
+                                    {
+                                        "$type": "DramaEndSignal",
+                                        "SignalId": 1,
+                                        "Time": 7.033333,
+                                        "NotificationFlags": 1,
+                                        "IsSkip": false
+                                    }
+                                ]
+                            }
+                        ],
+                        "ConditionGroup": null,
+                        "Index": 0,
+                        "ChildGroupTracks": []
+                    },
+                    {
+                        "$type": "DramaNormalGroup",
+                        "GroupId": 3,
+                        "ChildTracks": [
+                            {
+                                "$type": "DramaCameraTrack",
+                                "ReferencePosition": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceEuler": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "NearClipPlane": 0.1,
+                                "FarClipPlane": 3000.0,
+                                "TrackId": 1,
+                                "TimelineClips": [
+                                    {
+                                        "StartTime": 0.0,
+                                        "Duration": 3.0,
+                                        "InTime": 0.0,
+                                        "OutTime": 0.0,
+                                        "ClipIn": 0.0,
+                                        "ClipExtrapolation": 0,
+                                        "PostExtrapolationTime": 0.0,
+                                        "MixInCurve": null,
+                                        "MixOutCurve": null,
+                                        "Curves": null,
+                                        "ClipAsset": {
+                                            "$type": "DramaCameraClip",
+                                            "ClipId": 5,
+                                            "Template": {
+                                                "$type": "DramaCameraBehaviour",
+                                                "StateName": "1",
+                                                "FollowActorName": "",
+                                                "FollowActorBoneName": "",
+                                                "LookAtActorName": "",
+                                                "LookAtActorBoneName": "",
+                                                "Body": {
+                                                    "$type": "DramaCameraBodyDonothing"
+                                                },
+                                                "Aim": {
+                                                    "$type": "DramaCameraAimDonothing"
+                                                },
+                                                "Shake": null,
+                                                "Noise": null,
+                                                "PlayerInputParams": null,
+                                                "SetMarkingControl": null,
+                                                "IsControlCameraByDrag": false
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "StartTime": 3.0,
+                                        "Duration": 3.333333,
+                                        "InTime": 0.0,
+                                        "OutTime": 0.0,
+                                        "ClipIn": 0.0,
+                                        "ClipExtrapolation": 0,
+                                        "PostExtrapolationTime": 0.0,
+                                        "MixInCurve": null,
+                                        "MixOutCurve": null,
+                                        "Curves": {
+                                            "2": {
+                                                "Curves": {
+                                                    "0": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 30.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 3.333333,
+                                                                "Value": 15.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "ClipAsset": {
+                                            "$type": "DramaCameraClip",
+                                            "ClipId": 9,
+                                            "Template": {
+                                                "$type": "DramaCameraBehaviour",
+                                                "StateName": "2",
+                                                "FollowActorName": "",
+                                                "FollowActorBoneName": "",
+                                                "LookAtActorName": "",
+                                                "LookAtActorBoneName": "",
+                                                "Body": {
+                                                    "$type": "DramaCameraBodyDonothing"
+                                                },
+                                                "Aim": {
+                                                    "$type": "DramaCameraAimDonothing"
+                                                },
+                                                "Shake": null,
+                                                "Noise": null,
+                                                "PlayerInputParams": null,
+                                                "SetMarkingControl": null,
+                                                "IsControlCameraByDrag": false
+                                            }
+                                        }
+                                    }
+                                ],
+                                "Signals": []
+                            },
+                            {
+                                "$type": "DramaActorMoveNonMixTrack",
+                                "TrackId": 4,
+                                "TimelineClips": [
+                                    {
+                                        "StartTime": 0.0,
+                                        "Duration": 3.0,
+                                        "InTime": 0.0,
+                                        "OutTime": 0.0,
+                                        "ClipIn": 0.0,
+                                        "ClipExtrapolation": 0,
+                                        "PostExtrapolationTime": 0.0,
+                                        "MixInCurve": null,
+                                        "MixOutCurve": null,
+                                        "Curves": {
+                                            "1": {
+                                                "Curves": {
+                                                    "0": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 550.6035,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 550.6035,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 550.6035,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "1": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 193.9079,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 193.9079,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 193.9079,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "2": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 835.9609,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 835.9609,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 835.9609,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "3": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 42.76702,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 42.76702,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 42.76704,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "4": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 180.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 180.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 161.2982,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "5": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 0.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 0.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": -5.814941e-07,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "6": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "7": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    },
+                                                    "8": {
+                                                        "Keys": [
+                                                            {
+                                                                "Time": 0.0,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 1.0,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            },
+                                                            {
+                                                                "Time": 2.666667,
+                                                                "Value": 1.0,
+                                                                "InTangent": 0.0,
+                                                                "OutTangent": 0.0,
+                                                                "WeightedMode": 0,
+                                                                "InWeight": 0.3333333,
+                                                                "OutWeight": 0.3333333
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "ClipAsset": {
+                                            "$type": "DramaActorMoveNonMixClip",
+                                            "BindingId": 5,
+                                            "IsBindingTrack": false,
+                                            "ClipId": 7,
+                                            "Template": {
+                                                "$type": "DramaActorMoveNonMixBehaviour",
+                                                "LocalPosition": {
+                                                    "x": 550.6035,
+                                                    "y": 193.9079,
+                                                    "z": 835.9609
+                                                },
+                                                "LocalEuler": {
+                                                    "x": 42.76704,
+                                                    "y": 161.2982,
+                                                    "z": -5.814941e-07
+                                                },
+                                                "LocalScale": {
+                                                    "x": 1.0,
+                                                    "y": 1.0,
+                                                    "z": 1.0
+                                                }
+                                            }
+                                        }
+                                    }
+                                ],
+                                "Signals": []
+                            },
+                            {
+                                "$type": "DramaInterTitleDialogTrack",
+                                "TrackId": 5,
+                                "TimelineClips": [
+                                    {
+                                        "StartTime": 4.5,
+                                        "Duration": 4.033333,
+                                        "InTime": 0.0,
+                                        "OutTime": 0.0,
+                                        "ClipIn": 0.0,
+                                        "ClipExtrapolation": 0,
+                                        "PostExtrapolationTime": 0.0,
+                                        "MixInCurve": null,
+                                        "MixOutCurve": null,
+                                        "Curves": null,
+                                        "ClipAsset": {
+                                            "$type": "DramaInterTitleDialogClip",
+                                            "ClipId": 8,
+                                            "Template": {
+                                                "$type": "DramaInterTitleDialogBehaviour",
+                                                "Fade": {
+                                                    "FadeId": "Black",
+                                                    "EnterDurationS": 1.0,
+                                                    "HoldDurationS": 3.0,
+                                                    "ExitDurationS": 0.01
+                                                },
+                                                "DialogTextList": [
+                                                    {
+                                                        "DialogTextId": "",
+                                                        "TxtHoldDurationS": 3.0
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                ],
+                                "Signals": []
+                            }
+                        ],
+                        "ConditionGroup": null,
+                        "Index": 1,
+                        "ChildGroupTracks": []
+                    }
+                ]
+            }
+        ]
+    }
+}

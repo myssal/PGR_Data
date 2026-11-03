@@ -1,0 +1,187 @@
+{
+    "FileID": 6966452064000693504,
+    "Name": "Com1ChieffMd01001SG",
+    "GameObjects": [
+        {
+            "FileID": 6966452064000693504,
+            "Name": "Com1ChieffMd01001SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6535478680701128364,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.83,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.35,
+                        1.5,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6166758986801987472,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 8315171738258418324,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "MarkCase": [],
+                        "HitCase": [
+                            4346612813815064548
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6966452064000657696,
+                    "Parent": 6966452064000657696,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6966452064000693582,
+            "Name": "CameraReference",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 6966452064000657774,
+                    "Parent": 6966452064000657696,
+                    "LocalPosition": {
+                        "x": 1.782612e-08,
+                        "y": 1.342026,
+                        "z": 0.02757496
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001989,
+                        "y": 0.4998008,
+                        "z": 0.5001991,
+                        "w": -0.499801
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6966452064000693410,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 6966452064000657602,
+                    "Parent": 6966452064000657696,
+                    "LocalPosition": {
+                        "x": -6.910413e-07,
+                        "y": 1.466448,
+                        "z": -0.009987712
+                    },
+                    "LocalRotation": {
+                        "x": -0.5461043,
+                        "y": 0.4491877,
+                        "z": 0.5461041,
+                        "w": -0.4491892
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4720982158910935521,
+            "Name": "FPCameraReference",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7194185717050425357,
+                    "Parent": 6966452064000657696,
+                    "LocalPosition": {
+                        "x": -7.551163e-07,
+                        "y": 1.580502,
+                        "z": 0.08377679
+                    },
+                    "LocalRotation": {
+                        "x": -0.5461043,
+                        "y": 0.4491877,
+                        "z": 0.5461041,
+                        "w": -0.4491892
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4346612813815064548,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5069975598299082873,
+                    "Parent": 6966452064000657696,
+                    "LocalPosition": {
+                        "x": -2.756715e-07,
+                        "y": 1.331416,
+                        "z": 0.1325583
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001994,
+                        "y": 0.4997998,
+                        "z": 0.5001996,
+                        "w": -0.4998012
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        }
+    ]
+}

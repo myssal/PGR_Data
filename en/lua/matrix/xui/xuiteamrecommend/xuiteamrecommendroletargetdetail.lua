@@ -677,6 +677,10 @@ function XUiTeamRecommendRoleTargetDetail:OnBtnWeaponUpgradeClick()
 end
 
 function XUiTeamRecommendRoleTargetDetail:OnBtnPartnerObtainClick()
+    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.Partner) then
+        return
+    end
+
     local partnerId = self.RecommendCharData.PartnerId
     if XTool.IsNumberValid(partnerId) then
         local partnerData = { Id = 0, TemplateId = partnerId }
@@ -699,6 +703,10 @@ function XUiTeamRecommendRoleTargetDetail:OnBtnPartnerClick()
 end
 
 function XUiTeamRecommendRoleTargetDetail:OnBtnPartnerWearClick()
+    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.Partner) then
+        return
+    end
+
     local candidatePartner = self:GetPartnerCandidate()
     if candidatePartner then
         XMVCA.XTeamRecommend:RecordRoleTargetDetailOperation(XGlobalVar.BtnUiTeamRecommendRoleTargetDetail.BtnWearPartner, self.RecommendCharData.CharacterId)
@@ -711,6 +719,10 @@ function XUiTeamRecommendRoleTargetDetail:OnBtnPartnerWearClick()
 end
 
 function XUiTeamRecommendRoleTargetDetail:OnBtnPartnerUpgradeClick()
+    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.Partner) then
+        return
+    end
+
     local candidatePartner, isCarried = self:GetPartnerCandidate()
     if isCarried then
         XMVCA.XTeamRecommend:RecordRoleTargetDetailOperation(XGlobalVar.BtnUiTeamRecommendRoleTargetDetail.BtnCulturePartner, self.RecommendCharData.CharacterId)

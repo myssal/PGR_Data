@@ -49775,6 +49775,1300 @@
         ]
     },
     {
+        "StageId": 10430101,
+        "Type": 87,
+        "Name": "Journey to Aufbruch",
+        "Description": "Three forces, one destination.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07101BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430102
+        ]
+    },
+    {
+        "StageId": 10430102,
+        "Type": 87,
+        "Name": "Slow Advance",
+        "Description": "An endless tide of Corrupted executes its tactics with perfect order.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4402.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4402.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 2,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430101
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07102BA"
+        ],
+        "BeginConditions": [
+            1007273
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172543
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true,
+        "NextStageId": [
+            10430199,
+            10430103
+        ]
+    },
+    {
+        "StageId": 10430199,
+        "Type": 87,
+        "Name": "Slow Advance",
+        "Description": "An endless tide of Corrupted executes its tactics with perfect order.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4402.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4402.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 2,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430102
+        ],
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172537
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true
+    },
+    {
+        "StageId": 10430103,
+        "Type": 87,
+        "Name": "Wish Among the Stars",
+        "Description": "\"Let me think that there is one among those stars that guides my life through the dark unknown.\"",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 3,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430102
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07103BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430104
+        ]
+    },
+    {
+        "StageId": 10430104,
+        "Type": 87,
+        "Name": "Ghost Operation",
+        "Description": "Helloooo—! Mr. Ghost! Miss Ghost! Anyone watching out there—?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 4,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430103
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07104BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430105
+        ]
+    },
+    {
+        "StageId": 10430105,
+        "Type": 87,
+        "Name": "The Tree and the Mayfly",
+        "Description": "But indulge without limit, and all shall be lost.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 5,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430104
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07105BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430106
+        ]
+    },
+    {
+        "StageId": 10430106,
+        "Type": 87,
+        "Name": "Sky-Dropped Hero",
+        "Description": "The backup plan Nikola prepared.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 6,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430105
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07106BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430107
+        ]
+    },
+    {
+        "StageId": 10430107,
+        "Type": 87,
+        "Name": "One Day, an Artificial Clear Sky",
+        "Description": "Woof woof woof! I am the Grand Mage Dog-Fox from another world!",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 7,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430106
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07107BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430108
+        ]
+    },
+    {
+        "StageId": 10430108,
+        "Type": 87,
+        "Name": "Memories and Camphorwood",
+        "Description": "...Welcome back.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 8,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430107
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07108BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430109
+        ]
+    },
+    {
+        "StageId": 10430109,
+        "Type": 87,
+        "Name": "Sinking",
+        "Description": "The city is no longer what it once was.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 9,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430108
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07109BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430110
+        ]
+    },
+    {
+        "StageId": 10430110,
+        "Type": 87,
+        "Name": "Beheading Operation",
+        "Description": "Just go for it.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4410.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4410.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 10,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430109
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07110BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172542,
+            172543
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true,
+        "NextStageId": [
+            10430198,
+            10430111
+        ]
+    },
+    {
+        "StageId": 10430198,
+        "Type": 87,
+        "Name": "Beheading Operation",
+        "Description": "Just go for it.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4410.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4410.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 10,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430110
+        ],
+        "KeepPlayingStory": 1,
+        "EndStoryIds": [
+            "ZX07110EA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172541
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true
+    },
+    {
+        "StageId": 10430111,
+        "Type": 87,
+        "Name": "Counter-Decapitation",
+        "Description": "For old time's sake, I'll give you time for one last word.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 11,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430110
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07111BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430112,
+            10430117
+        ]
+    },
+    {
+        "StageId": 10430112,
+        "Type": 87,
+        "Name": "Your Path",
+        "Description": "One executioner judging another... Isn't that ironic?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 12,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430111
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07112BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430113
+        ]
+    },
+    {
+        "StageId": 10430113,
+        "Type": 87,
+        "Name": "One Rainy, Endless Day",
+        "Description": "This is your [Desire].",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 13,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430112
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07113BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430114
+        ]
+    },
+    {
+        "StageId": 10430114,
+        "Type": 87,
+        "Name": "Her Monologue",
+        "Description": "I want to leave Egret...",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 14,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430113
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07114BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430115
+        ]
+    },
+    {
+        "StageId": 10430115,
+        "Type": 87,
+        "Name": "Forced Isolation",
+        "Description": "A distant dream seizes the soldiers' minds.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 15,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430114
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07115BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430116
+        ]
+    },
+    {
+        "StageId": 10430116,
+        "Type": 87,
+        "Name": "Science and Ritual",
+        "Description": "There is no miracle. Nothing has changed.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 16,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430115
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07116BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430120
+        ]
+    },
+    {
+        "StageId": 10430117,
+        "Type": 87,
+        "Name": "The Sun Speaks to Me",
+        "Description": "At the mountain's snowy peak, a prophet dons a crown of grass.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 17,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430111
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07117BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430118
+        ]
+    },
+    {
+        "StageId": 10430118,
+        "Type": 87,
+        "Name": "My Companions Call Me Forth",
+        "Description": "Beneath Babel Tower, kindred spirits gather as one.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 18,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430117
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07118BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430119
+        ]
+    },
+    {
+        "StageId": 10430119,
+        "Type": 87,
+        "Name": "The Night Beckons Me Away",
+        "Description": "After the birthday party, the monkey flew to the moon.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 19,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430118
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07119BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430120
+        ]
+    },
+    {
+        "StageId": 10430120,
+        "Type": 87,
+        "Name": "The Exiled",
+        "Description": "This is the Hrvoje Observation Post. Come in.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 20,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430116,
+            10430119
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07120BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430121
+        ]
+    },
+    {
+        "StageId": 10430121,
+        "Type": 87,
+        "Name": "New Life",
+        "Description": "Just like the thousands of nights before it, no different at all.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 21,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430120
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07121BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430122
+        ]
+    },
+    {
+        "StageId": 10430122,
+        "Type": 87,
+        "Name": "True Lies",
+        "Description": "Leia is at a time in her life where the future outweighs the past, whereas Eric is living in the exact opposite reality.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 22,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430121
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07122BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430123
+        ]
+    },
+    {
+        "StageId": 10430123,
+        "Type": 87,
+        "Name": "The Resolution to Leave",
+        "Description": "Everything seems to have returned to how it was before the girl showed up.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 23,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430122
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07123BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430124
+        ]
+    },
+    {
+        "StageId": 10430124,
+        "Type": 87,
+        "Name": "The End of the Truth",
+        "Description": "The young girl crouches down before him, her face blooming into a radiant, beautiful smile.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 24,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430123
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07124BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430125
+        ]
+    },
+    {
+        "StageId": 10430125,
+        "Type": 87,
+        "Name": "A Miracle Not Meant for Me",
+        "Description": "Surely there is a world untouched by pain. Surely a dimension exists where an eternally beautiful life belongs to you alone.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4425.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4425.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 25,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430124
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07125BA"
+        ],
+        "EndStoryIds": [
+            "ZX07125EA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172537
+        ],
+        "RebootId": 17,
+        "StageType": 1,
+        "StageGridStyle": "GridStageMainLineBattleBoss",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "IsBanGeneralSkill": true,
+        "NextStageId": [
+            10430126
+        ]
+    },
+    {
+        "StageId": 10430126,
+        "Type": 87,
+        "Name": "Ch'usaki willka...",
+        "Description": "By burning herself away, the mediocre one seizes the power to change everything, if only for a fleeting moment.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 26,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430125
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07126BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430127
+        ]
+    },
+    {
+        "StageId": 10430127,
+        "Type": 87,
+        "Name": "Departure and Return",
+        "Description": "Guns down, all of you. Leave this to me.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 27,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430126
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07127BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430128
+        ]
+    },
+    {
+        "StageId": 10430128,
+        "Type": 87,
+        "Name": "Shrouded in the Unknown",
+        "Description": "Red floods the ground. The sky shrouds our home.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 28,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430127
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07128BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            10430129,
+            10430130
+        ]
+    },
+    {
+        "StageId": 10430129,
+        "Type": 87,
+        "Name": "The Long Road to Salvation",
+        "Description": "The victim of the suicide epidemic breaks the pale doll's peaceful rest at the bottom of the sea, dragging her once more into this earthly hell.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 29,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430128
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07129BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 10430130,
+        "Type": 87,
+        "Name": "I Close My Eyes",
+        "Description": "All you had, all you will have, is now mine.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "BgmId": 36,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 30,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "PreStageId": [
+            10430128
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07130BA"
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 17,
+        "StageType": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
         "StageId": 17010101,
         "Type": 1,
         "Name": "Fallen Star",
@@ -54007,6 +55301,35 @@
         "StageId": 17014401,
         "Type": 87,
         "Name": "Steering By Light",
+        "BgmId": 101,
+        "LoadingType": 10101,
+        "EventId": 2410015,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "RequireLevel": 1,
+        "PassTimeLimit": 300,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Defeat all enemies"
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 17014501,
+        "Type": 87,
+        "Name": "Anchored in Faith",
         "BgmId": 101,
         "LoadingType": 10101,
         "EventId": 2410015,
@@ -110024,6 +111347,116 @@
         ]
     },
     {
+        "StageId": 30100249,
+        "Type": 36,
+        "Name": "A1",
+        "Description": "Core Skill",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaTutorial.png",
+        "BgmId": 5063,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Pay attention to the tutorial tips.",
+            "Learn the Construct's combat techniques.",
+            "Have all members survive."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2343
+        ],
+        "RebootId": 3,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            30100250
+        ]
+    },
+    {
+        "StageId": 30100250,
+        "Type": 36,
+        "Name": "A2",
+        "Description": "Combat Practice",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaTutorial.png",
+        "BgmId": 5063,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100249
+        ],
+        "FirstRewardShow": 30100801,
+        "FirstRewardId": 30100801,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Pay attention to the tutorial tips.",
+            "Learn the Construct's combat techniques.",
+            "Have all members survive."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2343
+        ],
+        "RebootId": 3,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "NextStageId": [
+            30100251
+        ]
+    },
+    {
+        "StageId": 30100251,
+        "Type": 36,
+        "Name": "A3",
+        "Description": "Effect Process",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaTutorial.png",
+        "BgmId": 5063,
+        "LoadingType": 10101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100250
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Pay attention to the tutorial tips.",
+            "Learn the Construct's combat techniques.",
+            "Have all members survive."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2343
+        ],
+        "RebootId": 3,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "GeneralSkillIds": [
+            5
+        ]
+    },
+    {
         "StageId": 30161301,
         "Type": 49,
         "Name": "Roseblade",
@@ -117231,6 +118664,111 @@
         "Restartable": true,
         "GeneralSkillIds": [
             3
+        ]
+    },
+    {
+        "StageId": 30100252,
+        "Type": 36,
+        "Name": 1,
+        "Description": "Character Challenge",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaChallenge.png",
+        "BgmId": 5071,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Successfully clear stages.",
+            "Clear within 180s.",
+            "Have all members survive."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "StageGridStyle": "Rectangle",
+        "FightControlId": 30160537,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true,
+        "GeneralSkillIds": [
+            9999
+        ],
+        "NextStageId": [
+            30100253
+        ]
+    },
+    {
+        "StageId": 30100253,
+        "Type": 36,
+        "Name": 2,
+        "Description": "Character Challenge",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaChallenge.png",
+        "BgmId": 5071,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100252
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Successfully clear stages.",
+            "Clear within 180s.",
+            "Have all members survive."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "StageGridStyle": "Rectangle",
+        "FightControlId": 30160538,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true,
+        "GeneralSkillIds": [
+            9999
+        ],
+        "NextStageId": [
+            30100254
+        ]
+    },
+    {
+        "StageId": 30100254,
+        "Type": 36,
+        "Name": 3,
+        "Description": "Character Challenge",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterFile/UiCharacterFileR3LaiyaActivityV409/UiCharacterFileR3LaiyaChallenge.png",
+        "BgmId": 5071,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 2,
+        "PreStageId": [
+            30100253
+        ],
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Successfully clear stages.",
+            "Clear within 180s.",
+            "Have all members survive."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 4,
+        "FunctionRightBtn": 1,
+        "StageGridStyle": "Rectangle",
+        "FightControlId": 30160539,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true,
+        "GeneralSkillIds": [
+            5
         ]
     },
     {
@@ -176913,6 +178451,136 @@
         "Restartable": true
     },
     {
+        "StageId": 30006903,
+        "Type": 16,
+        "Name": "Astral Obscura-1",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt1.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "Defeat the Polarized Pterygota Queen.",
+            "Get taken down no more than 5 times.",
+            "Get taken down no more than 3 times."
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006904,
+        "Type": 16,
+        "Name": "Astral Obscura-2",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt2.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 2,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "Defeat the Polarized Pterygota Queen.",
+            "Get taken down no more than 5 times.",
+            "Get taken down no more than 3 times."
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006905,
+        "Type": 16,
+        "Name": "Astral Obscura-3",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt3.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 3,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "Defeat the Polarized Pterygota Queen.",
+            "Get taken down no more than 5 times.",
+            "Get taken down no more than 3 times."
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006906,
+        "Type": 16,
+        "Name": "Astral Obscura-4",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt4.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 4,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "Defeat the Polarized Pterygota Queen.",
+            "Get taken down no more than 3 times.",
+            "Die no more than once."
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30006907,
+        "Type": 16,
+        "Name": "Astral Obscura-5",
+        "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt5.png",
+        "BgmId": 101,
+        "LoadingType": 20011,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 5,
+        "RequireLevel": 40,
+        "LimitBuffId": 1,
+        "StarDesc": [
+            "Defeat the Polarized Pterygota Queen.",
+            "Get taken down no more than once.",
+            "Have all members survive."
+        ],
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RebootId": 3,
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
         "StageId": 30010007,
         "Name": "Comicon Team",
         "Icon": "Assets/Product/Texture/Image/UiActivityBossSingle/UiActivityBossDetailBt5.png",
@@ -209356,6 +211024,97 @@
         "FunctionRightBtn": 1,
         "RobotId": [
             2342
+        ],
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 30101150,
+        "Type": 13,
+        "Name": "Cradled Moonfrost",
+        "Description": "In the vast universe, there is a world neither cold nor scorching.\\nIt is a young, hopeful planet that happened to catch a passing glance from the queen of a frozen world.\\nIn that brief moment, a single drop of blood fell onto the snow. Yet that very drop made a long-frozen heart boil over like lava.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "BgmId": 101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "LimitBuffId": 1,
+        "FirstRewardShow": 12051,
+        "FirstRewardId": 12051,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172545
+        ],
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 30101151,
+        "Type": 13,
+        "Name": "Brilliant Instant",
+        "Description": "Say cheese! Three, two, one...\\nA bright spark danced across her fingertips, and a fleeting second later, a vivid, warm memory was printed forever on the polaroid paper.\\n\"Hey, space cadet, what are you daydreaming about? Here you go, now it is your turn to take one of me.\"\\nShe lowered her camera and locked her clear blue eyes straight onto yours, as if she wanted to treasure even the faint flicker of emotion on your face as you took the photo.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenTrialBanner/UiFubenKuromuIvy.png",
+        "BgmId": 101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "LimitBuffId": 1,
+        "FirstRewardShow": 12051,
+        "FirstRewardId": 12051,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172544
+        ],
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "StageId": 30101152,
+        "Type": 43,
+        "Name": "Vulpecula",
+        "Description": "Vulpecula Description",
+        "Icon": "Assets/Product/Texture/Image/UiPartnerTeaching/Chapter/UiPartnerTeachingChapterGemfoxStage01.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiPartnerTeaching/Chapter/UiPartnerTeachingChapterMaoStage01.png",
+        "BgmId": 101,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "RecommandLevel": 1,
+        "LimitBuffId": 1,
+        "FirstRewardShow": 12051,
+        "FirstRewardId": 12051,
+        "KeepPlayingStory": 1,
+        "OnlinePlayerLimit": 3,
+        "StarDesc": [
+            "Pay attention to CUB tutorial tips.",
+            "Learn practical skills of CUB Vulpecula."
+        ],
+        "HaveFirstPass": true,
+        "FunctionLeftBtn": 2,
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            2345
         ],
         "StageGridStyle": "Rectangle",
         "NeedJobType": [
@@ -308015,6 +309774,127 @@
         "Restartable": true
     },
     {
+        "StageId": 13021601,
+        "Type": 95,
+        "Name": "Porcelain and Rental",
+        "Description": "Oh no! The team is breaking up?!",
+        "OrderId": 1,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17001BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021602
+        ]
+    },
+    {
+        "StageId": 13021602,
+        "Type": 95,
+        "Name": "Sand and Glass",
+        "Description": "Sand holds its ground precisely because it drifts. Glass shatters easily precisely because it shines.",
+        "OrderId": 1,
+        "PreStageId": [
+            13021601
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17002BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021603
+        ]
+    },
+    {
+        "StageId": 13021603,
+        "Type": 95,
+        "Name": "Cakes and Grenades",
+        "Description": "Master of the kitchen, terror on the battlefield.",
+        "OrderId": 1,
+        "PreStageId": [
+            13021602
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17003BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021604
+        ]
+    },
+    {
+        "StageId": 13021604,
+        "Type": 95,
+        "Name": "Stars and Bubbles",
+        "Description": "Colors meant only for us. A bond belonging to no one else.",
+        "OrderId": 1,
+        "PreStageId": [
+            13021603
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17004BA"
+        ],
+        "EndStoryIds": [
+            "HG17004EA"
+        ],
+        "FunctionRightBtn": 1,
+        "RobotId": [
+            172537
+        ],
+        "StageType": 1,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021605
+        ]
+    },
+    {
+        "StageId": 13021605,
+        "Type": 95,
+        "Name": "Sun and Wool",
+        "Description": "I love the way you smell. I love the way you feel.",
+        "OrderId": 1,
+        "PreStageId": [
+            13021604
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17005BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true,
+        "NextStageId": [
+            13021606
+        ]
+    },
+    {
+        "StageId": 13021606,
+        "Type": 95,
+        "Name": "Night and...",
+        "Description": "Bright in her element, imperfect in the night.",
+        "OrderId": 1,
+        "PreStageId": [
+            13021605
+        ],
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17006BA"
+        ],
+        "StageType": 2,
+        "FightControlId": 1,
+        "Restartable": true
+    },
+    {
         "StageId": 30063100,
         "Type": 97,
         "Name": "Corrupted Battlefront: Pioneers of Peril",
@@ -310637,6 +312517,215 @@
         "Name": "Placeholder_战双兄弟二期·08",
         "Description": "Placeholder_战双兄弟二期·08",
         "OrderId": 1,
+        "Restartable": true
+    },
+    {
+        "StageId": 30162552,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162553,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162554,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162555,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162556,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162557,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162558,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162559,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162560,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162561,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
+        "Restartable": true
+    },
+    {
+        "StageId": 30162562,
+        "Type": 44,
+        "Name": "Dreamscape Disequilibrium",
+        "BgmId": 101,
+        "LoadingType": 20016,
+        "NormalEventIdOnPassed": 1,
+        "OrderId": 1,
+        "LimitBuffId": 1,
+        "FunctionRightBtn": 1,
+        "StageType": 1,
+        "StageGridStyle": "Rectangle",
+        "NeedJobType": [
+            1,
+            2,
+            3
+        ],
         "Restartable": true
     }
 ]

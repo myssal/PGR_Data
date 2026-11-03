@@ -1,0 +1,84 @@
+{
+    "FileID": 4257257349247395473,
+    "Name": "SG_Bar_WG_002Menu",
+    "GameObjects": [
+        {
+            "FileID": 4257257349247395473,
+            "Name": "SG_Bar_WG_002Menu",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 4257257349246909105,
+                    "Parent": 4257257349246909105,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2395131617883076061,
+            "Name": "SG_Bar_WG_002Menu_LOD0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 8179027520313307535,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.000131689,
+                            "y": 0.01873283,
+                            "z": -0.001528323
+                        },
+                        {
+                            "x": 0.3953369,
+                            "y": 0.03746505,
+                            "z": 0.7613477
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2395131617883302397,
+                    "Parent": 4257257349246909105,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

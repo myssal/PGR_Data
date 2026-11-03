@@ -1,0 +1,926 @@
+{
+    "Id": 2008,
+    "Name": null,
+    "IdRangeSeqNo": 16,
+    "CollectableSceneObjectCount": 0,
+    "Spots": {},
+    "Zones": {},
+    "SceneObjects": {
+        "1600002": {
+            "Id": 1600002,
+            "GroupId": 2008,
+            "BaseId": 401,
+            "Position": {
+                "x": 616.5441,
+                "y": 194.766,
+                "z": 1023.439
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 269.9999,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 1.430857,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": true,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "1600019": {
+            "Id": 1600019,
+            "GroupId": 2008,
+            "BaseId": 401,
+            "Position": {
+                "x": 617.937,
+                "y": 194.766,
+                "z": 1023.439
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 269.9999,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 1.430857,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": true,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "1600020": {
+            "Id": 1600020,
+            "GroupId": 2008,
+            "BaseId": 402,
+            "Position": {
+                "x": 581.891,
+                "y": 190.49,
+                "z": 910.86
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 180.5465,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.8069087,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": true,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        }
+    },
+    "Npcs": {
+        "1600001": {
+            "Id": 1600001,
+            "GroupId": 2008,
+            "BaseId": 101292,
+            "Position": {
+                "x": 588.0444,
+                "y": 194.083,
+                "z": 1003.131
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 188.3731,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "ScriptId": 10609401,
+            "DefaultAction": "",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 1600019,
+            "MapPinId": 1600001,
+            "CanInteract": true,
+            "DefaultInteractOptionId": 1,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": true,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [
+                {
+                    "Id": 1,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_300703",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 2,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_300702",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 3,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_300704",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 4,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_300705",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 5.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 5,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_300701",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                }
+            ],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [
+                {
+                    "Name": "Trigger1",
+                    "ShapeType": 3,
+                    "TouchType": 2,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EulerAngles": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Size": {
+                        "x": 2.5,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "CapsuleDirection": 1,
+                    "TriggerEnterActionGroup": null,
+                    "TriggerExitActionGroup": null
+                }
+            ],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": false,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [
+                "Megane"
+            ],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": true,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": "Drama_Blink_Preset",
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": false,
+            "RandomAtmosphereNpcGroupId": 0,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "",
+            "DefaultEndAction": "",
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": {
+                "InitHide": false,
+                "UseVarComponent": true,
+                "LoadPlatformFlag": 0,
+                "EntityType": 1,
+                "LoadCondition": null,
+                "UnLoadCondition": null,
+                "BornEffect": null,
+                "LoadEffect": null,
+                "DestroyEffect": null,
+                "Scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                }
+            },
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        },
+        "1600002": {
+            "Id": 1600002,
+            "GroupId": 2008,
+            "BaseId": 101366,
+            "Position": {
+                "x": 540.338,
+                "y": 192.441,
+                "z": 884.175
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 133.2921,
+                "z": -0.0
+            },
+            "DeferLoading": false,
+            "ScriptId": 0,
+            "DefaultAction": "Stand_02_Loop",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": false,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": true,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": true,
+            "RandomAtmosphereNpcGroupId": 104526575,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "Stand_02_Start",
+            "DefaultEndAction": "Stand_02_End",
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 5,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        },
+        "1600003": {
+            "Id": 1600003,
+            "GroupId": 2008,
+            "BaseId": 101366,
+            "Position": {
+                "x": 539.8822,
+                "y": 191.9172,
+                "z": 882.8156
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "ScriptId": 0,
+            "DefaultAction": "GetDown_01_Loop",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": false,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": true,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": true,
+            "RandomAtmosphereNpcGroupId": 104526574,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "GetDown_01_Start",
+            "DefaultEndAction": "GetDown_01_End",
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 5,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        },
+        "1600004": {
+            "Id": 1600004,
+            "GroupId": 2008,
+            "BaseId": 101364,
+            "Position": {
+                "x": 473.03,
+                "y": 193.587,
+                "z": 1007.779
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 327.6113,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "ScriptId": 0,
+            "DefaultAction": "Idle_02_Loop",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": false,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [
+                {
+                    "Name": "Trigger1",
+                    "ShapeType": 3,
+                    "TouchType": 2,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EulerAngles": {
+                        "x": 0.0,
+                        "y": 327.6113,
+                        "z": 0.0
+                    },
+                    "Size": {
+                        "x": 2.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "CapsuleDirection": 1,
+                    "TriggerEnterActionGroup": {
+                        "TriggerCondition": null,
+                        "LauncherType": 1,
+                        "LogicType": 1,
+                        "ActionList": [
+                            {
+                                "ActionType": 14007,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsNpcPlayCustomAnim",
+                                    "NpcPlaceId": 1600004,
+                                    "AnimName": "GetDown_01",
+                                    "InTransitionDuration": 1.0,
+                                    "OutTransitionDuration": 1.0,
+                                    "NeedTurn": false,
+                                    "InteractFacePos": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "IsOneAnim": false
+                                }
+                            }
+                        ]
+                    },
+                    "TriggerExitActionGroup": {
+                        "TriggerCondition": null,
+                        "LauncherType": 1,
+                        "LogicType": 1,
+                        "ActionList": [
+                            {
+                                "ActionType": 14007,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsNpcPlayCustomAnim",
+                                    "NpcPlaceId": 1600004,
+                                    "AnimName": "Idle_02",
+                                    "InTransitionDuration": 1.0,
+                                    "OutTransitionDuration": 1.0,
+                                    "NeedTurn": false,
+                                    "InteractFacePos": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "IsOneAnim": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": true,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": false,
+            "RandomAtmosphereNpcGroupId": 0,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "",
+            "DefaultEndAction": "",
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 5,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        },
+        "1600005": {
+            "Id": 1600005,
+            "GroupId": 2008,
+            "BaseId": 101366,
+            "Position": {
+                "x": 538.5,
+                "y": 191.9172,
+                "z": 879.28
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 148.5763,
+                "z": -0.0
+            },
+            "DeferLoading": false,
+            "ScriptId": 0,
+            "DefaultAction": "Idle_03_Loop",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": false,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": true,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": true,
+            "RandomAtmosphereNpcGroupId": 104526576,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "",
+            "DefaultEndAction": "",
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 5,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        }
+    },
+    "Routes": {},
+    "MapPins": {
+        "1600001": {
+            "Id": 1600001,
+            "GroupId": 2008,
+            "SceneObjectPlaceId": 0,
+            "NpcPlaceId": 1600001,
+            "StyleId": 16,
+            "ActivityId": 0,
+            "MapAreaGroupId": 201,
+            "WorldPosition": {
+                "x": 588.0444,
+                "y": 194.083,
+                "z": 1003.131
+            },
+            "NavigationStyleId": 14,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 1337.314,
+                "y": -0.6680145,
+                "z": 1935.347
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 1002,
+            "ControlledByMapSwitch": true,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true
+        }
+    },
+    "RandomAtmosphereNpcGroupIds": [
+        104526574,
+        104526575,
+        104526576
+    ],
+    "Folders": {}
+}

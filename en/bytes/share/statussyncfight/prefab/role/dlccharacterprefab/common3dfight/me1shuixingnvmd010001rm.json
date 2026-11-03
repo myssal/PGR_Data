@@ -1,0 +1,133 @@
+{
+    "FileID": 2110731000500429815,
+    "Name": "Me1ShuixingnvMd010001RM",
+    "GameObjects": [
+        {
+            "FileID": 2110731000500429815,
+            "Name": "Me1ShuixingnvMd010001RM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3386981413437422260,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 227345716745057535,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 2648287042572073778,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            4606171328874659705
+                        ],
+                        "MarkCase": [],
+                        "Weapon": [],
+                        "Body": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2110731000500469719,
+                    "Parent": 2110731000500469719,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2110731000500429745,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2110731000500469649,
+                    "Parent": 2110731000500469719,
+                    "LocalPosition": {
+                        "x": -9.584245e-07,
+                        "y": 1.939811,
+                        "z": 0.005864806
+                    },
+                    "LocalRotation": {
+                        "x": -0.5517972,
+                        "y": 0.4421757,
+                        "z": 0.5517969,
+                        "w": -0.4421773
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999998,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4606171328874659705,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 6443300932655078170,
+                    "Parent": 2110731000500469719,
+                    "LocalPosition": {
+                        "x": -3.884551e-07,
+                        "y": 1.706008,
+                        "z": 0.1989056
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001991,
+                        "y": 0.4998002,
+                        "z": 0.500199,
+                        "w": -0.4998016
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 0.9999997
+                    }
+                }
+            ]
+        }
+    ]
+}

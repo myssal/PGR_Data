@@ -1,0 +1,196 @@
+{
+    "StageId": 10320102,
+    "GraphId": 7,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": -360.0,
+            "EditPosY": 24.0,
+            "OutNodes": [
+                10
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeEnableVCamera",
+            "VCameraName": "FOV40",
+            "BlendInTime": 0.0,
+            "BlendOutTime": 0.0,
+            "BlendStyle": 0,
+            "PosX": 124.928,
+            "PosY": 74.85,
+            "PosZ": 82.46,
+            "EulerX": 358.3339,
+            "EulerY": 117.2615,
+            "EulerZ": 2.192724,
+            "PosRefNpc": "0",
+            "FollowNpc": "0",
+            "LookAtNpc": "0",
+            "IsAllClient": true,
+            "ClientNpc": "0",
+            "DisableWhenGraphEnd": false,
+            "NodeType": "XTableDGNodeEnableVCamera",
+            "Id": 2,
+            "EditPosX": 152.0,
+            "EditPosY": 40.0,
+            "OutNodes": [
+                4
+            ],
+            "ParentNodes": [
+                10
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45020",
+            "Value": 999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 1880.0,
+            "EditPosY": 152.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                9
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 1,
+            "Text": 2,
+            "Duration": 3.0,
+            "CVID": 100006051,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 4,
+            "EditPosX": 376.0,
+            "EditPosY": 56.0,
+            "OutNodes": [
+                5
+            ],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 20,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 5,
+            "EditPosX": 600.0,
+            "EditPosY": 72.0,
+            "OutNodes": [
+                6
+            ],
+            "ParentNodes": [
+                4
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45034",
+            "Value": 2,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 6,
+            "EditPosX": 840.0,
+            "EditPosY": 88.0,
+            "OutNodes": [
+                7
+            ],
+            "ParentNodes": [
+                5
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 80,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 7,
+            "EditPosX": 1080.0,
+            "EditPosY": 104.0,
+            "OutNodes": [
+                8
+            ],
+            "ParentNodes": [
+                6
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeDisableVCamera",
+            "VCameraName": "FOV40",
+            "IsAllClient": true,
+            "ClientNpc": null,
+            "NodeType": "XTableDGNodeDisableVCamera",
+            "Id": 8,
+            "EditPosX": 1336.0,
+            "EditPosY": 120.0,
+            "OutNodes": [
+                9
+            ],
+            "ParentNodes": [
+                7
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45050",
+            "Value": 2,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 9,
+            "EditPosX": 1608.0,
+            "EditPosY": 136.0,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                8
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45050",
+            "Value": 11,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 10,
+            "EditPosX": -108.5999,
+            "EditPosY": 82.7,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

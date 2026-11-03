@@ -5,7 +5,7 @@
         "Name": "Happy Birthday",
         "NameEN": "HAPPY BIRTHDAY",
         "SkipId": 89053,
-        "TimeId": 518,
+        "TimeId": 520,
         "Conditions": [
             32003
         ],
@@ -103,7 +103,6 @@
         "Name": "Neon Tidings",
         "NameEN": "Luminous Tidesong",
         "SkipId": 20226,
-        "TimeId": 48034,
         "Conditions": [
             770400
         ],
@@ -144,7 +143,7 @@
         "SkipId": 89078,
         "TimeId": 906,
         "Conditions": [
-            770305
+            770309
         ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainWheelChair.png",
         "RedPointRefreshEventId": "EVENT_WHEELCHAIRMANUAL_REFRESH_MAINLEFTENTRANCE_REDDOT",
@@ -314,6 +313,50 @@
         "TimeId": 49651,
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/Main407MusicH501.png",
         "RedPointConditions": [
+            "CONDITION_ACTIVITY_BTN_ONCE"
+        ]
+    },
+    {
+        "Id": 27,
+        "Name": "Visitor from Afar",
+        "SkipId": 50124,
+        "TimeId": 50301,
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtnDALSign408.png",
+        "RedPointConditions": [
+            "CONDITION_DATEALIVE_MAIN"
+        ]
+    },
+    {
+        "Id": 28,
+        "Priority": 97,
+        "Name": "Welcome Back",
+        "NameEN": "WELCOME BACK",
+        "SkipId": 89115,
+        "TimeId": 14103,
+        "Conditions": [
+            845031
+        ],
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainSpRegression0301.png",
+        "LeftTimeFun": "GetRegression4",
+        "EventId": "EVENT_REGRESSION4_ACTIVITY_STATUS_CHANGE",
+        "RedPointConditions": [
+            "CONDITION_REGRESSION4_ALL"
+        ]
+    },
+    {
+        "Id": 29,
+        "Priority": 99,
+        "Name": "Homeward-Bound Voyage",
+        "NameEN": "WELCOME BACK",
+        "SkipId": 189074,
+        "TimeId": 51021,
+        "Conditions": [
+            774800
+        ],
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainHoldRegression.png",
+        "LeftTimeFun": "GetReCall",
+        "RedPointConditions": [
+            "CONDITION_RECALL_H5_RED_POINT",
             "CONDITION_ACTIVITY_BTN_ONCE"
         ]
     }

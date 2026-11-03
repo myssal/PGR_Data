@@ -19,7 +19,10 @@ function XUiRecommendGrid:Ctor(ui)
 end
 
 ---@param data XPurchaseRecommend
-function XUiRecommendGrid:SetData(data, skipFunc, buyFinished)
+---@param skipFunc function
+---@param buyFinished function
+---@param trackHelper XUiPurchaseTrackHelper|nil 埋点宿主（推荐列 RootUi.TrackHelper，可为 nil）
+function XUiRecommendGrid:SetData(data, skipFunc, buyFinished, trackHelper)
     self:SetUiProxy(data:GetPurchasePackageId())
     local go
     if self.Transform.childCount > 0 then
@@ -28,6 +31,8 @@ function XUiRecommendGrid:SetData(data, skipFunc, buyFinished)
         go = self.GameObject:LoadPrefab(data:GetAssetPath())
     end
     self.UiPanelRecommend:SetUi(go)
+    -- 埋点：helper 向下注入（4.9 已移除 RootUi 下发；nil 时面板侧跳过埋点）
+    self.UiPanelRecommend.TrackHelper = trackHelper
     self.UiPanelRecommend:SetData(data, skipFunc, buyFinished)
 end
 
@@ -138,20 +143,22 @@ function XUiPurchaseRecommend:UpdateRecommend(uiType, childTabIndex)
         if self.CurrentIndex > #btns then self.CurrentIndex = #btns end
         self.PanelTabGroup:SelectIndex(self.CurrentIndex)
         
-        XScheduleManager.ScheduleNextFrame(function()
-            -- 判断自己有没销毁
-            if not self or not self.GameObject:Exist() then
-                return
-            end
-            
-            local button = self.PanelTabGroup:GetButtonByIndex(self.CurrentIndex)
-            -- 尝试滑动聚焦到该按钮
-            self:TryFocusStage(button)
-        end)
+        XScheduleManagerPro.ScheduleNextFrame(self._OnNextFrameFocusTab, self)
     end
     -- 刷新推荐
     self.DynamicTable:SetDataSource(self.Recommends)
     self.DynamicTable:ReloadData(self.CurrentIndex - 1)
+end
+
+function XUiPurchaseRecommend:_OnNextFrameFocusTab()
+    -- 判断自己有没销毁
+    if not self.GameObject or not self.GameObject:Exist() then
+        return
+    end
+
+    local button = self.PanelTabGroup:GetButtonByIndex(self.CurrentIndex)
+    -- 尝试滑动聚焦到该按钮
+    self:TryFocusStage(button)
 end
 
 ---@param grid XUiRecommendGrid
@@ -162,7 +169,7 @@ function XUiPurchaseRecommend:OnDynamicTableEvent(event, index, grid)
                 return
             end
             self:OnRefresh()
-        end)
+        end, self.RootUi.TrackHelper)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_TWEEN_OVER then
         if self.DynamicTable:GetTweenIndex() == self.CurrentIndex - 1 then
             return
@@ -194,6 +201,11 @@ function XUiPurchaseRecommend:OnBtnTabClicked(index)
     
     self.CurrentIndex = index
     local recommend = self.Recommends[index]
+    -- 埋点：切推荐行页签开 A 计时（列名取 UI 真实态，行名=Recommends[index]:GetName()，行序=Recommends 序）
+    -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.RootUi.TrackHelper then
+        self.RootUi.TrackHelper:StartFocus(self.RootUi.TabsCfg[self.RootUi.CurGroupTab].GroupName, recommend:GetName(), index)
+    end
     recommend:SetShowRedPoint()
     self.CurrentSelectId = recommend:GetPurchasePackageId()
 

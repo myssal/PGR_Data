@@ -2935,6 +2935,11 @@
         "Value": "Assets/Product/Behavior/Restaurant/Restaurant.bytes"
     },
     {
+        "Key": "SkyTowerData",
+        "Type": "string",
+        "Value": "Assets/Product/Behavior/SkyTower/SkyTower.bytes"
+    },
+    {
         "Key": "SkyGardenGuideData",
         "Type": "string",
         "Value": "Assets/Product/Behavior/BigWorld/SkyGarden/Guide/SkyGardenGuideData.bytes"
@@ -4492,17 +4497,17 @@
     {
         "Key": "InteractGunlunIconPC",
         "Type": "string",
-        "Value": "Assets/Product/Texture/Atlas/UiFight/InteractGunlunIcon.png"
+        "Value": "Assets/Product/Texture/Atlas/UiFight/Interact/InteractGunlunIcon.png"
     },
     {
         "Key": "InteractGunlunIconXbox",
         "Type": "string",
-        "Value": "Assets/Product/Texture/Atlas/UiFight/InteractGunlunIconXbox.png"
+        "Value": "Assets/Product/Texture/Atlas/UiFight/Interact/InteractGunlunIconXbox.png"
     },
     {
         "Key": "InteractGunlunIconPS",
         "Type": "string",
-        "Value": "Assets/Product/Texture/Atlas/UiFight/InteractGunlunIconPS.png"
+        "Value": "Assets/Product/Texture/Atlas/UiFight/Interact/InteractGunlunIconPS.png"
     },
     {
         "Key": "ICPFilingUrl",
@@ -5512,12 +5517,12 @@
     {
         "Key": "RenderPipelineDummyMaterialSVC",
         "Type": "string",
-        "Value": "Assets/Product/Common/RenderPipelineDummyMaterialSVC.shadervariants"
+        "Value": "Assets/Product/Common/RenderPipelineDummyMaterialSVC.asset"
     },
     {
         "Key": "ProductMaterialSVC",
         "Type": "string",
-        "Value": "Assets/Product/Common/ProductMaterialSVC.shadervariants"
+        "Value": "Assets/Product/Common/ProductMaterialSVC.asset"
     },
     {
         "Key": "MusicPlayerRandomPlayListMaxCount",
@@ -5598,5 +5603,15 @@
         "Key": "CommonChannelIds",
         "Type": "string",
         "Value": "0|18|19|56"
+    },
+    {
+        "Key": "DIYCameraMoveRange",
+        "Type": "float",
+        "Value": 0.7
+    },
+    {
+        "Key": "PurchaseUiStayReportCd",
+        "Type": "float",
+        "Value": 3
     }
 ]

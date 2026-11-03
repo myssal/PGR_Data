@@ -1,0 +1,77 @@
+{
+    "FileID": 1390489005228941365,
+    "Name": "SG_Com_WG_Plant",
+    "GameObjects": [
+        {
+            "FileID": 1390489005228941365,
+            "Name": "SG_Com_WG_Plant",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1726514224295271419,
+                    "Parent": 1726514224295271419,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2469461390849754623,
+            "Name": "SG_Res_WG_Object01_02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 8554835070354803134,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Res_WG_Object01_02_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5988895280758901200,
+                    "Parent": 1726514224295271419,
+                    "LocalPosition": {
+                        "x": -1.476196,
+                        "y": 5.168823,
+                        "z": -12.97729
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.06804968,
+                        "z": -0.0,
+                        "w": 0.997682
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

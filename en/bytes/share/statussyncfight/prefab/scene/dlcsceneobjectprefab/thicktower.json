@@ -1,0 +1,77 @@
+{
+    "FileID": 6068812724129398569,
+    "Name": "ThickTower",
+    "GameObjects": [
+        {
+            "FileID": 6068812724129398569,
+            "Name": "ThickTower",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1030733134765150144,
+                    "Parent": 1030733134765150144,
+                    "LocalPosition": {
+                        "x": -14.5,
+                        "y": 50.0,
+                        "z": 110.5
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7637306314835851429,
+            "Name": "Cube (2)",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3862149901525738656,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "ThickTower"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1498380179662362421,
+                    "Parent": 1030733134765150144,
+                    "LocalPosition": {
+                        "x": -2.5,
+                        "y": -50.0,
+                        "z": 2.5
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

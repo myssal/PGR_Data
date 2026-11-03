@@ -1,0 +1,1806 @@
+{
+    "Id": 2017,
+    "Name": null,
+    "IdRangeSeqNo": 38,
+    "CollectableSceneObjectCount": 0,
+    "Spots": {},
+    "Zones": {},
+    "SceneObjects": {
+        "3800002": {
+            "Id": 3800002,
+            "GroupId": 2017,
+            "BaseId": 399,
+            "Position": {
+                "x": 344.187,
+                "y": 212.344,
+                "z": 173.068
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16000,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDrama",
+                                    "DramaName": "Drama_3027_004",
+                                    "ReferencePos": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "ReferenceRot": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "CombineKey": 0
+                                }
+                            },
+                            {
+                                "ActionType": 19011,
+                                "Params": {
+                                    "$type": "XConfigLevelActionSkipFunction",
+                                    "SkipId": 300101,
+                                    "SkipFunctionType": 2
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.5,
+                "CancelDistance": 3.0,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.5,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "3800001": {
+            "Id": 3800001,
+            "GroupId": 2017,
+            "BaseId": 399,
+            "Position": {
+                "x": 344.187,
+                "y": 212.344,
+                "z": 173.068
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16000,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDrama",
+                                    "DramaName": "Drama_effect",
+                                    "ReferencePos": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "ReferenceRot": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "CombineKey": 0
+                                }
+                            },
+                            {
+                                "ActionType": 19011,
+                                "Params": {
+                                    "$type": "XConfigLevelActionSkipFunction",
+                                    "SkipId": 300101,
+                                    "SkipFunctionType": 2
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.5,
+                "CancelDistance": 3.0,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.5,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "3800003": {
+            "Id": 3800003,
+            "GroupId": 2017,
+            "BaseId": 331,
+            "Position": {
+                "x": 352.59,
+                "y": 208.77,
+                "z": 173.04
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16004,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaInterTitleDialog",
+                                    "DramaInterTitleDialogId": 30270302,
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            },
+                            {
+                                "ActionType": 20000,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTeleportPlayer",
+                                    "Position": {
+                                        "x": 356.637,
+                                        "y": 293.573,
+                                        "z": 264.18
+                                    },
+                                    "Rotation": {
+                                        "x": 0.0,
+                                        "y": -90.0,
+                                        "z": 0.0
+                                    },
+                                    "WithBlackScreen": false,
+                                    "ScreenEffectId": 300011,
+                                    "BlackScreenEnterDuration": 0.0,
+                                    "BlackScreenExitDuration": 2.0,
+                                    "ShowEffect": false,
+                                    "ResetCamera": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 6.0,
+                        "AutoTriggerOnFinish": false
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 7.0,
+                "CancelDistance": 7.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "3800004": {
+            "Id": 3800004,
+            "GroupId": 2017,
+            "BaseId": 136,
+            "Position": {
+                "x": 353.47,
+                "y": 211.4785,
+                "z": 173.07
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        }
+    },
+    "Npcs": {
+        "3800004": {
+            "Id": 3800004,
+            "GroupId": 2017,
+            "BaseId": 101389,
+            "Position": {
+                "x": 342.332,
+                "y": 211.4732,
+                "z": 169.455
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 36.9938,
+                "z": -0.0
+            },
+            "DeferLoading": true,
+            "ScriptId": 6088,
+            "DefaultAction": null,
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": true,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [
+                {
+                    "Id": 1,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": null,
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 5.0,
+                    "AutoTriggerOnFinish": false
+                }
+            ],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": false,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": false,
+            "RandomAtmosphereNpcGroupId": 0,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": null,
+            "DefaultEndAction": null,
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        },
+        "3800006": {
+            "Id": 3800006,
+            "GroupId": 2017,
+            "BaseId": 101391,
+            "Position": {
+                "x": 355.484,
+                "y": 293.57,
+                "z": 264.188
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 99.13263,
+                "z": -0.0
+            },
+            "DeferLoading": true,
+            "ScriptId": 0,
+            "DefaultAction": "Drama_Shy1_Loop",
+            "InteractAction": "Drama_Stand_03_Loop",
+            "ShowName": true,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": true,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": true,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [
+                {
+                    "Id": 1,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": {
+                        "_condCommanderGenderTypeCache": null,
+                        "ConditionLists": [
+                            {
+                                "Conditions": [
+                                    {
+                                        "name": "",
+                                        "hideFlags": 0,
+                                        "CondType": 2,
+                                        "Params": {
+                                            "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                            "name": "",
+                                            "hideFlags": 0,
+                                            "QuestObjectiveId": 30270103
+                                        },
+                                        "InvertResult": true,
+                                        "TipDescId": null
+                                    }
+                                ],
+                                "LogicOp": 0
+                            }
+                        ],
+                        "LogicOp": 0
+                    },
+                    "CompleteActionList": null,
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 2,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": {
+                        "_condCommanderGenderTypeCache": null,
+                        "ConditionLists": [
+                            {
+                                "Conditions": [
+                                    {
+                                        "name": "",
+                                        "hideFlags": 0,
+                                        "CondType": 2,
+                                        "Params": {
+                                            "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                            "name": "",
+                                            "hideFlags": 0,
+                                            "QuestObjectiveId": 30270103
+                                        },
+                                        "InvertResult": false,
+                                        "TipDescId": null
+                                    },
+                                    {
+                                        "name": "",
+                                        "hideFlags": 0,
+                                        "CondType": 2,
+                                        "Params": {
+                                            "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                            "name": "",
+                                            "hideFlags": 0,
+                                            "QuestObjectiveId": 30270203
+                                        },
+                                        "InvertResult": true,
+                                        "TipDescId": null
+                                    }
+                                ],
+                                "LogicOp": 0
+                            }
+                        ],
+                        "LogicOp": 0
+                    },
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3027_002_New",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 3,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": {
+                        "_condCommanderGenderTypeCache": null,
+                        "ConditionLists": [
+                            {
+                                "Conditions": [
+                                    {
+                                        "name": "",
+                                        "hideFlags": 0,
+                                        "CondType": 2,
+                                        "Params": {
+                                            "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                            "name": "",
+                                            "hideFlags": 0,
+                                            "QuestObjectiveId": 30270203
+                                        },
+                                        "InvertResult": false,
+                                        "TipDescId": null
+                                    },
+                                    {
+                                        "name": "",
+                                        "hideFlags": 0,
+                                        "CondType": 2,
+                                        "Params": {
+                                            "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                            "name": "",
+                                            "hideFlags": 0,
+                                            "QuestObjectiveId": 30270308
+                                        },
+                                        "InvertResult": true,
+                                        "TipDescId": null
+                                    }
+                                ],
+                                "LogicOp": 0
+                            }
+                        ],
+                        "LogicOp": 0
+                    },
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3027_005_New",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        },
+                        {
+                            "ActionType": 15002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsOpenItemDeliverUI",
+                                "QuestObjectiveId": 30270308
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 4,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": {
+                        "_condCommanderGenderTypeCache": null,
+                        "ConditionLists": [
+                            {
+                                "Conditions": [
+                                    {
+                                        "name": "",
+                                        "hideFlags": 0,
+                                        "CondType": 2,
+                                        "Params": {
+                                            "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                            "name": "",
+                                            "hideFlags": 0,
+                                            "QuestObjectiveId": 30270308
+                                        },
+                                        "InvertResult": false,
+                                        "TipDescId": null
+                                    }
+                                ],
+                                "LogicOp": 0
+                            }
+                        ],
+                        "LogicOp": 0
+                    },
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3027_006_New",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                }
+            ],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 1,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": true,
+            "LookAtTriggerId": 1,
+            "Triggers": [
+                {
+                    "Name": "Trigger1",
+                    "ShapeType": 2,
+                    "TouchType": 2,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EulerAngles": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Size": {
+                        "x": 13.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "CapsuleDirection": 1,
+                    "TriggerEnterActionGroup": null,
+                    "TriggerExitActionGroup": null
+                }
+            ],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": false,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": true,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": false,
+            "RandomAtmosphereNpcGroupId": 0,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "Drama_Shy1_Start",
+            "DefaultEndAction": "Drama_Shy1_End",
+            "InteractStartAction": "Drama_Stand_03_Start",
+            "InteractEndAction": "Drama_Stand_03_End",
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 3,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        },
+        "3800001": {
+            "Id": 3800001,
+            "GroupId": 2017,
+            "BaseId": 101382,
+            "Position": {
+                "x": 292.628,
+                "y": 126.67,
+                "z": 156.046
+            },
+            "EulerAngles": {
+                "x": -0.0,
+                "y": 56.91012,
+                "z": -0.0
+            },
+            "DeferLoading": false,
+            "ScriptId": 10611701,
+            "DefaultAction": "",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 3800002,
+            "CanInteract": true,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": true,
+            "ShouldReactToPlayerInteract": true,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [
+                {
+                    "Id": 2,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": "",
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3018_001",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 3,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": "",
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3018_003",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 4,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3018_002",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 5,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3018_004",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                },
+                {
+                    "Id": 6,
+                    "Type": 1,
+                    "InteractType": 1,
+                    "Time": 0.0,
+                    "Consumable": false,
+                    "RegenTime": 0.0,
+                    "ShowConditionId": 0,
+                    "PlayerInteractAnimation": null,
+                    "IsShowLockInteract": false,
+                    "LevelConditionGroup": null,
+                    "CompleteActionList": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_3018_005",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        }
+                    ],
+                    "InteractOptionTriggerMode": 0,
+                    "EnableCountDown": false,
+                    "CountDownTime": 0.0,
+                    "AutoTriggerOnFinish": true
+                }
+            ],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [
+                {
+                    "Name": "Trigger1",
+                    "ShapeType": 3,
+                    "TouchType": 2,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EulerAngles": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Size": {
+                        "x": 2.5,
+                        "y": 3.0,
+                        "z": 1.0
+                    },
+                    "CapsuleDirection": 1,
+                    "TriggerEnterActionGroup": null,
+                    "TriggerExitActionGroup": null
+                },
+                {
+                    "Name": "Trigger2",
+                    "ShapeType": 1,
+                    "TouchType": 2,
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "EulerAngles": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Size": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "CapsuleDirection": 1,
+                    "TriggerEnterActionGroup": null,
+                    "TriggerExitActionGroup": null
+                }
+            ],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": false,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": true,
+                "KeepDirectionAfterInteractFinish": true,
+                "HintDistance": 3.0,
+                "HintCancelDistance": 3.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": false,
+            "RandomAtmosphereNpcGroupId": 0,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": null,
+            "DefaultEndAction": null,
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": false,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": {
+                "InitHide": false,
+                "UseVarComponent": true,
+                "LoadPlatformFlag": 0,
+                "EntityType": 1,
+                "LoadCondition": null,
+                "UnLoadCondition": null,
+                "BornEffect": null,
+                "LoadEffect": null,
+                "DestroyEffect": null,
+                "Scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                }
+            },
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": {
+                "OpenRefreshNextState": true,
+                "RefreshNextStateIncludeList": [
+                    1,
+                    2,
+                    3,
+                    4
+                ],
+                "StateList": [
+                    {
+                        "Id": 1,
+                        "Name": "看无人机",
+                        "InitPosition": {
+                            "x": 293.0,
+                            "y": 126.7,
+                            "z": 156.0
+                        },
+                        "InitRotation": {
+                            "x": 0.0,
+                            "y": -120.0,
+                            "z": 0.0
+                        },
+                        "FaceToLauncher": false,
+                        "KeepDirectionAfterInteractFinish": true,
+                        "IgnoreCommander": false,
+                        "IgnoreNpcColliderList": [],
+                        "IgnoreSceneObjColliderList": []
+                    },
+                    {
+                        "Id": 2,
+                        "Name": "教学楼门口思考",
+                        "InitPosition": {
+                            "x": 345.63,
+                            "y": 126.9253,
+                            "z": 172.85
+                        },
+                        "InitRotation": {
+                            "x": 0.0,
+                            "y": 90.0,
+                            "z": 0.0
+                        },
+                        "FaceToLauncher": false,
+                        "KeepDirectionAfterInteractFinish": true,
+                        "IgnoreCommander": false,
+                        "IgnoreNpcColliderList": [],
+                        "IgnoreSceneObjColliderList": []
+                    },
+                    {
+                        "Id": 3,
+                        "Name": "二楼逮捕指挥官",
+                        "InitPosition": {
+                            "x": 349.5,
+                            "y": 211.4785,
+                            "z": 173.906
+                        },
+                        "InitRotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "FaceToLauncher": false,
+                        "KeepDirectionAfterInteractFinish": true,
+                        "IgnoreCommander": false,
+                        "IgnoreNpcColliderList": [],
+                        "IgnoreSceneObjColliderList": []
+                    },
+                    {
+                        "Id": 4,
+                        "Name": "讲台旁等待指挥官",
+                        "InitPosition": {
+                            "x": 340.167,
+                            "y": 219.1676,
+                            "z": 175.0
+                        },
+                        "InitRotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "FaceToLauncher": false,
+                        "KeepDirectionAfterInteractFinish": true,
+                        "IgnoreCommander": false,
+                        "IgnoreNpcColliderList": [],
+                        "IgnoreSceneObjColliderList": []
+                    },
+                    {
+                        "Id": 5,
+                        "Name": "行走",
+                        "InitPosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "InitRotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "FaceToLauncher": true,
+                        "KeepDirectionAfterInteractFinish": true,
+                        "IgnoreCommander": false,
+                        "IgnoreNpcColliderList": [],
+                        "IgnoreSceneObjColliderList": [
+                            3200025
+                        ]
+                    }
+                ],
+                "StateRouteList": [
+                    {
+                        "Id": 1,
+                        "Name": "1",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 0,
+                        "EndStateIndex": 1,
+                        "JumpToRouteId": 0,
+                        "Waypoints": [
+                            {
+                                "x": 293.0,
+                                "y": 126.6681,
+                                "z": 156.0
+                            },
+                            {
+                                "x": 295.95,
+                                "y": 126.1814,
+                                "z": 156.48
+                            },
+                            {
+                                "x": 297.94,
+                                "y": 125.8047,
+                                "z": 158.63
+                            },
+                            {
+                                "x": 306.94,
+                                "y": 125.8047,
+                                "z": 166.36
+                            },
+                            {
+                                "x": 314.55,
+                                "y": 126.1189,
+                                "z": 179.35
+                            },
+                            {
+                                "x": 319.38,
+                                "y": 126.1189,
+                                "z": 179.89
+                            },
+                            {
+                                "x": 345.63,
+                                "y": 126.9253,
+                                "z": 172.85
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 2,
+                        "Name": "4",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 3,
+                        "EndStateIndex": 0,
+                        "JumpToRouteId": 8,
+                        "Waypoints": [
+                            {
+                                "x": 339.0001,
+                                "y": 219.1486,
+                                "z": 174.9999
+                            },
+                            {
+                                "x": 350.11,
+                                "y": 218.9192,
+                                "z": 174.9
+                            },
+                            {
+                                "x": 351.09,
+                                "y": 218.9192,
+                                "z": 150.59
+                            },
+                            {
+                                "x": 367.7896,
+                                "y": 214.0318,
+                                "z": 151.0903
+                            },
+                            {
+                                "x": 368.24,
+                                "y": 211.4785,
+                                "z": 160.64
+                            },
+                            {
+                                "x": 376.92,
+                                "y": 211.4785,
+                                "z": 163.27
+                            },
+                            {
+                                "x": 377.836,
+                                "y": 211.4785,
+                                "z": 172.986
+                            },
+                            {
+                                "x": 385.6402,
+                                "y": 211.4814,
+                                "z": 173.2595
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 3,
+                        "Name": "5",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 1,
+                        "EndStateIndex": 0,
+                        "JumpToRouteId": 0,
+                        "Waypoints": [
+                            {
+                                "x": 345.63,
+                                "y": 126.9253,
+                                "z": 172.85
+                            },
+                            {
+                                "x": 345.25,
+                                "y": 126.9253,
+                                "z": 162.68
+                            },
+                            {
+                                "x": 325.92,
+                                "y": 125.8047,
+                                "z": 163.54
+                            },
+                            {
+                                "x": 317.97,
+                                "y": 125.8047,
+                                "z": 170.55
+                            },
+                            {
+                                "x": 310.6,
+                                "y": 125.8047,
+                                "z": 169.08
+                            },
+                            {
+                                "x": 303.91,
+                                "y": 125.8047,
+                                "z": 162.08
+                            },
+                            {
+                                "x": 299.63,
+                                "y": 125.8047,
+                                "z": 159.68
+                            },
+                            {
+                                "x": 296.01,
+                                "y": 126.1467,
+                                "z": 156.31
+                            },
+                            {
+                                "x": 293.0,
+                                "y": 126.6681,
+                                "z": 156.0
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 4,
+                        "Name": "6",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 2,
+                        "EndStateIndex": 0,
+                        "JumpToRouteId": 7,
+                        "Waypoints": [
+                            {
+                                "x": 349.5002,
+                                "y": 211.4828,
+                                "z": 176.9996
+                            },
+                            {
+                                "x": 377.21,
+                                "y": 211.4785,
+                                "z": 172.68
+                            },
+                            {
+                                "x": 386.23,
+                                "y": 211.4814,
+                                "z": 172.3397
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 5,
+                        "Name": "3",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 1,
+                        "EndStateIndex": 3,
+                        "JumpToRouteId": 9,
+                        "Waypoints": [
+                            {
+                                "x": 345.63,
+                                "y": 126.9253,
+                                "z": 172.85
+                            },
+                            {
+                                "x": 351.9,
+                                "y": 126.9353,
+                                "z": 162.61
+                            },
+                            {
+                                "x": 380.1,
+                                "y": 126.5253,
+                                "z": 162.61
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 6,
+                        "Name": "2",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 1,
+                        "EndStateIndex": 2,
+                        "JumpToRouteId": 10,
+                        "Waypoints": [
+                            {
+                                "x": 345.63,
+                                "y": 126.9253,
+                                "z": 172.85
+                            },
+                            {
+                                "x": 351.94,
+                                "y": 126.9353,
+                                "z": 162.55
+                            },
+                            {
+                                "x": 380.14,
+                                "y": 126.5253,
+                                "z": 161.9
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 7,
+                        "Name": "9",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 2,
+                        "EndStateIndex": 0,
+                        "JumpToRouteId": 0,
+                        "Waypoints": [
+                            {
+                                "x": 379.64,
+                                "y": 126.5253,
+                                "z": 160.96
+                            },
+                            {
+                                "x": 353.05,
+                                "y": 126.9353,
+                                "z": 161.31
+                            },
+                            {
+                                "x": 345.64,
+                                "y": 126.9253,
+                                "z": 172.85
+                            },
+                            {
+                                "x": 313.44,
+                                "y": 125.8047,
+                                "z": 173.18
+                            },
+                            {
+                                "x": 304.04,
+                                "y": 125.8047,
+                                "z": 165.62
+                            },
+                            {
+                                "x": 296.36,
+                                "y": 125.9447,
+                                "z": 156.45
+                            },
+                            {
+                                "x": 293.0,
+                                "y": 126.6681,
+                                "z": 156.0
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 8,
+                        "Name": "10",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 3,
+                        "EndStateIndex": 0,
+                        "JumpToRouteId": 0,
+                        "Waypoints": [
+                            {
+                                "x": 379.64,
+                                "y": 126.5253,
+                                "z": 160.96
+                            },
+                            {
+                                "x": 353.05,
+                                "y": 126.9353,
+                                "z": 161.31
+                            },
+                            {
+                                "x": 345.64,
+                                "y": 126.9253,
+                                "z": 172.85
+                            },
+                            {
+                                "x": 313.44,
+                                "y": 125.8047,
+                                "z": 173.18
+                            },
+                            {
+                                "x": 304.04,
+                                "y": 125.8047,
+                                "z": 165.62
+                            },
+                            {
+                                "x": 296.36,
+                                "y": 125.9447,
+                                "z": 156.24
+                            },
+                            {
+                                "x": 293.0,
+                                "y": 126.6681,
+                                "z": 156.0
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 9,
+                        "Name": "8",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 1,
+                        "EndStateIndex": 3,
+                        "JumpToRouteId": 0,
+                        "Waypoints": [
+                            {
+                                "x": 385.96,
+                                "y": 211.483,
+                                "z": 173.1995
+                            },
+                            {
+                                "x": 377.95,
+                                "y": 211.4785,
+                                "z": 174.17
+                            },
+                            {
+                                "x": 377.04,
+                                "y": 211.4785,
+                                "z": 183.81
+                            },
+                            {
+                                "x": 367.63,
+                                "y": 211.4785,
+                                "z": 185.86
+                            },
+                            {
+                                "x": 367.7104,
+                                "y": 214.0317,
+                                "z": 195.48
+                            },
+                            {
+                                "x": 350.88,
+                                "y": 218.9192,
+                                "z": 194.78
+                            },
+                            {
+                                "x": 348.97,
+                                "y": 218.9192,
+                                "z": 175.79
+                            },
+                            {
+                                "x": 343.0901,
+                                "y": 218.9328,
+                                "z": 174.9992
+                            },
+                            {
+                                "x": 340.167,
+                                "y": 219.1676,
+                                "z": 173.906
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    },
+                    {
+                        "Id": 10,
+                        "Name": "7",
+                        "IsStateRoute": true,
+                        "StartStateIndex": 1,
+                        "EndStateIndex": 2,
+                        "JumpToRouteId": 0,
+                        "Waypoints": [
+                            {
+                                "x": 384.563,
+                                "y": 211.4814,
+                                "z": 172.1977
+                            },
+                            {
+                                "x": 377.88,
+                                "y": 211.4785,
+                                "z": 172.36
+                            },
+                            {
+                                "x": 377.03,
+                                "y": 211.4785,
+                                "z": 169.08
+                            },
+                            {
+                                "x": 349.5003,
+                                "y": 211.4828,
+                                "z": 176.9995
+                            }
+                        ],
+                        "SmoothWaypoints": []
+                    }
+                ]
+            },
+            "NpcDisplayPropMountComp": null
+        }
+    },
+    "Routes": {},
+    "MapPins": {
+        "3800001": {
+            "Id": 3800001,
+            "GroupId": 2017,
+            "SceneObjectPlaceId": 0,
+            "NpcPlaceId": 0,
+            "StyleId": 0,
+            "ActivityId": 0,
+            "MapAreaGroupId": 0,
+            "WorldPosition": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true
+        },
+        "3800002": {
+            "Id": 3800002,
+            "GroupId": 2017,
+            "SceneObjectPlaceId": 0,
+            "NpcPlaceId": 3800001,
+            "StyleId": 39,
+            "ActivityId": 0,
+            "MapAreaGroupId": 304,
+            "WorldPosition": {
+                "x": 292.628,
+                "y": 126.67,
+                "z": 156.046
+            },
+            "NavigationStyleId": 31,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": -6.103516e-05,
+                "y": 0.0,
+                "z": -6.103516e-05
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 1014,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true
+        }
+    },
+    "RandomAtmosphereNpcGroupIds": [],
+    "Folders": {}
+}

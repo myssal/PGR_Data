@@ -1,0 +1,125 @@
+{
+    "FileID": 1120741779251892537,
+    "Name": "Npc1RobotMd00006SG",
+    "GameObjects": [
+        {
+            "FileID": 1120741779251892537,
+            "Name": "Npc1RobotMd00006SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2797709171226748878,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.4,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 1396909838212620356,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "MarkCase": [],
+                        "HitCase": [
+                            8564538475499715937
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4958176914785640921,
+                    "Parent": 4958176914785640921,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8564538475499715937,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 761786849464165500,
+                    "Parent": 4958176914785640921,
+                    "LocalPosition": {
+                        "x": -5.295099e-08,
+                        "y": 0.6949552,
+                        "z": 0.1141022
+                    },
+                    "LocalRotation": {
+                        "x": 0.5000002,
+                        "y": -0.5000001,
+                        "z": -0.4999998,
+                        "w": 0.5
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5784187692988188435,
+            "Name": "CameraReference",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 863625596297687072,
+                    "Parent": 4958176914785640921,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.35,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

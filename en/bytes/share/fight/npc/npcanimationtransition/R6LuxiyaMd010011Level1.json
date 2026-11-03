@@ -319,28 +319,7 @@
     },
     {
         "Role": "R6LuxiyaMd010011",
-        "Target": "Sprint",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "SprintStop",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "SprintStart",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "SprintStartEnd",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "Attack01",
-        "TransitionDuration": 0.1
+        "Target": "Attack01"
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -365,21 +344,6 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Target": "Attack06",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "Attack07",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "Attack08",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Target": "Attack09",
         "TransitionDuration": 0.1
     },
     {
@@ -428,8 +392,7 @@
     },
     {
         "Role": "R6LuxiyaMd010011",
-        "Target": "Attack22",
-        "TransitionDuration": 0.1
+        "Target": "Attack22"
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -1032,15 +995,27 @@
     },
     {
         "Role": "R6LuxiyaMd010011",
-        "State": "Jumpdown1",
-        "Target": "Run",
+        "State": "Jumpfalling1",
+        "Target": "Jumpdown2",
         "TransitionDuration": 0.1
     },
     {
         "Role": "R6LuxiyaMd010011",
         "State": "Jumpdown1",
+        "Target": "Run",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "State": "Jumpdown1",
+        "Target": "RunStart",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "State": "Jumpdown1",
         "Target": "Walk",
-        "TransitionDuration": 0.1
+        "TransitionDuration": 0.2
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -1074,6 +1049,12 @@
     },
     {
         "Role": "R6LuxiyaMd010011",
+        "State": "Jumpsquat2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
         "State": "Jumprise2",
         "Target": "Jumprising2",
         "TransitionDuration": 0.1
@@ -1088,6 +1069,12 @@
         "Role": "R6LuxiyaMd010011",
         "State": "Jumprise2",
         "Target": "Jumpfall2",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "State": "Jumprise2",
+        "Target": "Jumpdown1",
         "TransitionDuration": 0.1
     },
     {
@@ -1110,6 +1097,12 @@
     },
     {
         "Role": "R6LuxiyaMd010011",
+        "State": "Jumprising2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
         "State": "Jumpchange2",
         "Target": "Jumpfall2",
         "TransitionDuration": 0.1
@@ -1118,6 +1111,12 @@
         "Role": "R6LuxiyaMd010011",
         "State": "Jumpchange2",
         "Target": "Jumpdown2",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "State": "Jumpchange2",
+        "Target": "Jumpdown1",
         "TransitionDuration": 0.1
     },
     {
@@ -1134,15 +1133,39 @@
     },
     {
         "Role": "R6LuxiyaMd010011",
+        "State": "Jumpfall2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
         "State": "Jumpfalling2",
         "Target": "Jumpdown2",
         "TransitionDuration": 0.1
     },
     {
         "Role": "R6LuxiyaMd010011",
+        "State": "Jumpfalling2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
         "State": "Jumpdown2",
         "Target": "Run",
-        "TransitionDuration": 0.1
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "State": "Jumpdown2",
+        "Target": "RunStart",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "State": "Jumpdown2",
+        "Target": "Walk",
+        "TransitionDuration": 0.2
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -1160,36 +1183,6 @@
         "Role": "R6LuxiyaMd010011",
         "State": "Jumpdown2",
         "Target": "Jumpsquat1",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "State": "Sprint",
-        "Target": "SprintStop",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "State": "SprintStop",
-        "Target": "Stand2",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "State": "SprintStart",
-        "Target": "Sprint",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "State": "SprintStart",
-        "Target": "SprintStartEnd",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "State": "SprintStartEnd",
-        "Target": "Stand2",
         "TransitionDuration": 0.1
     },
     {
@@ -1279,12 +1272,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
         "Target": "Death",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "Standchange",
         "TransitionDuration": 0.1
     },
     {
@@ -1637,32 +1624,7 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
-        "Target": "Sprint",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "SprintStop",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "SprintStart",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "SprintStartEnd",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "Attack01",
-        "TransitionDuration": 0.1
+        "Target": "Attack01"
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -1692,24 +1654,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
         "Target": "Attack06",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "Attack07",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "Attack08",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "Target": "Attack09",
         "TransitionDuration": 0.1
     },
     {
@@ -1768,8 +1712,7 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
-        "Target": "Attack22",
-        "TransitionDuration": 0.1
+        "Target": "Attack22"
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -1982,13 +1925,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
         "State": "Stand2",
-        "Target": "Standchange",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "Stand2",
         "Target": "Run",
         "TransitionDuration": 0.2
     },
@@ -2019,27 +1955,6 @@
         "State": "Stand2",
         "Target": "Walkr",
         "TransitionDuration": 0.3
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "Standchange",
-        "Target": "Stand1",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "Standchange",
-        "Target": "Run",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "Standchange",
-        "Target": "Walk",
-        "TransitionDuration": 0.1
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -2509,16 +2424,30 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
-        "State": "Jumpdown1",
-        "Target": "Run",
+        "State": "Jumpfalling1",
+        "Target": "Jumpdown2",
         "TransitionDuration": 0.1
     },
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
         "State": "Jumpdown1",
+        "Target": "Run",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
+        "State": "Jumpdown1",
+        "Target": "RunStart",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
+        "State": "Jumpdown1",
         "Target": "Walk",
-        "TransitionDuration": 0.1
+        "TransitionDuration": 0.2
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -2558,6 +2487,13 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
+        "State": "Jumpsquat2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
         "State": "Jumprise2",
         "Target": "Jumprising2",
         "TransitionDuration": 0.1
@@ -2574,6 +2510,13 @@
         "Layer": 1,
         "State": "Jumprise2",
         "Target": "Jumpfall2",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
+        "State": "Jumprise2",
+        "Target": "Jumpdown1",
         "TransitionDuration": 0.1
     },
     {
@@ -2600,6 +2543,13 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
+        "State": "Jumprising2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
         "State": "Jumpchange2",
         "Target": "Jumpfall2",
         "TransitionDuration": 0.1
@@ -2609,6 +2559,13 @@
         "Layer": 1,
         "State": "Jumpchange2",
         "Target": "Jumpdown2",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
+        "State": "Jumpchange2",
+        "Target": "Jumpdown1",
         "TransitionDuration": 0.1
     },
     {
@@ -2628,6 +2585,13 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
+        "State": "Jumpfall2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
         "State": "Jumpfalling2",
         "Target": "Jumpdown2",
         "TransitionDuration": 0.1
@@ -2635,9 +2599,30 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 1,
+        "State": "Jumpfalling2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
         "State": "Jumpdown2",
         "Target": "Run",
-        "TransitionDuration": 0.1
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
+        "State": "Jumpdown2",
+        "Target": "RunStart",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 1,
+        "State": "Jumpdown2",
+        "Target": "Walk",
+        "TransitionDuration": 0.2
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -2658,41 +2643,6 @@
         "Layer": 1,
         "State": "Jumpdown2",
         "Target": "Jumpsquat1",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "Sprint",
-        "Target": "SprintStop",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "SprintStop",
-        "Target": "Stand2",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "SprintStart",
-        "Target": "Sprint",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "SprintStart",
-        "Target": "SprintStartEnd",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 1,
-        "State": "SprintStartEnd",
-        "Target": "Stand2",
         "TransitionDuration": 0.1
     },
     {
@@ -2792,12 +2742,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
         "Target": "Death",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "Target": "Standchange",
         "TransitionDuration": 0.1
     },
     {
@@ -3174,8 +3118,7 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
-        "Target": "Attack01",
-        "TransitionDuration": 0.1
+        "Target": "Attack01"
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -3205,24 +3148,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
         "Target": "Attack06",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "Target": "Attack07",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "Target": "Attack08",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "Target": "Attack09",
         "TransitionDuration": 0.1
     },
     {
@@ -3281,8 +3206,7 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
-        "Target": "Attack22",
-        "TransitionDuration": 0.1
+        "Target": "Attack22"
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -3471,13 +3395,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
         "State": "Stand2",
-        "Target": "Standchange",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "State": "Stand2",
         "Target": "Run",
         "TransitionDuration": 0.2
     },
@@ -3508,27 +3425,6 @@
         "State": "Stand2",
         "Target": "Walkr",
         "TransitionDuration": 0.3
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "State": "Standchange",
-        "Target": "Stand1",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "State": "Standchange",
-        "Target": "Run",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 2,
-        "State": "Standchange",
-        "Target": "Walk",
-        "TransitionDuration": 0.1
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -3998,16 +3894,30 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
-        "State": "Jumpdown1",
-        "Target": "Run",
+        "State": "Jumpfalling1",
+        "Target": "Jumpdown2",
         "TransitionDuration": 0.1
     },
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
         "State": "Jumpdown1",
+        "Target": "Run",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
+        "State": "Jumpdown1",
+        "Target": "RunStart",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
+        "State": "Jumpdown1",
         "Target": "Walk",
-        "TransitionDuration": 0.1
+        "TransitionDuration": 0.2
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -4047,6 +3957,13 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
+        "State": "Jumpsquat2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
         "State": "Jumprise2",
         "Target": "Jumprising2",
         "TransitionDuration": 0.1
@@ -4063,6 +3980,13 @@
         "Layer": 2,
         "State": "Jumprise2",
         "Target": "Jumpfall2",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
+        "State": "Jumprise2",
+        "Target": "Jumpdown1",
         "TransitionDuration": 0.1
     },
     {
@@ -4089,6 +4013,13 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
+        "State": "Jumprising2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
         "State": "Jumpchange2",
         "Target": "Jumpfall2",
         "TransitionDuration": 0.1
@@ -4098,6 +4029,13 @@
         "Layer": 2,
         "State": "Jumpchange2",
         "Target": "Jumpdown2",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
+        "State": "Jumpchange2",
+        "Target": "Jumpdown1",
         "TransitionDuration": 0.1
     },
     {
@@ -4117,6 +4055,13 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
+        "State": "Jumpfall2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
         "State": "Jumpfalling2",
         "Target": "Jumpdown2",
         "TransitionDuration": 0.1
@@ -4124,9 +4069,30 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 2,
+        "State": "Jumpfalling2",
+        "Target": "Jumpdown1",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
         "State": "Jumpdown2",
         "Target": "Run",
-        "TransitionDuration": 0.1
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
+        "State": "Jumpdown2",
+        "Target": "RunStart",
+        "TransitionDuration": 0.2
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 2,
+        "State": "Jumpdown2",
+        "Target": "Walk",
+        "TransitionDuration": 0.2
     },
     {
         "Role": "R6LuxiyaMd010011",
@@ -4670,24 +4636,6 @@
         "Role": "R6LuxiyaMd010011",
         "Layer": 3,
         "Target": "Attack06",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 3,
-        "Target": "Attack07",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 3,
-        "Target": "Attack08",
-        "TransitionDuration": 0.1
-    },
-    {
-        "Role": "R6LuxiyaMd010011",
-        "Layer": 3,
-        "Target": "Attack09",
         "TransitionDuration": 0.1
     },
     {
@@ -5107,6 +5055,72 @@
     {
         "Role": "R6LuxiyaMd010011",
         "Layer": 3,
+        "Target": "Attack147",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack148",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack149",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack150",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack151",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack152",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack153",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack154",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack155",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack156",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "Target": "Attack157",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
         "State": "Stand1",
         "Target": "Run",
         "TransitionDuration": 0.2
@@ -5868,6 +5882,41 @@
         "Layer": 3,
         "State": "Attack64",
         "Target": "Attack64",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "State": "Attack154",
+        "Target": "Attack155",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "State": "Attack155",
+        "Target": "Attack156",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "State": "Attack155",
+        "Target": "Attack157",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "State": "Attack156",
+        "Target": "Attack157",
+        "TransitionDuration": 0.1
+    },
+    {
+        "Role": "R6LuxiyaMd010011",
+        "Layer": 3,
+        "State": "Attack157",
+        "Target": "Stand1",
         "TransitionDuration": 0.1
     }
 ]

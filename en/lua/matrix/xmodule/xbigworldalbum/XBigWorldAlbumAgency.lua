@@ -181,8 +181,8 @@ function XBigWorldAlbumAgency:TakePhotoSilent(data)
     XScheduleManager.ScheduleOnce(function()
         cameraGo:SetActive(false)
         -- camera:Render()
-        CS.CameraRenderRequestMangmaner.RenderInCameraRenderingProcess(camera)
-        
+        camera:RenderInCameraRenderingProcess()
+
         CS.UnityEngine.RenderTexture.active = rt
         local tex = XTool.GenTexture2DReleaseManually(width, height, CS.UnityEngine.TextureFormat.RGBA32, false)
         tex:ReadPixels(CS.UnityEngine.Rect(0, 0, width, height), 0, 0)

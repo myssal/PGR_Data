@@ -4,7 +4,6 @@ local XUiPurchaseCoatingLB = XClass(nil, "XUiPurchaseCoatingLB")
 local Next = _G.next
 local CSXTextManagerGetText = CS.XTextManager.GetText
 local XUiPurchaseCoatingLBListItem = require("XUi/XUiPurchase/XUiPurchaseCoatingLBListItem")
-local CurrentSchedule = nil
 
 function XUiPurchaseCoatingLB:Ctor(ui,uiRoot, callBack)
     self.CurState = false
@@ -96,7 +95,7 @@ function XUiPurchaseCoatingLB:StartLBTimer()
     end
 
     self.IsStart = true
-    CurrentSchedule = XScheduleManager.ScheduleForever(function() self:UpdateLBTimer()end, 1000)
+    XScheduleManagerPro.ScheduleForever(self.UpdateLBTimer, self, 1000)
 end
 
 function XUiPurchaseCoatingLB:UpdateLBTimer()
@@ -186,11 +185,8 @@ function XUiPurchaseCoatingLB:ShowPanel()
 end
 
 function XUiPurchaseCoatingLB:DestroyTimer()
-    if CurrentSchedule then
-        self.IsStart = false
-        XScheduleManager.UnSchedule(CurrentSchedule)
-        CurrentSchedule = nil
-    end
+    self.IsStart = false
+    XScheduleManagerPro.UnSchedule(self.UpdateLBTimer, self)
 end
 
 function XUiPurchaseCoatingLB:Init()
@@ -227,6 +223,18 @@ function XUiPurchaseCoatingLB:OnDynamicTableEvent(event, index, grid)
 end
 
 function XUiPurchaseCoatingLB:OpenUiView(data)
+    -- 埋点：点涂装开详情计时（B），两分支（单涂装直达/多选通用）统一在此处计；序=点击时刻 ListData 实时序
+    local giftOrder = 0
+    for index, listData in ipairs(self.ListData) do
+        if listData == data then
+            giftOrder = index
+            break
+        end
+    end
+    -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.UiRoot.TrackHelper then
+        self.UiRoot.TrackHelper:StartDetailTimer(data.Name, giftOrder)
+    end
     local templateId, isWeaponFashion = self:CheckSingleFashion(data)
 	if templateId then
 	    local disCountValue = XDataCenter.PurchaseManager.GetLBDiscountValue(data)

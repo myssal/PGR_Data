@@ -1,0 +1,272 @@
+{
+    "FileID": 867797086732647910,
+    "Name": "Mb1MortalpersonMd010001sRM",
+    "GameObjects": [
+        {
+            "FileID": 867797086732647910,
+            "Name": "Mb1MortalpersonMd010001sRM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6366450887361663856,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2264100319103592779,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 3867731361340579287,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            7157623859360180764
+                        ],
+                        "HitCase1": [],
+                        "MarkCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3474196197917148139,
+                    "Parent": 3474196197917148139,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 346697712519704914,
+            "Name": "ChushouR",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 2640759562850180851,
+                    "PartId": 8053002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 5825605543997777452,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.5,
+                        5.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        2
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 306963386530192037,
+                    "Parent": 3474196197917148139,
+                    "LocalPosition": {
+                        "x": -9.5,
+                        "y": 1.0,
+                        "z": 2.5
+                    },
+                    "LocalRotation": {
+                        "x": -0.7071068,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4026580426779822105,
+            "Name": "ChushouL",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 5523830323727650725,
+                    "PartId": 8053001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 1226355881145952974,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.5,
+                        5.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        2
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1267408077447560199,
+                    "Parent": 3474196197917148139,
+                    "LocalPosition": {
+                        "x": 9.5,
+                        "y": 1.0,
+                        "z": 2.5
+                    },
+                    "LocalRotation": {
+                        "x": -0.7071068,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6208526914967489880,
+            "Name": "Root",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7405425511183964845,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 1.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.0,
+                        3.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        2
+                    ]
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7198017511288919633,
+                    "PartId": 8053003,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 8369893189636588194,
+                    "Parent": 3474196197917148139,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.7071068,
+                        "y": 0.0,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7157623859360180764,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7611709972209111496,
+                    "Parent": 3474196197917148139,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 1.16,
+                        "z": 1.71
+                    },
+                    "LocalRotation": {
+                        "x": 0.4337214,
+                        "y": -0.5584673,
+                        "z": -0.4337213,
+                        "w": 0.5584675
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        }
+    ]
+}

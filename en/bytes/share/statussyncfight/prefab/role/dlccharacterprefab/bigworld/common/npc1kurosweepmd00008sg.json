@@ -1,0 +1,126 @@
+{
+    "FileID": 6844244920282913797,
+    "Name": "Npc1KurosweepMd00008SG",
+    "GameObjects": [
+        {
+            "FileID": 6844244920282913797,
+            "Name": "Npc1KurosweepMd00008SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 360352314269986694,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.4,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 3762734691574573221,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "MarkCase": [],
+                        "HitCase": [
+                            1594591827124183842
+                        ],
+                        "ModelCase2": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6174563536691021503,
+                    "Parent": 6174563536691021503,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1594591827124183842,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2540827202492738094,
+                    "Parent": 6174563536691021503,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.5220001,
+                        "z": 0.219
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": 8.42937e-08,
+                        "z": -3.552713e-15,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7422559252436956897,
+            "Name": "CameraReference",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8654526967374000283,
+                    "Parent": 6174563536691021503,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.451,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

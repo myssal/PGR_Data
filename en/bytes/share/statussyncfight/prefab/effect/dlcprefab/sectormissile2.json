@@ -1,0 +1,102 @@
+{
+    "FileID": 553504587002043164,
+    "Name": "SectorMissile2",
+    "GameObjects": [
+        {
+            "FileID": 553504587002043164,
+            "Name": "SectorMissile2",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "USectorAccumulatorMissile",
+                    "FileID": 8444290952940852960,
+                    "AngleCurve": {
+                        "Keys": [
+                            {
+                                "Time": 0.0,
+                                "Value": 90.0,
+                                "InTangent": 0.0,
+                                "OutTangent": 0.0,
+                                "WeightedMode": 0,
+                                "InWeight": 0.0,
+                                "OutWeight": 0.3333333
+                            },
+                            {
+                                "Time": 1.0,
+                                "Value": 90.0,
+                                "InTangent": 0.0,
+                                "OutTangent": 0.0,
+                                "WeightedMode": 0,
+                                "InWeight": 0.3333333,
+                                "OutWeight": 0.0
+                            }
+                        ]
+                    },
+                    "RadiusCurve": {
+                        "Keys": [
+                            {
+                                "Time": 0.0,
+                                "Value": 12.0,
+                                "InTangent": 0.0,
+                                "OutTangent": 0.0,
+                                "WeightedMode": 0,
+                                "InWeight": 0.0,
+                                "OutWeight": 0.3333333
+                            },
+                            {
+                                "Time": 1.0,
+                                "Value": 12.0,
+                                "InTangent": 0.0,
+                                "OutTangent": 0.0,
+                                "WeightedMode": 0,
+                                "InWeight": 0.3333333,
+                                "OutWeight": 0.0
+                            }
+                        ]
+                    },
+                    "Thickness": 1.8,
+                    "LaunchPosOffset": {
+                        "x": 0.0,
+                        "y": 0.4,
+                        "z": 0.0
+                    },
+                    "Granularity": 30.4,
+                    "UnbindOnCompleteAccumulating": true,
+                    "IndicatorEffectName": "FxFxHideAndSeek04YujingShanZise",
+                    "IndicatorEffectPosOffset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ExplosionEffectName": "FxCatDandao",
+                    "ExplosionEffectPosOffset": {
+                        "x": 0.0,
+                        "y": -0.5,
+                        "z": 0.3
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7175337134698629417,
+                    "Parent": 7175337134698629417,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

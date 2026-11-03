@@ -21,6 +21,7 @@ local XUiPurchaseHKExchangeTop = require("XUi/XUiPurchase/XUiPurchaseHKExchangeT
 local XUiPurchaseCoatingLB = require("XUi/XUiPurchase/XUiPurchaseCoatingLB")
 local XUiPurchaseRecommend = require("XUi/XUiPurchase/XUiPurchaseRecommend")
 local XUiPurchaseCombo = require("XUi/XUiPurchase/XUiPurchaseCombo")
+local XUiPurchaseTrackHelper = require("XUi/XUiPurchase/XUiPurchaseTrackHelper")
 
 local CustomerServiceUrl = CS.XGame.ClientConfig:GetString("CustomerServiceUrl") or ""
 
@@ -41,10 +42,11 @@ function XUiPurchase:OnAwake()
     self:AddRedPointEvent(self.LBBtn or self.GameObject, self.LBRedPoint, self, { XRedPointConditions.Types.CONDITION_PURCHASE_LB_RED })
     self:AddRedPointEvent(self.BtnLjcz or self.GameObject, self.AccumulateRedPoint, self, { XRedPointConditions.Types.CONDITION_ACCUMULATE_PAY_RED })
     self:AddRedPointEvent(self.GameObject, self.UpdateRecommendRed, self, { XRedPointConditions.Types.CONDITION_PURCHASE_RECOMMEND_RED }, nil, false)
-    self.TimeId = nil
 end
 
 function XUiPurchase:OnEnable()
+    -- 埋点：主界面恢复（B 在跑=详情刚关→结算B重开A；A 挂起→平移恢复）
+    self.TrackHelper:OnUiEnable()
     if self.CurUiView then
         if self.CurUiView == self.UiPanel[PanelNameConfig.PanelYk] then
             self.CurUiView:OnRefresh()
@@ -56,11 +58,7 @@ function XUiPurchase:OnEnable()
     end
     XEventManager.AddEventListener(XEventId.EVENT_PURCHASE_RECOMMEND_RED, self.UpdateRecommendRed, self)
     XEventManager.AddEventListener(XEventId.EVENT_LB_UPDATE, self.RefreshLBGroupTab, self)
-    if not self.TimeId then
-        self.TimeId = XScheduleManager.ScheduleForever(function()
-            self:RefreshTimeData()
-        end, XScheduleManager.SECOND, 0)
-    end
+    XScheduleManagerPro.ScheduleForever(self.RefreshTimeData, self, XScheduleManagerPro.SECOND, 0)
 end
 
 function XUiPurchase:OnStart(tab, isClearData, childTabIndex, customParams)
@@ -143,9 +141,22 @@ function XUiPurchase:AddListener()
 end
 
 function XUiPurchase:OnGetEvents()
+    -- C# XGameEventManager 事件（框架 EnableInternal 注册/DisableInternal 解绑，存活期=主界面 Enable 期）：
+    -- NormalPopup 详情（UiPurchaseBuyTips）关闭不压栈主界面，B 结算靠 UI 销毁事件（埋点）
+    return {
+        CS.XEventId.EVENT_UI_DESTROY,
+    }
 end
 
-function XUiPurchase:OnNotify()
+function XUiPurchase:OnNotify(evt, ...)
+    -- 埋点：NormalPopup 详情销毁 → 结算 B 并重开 A（仅响应 UiPurchaseBuyTips，其他 UI 销毁与计时无关）
+    if evt == CS.XEventId.EVENT_UI_DESTROY then
+        local args = { ... }
+        local destroyedUi = args[1]
+        if destroyedUi and destroyedUi.UiData and destroyedUi.UiData.UiName == "UiPurchaseBuyTips" then
+            self.TrackHelper:OnDetailPopupClosed()
+        end
+    end
 end
 
 function XUiPurchase:OnBtnLaw1()
@@ -209,6 +220,8 @@ function XUiPurchase:GetPayUiTypesList()
 end
 
 function XUiPurchase:InitUi()
+    -- 埋点互斥计时器（须早于所有挂点：首个 TabSkip 在 OnStart 内触发）
+    self.TrackHelper = XUiPurchaseTrackHelper.New()
     self.TabBtns = {}
     self.LBtnIndex = {}
 
@@ -288,6 +301,8 @@ function XUiPurchase:InitUi()
     self.UiPanel[PanelExNameConfig.PanelCoatingLb] = XUiPurchaseCoatingLB.New(self.PanelCoatingLbEx, self, purchaseLBCb)
     self.PanelBundleLbEx = self.PanelBundleLbEx or XUiHelper.TryGetComponent(self.Transform, "SafeAreaContentPane/PanelsEx/PanelBundleLbEx", "RectTransform")
     self.UiPanel[PanelExNameConfig.PanelBundleLbEx] = XUiPurchaseCombo.New(self.PanelBundleLbEx, self, purchaseLBCb)
+    -- 埋点：详情计时回调注入捆绑包格子链（B 开表入口在 SubGrid OnClick）
+    self.UiPanel[PanelExNameConfig.PanelBundleLbEx]:SetTrackReportFunc(self.TrackHelper:GetReportFunc())
     self.UiPanel[PanelExNameConfig.PanelBundleLbEx]:Close()
 
     if self.PanelLjcz then
@@ -460,6 +475,9 @@ function XUiPurchase:TabSkip(tab)
 
     self.CurGroupTab = tab
     self.SingleTab = nil
+
+    -- 埋点：切顶列开 A 计时（列名取 UI 真实态；多行列行名由后续 GroupTabSkip 填，Q2 无行列留空+0）
+    self.TrackHelper:StartFocus(cfg.GroupName, "", 0)
 
     local names = XPurchaseConfigs.PanelNameConfig
     local sendUiTypes = {}
@@ -670,6 +688,10 @@ function XUiPurchase:GroupTabSkip(tab)
 
     self.SingleTab = tab
 
+    -- 埋点：切行子页签开 A 计时（行名=Childs[tab].Name（TabControl 行名，与左侧按钮显示名同源），行序=Childs 序。
+    -- 勿改传 UiType 表行 cfg.Name——XTablePurchaseUiType 无 Name 列，metatable 静默返回 nil ⇒ ui_rows_button 恒空）
+    self.TrackHelper:StartFocus(self.TabsCfg[self.CurGroupTab].GroupName, cfgs.Childs[tab].Name, tab)
+
     if self.CurUiView then
         self.CurUiView:HidePanel()
     end
@@ -691,18 +713,19 @@ function XUiPurchase:GroupTabSkip(tab)
 end
 
 function XUiPurchase:OnDisable()
+    -- 埋点：主界面压栈（B 照走；A 记挂起点冻结）
+    self.TrackHelper:OnUiDisable()
     if self.CurUiView then
         self.CurUiView:HidePanel()
     end
     XEventManager.RemoveEventListener(XEventId.EVENT_PURCHASE_RECOMMEND_RED, self.UpdateRecommendRed, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_LB_UPDATE, self.RefreshLBGroupTab, self)
-    if self.TimeId then
-        XScheduleManager.UnSchedule(self.TimeId)
-        self.TimeId = nil
-    end
+    XScheduleManagerPro.UnSchedule(self.RefreshTimeData, self)
 end
 
 function XUiPurchase:OnDestroy()
+    -- 埋点：销毁结算残留计时（A 在跑/A 挂起按可见段/B 在跑三态全覆盖；OnDestroy 前必已收 OnDisable）
+    self.TrackHelper:FinishCurrent()
     XEventManager.RemoveEventListener(XEventId.EVENT_PURCHASE_QUICK_BUY_SKIP, self.SkipToPayPage, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_FIGHT_BEFORE_ENTER, self.SignDontClearDataOnFight, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_FASHION_SUIT_PURCHASE_BUY, self.UpdateFashionSuitBuy, self)

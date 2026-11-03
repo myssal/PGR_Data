@@ -1,0 +1,2691 @@
+{
+    "FileID": 7298884427076403973,
+    "Name": "Mb1JueanhtMd010001",
+    "GameObjects": [
+        {
+            "FileID": 7298884427076403973,
+            "Name": "Mb1JueanhtMd010001",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3520625516803418300,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.01,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 8052195489986533489,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [],
+                        "MarkCase": [],
+                        "EyesCase": [],
+                        "WeaponCase": [
+                            8450674725462873013,
+                            6322962122491935447,
+                            1920281539062530047,
+                            9129004148492778025,
+                            5876716617427419221,
+                            694749787095017640,
+                            2702810838012627072,
+                            5190322258477155627,
+                            380912702223665046,
+                            8173898505299909897,
+                            1637597939213480907,
+                            3271600628550666432,
+                            4742649105033197310,
+                            6390160027615169802,
+                            2889671729333354471,
+                            7931699079331797029,
+                            8882874775809448867,
+                            1761069001510742170,
+                            1042223322489937667,
+                            7974889148262693612,
+                            4788853132472859527
+                        ],
+                        "SpearCase": [],
+                        "BottleCase": [],
+                        "LaunchCase": [],
+                        "SkillCase": [],
+                        "AuraCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247333,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404051,
+            "Name": "Bip001Pelvis",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3849949713922788159,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -8.168513e-09,
+                            "y": 0.09738996,
+                            "z": -0.01253157
+                        },
+                        {
+                            "x": 0.6,
+                            "y": 0.98,
+                            "z": 2.0
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 9140389430774097706,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247411,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -5.983793e-16,
+                        "y": 2.55,
+                        "z": -2.384186e-07
+                    },
+                    "LocalRotation": {
+                        "x": -0.6727379,
+                        "y": 0.0700255,
+                        "z": 0.7325856,
+                        "w": -0.07641044
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403889,
+            "Name": "Bip001Spine",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 2652705446508126533,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 835711098205871648,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.6,
+                            "y": 9.619628e-08,
+                            "z": -1.283698e-07
+                        }
+                    ],
+                    "FloatParam": [
+                        1.27,
+                        2.57
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247377,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.06837299,
+                        "y": 2.589118,
+                        "z": 0.8012036
+                    },
+                    "LocalRotation": {
+                        "x": -0.6919982,
+                        "y": 0.03814677,
+                        "z": 0.7196134,
+                        "w": -0.0428939
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5190322258477155627,
+            "Name": "WeaponCase8",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3599347856620125403,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.09497313,
+                        "y": 3.337678,
+                        "z": 1.206329
+                    },
+                    "LocalRotation": {
+                        "x": 0.0009670582,
+                        "y": 0.9988219,
+                        "z": -0.046366,
+                        "w": 0.01428887
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 380912702223665046,
+            "Name": "WeaponCase9",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8299487468197137307,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.04671532,
+                        "y": 3.265224,
+                        "z": 0.5125574
+                    },
+                    "LocalRotation": {
+                        "x": -0.002094425,
+                        "y": 0.9975745,
+                        "z": 0.0653857,
+                        "w": -0.02378073
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404037,
+            "Name": "Bip001LThigh",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 3313702347808336751,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 4997012208830622558,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.56,
+                            "y": 0.0,
+                            "z": -0.09
+                        }
+                    ],
+                    "FloatParam": [
+                        0.69,
+                        2.01
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247397,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.146495,
+                        "y": 2.549757,
+                        "z": 0.09785146
+                    },
+                    "LocalRotation": {
+                        "x": 0.2356277,
+                        "y": 0.5388659,
+                        "z": 0.1963796,
+                        "w": 0.7845625
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404073,
+            "Name": "Bip001LCalf",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 9027863632975724605,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 3415785798669593408,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.6,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.45,
+                        1.77
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247305,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.652205,
+                        "y": 1.718891,
+                        "z": 1.210925
+                    },
+                    "LocalRotation": {
+                        "x": 0.5862747,
+                        "y": 0.04667684,
+                        "z": 0.7843397,
+                        "w": 0.1972674
+                    },
+                    "LocalScale": {
+                        "x": 1.000001,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404039,
+            "Name": "Bip001LHorseLink",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 278763126439627319,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 5092662213421686317,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.39,
+                            "y": -0.06,
+                            "z": -4.036111e-09
+                        }
+                    ],
+                    "FloatParam": [
+                        0.43,
+                        1.5
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247399,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.404815,
+                        "y": 1.335077,
+                        "z": 0.2610732
+                    },
+                    "LocalRotation": {
+                        "x": 0.3727686,
+                        "y": 0.454907,
+                        "z": 0.4015325,
+                        "w": 0.7020505
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404093,
+            "Name": "Bip001LFoot",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6613053352589131891,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.28,
+                            "y": 0.28,
+                            "z": 0.38
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 1932112914495913452,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247325,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.657544,
+                        "y": 0.4695768,
+                        "z": 0.5863781
+                    },
+                    "LocalRotation": {
+                        "x": 0.4043537,
+                        "y": 0.4127136,
+                        "z": 0.5833944,
+                        "w": 0.5708035
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403885,
+            "Name": "Bip001RThigh",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4388529822353396308,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 8909510959440181942,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.56,
+                            "y": 0.0,
+                            "z": -0.09
+                        }
+                    ],
+                    "FloatParam": [
+                        0.69,
+                        2.01
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247373,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.146494,
+                        "y": 2.550242,
+                        "z": -0.09785199
+                    },
+                    "LocalRotation": {
+                        "x": -0.5101137,
+                        "y": -0.6912039,
+                        "z": -0.4967349,
+                        "w": -0.1235948
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404049,
+            "Name": "Bip001RCalf",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 8685792713437966435,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2746437590946020241,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.6,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.45,
+                        1.77
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247409,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.810222,
+                        "y": 1.32635,
+                        "z": -0.5944085
+                    },
+                    "LocalRotation": {
+                        "x": -0.8428721,
+                        "y": -0.1659679,
+                        "z": -0.4500167,
+                        "w": 0.243939
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403887,
+            "Name": "Bip001RHorseLink",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 2617469138273573183,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 7496472865498737170,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.39,
+                            "y": -0.06,
+                            "z": -4.036111e-09
+                        }
+                    ],
+                    "FloatParam": [
+                        0.43,
+                        1.5
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247375,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.241236,
+                        "y": 1.262877,
+                        "z": -1.479259
+                    },
+                    "LocalRotation": {
+                        "x": -0.5166453,
+                        "y": -0.6863354,
+                        "z": -0.4978846,
+                        "w": -0.1188788
+                    },
+                    "LocalScale": {
+                        "x": 1.000001,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403877,
+            "Name": "Bip001RFoot",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 5451983174589988900,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.28,
+                            "y": 0.28,
+                            "z": 0.38
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 1123226993293152174,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247365,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.660968,
+                        "y": 0.4696335,
+                        "z": -1.81597
+                    },
+                    "LocalRotation": {
+                        "x": -0.5955396,
+                        "y": -0.5915295,
+                        "z": -0.386535,
+                        "w": -0.3821205
+                    },
+                    "LocalScale": {
+                        "x": 1.000001,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403895,
+            "Name": "Bip001Spine1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 5366637839718045654,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 5957496915983936897,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.27,
+                        2.79
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247383,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.08587982,
+                        "y": 2.641587,
+                        "z": 1.251318
+                    },
+                    "LocalRotation": {
+                        "x": -0.7267416,
+                        "y": -0.04029356,
+                        "z": 0.6836242,
+                        "w": 0.0536758
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403893,
+            "Name": "Bip001Spine2",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7510963362826528358,
+                    "PartId": 8001002,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 1402646760721961627,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.55,
+                            "y": -0.04,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.51,
+                        3.14
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247381,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.04293339,
+                        "y": 2.551902,
+                        "z": 1.93637
+                    },
+                    "LocalRotation": {
+                        "x": -0.7376547,
+                        "y": -0.1130281,
+                        "z": 0.6535332,
+                        "w": 0.1264299
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404041,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7325052530142497778,
+                    "PartId": 8001001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 4572289661977715610,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.47,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.87,
+                        1.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247401,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.2005703,
+                        "y": 1.875849,
+                        "z": 3.829736
+                    },
+                    "LocalRotation": {
+                        "x": -0.7326589,
+                        "y": -0.08379437,
+                        "z": 0.6683921,
+                        "w": 0.09716739
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404079,
+            "Name": "Bip001LClavicle",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6882556176857926645,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": -0.35,
+                            "y": 0.0,
+                            "z": 0.1
+                        },
+                        {
+                            "x": 0.4,
+                            "y": 0.9,
+                            "z": 0.9
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6460455626328164214,
+                    "PartId": 8001003,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247311,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.76835,
+                        "y": 2.227684,
+                        "z": 2.84382
+                    },
+                    "LocalRotation": {
+                        "x": -0.1541389,
+                        "y": -0.1733356,
+                        "z": -0.06959263,
+                        "w": -0.9702334
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404043,
+            "Name": "Bip001LUpperArm",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4135309728348068628,
+                    "PartId": 8001003,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2534135101169365613,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.63,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.8,
+                        3.06
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247403,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.554404,
+                        "y": 2.068417,
+                        "z": 3.109914
+                    },
+                    "LocalRotation": {
+                        "x": 0.434693,
+                        "y": -0.2367108,
+                        "z": -0.1591568,
+                        "w": -0.8542125
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.000001
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404035,
+            "Name": "Bip001LForearm",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 1257839737314821639,
+                    "PartId": 8001003,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 8198728360492048174,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.79,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.8,
+                        3.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247395,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -3.157415,
+                        "y": 1.941837,
+                        "z": 4.149082
+                    },
+                    "LocalRotation": {
+                        "x": 0.1646612,
+                        "y": -0.4667725,
+                        "z": -0.689843,
+                        "w": -0.5283245
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.000001
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1239866399670246589,
+            "Name": "ColliderBip001Hand",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2066743441568290698,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": -0.4218397,
+                            "y": -0.05755004,
+                            "z": -1.468661e-07
+                        },
+                        {
+                            "x": 0.5636797,
+                            "y": 0.4052374,
+                            "z": 0.57
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 8328060054785331967,
+                    "PartId": 8001003,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2754758762662540427,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -2.277728,
+                        "y": 0.6360998,
+                        "z": 5.784413
+                    },
+                    "LocalRotation": {
+                        "x": 0.7135611,
+                        "y": 0.3763656,
+                        "z": -0.5682665,
+                        "w": -0.162027
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.000001
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3068778837597125836,
+            "Name": "LHandBlade",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4934966039317166084,
+                    "PartId": 8001003,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 7532729776843067350,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        3.4
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 440200297592045753,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -3.695516,
+                        "y": 1.907269,
+                        "z": 4.563633
+                    },
+                    "LocalRotation": {
+                        "x": 0.1735997,
+                        "y": -0.4577528,
+                        "z": -0.6744835,
+                        "w": -0.5526279
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.000001
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404047,
+            "Name": "Bip001Neck1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 3501779162244637490,
+                    "PartId": 8001001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 8973724255522783130,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.32,
+                            "y": 0.21,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.0,
+                        1.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247407,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.2668058,
+                        "y": 1.695299,
+                        "z": 4.519827
+                    },
+                    "LocalRotation": {
+                        "x": -0.6949347,
+                        "y": -0.04188576,
+                        "z": 0.7159558,
+                        "w": 0.05214082
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404045,
+            "Name": "Bip001Neck2",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 131143043424930987,
+                    "PartId": 8001001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 4878103505914711477,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.17,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.0,
+                        1.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247405,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.2493201,
+                        "y": 1.614759,
+                        "z": 5.123408
+                    },
+                    "LocalRotation": {
+                        "x": -0.6787171,
+                        "y": -0.01609171,
+                        "z": 0.7338662,
+                        "w": 0.02290318
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404075,
+            "Name": "Bip001Head",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 1912811605004053390,
+                    "PartId": 8001001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 1924238319698787560,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.69,
+                            "y": 0.5,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        1.04,
+                        2.83
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247307,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.2089234,
+                        "y": 1.585542,
+                        "z": 5.641586
+                    },
+                    "LocalRotation": {
+                        "x": -0.6835726,
+                        "y": -0.03046941,
+                        "z": 0.7286813,
+                        "w": 0.02870066
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403917,
+            "Name": "zuipaobone",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 4149697279184594120,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.1,
+                        0.1
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        1
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247277,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.182735,
+                        "y": 1.104866,
+                        "z": 6.013123
+                    },
+                    "LocalRotation": {
+                        "x": 0.08429494,
+                        "y": 0.7243606,
+                        "z": 0.08259695,
+                        "w": 0.6792451
+                    },
+                    "LocalScale": {
+                        "x": 1.000001,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076404055,
+            "Name": "Bip001RClavicle",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7712397115219538903,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": -0.35,
+                            "y": 0.0,
+                            "z": 0.1
+                        },
+                        {
+                            "x": 0.4,
+                            "y": 0.9,
+                            "z": 0.9
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6537781616674765030,
+                    "PartId": 8001004,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247415,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.6007134,
+                        "y": 2.174189,
+                        "z": 3.000784
+                    },
+                    "LocalRotation": {
+                        "x": 0.03455949,
+                        "y": 0.9823554,
+                        "z": 0.1697415,
+                        "w": 0.07050879
+                    },
+                    "LocalScale": {
+                        "x": 0.9999998,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403891,
+            "Name": "Bip001RUpperArm",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 3323192593209850754,
+                    "PartId": 8001004,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2716276963794920279,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.63,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.8,
+                        3.06
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247379,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.43531,
+                        "y": 2.096586,
+                        "z": 3.10793
+                    },
+                    "LocalRotation": {
+                        "x": -0.1869555,
+                        "y": 0.9477603,
+                        "z": -0.009785535,
+                        "w": -0.2582678
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.000001
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403883,
+            "Name": "Bip001RForearm",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4421108814118930995,
+                    "PartId": 8001004,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 5036139949734815760,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.79,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.8,
+                        3.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247371,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 2.960622,
+                        "y": 2.765388,
+                        "z": 2.163648
+                    },
+                    "LocalRotation": {
+                        "x": 0.7784615,
+                        "y": 0.5720137,
+                        "z": -0.2379431,
+                        "w": -0.1009013
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5325975594490052148,
+            "Name": "ColliderBip001RHand",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 8681045205531087475,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": -0.33,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.5636797,
+                            "y": 0.4052374,
+                            "z": 0.57
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7549981574299789551,
+                    "PartId": 8001004,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7739759171930223032,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 2.43314,
+                        "y": 0.6347258,
+                        "z": 2.742567
+                    },
+                    "LocalRotation": {
+                        "x": 0.6053746,
+                        "y": 0.173024,
+                        "z": -0.6848594,
+                        "w": -0.3668134
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.000001
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 674409619776839256,
+            "Name": "RHandBlade",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 8958600153756409479,
+                    "PartId": 8001004,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 145441362509856803,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        3.4
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4960724926638052779,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 3.542018,
+                        "y": 2.449038,
+                        "z": 1.960419
+                    },
+                    "LocalRotation": {
+                        "x": 0.7625806,
+                        "y": 0.5947323,
+                        "z": -0.2282169,
+                        "w": -0.1126121
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8450674725462873013,
+            "Name": "WeaponCase1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 659557043849961198,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.380151,
+                        "y": 5.470975,
+                        "z": 1.137642
+                    },
+                    "LocalRotation": {
+                        "x": -0.7002545,
+                        "y": 0.5286984,
+                        "z": -0.3186734,
+                        "w": -0.3585652
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999997,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8173898505299909897,
+            "Name": "WeaponCase11",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5305221095438676841,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.380153,
+                        "y": 5.470979,
+                        "z": 1.137642
+                    },
+                    "LocalRotation": {
+                        "x": -0.7002544,
+                        "y": 0.5286985,
+                        "z": -0.3186734,
+                        "w": -0.3585651
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999997,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6322962122491935447,
+            "Name": "WeaponCase2",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1647671120841481934,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -2.246679,
+                        "y": 5.243567,
+                        "z": 0.5592734
+                    },
+                    "LocalRotation": {
+                        "x": -0.7749197,
+                        "y": 0.328297,
+                        "z": -0.4212705,
+                        "w": -0.3380114
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1637597939213480907,
+            "Name": "WeaponCase12",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 4392361049165520039,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -2.24668,
+                        "y": 5.243567,
+                        "z": 0.5592701
+                    },
+                    "LocalRotation": {
+                        "x": -0.7749198,
+                        "y": 0.3282969,
+                        "z": -0.4212705,
+                        "w": -0.3380114
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1920281539062530047,
+            "Name": "WeaponCase3",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7139840797010411780,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -2.238564,
+                        "y": 4.433006,
+                        "z": 1.479612
+                    },
+                    "LocalRotation": {
+                        "x": -0.913753,
+                        "y": -0.06429511,
+                        "z": -0.4002492,
+                        "w": 0.02687462
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3271600628550666432,
+            "Name": "WeaponCase13",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3256900478250565406,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -2.238564,
+                        "y": 4.433005,
+                        "z": 1.479612
+                    },
+                    "LocalRotation": {
+                        "x": -0.913753,
+                        "y": -0.06429498,
+                        "z": -0.4002492,
+                        "w": 0.02687456
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 9129004148492778025,
+            "Name": "WeaponCase4",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1393099500646118972,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.403456,
+                        "y": 5.49154,
+                        "z": 1.524232
+                    },
+                    "LocalRotation": {
+                        "x": -0.5937607,
+                        "y": 0.6476951,
+                        "z": -0.37944,
+                        "w": -0.2897668
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 0.9999996,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4742649105033197310,
+            "Name": "WeaponCase14",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1430114377515829853,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.403456,
+                        "y": 5.491542,
+                        "z": 1.524232
+                    },
+                    "LocalRotation": {
+                        "x": -0.5937607,
+                        "y": 0.6476951,
+                        "z": -0.3794399,
+                        "w": -0.2897667
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5876716617427419221,
+            "Name": "WeaponCase5",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8553409207723644216,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 2.303974,
+                        "y": 5.250661,
+                        "z": 1.127008
+                    },
+                    "LocalRotation": {
+                        "x": -0.3440553,
+                        "y": 0.7615433,
+                        "z": -0.3920925,
+                        "w": -0.3846313
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6390160027615169802,
+            "Name": "WeaponCase15",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7309066531207443272,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 2.303974,
+                        "y": 5.250661,
+                        "z": 1.127008
+                    },
+                    "LocalRotation": {
+                        "x": -0.3440554,
+                        "y": 0.7615433,
+                        "z": -0.3920925,
+                        "w": -0.3846312
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 694749787095017640,
+            "Name": "WeaponCase6",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1313293930233823012,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 2.173695,
+                        "y": 4.453712,
+                        "z": 1.926442
+                    },
+                    "LocalRotation": {
+                        "x": -0.05206009,
+                        "y": 0.8728478,
+                        "z": -0.1915768,
+                        "w": -0.4457857
+                    },
+                    "LocalScale": {
+                        "x": 0.9999998,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2889671729333354471,
+            "Name": "WeaponCase16",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2077775838756288709,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 2.173695,
+                        "y": 4.453712,
+                        "z": 1.926442
+                    },
+                    "LocalRotation": {
+                        "x": -0.05206006,
+                        "y": 0.8728477,
+                        "z": -0.1915768,
+                        "w": -0.4457857
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2702810838012627072,
+            "Name": "WeaponCase7",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7670967264265596815,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.0748679,
+                        "y": 3.424828,
+                        "z": 1.894692
+                    },
+                    "LocalRotation": {
+                        "x": 0.007673538,
+                        "y": 0.9953067,
+                        "z": -0.08639395,
+                        "w": 0.04291553
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403865,
+            "Name": "weibaLbone01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4867423828387146171,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 8879768713911467296,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.68
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247225,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.05437851,
+                        "y": 2.29943,
+                        "z": -0.6377824
+                    },
+                    "LocalRotation": {
+                        "x": -0.740883,
+                        "y": -0.1342662,
+                        "z": -0.6420662,
+                        "w": -0.1442774
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403871,
+            "Name": "weibaLbone02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 1766426314175756485,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 3965927349168678849,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.62
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247231,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.1911862,
+                        "y": 1.922481,
+                        "z": -1.533161
+                    },
+                    "LocalRotation": {
+                        "x": -0.7212343,
+                        "y": -0.1167716,
+                        "z": -0.6718626,
+                        "w": -0.1215986
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403869,
+            "Name": "weibaLbone03",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 3303841688705706217,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 6663252297740459452,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.62
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247229,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.2719027,
+                        "y": 1.539466,
+                        "z": -2.618983
+                    },
+                    "LocalRotation": {
+                        "x": -0.6988654,
+                        "y": -0.09943548,
+                        "z": -0.7014503,
+                        "w": -0.09832263
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403939,
+            "Name": "weibaLbone04",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7031630011758521837,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2888255462592420303,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.82
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247171,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.2675711,
+                        "y": 1.227075,
+                        "z": -3.702945
+                    },
+                    "LocalRotation": {
+                        "x": -0.6746241,
+                        "y": -0.08122621,
+                        "z": -0.7299175,
+                        "w": -0.07419681
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 1.0,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403937,
+            "Name": "weibaLbone05",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 814429303690651090,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 4887987028799871538,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.58
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247169,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.1620977,
+                        "y": 0.9352355,
+                        "z": -5.005783
+                    },
+                    "LocalRotation": {
+                        "x": -0.6449388,
+                        "y": -0.06357487,
+                        "z": -0.7599699,
+                        "w": -0.04957566
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403943,
+            "Name": "weibaLbone06",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 8344079386160731900,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2273916216362290095,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.51
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247175,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -0.02457485,
+                        "y": 0.8026257,
+                        "z": -5.826547
+                    },
+                    "LocalRotation": {
+                        "x": -0.6124876,
+                        "y": -0.04437816,
+                        "z": -0.7888955,
+                        "w": -0.02309438
+                    },
+                    "LocalScale": {
+                        "x": 0.9999999,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403941,
+            "Name": "weibaLbone07",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6861315996042851574,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 5812682707831271741,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        1.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247173,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.1624463,
+                        "y": 0.7343404,
+                        "z": -6.551862
+                    },
+                    "LocalRotation": {
+                        "x": -0.5795709,
+                        "y": -0.0238108,
+                        "z": -0.814556,
+                        "w": 0.005390652
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7298884427076403947,
+            "Name": "weibaLbone08",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 395264701152326890,
+                    "PartId": 8001006,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 2221530339084743261,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.75,
+                        3.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        0
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7298884427076247179,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.4338139,
+                        "y": 0.7187723,
+                        "z": -7.332911
+                    },
+                    "LocalRotation": {
+                        "x": -0.5437083,
+                        "y": -0.0004295688,
+                        "z": -0.8384434,
+                        "w": 0.03733424
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.000001,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7931699079331797029,
+            "Name": "WeaponCase21",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 6437640901989496266,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -1.043,
+                        "y": 8.233001,
+                        "z": -0.4650011
+                    },
+                    "LocalRotation": {
+                        "x": 0.650125,
+                        "y": -0.6145428,
+                        "z": 0.2798907,
+                        "w": 0.3483329
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 0.9999999
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8882874775809448867,
+            "Name": "WeaponCase22",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7779309773662352545,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -3.075,
+                        "y": 7.692001,
+                        "z": -1.820001
+                    },
+                    "LocalRotation": {
+                        "x": 0.7662913,
+                        "y": -0.4013539,
+                        "z": 0.3664611,
+                        "w": 0.3426646
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1761069001510742170,
+            "Name": "WeaponCase23",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2093796539412501504,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": -4.13,
+                        "y": 5.780001,
+                        "z": -1.110001
+                    },
+                    "LocalRotation": {
+                        "x": 0.9148786,
+                        "y": 0.02587603,
+                        "z": 0.4004095,
+                        "w": -0.04471865
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1042223322489937667,
+            "Name": "WeaponCase24",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7127909722607590766,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 1.057,
+                        "y": 8.135001,
+                        "z": -0.8700008
+                    },
+                    "LocalRotation": {
+                        "x": 0.6377694,
+                        "y": -0.6313814,
+                        "z": 0.3111002,
+                        "w": 0.3127691
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7974889148262693612,
+            "Name": "WeaponCase25",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7011188161043641294,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 3.155,
+                        "y": 7.950001,
+                        "z": -1.654001
+                    },
+                    "LocalRotation": {
+                        "x": 0.4013538,
+                        "y": -0.7662916,
+                        "z": 0.342665,
+                        "w": 0.3664602
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4788853132472859527,
+            "Name": "WeaponCase26",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 322603859710364805,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 3.94,
+                        "y": 4.960001,
+                        "z": -0.6400003
+                    },
+                    "LocalRotation": {
+                        "x": -0.02587606,
+                        "y": -0.9148791,
+                        "z": -0.04471957,
+                        "w": 0.4004081
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4769622851613248532,
+            "Name": "ShieldPart",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7623106204396072423,
+                    "PartId": 8001007,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 3867116322050776139,
+                    "Type": "SphereCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        7.5
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6463065044328576560,
+                    "Parent": 7298884427076247333,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 2.64,
+                        "z": 1.5
+                    },
+                    "LocalRotation": {
+                        "x": -0.7071068,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -110,12 +110,11 @@ function XUiEquipOverrunV4P6PanelDetail:OnOverrunLevelUpSuccess()
     -- 播放升级特效和页签蓝点
     self.Parent.ParentUi:PlayOverrunLevelUpEffect()
     self.Parent.ParentUi:UpdateBtnOverrunRed()
-    -- 整体刷新（含详情面板、谐振格、进度）
+    -- 升级后先确定选中节点，再统一刷新详情、谐振节点和进度
     if self:CanAutoSwitchNextAfterLevelUp() then
         self:OnBtnRightClick()
-    else
-        self.Parent:Refresh()
     end
+    self.Parent:Refresh()
 
     -- 延迟刷新场景特效 + 升级弹窗
     local level = self.Equip:GetOverrunLevel()

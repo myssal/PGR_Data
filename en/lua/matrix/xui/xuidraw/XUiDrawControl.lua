@@ -57,13 +57,8 @@ function XUiDrawControl:InitButtons()
 end
 
 function XUiDrawControl:StartTimer()
-    if self.Timer then
-        self:StopTimer()
-    end
     self:RefreshFreeTime()
-    self.Timer = XScheduleManager.ScheduleForever(function()
-        self:RefreshFreeTime()
-    end, XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleForever(self.RefreshFreeTime, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiDrawControl:RefreshFreeTime()
@@ -113,10 +108,7 @@ function XUiDrawControl:RefreshTicketTimeTip(isTenDraw)
 end
 
 function XUiDrawControl:StopTimer()
-    if self.Timer then
-        XScheduleManager.UnSchedule(self.Timer)
-        self.Timer = nil
-    end
+    XScheduleManagerPro.UnSchedule(self.RefreshFreeTime, self)
 end
 
 ---@param btn XUiComponent.XUiButton
@@ -160,6 +152,7 @@ function XUiDrawControl:OnDraw(drawCount)
         XUiManager.TipText("DrawAimLeftTimeOver")
         return
     end
+    local activityTargetInfo = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.GroupId)
     -- 单抽只能用单抽券，十连只能用十连券
     local ticketIsTen
     if drawCount == 1 then
@@ -175,9 +168,12 @@ function XUiDrawControl:OnDraw(drawCount)
             return
         end
         local groupUseDrawId = (drawGroupInfo.UseDrawIdDict or {})[0] or 0
-        -- ExtraOption 时从 UseDrawIdDict 获取当前 option 的选中状态
-        local currentOptionKey = self.RootUi and self.RootUi.CurrentOptionKey or ""
-        if not string.IsNilOrEmpty(currentOptionKey) then
+        if activityTargetInfo then
+            -- 校准活动读取服务端记录的目标
+            groupUseDrawId = activityTargetInfo:GetTargetId()
+        elseif self.RootUi and not string.IsNilOrEmpty(self.RootUi.CurrentOptionKey) then
+            -- 普通多选项卡池读取当前选项
+            local currentOptionKey = self.RootUi.CurrentOptionKey
             local _, groupSubtype = XDataCenter.DrawManager._ParseOptionKey(currentOptionKey)
             if groupSubtype and groupSubtype > 0 then
                 local dict = drawGroupInfo.UseDrawIdDict or {}
@@ -192,7 +188,9 @@ function XUiDrawControl:OnDraw(drawCount)
             if not XDataCenter.ItemManager.DoNotEnoughBuyAssetByNeedCount(self.DrawInfo.UseItemId, needItemCount, nil, "DrawNotEnoughError", true) then
                 XUiManager.TipText("DrawNeedChooseCharTip")
                 -- 没选择Up池研发券不足时先让玩家选择
-                if self.RootUi.OnBtnOptionDrawClick then
+                if activityTargetInfo then
+                    self.RootUi:OnBtnActivityTargetClick()
+                elseif self.RootUi.OnBtnOptionDrawClick then
                     self.RootUi:OnBtnOptionDrawClick()
                 end
                 return
@@ -205,10 +203,14 @@ function XUiDrawControl:OnDraw(drawCount)
     end
     if XDataCenter.DrawManager:CheckIsNewDraw(self.GroupId) then
         local groupInfo = XDataCenter.DrawManager.GetDrawGroupInfoByGroupId(self.GroupId)
-        -- 判断当前 option 是否已选目标
+        -- 普通新卡池默认沿用切换记录
         local hasSelected = groupInfo.SwitchDrawIdCount > 0
-        local curOptionKey = self.RootUi and self.RootUi.CurrentOptionKey or ""
-        if not string.IsNilOrEmpty(curOptionKey) then
+        if activityTargetInfo then
+            -- 校准活动读取服务端记录的目标
+            hasSelected = XTool.IsNumberValid(activityTargetInfo:GetTargetId())
+        elseif self.RootUi and not string.IsNilOrEmpty(self.RootUi.CurrentOptionKey) then
+            -- 普通多选项卡池读取当前选项
+            local curOptionKey = self.RootUi.CurrentOptionKey
             local _, subtype = XDataCenter.DrawManager._ParseOptionKey(curOptionKey)
             if subtype and subtype > 0 then
                 local dict = groupInfo.UseDrawIdDict or {}
@@ -217,7 +219,9 @@ function XUiDrawControl:OnDraw(drawCount)
         end
         if not hasSelected then
             XUiManager.TipText("DrawNeedChooseCharTip")
-            if self.RootUi and self.RootUi.OnBtnOptionDrawClick then
+            if activityTargetInfo then
+                self.RootUi:OnBtnActivityTargetClick()
+            elseif self.RootUi and self.RootUi.OnBtnOptionDrawClick then
                 self.RootUi:OnBtnOptionDrawClick()
             end
             return

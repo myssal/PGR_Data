@@ -4750,11 +4750,23 @@
     },
     {
         "Key": "ActivityRepeatChallengeMultiRewardDesc",
-        "Text": "During the preview event, get up to {0} {1}x reward attempts daily, and up to {2} overall during the event ({3} remaining).\\nIf the Welcome Back {1}x Bonus event is active concurrently, daily reward attempts will be consumed first."
+        "Text": "During the preview event, get up to {0} {1}x reward attempts daily, and up to {2} overall during the event ({3} remaining).\\nDaily [preview event] reward attempts will be used first."
+    },
+    {
+        "Key": "ActivityRepeatChallengeMultiRewardDesc1",
+        "Text": "Today's {0}x Reward Attempts Remaining: {1}"
+    },
+    {
+        "Key": "ActivityRepeatChallengeMultiRewardDesc2",
+        "Text": "Returnee Attempts Remaining: {0}"
+    },
+    {
+        "Key": "ActivityRepeatChallengeMultiRewardDesc3",
+        "Text": "Preview Event Attempts Remaining: {0}"
     },
     {
         "Key": "ActivityRepeatChallengeMultiRewardTimes",
-        "Text": "Daily {0}x Reward Attempts:"
+        "Text": "Remaining {0}x Reward Attempts:"
     },
     {
         "Key": "ActivityRepeatChallengeName",
@@ -10846,7 +10858,7 @@
     },
     {
         "Key": "ReformLockDifficulty",
-        "Text": "Clear all Normal Stages to unlock the Hard Mode"
+        "Text": "Clear the previous stage to unlock"
     },
     {
         "Key": "ReformSelectFull",
@@ -11174,7 +11186,7 @@
     },
     {
         "Key": "MineSweepingStageLoseHint",
-        "Text": "Fail Requirement: Tap on Bambinata {0} times ({1}/{2})"
+        "Text": "Failure: Tap on Bambinata {0} times ({1}/{2})"
     },
     {
         "Key": "MineSweepingChapterWinHint",
@@ -11318,7 +11330,7 @@
     },
     {
         "Key": "MineSweepingNotCoinHint",
-        "Text": "You do not have sufficient [\"Egret\"]."
+        "Text": "You do not have sufficient [Egrets]."
     },
     {
         "Key": "STOverTimeHint",
@@ -13554,7 +13566,7 @@
     },
     {
         "Key": "NewDrawNewHand",
-        "Text": "New Player Rewards"
+        "Text": "First-Time Bonus"
     },
     {
         "Key": "NewDrawCalibration",
@@ -13854,7 +13866,7 @@
     },
     {
         "Key": "GoldenMinerStopTipsTitle",
-        "Text": "Pause"
+        "Text": "Paused"
     },
     {
         "Key": "GoldenMinerQuickTipsTitle",
@@ -16546,7 +16558,7 @@
     },
     {
         "Key": "PcUnableFullScreen",
-        "Text": "Full screen mode is currently only available for resolutions of 2560 x 2048 pixels or lower"
+        "Text": "Fullscreen mode is currently only supported at resolutions of 3840×2160 and below"
     },
     {
         "Key": "PcControllerTypePollingIntervalTip",
@@ -19970,7 +19982,7 @@
     },
     {
         "Key": "PacMan2StarTarget",
-        "Text": "Rescue Code Block x{0}"
+        "Text": "Recycle Pixel Bean x{0}"
     },
     {
         "Key": "PacMan2NoNextStage",
@@ -19979,10 +19991,6 @@
     {
         "Key": "PacMan2PreStage",
         "Text": "Clear the previous stage"
-    },
-    {
-        "Key": "PacMan2Unlock",
-        "Text": "Unlock"
     },
     {
         "Key": "BossInshotMaxLevel",
@@ -20039,6 +20047,10 @@
     {
         "Key": "BountyChallengeProgress",
         "Text": "{0}<color=#937B4E><size=25>/{1}</size></color>"
+    },
+    {
+        "Key": "BountyChallengeFinalityTimeNoPass",
+        "Text": "--:--"
     },
     {
         "Key": "UiCharacterSkillSwitchTitle",
@@ -25585,6 +25597,10 @@
         "Text": "Skills"
     },
     {
+        "Key": "Regression4TaskOwnNum",
+        "Text": "Owned: <color=#efff94>{0}</color>"
+    },
+    {
         "Key": "TransfiniteTowerRankCloseTip",
         "Text": "[Peak Ranking closed]"
     },
@@ -25650,30 +25666,154 @@
     },
     {
         "Key": "PacManMainScreenEasterEgg1",
-        "Text": "Loading……Loading……怎么还没开始？"
+        "Text": "Loading… Loading… Why hasn't it started yet?"
     },
     {
         "Key": "PacManMainScreenEasterEgg2",
-        "Text": "这些亮晶晶的豆子和道具可以当作奖励带走吗？"
+        "Text": "Can I keep these shiny little beans and items as rewards?"
     },
     {
         "Key": "PacManMainScreenEasterEgg3",
-        "Text": "玩游戏的终极奥义——一定一定要记得存档！！！"
+        "Text": "The golden rule of gaming—always, ALWAYS remember to save!!!"
     },
     {
         "Key": "PacManMainScreenEasterEgg4",
-        "Text": "这台电脑写着莱亚的名字，完全是我的时尚嘛。"
+        "Text": "This computer has Leia's name on it—totally my style."
     },
     {
         "Key": "PacManMainScreenEasterEgg5",
-        "Text": "邀请最厉害的构造体来玩游戏，这绝对是你们最正确的决定。"
+        "Text": "Inviting the absolute best Construct to play games with you? Hands down the single best decision you've ever made."
     },
     {
         "Key": "ReformSettlePerfectBalanceTip",
-        "Text": "Perfect Balance Bonus Event +{0}"
+        "Text": "Perfect Balance +{0}"
+    },
+    {
+        "Key": "ReformBalanceWishMass",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "ReformBalanceWishMassNotEnough",
+        "Text": "Wish Quality does not meet the minimum target."
+    },
+    {
+        "Key": "ReformBalanceNeedWeightCount",
+        "Text": "Please select at least {0} character and {1} enemies."
+    },
+    {
+        "Key": "ReformBalanceWeightSlotFull",
+        "Text": "Maximum weight limit reached."
+    },
+    {
+        "Key": "ReformBalanceRoleWeightLimit",
+        "Text": "You can add up to {0} Character Weights."
+    },
+    {
+        "Key": "ReformBalanceDifficultyNormal",
+        "Text": "Current Difficulty: Low"
+    },
+    {
+        "Key": "ReformBalanceDifficultyHard",
+        "Text": "Current Difficulty: Medium"
+    },
+    {
+        "Key": "ReformBalanceDifficultyNightmare",
+        "Text": "Current Difficulty: Extreme"
+    },
+    {
+        "Key": "ReformBalanceHighDifficultyConfirm",
+        "Text": "This challenge is set to a high difficulty. Enter the stage anyway?"
+    },
+    {
+        "Key": "ReformBalanceBubblePerfect",
+        "Text": "Perfect Balance: Your characters receive extra buffs."
+    },
+    {
+        "Key": "ReformBalanceBubbleNormal",
+        "Text": "Balanced: No additional effects."
+    },
+    {
+        "Key": "ReformBalanceBubbleUnbalanced",
+        "Text": "Unbalanced: Enemies are greatly empowered."
+    },
+    {
+        "Key": "ReformBalanceBubbleCostExceed",
+        "Text": "Cost weight exceeds the preset value."
+    },
+    {
+        "Key": "ReformBalanceRecommendSameTip",
+        "Text": "Leia's already made the pick for you, Commandant!"
+    },
+    {
+        "Key": "ReformBalanceRecommendAppliedTip",
+        "Text": "Leave it to Leia!"
+    },
+    {
+        "Key": "ReformBalanceRecommendResetConfirm",
+        "Text": "Using [Leia's Instinct] will reset all current selections and rebalance. Are you sure you want to continue?"
+    },
+    {
+        "Key": "ReformBalanceWishMassTitle",
+        "Text": "Wish Mass"
+    },
+    {
+        "Key": "ReformBalanceCostMassTitle",
+        "Text": "Cost Mass"
+    },
+    {
+        "Key": "ReformBalanceFixedWeightCannotRemove",
+        "Text": "This weight must be selected."
     },
     {
         "Key": "TransfiniteTowerBattleCoreNotFit",
         "Text": "Requirements not met to use Hypertune Core"
+    },
+    {
+        "Key": "ReformBalanceBubbleHigh",
+        "Text": "High Difficulty: Cost Mass at {0} or higher"
+    },
+    {
+        "Key": "ReformLockHardDifficulty",
+        "Text": "Clear normal mode to unlock"
+    },
+    {
+        "Key": "LessThanOneHour",
+        "Text": "Less than 1 hour"
+    },
+    {
+        "Key": "Regression4BoostDoubleNumPrefix",
+        "Text": "Attempts: {0}/{1}"
+    },
+    {
+        "Key": "Regression4BoostCanLiverNumPrefix",
+        "Text": "Completed: {0}/{1}"
+    },
+    {
+        "Key": "Regression4TaskDailyRefreshText",
+        "Text": "Resets Tomorrow"
+    },
+    {
+        "Key": "Regression4TaskFinishedText",
+        "Text": "Completed"
+    },
+    {
+        "Key": "Regression4BoostSurveyTitle",
+        "Text": "Survey & Guide"
+    },
+    {
+        "Key": "Regression4BoostSurveyOnlyText",
+        "Text": "Survey"
+    },
+    {
+        "Key": "PacMan2UnlockCountdownFormat",
+        "Text": "Unlocks in {0}"
+    },
+    {
+        "Key": "PacMan2UnlockDateFormat",
+        "Text": "Unlocks on {0}"
+    },
+    {
+        "Key": "PacMan2CountdownDescription",
+        "Text": "1. You can choose to <color=#5968fd>swipe the screen or tap buttons to steer, or use WASD on PC.</color>\\n 2. After rescuing enough Pixel Beans, exit through the Circuit Beacon!"
     }
 ]

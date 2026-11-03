@@ -274,27 +274,29 @@ function XUiMainLine2Chapter:InitActivityTimer()
 
     self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
     self:ClearActivityTimer()
-    self.ActivityTimer = XScheduleManager.ScheduleForever(function()
-        leftTime = self.EndTime - XTime.GetServerNowTimestamp()
-        if leftTime < 0 then
-            local isUnLock = self._Control:IsChapterUnlock(characterId)
-            if isUnLock then
-                self:ClearActivityTimer()
-                self.PanelActivityTime.gameObject:SetActiveEx(false)
-            else
-                XDataCenter.FubenMainLineManager.OnActivityEnd()
-            end
+    XScheduleManagerPro.ScheduleForever(XUiMainLine2Chapter._OnActivityTimeScheduleCb, self, XScheduleManagerPro.SECOND)
+end
+
+-- 活动倒计时定时器回调
+function XUiMainLine2Chapter:_OnActivityTimeScheduleCb()
+    local mainCfg = self._Control:GetConfigMain(self.MainId)
+    local characterId = mainCfg.ChapterIds[1]
+    local leftTime = self.EndTime - XTime.GetServerNowTimestamp()
+    if leftTime < 0 then
+        local isUnLock = self._Control:IsChapterUnlock(characterId)
+        if isUnLock then
+            self:ClearActivityTimer()
+            self.PanelActivityTime.gameObject:SetActiveEx(false)
         else
-            self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+            XDataCenter.FubenMainLineManager.OnActivityEnd()
         end
-    end, XScheduleManager.SECOND)
+    else
+        self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+    end
 end
 
 function XUiMainLine2Chapter:ClearActivityTimer()
-    if self.ActivityTimer then
-        XScheduleManager.UnSchedule(self.ActivityTimer)
-        self.ActivityTimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiMainLine2Chapter._OnActivityTimeScheduleCb, self)
 end
 
 function XUiMainLine2Chapter:SwitchChapter(index)
@@ -750,31 +752,40 @@ function XUiMainLine2Chapter:CheckFirstEnterEffect()
 
     -- 截图屏幕
     self:ClearCaptureUITimer()
-    self.CaptureUITimer = XScheduleManager.ScheduleOnce(function()
-        local component = self.Effect.gameObject:AddComponent(typeof(CS.XACaptureUIScreenTrigger))
-        component.enabled = false
-        component.enabled = true
-    end, DELAY_CAPTURE_UI_TIME)
+    XScheduleManagerPro.ScheduleOnce(XUiMainLine2Chapter._OnCaptureUIScheduleCb, self, DELAY_CAPTURE_UI_TIME)
 
     -- 加载特效
     self:ClearLoadEffectTimer()
-    self.LoadEffectTimer = XScheduleManager.ScheduleOnce(function()
-        local effectPath = self._Control:GetClientConfigParams("SwitchChapterEffect", 1)
-        self.Effect:LoadPrefab(effectPath)
-    end, DELAY_LOAD_EFFECT_TIME)
+    XScheduleManagerPro.ScheduleOnce(XUiMainLine2Chapter._OnLoadEffectScheduleCb, self, DELAY_LOAD_EFFECT_TIME)
 
     -- 隐藏假章节，显示正确章节
     self:ClearSwitchChapterTimer()
-    self.SwitchChapterTimer = XScheduleManager.ScheduleOnce(function()
-        -- 记录已播放
-        self._Control:SetIsPlayFirstEnterEffect(self.MainId)
-        self.ChapterTemp.gameObject:SetActiveEx(false)
-        XLuaUiManager.SetMask(false)
+    XScheduleManagerPro.ScheduleOnce(XUiMainLine2Chapter._OnFirstEnterSwitchScheduleCb, self, DELAY_SWITCH_TIME)
+end
 
-        -- 恢复隐藏的UI
-        self:RefreshTitle()
-        self:RefreshDifficultyProgress()
-    end, DELAY_SWITCH_TIME)
+-- 首次进入：隐藏假章节，显示正确章节
+function XUiMainLine2Chapter:_OnFirstEnterSwitchScheduleCb()
+    -- 记录已播放
+    self._Control:SetIsPlayFirstEnterEffect(self.MainId)
+    self.ChapterTemp.gameObject:SetActiveEx(false)
+    XLuaUiManager.SetMask(false)
+
+    -- 恢复隐藏的UI
+    self:RefreshTitle()
+    self:RefreshDifficultyProgress()
+end
+
+-- 延迟截图屏幕
+function XUiMainLine2Chapter:_OnCaptureUIScheduleCb()
+    local component = self.Effect.gameObject:AddComponent(typeof(CS.XACaptureUIScreenTrigger))
+    component.enabled = false
+    component.enabled = true
+end
+
+-- 延迟加载切换特效
+function XUiMainLine2Chapter:_OnLoadEffectScheduleCb()
+    local effectPath = self._Control:GetClientConfigParams("SwitchChapterEffect", 1)
+    self.Effect:LoadPrefab(effectPath)
 end
 
 -- 检查是否自动切换章节
@@ -806,28 +817,24 @@ function XUiMainLine2Chapter:CheckAutoSwitchChapter()
 
     -- 截图屏幕
     self:ClearCaptureUITimer()
-    self.CaptureUITimer = XScheduleManager.ScheduleOnce(function()
-        local component = self.Effect.gameObject:AddComponent(typeof(CS.XACaptureUIScreenTrigger))
-        component.enabled = false
-        component.enabled = true
-    end, DELAY_CAPTURE_UI_TIME)
+    XScheduleManagerPro.ScheduleOnce(XUiMainLine2Chapter._OnCaptureUIScheduleCb, self, DELAY_CAPTURE_UI_TIME)
 
     -- 加载特效
     self:ClearLoadEffectTimer()
-    self.LoadEffectTimer = XScheduleManager.ScheduleOnce(function()
-        local effectPath = self._Control:GetClientConfigParams("SwitchChapterEffect", 1)
-        self.Effect:LoadPrefab(effectPath)
-    end, DELAY_LOAD_EFFECT_TIME)
+    XScheduleManagerPro.ScheduleOnce(XUiMainLine2Chapter._OnLoadEffectScheduleCb, self, DELAY_LOAD_EFFECT_TIME)
     
     -- 切换下一章节
     self:ClearSwitchChapterTimer()
-    self.SwitchChapterTimer = XScheduleManager.ScheduleOnce(function()
-        -- 记录已播放
-        self._Control:SetIsPlaySwitchEnterEffect(self.CurChapterId)
-        -- 切换
-        self:SwitchChapter(self.CurChapterIndex + 1)
-        XLuaUiManager.SetMask(false)
-    end, DELAY_SWITCH_TIME)
+    XScheduleManagerPro.ScheduleOnce(XUiMainLine2Chapter._OnAutoSwitchChapterScheduleCb, self, DELAY_SWITCH_TIME)
+end
+
+-- 自动切换下一章节
+function XUiMainLine2Chapter:_OnAutoSwitchChapterScheduleCb()
+    -- 记录已播放
+    self._Control:SetIsPlaySwitchEnterEffect(self.CurChapterId)
+    -- 切换
+    self:SwitchChapter(self.CurChapterIndex + 1)
+    XLuaUiManager.SetMask(false)
 end
 
 -- 检查是否直接跳转：当前章节全通时，直接跳到配置指定的目标章节（要播特效的用CheckAutoSwitchChapter方法）
@@ -873,26 +880,18 @@ end
 
 -- 清除延迟截图屏幕定时器
 function XUiMainLine2Chapter:ClearCaptureUITimer()
-    if self.CaptureUITimer then
-        XScheduleManager.UnSchedule(self.CaptureUITimer)
-        self.CaptureUITimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiMainLine2Chapter._OnCaptureUIScheduleCb, self)
 end
 
 -- 清除延迟播特效定时器
 function XUiMainLine2Chapter:ClearLoadEffectTimer()
-    if self.LoadEffectTimer then
-        XScheduleManager.UnSchedule(self.LoadEffectTimer)
-        self.LoadEffectTimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiMainLine2Chapter._OnLoadEffectScheduleCb, self)
 end
 
 -- 清除切换章节定时器
 function XUiMainLine2Chapter:ClearSwitchChapterTimer()
-    if self.SwitchChapterTimer then
-        XScheduleManager.UnSchedule(self.SwitchChapterTimer)
-        self.SwitchChapterTimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiMainLine2Chapter._OnFirstEnterSwitchScheduleCb, self)
+    XScheduleManagerPro.UnSchedule(XUiMainLine2Chapter._OnAutoSwitchChapterScheduleCb, self)
 end
 
 function XUiMainLine2Chapter:SetLastClickStageId(stageId)

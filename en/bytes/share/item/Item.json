@@ -1231,6 +1231,19 @@
         "GridCount": 99999
     },
     {
+        "Id": 107,
+        "Name": "Welcome Back Letter",
+        "Description": "Obtained by completing Homecoming Missions to level up the Letter Records.",
+        "WorldDesc": "A special keepsake the Gray Raven prepared for their long-awaited Commandant. The banners are raised, the gift is ready, and every unspoken word of longing is sealed within this letter.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconRegression4Coin01.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/IconRegression4Coin01.png",
+        "ItemType": 2097156,
+        "Quality": 5,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 99999
+    },
+    {
         "Id": 200,
         "Name": "Phantom Pain Scar",
         "Description": "Obtained from Phantom Pain Cage. Can be exchanged for useful items.",
@@ -1958,6 +1971,23 @@
         "WorldDesc": "All the essence of the Combat Unit Booster lies within its structure. Once there are sufficient parts, a CUB can be easily assembled.",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/IconPet3Sailfish1.png",
         "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconPet3Sailfish1Sp.png",
+        "ItemType": 8,
+        "Quality": 5,
+        "Priority": 29600,
+        "MaxCount": 9999,
+        "GridCount": 9999,
+        "SkipIdParams": [
+            15006,
+            7212
+        ]
+    },
+    {
+        "Id": 244,
+        "Name": "Booster Structural Part - Vulpecula",
+        "Description": "A structural part of the Combat Unit Booster, Vulpecula. Collect a certain number of them to create the Combat Unit Booster.",
+        "WorldDesc": "All the essence of the Combat Unit Booster lies within its structure. Once there are sufficient parts, a CUB can be easily assembled.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconPet3Gemfox1.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconPet3Gemfox1Sp.png",
         "ItemType": 8,
         "Quality": 5,
         "Priority": 29600,
@@ -4083,6 +4113,21 @@
         "SellForCount": 10
     },
     {
+        "Id": 487,
+        "Name": "Ultima: Fortunaster",
+        "Description": "Constructs that have awakened their Ultima rank get 3 Signal Orbs at the start of battle.",
+        "WorldDesc": "Ring device developed by the Science Council and customized for each individual construct. The internal nanomachines help Constructs perform high-frequency computing to generate Signal Orbs immediately.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconSkillRelease65.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconSkillRelease65Sp.png",
+        "ItemType": 1,
+        "Quality": 5,
+        "Priority": 50,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10
+    },
+    {
         "Id": 501,
         "Name": "Inver-Shard - Palefire",
         "Description": "Lee: Palefire's Inver-Shard. Collect a sufficient amount to link with the Construct.",
@@ -5668,6 +5713,24 @@
         ]
     },
     {
+        "Id": 597,
+        "Name": "Inver-Shard - Fortunaster",
+        "Description": "Leia: Fortunaster's Inver-Shard. Collect a sufficient amount to link with the Construct.",
+        "WorldDesc": "Construct Memory can be recycled into Inver-Shards. Collect Inver-Shards to link with the corresponding Construct.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconTools1431003.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconTools1431003Sp.png",
+        "ItemType": 8,
+        "Quality": 5,
+        "Priority": 50,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 35,
+        "SellForCount": 5,
+        "SkipIdParams": [
+            10012
+        ]
+    },
+    {
         "Id": 1000,
         "Name": "Christmas Voucher",
         "Description": "Use it to exchange Christmas Gifts with Constructs.",
@@ -7050,11 +7113,11 @@
     },
     {
         "Id": 1090,
-        "Name": "Egret",
+        "Name": "\"Egret\"",
         "Description": "Can be used to start a game in [Cosmic Wonders].",
         "WorldDesc": "Vanessa designed this badge for her team and made each one by hand, with a slightly different design for every member.",
-        "BigIcon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg8.png",
-        "Icon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg8.png",
+        "BigIcon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg9.png",
+        "Icon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg9.png",
         "ItemType": 262148,
         "Quality": 4,
         "Priority": 10,
@@ -26724,6 +26787,177 @@
         ]
     },
     {
+        "Id": 3017,
+        "Name": "Butterfly Dream Blueprint",
+        "Description": "Type: Sofa",
+        "WorldDesc": "Changes Decor to [Butterfly Dream].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasushesofa001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasushesofa001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 18,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3018,
+        "Name": "Blues Gravity Blueprint",
+        "Description": "Type: Floor",
+        "WorldDesc": "Changes Decor to [Blues Gravity].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlooring001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlooring001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3019,
+        "Name": "Starlit Interlude Blueprint",
+        "Description": "Type: Wall",
+        "WorldDesc": "Changes Decor to [Starlit Interlude].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheWall001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheWall001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3020,
+        "Name": "Zero-G Beat Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Zero-G Beat].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheStage001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheStage001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3021,
+        "Name": "Wandering Trinkets Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Wandering Trinkets].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheBasket001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheBasket001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3022,
+        "Name": "Pocket World Blueprint",
+        "Description": "Type: Table",
+        "WorldDesc": "Changes Decor to [Pocket World].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheDesk001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheDesk001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3023,
+        "Name": "Tales of Captured Light Blueprint",
+        "Description": "Type: Table",
+        "WorldDesc": "Changes Decor to [Tales of Captured Light].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheSales001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheSales001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3024,
+        "Name": "Starsea Echoes Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Starsea Echoes].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheSound001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheSound001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3025,
+        "Name": "Fluttering Wings Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Fluttering Wings].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
         "Id": 3001,
         "Name": "5★ Weapon Resonance Material",
         "Description": "Can be used as any other 5★ weapon for Resonance.",
@@ -27881,6 +28115,21 @@
         "WorldDesc": "A surprise prepared by everyone together. This box is filled with precious bonds forged through time. Each gift within exists because of you and comes especially for you.",
         "BigIcon": "Assets/Product/Texture/Image/UiCollection/Iconcollection223.png",
         "Icon": "Assets/Product/Texture/Image/UiCollection/Iconcollection223.png",
+        "ItemType": 262148,
+        "Quality": 5,
+        "Priority": 1,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10
+    },
+    {
+        "Id": 10067,
+        "Name": "Birthday Echo Box",
+        "Description": "A gift from Celica.",
+        "WorldDesc": "Everyone saved a little piece of their heart in this box just for your special day. Open it to hear their voices and feel their warm wishes. May their presence stay with you, always.",
+        "BigIcon": "Assets/Product/Texture/Image/UiCollection/Iconcollection268.png",
+        "Icon": "Assets/Product/Texture/Image/UiCollection/Iconcollection268.png",
         "ItemType": 262148,
         "Quality": 5,
         "Priority": 1,
@@ -30053,6 +30302,24 @@
         "WorldDesc": "A trophy Adelyde and her friends fought hard to win when they were young. It still sits on her desk today, their signatures as clear as the day they signed it.",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/ItGift0345.png",
         "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItGift0345Sp.png",
+        "ItemType": 524292,
+        "Quality": 5,
+        "Priority": 69901,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 20,
+        "SkipIdParams": [
+            10007
+        ]
+    },
+    {
+        "Id": 40646,
+        "Name": "Pearl Hairpin",
+        "Description": "Increases member's Affection. Leia's favorite gift.",
+        "WorldDesc": "Leia's favorite pearl set among her countless hairpins.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItGift0346.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItGift0346Sp.png",
         "ItemType": 524292,
         "Quality": 5,
         "Priority": 69901,
@@ -32583,6 +32850,24 @@
         "StartTime": "2026/9/26 10:00",
         "Duration": 3416400,
         "RecycleRewardId": 909,
+        "RecycleByMail": true
+    },
+    {
+        "Id": 50179,
+        "Name": "Expedition R&D Ticket",
+        "Description": "Used to research event items.",
+        "WorldDesc": "Tickets issued to the Task Force. Accumulate them to access the research facility.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconActivityConsumeTicEv219.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconActivityConsumeTicEv219Sp.png",
+        "ItemType": 32772,
+        "Quality": 5,
+        "Priority": 800,
+        "MaxCount": 99999,
+        "GridCount": 9999,
+        "TimelinessType": 1,
+        "StartTime": "2026/11/12 10:00",
+        "Duration": 2984400,
+        "RecycleRewardId": 826,
         "RecycleByMail": true
     },
     {
@@ -41653,7 +41938,7 @@
         "MaxCount": 1,
         "GridCount": 1,
         "SkipIdParams": [
-            80235
+            80330
         ],
         "SubTypeParams": [
             12490002
@@ -42135,7 +42420,7 @@
         "MaxCount": 1,
         "GridCount": 1,
         "SkipIdParams": [
-            80293
+            80330
         ],
         "SubTypeParams": [
             12540003
@@ -42429,6 +42714,45 @@
         ],
         "SubTypeParams": [
             12690001
+        ]
+    },
+    {
+        "Id": 80147,
+        "Name": "Silver Lining",
+        "Description": "Wandering Ballad — Keystaff",
+        "WorldDesc": "Distant meteors were fleeing down their own orbits, only to have their trails gently caught by a pair of pale hands as they brushed past her veil. She had no desire to hold the stars captive. She simply sat there with her fingertips trailing down, letting those celestial paths weave a stream of fluid light across the void, as though she had touched a beam of cosmic light that was finally willing to pause just for her.",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3KeywandMd050011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3KeywandMd050011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330
+        ],
+        "SubTypeParams": [
+            12500004
+        ]
+    },
+    {
+        "Id": 80148,
+        "Name": "Blush",
+        "Description": "New Life — Rhythmic Ray",
+        "WorldDesc": "She had practiced in front of the mirror countlessly: raising her wand, twirling, and chanting spells whose meanings she never truly understood. The girl in the mirror looked clumsy, her crimson ribbons unravelling every time she gave them a wave, but that smile on her face was a joy nobody could deny. She knew better than anyone that she possessed no real magic, and the miracles of cartoon magical girls would never happen to her. Even so, she could still choose to be a hero, protecting the people who mattered most.",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3GymnasticMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3GymnasticMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80331
+        ],
+        "SubTypeParams": [
+            12700001
         ]
     },
     {
@@ -44606,6 +44930,42 @@
         "SubTypeParams": [
             3,
             1410,
+            1
+        ]
+    },
+    {
+        "Id": 94076,
+        "Name": "S-Rank Omniframe Choice Pack",
+        "Description": "Choose 1 from 33 S-Rank Omniframes.",
+        "WorldDesc": "S-Rank Omniframes available for selection: Luminance, Entropy, Ember, Tenebrion, Pulse, Crimson Abyss, Veritas, Plume, Rigor, Laurel, Glory, Garnet, Empyrea, Capriccio, Starfarer, Scire, Stigmata, Hyperreal, Kaleido, Crimson Weave, Feral, Echo, Lost Lullaby, Epitaph, Shukra, Oblivion, Solacetune, Lucid Dreamer, Pyroath, Startrail, Parhelion, Daemonissa, and Pianissimo.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItZixuanS018.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItZixuanS018Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98001,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            1485,
+            1
+        ]
+    },
+    {
+        "Id": 94077,
+        "Name": "S-Rank CUB Choice",
+        "Description": "Choose 1 from 23 S-Rank CUBs.",
+        "WorldDesc": "You may choose any S-Rank CUB up until Snow Waltz (recommended for Selena: Pianissimo).",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItZixuanPetS07.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItZixuanPetS07Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98001,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            1488,
             1
         ]
     },

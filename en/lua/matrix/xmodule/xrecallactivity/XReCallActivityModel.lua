@@ -24,14 +24,25 @@ local TableKey = {
     },
 }
 
+-- H5 拉人回流活动表（Share 目录），仅包含 H5 自己的表，避免与旧 TableKey 混注册
+local H5TableKey = {
+    HoldRegressionH5Activity = {
+        CacheType = XConfigUtil.CacheType.Normal,
+    },
+}
+
 function XReCallActivityModel:OnInit()
     --初始化内部变量
     --这里只定义一些基础数据, 请不要一股脑把所有表格在这里进行解析
     self._ActivityId = nil
+    self._H5ActivityId = nil
+    self._H5RedPointActivityId = nil
+    self._H5RedPointShow = false
     self.taskList = {}
     self.ignoreChannelIds = {}
     self.inviteCount = 0
     self._ConfigUtil:InitConfigByTableKey("HoldRegression", TableKey)
+    self._ConfigUtil:InitConfigByTableKey("HoldRegressionH5", H5TableKey)
 end
 
 -- 初始化任务数据
@@ -104,6 +115,56 @@ function XReCallActivityModel:GetInviteCount()
     return self.inviteCount
 end
 
+function XReCallActivityModel:SetH5RedPoint(activityId, show)
+    self._H5RedPointActivityId = activityId
+    self._H5RedPointShow = show == true
+end
+
+function XReCallActivityModel:GetH5RedPoint()
+    return self._H5RedPointShow == true
+end
+
+function XReCallActivityModel:GetH5RedPointActivityId()
+    return self._H5RedPointActivityId
+end
+
+---@param activityId number 当前活动Id（0 表示活动关闭）
+function XReCallActivityModel:SetH5ActivityId(activityId)
+    self._H5ActivityId = activityId or 0
+end
+
+function XReCallActivityModel:GetH5ActivityId()
+    return self._H5ActivityId or 0
+end
+
+--- H5 拉人回流活动是否开启
+--- 后端通过 NotifyHoldRegressionH5ActivityData 下发权威状态：
+--- ActivityId > 0 即活动开启；活动关闭时 ActivityId = 0
+function XReCallActivityModel:IsH5ActivityActive()
+    return XTool.IsNumberValid(self._H5ActivityId)
+        and self._H5ActivityId > 0
+end
+
+--- H5 回归频道Id：用当前活动Id 查 HoldRegressionH5Activity 表
+--- 无配置时返回 nil（频道功能关闭）
+function XReCallActivityModel:GetH5ChatChannelId()
+    local cfg = self:GetH5ActivityCfgById(self:GetH5ActivityId())
+    if cfg and cfg.ChatChannelId and cfg.ChatChannelId > 0 then
+        return cfg.ChatChannelId
+    end
+
+    return nil
+end
+
+function XReCallActivityModel:GetH5ActivityCfgById(id)
+    if not XTool.IsNumberValid(id) or id <= 0 then
+        return nil
+    end
+
+    local cfgs = self._ConfigUtil:GetByTableKey(H5TableKey.HoldRegressionH5Activity)
+    return cfgs and cfgs[id] or nil
+end
+
 function XReCallActivityModel:ClearPrivate()
     --这里执行内部数据清理
     --XLog.Error("请对内部数据进行清理")
@@ -114,6 +175,9 @@ function XReCallActivityModel:ResetAll()
     --XLog.Error("重登数据清理")
     self.taskList = {}
     self.ignoreChannelIds = {}
+    self._H5ActivityId = nil
+    self._H5RedPointActivityId = nil
+    self._H5RedPointShow = false
 end
 
 function XReCallActivityModel:SetRecallData(data)
@@ -245,8 +309,9 @@ end
 
 function XReCallActivityModel:GetClientConfigReCallNumber(key, index)
     index = index or 1
-    
-    local cfg = self:GetReCallTableClientConfigByKey(key)
+
+    -- noTips=true：Key 缺失时静默返回0，由调用方兜底
+    local cfg = self:GetReCallTableClientConfigByKey(key, true)
 
     if cfg and not XTool.IsTableEmpty(cfg.Values) then
         local valStr = cfg.Values[index]

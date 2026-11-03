@@ -1,0 +1,3987 @@
+{
+    "Id": 6001,
+    "Name": null,
+    "IdRangeSeqNo": 28,
+    "CollectableSceneObjectCount": 10,
+    "Spots": {},
+    "Zones": {},
+    "SceneObjects": {
+        "2800001": {
+            "Id": 2800001,
+            "GroupId": 6001,
+            "BaseId": 52,
+            "Position": {
+                "x": 65.25121,
+                "y": 207.683,
+                "z": 999.1003
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 1.219066,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": true,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": {
+                "InitHide": false,
+                "UseVarComponent": false,
+                "LoadPlatformFlag": 0,
+                "EntityType": 0,
+                "LoadCondition": null,
+                "UnLoadCondition": null,
+                "BornEffect": null,
+                "LoadEffect": null,
+                "DestroyEffect": null,
+                "Scale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                }
+            },
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800002": {
+            "Id": 2800002,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 364.6906,
+                "y": 126.9353,
+                "z": 153.9776
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 43.19477,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800007,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2002,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 2
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800003": {
+            "Id": 2800003,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 355.2356,
+                "y": 211.4785,
+                "z": 168.7729
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 89.2222,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800010,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2003,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 3
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800004": {
+            "Id": 2800004,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 339.3513,
+                "y": 218.9192,
+                "z": 190.02
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 180.6546,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800009,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2003,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 3
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800005": {
+            "Id": 2800005,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 344.87,
+                "y": 285.879,
+                "z": 192.158
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800008,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2005,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 5
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800006": {
+            "Id": 2800006,
+            "GroupId": 6001,
+            "BaseId": 116,
+            "Position": {
+                "x": 278.84,
+                "y": 289.39,
+                "z": 276.63
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.6407323,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800001,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 2
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 20003,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTreasureBoxScanAbility",
+                                    "ScanConfigId": 4,
+                                    "EnableMask": true,
+                                    "MaskMatchType": 0,
+                                    "ScanMask": 5
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 3,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 5
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16001,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                    "DramaCaptionName": "Caption302015",
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": "",
+                "DramaCaptionName": "",
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 2.719062,
+            "BubbleName": "",
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": "",
+            "TeleporterComponent": {
+                "ActivateMode": 1,
+                "DefaultActive": false,
+                "InactiveOptionId": 0,
+                "ActiveOptionId": 1,
+                "InactiveAnimation": "SG_Com_JH_006Teleporter_Lock_Loop",
+                "ActivatingAnimation": "SG_Com_JH_006Teleporter_Lock_Start",
+                "ActiveAnimation": "SG_Com_JH_006Teleporter_Lock_UnLockLoop",
+                "InactiveEffect": "FxBigWorldTeleporter01",
+                "ActivatingEffect": "FxBigWorldTeleporter02",
+                "ActiveEffect": "FxBigWorldTeleporter03",
+                "ActiveCueId": 5500006
+            },
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800007": {
+            "Id": 2800007,
+            "GroupId": 6001,
+            "BaseId": 116,
+            "Position": {
+                "x": 374.29,
+                "y": 211.4732,
+                "z": 163.45
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 91.33411,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800002,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 2
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 20003,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTreasureBoxScanAbility",
+                                    "ScanConfigId": 4,
+                                    "EnableMask": true,
+                                    "MaskMatchType": 0,
+                                    "ScanMask": 3
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 3,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 5
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16001,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                    "DramaCaptionName": "Caption302015",
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": "",
+                "DramaCaptionName": "",
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 2.719062,
+            "BubbleName": "",
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": "",
+            "TeleporterComponent": {
+                "ActivateMode": 1,
+                "DefaultActive": false,
+                "InactiveOptionId": 0,
+                "ActiveOptionId": 1,
+                "InactiveAnimation": "SG_Com_JH_006Teleporter_Lock_Loop",
+                "ActivatingAnimation": "SG_Com_JH_006Teleporter_Lock_Start",
+                "ActiveAnimation": "SG_Com_JH_006Teleporter_Lock_UnLockLoop",
+                "InactiveEffect": "FxBigWorldTeleporter01",
+                "ActivatingEffect": "FxBigWorldTeleporter02",
+                "ActiveEffect": "FxBigWorldTeleporter03",
+                "ActiveCueId": 5500006
+            },
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800008": {
+            "Id": 2800008,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 237.32,
+                "y": 292.9425,
+                "z": 254.31
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800011,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2005,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 5
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800009": {
+            "Id": 2800009,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 235.99,
+                "y": 274.84,
+                "z": 255.44
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 90.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800012,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2005,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 5
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800010": {
+            "Id": 2800010,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 367.708,
+                "y": 293.56,
+                "z": 289.186
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 180.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800013,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2005,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 5
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800011": {
+            "Id": 2800011,
+            "GroupId": 6001,
+            "BaseId": 116,
+            "Position": {
+                "x": 321.514,
+                "y": 289.1711,
+                "z": 237.492
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800003,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 2
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 20003,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTreasureBoxScanAbility",
+                                    "ScanConfigId": 4,
+                                    "EnableMask": true,
+                                    "MaskMatchType": 0,
+                                    "ScanMask": 5
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 3,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 5
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16001,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                    "DramaCaptionName": "Caption302015",
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": "",
+                "DramaCaptionName": "",
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 2.719062,
+            "BubbleName": "",
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": "",
+            "TeleporterComponent": {
+                "ActivateMode": 1,
+                "DefaultActive": false,
+                "InactiveOptionId": 0,
+                "ActiveOptionId": 1,
+                "InactiveAnimation": "SG_Com_JH_006Teleporter_Lock_Loop",
+                "ActivatingAnimation": "SG_Com_JH_006Teleporter_Lock_Start",
+                "ActiveAnimation": "SG_Com_JH_006Teleporter_Lock_UnLockLoop",
+                "InactiveEffect": "FxBigWorldTeleporter01",
+                "ActivatingEffect": "FxBigWorldTeleporter02",
+                "ActiveEffect": "FxBigWorldTeleporter03",
+                "ActiveCueId": 5500006
+            },
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800012": {
+            "Id": 2800012,
+            "GroupId": 6001,
+            "BaseId": 116,
+            "Position": {
+                "x": 554.6307,
+                "y": 199.8527,
+                "z": 265.1029
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800004,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 5
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16001,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                    "DramaCaptionName": "Caption302015",
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 3,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 2
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 20003,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTreasureBoxScanAbility",
+                                    "ScanConfigId": 4,
+                                    "EnableMask": true,
+                                    "MaskMatchType": 0,
+                                    "ScanMask": 6
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 2.719062,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": {
+                "ActivateMode": 1,
+                "DefaultActive": false,
+                "InactiveOptionId": 0,
+                "ActiveOptionId": 1,
+                "InactiveAnimation": "SG_Com_JH_006Teleporter_Lock_Loop",
+                "ActivatingAnimation": "SG_Com_JH_006Teleporter_Lock_Start",
+                "ActiveAnimation": "SG_Com_JH_006Teleporter_Lock_UnLockLoop",
+                "InactiveEffect": "FxBigWorldTeleporter01",
+                "ActivatingEffect": "FxBigWorldTeleporter02",
+                "ActiveEffect": "FxBigWorldTeleporter03",
+                "ActiveCueId": 5500006
+            },
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800013": {
+            "Id": 2800013,
+            "GroupId": 6001,
+            "BaseId": 116,
+            "Position": {
+                "x": 258.0322,
+                "y": 114.6806,
+                "z": 129.5515
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800005,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 2
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 20003,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTreasureBoxScanAbility",
+                                    "ScanConfigId": 4,
+                                    "EnableMask": true,
+                                    "MaskMatchType": 0,
+                                    "ScanMask": 1
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 3,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 5
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16001,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                    "DramaCaptionName": "Caption302015",
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": "",
+                "DramaCaptionName": "",
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 2.719062,
+            "BubbleName": "",
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": "",
+            "TeleporterComponent": {
+                "ActivateMode": 1,
+                "DefaultActive": false,
+                "InactiveOptionId": 0,
+                "ActiveOptionId": 1,
+                "InactiveAnimation": "SG_Com_JH_006Teleporter_Lock_Loop",
+                "ActivatingAnimation": "SG_Com_JH_006Teleporter_Lock_Start",
+                "ActiveAnimation": "SG_Com_JH_006Teleporter_Lock_UnLockLoop",
+                "InactiveEffect": "FxBigWorldTeleporter01",
+                "ActivatingEffect": "FxBigWorldTeleporter02",
+                "ActiveEffect": "FxBigWorldTeleporter03",
+                "ActiveCueId": 5500006
+            },
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800014": {
+            "Id": 2800014,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 241.726,
+                "y": 113.7307,
+                "z": 165.732
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 45.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800014,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2001,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 50.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 1
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800015": {
+            "Id": 2800015,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 298.4179,
+                "y": 126.1191,
+                "z": 142.045
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 90.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800015,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2002,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 2
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800016": {
+            "Id": 2800016,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 283.2,
+                "y": 114.6984,
+                "z": 164.5
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800017": {
+            "Id": 2800017,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 286.2,
+                "y": 114.6984,
+                "z": 203.72
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800018": {
+            "Id": 2800018,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 268.9,
+                "y": 114.6984,
+                "z": 150.8
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800019": {
+            "Id": 2800019,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 294.3,
+                "y": 126.64,
+                "z": 150.8
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800020": {
+            "Id": 2800020,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 287.2,
+                "y": 283.3,
+                "z": 269.6142
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800021": {
+            "Id": 2800021,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 253.83,
+                "y": 275.412,
+                "z": 257.01
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800022": {
+            "Id": 2800022,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 228.8,
+                "y": 294.21,
+                "z": 269.6142
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800023": {
+            "Id": 2800023,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 271.9,
+                "y": 290.88,
+                "z": 269.6142
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800024": {
+            "Id": 2800024,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 647.5,
+                "y": 203.82,
+                "z": 269.6142
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800025": {
+            "Id": 2800025,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 333.0,
+                "y": 205.27,
+                "z": 173.3
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800026": {
+            "Id": 2800026,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 317.32,
+                "y": 130.06,
+                "z": 162.85
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800027": {
+            "Id": 2800027,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 336.7,
+                "y": 221.79,
+                "z": 161.2
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800028": {
+            "Id": 2800028,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 337.4,
+                "y": 223.49,
+                "z": 181.4
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800029": {
+            "Id": 2800029,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 365.0,
+                "y": 217.09,
+                "z": 171.7
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800030": {
+            "Id": 2800030,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 341.4,
+                "y": 212.47,
+                "z": 163.84
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800031": {
+            "Id": 2800031,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 374.05,
+                "y": 126.53,
+                "z": 162.06
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 179.9997,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800032": {
+            "Id": 2800032,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 344.41,
+                "y": 285.89,
+                "z": 209.7
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800033": {
+            "Id": 2800033,
+            "GroupId": 6001,
+            "BaseId": 50,
+            "Position": {
+                "x": 554.6702,
+                "y": 199.8527,
+                "z": 273.3299
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 179.8723,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800016,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": {
+                "CollectWay": 1,
+                "RewardId": 7000207,
+                "CollectableType": 1,
+                "CourseGroupId": 2006,
+                "CollectCueId": 5600035
+            },
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.6353438,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": {
+                "AutoHide": false,
+                "ShowNavigationPoint": false,
+                "NavigationPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "NavigationPointStyleId": 1,
+                "ShowEffectId": 4,
+                "NoLongerHide": false,
+                "RecoverTime": 30.0,
+                "ScanPlusBeScannedInfoId": 0,
+                "EnableResponseScanMask": true,
+                "ResponseScanMask": 6
+            },
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800034": {
+            "Id": 2800034,
+            "GroupId": 6001,
+            "BaseId": 1,
+            "Position": {
+                "x": 344.187,
+                "y": 212.344,
+                "z": 173.068
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 2800006,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 2,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                                "QuestObjectiveId": 30270203,
+                                                "CheckExitAsComplete": false
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16000,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDrama",
+                                    "DramaName": "Drama_effect",
+                                    "ReferencePos": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "ReferenceRot": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "CombineKey": 0,
+                                    "PlayerNpcTrialId": 0
+                                }
+                            },
+                            {
+                                "ActionType": 19011,
+                                "Params": {
+                                    "$type": "XConfigLevelActionSkipFunction",
+                                    "SkipId": 300101,
+                                    "SkipFunctionType": 2
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 2,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                                "QuestObjectiveId": 30270203,
+                                                "CheckExitAsComplete": false
+                                            },
+                                            "InvertResult": true,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16000,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDrama",
+                                    "DramaName": "Drama_3027_004",
+                                    "ReferencePos": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "ReferenceRot": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "CombineKey": 0,
+                                    "PlayerNpcTrialId": 0
+                                }
+                            },
+                            {
+                                "ActionType": 19011,
+                                "Params": {
+                                    "$type": "XConfigLevelActionSkipFunction",
+                                    "SkipId": 300101,
+                                    "SkipFunctionType": 2
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.5,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2800035": {
+            "Id": 2800035,
+            "GroupId": 6001,
+            "BaseId": 116,
+            "Position": {
+                "x": 296.8869,
+                "y": 126.1177,
+                "z": 174.6532
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": false,
+            "MapPinId": 2800017,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 0,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": null,
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 2,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 10.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 2
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 20003,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsTreasureBoxScanAbility",
+                                    "ScanConfigId": 4,
+                                    "EnableMask": true,
+                                    "MaskMatchType": 0,
+                                    "ScanMask": 2
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    },
+                    {
+                        "Id": 3,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": false,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": "",
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": {
+                            "ConditionLists": [
+                                {
+                                    "Conditions": [
+                                        {
+                                            "CondType": 5,
+                                            "Params": {
+                                                "$type": "XConfigLevelConditionParamsCheckTreasureBoxCollected",
+                                                "OnlyCurrentRegion": true,
+                                                "RemainingCount": 0,
+                                                "CompareType": 5
+                                            },
+                                            "InvertResult": false,
+                                            "TipDescId": null
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                }
+                            ],
+                            "LogicOp": 0
+                        },
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 16001,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                    "DramaCaptionName": "Caption302015",
+                                    "WaitComplete": false,
+                                    "IsSequentialJob": false
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": "",
+                "DramaCaptionName": "",
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 2.719062,
+            "BubbleName": "",
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": "",
+            "TeleporterComponent": {
+                "ActivateMode": 1,
+                "DefaultActive": false,
+                "InactiveOptionId": 0,
+                "ActiveOptionId": 1,
+                "InactiveAnimation": "SG_Com_JH_006Teleporter_Lock_Loop",
+                "ActivatingAnimation": "SG_Com_JH_006Teleporter_Lock_Start",
+                "ActiveAnimation": "SG_Com_JH_006Teleporter_Lock_UnLockLoop",
+                "InactiveEffect": "FxBigWorldTeleporter01",
+                "ActivatingEffect": "FxBigWorldTeleporter02",
+                "ActiveEffect": "FxBigWorldTeleporter03",
+                "ActiveCueId": 5500006
+            },
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        }
+    },
+    "Npcs": {},
+    "Routes": {},
+    "MapPins": {
+        "2800001": {
+            "Id": 2800001,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800006,
+            "NpcPlaceId": 0,
+            "StyleId": 1,
+            "ActivityId": 0,
+            "MapAreaGroupId": 305,
+            "WorldPosition": {
+                "x": 278.84,
+                "y": 289.39,
+                "z": 276.63
+            },
+            "NavigationStyleId": 7,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 278.8176,
+                "y": 289.39,
+                "z": 274.6301
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800002": {
+            "Id": 2800002,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800007,
+            "NpcPlaceId": 0,
+            "StyleId": 1,
+            "ActivityId": 0,
+            "MapAreaGroupId": 303,
+            "WorldPosition": {
+                "x": 374.29,
+                "y": 211.4732,
+                "z": 163.45
+            },
+            "NavigationStyleId": 7,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 372.3371,
+                "y": 211.4732,
+                "z": 165.496
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800003": {
+            "Id": 2800003,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800011,
+            "NpcPlaceId": 0,
+            "StyleId": 1,
+            "ActivityId": 0,
+            "MapAreaGroupId": 305,
+            "WorldPosition": {
+                "x": 321.514,
+                "y": 289.1711,
+                "z": 237.492
+            },
+            "NavigationStyleId": 7,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 319.514,
+                "y": 289.1711,
+                "z": 237.492
+            },
+            "TeleportEulerAngleY": 45.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800004": {
+            "Id": 2800004,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800012,
+            "NpcPlaceId": 0,
+            "StyleId": 1,
+            "ActivityId": 0,
+            "MapAreaGroupId": 306,
+            "WorldPosition": {
+                "x": 554.6307,
+                "y": 199.8527,
+                "z": 265.1029
+            },
+            "NavigationStyleId": 7,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 554.6307,
+                "y": 199.8527,
+                "z": 269.1029
+            },
+            "TeleportEulerAngleY": 90.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800005": {
+            "Id": 2800005,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800013,
+            "NpcPlaceId": 0,
+            "StyleId": 1,
+            "ActivityId": 0,
+            "MapAreaGroupId": 301,
+            "WorldPosition": {
+                "x": 258.0322,
+                "y": 114.6806,
+                "z": 129.5515
+            },
+            "NavigationStyleId": 7,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 258.0322,
+                "y": 114.6806,
+                "z": 132.5515
+            },
+            "TeleportEulerAngleY": 90.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800006": {
+            "Id": 2800006,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800034,
+            "NpcPlaceId": 0,
+            "StyleId": 30,
+            "ActivityId": 0,
+            "MapAreaGroupId": 303,
+            "WorldPosition": {
+                "x": 344.187,
+                "y": 212.344,
+                "z": 173.068
+            },
+            "NavigationStyleId": 25,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 345.187,
+                "y": 211.344,
+                "z": 173.068
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 50010412,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": true,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800007": {
+            "Id": 2800007,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800002,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 302,
+            "WorldPosition": {
+                "x": 364.6906,
+                "y": 126.9353,
+                "z": 153.9776
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800008": {
+            "Id": 2800008,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800005,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 305,
+            "WorldPosition": {
+                "x": 344.87,
+                "y": 285.879,
+                "z": 192.158
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800009": {
+            "Id": 2800009,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800004,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 303,
+            "WorldPosition": {
+                "x": 339.3513,
+                "y": 218.9192,
+                "z": 190.02
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": -0.001739502,
+                "y": 0.0,
+                "z": -0.1910248
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800010": {
+            "Id": 2800010,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800003,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 303,
+            "WorldPosition": {
+                "x": 355.2356,
+                "y": 211.4785,
+                "z": 168.7729
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 6.103516e-05,
+                "y": 0.0,
+                "z": 1.525879e-05
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800011": {
+            "Id": 2800011,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800008,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 305,
+            "WorldPosition": {
+                "x": 237.32,
+                "y": 292.9425,
+                "z": 254.31
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800012": {
+            "Id": 2800012,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800009,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 305,
+            "WorldPosition": {
+                "x": 235.99,
+                "y": 274.84,
+                "z": 255.44
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": -0.001113892,
+                "y": 0.0,
+                "z": -0.001098633
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800013": {
+            "Id": 2800013,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800010,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 305,
+            "WorldPosition": {
+                "x": 367.708,
+                "y": 293.56,
+                "z": 289.186
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800014": {
+            "Id": 2800014,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800014,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 301,
+            "WorldPosition": {
+                "x": 241.726,
+                "y": 113.7307,
+                "z": 165.732
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": 1.525879e-05,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800015": {
+            "Id": 2800015,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800015,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 302,
+            "WorldPosition": {
+                "x": 298.4179,
+                "y": 126.1191,
+                "z": 142.045
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": -0.00112915,
+                "y": 0.0,
+                "z": -0.0005493164
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800016": {
+            "Id": 2800016,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800033,
+            "NpcPlaceId": 0,
+            "StyleId": 25,
+            "ActivityId": 0,
+            "MapAreaGroupId": 306,
+            "WorldPosition": {
+                "x": 554.6702,
+                "y": 199.8527,
+                "z": 273.3299
+            },
+            "NavigationStyleId": 0,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": false,
+            "TeleportPosition": {
+                "x": -0.001098633,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": false,
+            "RetainAfterRefDestroyed": false
+        },
+        "2800017": {
+            "Id": 2800017,
+            "GroupId": 6001,
+            "SceneObjectPlaceId": 2800035,
+            "NpcPlaceId": 0,
+            "StyleId": 1,
+            "ActivityId": 0,
+            "MapAreaGroupId": 302,
+            "WorldPosition": {
+                "x": 296.8869,
+                "y": 126.1177,
+                "z": 174.6532
+            },
+            "NavigationStyleId": 7,
+            "NavigationDisplayOffset": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "TeleportEnable": true,
+            "TeleportPosition": {
+                "x": 297.8869,
+                "y": 126.1177,
+                "z": 175.6532
+            },
+            "TeleportEulerAngleY": 0.0,
+            "TeleportLevelId": 0,
+            "ConditionId": 0,
+            "AiMemoryGroupId": 0,
+            "ControlledByMapSwitch": false,
+            "DontNeedPathPrompt": false,
+            "CanInteract": true,
+            "RetainAfterRefDestroyed": false
+        }
+    },
+    "RandomAtmosphereNpcGroupIds": [],
+    "Folders": {
+        "2800001": {
+            "Id": 2800001,
+            "Name": "宝箱",
+            "GroupId": 6001,
+            "ObjectType": 2,
+            "ObjectIds": [
+                2800002,
+                2800005,
+                2800004,
+                2800003,
+                2800008,
+                2800009,
+                2800010,
+                2800014,
+                2800015,
+                2800033
+            ],
+            "LoadCondition": null,
+            "UnLoadCondition": null
+        },
+        "2800002": {
+            "Id": 2800002,
+            "Name": "信标",
+            "GroupId": 6001,
+            "ObjectType": 2,
+            "ObjectIds": [
+                2800011,
+                2800012,
+                2800013,
+                2800006,
+                2800007,
+                2800035
+            ],
+            "LoadCondition": null,
+            "UnLoadCondition": null
+        },
+        "2800003": {
+            "Id": 2800003,
+            "Name": "小地图-区域名",
+            "GroupId": 6001,
+            "ObjectType": 2,
+            "ObjectIds": [
+                2800016,
+                2800017,
+                2800018,
+                2800019,
+                2800020,
+                2800021,
+                2800022,
+                2800023,
+                2800024,
+                2800025,
+                2800026,
+                2800027,
+                2800028,
+                2800029,
+                2800030,
+                2800031,
+                2800032
+            ],
+            "LoadCondition": null,
+            "UnLoadCondition": null
+        },
+        "2800004": {
+            "Id": 2800004,
+            "Name": "终端室终端",
+            "GroupId": 6001,
+            "ObjectType": 2,
+            "ObjectIds": [
+                2800034
+            ],
+            "LoadCondition": null,
+            "UnLoadCondition": null
+        }
+    }
+}

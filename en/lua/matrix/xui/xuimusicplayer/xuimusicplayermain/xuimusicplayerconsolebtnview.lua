@@ -170,7 +170,7 @@ function XUiMusicPlayerConsoleBtnView:OnBtnStopMusicClick(eventData)
     self:_DispatchConsoleBtnClick()
 end
 
-
+ 
  
 function XUiMusicPlayerConsoleBtnView:_DispatchConsoleBtnClick()
     self._Control:DispatchEvent(XMVCA.XMusicPlayer.EventIds.EVENT_VIEW_CONSOLE_BTN_CLICK)
@@ -184,25 +184,24 @@ end
 function XUiMusicPlayerConsoleBtnView:_SetEvent(flag)
     local EventIds = XMVCA.XMusicPlayer.EventIds
     if flag then
-        self._TickScheduleId = XScheduleManager.ScheduleForever(function()
-            self:_Tick()
-        end, 100, 0)
+        XScheduleManagerPro.ScheduleForever(self._OnTickScheduleCb, self, 100, 0)
         self._Control:AddEventListener(EventIds.EVENT_VIEW_UPDATE_STATE, self._OnMainViewStatusChange, self)
         self._Control:AddEventListener(EventIds.EVENT_CURRENT_PLAY_MUSICLISTTYPE_CHANGE, self._OnCurPlayListTypeChange, self)
         self._Control:AddEventListener(EventIds.EVENT_PLAYER_MUSIC_CHANGE, self._OnCurPlayMusicChange, self)
         self._Control:AddEventListener(EventIds.EVENT_CHANGE_UI_COLOR_STYLE, self._OnUIColorStyleChange, self)
         self._Control:AddEventListener(EventIds.EVENT_PLAYER_PLAY_STATE_CHANGE, self._OnPlayStateChange, self)
     else
-        if self._TickScheduleId then
-            XScheduleManager.UnSchedule(self._TickScheduleId)
-            self._TickScheduleId = nil
-        end
+    XScheduleManagerPro.UnSchedule(self._OnTickScheduleCb, self)
         self._Control:RemoveEventListener(EventIds.EVENT_VIEW_UPDATE_STATE, self._OnMainViewStatusChange, self)
         self._Control:RemoveEventListener(EventIds.EVENT_CURRENT_PLAY_MUSICLISTTYPE_CHANGE, self._OnCurPlayListTypeChange, self)
         self._Control:RemoveEventListener(EventIds.EVENT_PLAYER_MUSIC_CHANGE, self._OnCurPlayMusicChange, self)
         self._Control:RemoveEventListener(EventIds.EVENT_CHANGE_UI_COLOR_STYLE, self._OnUIColorStyleChange, self)
         self._Control:RemoveEventListener(EventIds.EVENT_PLAYER_PLAY_STATE_CHANGE, self._OnPlayStateChange, self)
     end
+end
+
+function XUiMusicPlayerConsoleBtnView:_OnTickScheduleCb()
+    self:_Tick()
 end
 
 function XUiMusicPlayerConsoleBtnView:_OnUIColorStyleChange()
@@ -260,7 +259,6 @@ function XUiMusicPlayerConsoleBtnView:_OnCurPlayMusicChange()
     self:_RefreshPlaylistTip()
 end
 ---endregion
-
 
 function XUiMusicPlayerConsoleBtnView:_Refresh()
     self:_RefreshPlayBtnState()

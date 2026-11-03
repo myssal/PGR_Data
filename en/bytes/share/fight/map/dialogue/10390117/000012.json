@@ -1,0 +1,107 @@
+{
+    "StageId": 10390117,
+    "GraphId": 12,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 0.0,
+            "EditPosY": 0.0,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeMovieTalk",
+            "PrefabId": 0,
+            "DataCount": 2,
+            "CloseWhenEnd": true,
+            "MainTexts": [
+                2001,
+                2002
+            ],
+            "CVIDs": [
+                0,
+                100015972
+            ],
+            "ShowSkipButton": [
+                false,
+                false
+            ],
+            "ShowNextButton": [
+                true,
+                true
+            ],
+            "NextButtonDelay": [
+                0.0,
+                0.0
+            ],
+            "AutoNextTime": [
+                0.0,
+                0.0
+            ],
+            "IconStayLeft": [
+                false,
+                true
+            ],
+            "JustOneIcon": [
+                true,
+                true
+            ],
+            "ActorIcon": [
+                500678,
+                501217
+            ],
+            "ConvertIcon": [
+                false,
+                false
+            ],
+            "ActorName": [
+                1001,
+                1002
+            ],
+            "FaceExpression": [
+                0,
+                0
+            ],
+            "PlayAdditionNodes": [
+                [],
+                []
+            ],
+            "NodeType": "XTableDGNodeMovieTalk",
+            "Id": 2,
+            "EditPosX": 264.0,
+            "EditPosY": -8.0,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#500081",
+            "Value": 999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 504.0,
+            "EditPosY": 24.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

@@ -1,0 +1,131 @@
+{
+    "FileID": 5546845595775257690,
+    "Name": "Mo1SinmaidMd010001RM",
+    "GameObjects": [
+        {
+            "FileID": 5546845595775257690,
+            "Name": "Mo1SinmaidMd010001RM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": -1834503942469673207,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.28,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.4,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 32880628406891732,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 5169645497402561470,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            9044148718066619176
+                        ],
+                        "MarkCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5546845595774767226,
+                    "Parent": 5546845595774767226,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5546845595775257646,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5546845595774767182,
+                    "Parent": 5546845595774767226,
+                    "LocalPosition": {
+                        "x": -8.456408e-07,
+                        "y": 1.746269,
+                        "z": -0.01632659
+                    },
+                    "LocalRotation": {
+                        "x": -0.5260929,
+                        "y": 0.4724675,
+                        "z": 0.5260929,
+                        "w": -0.472469
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 9044148718066619176,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3069328321864049388,
+                    "Parent": 5546845595774767226,
+                    "LocalPosition": {
+                        "x": -4.395842e-07,
+                        "y": 1.576429,
+                        "z": 0.1119486
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001991,
+                        "y": 0.4998002,
+                        "z": 0.500199,
+                        "w": -0.4998016
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 0.9999997
+                    }
+                }
+            ]
+        }
+    ]
+}

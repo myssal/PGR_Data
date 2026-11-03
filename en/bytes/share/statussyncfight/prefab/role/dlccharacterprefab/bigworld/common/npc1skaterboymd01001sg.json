@@ -1,0 +1,104 @@
+{
+    "FileID": 681808888570058400,
+    "Name": "Npc1SkaterboyMd01001SG",
+    "GameObjects": [
+        {
+            "FileID": 681808888570058400,
+            "Name": "Npc1SkaterboyMd01001SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 6490869375949601932,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 754978275295535140,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 3801576961450508474,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            6409888217852930027
+                        ],
+                        "MarkCase": [],
+                        "WeaponCase1": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 681808888570022528,
+                    "Parent": 681808888570022528,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6409888217852930027,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 4089088871444647892,
+                    "Parent": 681808888570022528,
+                    "LocalPosition": {
+                        "x": -8.9407e-08,
+                        "y": 1.884637,
+                        "z": 0.3526027
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001994,
+                        "y": 0.4997998,
+                        "z": 0.5001994,
+                        "w": -0.4998013
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 0.9999997
+                    }
+                }
+            ]
+        }
+    ]
+}

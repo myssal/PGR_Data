@@ -184,6 +184,16 @@ local type = {
     CONDITION_REGRESSION3_MAIN = "XRedPointConditionRegression3Main", --主界面
     CONDITION_REGRESSION3_SURVEY = "XRedPointConditionRegression3Survey", --问卷
     CONDITION_REGRESSION3_GIFT_SHOP = "XRedPointConditionRegression3GiftShop", --礼品商店
+    --回归4期活动
+    CONDITION_REGRESSION4_ALL = "XRedPointConditionRegression4All", --活动入口
+    CONDITION_REGRESSION4_SIGN = "XRedPointConditionRegression4Sign", --签到
+    CONDITION_REGRESSION4_PASSPORT = "XRedPointConditionRegression4Passport", --战令
+    CONDITION_REGRESSION4_TASK = "XRedPointConditionRegression4Task", --任务
+    CONDITION_REGRESSION4_SHOP = "XRedPointConditionRegression4Shop", --商店
+    CONDITION_REGRESSION4_MAIN = "XRedPointConditionRegression4Main", --主界面
+    CONDITION_REGRESSION4_SURVEY = "XRedPointConditionRegression4Survey", --问卷
+    CONDITION_REGRESSION4_GIFT_SHOP = "XRedPointConditionRegression4GiftShop", --礼品商店
+    CONDITION_REGRESSION4_BOOST = "XRedPointConditionRegression4Boost", --回归助力问卷/攻略入口
     -- 公会相关红点
     CONDITION_GUILD_MEMBER = "XRedPointConditionGuildMember", --公会成员相关红点
     CONDITION_GUILD_INFO = "XRedPointConditionGuildInformation", --公会主界面信息红点
@@ -484,6 +494,7 @@ local type = {
     CONDITION_SKIN_VOTE_ENTRANCE = "XRedPointConditionSkinVoteEntrance", -- 活动入口
     --餐厅
     CONDITION_RESTAURANT_ENTRANCE = "XRedPointConditionRestaurantEntrance", --活动入口
+    CONDITION_SKY_TOWER_ENTRANCE = "XRedPointConditionSkyTowerEntrance", --活动入口
     -- 本我回廊（角色塔）
     CONDITION_CHARACTER_TOWER_ENTRANCE = "XRedPointConditionCharacterTowerEntrance", -- 活动入口
     --DLC分包下载
@@ -623,6 +634,7 @@ local type = {
     CONDITION_RECALL_ENTRANCE = "XRedPointConditionReCallEntrance",
     CONDITION_RECALL_REWARD = "XRedPointConditionReCallReward",
     CONDITION_RECALL_INVITE = "XRedPointConditionReCallInvite",
+    CONDITION_RECALL_H5_RED_POINT = "XRedPointConditionReCallH5RedPoint",
     
     -- 3.1可肝卡池
     CONDITION_GACHACANLIVER_MAIN = "XGachaCanLiver/XRedPointGachaCanLiverMain", -- 总蓝点
@@ -733,6 +745,9 @@ local type = {
     CONDITION_PUNISHAAR_STAGE = "XPunishaar/XRedPointPunishaarStage",
     CONDITION_PUNISHAAR_TASK = "XPunishaar/XRedPointPunishaarTask",
     CONDITION_PUNISHAAR_COLLECTION = "XPunishaar/XRedPointPunishaarCollection",
+
+    --周年预热入口红点
+    CONDITION_ANNIVERSARY_PREHEATING_ENTRANCE = "XRedPointConditionAnniversaryPreHeatingEntrance",
 }
 XRedPointConditions.Conditions = type
 

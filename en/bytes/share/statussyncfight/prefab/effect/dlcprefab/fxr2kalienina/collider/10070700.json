@@ -1,0 +1,60 @@
+{
+    "FileID": 6402026611752709924,
+    "Name": "10070700",
+    "GameObjects": [
+        {
+            "FileID": 6402026611752709924,
+            "Name": "10070700",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UMissile",
+                    "FileID": 8201487937136878048
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 7345287322917953679,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.8,
+                            "z": 4.0
+                        },
+                        {
+                            "x": 0.37,
+                            "y": 1.5,
+                            "z": 8.0
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2839867313513639165,
+                    "Parent": 2839867313513639165,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0523359,
+                        "z": 0.0,
+                        "w": 0.9986295
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

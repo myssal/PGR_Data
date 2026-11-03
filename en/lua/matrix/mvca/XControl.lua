@@ -203,6 +203,7 @@ end
 
 function XControl:Release()
     self._IsRelease = true
+    self:RemoveUiBlockAll()
     if self:UseUiStackOperationRef() then
         CsXGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_REMOVE_STACK_OPERATION, self._OnRemoveStackOperationHandler)
         self._OnRemoveStackOperationHandler = nil
@@ -235,6 +236,7 @@ function XControl:Release()
     self._MainControl = nil
     self._TabConfig = nil
     self:OnRelease()
+    XScheduleManagerPro.UnScheduleAllByHandlerObject(self) -- 兜底回收该节点名下所有 Pro 定时器，不建议故意不回收
     if IsWindowsEditor then
         WeakRefCollector.AddRef(WeakRefCollector.Type.Control, self)
     end
@@ -243,6 +245,7 @@ end
 ---热重载的释放得特殊处理
 function XControl:_HotReloadRelease()
     self._IsRelease = true
+    self:RemoveUiBlockAll()
     self:RemoveAgencyEvent()
     self._RefUi = nil
     self._RefUiStackOperation = nil
@@ -255,6 +258,7 @@ function XControl:_HotReloadRelease()
     self._SubControls = nil
     self._MainControl = nil
     self:OnRelease()
+    XScheduleManagerPro.UnScheduleAllByHandlerObject(self) -- 兜底回收该节点名下所有 Pro 定时器，不建议故意不回收
     if IsWindowsEditor then
         WeakRefCollector.AddRef(WeakRefCollector.Type.Control, self)
     end
@@ -384,6 +388,21 @@ function XControl:GetConfigInst()
         end
     end
     return self._TabConfig
+end
+
+function XControl:AddUiBlock(uiBlockType)
+    if self._IsRelease then
+        return
+    end
+    XMVCA:AddUiBlock(uiBlockType, self)
+end
+
+function XControl:RemoveUiBlock(uiBlockType)
+    XMVCA:RemoveUiBlock(uiBlockType, self)
+end
+
+function XControl:RemoveUiBlockAll()
+    XMVCA:RemoveUiBlockAll(self)
 end
 
 --endregion

@@ -1,0 +1,131 @@
+{
+    "FileID": 3014042768885797278,
+    "Name": "Mb1MonzanoMd010001RM",
+    "GameObjects": [
+        {
+            "FileID": 3014042768885797278,
+            "Name": "Mb1MonzanoMd010001RM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 5786233720109108478,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 3583418470682322322,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 7123687742311146,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "MarkCase": [],
+                        "HitCase": [
+                            3417658523922817815
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3014042768885564862,
+                    "Parent": 3014042768885564862,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3014042768885800710,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3014042768885564198,
+                    "Parent": 3014042768885564862,
+                    "LocalPosition": {
+                        "x": -7.954838e-07,
+                        "y": 1.858915,
+                        "z": 0.02302992
+                    },
+                    "LocalRotation": {
+                        "x": -0.5406345,
+                        "y": 0.4557562,
+                        "z": 0.5406344,
+                        "w": -0.4557578
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999996
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3417658523922817815,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 4715175640036597248,
+                    "Parent": 3014042768885564862,
+                    "LocalPosition": {
+                        "x": -3.326166e-07,
+                        "y": 1.715055,
+                        "z": 0.2242662
+                    },
+                    "LocalRotation": {
+                        "x": -0.500199,
+                        "y": 0.4998001,
+                        "z": 0.5001992,
+                        "w": -0.4998015
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        }
+    ]
+}

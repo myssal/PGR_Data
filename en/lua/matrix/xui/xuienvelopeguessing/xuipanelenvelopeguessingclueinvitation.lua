@@ -71,10 +71,7 @@ function XUiPanelEnvelopeGuessingClueInvitation:OnEnable()
 end
 
 function XUiPanelEnvelopeGuessingClueInvitation:RandomSelect()
-    if self._RandomSelectSchedule then
-        XScheduleManager.UnSchedule(self._RandomSelectSchedule)
-        self._RandomSelectSchedule = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnRefreshParallaxScheduleCb, self)
 
     XLuaUiManager.SetMask(true)
 
@@ -88,12 +85,7 @@ function XUiPanelEnvelopeGuessingClueInvitation:RandomSelect()
     self._DynTable.Imp.LerpDuration = duration / 1000.0
     self._DynTable.Imp:TweenToIndex(startIndex + distance)
 
-    self._RandomSelectSchedule = XScheduleManager.ScheduleOnce(function()
-        self._RandomSelectSchedule = nil
-        XLuaUiManager.SetMask(false)
-        self._DynTable.Imp.LerpDuration = self._DefaultLerpDuration
-        self:_RefreshParallax()
-    end, duration)
+    XScheduleManagerPro.ScheduleOnce(self._OnRefreshParallaxScheduleCb, self, duration)
 end
 
 ---@field grid XUiPanelEnvelopeGuessingEnvelopeCard
@@ -167,6 +159,12 @@ function XUiPanelEnvelopeGuessingClueInvitation:_OpenEnvelope(fastOpen)
             XSaveTool.SaveData(self._Control:GetPrevOpenedEnvelopeStorageKey(), envelope.Id)
         end)
     end
+end
+
+function XUiPanelEnvelopeGuessingClueInvitation:_OnRefreshParallaxScheduleCb()
+    self.XLuaUiManager.SetMask(false)
+    self._DynTable.Imp.LerpDuration = self._DefaultLerpDuration
+    self:_RefreshParallax()
 end
 
 return XUiPanelEnvelopeGuessingClueInvitation

@@ -1,0 +1,77 @@
+{
+    "StageId": 10390101,
+    "GraphId": 5,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 0.0,
+            "EditPosY": 0.0,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 1001,
+            "Text": 2001,
+            "Duration": 4.5,
+            "CVID": 100015920,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 2,
+            "EditPosX": 264.0,
+            "EditPosY": -8.0,
+            "OutNodes": [
+                4
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 1001,
+            "Text": 2002,
+            "Duration": 5.6,
+            "CVID": 100015921,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 3,
+            "EditPosX": 680.0,
+            "EditPosY": 152.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                4
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 90,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 4,
+            "EditPosX": 424.0,
+            "EditPosY": 200.0,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

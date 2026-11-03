@@ -1,0 +1,779 @@
+{
+    "FileID": 5925868637318880026,
+    "Name": "COLLIDER_MON_8053_DiBo",
+    "GameObjects": [
+        {
+            "FileID": 5925868637318880026,
+            "Name": "COLLIDER_MON_8053_DiBo",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UAnnulusMissile",
+                    "FileID": 3189237285954412851,
+                    "Accuracy": 14,
+                    "Direction": 0,
+                    "OuterRadius": 0.9,
+                    "AnnulusWidth": 0.32,
+                    "Height": 0.5,
+                    "AnnulusWidthChangeSpeed": 0.0,
+                    "AnnulusWidthChangeAcceleration": 0.0,
+                    "AnnulusWidthChangeSpeedRange": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "AnnulusWidthChangeStartEndTime": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "OuterRadiusChangeSpeed": 5.5,
+                    "OuterRadiusChangeAcceleration": 0.0,
+                    "OuterRadiusChangeSpeedRange": {
+                        "x": 0.0,
+                        "y": 8.0
+                    },
+                    "OuterRadiusChangeStartEndTime": {
+                        "x": 0.1,
+                        "y": 6.0
+                    },
+                    "BoxColliders": [
+                        7692928145748064211,
+                        5725711991366819362,
+                        8585549469255558072,
+                        3626920259735238295,
+                        1917072481793935530,
+                        1887943265429181591,
+                        3699033224562074967,
+                        4850007062274467294,
+                        6084660969730069064,
+                        2803827154882302885,
+                        3473725988344346544,
+                        3743530698560376954,
+                        3428597237386738488,
+                        7147693166897211823
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5242875514336243354,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2230528803525168324,
+            "Name": "AnnulusCollider_child0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7692928145748064211,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 672237235990047963,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.25,
+                        "z": 0.7174351
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0,
+                        "w": 0.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7688909270404696903,
+            "Name": "AnnulusCollider_child1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 5725711991366819362,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1205612764798196679,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.3112834,
+                        "y": 0.25,
+                        "z": 0.6463867
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.974928,
+                        "z": 0.0,
+                        "w": -0.222521
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1944550565704231380,
+            "Name": "AnnulusCollider_child2",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 8585549469255558072,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3856229096246966130,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.5609134,
+                        "y": 0.25,
+                        "z": 0.4473135
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.9009689,
+                        "z": 0.0,
+                        "w": -0.4338837
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1840594168891971073,
+            "Name": "AnnulusCollider_child3",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3626920259735238295,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6121864936169278012,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.6994475,
+                        "y": 0.25,
+                        "z": 0.1596443
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.7818316,
+                        "z": 0.0,
+                        "w": 0.6234898
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8357128502415360945,
+            "Name": "AnnulusCollider_child4",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 1917072481793935530,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5280719135299366563,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.6994475,
+                        "y": 0.25,
+                        "z": -0.1596444
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.6234898,
+                        "z": -0.0,
+                        "w": 0.7818315
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5825178533755558092,
+            "Name": "AnnulusCollider_child5",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 1887943265429181591,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2672642768089987647,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.5609134,
+                        "y": 0.25,
+                        "z": -0.4473135
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.4338837,
+                        "z": -0.0,
+                        "w": 0.9009689
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3992194632726974412,
+            "Name": "AnnulusCollider_child6",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3699033224562074967,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7910933858756063916,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": 0.3112833,
+                        "y": 0.25,
+                        "z": -0.6463867
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.2225209,
+                        "z": -0.0,
+                        "w": 0.974928
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3877112528756250570,
+            "Name": "AnnulusCollider_child7",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 4850007062274467294,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 696196917954967127,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -6.272017e-08,
+                        "y": 0.25,
+                        "z": -0.7174351
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 4.371139e-08,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5472425182733921618,
+            "Name": "AnnulusCollider_child8",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6084660969730069064,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1352404866578324764,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -0.3112834,
+                        "y": 0.25,
+                        "z": -0.6463867
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.222521,
+                        "z": 0.0,
+                        "w": 0.974928
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5236116695947647376,
+            "Name": "AnnulusCollider_child9",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2803827154882302885,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5524169830287782782,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -0.5609134,
+                        "y": 0.25,
+                        "z": -0.4473133
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.4338839,
+                        "z": 0.0,
+                        "w": 0.9009688
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2929632912920331188,
+            "Name": "AnnulusCollider_child10",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3473725988344346544,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2873584502672223491,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -0.6994475,
+                        "y": 0.25,
+                        "z": -0.1596444
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.6234898,
+                        "z": 0.0,
+                        "w": 0.7818315
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1238317916483855558,
+            "Name": "AnnulusCollider_child11",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3743530698560376954,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1338295767087600189,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -0.6994475,
+                        "y": 0.25,
+                        "z": 0.1596444
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.7818316,
+                        "z": 0.0,
+                        "w": 0.6234897
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 1424813035300937751,
+            "Name": "AnnulusCollider_child12",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3428597237386738488,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3900710251551402032,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -0.5609133,
+                        "y": 0.25,
+                        "z": 0.4473136
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.900969,
+                        "z": 0.0,
+                        "w": 0.4338836
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4219023579997370206,
+            "Name": "AnnulusCollider_child13",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7147693166897211823,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.4005377,
+                            "y": 0.5,
+                            "z": 0.32
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3546751519841624339,
+                    "Parent": 5242875514336243354,
+                    "LocalPosition": {
+                        "x": -0.3112834,
+                        "y": 0.25,
+                        "z": 0.6463867
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.974928,
+                        "z": 0.0,
+                        "w": 0.222521
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

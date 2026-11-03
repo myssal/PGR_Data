@@ -1,0 +1,194 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Quest_3027_01",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [
+            {
+                "ActorType": 1,
+                "Name": "男指挥官",
+                "TemplateId": 101068,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 0,
+                "Name": "攻城狮",
+                "TemplateId": 101285,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 0,
+                "Name": "库怪怪",
+                "TemplateId": 101074,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            {
+                "ActorType": 3,
+                "Name": "库怪怪",
+                "TemplateId": 101074,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            }
+        ],
+        "CameraStates": [
+            {
+                "StateName": "DCamera01",
+                "Position": {
+                    "x": 880.5175,
+                    "y": 205.2201,
+                    "z": 266.6347
+                },
+                "Rotation": {
+                    "x": 16.70869,
+                    "y": 267.4935,
+                    "z": 0.002167909
+                },
+                "Fov": 40.0
+            },
+            {
+                "StateName": "DCamera02",
+                "Position": {
+                    "x": 878.866,
+                    "y": 205.0217,
+                    "z": 265.6434
+                },
+                "Rotation": {
+                    "x": 16.70869,
+                    "y": 48.71663,
+                    "z": 0.003723865
+                },
+                "Fov": 40.0
+            },
+            {
+                "StateName": "DCamera03",
+                "Position": {
+                    "x": 879.2285,
+                    "y": 205.0332,
+                    "z": 266.5494
+                },
+                "Rotation": {
+                    "x": 5.570383,
+                    "y": 259.7925,
+                    "z": 0.001300462
+                },
+                "Fov": 40.0
+            },
+            {
+                "StateName": "DCamera04",
+                "Position": {
+                    "x": 878.7638,
+                    "y": 205.4137,
+                    "z": 266.6709
+                },
+                "Rotation": {
+                    "x": 12.30837,
+                    "y": 62.32953,
+                    "z": 0.002364665
+                },
+                "Fov": 40.0
+            }
+        ],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 0,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaActorControlTrack",
+                        "ActorName": null,
+                        "TrackId": 1,
+                        "TimelineClips": [],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorAnimeTrack",
+                        "ActorName": null,
+                        "LayerHash": 1823289942,
+                        "TrackId": 2,
+                        "TimelineClips": [],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorMoveTrack",
+                        "BindingId": 0,
+                        "IsBindingTrack": false,
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "TrackId": 3,
+                        "TimelineClips": [],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": null,
+                "Index": 0,
+                "ChildGroupTracks": []
+            }
+        ]
+    }
+}

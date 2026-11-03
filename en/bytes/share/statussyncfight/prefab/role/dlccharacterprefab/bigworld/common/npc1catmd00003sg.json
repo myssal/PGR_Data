@@ -1,0 +1,125 @@
+{
+    "FileID": 2566778819142821925,
+    "Name": "Npc1CatMd00003SG",
+    "GameObjects": [
+        {
+            "FileID": 2566778819142821925,
+            "Name": "Npc1CatMd00003SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 1684149466343929005,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 2770442493022288955,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "MarkCase": [],
+                        "HitCase": [
+                            8688700701124263514
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6842791720402960431,
+                    "Parent": 6842791720402960431,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8808749853406231376,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7889645161222889291,
+                    "Parent": 6842791720402960431,
+                    "LocalPosition": {
+                        "x": -4.298389e-07,
+                        "y": 0.3325139,
+                        "z": 0.2119273
+                    },
+                    "LocalRotation": {
+                        "x": -0.6974609,
+                        "y": 0.1163981,
+                        "z": 0.6974605,
+                        "w": -0.1163988
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8688700701124263514,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8871423807715808289,
+                    "Parent": 6842791720402960431,
+                    "LocalPosition": {
+                        "x": -2.994537e-07,
+                        "y": 0.1932511,
+                        "z": 0.237043
+                    },
+                    "LocalRotation": {
+                        "x": -0.7039194,
+                        "y": 0.06706741,
+                        "z": 0.7039187,
+                        "w": -0.06706828
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        }
+    ]
+}

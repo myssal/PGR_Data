@@ -2482,6 +2482,13 @@
         "Description": "New Environment"
     },
     {
+        "Id": 4233,
+        "BornMagic": [
+            784497
+        ],
+        "Description": "战区新覆冰天气"
+    },
+    {
         "Id": 4501,
         "BornMagic": [
             764158
@@ -47583,6 +47590,20 @@
         "Description": "Every time when dealing Ultima Slash DMG (DMG type is Ultima Slash), grants the enemy 15% Slash Weakness (9.25% per stack after that) and gains 5% Physical DMG dealt. Max 5 stacks. Lasts 10s. Duration resets every time it is triggered."
     },
     {
+        "Id": 2300071,
+        "EnemyBornMagic": [
+            785394
+        ],
+        "Description": "For each orb pinged, increases Ice DMG taken by the Boss by 10% for 10s, stacking up to 3 times. Duration resets every time it is triggered."
+    },
+    {
+        "Id": 2300072,
+        "EnemyBornMagic": [
+            786031
+        ],
+        "Description": "Dealing Glaciation DMG makes the enemy take significantly more Glaciation DMG. Initial: 3%, then 1.5% per stack, up to 5 stacks (Glaciation Weakness). Lasts 10s. Duration resets every time the effect is triggered."
+    },
+    {
         "Id": 2301001,
         "EnemyBornMagic": [
             786015
@@ -49422,5 +49443,758 @@
             785112
         ],
         "Description": "Exclusive to 4.0 speedrun beginners, reduces stage difficulty (HP=6k, ATK=2k, damage reduction and HP recovery)"
+    },
+    {
+        "Id": 2501101,
+        "BornMagic": [
+            786051
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2501102,
+        "BornMagic": [
+            786052
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2502101,
+        "BornMagic": [
+            786053
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2502102,
+        "BornMagic": [
+            786054
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2503101,
+        "BornMagic": [
+            786055
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2503102,
+        "BornMagic": [
+            786056
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2503103,
+        "BornMagic": [
+            786057
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2504101,
+        "BornMagic": [
+            786059
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2504102,
+        "BornMagic": [
+            786061
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2504103,
+        "BornMagic": [
+            786063
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2505101,
+        "BornMagic": [
+            786064
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2505102,
+        "BornMagic": [
+            786066
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2505103,
+        "BornMagic": [
+            786068
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2506101,
+        "BornMagic": [
+            786069
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2506102,
+        "BornMagic": [
+            786070
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2506103,
+        "BornMagic": [
+            786072
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2511101,
+        "BornMagic": [
+            786051
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2511102,
+        "BornMagic": [
+            786052
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2512101,
+        "BornMagic": [
+            786133
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2512102,
+        "BornMagic": [
+            786054
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2513101,
+        "BornMagic": [
+            786055
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2513102,
+        "BornMagic": [
+            786056
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2513103,
+        "BornMagic": [
+            786057
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2514101,
+        "BornMagic": [
+            786059
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2514102,
+        "BornMagic": [
+            786061
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2514103,
+        "BornMagic": [
+            786063
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2515101,
+        "BornMagic": [
+            786064
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2515102,
+        "BornMagic": [
+            786066
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2515103,
+        "BornMagic": [
+            786068
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2516101,
+        "BornMagic": [
+            786069
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2516102,
+        "BornMagic": [
+            786134
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2516103,
+        "BornMagic": [
+            786136
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2501201,
+        "EnemyBornMagic": [
+            786117
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2501202,
+        "EnemyBornMagic": [
+            786118
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2502201,
+        "EnemyBornMagic": [
+            786077
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2502202,
+        "EnemyBornMagic": [
+            786079
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2503201,
+        "EnemyBornMagic": [
+            786081
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2503202,
+        "EnemyBornMagic": [
+            786082
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2504201,
+        "EnemyBornMagic": [
+            786083
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2504202,
+        "EnemyBornMagic": [
+            786084
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2505201,
+        "EnemyBornMagic": [
+            786086
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2505202,
+        "EnemyBornMagic": [
+            786088
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2505203,
+        "EnemyBornMagic": [
+            786092
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2506201,
+        "EnemyBornMagic": [
+            786093
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2506202,
+        "EnemyBornMagic": [
+            786095
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2506203,
+        "EnemyBornMagic": [
+            786097
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2511201,
+        "EnemyBornMagic": [
+            786117
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2511202,
+        "EnemyBornMagic": [
+            786118
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2512201,
+        "EnemyBornMagic": [
+            786138
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2512202,
+        "EnemyBornMagic": [
+            786079
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2513201,
+        "EnemyBornMagic": [
+            786081
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2513202,
+        "EnemyBornMagic": [
+            786140
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2514201,
+        "EnemyBornMagic": [
+            786141
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2514202,
+        "EnemyBornMagic": [
+            786084
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2515201,
+        "EnemyBornMagic": [
+            786142
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2515202,
+        "EnemyBornMagic": [
+            786144
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2515203,
+        "EnemyBornMagic": [
+            786092
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2516201,
+        "EnemyBornMagic": [
+            786148
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2516202,
+        "EnemyBornMagic": [
+            786150
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2516203,
+        "EnemyBornMagic": [
+            786152
+        ],
+        "Description": "Limit Break Scale Affix"
+    },
+    {
+        "Id": 2507201,
+        "BornMagic": [
+            786164
+        ],
+        "Description": "Limit Break Scale Affix Leia Modification"
+    },
+    {
+        "Id": 2507202,
+        "BornMagic": [
+            786165
+        ],
+        "Description": "Limit Break Scale Affix Leia Modification"
+    },
+    {
+        "Id": 2507203,
+        "BornMagic": [
+            786167
+        ],
+        "Description": "Limit Break Scale Affix Leia Modification"
+    },
+    {
+        "Id": 2508101,
+        "BornMagic": [
+            786130
+        ],
+        "Description": "Limit Break Scale Bond Affix"
+    },
+    {
+        "Id": 2508102,
+        "BornMagic": [
+            786131
+        ],
+        "Description": "Limit Break Scale Bond Affix"
+    },
+    {
+        "Id": 2508103,
+        "BornMagic": [
+            786132
+        ],
+        "Description": "Limit Break Scale Bond Affix"
+    },
+    {
+        "Id": 2520101,
+        "EnemyBornMagic": [
+            786098
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520102,
+        "EnemyBornMagic": [
+            786102
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520103,
+        "BornMagic": [
+            786104
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520104,
+        "BornMagic": [
+            786107
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520105,
+        "BornMagic": [
+            786108
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520106,
+        "EnemyBornMagic": [
+            786111
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520107,
+        "EnemyBornMagic": [
+            786153
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520108,
+        "BornMagic": [
+            786155
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520109,
+        "BornMagic": [
+            786158
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520110,
+        "BornMagic": [
+            786159
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520111,
+        "EnemyBornMagic": [
+            786162
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520201,
+        "EnemyBornMagic": [
+            786098,
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520202,
+        "EnemyBornMagic": [
+            786102,
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520203,
+        "BornMagic": [
+            786104
+        ],
+        "EnemyBornMagic": [
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520204,
+        "BornMagic": [
+            786107
+        ],
+        "EnemyBornMagic": [
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520205,
+        "BornMagic": [
+            786108
+        ],
+        "EnemyBornMagic": [
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520206,
+        "EnemyBornMagic": [
+            786111,
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520207,
+        "EnemyBornMagic": [
+            786153,
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520208,
+        "BornMagic": [
+            786155
+        ],
+        "EnemyBornMagic": [
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520209,
+        "BornMagic": [
+            786158
+        ],
+        "EnemyBornMagic": [
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520210,
+        "BornMagic": [
+            786159
+        ],
+        "EnemyBornMagic": [
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520211,
+        "EnemyBornMagic": [
+            786162,
+            786124
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520301,
+        "EnemyBornMagic": [
+            786098,
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520302,
+        "EnemyBornMagic": [
+            786102,
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520303,
+        "BornMagic": [
+            786104
+        ],
+        "EnemyBornMagic": [
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520304,
+        "BornMagic": [
+            786107
+        ],
+        "EnemyBornMagic": [
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520305,
+        "BornMagic": [
+            786108
+        ],
+        "EnemyBornMagic": [
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520306,
+        "EnemyBornMagic": [
+            786111,
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520307,
+        "EnemyBornMagic": [
+            786153,
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520308,
+        "BornMagic": [
+            786155
+        ],
+        "EnemyBornMagic": [
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520309,
+        "BornMagic": [
+            786158
+        ],
+        "EnemyBornMagic": [
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520310,
+        "BornMagic": [
+            786159
+        ],
+        "EnemyBornMagic": [
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520311,
+        "EnemyBornMagic": [
+            786162,
+            786127
+        ],
+        "Description": "Reserved String"
+    },
+    {
+        "Id": 2520312,
+        "EnemyBornMagic": [
+            786169
+        ],
+        "Description": "界限构解未配平词缀"
+    },
+    {
+        "Id": 2520313,
+        "BornMagic": [
+            786179
+        ],
+        "Description": "界限构解完美配平词缀"
     }
 ]

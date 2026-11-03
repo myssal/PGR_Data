@@ -1,0 +1,133 @@
+{
+    "StageId": 10370111,
+    "GraphId": 18,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 71.70001,
+            "EditPosY": -102.3,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeMovieTalk",
+            "PrefabId": 0,
+            "DataCount": 4,
+            "CloseWhenEnd": true,
+            "MainTexts": [
+                2001,
+                2002,
+                2003,
+                2004
+            ],
+            "CVIDs": [
+                100013572,
+                100013573,
+                100013574,
+                100013575
+            ],
+            "ShowSkipButton": [
+                false,
+                false,
+                false,
+                false
+            ],
+            "ShowNextButton": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "NextButtonDelay": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            ],
+            "AutoNextTime": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            ],
+            "IconStayLeft": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "JustOneIcon": [
+                true,
+                true,
+                true,
+                true
+            ],
+            "ActorIcon": [
+                501216,
+                0,
+                0,
+                501216
+            ],
+            "ConvertIcon": [
+                false,
+                false,
+                false,
+                false
+            ],
+            "ActorName": [
+                1001,
+                1002,
+                1002,
+                1001
+            ],
+            "FaceExpression": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "PlayAdditionNodes": [
+                [],
+                [],
+                [],
+                []
+            ],
+            "NodeType": "XTableDGNodeMovieTalk",
+            "Id": 2,
+            "EditPosX": 343.7,
+            "EditPosY": -102.3,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#600041",
+            "Value": 1,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 632.0,
+            "EditPosY": -88.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

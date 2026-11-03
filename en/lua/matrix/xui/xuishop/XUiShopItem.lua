@@ -8,6 +8,8 @@ local ColorBlack = CS.XGame.ClientConfig:GetString("ShopCanBuyColor")
 local Interval = 100
 local SpeedBaseNumber = 150
 local CountBaseNumber = 100
+local TenAddCount = 10
+
 function XUiShopItem:OnStart(parent, data, cb, shopCanBuyColor, proxy)
     if data then
         self.Data = data
@@ -79,6 +81,10 @@ end
 
 function XUiShopItem:AutoAddListener()
 
+    if self.BtnTen then
+        self.BtnTen:AddEventListener(handler(self, self.OnBtnTenClick))
+    end
+    
     self.BtnMax.CallBack = function()
         self:OnBtnMaxClick()
     end
@@ -186,6 +192,28 @@ function XUiShopItem:OnBtnMaxClick()
     self:SetCanAddOrMinusBtn()
 end
 
+function XUiShopItem:OnBtnTenClick()
+    if self.MaxCount <= 1 or self.Count == self.CanBuyCount or self.Count >= self.MaxCount then
+        return
+    end
+
+    local limitCount = self.CanBuyCount
+    if self.Count > self.CanBuyCount then
+        limitCount = self.MaxCount
+    end
+
+    local nextCount = math.min(self.Count + TenAddCount, limitCount, self.MaxCount)
+    if nextCount == self.Count then
+        return
+    end
+
+    self.Count = nextCount
+    self:RefreshConsumes()
+    self:JudgeBuy()
+    self.TxtSelect.text = self.Count
+    self:SetCanAddOrMinusBtn()
+end
+
 function XUiShopItem:OnSelectTextChange()
     if self.TxtSelect.text == nil or self.TxtSelect.text == "" then
         return
@@ -225,6 +253,10 @@ function XUiShopItem:SetCanAddOrMinusBtn()
 
     if self.BtnMax then
         self.BtnMax:SetDisable(self.MaxCount <= 1)
+    end
+
+    if self.BtnTen then
+        self.BtnTen:SetDisable(self.MaxCount <= 1)
     end
 
     if self.PanelTxt then

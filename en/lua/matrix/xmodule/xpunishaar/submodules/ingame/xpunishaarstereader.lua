@@ -418,12 +418,7 @@ end
 ---@return number
 function XPunishaarSTEReader:GetCardBallProduct(uid)
     local productCount = math.floor(self:_GetFinalVal(uid, FieldNameType.BallProductCount))
-
-    if XTool.IsNumberValidEx(productCount) then
-        return productCount
-    end
-    
-    return 0
+    return productCount
 end
 
 --- 卡牌消球数。
@@ -431,12 +426,7 @@ end
 ---@return number
 function XPunishaarSTEReader:GetCardBallConsume(uid)
     local consumeCount = math.floor(self:_GetFinalVal(uid, FieldNameType.BallConsumeCount))
-    
-    if XTool.IsNumberValidEx(consumeCount) then
-        return consumeCount
-    end
-
-    return 0
+    return consumeCount
 end
 
 --- 卡牌一维紧凑索引（== CardEntityIds 下标）。

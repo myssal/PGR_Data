@@ -1,0 +1,120 @@
+{
+    "FileID": 553504587002043164,
+    "Name": "SectorMissile1",
+    "GameObjects": [
+        {
+            "FileID": 553504587002043164,
+            "Name": "SectorMissile1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "USectorAccumulatorMissile",
+                    "FileID": 8444290952940852960,
+                    "AngleCurve": {
+                        "Keys": [
+                            {
+                                "Time": 0.1135104,
+                                "Value": 40.44754,
+                                "InTangent": 0.0,
+                                "OutTangent": 0.0,
+                                "WeightedMode": 0,
+                                "InWeight": 0.0,
+                                "OutWeight": 0.0
+                            },
+                            {
+                                "Time": 0.5834382,
+                                "Value": 63.33687,
+                                "InTangent": 75.18665,
+                                "OutTangent": 75.18665,
+                                "WeightedMode": 0,
+                                "InWeight": 0.3333333,
+                                "OutWeight": 0.3333333
+                            },
+                            {
+                                "Time": 0.9979555,
+                                "Value": 90.15401,
+                                "InTangent": 46.506,
+                                "OutTangent": 46.506,
+                                "WeightedMode": 0,
+                                "InWeight": 0.3333333,
+                                "OutWeight": 0.3333333
+                            }
+                        ]
+                    },
+                    "RadiusCurve": {
+                        "Keys": [
+                            {
+                                "Time": 0.0262661,
+                                "Value": 3.830208,
+                                "InTangent": 0.0,
+                                "OutTangent": 0.0,
+                                "WeightedMode": 0,
+                                "InWeight": 0.0,
+                                "OutWeight": 0.0
+                            },
+                            {
+                                "Time": 0.5300828,
+                                "Value": 4.008798,
+                                "InTangent": 0.3117947,
+                                "OutTangent": 0.3117947,
+                                "WeightedMode": 0,
+                                "InWeight": 0.3333333,
+                                "OutWeight": 0.3333333
+                            },
+                            {
+                                "Time": 0.9343896,
+                                "Value": 4.216834,
+                                "InTangent": 0.9,
+                                "OutTangent": 0.9,
+                                "WeightedMode": 0,
+                                "InWeight": 0.0,
+                                "OutWeight": 0.0
+                            }
+                        ]
+                    },
+                    "Thickness": 1.8,
+                    "LaunchPosOffset": {
+                        "x": 0.0,
+                        "y": 0.4,
+                        "z": 0.0
+                    },
+                    "Granularity": 30.4,
+                    "UnbindOnCompleteAccumulating": true,
+                    "IndicatorEffectName": "FxYujingShan01",
+                    "IndicatorEffectPosOffset": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ExplosionEffectName": "FxCatDandao",
+                    "ExplosionEffectPosOffset": {
+                        "x": 0.0,
+                        "y": -0.5,
+                        "z": 0.3
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7175337134698629417,
+                    "Parent": 7175337134698629417,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

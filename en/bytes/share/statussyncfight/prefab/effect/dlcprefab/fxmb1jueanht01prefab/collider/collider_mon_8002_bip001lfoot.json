@@ -1,0 +1,60 @@
+{
+    "FileID": 8239723472155466663,
+    "Name": "COLLIDER_MON_8002_Bip001LFoot",
+    "GameObjects": [
+        {
+            "FileID": 8239723472155466663,
+            "Name": "COLLIDER_MON_8002_Bip001LFoot",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UMissile",
+                    "FileID": 1138945014551747218
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 693571817687548379,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.14,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.35,
+                            "y": 0.64,
+                            "z": 0.5
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 7225931655266897290,
+                    "Parent": 7225931655266897290,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

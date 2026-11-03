@@ -1,0 +1,84 @@
+{
+    "FileID": 1036909626117452415,
+    "Name": "SG_Zone_WG_Guanzi02",
+    "GameObjects": [
+        {
+            "FileID": 1036909626117452415,
+            "Name": "SG_Zone_WG_Guanzi02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2121189315001818567,
+                    "Parent": 2121189315001818567,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2567658478740091901,
+            "Name": "SG_Zone_WG_Guanzi02_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6278339202286368895,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.005098879,
+                            "y": 0.7458073,
+                            "z": -0.001715422
+                        },
+                        {
+                            "x": 1.560854,
+                            "y": 1.469417,
+                            "z": 3.61093
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2086548781856178995,
+                    "Parent": 2121189315001818567,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

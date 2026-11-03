@@ -521,6 +521,10 @@ local UiRegistry = {
     UiRegressionGiftShop = "XUi/XUiRegression3rd/XUiRegressionGiftShop",
     UiRegressionInvitation = "XUi/XUiRegression3rd/XUiRegressionInvitation",
     UiRegressionTips = "XUi/XUiRegression3rd/XUiRegressionTips",
+    UiRegression4Activity = "XUi/XUiRegression4/XUiRegression4Activity",
+    UiRegression4Tips = "XUi/XUiRegression4/XUiRegression4Tips",
+    UiRegression4AutoWindow = "XUi/XUiRegression4/XUiRegression4AutoWindow",
+    UiRegression4TipReward = "XUi/XUiRegression4/XUiRegression4TipReward",
     UiUnionKillTipCardShare = "XUi/XUiFubenUnionKill/XUiUnionKillTipCardShare",
     UiMoneyRewardFightTips = "XUi/XUiMoneyReward/XUiMoneyRewardFightTips",
     UiUnionKillDifficulty = "XUi/XUiFubenUnionKill/XUiUnionKillDifficulty",
@@ -1340,6 +1344,25 @@ local UiRegistry = {
     UiRestaurantPopupChat = "XUi/XUiRestaurant/XUiRestaurantPopupChat",
     UiRestaurantPopupStory = "XUi/XUiRestaurant/XUiRestaurantPopupStory",
     UiRestaurantPopupUpgrade = "XUi/XUiRestaurant/XUiRestaurantPopupUpgrade",
+    UiSkyTowerMain = "XUi/XUiSkyTower/XUiSkyTowerMain",
+    UiSkyTowerCommon = "XUi/XUiSkyTower/XUiSkyTowerCommon",
+    UiSkyTowerBill = "XUi/XUiSkyTower/XUiSkyTowerBill",
+    UiSkyTowerPopup = "XUi/XUiSkyTower/XUiSkyTowerPopup",
+    UiSkyTowerAcceleratePopup = "XUi/XUiSkyTower/XUiSkyTowerAcceleratePopup",
+    UiSkyTowerExamine = "XUi/XUiSkyTower/XUiSkyTowerExamine",
+    UiSkyTowerWork = "XUi/XUiSkyTower/XUiSkyTowerWork",
+    UiSkyTowerCook = "XUi/XUiSkyTower/XUiSkyTowerCook",
+    UiSkyTowerShop = "XUi/XUiSkyTower/XUiSkyTowerShop",
+    UiSkyTowerTask = "XUi/XUiSkyTower/XUiSkyTowerTask",
+    UiSkyTowerMenu = "XUi/XUiSkyTower/XUiSkyTowerMenu",
+    UiSkyTowerEntrance = "XUi/XUiSkyTower/XUiSkyTowerEntrance",
+    UiSkyTowerObtain = "XUi/XUiSkyTower/XUiSkyTowerObtain",
+    UiSkyTowerUnlockFood = "XUi/XUiSkyTower/XUiSkyTowerUnlockFood",
+    UiSkyTowerPopupChat = "XUi/XUiSkyTower/XUiSkyTowerPopupChat",
+    UiSkyTowerPopupStory = "XUi/XUiSkyTower/XUiSkyTowerPopupStory",
+    UiSkyTowerLevelUp = "XUi/XUiSkyTower/XUiSkyTowerLevelUp",
+    UiSkyTowerLoading = "XUi/XUiSkyTower/XUiSkyTowerLoading",
+    UiSkyTowerRadio = "XUi/XUiSkyTower/XUiSkyTowerRadio",
     UiSuperSmashBrosRoleSelection = "XUi/XUiSuperSmashBros/Pick/AssistanceRoleSelection/XUiSuperSmashBrosRoleSelection",
     UiSuperSmashBrosVictoryList = "XUi/XUiSuperSmashBros/Record/XUiSuperSmashBrosVictoryList",
     UiEpicFashionGacha = "XUi/XUiEpicFashionGacha/XUiEpicFashionGacha",
@@ -1436,7 +1459,11 @@ local UiRegistry = {
     UiCerberusGameTipsV2P9 = "XUi/XUiCerberusGame/V2P9/XUiCerberusGameTipsV2P9",
     UiCerberusGameShop = "XUi/XUiCerberusGame/XUiCerberusGameShop",
     UiFightCerberus = "XUi/XUiFightCerberus/XUiFightCerberus",
-    UiReform2 = "XUi/XUiReform2nd/MainPage/XUiReform2",
+
+    UiReform2 = "XUi/XUiReform2nd/MainPage/XUiReform2New",
+    UiReformEnterTips = "XUi/XUiReform2nd/EnterTip/XUiReformEnterTips",
+    UiReformBalance = "XUi/XUiReform2nd/Balance/XUiReformBalance",
+
     UiFubenSnowGameCharacter = "XUi/XUiSpecialTrainSnow/XUiFubenSnowGameCharacter",
     UiCharacterSystemV2P6 = "XUi/XUiCharacterV2P6/XUiCharacterSystemV2P6",
     UiCharacterV2P6 = "XUi/XUiCharacterV2P6/XUiCharacterV2P6",
@@ -1598,6 +1625,7 @@ local UiRegistry = {
     UiConnectingLineGame = "XUi/XUiConnectingLine/XUiConnectingLineGame",
     UiConnectingLineTableTask = "XUi/XUiConnectingLine/XUiConnectingLineTableTask",
     UiFightHackerGameV440 = "XUi/XUiConnectingLine/XUiFightHackerGameV440",
+    UiFightHackerGameV449 = "XUi/XUiConnectingLine/XUiFightHackerGameV449",
     UiDownLoadMain = "XUi/XUiSubPackage/XUiDownLoadMain",
     UiDownloadPreview = "XUi/XUiSubPackage/XUiDownloadPreview",
     UiDownloadPreviewForTips = "XUi/XUiSubPackage/XUiDownloadPreviewForTips",
@@ -2611,6 +2639,13 @@ local UiRegistry = {
 
     UiPunishaarEventSettlement = "XUi/XUiPunishaar/XUiPunishaarEventSettlement/XUiPunishaarEventSettlement",
     UiPunishaarSellCardTip = "XUi/XUiPunishaar/XUiPunishaarSellCardTip/XUiPunishaarSellCardTip",
+
+    UiReformTask = "XUi/XUiReform2nd/XUiReformTask/XUiReformTask",
+
+    --region 周年前瞻预热
+    UiAnniversaryPreHeating = "XUi/XUiAnniversaryPreHeating/XUiAnniversaryPreHeating",
+    --endregion
+    UiPacMan2EventOverlay = "XUi/XUiPacMan2/XUiPacMan2EventOverlay",
 }
 return UiRegistry
 

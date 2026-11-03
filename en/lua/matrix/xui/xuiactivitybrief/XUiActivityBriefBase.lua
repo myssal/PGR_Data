@@ -92,6 +92,7 @@ end
 function XUiActivityBriefBase:OnDisable()
     -- 标记非激活：被覆盖/跳转期间 Marker 回调仍会触发，据此空转不播音，避免音效残留
     self._IsPanelDisabled = true
+    XScheduleManagerPro.UnSchedule(XUiActivityBriefBase._OnPlayLoopVideoNextFrameScheduleCb, self)
     if self._TimerId then
         XScheduleManager.UnSchedule(self._TimerId)
     end
@@ -728,9 +729,7 @@ function XUiActivityBriefBase:PlayVideo(isLoop, videoUrl, cbFunc)
             self.VideoPlayerLoop:Stop()
             self.VideoPlayerLoop:SetVideoFromRelateUrl(videoUrl)
             self.VideoPlayerLoop:Prepare()
-            XScheduleManager.ScheduleOnce(function ()
-                self.VideoPlayerLoop:Play()
-            end, 0)
+            XScheduleManagerPro.ScheduleNextFrame(XUiActivityBriefBase._OnPlayLoopVideoNextFrameScheduleCb, self)
         else    -- 既没有特殊入场也没有入场
             self.VideoPlayerLoop:SetVideoFromRelateUrl(videoUrl)
             self.VideoPlayerLoop:Prepare()
@@ -791,4 +790,8 @@ end
 
 function XUiActivityBriefBase:RefreshActivityTag()
     self.UiActivityBriefRefreshButton:RefreshActivityTag()
+end
+
+function XUiActivityBriefBase:_OnPlayLoopVideoNextFrameScheduleCb()
+    self.VideoPlayerLoop:Play()
 end

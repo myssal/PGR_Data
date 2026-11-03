@@ -522,10 +522,7 @@ function XCharacterControl:_NextRoleCultureStep()
 
     -- 超时直接寄
     self:_CancelRoleCultureTimeout()
-    self._CultureTimer = XScheduleManager.ScheduleOnce(function()
-        self._CultureTimer = nil
-        self:_FinishRoleCultureExecute(false)
-    end, CULTURE_STEP_TIMEOUT)
+    XScheduleManagerPro.ScheduleOnce(self._OnFinishRoleCultureExecuteScheduleCb, self, CULTURE_STEP_TIMEOUT)
 
     item.Fn(handler(self, self._NextRoleCultureStep), handler(self, self._AbortRoleCultureExecute))
 end
@@ -535,10 +532,7 @@ function XCharacterControl:_AbortRoleCultureExecute()
 end
 
 function XCharacterControl:_CancelRoleCultureTimeout()
-    if self._CultureTimer then
-        XScheduleManager.UnSchedule(self._CultureTimer)
-        self._CultureTimer = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnFinishRoleCultureExecuteScheduleCb, self)
 end
 
 function XCharacterControl:_FinishRoleCultureExecute(isSuccess)
@@ -626,6 +620,10 @@ end
 
 function XCharacterControl:OnRelease()
     self:ReleaseRoleCultureExecute()
+end
+
+function XCharacterControl:_OnFinishRoleCultureExecuteScheduleCb()
+    self:_FinishRoleCultureExecute(false)
 end
 
 return XCharacterControl

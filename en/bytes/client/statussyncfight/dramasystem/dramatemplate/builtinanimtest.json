@@ -1,0 +1,569 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "BuiltinAnimTest",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [
+            {
+                "ActorType": 1,
+                "Name": "zhihuiguan",
+                "TemplateId": 101068,
+                "IgnoreCollisionSceneObjectPlaceId": [],
+                "BornPosition": {
+                    "x": 6.26,
+                    "y": 4.98,
+                    "z": 0.0
+                },
+                "BornEuler": {
+                    "x": -0.0,
+                    "y": 78.62402,
+                    "z": -0.0
+                }
+            }
+        ],
+        "CameraStates": [
+            {
+                "StateName": "state1",
+                "Position": {
+                    "x": 5.0004,
+                    "y": 6.699904,
+                    "z": -1.338051
+                },
+                "Rotation": {
+                    "x": 22.05723,
+                    "y": 58.06436,
+                    "z": 7.730912
+                },
+                "Fov": 60.0
+            }
+        ],
+        "HideProperties": {
+            "HidePlayerNpc": true,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": true,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.5,
+            "HoldDurationS": 1.0,
+            "ExitDurationS": 0.5
+        },
+        "FadeOut": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.5,
+            "HoldDurationS": 1.0,
+            "ExitDurationS": 0.5
+        },
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaCameraTrack",
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "NearClipPlane": 0.1,
+                        "FarClipPlane": 3000.0,
+                        "TrackId": 8,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 6.366667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaCameraClip",
+                                    "ClipId": 8,
+                                    "Template": {
+                                        "$type": "DramaCameraBehaviour",
+                                        "StateName": "state1",
+                                        "FollowActorName": "",
+                                        "FollowActorBoneName": "",
+                                        "LookAtActorName": "",
+                                        "LookAtActorBoneName": "",
+                                        "Body": {
+                                            "$type": "DramaCameraBodyDonothing"
+                                        },
+                                        "Aim": {
+                                            "$type": "DramaCameraAimDonothing"
+                                        },
+                                        "Shake": null,
+                                        "Noise": null,
+                                        "PlayerInputParams": null,
+                                        "SetMarkingControl": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorControlTrack",
+                        "ActorName": "zhihuiguan",
+                        "TrackId": 11,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 6.366667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorControlClip",
+                                    "ClipId": 11,
+                                    "Template": {
+                                        "$type": "DramaActorControlBehaviour",
+                                        "VisibilityControl": {
+                                            "Visible": true
+                                        },
+                                        "ParentControl": null,
+                                        "NodeCaseControl": null,
+                                        "SetMarkingControl": null
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 6.366667,
+                                "Duration": 4.4,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorControlClip",
+                                    "ClipId": 21,
+                                    "Template": {
+                                        "$type": "DramaActorControlBehaviour",
+                                        "VisibilityControl": {
+                                            "Visible": true
+                                        },
+                                        "ParentControl": null,
+                                        "NodeCaseControl": null,
+                                        "SetMarkingControl": null
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorMoveTrack",
+                        "BindingId": 11,
+                        "IsBindingTrack": true,
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "TrackId": 12,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 6.366667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": {
+                                    "1": {
+                                        "Curves": {
+                                            "3": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.9666666,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    },
+                                                    {
+                                                        "Time": 3.1,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    }
+                                                ]
+                                            },
+                                            "4": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.9666666,
+                                                        "Value": 78.62402,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    },
+                                                    {
+                                                        "Time": 2.033333,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    },
+                                                    {
+                                                        "Time": 3.1,
+                                                        "Value": 58.4754,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    }
+                                                ]
+                                            },
+                                            "5": {
+                                                "Keys": [
+                                                    {
+                                                        "Time": 0.9666666,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    },
+                                                    {
+                                                        "Time": 3.1,
+                                                        "Value": 0.0,
+                                                        "InTangent": 0.0,
+                                                        "OutTangent": 0.0,
+                                                        "WeightedMode": 0,
+                                                        "InWeight": 0.3333333,
+                                                        "OutWeight": 0.3333333
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "ClipAsset": {
+                                    "$type": "DramaActorMoveClip",
+                                    "ClipId": 13,
+                                    "Template": {
+                                        "$type": "DramaActorMoveBehaviour",
+                                        "LocalPosition": {
+                                            "x": 6.26,
+                                            "y": 4.98,
+                                            "z": 0.0
+                                        },
+                                        "LocalEuler": {
+                                            "x": 0.0,
+                                            "y": 12.285,
+                                            "z": 0.0
+                                        },
+                                        "LocalScale": {
+                                            "x": 1.0,
+                                            "y": 1.0,
+                                            "z": 1.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaActorAnimeTrack",
+                        "ActorName": "zhihuiguan",
+                        "LayerHash": 1823289942,
+                        "LayerAdditive": false,
+                        "ReferencePosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "ReferenceEuler": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "TrackId": 13,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 6.366667,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaActorAnimeClip",
+                                    "ClipId": 12,
+                                    "Template": {
+                                        "$type": "DramaActorAnimeBehaviour",
+                                        "AnimeName": "CAM_Drama_Stand_02_Loop",
+                                        "OffsetTime": 0.0,
+                                        "DynamicBoneWeight": 0.0,
+                                        "Speed": 1.0,
+                                        "ApplyRootMotion": false,
+                                        "ReferencePosition": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        },
+                                        "ReferenceEuler": {
+                                            "x": 0.0,
+                                            "y": 0.0,
+                                            "z": 0.0
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaBuiltInAnimationTrack",
+                        "Components": [
+                            100013
+                        ],
+                        "InfiniteClip": {
+                            "Name": null,
+                            "FrameRate": 30.0,
+                            "CurveBindings": [
+                                {
+                                    "ClassId": 100013,
+                                    "Path": "",
+                                    "PropertyName": "Color.r",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 0.9796365,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.0,
+                                                "OutWeight": 0.0
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 100013,
+                                    "Path": "",
+                                    "PropertyName": "Color.g",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 0.8509759,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.0,
+                                                "OutWeight": 0.0
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 100013,
+                                    "Path": "",
+                                    "PropertyName": "Color.b",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 0.1641509,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.0,
+                                                "OutWeight": 0.0
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 100013,
+                                    "Path": "",
+                                    "PropertyName": "IntensityConstant",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 6.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.0,
+                                                "OutWeight": 0.0
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 4,
+                                    "Path": "",
+                                    "PropertyName": "m_LocalPosition.x",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 6.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.3333333,
+                                                "OutWeight": 0.3333333
+                                            },
+                                            {
+                                                "Time": 9.6,
+                                                "Value": 6.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.3333333,
+                                                "OutWeight": 0.3333333
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 4,
+                                    "Path": "",
+                                    "PropertyName": "m_LocalPosition.y",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 6.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.3333333,
+                                                "OutWeight": 0.3333333
+                                            },
+                                            {
+                                                "Time": 9.6,
+                                                "Value": 11.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.3333333,
+                                                "OutWeight": 0.3333333
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 4,
+                                    "Path": "",
+                                    "PropertyName": "m_LocalPosition.z",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 0.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.3333333,
+                                                "OutWeight": 0.3333333
+                                            },
+                                            {
+                                                "Time": 9.6,
+                                                "Value": 0.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.3333333,
+                                                "OutWeight": 0.3333333
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "ClassId": 100013,
+                                    "Path": "",
+                                    "PropertyName": "OutterRadiusConstant",
+                                    "Curve": {
+                                        "Keys": [
+                                            {
+                                                "Time": 0.0,
+                                                "Value": 4.0,
+                                                "InTangent": 0.0,
+                                                "OutTangent": 0.0,
+                                                "WeightedMode": 0,
+                                                "InWeight": 0.0,
+                                                "OutWeight": 0.0
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        "TrackId": 26,
+                        "TimelineClips": [],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": {
+                    "_condCommanderGenderTypeCache": null,
+                    "ConditionLists": [],
+                    "LogicOp": 0
+                },
+                "Index": 0,
+                "ChildGroupTracks": []
+            }
+        ]
+    }
+}

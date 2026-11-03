@@ -1,0 +1,88 @@
+{
+    "SceneName": "UIstandShow",
+    "SizeCenter": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "Size": {
+        "x": 60.0,
+        "y": 2.0,
+        "z": 60.0
+    },
+    "RootNodeId": 0,
+    "TerrainNodes": [
+        {
+            "Active": true,
+            "UUId": 0,
+            "ColliderLayer": 1,
+            "Name": "Root",
+            "Children": [
+                1,
+                4
+            ],
+            "ColliderData": null
+        },
+        {
+            "Active": true,
+            "UUId": 1,
+            "ColliderLayer": 1,
+            "Name": null,
+            "Children": [
+                2
+            ],
+            "ColliderData": null
+        },
+        {
+            "Active": true,
+            "UUId": 2,
+            "ColliderLayer": 1,
+            "Name": null,
+            "Children": [
+                3
+            ],
+            "ColliderData": null
+        },
+        {
+            "Active": true,
+            "UUId": 3,
+            "ColliderLayer": 1,
+            "Name": null,
+            "Children": [],
+            "ColliderData": null
+        },
+        {
+            "Active": true,
+            "UUId": 4,
+            "ColliderLayer": 1,
+            "Name": null,
+            "Children": [],
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 1.0
+                },
+                "Size": {
+                    "x": 30.0,
+                    "y": 1.0,
+                    "z": 30.0
+                }
+            }
+        }
+    ],
+    "TerrainNodesDictionry": [
+        {
+            "Key": "Root",
+            "UUId": 0
+        }
+    ]
+}

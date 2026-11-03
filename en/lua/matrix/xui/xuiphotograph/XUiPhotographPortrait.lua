@@ -275,6 +275,7 @@ function XUiPhotographPortrait:InitCb()
     end
     if XOverseaManager.IsOverSeaRegion() then
         self.BtnPhotograph.gameObject:SetActiveEx(false) -- 海外隐藏拍照按钮
+        self.BtnSet.gameObject:SetActiveEx(false)
         self.BtnPhotograph:SetButtonState(CS.UiButtonState.Disable)
         local raycastComponent = self.BtnPhotograph:GetComponent(typeof(CS.UnityEngine.UI.XEmpty4Raycast))
         raycastComponent.raycastTarget = false

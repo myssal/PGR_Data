@@ -12,6 +12,8 @@ function XReCallActivityAgency:InitRpc()
     XRpc.NotifyHoldRegressionData = Handler(self, self.OnNotifyHoldRegressionData)
     XRpc.NotifyHoldRegressionTaskInfo = Handler(self, self.OnNotifyHoldRegressionTaskInfo)
     XRpc.NotifyHoldRegressionIgnoreChannel = Handler(self, self.OnNotifyHoldRegressionIgnoreChannel)
+    XRpc.NotifyHoldRegressionH5RedPoint = Handler(self, self.OnNotifyHoldRegressionH5RedPoint)
+    XRpc.NotifyHoldRegressionH5ActivityData = Handler(self, self.OnNotifyHoldRegressionH5ActivityData)
 end
 
 function XReCallActivityAgency:InitEvent()
@@ -37,6 +39,31 @@ end
 
 function XReCallActivityAgency:OnNotifyHoldRegressionIgnoreChannel(data)
     self._Model:SetIgnoreChannelIds(data.IgnoreChannelIds)
+end
+
+---@param data { ActivityId:number, Show:boolean }
+function XReCallActivityAgency:OnNotifyHoldRegressionH5RedPoint(data)
+    self._Model:SetH5RedPoint(data.ActivityId, data.Show)
+    XEventManager.DispatchEvent(XEventId.EVENT_RECALL_OPEN_STATUS_UPDATE)
+end
+
+---@param data { ActivityId:number } 当前活动Id（0 表示活动关闭）
+function XReCallActivityAgency:OnNotifyHoldRegressionH5ActivityData(data)
+    local oldActive = self._Model:IsH5ActivityActive()
+    self._Model:SetH5ActivityId(data.ActivityId)
+    local newActive = self._Model:IsH5ActivityActive()
+    if oldActive ~= newActive then
+        -- 活动开启/关闭切换，刷新频道列表等相关逻辑
+        XEventManager.DispatchEvent(XEventId.EVENT_RECALL_OPEN_STATUS_UPDATE)
+    end
+end
+
+function XReCallActivityAgency:CheckH5RedPoint()
+    return self._Model:GetH5RedPoint()
+end
+
+function XReCallActivityAgency:GetH5ActivityId()
+    return self._Model:GetH5ActivityId()
 end
 
 function XReCallActivityAgency:GetReCallTimeId()
@@ -96,6 +123,11 @@ function XReCallActivityAgency:CheckIsRegressionPlayer()
 end
 
 function XReCallActivityAgency:CheckInviteActivityOpen()
+    -- H5 拉人回流：收到过红点通知即视为活动在线
+    if self._Model:IsH5ActivityActive() then
+        return true
+    end
+
     local reCallData = self._Model:GetRecallData()
     if XTool.IsTableEmpty(reCallData) then
         return false
@@ -126,12 +158,12 @@ function XReCallActivityAgency:CheckMsgContainsInviteCode(msg)
     if string.IsNilOrEmpty(msg) then
         return false
     end
-    
+
     -- 客户端只校验格式，不与玩家本身的邀请码匹配
     if string.find(msg, "HG%w%w%w%w%w%w%w%w") then
         return true
     end
-    
+
     return false
 end
 
@@ -141,12 +173,18 @@ function XReCallActivityAgency:CheckInviteCodeFormatValid(inviteCode)
     if string.find(inviteCode, "^HG%w%w%w%w%w%w%w%w$") then
         return true
     end
-    
+
     return false
 end
 
 --- 检查是否开启邀请码频道
 function XReCallActivityAgency:CheckOpenChatChannel()
+    -- H5 拉人回流：活动开启且配置了回归频道即开启
+    if self._Model:IsH5ActivityActive()
+        and self._Model:GetH5ChatChannelId() then
+        return true
+    end
+
     if not self:CheckInviteActivityOpen() then
         -- 活动本身未开启
         return false
@@ -164,7 +202,7 @@ function XReCallActivityAgency:CheckInviteCodeSendInvalidChannel(msg, channelTyp
     
     -- 检查是否在允许发邀请码的频道
     local curChannelId = XDataCenter.ChatManager.GetCurrentChatChannelId()
-    local inviteChannelId = self._Model:GetCurReCallChatChannelId()
+    local inviteChannelId = self:GetCurReCallChatChannelId()
     
     -- 频道id，业务这里是在服务端下发的id基础上+1，需要还原回去与配置比较
     curChannelId = curChannelId - 1
@@ -190,6 +228,11 @@ function XReCallActivityAgency:CheckInviteCodeSendInvalidChannel(msg, channelTyp
 end
 
 function XReCallActivityAgency:GetCurReCallChatChannelId()
+    -- H5 拉人回流：按 ActivityId 查 Share/HoldRegressionH5 活动表
+    if self._Model:IsH5ActivityActive() then
+        return self._Model:GetH5ChatChannelId()
+    end
+
     return self._Model:GetCurReCallChatChannelId()
 end
 

@@ -37,6 +37,12 @@ function XReformAgency:OnInit()
         --ScrollOffset = 50, -- 滚动偏移
         --EndTimeCode = 20123001, -- 活动时间结束码
     }
+
+    -- 4.9 天平质点子 Agency（一次性封存功能，子 Agency 无 config——config 在子 Control 的 config 分部 XReformBalanceConfigControl）
+    -- 本 Agency 承载天平 RPC / 跨 Agency 事件（待协议接入时填）
+    -- 封存时：删 SubModules/Balance/ 夹 + 去下面两行
+    self.BalanceAgency = self:AddSubAgency(require("XModule/XReform/SubModules/Balance/XReformBalanceAgency"))
+    self:InitBalanceConfig()
 end
 
 function XReformAgency:InitRpc()
@@ -356,6 +362,18 @@ function XReformAgency:GetActivityId()
     return self._Model:GetActivityId()
 end
 
+--- 当前活动任务列表（任务组驱动，红点/VM/UI 共用）
+---@return XTaskData[]
+function XReformAgency:GetTaskList(isSort)
+    return self._Model:GetTaskList(isSort)
+end
+
+--- 当前活动任务组 Id（ReformCfg.TaskGroupId -> TaskTimeLimit.Id）
+---@return number
+function XReformAgency:GetTaskGroupId()
+    return self._Model:GetTaskGroupId()
+end
+
 function XReformAgency:GetIsOpen()
     return self._Model:GetIsOpen()
 end
@@ -420,6 +438,70 @@ end
 function XReformAgency:GetRootStageId(stageId)
     return self._Model:GetRootStageId(stageId)
 end
+
+--region 4.9 天平（封存时连同 SubModules/Balance 一并删除）
+
+local TableKey = {
+    ReformBalanceMass = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.Int, Identifier = "Id" },
+}
+
+function XReformAgency:InitBalanceConfig()
+    self:InitConfigByTabKey("Fuben/Reform", TableKey)
+end
+
+---@return XTableReformBalanceMass
+function XReformAgency:GetBalanceMassCfg(id, notips)
+    return self:GetConfigByTabKeyAndIdKey(TableKey.ReformBalanceMass, id, notips)
+end
+
+--- 通关的是砝码成长关卡则置一次本地提示标记
+---@param stageId number 根关卡 id
+function XReformAgency:MarkBalanceMassUpgradeTip(stageId)
+    for _, massCfg in pairs(self:GetAllConfigByTabKey(TableKey.ReformBalanceMass) or table.empty) do
+        for _, upgradeStageId in ipairs(massCfg.UnlockStageIds or table.empty) do
+            if upgradeStageId == stageId then
+                self._Model:SetBalanceMassUpgradeTip(true)
+                return
+            end
+        end
+    end
+end
+
+--- 进战数据，非天平关卡返回 nil；由 XReform2ndManager.PreFight 塞进 XPreFightData
+---@param stageId number
+---@return table|nil { WishMassIds = number[], CostMassIds = number[] }
+function XReformAgency:GetBalancePreFightData(stageId)
+    return self._Model:GetBalancePreFightData(stageId)
+end
+
+--- 已选角色砝码对应的可上阵实体 id
+---@return number[]
+function XReformAgency:GetBalanceEntityIds()
+    return self._Model:GetBalanceEntityIds()
+end
+
+--- 编队界面进入时自动上阵的实体 id
+---@return number[]
+function XReformAgency:GetBalanceAutoEntityIds()
+    return self._Model:GetBalanceAutoEntityIds()
+end
+
+--- 编队/选人界面的可选实体（自有角色或试玩机器人）
+---@return table[]
+function XReformAgency:GetBalanceEntityList()
+    local entities = {}
+    for _, entityId in ipairs(self:GetBalanceEntityIds()) do
+        local entity = XRobotManager.CheckIsRobotId(entityId)
+            and XRobotManager.GetRobotById(entityId)
+            or XMVCA.XCharacter:GetCharacter(entityId)
+        if entity then
+            entities[#entities + 1] = entity
+        end
+    end
+    return entities
+end
+
+--endregion
 
 function XReformAgency:IsOnUiStage(stageId)
     if XLuaUiManager.IsUiShow("UiReformList") then
@@ -508,6 +590,16 @@ function XReformAgency:CheckToggleHard()
                     end
                 end
             end
+        end
+    end
+    return false
+end
+
+function XReformAgency:CheckToggleNor()
+    for i = 1, self._Model:GetCurrentChapterNumber() do
+        local chapter = self._Model:GetChapterByIndex(i)
+        if chapter and self:CheckChapterRedDifficulty(chapter, false) then
+            return true
         end
     end
     return false

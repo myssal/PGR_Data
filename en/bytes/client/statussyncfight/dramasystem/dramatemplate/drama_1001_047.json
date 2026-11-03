@@ -1,0 +1,184 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_1001_047",
+    "Properties": {
+        "LevelId": 4003,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [],
+        "HideProperties": {
+            "HidePlayerNpc": true,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": true,
+            "HidePlacedNpc": [],
+            "HidePlacedSceneObject": []
+        },
+        "CanSkip": false,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.5,
+            "HoldDurationS": 1.0,
+            "ExitDurationS": 0.5
+        },
+        "FadeOut": {
+            "FadeId": "Black",
+            "EnterDurationS": 0.5,
+            "HoldDurationS": 1.0,
+            "ExitDurationS": 0.5
+        },
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaEffectScreenTrack",
+                        "TrackId": 1,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 5e-324,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaEffectScreenClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaEffectScreenBehaviour",
+                                        "ScreenEffect": {
+                                            "EffectName": "FxSkyGardenTaskClock",
+                                            "SortOrder": 0,
+                                            "PlayAlone": false
+                                        },
+                                        "EnterDuration": 0.0,
+                                        "HoldDuration": 0.0,
+                                        "ExitDuration": 0.0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 5.5,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaEffectScreenClip",
+                                    "ClipId": 3,
+                                    "Template": {
+                                        "$type": "DramaEffectScreenBehaviour",
+                                        "ScreenEffect": {
+                                            "EffectName": "FxSkyGardenTaskClockRe",
+                                            "SortOrder": 0,
+                                            "PlayAlone": true
+                                        },
+                                        "EnterDuration": 0.0,
+                                        "HoldDuration": 5.5,
+                                        "ExitDuration": 0.0
+                                    }
+                                }
+                            },
+                            {
+                                "StartTime": 21.4,
+                                "Duration": 5e-324,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaEffectScreenClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaEffectScreenBehaviour",
+                                        "ScreenEffect": {
+                                            "EffectName": "FxSkyGardenTaskClock",
+                                            "SortOrder": 1,
+                                            "PlayAlone": false
+                                        },
+                                        "EnterDuration": 0.0,
+                                        "HoldDuration": 0.0,
+                                        "ExitDuration": 0.0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": [
+                            {
+                                "$type": "DramaEndSignal",
+                                "SignalId": 1,
+                                "Time": 5.0,
+                                "NotificationFlags": 1,
+                                "IsSkip": false
+                            },
+                            {
+                                "$type": "DramaUiControlSignal",
+                                "SignalId": 2,
+                                "Time": 0.0,
+                                "NotificationFlags": 1,
+                                "UiControl": -1,
+                                "VisibilityControl": {
+                                    "Visible": false
+                                },
+                                "EmitSignalControl": null
+                            }
+                        ]
+                    },
+                    {
+                        "$type": "DramaBGMTrack",
+                        "TrackId": 2,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 5.5,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaBGMClip",
+                                    "ClipId": 4,
+                                    "Template": {
+                                        "$type": "DramaBGMBehaviour",
+                                        "CueId": 0,
+                                        "Volume": 0,
+                                        "PrevBgmFadeOutTime": 1.0,
+                                        "LevelSFXVolume": 100
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ],
+                "ConditionGroup": null
+            }
+        ]
+    }
+}

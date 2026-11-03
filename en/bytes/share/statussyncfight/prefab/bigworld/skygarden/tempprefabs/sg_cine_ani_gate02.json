@@ -1,0 +1,84 @@
+{
+    "FileID": 7777485050491815965,
+    "Name": "SG_Cine_Ani_Gate02",
+    "GameObjects": [
+        {
+            "FileID": 7777485050491815965,
+            "Name": "SG_Cine_Ani_Gate02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1886263240942152045,
+                    "Parent": 1886263240942152045,
+                    "LocalPosition": {
+                        "x": 588.7938,
+                        "y": 194.5848,
+                        "z": 1008.065
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3312489978210006372,
+            "Name": "SG_Cine_Ani_Gate02_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 942623203904511644,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.6634474,
+                            "y": -0.09797776,
+                            "z": 0.0001091389
+                        },
+                        {
+                            "x": 1.35928,
+                            "y": 0.8378525,
+                            "z": 0.03824196
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 8908407065045853810,
+                    "Parent": 1886263240942152045,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,222 @@
+{
+    "FileVersion": "1.0",
+    "DramaName": "Drama_5002_001",
+    "Properties": {
+        "LevelId": 0,
+        "Location": null,
+        "StaticActorInfo": [],
+        "DynamicActorInfo": [],
+        "CameraStates": [],
+        "HideProperties": {
+            "HidePlayerNpc": false,
+            "HideOtherNpc": false,
+            "HideLevelRouteNpc": false,
+            "HidePlacedNpc": null,
+            "HidePlacedSceneObject": null
+        },
+        "CanSkip": true,
+        "NeedBlockCameraInput": false,
+        "NeedCameraSnap": false,
+        "NeedCommanderModel": false,
+        "IsUseFPPMode": false,
+        "FadeIn": null,
+        "FadeOut": null,
+        "TeleportPlayer": null
+    },
+    "Timeline": {
+        "Groups": [
+            {
+                "$type": "DramaNormalGroup",
+                "GroupId": 1,
+                "ChildTracks": [
+                    {
+                        "$type": "DramaDecisionTrack",
+                        "TrackId": 3,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.45,
+                                "Duration": 0.05,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaDecisionClip",
+                                    "ClipId": 2,
+                                    "Template": {
+                                        "$type": "DramaDecisionBehaviour",
+                                        "PauseFlag": 2,
+                                        "Decisions": [
+                                            {
+                                                "Id": 1001,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 2,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": {
+                                                    "$type": "DramaDecisionLevelCondition",
+                                                    "HideOrLocked": false,
+                                                    "ConditionGroup": {
+                                                        "ConditionLists": [
+                                                            {
+                                                                "Conditions": [
+                                                                    {
+                                                                        "name": "",
+                                                                        "hideFlags": 0,
+                                                                        "CondType": 6,
+                                                                        "Params": {
+                                                                            "$type": "XConfigLevelConditionParamsCheckLevelPlayCompleted",
+                                                                            "name": "",
+                                                                            "hideFlags": 0,
+                                                                            "LevelPlayId": 4001003
+                                                                        },
+                                                                        "InvertResult": false,
+                                                                        "TipDescId": "CheckLevelPlayCompleted_1757317491748_80"
+                                                                    }
+                                                                ],
+                                                                "LogicOp": 0
+                                                            }
+                                                        ],
+                                                        "LogicOp": 0
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "Id": 1002,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 3,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": {
+                                                    "$type": "DramaDecisionLevelCondition",
+                                                    "HideOrLocked": false,
+                                                    "ConditionGroup": {
+                                                        "ConditionLists": [
+                                                            {
+                                                                "Conditions": [
+                                                                    {
+                                                                        "name": "",
+                                                                        "hideFlags": 0,
+                                                                        "CondType": 6,
+                                                                        "Params": {
+                                                                            "$type": "XConfigLevelConditionParamsCheckLevelPlayCompleted",
+                                                                            "name": "",
+                                                                            "hideFlags": 0,
+                                                                            "LevelPlayId": 4001004
+                                                                        },
+                                                                        "InvertResult": false,
+                                                                        "TipDescId": "CheckLevelPlayCompleted_1757317606588_80"
+                                                                    }
+                                                                ],
+                                                                "LogicOp": 0
+                                                            }
+                                                        ],
+                                                        "LogicOp": 0
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "Id": 1003,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 4,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": {
+                                                    "$type": "DramaDecisionLevelCondition",
+                                                    "HideOrLocked": false,
+                                                    "ConditionGroup": {
+                                                        "ConditionLists": [
+                                                            {
+                                                                "Conditions": [
+                                                                    {
+                                                                        "name": "",
+                                                                        "hideFlags": 0,
+                                                                        "CondType": 6,
+                                                                        "Params": {
+                                                                            "$type": "XConfigLevelConditionParamsCheckLevelPlayCompleted",
+                                                                            "name": "",
+                                                                            "hideFlags": 0,
+                                                                            "LevelPlayId": 4001005
+                                                                        },
+                                                                        "InvertResult": false,
+                                                                        "TipDescId": "CheckLevelPlayCompleted_1757317713796_69"
+                                                                    }
+                                                                ],
+                                                                "LogicOp": 0
+                                                            }
+                                                        ],
+                                                        "LogicOp": 0
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "Id": 1004,
+                                                "DecisionType": 1,
+                                                "OptionType": 1,
+                                                "TextId": 5,
+                                                "Implement": {
+                                                    "$type": "DramaDecisionBranch",
+                                                    "Branch": 0
+                                                },
+                                                "ShowCondition": null
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    },
+                    {
+                        "$type": "DramaLineTrack",
+                        "TrackId": 4,
+                        "TimelineClips": [
+                            {
+                                "StartTime": 0.0,
+                                "Duration": 0.5,
+                                "InTime": 0.0,
+                                "OutTime": 0.0,
+                                "ClipIn": 0.0,
+                                "ClipExtrapolation": 0,
+                                "PostExtrapolationTime": 0.0,
+                                "MixInCurve": null,
+                                "MixOutCurve": null,
+                                "Curves": null,
+                                "ClipAsset": {
+                                    "$type": "DramaLineClip",
+                                    "ClipId": 1,
+                                    "Template": {
+                                        "$type": "DramaLineBehaviour",
+                                        "ActorName": "",
+                                        "TextId": 1,
+                                        "CanSkipTimeRatio": 0.8,
+                                        "PlayEnableAnim": true,
+                                        "PlayDisableAnim": true,
+                                        "Style": 0,
+                                        "AttractLook": false,
+                                        "IsAutoEnd": true,
+                                        "CanSkipTimeType": 0
+                                    }
+                                }
+                            }
+                        ],
+                        "Signals": []
+                    }
+                ]
+            }
+        ]
+    }
+}

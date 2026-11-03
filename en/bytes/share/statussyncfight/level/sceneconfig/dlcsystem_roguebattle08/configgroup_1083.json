@@ -1,0 +1,383 @@
+{
+    "Id": 1083,
+    "Name": null,
+    "IdRangeSeqNo": 0,
+    "CollectableSceneObjectCount": 0,
+    "Spots": {
+        "1": {
+            "Id": 1,
+            "GroupId": 1083,
+            "Name": "Center",
+            "Position": {
+                "x": 75.0,
+                "y": 1.25,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "2": {
+            "Id": 2,
+            "GroupId": 1083,
+            "Name": "Player1",
+            "Position": {
+                "x": 69.0,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "3": {
+            "Id": 3,
+            "GroupId": 1083,
+            "Name": "Player2",
+            "Position": {
+                "x": 81.0,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "4": {
+            "Id": 4,
+            "GroupId": 1083,
+            "Name": "拼刀点1",
+            "Position": {
+                "x": 73.5,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "5": {
+            "Id": 5,
+            "GroupId": 1083,
+            "Name": "拼刀点2",
+            "Position": {
+                "x": 76.5,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "6": {
+            "Id": 6,
+            "GroupId": 1083,
+            "Name": "拼刀点1位移点A",
+            "Position": {
+                "x": 82.5,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "7": {
+            "Id": 7,
+            "GroupId": 1083,
+            "Name": "拼刀点1位移点B",
+            "Position": {
+                "x": 70.5,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "8": {
+            "Id": 8,
+            "GroupId": 1083,
+            "Name": "拼刀点2位移点A",
+            "Position": {
+                "x": 79.5,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "9": {
+            "Id": 9,
+            "GroupId": 1083,
+            "Name": "拼刀点2位移点B",
+            "Position": {
+                "x": 67.5,
+                "y": 1.0,
+                "z": 65.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    },
+    "Zones": {
+        "1": {
+            "Id": 1,
+            "GroupId": 1083,
+            "Name": "行走面",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": false,
+            "ShapeType": 1,
+            "Position": {
+                "x": 75.0,
+                "y": 0.208,
+                "z": 65.03
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+            },
+            "Size": {
+                "x": 100.0,
+                "y": 1.0,
+                "z": 100.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "2": {
+            "Id": 2,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": false,
+            "ShapeType": 1,
+            "Position": {
+                "x": 61.97,
+                "y": 1.47375,
+                "z": 52.51
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.3468306,
+                "z": 0.0,
+                "w": 0.9379278
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "3": {
+            "Id": 3,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": true,
+            "ShapeType": 1,
+            "Position": {
+                "x": 77.74,
+                "y": 1.47375,
+                "z": 47.79
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.08232912,
+                "z": 0.0,
+                "w": -0.9966052
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "4": {
+            "Id": 4,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": true,
+            "ShapeType": 1,
+            "Position": {
+                "x": 92.01,
+                "y": 1.47375,
+                "z": 71.56
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.8625599,
+                "z": 0.0,
+                "w": -0.5059549
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "5": {
+            "Id": 5,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": true,
+            "ShapeType": 1,
+            "Position": {
+                "x": 91.54,
+                "y": 1.47375,
+                "z": 55.1
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.4525297,
+                "z": 0.0,
+                "w": -0.8917493
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "6": {
+            "Id": 6,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": true,
+            "ShapeType": 1,
+            "Position": {
+                "x": 65.73,
+                "y": 1.47375,
+                "z": 78.1
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.2689143,
+                "z": 0.0,
+                "w": -0.9631642
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "7": {
+            "Id": 7,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": true,
+            "ShapeType": 1,
+            "Position": {
+                "x": 78.12,
+                "y": 1.47375,
+                "z": 81.54
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.09549405,
+                "z": 0.0,
+                "w": 0.9954301
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        },
+        "8": {
+            "Id": 8,
+            "GroupId": 1083,
+            "Name": "空气墙",
+            "ZoneType": 1,
+            "IsObstacleStatic": true,
+            "BlockCamera": false,
+            "ShapeType": 1,
+            "Position": {
+                "x": 57.88,
+                "y": 1.47375,
+                "z": 65.85
+            },
+            "Quaternion": {
+                "x": 0.0,
+                "y": 0.6919246,
+                "z": 0.0,
+                "w": -0.7219697
+            },
+            "Size": {
+                "x": 30.0,
+                "y": 20.0,
+                "z": 10.0
+            },
+            "CapsuleDirection": 1,
+            "CameraBlockHandleTag": 2,
+            "FolderId": 0,
+            "ObstacleEffect": null
+        }
+    },
+    "SceneObjects": {},
+    "Npcs": {},
+    "Routes": {},
+    "MapPins": {},
+    "RandomAtmosphereNpcGroupIds": [],
+    "Folders": {}
+}

@@ -1,0 +1,1060 @@
+{
+    "Id": 5001,
+    "Type": 2,
+    "Category": 2,
+    "NameTextId": 1,
+    "DescTextId": 2,
+    "FinishTipTextId": 3,
+    "GameplayType": 0,
+    "IsAllowAutoActivate": true,
+    "LevelId": 4008,
+    "Condition": 0,
+    "PreFinishQuests": [],
+    "PreFinishObjectives": [],
+    "AutoUndertake": false,
+    "SystemUiStyleId": 0,
+    "IsDefaultTrack": false,
+    "TrackPriority": 0,
+    "ScriptId": 5001,
+    "RewardId": 0,
+    "FirstStepId": 500101,
+    "ShieldPopViewType": 1,
+    "PopViewType": 0,
+    "IsManualPop": false,
+    "FirstStatusBarPlay": true,
+    "QuestIcon": "Assets/Product/Texture/Atlas/BigWorld/Common/UiBigWorldFight/UiBigWorldFightIcon03.png",
+    "QuestBanner": null,
+    "StepList": [
+        {
+            "Id": 500101,
+            "LevelId": 4008,
+            "PreStep": [],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 4,
+            "LocationTextId": 5,
+            "ObjectiveList": [
+                {
+                    "$tag": 5,
+                    "$type": "XTableQuestObjectiveInteractComplete",
+                    "TargetArgs": {
+                        "1": {
+                            "300001": 0
+                        }
+                    },
+                    "Id": 50010101,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 6,
+                    "DescriptionTextId": 7,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    300001
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    300027
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 21000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnderTakeSelfQuest"
+                            }
+                        },
+                        {
+                            "ActionType": 21001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadNpc",
+                                "PlaceIdList": [
+                                    300001
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 21002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadSceneObject",
+                                "PlaceIdList": [
+                                    300027
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "GoldCount",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 0,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 500102,
+            "LevelId": 4008,
+            "PreStep": [
+                500101
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 8,
+            "LocationTextId": 9,
+            "ObjectiveList": [
+                {
+                    "$tag": 11,
+                    "$type": "XTableQuestObjectiveCheckIntVar",
+                    "Key": "Score",
+                    "Value": 300,
+                    "CheckType": 2,
+                    "Id": 50010201,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 10,
+                    "DescriptionTextId": 11,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    300032
+                                ],
+                                "AutoUnloadWhiteList": [
+                                    300032
+                                ]
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 11,
+                    "$type": "XTableQuestObjectiveCheckIntVar",
+                    "Key": "Score",
+                    "Value": 500,
+                    "CheckType": 2,
+                    "Id": 50010202,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 12,
+                    "DescriptionTextId": 13,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    300033
+                                ],
+                                "AutoUnloadWhiteList": [
+                                    300033
+                                ]
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 11,
+                    "$type": "XTableQuestObjectiveCheckIntVar",
+                    "Key": "Score",
+                    "Value": 1000,
+                    "CheckType": 2,
+                    "Id": 50010203,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 14,
+                    "DescriptionTextId": 15,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    300034
+                                ],
+                                "AutoUnloadWhiteList": [
+                                    300034
+                                ]
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 2,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 3,
+            "OccupiableObjectIds": [],
+            "StatisticModule": {
+                "Items": [
+                    {
+                        "$type": "XConfigQuestStatisticItemSceneObjectBeCollected",
+                        "CollectableType": 2000,
+                        "AddValue": {
+                            "Value": 20
+                        },
+                        "PreventNegativeResult": false,
+                        "StatisticType": 1,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "Score",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemLevelPlayCurTime",
+                        "StatisticType": 2,
+                        "VarRef": {
+                            "VarType": 2,
+                            "StrKey": "Time",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemQuestObjectiveComplete",
+                        "QuestObjectiveId": 50010201,
+                        "AddValue": {
+                            "Value": 1
+                        },
+                        "StatisticType": 3,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "Star",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemQuestObjectiveComplete",
+                        "QuestObjectiveId": 50010202,
+                        "AddValue": {
+                            "Value": 1
+                        },
+                        "StatisticType": 3,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "Star",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemQuestObjectiveComplete",
+                        "QuestObjectiveId": 50010203,
+                        "AddValue": {
+                            "Value": 1
+                        },
+                        "StatisticType": 3,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "Star",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemSceneObjectBeCollected",
+                        "CollectableType": 2000,
+                        "AddValue": {
+                            "Value": 1
+                        },
+                        "PreventNegativeResult": false,
+                        "StatisticType": 1,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "GoldCount",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemSceneObjectBeCollected",
+                        "CollectableType": 2001,
+                        "AddValue": {
+                            "Value": 100
+                        },
+                        "PreventNegativeResult": false,
+                        "StatisticType": 1,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "Score",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemSceneObjectBeCollected",
+                        "CollectableType": 2002,
+                        "AddValue": {
+                            "Value": -40
+                        },
+                        "PreventNegativeResult": true,
+                        "StatisticType": 1,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "Score",
+                            "IntKey": 0
+                        }
+                    },
+                    {
+                        "$type": "XConfigQuestStatisticItemPlayerEnterTrigger",
+                        "TriggerHostActorPlaceId": 300026,
+                        "TriggerId": 1,
+                        "AddValue": {
+                            "Value": 1
+                        },
+                        "StatisticType": 4,
+                        "VarRef": {
+                            "VarType": 1,
+                            "StrKey": "DeathCount",
+                            "IntKey": 0
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "Id": 500103,
+            "LevelId": 4008,
+            "PreStep": [
+                500101
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 16,
+            "LocationTextId": 17,
+            "ObjectiveList": [
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 306.65,
+                        "y": 37.29846,
+                        "z": 323.8
+                    },
+                    "ReachDistance": 3.5,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "Id": 50010301,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 18,
+                    "DescriptionTextId": 19,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": true,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    300012,
+                                    300013,
+                                    300014,
+                                    300015,
+                                    300016,
+                                    300017,
+                                    300018,
+                                    300019,
+                                    300020,
+                                    300021,
+                                    300022,
+                                    300023,
+                                    300024,
+                                    300025,
+                                    300037
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "Time",
+                                "VarType": 2,
+                                "BoolValue": null,
+                                "IntValue": null,
+                                "FloatValue": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "Score",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 0,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "DeathCount",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 0,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "GoldCount",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 0,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "Star",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 0,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "TriggerJudge",
+                                "VarType": 3,
+                                "BoolValue": false,
+                                "IntValue": null,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "TriggerHideRoad",
+                                "VarType": 3,
+                                "BoolValue": false,
+                                "IntValue": null,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "TimeReward",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 1800,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "IsWin",
+                                "VarType": 3,
+                                "BoolValue": true,
+                                "IntValue": null,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "FullyClear",
+                                "VarType": 3,
+                                "BoolValue": false,
+                                "IntValue": null,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 3000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsCalculateVar",
+                                "LeftVarToken": {
+                                    "$type": "XConfigQuestVarRefToken",
+                                    "VarType": 2,
+                                    "StrKey": "Time",
+                                    "IntKey": 0
+                                },
+                                "RightVarToken": {
+                                    "$type": "XConfigQuestVarLiteralToken",
+                                    "Literal": {
+                                        "$type": "XQuestVarValueInt",
+                                        "Value": 10
+                                    }
+                                },
+                                "ResultVarToken": {
+                                    "VarType": 1,
+                                    "StrKey": "TimeMiss",
+                                    "IntKey": 0
+                                },
+                                "MathOp": 3
+                            }
+                        },
+                        {
+                            "ActionType": 3000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsCalculateVar",
+                                "LeftVarToken": {
+                                    "$type": "XConfigQuestVarRefToken",
+                                    "VarType": 1,
+                                    "StrKey": "TimeReward",
+                                    "IntKey": 0
+                                },
+                                "RightVarToken": {
+                                    "$type": "XConfigQuestVarRefToken",
+                                    "VarType": 1,
+                                    "StrKey": "TimeMiss",
+                                    "IntKey": 0
+                                },
+                                "ResultVarToken": {
+                                    "VarType": 1,
+                                    "StrKey": "TimeScore",
+                                    "IntKey": 0
+                                },
+                                "MathOp": 2
+                            }
+                        },
+                        {
+                            "ActionType": 3000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsCalculateVar",
+                                "LeftVarToken": {
+                                    "$type": "XConfigQuestVarRefToken",
+                                    "VarType": 1,
+                                    "StrKey": "Score",
+                                    "IntKey": 0
+                                },
+                                "RightVarToken": {
+                                    "$type": "XConfigQuestVarRefToken",
+                                    "VarType": 1,
+                                    "StrKey": "TimeScore",
+                                    "IntKey": 0
+                                },
+                                "ResultVarToken": {
+                                    "VarType": 1,
+                                    "StrKey": "Score",
+                                    "IntKey": 0
+                                },
+                                "MathOp": 1
+                            }
+                        },
+                        {
+                            "ActionType": 6000,
+                            "Params": {
+                                "$type": "XConfigLevelActionFinishInstLevel",
+                                "UseSwitchQuestVar": false,
+                                "QuestVarSwitchDataList": null
+                            }
+                        },
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 0
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "DoSettle",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 1,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 10,
+                    "$type": "XTableQuestObjectiveOnLevelTimeOut",
+                    "AutoStart": true,
+                    "IsCountDown": true,
+                    "Time": 90.0,
+                    "ImminentEndTime": 10.0,
+                    "Id": 50010302,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 20,
+                    "DescriptionTextId": 21,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": true,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 20000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsTeleportPlayer",
+                                "Position": {
+                                    "x": 306.65,
+                                    "y": 37.29846,
+                                    "z": 323.8
+                                },
+                                "Rotation": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "WithBlackScreen": false,
+                                "ScreenEffectId": 0,
+                                "BlackScreenEnterDuration": 0.0,
+                                "BlackScreenExitDuration": 0.0,
+                                "ShowEffect": false,
+                                "ResetCamera": false
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "IsWin",
+                                "VarType": 3,
+                                "BoolValue": false,
+                                "IntValue": null,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "DoSettle",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 1,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 11,
+                    "$type": "XTableQuestObjectiveCheckIntVar",
+                    "Key": "DeathCount",
+                    "Value": 5,
+                    "CheckType": 2,
+                    "Id": 50010304,
+                    "Optional": true,
+                    "MaxProgress": 0,
+                    "TitleTextId": 22,
+                    "DescriptionTextId": 23,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "TriggerHideRoad",
+                                "VarType": 3,
+                                "BoolValue": true,
+                                "IntValue": null,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 2,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 1,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 500104,
+            "LevelId": 4008,
+            "PreStep": [
+                500103
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": true,
+            "StepTextId": 24,
+            "LocationTextId": 25,
+            "ObjectiveList": [
+                {
+                    "$tag": 11,
+                    "$type": "XTableQuestObjectiveCheckIntVar",
+                    "Key": "DoSettle",
+                    "Value": 1,
+                    "CheckType": 2,
+                    "Id": 50010402,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 26,
+                    "DescriptionTextId": 27,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4008,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 21002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadSceneObject",
+                                "PlaceIdList": [
+                                    300012,
+                                    300013,
+                                    300014,
+                                    300015,
+                                    300016,
+                                    300017,
+                                    300018,
+                                    300019,
+                                    300020,
+                                    300021,
+                                    300022,
+                                    300023,
+                                    300024,
+                                    300025,
+                                    300037
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 16003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPauseLevelPlayTimer",
+                                "IsPause": true
+                            }
+                        },
+                        {
+                            "ActionType": 6000,
+                            "Params": {
+                                "$type": "XConfigLevelActionFinishInstLevel",
+                                "UseSwitchQuestVar": false,
+                                "QuestVarSwitchDataList": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "Objective1",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 50010201,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "Objective2",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 50010202,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "Objective3",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 50010203,
+                                "FloatValue": null
+                            }
+                        },
+                        {
+                            "ActionType": 19005,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSettleInstLevel",
+                                "SettleType": 1,
+                                "Theme": 1,
+                                "InputVars": [
+                                    "Objective1",
+                                    "Objective2",
+                                    "Objective3",
+                                    "Score",
+                                    "Time",
+                                    "IsWin",
+                                    "DeathCount",
+                                    "GoldCount",
+                                    "Star",
+                                    "TriggerJudge",
+                                    "TriggerHideRoad"
+                                ]
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {
+                        "1": [
+                            {
+                                "Id": 1,
+                                "FixTiming": 1,
+                                "ConditionGroup": {
+                                    "ConditionLists": [
+                                        {
+                                            "Conditions": [
+                                                {
+                                                    "CondType": 1,
+                                                    "Params": {
+                                                        "$type": "XConfigLevelConditionParamsCompareVar",
+                                                        "LeftVarToken": {
+                                                            "$type": "XConfigQuestVarRefToken",
+                                                            "VarType": 3,
+                                                            "StrKey": "IsWin",
+                                                            "IntKey": 0
+                                                        },
+                                                        "RightVarToken": {
+                                                            "$type": "XConfigQuestVarLiteralToken",
+                                                            "Literal": {
+                                                                "$type": "XQuestVarValueBool",
+                                                                "Value": true
+                                                            }
+                                                        },
+                                                        "CompareType": 0
+                                                    },
+                                                    "InvertResult": false,
+                                                    "TipDescId": null
+                                                },
+                                                {
+                                                    "CondType": 2,
+                                                    "Params": {
+                                                        "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                                        "QuestObjectiveId": 50010201,
+                                                        "CheckExitAsComplete": true
+                                                    },
+                                                    "InvertResult": false,
+                                                    "TipDescId": null
+                                                },
+                                                {
+                                                    "CondType": 2,
+                                                    "Params": {
+                                                        "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                                        "QuestObjectiveId": 50010202,
+                                                        "CheckExitAsComplete": true
+                                                    },
+                                                    "InvertResult": false,
+                                                    "TipDescId": null
+                                                },
+                                                {
+                                                    "CondType": 2,
+                                                    "Params": {
+                                                        "$type": "XConfigLevelConditionParamsCheckQuestObjectiveComplete",
+                                                        "QuestObjectiveId": 50010203,
+                                                        "CheckExitAsComplete": true
+                                                    },
+                                                    "InvertResult": false,
+                                                    "TipDescId": null
+                                                }
+                                            ],
+                                            "LogicOp": 0
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                },
+                                "Actions": [
+                                    {
+                                        "ActionType": 19002,
+                                        "Params": {
+                                            "$type": "XConfigLevelActionParamsSetVar",
+                                            "Key": "FullyClear",
+                                            "VarType": 3,
+                                            "BoolValue": true,
+                                            "IntValue": null,
+                                            "FloatValue": null
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                "Id": 2,
+                                "FixTiming": 1,
+                                "ConditionGroup": {
+                                    "ConditionLists": [
+                                        {
+                                            "Conditions": [
+                                                {
+                                                    "CondType": 1,
+                                                    "Params": {
+                                                        "$type": "XConfigLevelConditionParamsCompareVar",
+                                                        "LeftVarToken": {
+                                                            "$type": "XConfigQuestVarRefToken",
+                                                            "VarType": 3,
+                                                            "StrKey": "IsWin",
+                                                            "IntKey": 0
+                                                        },
+                                                        "RightVarToken": {
+                                                            "$type": "XConfigQuestVarLiteralToken",
+                                                            "Literal": {
+                                                                "$type": "XQuestVarValueBool",
+                                                                "Value": true
+                                                            }
+                                                        },
+                                                        "CompareType": 0
+                                                    },
+                                                    "InvertResult": false,
+                                                    "TipDescId": null
+                                                }
+                                            ],
+                                            "LogicOp": 0
+                                        }
+                                    ],
+                                    "LogicOp": 0
+                                },
+                                "Actions": [
+                                    {
+                                        "ActionType": 3001,
+                                        "Params": {
+                                            "$type": "XConfigLevelActionParamsCompleteLevelPlay",
+                                            "IsFullyClearedVarRef": {
+                                                "VarType": 3,
+                                                "StrKey": "FullyClear",
+                                                "IntKey": 0
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ],
+            "ExecMode": 2,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 1,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        }
+    ]
+}

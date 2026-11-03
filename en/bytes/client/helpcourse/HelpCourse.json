@@ -1196,14 +1196,21 @@
     },
     {
         "Id": 10081,
-        "Name": "Limit Break",
+        "Name": "Dreamscape Disequilibrium",
         "Function": "ReformHelp",
-        "Describe": "Limit Break Image Guide",
-        "IsShowCourse": 1,
+        "Describe": "Dreamscape Disequilibrium Image Guide",
+        "IsShowCourse": 3,
         "ImageAsset": [
             "Assets/Product/Texture/Image/UiHelp/UiHelpReform1.png",
             "Assets/Product/Texture/Image/UiHelp/UiHelpReform2.png",
-            "Assets/Product/Texture/Image/UiHelp/UiHelpReform3.png"
+            "Assets/Product/Texture/Image/UiHelp/UiHelpReform3.png",
+            "Assets/Product/Texture/Image/UiHelp/UiHelpReform4.png"
+        ],
+        "TextGroupIds": [
+            1008101,
+            1008102,
+            1008103,
+            1008104
         ]
     },
     {
@@ -3860,5 +3867,72 @@
         "Function": "MonthcardBg06",
         "Describe": "After purchasing [Weapon Resonance Monthly Pass Bundle], you'll instantly get 980 Black Cards and 6★ Weapon Resonance Shard x30. Starting from the day of purchase, you can claim one Monthly Pass mail at 05:00 (UTC) per day for 30 days. The mail contains Target Weapon R&D Ticket x50 and 6★ Weapon Resonance Shard x4.",
         "IsShowCourse": 2
+    },
+    {
+        "Id": 10247,
+        "Name": "Raven's Return",
+        "Function": "UiRegressionActivity4",
+        "Describe": "<b>Requirements</b>\\nReturning Commandants (Commandant Lv.40 and has not logged in for 30 consecutive days)\\n<b>Event Duration</b>\\nThe event ends 30 days after triggering Returnee Status.\\n<b>Event Info</b>\\n· Log in after triggering Returnee Status to claim a one-time Returnee Gift.\\n· During the event, log in daily at <color=#0E70BD>Raven's Return</color> to claim daily sign-in rewards (up to 7 days).\\n· During the event, complete the <color=#0E70BD>Homecoming Missions</color> to earn <color=#0E70BD>Welcome Back Letters</color> along with rewards. Collect enough <color=#0E70BD>Welcome Back Letters</color> to claim extra rewards in the <color=#0E70BD>Letter Records</color>.\\n· During the event, earn double Simulation Score for a limited number of clears in <color=#0E70BD>[Simulated Battlefield]</color> (first-clear rewards excluded).\\n· During the event, complete your exclusive <color=#0E70BD>[Service Missions]</color> to claim rewards.\\n· During the event, complete the <color=#0E70BD>Return Survey</color> (found under <color=#0E70BD>Return Support</color>) to claim rewards. The survey unlocks on Day 1 and Day 7 of your return.",
+        "IsShowCourse": 2
+    },
+    {
+        "Id": 10248,
+        "Name": "Dreamhouse Tycoon",
+        "Function": "UiSkyTowerMain",
+        "IsShowCourse": 3,
+        "ImageAsset": [
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp01.png",
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp02.png",
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp03.png",
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp04.png",
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp05.png",
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp06.png",
+            "Assets/Product/Texture/Image/UiSkyTower/UiSkyTowerHelp07.png"
+        ],
+        "TextGroupIds": [
+            1024801,
+            1024802,
+            1024803,
+            1024804,
+            1024805,
+            1024806,
+            1024807
+        ]
+    },
+    {
+        "Id": 10249,
+        "Name": "Munchy Pixels",
+        "Function": "PacMan3Help",
+        "Describe": "像素嚼嚼乐图文教学",
+        "IsShowCourse": 3,
+        "ImageAsset": [
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help01.png",
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help02.png",
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help03.png",
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help04.png"
+        ],
+        "TextGroupIds": [
+            1024901,
+            1024902,
+            1024903,
+            1024904
+        ]
+    },
+    {
+        "Id": 10250,
+        "Name": "Placeholder",
+        "Function": "AnniversaryPreHeatingHelp",
+        "Describe": "Placeholder",
+        "IsShowCourse": 3,
+        "ImageAsset": [
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help01.png",
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help02.png",
+            "Assets/Product/Texture/Image/UiPacMan2/UiPacMan2Help03.png"
+        ],
+        "TextGroupIds": [
+            1025001,
+            1025002,
+            1025003
+        ]
     }
 ]

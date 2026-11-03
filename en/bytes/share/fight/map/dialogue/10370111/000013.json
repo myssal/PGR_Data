@@ -1,0 +1,169 @@
+{
+    "StageId": 10370111,
+    "GraphId": 13,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 127.7,
+            "EditPosY": -27.89999,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeMovieTalk",
+            "PrefabId": 0,
+            "DataCount": 1,
+            "CloseWhenEnd": true,
+            "MainTexts": [
+                2001
+            ],
+            "CVIDs": [
+                0
+            ],
+            "ShowSkipButton": [
+                false
+            ],
+            "ShowNextButton": [
+                true
+            ],
+            "NextButtonDelay": [
+                0.0
+            ],
+            "AutoNextTime": [
+                0.0
+            ],
+            "IconStayLeft": [
+                true
+            ],
+            "JustOneIcon": [
+                false
+            ],
+            "ActorIcon": [
+                0
+            ],
+            "ConvertIcon": [
+                false
+            ],
+            "ActorName": [
+                1001
+            ],
+            "FaceExpression": [
+                0
+            ],
+            "PlayAdditionNodes": [
+                [
+                    3
+                ]
+            ],
+            "NodeType": "XTableDGNodeMovieTalk",
+            "Id": 2,
+            "EditPosX": 375.7,
+            "EditPosY": -51.89999,
+            "OutNodes": [
+                4,
+                6
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodePlayCv",
+            "CVID": 100013558,
+            "NodeType": "XTableDGNodePlayCv",
+            "Id": 3,
+            "EditPosX": 375.7,
+            "EditPosY": 124.1,
+            "OutNodes": [],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeDisableVCamera",
+            "VCameraName": "FOV40",
+            "IsAllClient": true,
+            "ClientNpc": null,
+            "NodeType": "XTableDGNodeDisableVCamera",
+            "Id": 4,
+            "EditPosX": 631.7,
+            "EditPosY": -115.9,
+            "OutNodes": [
+                5
+            ],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeDialogueControl",
+            "MergeType": 1,
+            "WaitNodes": [
+                4,
+                6
+            ],
+            "SkipType": 0,
+            "NodeType": "XTableDGNodeDialogueControl",
+            "Id": 5,
+            "EditPosX": 903.7,
+            "EditPosY": -51.89999,
+            "OutNodes": [
+                7
+            ],
+            "ParentNodes": [
+                4,
+                6
+            ],
+            "InterruptSkip": true,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodePlayCv",
+            "CVID": 100000000,
+            "NodeType": "XTableDGNodePlayCv",
+            "Id": 6,
+            "EditPosX": 631.7,
+            "EditPosY": 28.10001,
+            "OutNodes": [
+                5
+            ],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#500041",
+            "Value": 9999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 7,
+            "EditPosX": 1223.7,
+            "EditPosY": -35.89999,
+            "OutNodes": [],
+            "ParentNodes": [
+                5
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

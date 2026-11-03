@@ -183,7 +183,7 @@ function XUiWelfare:InitTabButton()
                 if not fallbackIndex then
                     fallbackIndex = i
                 end
-
+                
                 if self._Params2SelectTab.ActivityId then
                     if config.Id == self._Params2SelectTab.ActivityId then
                         self.PanelTitleBtnGroup:SelectIndex(i)

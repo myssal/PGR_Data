@@ -1,0 +1,103 @@
+{
+    "FileID": 1367265622765743422,
+    "Name": "Npc1BiaoyanyirenMd00001SG",
+    "GameObjects": [
+        {
+            "FileID": 1367265622765743422,
+            "Name": "Npc1BiaoyanyirenMd00001SG",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 7523671487040461001,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 7492905490026111595,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 9173271836019930704,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            478780629939006938
+                        ],
+                        "MarkCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1367265622765449496,
+                    "Parent": 1367265622765449496,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 478780629939006938,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 843697253886319355,
+                    "Parent": 1367265622765449496,
+                    "LocalPosition": {
+                        "x": -4.61936e-07,
+                        "y": 1.129878,
+                        "z": 0.1910098
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001991,
+                        "y": 0.4998002,
+                        "z": 0.500199,
+                        "w": -0.4998016
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999998,
+                        "z": 0.9999997
+                    }
+                }
+            ]
+        }
+    ]
+}

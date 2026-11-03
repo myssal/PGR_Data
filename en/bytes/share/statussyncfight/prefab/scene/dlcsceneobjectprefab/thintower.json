@@ -1,0 +1,77 @@
+{
+    "FileID": 1636626876194352216,
+    "Name": "ThinTower",
+    "GameObjects": [
+        {
+            "FileID": 1636626876194352216,
+            "Name": "ThinTower",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7339714208774868714,
+                    "Parent": 7339714208774868714,
+                    "LocalPosition": {
+                        "x": -17.5,
+                        "y": 50.0,
+                        "z": 134.5
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7849103370556966635,
+            "Name": "Cube (1)",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7935902055567070695,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "ThinTower"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2682769157720101414,
+                    "Parent": 7339714208774868714,
+                    "LocalPosition": {
+                        "x": -1.5,
+                        "y": -50.0,
+                        "z": 1.5
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

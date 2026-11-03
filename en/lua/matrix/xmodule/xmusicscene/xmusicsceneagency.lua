@@ -61,6 +61,16 @@ function XMusicSceneAgency:UpdateMusicSceneMode(sceneId, mode)
     XEventManager.DispatchEvent(XEventId.EVENT_MUSIC_SCENE_SETTING_CHANGE, sceneId, mode)
 end
 
+---进入非音乐场景时恢复主界面器乐音轨，保留音乐场景的模式存档
+function XMusicSceneAgency:ResetMainMusicSourceAisac()
+    local normalMode = XEnumConst.MusicScene.Mode.Normal
+    local trackConfigKey = self:GetClientConfigValue("MusicTrackConfigKey")
+    local trackKey = CS.XAudioManager.GetAudioClientConfig(trackConfigKey)
+    local targetValue = self:GetIntClientConfigValue("AisacTargetValue", normalMode)
+    local curveTime = self:GetIntClientConfigValue("MusicCurveTime", 1)
+    CS.XAudioManager.ChangeMusicSourceAisac(trackKey, targetValue, curveTime)
+end
+
 ---@return XTableMusicScene
 function XMusicSceneAgency:GetMusicSceneConfig(sceneId)
     return self._Model:GetMusicSceneConfig(sceneId)

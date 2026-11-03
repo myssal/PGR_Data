@@ -32,18 +32,13 @@ function XBountyChallengeControl:OnInit()
 end
 
 function XBountyChallengeControl:AddAgencyEvent()
-    if not self._Timer then
-        self._Timer = XScheduleManager.ScheduleForever(function()
-            self:UpdateTime()
-        end, 0)
+    if not XScheduleManagerPro.HasSchedule(self._OnUpdateTimeScheduleCb, self) then
+        XScheduleManagerPro.ScheduleForever(self._OnUpdateTimeScheduleCb, self, 0)
     end
 end
 
 function XBountyChallengeControl:RemoveAgencyEvent()
-    if self._Timer then
-        XScheduleManager.UnSchedule(self._Timer)
-        self._Timer = false
-    end
+        XScheduleManagerPro.UnSchedule(self._OnUpdateTimeScheduleCb, self)
 end
 
 function XBountyChallengeControl:OnRelease()
@@ -541,6 +536,10 @@ end
 
 function XBountyChallengeControl:GetBossMaxDifficultyLevel(bossId)
     return self._Model:GetBossMaxDifficultyLevel(bossId)
+end
+
+function XBountyChallengeControl:_OnUpdateTimeScheduleCb()
+    self:UpdateTime()
 end
 
 return XBountyChallengeControl

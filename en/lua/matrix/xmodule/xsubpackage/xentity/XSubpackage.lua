@@ -1,10 +1,10 @@
+local CSDownloadTaskGroupState = XTool.GetDownloadStateEnum()
+
 ---@class XSubpackage 分包数据
 ---@field _Id number
 ---@field _State number
 ---@field _TotalSize number
 local XSubpackage = XClass(nil, "XSubpackage")
-
-local CSXMTDownloadTaskGroupState
 
 function XSubpackage:Ctor(packageId)
     self._Id = packageId
@@ -59,15 +59,9 @@ function XSubpackage:GetProgress()
         return 0
     end
 
-    local prg = 0
-    local totalDownSize = 0
-    local totalAllSize = 0
-    for k, resItem in pairs(self._ResItemDic) do
-        totalDownSize = totalDownSize + resItem:GetDownloadSize()
-        totalAllSize = totalAllSize + resItem:GetTotalSize()
-    end
-    prg = totalDownSize / totalAllSize
-    return prg
+    local downloadSize = self:GetDownloadSize()
+    local totalSize = self:GetTotalSize()
+    return downloadSize / totalSize
 end
 
 function XSubpackage:GetMaxProgress()
@@ -96,11 +90,7 @@ function XSubpackage:GetTotalSize()
 end
 
 function XSubpackage:GetDownloadSize()
-    local bytes = 0
-    for k, resItem in pairs(self._ResItemDic) do
-        bytes = bytes + resItem:GetDownloadSize()
-    end
-    return bytes
+    return XMVCA.XSubPackage:GetSubpackageDownloadSize(self._Id)
 end
 
 function XSubpackage:StartResDownload(forceResumePausedRes)
@@ -278,7 +268,7 @@ function XSubpackage:FileInitComplete()
     self:UpdateAggregateState()
 end
 
----@return XMTDownloadTaskGroup
+---@return CS.XHaruDownloader.XDownloadTaskGroup[]
 function XSubpackage:GetTaskGroups()
     if self._TaskGroups then
         return self._TaskGroups
@@ -292,36 +282,30 @@ function XSubpackage:GetTaskGroups()
     return res
 end
 
----@param center XMTDownloadCenter
 function XSubpackage:OnStateChanged(resState)
-    if not CSXMTDownloadTaskGroupState then
-        CSXMTDownloadTaskGroupState = XTool.GetDownloadStateEnum()
-    end
     local state = nil
     local taskGroups = self:GetTaskGroups()
-    if resState == CSXMTDownloadTaskGroupState.CompleteError then
-        state = CSXMTDownloadTaskGroupState.CompleteError
+    if resState == CSDownloadTaskGroupState.CompleteError then
+        state = CSDownloadTaskGroupState.CompleteError
     elseif self._WaitPause then
+        -- 空任务组不参与暂停判定。
         local hasRegistered = false
         local hasComplete = false
-        local hasOtherState = false
-        for i = 1, #taskGroups do
-            if taskGroups[i].State == CSXMTDownloadTaskGroupState.Registered then
-                hasRegistered = true
-            end
-            if taskGroups[i].State == CSXMTDownloadTaskGroupState.Complete then
-                hasComplete = true
-            end
-            if taskGroups[i].State ~= CSXMTDownloadTaskGroupState.Registered and taskGroups[i].State ~= CSXMTDownloadTaskGroupState.Complete then
-                hasOtherState = true
-            end
-
-            if hasOtherState then
-                return
+        for k, resItem in pairs(self._ResItemDic) do
+            if resItem:HasDownloadTasks() then
+                local taskState = resItem:GetTaskGroup().State
+                if taskState == CSDownloadTaskGroupState.Registered then
+                    hasRegistered = true
+                elseif taskState == CSDownloadTaskGroupState.Complete then
+                    hasComplete = true
+                else
+                    -- 等待正在执行的任务结束暂停。
+                    return
+                end
             end
         end
         if hasRegistered or hasComplete then
-            state = CSXMTDownloadTaskGroupState.Registered
+            state = CSDownloadTaskGroupState.Registered
         end
     else
         -- 同步所有ResItem的TaskGroup状态
@@ -334,8 +318,8 @@ function XSubpackage:OnStateChanged(resState)
         end
 
         if isResStateComplete then
-            state = CSXMTDownloadTaskGroupState.Complete
-        else
+            state = CSDownloadTaskGroupState.Complete
+        elseif #taskGroups > 0 then
             state = taskGroups[1].State
             if #taskGroups > 1 then
                 for i = 2, #taskGroups do
@@ -350,10 +334,10 @@ function XSubpackage:OnStateChanged(resState)
 
     -- print("SP/DN OnStateChanged", self._Id, resState, state, self._WaitPause)
 
-    if state == CSXMTDownloadTaskGroupState.Registered and self._WaitPause then
-        XMVCA.XSubPackage:OnDownloadRelease()
+    if state == CSDownloadTaskGroupState.Registered and self._WaitPause then
         self._WaitPause = false
-    elseif state == CSXMTDownloadTaskGroupState.Complete then
+        XMVCA.XSubPackage:FinishSubpackageDownload()
+    elseif state == CSDownloadTaskGroupState.Complete then
         local formattedStrings = {}
         for i = 1, #taskGroups do
             -- 使用 string.format 来格式化单个任务组的信息，并将其添加到表中
@@ -364,14 +348,14 @@ function XSubpackage:OnStateChanged(resState)
         local stringRes = table.concat(formattedStrings)
         -- print("SP/DN OnStateChanged 全子Res 完成？\n ",stringRes)
 
-        XMVCA.XSubPackage:OnComplete(self._Id)
-        XMVCA.XSubPackage:OnDownloadRelease()
         self._WaitPause = false
-    elseif state == CSXMTDownloadTaskGroupState.Pausing then
+        XMVCA.XSubPackage:OnComplete(self._Id)
+        XMVCA.XSubPackage:FinishSubpackageDownload()
+    elseif state == CSDownloadTaskGroupState.Pausing then
         self._WaitPause = true
-    elseif state == CSXMTDownloadTaskGroupState.CompleteError then
+    elseif state == CSDownloadTaskGroupState.CompleteError then
         XMVCA.XSubPackage:DoDownloadError(self._Id)
-        XMVCA.XSubPackage:OnDownloadRelease()
+        XMVCA.XSubPackage:FinishSubpackageDownload()
     end
 end
 

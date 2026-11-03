@@ -60,6 +60,11 @@ function XUiPurchaseHKShop:OnDynamicTableEvent(event, index, grid)
         grid:OnRefresh(data)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
         self.CurData = self.ListData[index]
+        -- 埋点：点礼包开详情计时（B），序=点击时刻列表实时序
+        -- 宿主无 TrackHelper（含 UiRoot=nil 的旧路径）时跳过埋点
+        if self.UiRoot and self.UiRoot.TrackHelper then
+            self.UiRoot.TrackHelper:StartDetailTimer(self.CurData.Name, index)
+        end
         XLuaUiManager.Open("UiPurchaseBuyTips", self.CurData, self.CheckBuyFun, self.UpdateCb)
         XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, 1011)
     end

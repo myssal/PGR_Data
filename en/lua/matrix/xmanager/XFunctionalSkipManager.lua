@@ -799,6 +799,19 @@ XFunctionalSkipManagerCreator = function()
         XMVCA:GetAgency(ModuleId.XMainLine2):SkipToMainLine2(chapterId, stageId, isOpenStageDetail)
     end
 
+    ---跳转到MainLineBW指定章节或关卡。
+    ---@param list XTableSkipFunctional
+    function XFunctionalSkipManager.SkipToMainLineBW(list)
+        local chapterId = list.CustomParams[1]
+        local stageId = list.CustomParams[2]
+        local isOpenStageDetail = list.CustomParams[3] == 1
+        if stageId == 0 then
+            stageId = nil
+        end
+
+        XMVCA.XMainLineBW:OpenChapterUiByChapterId(chapterId, stageId, isOpenStageDetail)
+    end
+
     function XFunctionalSkipManager.OpenMainLine3DStage(list)
         local chapterId = list.CustomParams[1]
         local stageId = list.CustomParams[2]
@@ -1738,7 +1751,6 @@ XFunctionalSkipManagerCreator = function()
     end
 
     function XFunctionalSkipManager.SkipToDrawAimWeapon(list, args)
-        local param1 = (list.CustomParams[1] ~= 0) and list.CustomParams[1]
         local param2 = (list.CustomParams[2] ~= 0) and list.CustomParams[2]
 
         if args and type(args) ~= "table" then
@@ -1751,7 +1763,26 @@ XFunctionalSkipManagerCreator = function()
             XUiManager.TipText("EquipGuideDrawNoWeaponTip")
             return
         end
-        XDataCenter.DrawManager.OpenDrawUi(param1, param2, drawId,nil,CS.XGame.Config:GetString('UiEquipStrengthenSkipDrawGroups'))
+
+        local groupPool = CS.XGame.Config:GetString('UiEquipStrengthenSkipDrawGroups')
+        XDataCenter.DrawManager.ResolveDrawRoute(drawId, function(route)
+            local isAllowedGroup = route.GroupId == param2
+            if type(groupPool) == "string" then
+                for _, value in ipairs(string.Split(groupPool, "|")) do
+                    if route.GroupId == tonumber(value) then
+                        isAllowedGroup = true
+                        break
+                    end
+                end
+            end
+            if not isAllowedGroup then
+                XUiManager.TipText("EquipGuideDrawNoWeaponTip")
+                return
+            end
+            XDataCenter.DrawManager.OpenDrawUi(drawId)
+        end, function()
+            XUiManager.TipText("EquipGuideDrawNoWeaponTip")
+        end)
     end
     
     --3.0新增：跳转装备推荐
@@ -1863,6 +1894,11 @@ XFunctionalSkipManagerCreator = function()
     function XFunctionalSkipManager.SkipToRegression3rdMovie(list)
         XDataCenter.Regression3rdManager.EnterUiMain()
     end
+
+    --回归4期打开剧情界面
+    function XFunctionalSkipManager.SkipToRegression4(list)
+        XMVCA.XRegression4:EnterUiMain()
+    end
     --endregion------------------回归活动 finish------------------
 
     --涂装投票
@@ -1888,6 +1924,11 @@ XFunctionalSkipManagerCreator = function()
     --战双餐厅
     function XFunctionalSkipManager.SkipToRestaurantMain(list)
         XMVCA.XRestaurant:ExOpenMainUi()
+    end
+
+    --通天塔
+    function XFunctionalSkipManager.SkipToSkyTowerMain()
+        return XMVCA.XSkyTower:OpenUi()
     end
 
     -- 好感度（打开指定角色）
@@ -1927,22 +1968,80 @@ XFunctionalSkipManagerCreator = function()
         XLuaUiManager.Open("UiCloudGamingPopupMain")
     end
 
-    function XFunctionalSkipManager.SkipToNewDrawMain(list)
-        local param1 = (list.CustomParams[1] ~= 0) and list.CustomParams[1] or nil
-        local param2 = (list.CustomParams[2] ~= 0) and list.CustomParams[2] or nil
-        local param3 = (list.CustomParams[3] ~= 0) and list.CustomParams[3] or nil
+    --- CustomParams[1] 为卡池组 groupId（DrawGroupInfo.Id），跳转到组内首个有效 draw。
+    function XFunctionalSkipManager.SkipToNewDrawGroup(list)
+        local groupId = list and list.CustomParams and list.CustomParams[1]
+        local function tipUnavailable()
+            XUiManager.TipText("NewDrawSkipNotInTime")
+        end
+        if type(groupId) ~= "number" or groupId <= 0 or groupId % 1 ~= 0 then
+            tipUnavailable()
+            return
+        end
+
+        local function openDrawUi()
+            -- 等组和卡池数据就绪后，按现有排序取首个有效 draw，避免使用未加载的数据。
+            XDataCenter.DrawManager.GetDrawGroupList(function()
+                local groupInfo = XDataCenter.DrawManager.GetDrawGroupInfoByGroupId(groupId)
+                local endTime = groupInfo and groupInfo.EndTime or 0
+                if not groupInfo or (endTime > 0 and endTime <= XTime.GetServerNowTimestamp()) then
+                    tipUnavailable()
+                    return
+                end
+                if XTool.IsNumberValid(groupInfo.ConditionId) and not XConditionManager.CheckCondition(groupInfo.ConditionId) then
+                    tipUnavailable()
+                    return
+                end
+
+                XDataCenter.DrawManager.GetDrawInfoList(groupId, function()
+                    local optionalDrawIds = {}
+                    for _, drawId in pairs(groupInfo.OptionalDrawIdList or {}) do
+                        optionalDrawIds[drawId] = true
+                    end
+                    for _, drawInfo in ipairs(XDataCenter.DrawManager.GetDrawInfoListByGroupId(groupId)) do
+                        if type(drawInfo.Id) == "number" and drawInfo.Id > 0
+                            and drawInfo.GroupId == groupId and optionalDrawIds[drawInfo.Id]
+                            and not XDataCenter.DrawManager.CheckDrawIsTimeOver(drawInfo.Id) then
+                            local optionKey = XDataCenter.DrawManager._MakeOptionKey(groupId, drawInfo.GroupSubType or 0)
+                            if XDataCenter.DrawManager.GetDisplayOptionByKey(optionKey) then
+                                -- 复用原入口，保留选目标确认和切换次数等既有行为。
+                                XDataCenter.DrawManager.OpenDrawUi(drawInfo.Id)
+                                return
+                            end
+                        end
+                    end
+                    tipUnavailable()
+                end)
+            end)
+        end
+
         if XHomeDormManager.InDormScene() then
             local title = XUiHelper.GetText("TipTitle")
             local content = XUiHelper.GetText("DormSkipToNewDrawMainContent")
             XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, function()
                 XDataCenter.DormManager.ExitDormitoryBackToMain()
-                XScheduleManager.ScheduleOnce(function()
-                    XDataCenter.DrawManager.OpenDrawUi(param1, param2, param3)
-                end, XScheduleManager.SECOND)
+                XScheduleManager.ScheduleOnce(openDrawUi, XScheduleManager.SECOND)
             end)
             return
         end
-        XDataCenter.DrawManager.OpenDrawUi(param1, param2, param3)
+        openDrawUi()
+    end
+
+    function XFunctionalSkipManager.SkipToNewDrawMain(list)
+        local targetDrawId = (list.CustomParams[1] ~= 0) and list.CustomParams[1] or nil
+        local function openDrawUi()
+            XDataCenter.DrawManager.OpenDrawUi(targetDrawId)
+        end
+        if XHomeDormManager.InDormScene() then
+            local title = XUiHelper.GetText("TipTitle")
+            local content = XUiHelper.GetText("DormSkipToNewDrawMainContent")
+            XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, function()
+                XDataCenter.DormManager.ExitDormitoryBackToMain()
+                XScheduleManager.ScheduleOnce(openDrawUi, XScheduleManager.SECOND)
+            end)
+            return
+        end
+        openDrawUi()
     end
 
     --工会宿舍签到
@@ -2398,11 +2497,16 @@ XFunctionalSkipManagerCreator = function()
     
     -- 进入空花
     function XFunctionalSkipManager.SkipToBigWorld(list)
-        if XTool.IsTableEmpty(list.CustomParams) then
-            XMVCA.XBigWorldGamePlay:EnterWorld()
-        else
-            XMVCA.XBigWorldGamePlay:EnterWorld(table.unpack(list.CustomParams))
+        local params = list.CustomParams
+        local worldId, levelId = 0, 0
+        local enterOperateType, enterOperateParam
+        if not XTool.IsTableEmpty(params) then
+            worldId = params[1]
+            levelId = params[2]
+            enterOperateType = params[3]
+            enterOperateParam = params[4]
         end
+        XMVCA.XBigWorldGamePlay:EnterWorld(worldId, levelId, enterOperateType, enterOperateParam)
     end
     
     -- 数织小游戏
@@ -2538,7 +2642,9 @@ XFunctionalSkipManagerCreator = function()
 
         local selectedLottoId = XDataCenter.LottoManager.GetCurSelectedLottoIdByPrimartLottoId(lottoPrimaryId)
         if not XTool.IsNumberValid(selectedLottoId) then
-            XLuaUiManager.Open("UiLottoFashionSelfChoiceEntrance")
+            -- 缺配置(返回0)默认走切换模式;策划在 GachaClientConfig 配 FashionSelfChoiceEntranceForceNormalMode=1 可强制普通模式
+            local forceNormalMode = XGachaConfigs.GetClientConfigNumber("FashionSelfChoiceEntranceForceNormalMode", 1, true) == 1
+            XLuaUiManager.Open("UiLottoFashionSelfChoiceEntrance", not forceNormalMode)
             return
         end
 
@@ -2636,5 +2742,10 @@ XFunctionalSkipManagerCreator = function()
         return XMVCA.XEnvelopeGuessing:OpenMainUi()
     end
 
+    -- 跳转到周年预热
+    function XFunctionalSkipManager.SkipToAnniversaryPreHeating()
+        return XMVCA.XAnniversaryPreHeating:OpenMainUi()
+    end
+    
     return XFunctionalSkipManager
 end

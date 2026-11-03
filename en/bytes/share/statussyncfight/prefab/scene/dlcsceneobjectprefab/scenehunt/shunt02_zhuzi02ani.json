@@ -1,0 +1,106 @@
+{
+    "FileID": 6759901732533553948,
+    "Name": "SHunt02_Zhuzi02Ani",
+    "GameObjects": [
+        {
+            "FileID": 6759901732533553948,
+            "Name": "SHunt02_Zhuzi02Ani",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3436341006210382569,
+                    "Parent": 3436341006210382569,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8604146568482606956,
+            "Name": "Collider",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 8053916998306387048,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.05220079,
+                            "y": -0.2563572,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 2.941863,
+                            "y": 3.475677,
+                            "z": 2.879222
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 1952794859637040174,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.01871586,
+                            "y": -33.37243,
+                            "z": -0.08056962
+                        },
+                        {
+                            "x": 2.83412,
+                            "y": 67.74486,
+                            "z": 2.655334
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 2522818792190522203,
+                    "Parent": 3436341006210382569,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

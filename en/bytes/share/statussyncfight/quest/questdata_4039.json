@@ -1,0 +1,533 @@
+{
+    "Id": 4039,
+    "Type": 5,
+    "Category": 1,
+    "NameTextId": 1,
+    "DescTextId": 2,
+    "FinishTipTextId": 3,
+    "GameplayType": 0,
+    "IsAllowAutoActivate": true,
+    "LevelId": 4039,
+    "Condition": 0,
+    "PreFinishQuests": [],
+    "PreFinishObjectives": [],
+    "AutoUndertake": true,
+    "SystemUiStyleId": 0,
+    "IsDefaultTrack": true,
+    "TrackPriority": 0,
+    "ScriptId": 0,
+    "RewardId": 0,
+    "FirstStepId": 403901,
+    "ShieldPopViewType": 0,
+    "PopViewType": 4,
+    "IsManualPop": true,
+    "FirstStatusBarPlay": false,
+    "QuestIcon": "Assets/Product/Texture/Atlas/BigWorld/Common/UiCommon/UiBigWorldTaskMainIcon14.png",
+    "QuestBanner": null,
+    "StepList": [
+        {
+            "Id": 403901,
+            "LevelId": 4039,
+            "PreStep": [],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 4,
+            "LocationTextId": 5,
+            "ObjectiveList": [
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 501.929,
+                        "y": 185.561,
+                        "z": 958.254
+                    },
+                    "ReachDistance": 3.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "Id": 40390101,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 6,
+                    "DescriptionTextId": 7,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4039,
+                    "EnterActions": [
+                        {
+                            "ActionType": 19007,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetSystemFuncEntryEnableBatch",
+                                "EnableList": [],
+                                "DisableList": [
+                                    15,
+                                    4
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 1000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsAddTrialNpcToTeam",
+                                "TrialNpcIds": [
+                                    4
+                                ],
+                                "AddMode": 1,
+                                "CurNpcPos": 1
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionTask",
+                                "LimitType": 1,
+                                "SystemFunctionType": 2
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionMap",
+                                "IsLimit": true,
+                                "SystemFunctionType": 3
+                            }
+                        },
+                        {
+                            "ActionType": 19012,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetPlayerFirstPersonMode",
+                                "IsFirstPersonMode": true
+                            }
+                        },
+                        {
+                            "ActionType": 15003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsOpenQuestProcessPop",
+                                "IsFinish": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [],
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 501.929,
+                                "y": 185.561,
+                                "z": 958.254
+                            },
+                            "Id": 1,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 2.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": true,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 201
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2007_001",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 18,
+                    "IsRecordDecisionSelect": true,
+                    "RecordDecisionClipSelect": {
+                        "36": "decision1"
+                    },
+                    "Id": 40390102,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 8,
+                    "DescriptionTextId": 9,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4039,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 403902,
+            "LevelId": 4039,
+            "PreStep": [],
+            "PreLevelConditionGroup": {
+                "ConditionLists": [
+                    {
+                        "Conditions": [
+                            {
+                                "CondType": 1,
+                                "Params": {
+                                    "$type": "XConfigLevelConditionParamsCompareVar",
+                                    "LeftVarToken": {
+                                        "$type": "XConfigQuestVarRefToken",
+                                        "VarType": 1,
+                                        "StrKey": "decision1",
+                                        "IntKey": 0
+                                    },
+                                    "RightVarToken": {
+                                        "$type": "XConfigQuestVarLiteralToken",
+                                        "Literal": {
+                                            "$type": "XQuestVarValueInt",
+                                            "Value": 1
+                                        }
+                                    },
+                                    "CompareType": 0
+                                },
+                                "InvertResult": false,
+                                "TipDescId": null
+                            }
+                        ],
+                        "LogicOp": 0
+                    }
+                ],
+                "LogicOp": 0
+            },
+            "IsEndStep": true,
+            "StepTextId": 10,
+            "LocationTextId": 11,
+            "ObjectiveList": [
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2007_002",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 18,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "Id": 40390201,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 12,
+                    "DescriptionTextId": 13,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4039,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6000,
+                            "Params": {
+                                "$type": "XConfigLevelActionFinishInstLevel",
+                                "UseSwitchQuestVar": true,
+                                "QuestVarSwitchDataList": [
+                                    {
+                                        "CalTargetQuestId": 2007,
+                                        "MathOp": 5,
+                                        "LeftQuestVarToken": {
+                                            "$type": "XConfigQuestVarRefToken",
+                                            "VarType": 1,
+                                            "StrKey": "2007",
+                                            "IntKey": 0
+                                        },
+                                        "RightQuestVarToken": {
+                                            "$type": "XConfigQuestVarRefToken",
+                                            "VarType": 1,
+                                            "StrKey": "decision1",
+                                            "IntKey": 0
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 19007,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetSystemFuncEntryEnableBatch",
+                                "EnableList": [
+                                    15,
+                                    4
+                                ],
+                                "DisableList": []
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionMap",
+                                "IsLimit": false,
+                                "SystemFunctionType": 3
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionTask",
+                                "LimitType": 0,
+                                "SystemFunctionType": 2
+                            }
+                        },
+                        {
+                            "ActionType": 19012,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetPlayerFirstPersonMode",
+                                "IsFirstPersonMode": false
+                            }
+                        },
+                        {
+                            "ActionType": 18000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRemoveTrialNpcFromTeam"
+                            }
+                        },
+                        {
+                            "ActionType": 18002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRequestLeaveInstLevel",
+                                "SaveOnExit": false,
+                                "UseExitTargetLevelParams": true,
+                                "WorldId": 0,
+                                "LevelId": 5001,
+                                "TargetPos": {
+                                    "x": 501.31,
+                                    "y": 185.896,
+                                    "z": 959.26
+                                },
+                                "TargetRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                }
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        },
+        {
+            "Id": 403903,
+            "LevelId": 4039,
+            "PreStep": [],
+            "PreLevelConditionGroup": {
+                "ConditionLists": [
+                    {
+                        "Conditions": [
+                            {
+                                "CondType": 1,
+                                "Params": {
+                                    "$type": "XConfigLevelConditionParamsCompareVar",
+                                    "LeftVarToken": {
+                                        "$type": "XConfigQuestVarRefToken",
+                                        "VarType": 1,
+                                        "StrKey": "decision1",
+                                        "IntKey": 0
+                                    },
+                                    "RightVarToken": {
+                                        "$type": "XConfigQuestVarLiteralToken",
+                                        "Literal": {
+                                            "$type": "XQuestVarValueInt",
+                                            "Value": 2
+                                        }
+                                    },
+                                    "CompareType": 0
+                                },
+                                "InvertResult": false,
+                                "TipDescId": null
+                            }
+                        ],
+                        "LogicOp": 0
+                    }
+                ],
+                "LogicOp": 0
+            },
+            "IsEndStep": true,
+            "StepTextId": 14,
+            "LocationTextId": 15,
+            "ObjectiveList": [
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2007_003",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 18,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "Id": 40390301,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 16,
+                    "DescriptionTextId": 17,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4039,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6000,
+                            "Params": {
+                                "$type": "XConfigLevelActionFinishInstLevel",
+                                "UseSwitchQuestVar": true,
+                                "QuestVarSwitchDataList": [
+                                    {
+                                        "CalTargetQuestId": 2007,
+                                        "MathOp": 5,
+                                        "LeftQuestVarToken": {
+                                            "$type": "XConfigQuestVarRefToken",
+                                            "VarType": 1,
+                                            "StrKey": "2007",
+                                            "IntKey": 0
+                                        },
+                                        "RightQuestVarToken": {
+                                            "$type": "XConfigQuestVarRefToken",
+                                            "VarType": 1,
+                                            "StrKey": "decision1",
+                                            "IntKey": 0
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 19007,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetSystemFuncEntryEnableBatch",
+                                "EnableList": [
+                                    15,
+                                    4
+                                ],
+                                "DisableList": []
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionMap",
+                                "IsLimit": false,
+                                "SystemFunctionType": 3
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionTask",
+                                "LimitType": 0,
+                                "SystemFunctionType": 2
+                            }
+                        },
+                        {
+                            "ActionType": 19012,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetPlayerFirstPersonMode",
+                                "IsFirstPersonMode": false
+                            }
+                        },
+                        {
+                            "ActionType": 18000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRemoveTrialNpcFromTeam"
+                            }
+                        },
+                        {
+                            "ActionType": 18002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRequestLeaveInstLevel",
+                                "SaveOnExit": false,
+                                "UseExitTargetLevelParams": true,
+                                "WorldId": 0,
+                                "LevelId": 5001,
+                                "TargetPos": {
+                                    "x": 501.31,
+                                    "y": 185.896,
+                                    "z": 959.26
+                                },
+                                "TargetRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                }
+                            }
+                        }
+                    ],
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        }
+    ]
+}

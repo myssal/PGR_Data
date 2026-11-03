@@ -41,7 +41,7 @@
         "Name": "Simulated Battlefield",
         "ManagerName": "FubenRepeatChallengeManager",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner146.png",
-        "TimeId": 50402,
+        "TimeId": 51501,
         "FunctionNameId": 10309,
         "SkipId": 20017,
         "Order": 1,
@@ -52,13 +52,13 @@
     },
     {
         "Id": 5,
-        "Name": "Wrathful Monsoon",
+        "Name": "Astral Obscura",
         "ManagerName": "FubenActivityBossSingleManager",
-        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner247.png",
-        "TimeId": 50502,
+        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner251.png",
+        "TimeId": 51201,
         "FunctionNameId": 10304,
         "SkipId": 11724,
-        "Order": 5,
+        "Order": 3,
         "RedPointConditions": [
             "CONDITION_ACTIVITYBRIE_BOSSSINGLE"
         ],
@@ -165,10 +165,10 @@
     },
     {
         "Id": 16,
-        "Name": "A Kindler's Watch",
+        "Name": "Endeavorer's Charm",
         "ManagerName": "FubenNewCharActivityManager",
-        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner244.png",
-        "TimeId": 50602,
+        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner248.png",
+        "TimeId": 51205,
         "FunctionNameId": 10325,
         "SkipId": 20235,
         "Order": 2,
@@ -177,7 +177,7 @@
         ],
         "Note": "Character Trial Stage",
         "CustomParams": [
-            52
+            53
         ]
     },
     {
@@ -293,11 +293,13 @@
     },
     {
         "Id": 27,
-        "Name": "Limit Break",
+        "Name": "Dreamscape Disequilibrium",
         "ManagerName": "Reform2ndManager",
-        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner115.png",
+        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner249.png",
+        "TimeId": 51301,
         "FunctionNameId": 10337,
         "SkipId": 81104,
+        "Order": 4,
         "RedPointConditions": [
             "CONDITION_REFORM_All_RED_POINT"
         ],
@@ -468,10 +470,8 @@
         "Name": "Wreck-It Huhu",
         "ManagerName": "XFangKuaiAgency",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner243.png",
-        "TimeId": 50801,
         "FunctionNameId": 10461,
         "SkipId": 89049,
-        "Order": 8,
         "RedPointConditions": [
             "CONDITION_FANGKUAI_MAIN"
         ],
@@ -797,16 +797,19 @@
     },
     {
         "Id": 67,
-        "Name": "Debugging Frenzy",
+        "Name": "Munchy Pixels",
         "ManagerName": "XPacMan2Agency",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner192.png",
+        "TimeId": 51101,
         "FunctionNameId": 10490,
         "SkipId": 90025,
+        "Order": 6,
         "RedPointConditions": [
             "CONDITION_PACMAN2_NEW_STAGE"
         ],
         "Note": "Pac-Man Mode",
-        "IsAgency": 1
+        "IsAgency": 1,
+        "IsRecord": true
     },
     {
         "Id": 68,
@@ -1133,10 +1136,8 @@
         "Name": "Dream of Stagnant Cycle",
         "ManagerName": "FubenFestivalActivityManager",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner240.png",
-        "TimeId": 50202,
         "FunctionNameId": 10513,
         "SkipId": 90073,
-        "Order": 4,
         "Note": "Date A Live Collab Story",
         "ShowConditionId": 100001,
         "IsRecord": true
@@ -1146,10 +1147,8 @@
         "Name": "Circuit Calculus",
         "ManagerName": "XPunishaarAgency",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner246.png",
-        "TimeId": 50201,
         "FunctionNameId": 10509,
         "SkipId": 90074,
-        "Order": 7,
         "RedPointConditions": [
             "CONDITION_PUNISHAAR_MAIN"
         ],
@@ -1163,10 +1162,8 @@
         "Name": "Against the Flow of Time",
         "ManagerName": "FubenNewCharActivityManager",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner238.png",
-        "TimeId": 50601,
         "FunctionNameId": 10325,
         "SkipId": 20395,
-        "Order": 3,
         "RedPointConditions": [
             "CONDITION_KOROMCHARACTIVITYMAINRED"
         ],
@@ -1180,14 +1177,29 @@
         "Name": "Overclock Simulation",
         "ManagerName": "XTransfiniteTowerAgency",
         "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner245.png",
-        "TimeId": 50100,
         "FunctionNameId": 10510,
         "SkipId": 90077,
-        "Order": 6,
         "RedPointConditions": [
             "CONDITION_TRANSFINITE_TOWER_MAIN"
         ],
         "Note": "4.8超限",
+        "IsAgency": 1,
+        "ShowConditionId": 774800,
+        "IsRecord": true
+    },
+    {
+        "Id": 105,
+        "Name": "Dreamhouse Tycoon",
+        "ManagerName": "XSkyTowerAgency",
+        "Icon": "Assets/Product/Texture/Image/UiFubenActivityBanner/FubenActivityBanner250.png",
+        "TimeId": 51011,
+        "FunctionNameId": 10514,
+        "SkipId": 90082,
+        "Order": 5,
+        "RedPointConditions": [
+            "CONDITION_SKY_TOWER_ENTRANCE"
+        ],
+        "Note": "Dreamhouse Tycoon",
         "IsAgency": 1,
         "ShowConditionId": 774800,
         "IsRecord": true

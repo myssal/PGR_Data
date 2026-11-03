@@ -3,6 +3,7 @@
 local XUiActivityBossSingleRoot = XLuaUiManager.Register(XLuaUi, 'UiActivityBossSingleRoot')
 
 function XUiActivityBossSingleRoot:OnStart(sectionId)
+    XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.FubenActivitySingleBoss)
     local activityId = XDataCenter.FubenActivityBossSingleManager.GetCurActivityId()
 
     if XTool.IsNumberValid(activityId) then
@@ -33,6 +34,10 @@ end
 
 function XUiActivityBossSingleRoot:OnResume()
     self._IsResumeRun = true
+end
+
+function XUiActivityBossSingleRoot:OnDestroy()
+    XMVCA.XFunction:ExitFunction(XFunctionManager.FunctionName.FubenActivitySingleBoss)
 end
 
 return XUiActivityBossSingleRoot

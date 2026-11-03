@@ -172,7 +172,7 @@ function XDrawPerformanceBinder:_BindCharacter(config, npcRoot)
 end
 
 -- 绑定武器列表 → 各骨骼挂载 + 各 WeaponAnim_{i} AnimationTrack（i 从 1 起）
-function XDrawPerformanceBinder:_BindWeapon(config, charGo, npcRoot)
+function XDrawPerformanceBinder:_BindWeapon(config, charGo, npcRoot, renderingProxy)
     if XTool.UObjIsNil(charGo) then
         return
     end
@@ -199,6 +199,13 @@ function XDrawPerformanceBinder:_BindWeapon(config, charGo, npcRoot)
                 local sync = weaponGo:GetComponent(BoneTransformSyncType)
                 if sync then
                     sync:SetTarget(charGo.transform)
+                end
+                if not XTool.UObjIsNil(renderingProxy) then
+                    local partName = boneName
+                    if string.IsNilOrEmpty(partName) then
+                        partName = "WeaponCase" .. index
+                    end
+                    renderingProxy:ReplaceWeaponPart(partName, weaponGo)
                 end
                 local trackName = TRACK_WEAPON_ANIM_PREFIX .. "_" .. index
                 if self._trackMap[trackName] then
@@ -366,7 +373,6 @@ function XDrawPerformanceBinder:Bind()
 
     -- 1. 绑定角色和武器
     local characterGo = self:_BindCharacter(config, rootUi.NpcRoot)
-    self:_BindWeapon(config, characterGo, rootUi.NpcRoot)
 
     -- 获取 renderingProxy（运行时 XUiEffectTrack / XUiNpcMaterialTrack 需要）
     ---@type XNPCRendingUIProxy
@@ -374,6 +380,7 @@ function XDrawPerformanceBinder:Bind()
     if not XTool.UObjIsNil(characterGo) then
         renderingProxy = CS.XNPCRendingUIProxy.GetNPCRendingUIProxy(characterGo)
     end
+    self:_BindWeapon(config, characterGo, rootUi.NpcRoot, renderingProxy)
 
     -- 2. 绑定相机
     local mainCameraGo = self:_BindMainCamera(config, rootUi.CameraRoot)

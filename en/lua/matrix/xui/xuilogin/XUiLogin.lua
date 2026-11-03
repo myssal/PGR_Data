@@ -45,6 +45,7 @@ function XUiLogin:OnAwake()
 end
 
 function XUiLogin:OnEnable()
+    XLuaAudioManager.CheckCvType()
     self.LongClicker = XUiButtonLongClick.New(self.LongClickShowUid, 500, self, self.OnClickShowUid, self.OnLongClickShowUid, false)
     self.LongClicker:SetTriggerOffset(CS.XGame.ClientConfig:GetInt("LoginUidShowLongClickOffset"))
     CS.XAudioManager.RemoveCDCueStopStampDic()

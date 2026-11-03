@@ -1,0 +1,346 @@
+{
+    "FileID": 3721376957975453962,
+    "Name": "SG_Zone_Ani_Pingtai02",
+    "GameObjects": [
+        {
+            "FileID": 3721376957975453962,
+            "Name": "SG_Zone_Ani_Pingtai02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 7288602076167678687,
+                    "Nodes": {
+                        "Wall": [
+                            2545835474536017453,
+                            8710900405897257594
+                        ],
+                        "Model": [
+                            2686126821601239036
+                        ],
+                        "Wall_01": [
+                            7516302900338799971
+                        ],
+                        "Wall_02": [
+                            8465906544816415095
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4102546219866471344,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2686126821601239036,
+            "Name": "SG_Zone_PR_009Pingtai02_LOD0",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3035871596973395588,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 3.636613,
+                            "y": 9.16,
+                            "z": 0.198505
+                        },
+                        {
+                            "x": 8.0759,
+                            "y": 1.2,
+                            "z": 9.574366
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6817102516596719272,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 2.185569e-08,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7516302900338799971,
+            "Name": "AirWall_01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2474049704058058185,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.5,
+                            "y": 15.0,
+                            "z": 10.0
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3768707048676628984,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": -0.13,
+                        "y": 13.56,
+                        "z": 0.1900008
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8465906544816415095,
+            "Name": "AirWall_02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2159077951190907749,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.5,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 1.5,
+                            "y": 15.0,
+                            "z": 10.0
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6168207307341670635,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": 7.5,
+                        "y": 13.56,
+                        "z": 0.1700008
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2545835474536017453,
+            "Name": "AirWall_03",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6502155621592903354,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.5,
+                            "y": 15.0,
+                            "z": 10.0
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5190198649968161739,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": 3.81,
+                        "y": 13.56,
+                        "z": -4.159999
+                    },
+                    "LocalRotation": {
+                        "x": 1.545431e-08,
+                        "y": 0.7071068,
+                        "z": 1.545431e-08,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 8710900405897257594,
+            "Name": "AirWall_04",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 991945856509310576,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.5,
+                            "y": 15.0,
+                            "z": 10.0
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3719711556622826716,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": 3.81,
+                        "y": 13.56,
+                        "z": 4.740001
+                    },
+                    "LocalRotation": {
+                        "x": 1.545431e-08,
+                        "y": 0.7071068,
+                        "z": 1.545431e-08,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4124398514929877530,
+            "Name": "SG_Zone_Ani_Pingtai02_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7067673139257879022,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Zone_Ani_Pingtai02_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3636408434695018656,
+                    "Parent": 4102546219866471344,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": -4.03,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

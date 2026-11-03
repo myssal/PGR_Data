@@ -1,0 +1,77 @@
+{
+    "FileID": 7901066595761401178,
+    "Name": "DlcSystem_RogueBattle09",
+    "GameObjects": [
+        {
+            "FileID": 7901066595761401178,
+            "Name": "DlcSystem_RogueBattle09",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 1761199797305323348,
+                    "Parent": 1761199797305323348,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5985773939893181089,
+            "Name": "DlcSystem_RogueBattle09_Terrain",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 1458421240357767925,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "S03803_Terrain01"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5441498521230540228,
+                    "Parent": 1761199797305323348,
+                    "LocalPosition": {
+                        "x": 0.04004669,
+                        "y": 0.02182007,
+                        "z": -0.03533936
+                    },
+                    "LocalRotation": {
+                        "x": 0.0006612529,
+                        "y": -5.271336e-05,
+                        "z": 0.0007166585,
+                        "w": 0.9999995
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

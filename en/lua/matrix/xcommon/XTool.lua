@@ -41,40 +41,23 @@ XTool.GenTexture2DReleaseManually = function(width, height, textureFormat, mipCh
     return tex
 end
 
--- region 下载器测试
+-- region 下载器
 
--- 下载器测试
 XTool.CreateDownloadManager = function()
-    if CS.XRemoteConfig.IsHaruDownloader then
-        local downloader = CS.XHaruDownloader.XDownloadManager()
-        downloader:Init()
-        return downloader
-    else
-        return CS.XMTDownloadCenter()
-    end
+    local downloader = CS.XHaruDownloader.XDownloadManager()
+    downloader:Init()
+    return downloader
 end
 
--- 下载器测试任务组
-XTool.CreateDownloadTaskGroup = function(groupId, skipClientCdns)
-    if CS.XRemoteConfig.IsHaruDownloader then
-        return CS.XHaruDownloader.XDownloadTaskGroup(groupId)
-    else
-        local taskGroup = CS.XMTDownloadTaskGroup(groupId)
-        taskGroup:SetClientCDNsSkip(skipClientCdns or false)
-        return taskGroup
-    end
+XTool.CreateDownloadTaskGroup = function(groupId)
+    return CS.XHaruDownloader.XDownloadTaskGroup(groupId)
 end
 
--- 下载器测试状态
 XTool.GetDownloadStateEnum = function()
-    if CS.XRemoteConfig.IsHaruDownloader then
-        return CS.XHaruDownloader.XDownloadTaskGroupState
-    else
-        return CS.XMTDownloadTaskGroupState
-    end
+    return CS.XHaruDownloader.XDownloadTaskGroupState
 end
 
--- endregion 下载器测试
+-- endregion 下载器
 
 XTool.UObjIsNil = function(uobj)
     return uobj == nil or not uobj:Exist()
@@ -1670,14 +1653,26 @@ function XTool.GetConfigContent(toSave, headTable, isTable)
     return content
 end
 
-function XTool.IsFileExists(filePath)
-    local file = io.open(filePath, "r")
-    if file then
-        io.close(file)
-        return true
-    else
-        return false
-    end
+function XTool.FileExists(filePath)
+    -- pcall直接传函数引用，不创建闭包；失败时第二个返回值即错误信息
+    local ok, exists = pcall(CS.System.IO.File.Exists, filePath)
+    if ok then return exists end
+    return false, tostring(exists)
+end
+
+-- 写入文件所有内容
+---@param filepath string
+---@param content string
+---@param mode string? 默认为 "w"，覆盖写入；"a" 为追加
+---@return string? err 成功返回nil，失败返回错误信息
+function XTool.WriteAllText(filepath, content, mode)
+    local CsIOFile = CS.System.IO.File
+    local CsFileWriteAllText = CsIOFile.WriteAllText
+    local CsFileAppendAllText = CsIOFile.AppendAllText
+    local csWrite = (mode == "a") and CsFileAppendAllText or CsFileWriteAllText
+    local ok, err = pcall(csWrite, filepath, content)
+    if ok then return end
+    return tostring(err)
 end
 
 function XTool.ExtractFilenameWithoutExtension(path)

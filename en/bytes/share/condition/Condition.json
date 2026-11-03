@@ -763,6 +763,14 @@
         "Desc": "Own Omniframe Adelyde: Anabasis"
     },
     {
+        "Id": 386,
+        "Type": 10102,
+        "Params": [
+            1431003
+        ],
+        "Desc": "Own Omniframe Leia: Fortunaster"
+    },
+    {
         "Id": 401,
         "Type": 11105,
         "Params": [
@@ -9401,6 +9409,15 @@
         "Desc": "Awaken Anabasis's Ultima Rank"
     },
     {
+        "Id": 60485,
+        "Type": 11102,
+        "Params": [
+            1431003,
+            4
+        ],
+        "Desc": "Awaken Fortunaster's Ultima Rank"
+    },
+    {
         "Id": 60600,
         "Type": 11102,
         "Params": [
@@ -12086,6 +12103,19 @@
         "Desc": "Has Wheelchair Manual entry been transferred?"
     },
     {
+        "Id": 770308,
+        "Type": 17438,
+        "Params": [
+            1
+        ],
+        "Desc": "Thunderbolt Manual completed"
+    },
+    {
+        "Id": 770309,
+        "Formula": "770303&770304&770308",
+        "Desc": "Conditions to unlock the entry displayed in the top left corner of the Thunderbolt Manual main interface."
+    },
+    {
         "Id": 770400,
         "Type": 10105,
         "Params": [
@@ -13602,6 +13632,27 @@
         "Id": 853027,
         "Formula": "853025|853026",
         "Desc": "Placeholder_生命树档案解锁阿德莱德·破渊使用"
+    },
+    {
+        "Id": 853028,
+        "Type": 10105,
+        "Params": [
+            10430101
+        ],
+        "Desc": "Placeholder_通关主线普通剧情44-1后解锁"
+    },
+    {
+        "Id": 853029,
+        "Type": 10102,
+        "Params": [
+            1431003
+        ],
+        "Desc": "Placeholder_解锁成员莱亚·祈星"
+    },
+    {
+        "Id": 853030,
+        "Formula": "853028|853029",
+        "Desc": "Placeholder_生命树档案解锁莱亚·祈星使用"
     },
     {
         "Id": 10010100,
@@ -23267,6 +23318,14 @@
         "Desc": "Coating owned"
     },
     {
+        "Id": 6004607,
+        "Type": 11105,
+        "Params": [
+            6004607
+        ],
+        "Desc": "Coating owned"
+    },
+    {
         "Id": 6004906,
         "Type": 11105,
         "Params": [
@@ -23414,6 +23473,14 @@
         "Desc": "Coating owned"
     },
     {
+        "Id": 6006604,
+        "Type": 11105,
+        "Params": [
+            6006604
+        ],
+        "Desc": "Coating owned"
+    },
+    {
         "Id": 7005804,
         "Formula": "770400&6005804",
         "Desc": "You do not own this Coating and have cleared 1-12."
@@ -23476,6 +23543,16 @@
     {
         "Id": 7004514,
         "Formula": "770400&6004906",
+        "Desc": "You do not own this Coating and have cleared 1-12."
+    },
+    {
+        "Id": 7004515,
+        "Formula": "770400&6006604",
+        "Desc": "You do not own this Coating and have cleared 1-12."
+    },
+    {
+        "Id": 7004516,
+        "Formula": "770400&6004607",
         "Desc": "You do not own this Coating and have cleared 1-12."
     },
     {
@@ -26557,6 +26634,14 @@
     {
         "Id": 845030,
         "Type": 10192,
+        "Params": [
+            1
+        ],
+        "Desc": "Player is a Returning player"
+    },
+    {
+        "Id": 845031,
+        "Type": 23601,
         "Params": [
             1
         ],
@@ -30928,6 +31013,60 @@
         "Type": 15103,
         "Params": [
             13019738,
+            4
+        ],
+        "Desc": "Obtain 4"
+    },
+    {
+        "Id": 990422,
+        "Type": 15103,
+        "Params": [
+            13019741,
+            2
+        ],
+        "Desc": "Obtain 2"
+    },
+    {
+        "Id": 990423,
+        "Type": 15103,
+        "Params": [
+            13019741,
+            3
+        ],
+        "Desc": "Obtain 3"
+    },
+    {
+        "Id": 990424,
+        "Type": 15103,
+        "Params": [
+            13019741,
+            5
+        ],
+        "Desc": "Obtain 5"
+    },
+    {
+        "Id": 990428,
+        "Type": 15103,
+        "Params": [
+            13019743,
+            2
+        ],
+        "Desc": "Obtain 2"
+    },
+    {
+        "Id": 990429,
+        "Type": 15103,
+        "Params": [
+            13019743,
+            3
+        ],
+        "Desc": "Obtain 3"
+    },
+    {
+        "Id": 990430,
+        "Type": 15103,
+        "Params": [
+            13019743,
             4
         ],
         "Desc": "Obtain 4"
@@ -39649,6 +39788,246 @@
         "Desc": "Unlocks after clearing Main Hidden Story 43-29"
     },
     {
+        "Id": 84103505,
+        "Type": 10105,
+        "Params": [
+            10430101
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-1"
+    },
+    {
+        "Id": 84103506,
+        "Type": 10105,
+        "Params": [
+            10430102
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-2"
+    },
+    {
+        "Id": 84103507,
+        "Type": 10105,
+        "Params": [
+            10430103
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-3"
+    },
+    {
+        "Id": 84103508,
+        "Type": 10105,
+        "Params": [
+            10430104
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-4"
+    },
+    {
+        "Id": 84103509,
+        "Type": 10105,
+        "Params": [
+            10430105
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-5"
+    },
+    {
+        "Id": 84103510,
+        "Type": 10105,
+        "Params": [
+            10430106
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-6"
+    },
+    {
+        "Id": 84103511,
+        "Type": 10105,
+        "Params": [
+            10430107
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-7"
+    },
+    {
+        "Id": 84103512,
+        "Type": 10105,
+        "Params": [
+            10430108
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-8"
+    },
+    {
+        "Id": 84103513,
+        "Type": 10105,
+        "Params": [
+            10430109
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-9"
+    },
+    {
+        "Id": 84103514,
+        "Type": 10105,
+        "Params": [
+            10430110
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-10"
+    },
+    {
+        "Id": 84103515,
+        "Type": 10105,
+        "Params": [
+            10430111
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-11"
+    },
+    {
+        "Id": 84103516,
+        "Type": 10105,
+        "Params": [
+            10430112
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-12"
+    },
+    {
+        "Id": 84103517,
+        "Type": 10105,
+        "Params": [
+            10430113
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-13"
+    },
+    {
+        "Id": 84103518,
+        "Type": 10105,
+        "Params": [
+            10430114
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-14"
+    },
+    {
+        "Id": 84103519,
+        "Type": 10105,
+        "Params": [
+            10430115
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-15"
+    },
+    {
+        "Id": 84103520,
+        "Type": 10105,
+        "Params": [
+            10430116
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-16"
+    },
+    {
+        "Id": 84103521,
+        "Type": 10105,
+        "Params": [
+            10430117
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-17"
+    },
+    {
+        "Id": 84103522,
+        "Type": 10105,
+        "Params": [
+            10430118
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-18"
+    },
+    {
+        "Id": 84103523,
+        "Type": 10105,
+        "Params": [
+            10430119
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-19"
+    },
+    {
+        "Id": 84103524,
+        "Type": 10105,
+        "Params": [
+            10430120
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-20"
+    },
+    {
+        "Id": 84103525,
+        "Type": 10105,
+        "Params": [
+            10430121
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-21"
+    },
+    {
+        "Id": 84103526,
+        "Type": 10105,
+        "Params": [
+            10430122
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-22"
+    },
+    {
+        "Id": 84103527,
+        "Type": 10105,
+        "Params": [
+            10430123
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-23"
+    },
+    {
+        "Id": 84103528,
+        "Type": 10105,
+        "Params": [
+            10430124
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-24"
+    },
+    {
+        "Id": 84103529,
+        "Type": 10105,
+        "Params": [
+            10430125
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-25"
+    },
+    {
+        "Id": 84103530,
+        "Type": 10105,
+        "Params": [
+            10430126
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-26"
+    },
+    {
+        "Id": 84103531,
+        "Type": 10105,
+        "Params": [
+            10430127
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-27"
+    },
+    {
+        "Id": 84103532,
+        "Type": 10105,
+        "Params": [
+            10430128
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-28"
+    },
+    {
+        "Id": 84103533,
+        "Type": 10105,
+        "Params": [
+            10430129
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-29"
+    },
+    {
+        "Id": 84103534,
+        "Type": 10105,
+        "Params": [
+            10430130
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 44-30"
+    },
+    {
         "Id": 84200101,
         "Type": 10105,
         "Params": [
@@ -42423,6 +42802,22 @@
             6006504
         ],
         "Desc": "Own Coating \"Calamity's End\" to unlock"
+    },
+    {
+        "Id": 84330040,
+        "Type": 11104,
+        "Params": [
+            6006604
+        ],
+        "Desc": "Unlocks from owning the Coating \"Brilliant Instant\""
+    },
+    {
+        "Id": 84330041,
+        "Type": 11104,
+        "Params": [
+            6004607
+        ],
+        "Desc": "Unlocks from owning the Coating \"Cradled Moonfrost\""
     },
     {
         "Id": 84400101,
@@ -51836,6 +52231,14 @@
         "Desc": "Unlocks after clearing [A Kindler's Watch - The Landfall]"
     },
     {
+        "Id": 84602906,
+        "Type": 10105,
+        "Params": [
+            13021606
+        ],
+        "Desc": "Unlocks after clearing [Endeavorer's Charm - Night and...]"
+    },
+    {
         "Id": 84700101,
         "Type": 15104,
         "Params": [
@@ -53024,6 +53427,14 @@
         "Type": 11113,
         "Params": [
             12690001
+        ],
+        "Desc": "Coating owned"
+    },
+    {
+        "Id": 12700001,
+        "Type": 11113,
+        "Params": [
+            12700001
         ],
         "Desc": "Coating owned"
     },
@@ -57027,6 +57438,34 @@
         "Desc": "Total skill level of any Kelpie reaches Lv.10"
     },
     {
+        "Id": 1000128,
+        "Type": 10136,
+        "Params": [
+            16440000,
+            0,
+            10
+        ],
+        "Desc": "Have any Vulpecula reach Lv.10 (no Overclock)"
+    },
+    {
+        "Id": 1000129,
+        "Type": 10137,
+        "Params": [
+            16440000,
+            4
+        ],
+        "Desc": "Have any Vulpecula reach SS-Rank"
+    },
+    {
+        "Id": 1000130,
+        "Type": 10138,
+        "Params": [
+            16440000,
+            10
+        ],
+        "Desc": "Total skill level of any Vulpecula reaches Lv.10"
+    },
+    {
         "Id": 1001001,
         "Type": 10142,
         "Params": [
@@ -57353,6 +57792,14 @@
             16430000
         ],
         "Desc": "Unlock Kelpie"
+    },
+    {
+        "Id": 1001042,
+        "Type": 10142,
+        "Params": [
+            16440000
+        ],
+        "Desc": "Unlock Vulpecula"
     },
     {
         "Id": 1002001,
@@ -57699,6 +58146,14 @@
         "Desc": "Combine CUB \"Kelpie\" to unlock"
     },
     {
+        "Id": 1002153,
+        "Type": 10142,
+        "Params": [
+            16440000
+        ],
+        "Desc": "Combine CUB \"Vulpecula\" to unlock"
+    },
+    {
         "Id": 94031,
         "Type": 10131,
         "Params": [
@@ -57900,7 +58355,7 @@
         "Id": 1002911,
         "Type": 10150,
         "Params": [
-            6046
+            6051
         ],
         "Desc": "Unlock Phase VI Birthday Story Replay"
     },
@@ -57908,9 +58363,25 @@
         "Id": 1002912,
         "Type": 10150,
         "Params": [
-            6046
+            6051
         ],
         "Desc": "Phase VI Birthday Unlocked"
+    },
+    {
+        "Id": 1002913,
+        "Type": 10150,
+        "Params": [
+            6051
+        ],
+        "Desc": "Reserved String"
+    },
+    {
+        "Id": 1002914,
+        "Type": 10150,
+        "Params": [
+            6051
+        ],
+        "Desc": "Reserved String"
     },
     {
         "Id": 1002027,
@@ -64978,9 +65449,9 @@
         "Id": 1007125,
         "Type": 20112,
         "Params": [
-            904
+            905
         ],
-        "Desc": "Download story video resources pack"
+        "Desc": "下载活动视频资源包"
     },
     {
         "Id": 1007126,
@@ -65228,6 +65699,14 @@
             10410132
         ],
         "Desc": "Clear prerequisite Main Story [Hidden Story 42-32]"
+    },
+    {
+        "Id": 1007156,
+        "Type": 10105,
+        "Params": [
+            10420129
+        ],
+        "Desc": "Clear prerequisite Main Story [Hidden Story 43-29]"
     },
     {
         "Id": 1007200,
@@ -65808,10 +66287,37 @@
         "Desc": "通关前置主线关卡"
     },
     {
+        "Id": 1007271,
+        "Type": 15204,
+        "Params": [
+            10430102,
+            10430199,
+            1
+        ]
+    },
+    {
+        "Id": 1007272,
+        "Type": 15204,
+        "Params": [
+            10430110,
+            10430198,
+            1
+        ]
+    },
+    {
+        "Id": 1007273,
+        "Type": 15204,
+        "Params": [
+            10430102,
+            104301022,
+            1
+        ]
+    },
+    {
         "Id": 1008102,
         "Type": 20114,
         "Params": [
-            1002
+            5010
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65819,7 +66325,7 @@
         "Id": 1008103,
         "Type": 20114,
         "Params": [
-            1003
+            5011
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65827,7 +66333,7 @@
         "Id": 1008104,
         "Type": 20114,
         "Params": [
-            1004
+            5012
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65835,7 +66341,7 @@
         "Id": 1008105,
         "Type": 20114,
         "Params": [
-            1005
+            1004
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65859,7 +66365,7 @@
         "Id": 1008108,
         "Type": 20114,
         "Params": [
-            1008
+            5016
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65867,7 +66373,7 @@
         "Id": 1008109,
         "Type": 20114,
         "Params": [
-            1009
+            5017
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65883,7 +66389,7 @@
         "Id": 1008111,
         "Type": 20114,
         "Params": [
-            1011
+            1018
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65891,7 +66397,7 @@
         "Id": 1008112,
         "Type": 20114,
         "Params": [
-            1012
+            5020
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65899,7 +66405,7 @@
         "Id": 1008113,
         "Type": 20114,
         "Params": [
-            1013
+            5021
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65915,7 +66421,7 @@
         "Id": 1008115,
         "Type": 20114,
         "Params": [
-            1015
+            5023
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65923,7 +66429,7 @@
         "Id": 1008116,
         "Type": 20114,
         "Params": [
-            1016
+            1034
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65931,7 +66437,7 @@
         "Id": 1008117,
         "Type": 20114,
         "Params": [
-            1017
+            5025
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65939,7 +66445,7 @@
         "Id": 1008118,
         "Type": 20114,
         "Params": [
-            1018
+            5026
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65947,7 +66453,7 @@
         "Id": 1008119,
         "Type": 20114,
         "Params": [
-            1019
+            1044
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65955,7 +66461,7 @@
         "Id": 1008120,
         "Type": 20114,
         "Params": [
-            1020
+            5028
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65963,7 +66469,7 @@
         "Id": 1008121,
         "Type": 20114,
         "Params": [
-            1021
+            5029
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65971,7 +66477,7 @@
         "Id": 1008122,
         "Type": 20114,
         "Params": [
-            1022
+            5030
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65979,7 +66485,7 @@
         "Id": 1008123,
         "Type": 20114,
         "Params": [
-            1023
+            5031
         ],
         "Desc": "Download story video resources pack"
     },
@@ -65987,7 +66493,7 @@
         "Id": 1008124,
         "Type": 20114,
         "Params": [
-            1024
+            5032
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66003,7 +66509,7 @@
         "Id": 1008126,
         "Type": 20114,
         "Params": [
-            1026
+            5034
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66011,7 +66517,7 @@
         "Id": 1008127,
         "Type": 20114,
         "Params": [
-            1027
+            5500
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66019,7 +66525,7 @@
         "Id": 1008128,
         "Type": 20114,
         "Params": [
-            1028
+            1017
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66027,7 +66533,7 @@
         "Id": 1008129,
         "Type": 20114,
         "Params": [
-            1029
+            5502
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66035,7 +66541,7 @@
         "Id": 1008130,
         "Type": 20114,
         "Params": [
-            1030
+            5503
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66043,7 +66549,7 @@
         "Id": 1008131,
         "Type": 20114,
         "Params": [
-            1031
+            1030
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66051,7 +66557,7 @@
         "Id": 1008132,
         "Type": 20114,
         "Params": [
-            1032
+            5505
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66059,7 +66565,7 @@
         "Id": 1008133,
         "Type": 20114,
         "Params": [
-            1033
+            5506
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66067,7 +66573,7 @@
         "Id": 1008134,
         "Type": 20114,
         "Params": [
-            1034
+            5507
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66075,7 +66581,7 @@
         "Id": 1008135,
         "Type": 20114,
         "Params": [
-            1035
+            5508
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66083,7 +66589,7 @@
         "Id": 1008136,
         "Type": 20114,
         "Params": [
-            1036
+            5509
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66091,7 +66597,7 @@
         "Id": 1008137,
         "Type": 20114,
         "Params": [
-            1037
+            1073
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66099,7 +66605,7 @@
         "Id": 1008138,
         "Type": 20114,
         "Params": [
-            1038
+            1079
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66107,7 +66613,7 @@
         "Id": 1008139,
         "Type": 20114,
         "Params": [
-            1039
+            5512
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66131,7 +66637,7 @@
         "Id": 1008142,
         "Type": 20114,
         "Params": [
-            1042
+            6003
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66139,7 +66645,7 @@
         "Id": 1008143,
         "Type": 20114,
         "Params": [
-            1043
+            5014
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66147,7 +66653,7 @@
         "Id": 1008144,
         "Type": 20114,
         "Params": [
-            1044
+            6005
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66179,7 +66685,7 @@
         "Id": 1008148,
         "Type": 20114,
         "Params": [
-            1048
+            1084
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66187,7 +66693,7 @@
         "Id": 1008149,
         "Type": 20114,
         "Params": [
-            1049
+            5035
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66211,7 +66717,7 @@
         "Id": 1008152,
         "Type": 20114,
         "Params": [
-            1052
+            1089
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66219,7 +66725,7 @@
         "Id": 1008153,
         "Type": 20114,
         "Params": [
-            1053
+            1091
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66227,7 +66733,7 @@
         "Id": 1008154,
         "Type": 20114,
         "Params": [
-            1054
+            1093
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66235,7 +66741,7 @@
         "Id": 1008155,
         "Type": 20114,
         "Params": [
-            1055
+            5039
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66243,7 +66749,7 @@
         "Id": 1008156,
         "Type": 20114,
         "Params": [
-            1056
+            5040
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66251,7 +66757,7 @@
         "Id": 1008157,
         "Type": 20114,
         "Params": [
-            1057
+            5515
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66259,7 +66765,7 @@
         "Id": 1008158,
         "Type": 20114,
         "Params": [
-            1058
+            5041
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66267,7 +66773,7 @@
         "Id": 1008159,
         "Type": 20114,
         "Params": [
-            1059
+            1099
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66275,7 +66781,7 @@
         "Id": 1008160,
         "Type": 20114,
         "Params": [
-            1060
+            5042
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66283,7 +66789,423 @@
         "Id": 1008161,
         "Type": 20114,
         "Params": [
+            5043
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008162,
+        "Type": 20114,
+        "Params": [
+            1005
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008163,
+        "Type": 20114,
+        "Params": [
+            1006
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008164,
+        "Type": 20114,
+        "Params": [
+            1008
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008165,
+        "Type": 20114,
+        "Params": [
+            1020
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008166,
+        "Type": 20114,
+        "Params": [
+            1021
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008167,
+        "Type": 20114,
+        "Params": [
+            1024
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008168,
+        "Type": 20114,
+        "Params": [
+            1026
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008169,
+        "Type": 20114,
+        "Params": [
+            1027
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008170,
+        "Type": 20114,
+        "Params": [
+            1029
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008171,
+        "Type": 20114,
+        "Params": [
+            1036
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008172,
+        "Type": 20114,
+        "Params": [
+            1037
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008173,
+        "Type": 20114,
+        "Params": [
+            1038
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008174,
+        "Type": 20114,
+        "Params": [
+            1046
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008175,
+        "Type": 20114,
+        "Params": [
+            1047
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008176,
+        "Type": 20114,
+        "Params": [
+            1048
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008177,
+        "Type": 20114,
+        "Params": [
+            1050
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008178,
+        "Type": 20114,
+        "Params": [
+            1051
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008179,
+        "Type": 20114,
+        "Params": [
+            1053
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008180,
+        "Type": 20114,
+        "Params": [
+            1054
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008181,
+        "Type": 20114,
+        "Params": [
             1061
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008182,
+        "Type": 20114,
+        "Params": [
+            1062
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008183,
+        "Type": 20114,
+        "Params": [
+            1063
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008184,
+        "Type": 20114,
+        "Params": [
+            1064
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008185,
+        "Type": 20114,
+        "Params": [
+            1066
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008186,
+        "Type": 20114,
+        "Params": [
+            1068
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008187,
+        "Type": 20114,
+        "Params": [
+            1069
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008188,
+        "Type": 20114,
+        "Params": [
+            1070
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008189,
+        "Type": 20114,
+        "Params": [
+            1071
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008190,
+        "Type": 20114,
+        "Params": [
+            1072
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008191,
+        "Type": 20114,
+        "Params": [
+            1076
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008192,
+        "Type": 20114,
+        "Params": [
+            1077
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008193,
+        "Type": 20114,
+        "Params": [
+            1078
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008194,
+        "Type": 20114,
+        "Params": [
+            1022
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008195,
+        "Type": 20114,
+        "Params": [
+            1032
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008196,
+        "Type": 20114,
+        "Params": [
+            1035
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008197,
+        "Type": 20114,
+        "Params": [
+            1055
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008198,
+        "Type": 20114,
+        "Params": [
+            1057
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008199,
+        "Type": 20114,
+        "Params": [
+            1059
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008200,
+        "Type": 20114,
+        "Params": [
+            1065
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008201,
+        "Type": 20114,
+        "Params": [
+            1074
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008202,
+        "Type": 20114,
+        "Params": [
+            1081
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008203,
+        "Type": 20114,
+        "Params": [
+            1082
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008204,
+        "Type": 20114,
+        "Params": [
+            1085
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008205,
+        "Type": 20114,
+        "Params": [
+            1086
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008206,
+        "Type": 20114,
+        "Params": [
+            1092
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008207,
+        "Type": 20114,
+        "Params": [
+            1095
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008208,
+        "Type": 20114,
+        "Params": [
+            1096
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008209,
+        "Type": 20114,
+        "Params": [
+            1102
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008210,
+        "Type": 20114,
+        "Params": [
+            1097
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008211,
+        "Type": 20114,
+        "Params": [
+            1098
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008212,
+        "Type": 20114,
+        "Params": [
+            1100
+        ],
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1008213,
+        "Type": 20114,
+        "Params": [
+            1101
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66293,7 +67215,135 @@
         "Params": [
             2015
         ],
-        "Desc": "下载玩法视频资源包"
+        "Desc": "Download Gameplay Video Resource Pack"
+    },
+    {
+        "Id": 1008216,
+        "Type": 20114,
+        "Params": [
+            2065
+        ],
+        "Desc": "Download Gameplay Video Resource Pack"
+    },
+    {
+        "Id": 1008217,
+        "Type": 20114,
+        "Params": [
+            1019
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008218,
+        "Type": 20114,
+        "Params": [
+            1023
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008219,
+        "Type": 20114,
+        "Params": [
+            1033
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008220,
+        "Type": 20114,
+        "Params": [
+            1028
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008221,
+        "Type": 20114,
+        "Params": [
+            1031
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008222,
+        "Type": 20114,
+        "Params": [
+            1049
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008223,
+        "Type": 20114,
+        "Params": [
+            1052
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008224,
+        "Type": 20114,
+        "Params": [
+            1056
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008225,
+        "Type": 20114,
+        "Params": [
+            1058
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008226,
+        "Type": 20114,
+        "Params": [
+            1060
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008227,
+        "Type": 20114,
+        "Params": [
+            1080
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008228,
+        "Type": 20114,
+        "Params": [
+            1075
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008229,
+        "Type": 20114,
+        "Params": [
+            1067
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008230,
+        "Type": 20114,
+        "Params": [
+            1083
+        ],
+        "Desc": "Download Cage Video Resource Pack"
+    },
+    {
+        "Id": 1008231,
+        "Type": 20114,
+        "Params": [
+            1090
+        ],
+        "Desc": "Download Cage Video Resource Pack"
     },
     {
         "Id": 890002,
@@ -77123,6 +78173,918 @@
         "Desc": "Advance \"Shrouded Requiem - Nirvatia\" storyline to unlock"
     },
     {
+        "Id": 1022001,
+        "Type": 23504,
+        "Params": [
+            101
+        ],
+        "Desc": "Complete Daily Event 01"
+    },
+    {
+        "Id": 1022002,
+        "Type": 23504,
+        "Params": [
+            102
+        ],
+        "Desc": "Complete Daily Event 02"
+    },
+    {
+        "Id": 1022003,
+        "Type": 23504,
+        "Params": [
+            103
+        ],
+        "Desc": "Complete Daily Event 03"
+    },
+    {
+        "Id": 1022004,
+        "Type": 23504,
+        "Params": [
+            104
+        ],
+        "Desc": "Complete Daily Event 04"
+    },
+    {
+        "Id": 1022005,
+        "Type": 23504,
+        "Params": [
+            105
+        ],
+        "Desc": "Complete Daily Event 05"
+    },
+    {
+        "Id": 1022006,
+        "Type": 23504,
+        "Params": [
+            106
+        ],
+        "Desc": "Complete Daily Event 06"
+    },
+    {
+        "Id": 1022007,
+        "Type": 23504,
+        "Params": [
+            107
+        ],
+        "Desc": "Complete Daily Event 07"
+    },
+    {
+        "Id": 1022008,
+        "Type": 23504,
+        "Params": [
+            108
+        ],
+        "Desc": "Complete Daily Event 08"
+    },
+    {
+        "Id": 1022009,
+        "Type": 23504,
+        "Params": [
+            109
+        ],
+        "Desc": "Complete Daily Event 09"
+    },
+    {
+        "Id": 1022010,
+        "Type": 23504,
+        "Params": [
+            110
+        ],
+        "Desc": "Complete Daily Event 10"
+    },
+    {
+        "Id": 1022011,
+        "Type": 23504,
+        "Params": [
+            111
+        ],
+        "Desc": "Complete Daily Event 11"
+    },
+    {
+        "Id": 1022012,
+        "Type": 23504,
+        "Params": [
+            112
+        ],
+        "Desc": "Complete Daily Event 12"
+    },
+    {
+        "Id": 1022013,
+        "Type": 23504,
+        "Params": [
+            113
+        ],
+        "Desc": "Complete Daily Event 13"
+    },
+    {
+        "Id": 1022020,
+        "Type": 23502,
+        "Params": [
+            2
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.2"
+    },
+    {
+        "Id": 1022021,
+        "Type": 23502,
+        "Params": [
+            5
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.5"
+    },
+    {
+        "Id": 1022022,
+        "Type": 23502,
+        "Params": [
+            8
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.8"
+    },
+    {
+        "Id": 1022023,
+        "Type": 23502,
+        "Params": [
+            11
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.11"
+    },
+    {
+        "Id": 1022024,
+        "Type": 23502,
+        "Params": [
+            16
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.16"
+    },
+    {
+        "Id": 1022025,
+        "Type": 23502,
+        "Params": [
+            19
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.19"
+    },
+    {
+        "Id": 1022026,
+        "Type": 23502,
+        "Params": [
+            22
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.22"
+    },
+    {
+        "Id": 1022027,
+        "Type": 23502,
+        "Params": [
+            25
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.25"
+    },
+    {
+        "Id": 1022028,
+        "Type": 23502,
+        "Params": [
+            30
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.30"
+    },
+    {
+        "Id": 1022029,
+        "Type": 23502,
+        "Params": [
+            33
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.33"
+    },
+    {
+        "Id": 1022030,
+        "Type": 23502,
+        "Params": [
+            36
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.36"
+    },
+    {
+        "Id": 1022031,
+        "Type": 23502,
+        "Params": [
+            39
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.39"
+    },
+    {
+        "Id": 1022032,
+        "Type": 23502,
+        "Params": [
+            3
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.3"
+    },
+    {
+        "Id": 1022033,
+        "Type": 23502,
+        "Params": [
+            6
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.6"
+    },
+    {
+        "Id": 1022034,
+        "Type": 23502,
+        "Params": [
+            9
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.9"
+    },
+    {
+        "Id": 1022035,
+        "Type": 23502,
+        "Params": [
+            12
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.12"
+    },
+    {
+        "Id": 1022036,
+        "Type": 23502,
+        "Params": [
+            14
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.14 and Building Order 04 is completed"
+    },
+    {
+        "Id": 1022037,
+        "Type": 23502,
+        "Params": [
+            15
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.15"
+    },
+    {
+        "Id": 1022038,
+        "Type": 23502,
+        "Params": [
+            17
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.17"
+    },
+    {
+        "Id": 1022039,
+        "Type": 23502,
+        "Params": [
+            20
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.20"
+    },
+    {
+        "Id": 1022040,
+        "Type": 23502,
+        "Params": [
+            23
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.23"
+    },
+    {
+        "Id": 1022041,
+        "Type": 23502,
+        "Params": [
+            26
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.26"
+    },
+    {
+        "Id": 1022042,
+        "Type": 23502,
+        "Params": [
+            28
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.28"
+    },
+    {
+        "Id": 1022043,
+        "Type": 23502,
+        "Params": [
+            29
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.29"
+    },
+    {
+        "Id": 1022044,
+        "Type": 23502,
+        "Params": [
+            31
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.31"
+    },
+    {
+        "Id": 1022045,
+        "Type": 23502,
+        "Params": [
+            34
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.34"
+    },
+    {
+        "Id": 1022046,
+        "Type": 23502,
+        "Params": [
+            37
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.37"
+    },
+    {
+        "Id": 1022047,
+        "Type": 23502,
+        "Params": [
+            40
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.40"
+    },
+    {
+        "Id": 1022048,
+        "Type": 23502,
+        "Params": [
+            42
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.42"
+    },
+    {
+        "Id": 1022049,
+        "Type": 23502,
+        "Params": [
+            43
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.43"
+    },
+    {
+        "Id": 1022050,
+        "Type": 23502,
+        "Params": [
+            44
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.44 and Building Order 16 is completed"
+    },
+    {
+        "Id": 1022051,
+        "Type": 23502,
+        "Params": [
+            46
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.46 and Building Order 17 is completed"
+    },
+    {
+        "Id": 1022052,
+        "Type": 23502,
+        "Params": [
+            47
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.47 and Building Order 18 is completed"
+    },
+    {
+        "Id": 1022053,
+        "Type": 23502,
+        "Params": [
+            48
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.48 and Building Order 19 is completed"
+    },
+    {
+        "Id": 1022054,
+        "Type": 23502,
+        "Params": [
+            49
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.49 and Building Order 20 is completed"
+    },
+    {
+        "Id": 1022055,
+        "Type": 23502,
+        "Params": [
+            50
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.50 and Building Order 21 is completed"
+    },
+    {
+        "Id": 1022056,
+        "Type": 23502,
+        "Params": [
+            3
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.3 and event \"Out of Reach\" is completed"
+    },
+    {
+        "Id": 1022057,
+        "Type": 23502,
+        "Params": [
+            6
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.6 and Building Order 01 is completed"
+    },
+    {
+        "Id": 1022058,
+        "Type": 23502,
+        "Params": [
+            9
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.9 and Building Order 02 is completed"
+    },
+    {
+        "Id": 1022059,
+        "Type": 23502,
+        "Params": [
+            12
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.12 and Building Order 03 is completed"
+    },
+    {
+        "Id": 1022064,
+        "Type": 23502,
+        "Params": [
+            3
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.3"
+    },
+    {
+        "Id": 1022065,
+        "Type": 23502,
+        "Params": [
+            3
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.3"
+    },
+    {
+        "Id": 1022066,
+        "Type": 23502,
+        "Params": [
+            4
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.4"
+    },
+    {
+        "Id": 1022067,
+        "Type": 23502,
+        "Params": [
+            6
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.6"
+    },
+    {
+        "Id": 1022068,
+        "Type": 23502,
+        "Params": [
+            6
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.6"
+    },
+    {
+        "Id": 1022069,
+        "Type": 23502,
+        "Params": [
+            7
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.7"
+    },
+    {
+        "Id": 1022070,
+        "Type": 23502,
+        "Params": [
+            9
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.9"
+    },
+    {
+        "Id": 1022071,
+        "Type": 23502,
+        "Params": [
+            9
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.9"
+    },
+    {
+        "Id": 1022072,
+        "Type": 23502,
+        "Params": [
+            10
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.10"
+    },
+    {
+        "Id": 1022073,
+        "Type": 23502,
+        "Params": [
+            12
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.12"
+    },
+    {
+        "Id": 1022074,
+        "Type": 23502,
+        "Params": [
+            12
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.12"
+    },
+    {
+        "Id": 1022075,
+        "Type": 23502,
+        "Params": [
+            13
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.13"
+    },
+    {
+        "Id": 1022076,
+        "Type": 23502,
+        "Params": [
+            14
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.14"
+    },
+    {
+        "Id": 1022077,
+        "Type": 23504,
+        "Params": [
+            240
+        ],
+        "Desc": "Complete 3 Starlit Blossoms orders"
+    },
+    {
+        "Id": 1022078,
+        "Type": 23504,
+        "Params": [
+            231
+        ],
+        "Desc": "Complete Order 3"
+    },
+    {
+        "Id": 1022079,
+        "Type": 23504,
+        "Params": [
+            234
+        ],
+        "Desc": "Complete Order 6"
+    },
+    {
+        "Id": 1022080,
+        "Type": 23504,
+        "Params": [
+            237
+        ],
+        "Desc": "Complete Order 9"
+    },
+    {
+        "Id": 1022081,
+        "Type": 23504,
+        "Params": [
+            245
+        ],
+        "Desc": "Complete Order 16"
+    },
+    {
+        "Id": 1022082,
+        "Type": 23502,
+        "Params": [
+            18
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.18"
+    },
+    {
+        "Id": 1022083,
+        "Type": 23504,
+        "Params": [
+            248
+        ],
+        "Desc": "Complete Order 19"
+    },
+    {
+        "Id": 1022084,
+        "Type": 23502,
+        "Params": [
+            21
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.21"
+    },
+    {
+        "Id": 1022085,
+        "Type": 23504,
+        "Params": [
+            251
+        ],
+        "Desc": "Complete Order 22"
+    },
+    {
+        "Id": 1022086,
+        "Type": 23502,
+        "Params": [
+            24
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.24"
+    },
+    {
+        "Id": 1022087,
+        "Type": 23504,
+        "Params": [
+            254
+        ],
+        "Desc": "Complete Order 25"
+    },
+    {
+        "Id": 1022088,
+        "Type": 23502,
+        "Params": [
+            27
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.27"
+    },
+    {
+        "Id": 1022089,
+        "Type": 23504,
+        "Params": [
+            257
+        ],
+        "Desc": "Complete Order 28"
+    },
+    {
+        "Id": 1022090,
+        "Type": 23504,
+        "Params": [
+            259
+        ],
+        "Desc": "Complete Order 29"
+    },
+    {
+        "Id": 1022091,
+        "Type": 23502,
+        "Params": [
+            32
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.32"
+    },
+    {
+        "Id": 1022092,
+        "Type": 23504,
+        "Params": [
+            262
+        ],
+        "Desc": "Complete Order 32"
+    },
+    {
+        "Id": 1022093,
+        "Type": 23502,
+        "Params": [
+            35
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.35"
+    },
+    {
+        "Id": 1022094,
+        "Type": 23502,
+        "Params": [
+            38
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.38"
+    },
+    {
+        "Id": 1022095,
+        "Type": 23502,
+        "Params": [
+            41
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.41"
+    },
+    {
+        "Id": 1022096,
+        "Type": 23504,
+        "Params": [
+            269
+        ],
+        "Desc": "Complete Order 39"
+    },
+    {
+        "Id": 1022097,
+        "Type": 23504,
+        "Params": [
+            229
+        ],
+        "Desc": "Complete Order 1"
+    },
+    {
+        "Id": 1022098,
+        "Type": 23504,
+        "Params": [
+            231
+        ],
+        "Desc": "Complete Order 3"
+    },
+    {
+        "Id": 1022099,
+        "Type": 23504,
+        "Params": [
+            242
+        ],
+        "Desc": "Complete Order 13"
+    },
+    {
+        "Id": 1022100,
+        "Type": 23504,
+        "Params": [
+            232
+        ],
+        "Desc": "Complete Order 4"
+    },
+    {
+        "Id": 1022101,
+        "Type": 23504,
+        "Params": [
+            235
+        ],
+        "Desc": "Complete Order 7"
+    },
+    {
+        "Id": 1022102,
+        "Type": 23504,
+        "Params": [
+            238
+        ],
+        "Desc": "Complete Order 10"
+    },
+    {
+        "Id": 1022103,
+        "Type": 23504,
+        "Params": [
+            246
+        ],
+        "Desc": "Complete Order 17"
+    },
+    {
+        "Id": 1022104,
+        "Type": 23504,
+        "Params": [
+            249
+        ],
+        "Desc": "Complete Order 20"
+    },
+    {
+        "Id": 1022105,
+        "Type": 23504,
+        "Params": [
+            252
+        ],
+        "Desc": "Complete Order 23"
+    },
+    {
+        "Id": 1022106,
+        "Type": 23504,
+        "Params": [
+            255
+        ],
+        "Desc": "Complete Order 26"
+    },
+    {
+        "Id": 1022107,
+        "Type": 23504,
+        "Params": [
+            260
+        ],
+        "Desc": "Complete Order 30"
+    },
+    {
+        "Id": 1022108,
+        "Type": 23504,
+        "Params": [
+            263
+        ],
+        "Desc": "Complete Order 33"
+    },
+    {
+        "Id": 1022109,
+        "Type": 23504,
+        "Params": [
+            266
+        ],
+        "Desc": "Complete Order 36"
+    },
+    {
+        "Id": 1022110,
+        "Type": 23504,
+        "Params": [
+            268
+        ],
+        "Desc": "Complete Order 38"
+    },
+    {
+        "Id": 1022111,
+        "Type": 23502,
+        "Params": [
+            45
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.45"
+    },
+    {
+        "Id": 1022112,
+        "Type": 23504,
+        "Params": [
+            272
+        ],
+        "Desc": "Complete Order 41"
+    },
+    {
+        "Id": 1022113,
+        "Type": 23504,
+        "Params": [
+            273
+        ],
+        "Desc": "Complete Order 42"
+    },
+    {
+        "Id": 1022114,
+        "Type": 23504,
+        "Params": [
+            275
+        ],
+        "Desc": "Complete Order 44"
+    },
+    {
+        "Id": 1022115,
+        "Type": 23504,
+        "Params": [
+            276
+        ],
+        "Desc": "Complete Order 45"
+    },
+    {
+        "Id": 1022116,
+        "Type": 23502,
+        "Params": [
+            51
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.51"
+    },
+    {
+        "Id": 1022117,
+        "Type": 23504,
+        "Params": [
+            278
+        ],
+        "Desc": "Complete Order 47"
+    },
+    {
+        "Id": 1022118,
+        "Type": 23502,
+        "Params": [
+            52
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.52"
+    },
+    {
+        "Id": 1022119,
+        "Type": 23504,
+        "Params": [
+            279
+        ],
+        "Desc": "Complete Order 48"
+    },
+    {
+        "Id": 1022120,
+        "Type": 23502,
+        "Params": [
+            53
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.53"
+    },
+    {
+        "Id": 1022121,
+        "Type": 23502,
+        "Params": [
+            54
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.54"
+    },
+    {
+        "Id": 1022122,
+        "Type": 23504,
+        "Params": [
+            281
+        ],
+        "Desc": "Complete Order 50"
+    },
+    {
+        "Id": 1022123,
+        "Type": 23502,
+        "Params": [
+            55
+        ],
+        "Desc": "Unlocks when [Kuroro Building] reaches Lv.55"
+    },
+    {
+        "Id": 1022124,
+        "Type": 23504,
+        "Params": [
+            282
+        ],
+        "Desc": "Complete Order 51"
+    },
+    {
         "Id": 1030001,
         "Type": 17227,
         "Params": [
@@ -82672,6 +84634,90 @@
         "Id": 863265,
         "Formula": "863200&863262&863264",
         "Desc": "Placeholder_指挥官等级到达30级且未完成阿德莱德好感限时任务99051且在活动时间内"
+    },
+    {
+        "Id": 863270,
+        "Type": 10187,
+        "Params": [
+            1,
+            65126
+        ],
+        "Desc": "引导通天塔-已完成引导65126"
+    },
+    {
+        "Id": 863271,
+        "Type": 23501,
+        "Params": [
+            2
+        ],
+        "Desc": "引导通天塔-已解锁第2层"
+    },
+    {
+        "Id": 863272,
+        "Type": 23504,
+        "Params": [
+            101
+        ],
+        "Desc": "引导通天塔-完成日常事件101"
+    },
+    {
+        "Id": 863273,
+        "Type": 23501,
+        "Params": [
+            6
+        ],
+        "Desc": "引导通天塔-已解锁第6层"
+    },
+    {
+        "Id": 863274,
+        "Type": 23501,
+        "Params": [
+            8
+        ],
+        "Desc": "引导通天塔-已解锁第8层"
+    },
+    {
+        "Id": 863275,
+        "Type": 10187,
+        "Params": [
+            0,
+            65132
+        ],
+        "Desc": "引导通天塔-未完成引导65132"
+    },
+    {
+        "Id": 863276,
+        "Type": 23502,
+        "Params": [
+            3
+        ],
+        "Desc": "引导通天塔-大楼等级达到3级"
+    },
+    {
+        "Id": 863277,
+        "Type": 10187,
+        "Params": [
+            1,
+            65122
+        ],
+        "Desc": "引导通天塔-已完成引导65122"
+    },
+    {
+        "Id": 863278,
+        "Type": 10187,
+        "Params": [
+            1,
+            65123
+        ],
+        "Desc": "引导通天塔-已完成引导65123"
+    },
+    {
+        "Id": 863279,
+        "Type": 23501,
+        "Params": [
+            11
+        ],
+        "Desc": "引导通天塔-已解锁第11层"
     },
     {
         "Id": 864000,

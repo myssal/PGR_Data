@@ -418,6 +418,13 @@ function XReformConfigModel:GetMobLabel(id)
     return self:GetMob(id).Label
 end
 
+-- 怪物特性 buff id 数组（4.9 天平砝码信息·怪物特性展示用）
+-- BuffIds 指向表（ReformBuff / ReformEnemyBuffDetail）待策划澄清，本接口仅返回 id 数组
+-- 描述文本由调用方按指向表经 GetBuffDesc 或（待补）GetEnemyBuffDetail 读
+function XReformConfigModel:GetMobBuffIds(id)
+    return self:GetMob(id).BuffIds
+end
+
 function XReformConfigModel:GetMobLevel(id)
     return self:GetMob(id).ShowLevel
 end
@@ -504,6 +511,8 @@ end
 --endregion
 
 --region activity
+
+---@return XTableReformCfg
 function XReformConfigModel:GetActivity(id)
     return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.ReformCfg, id)
 end
@@ -529,6 +538,14 @@ end
 
 function XReformConfigModel:GetActivityBannerIcon(id)
     return self:GetActivity(id).BannerIcon
+end
+
+function XReformConfigModel:GetActivityTaskGroupId(id)
+    local activityCfg = self:GetActivity(id)
+    if not activityCfg then
+        return 0
+    end
+    return activityCfg.TaskGroupId or 0
 end
 
 function XReformConfigModel:IsActivityExist(id)

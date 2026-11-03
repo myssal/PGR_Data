@@ -103,6 +103,7 @@ XActivityBriefConfigs.ActivityGroupId = {
     YuanXiao2023 = 82, -- 特训关 2023元宵
     SpringFestival = 83, -- 节日剧情 春节
     GameCollection = 84, --小游戏合集
+    SkyTower = 151, -- 通天塔
 }
 --跳转id
 XActivityBriefConfigs.SkipId =

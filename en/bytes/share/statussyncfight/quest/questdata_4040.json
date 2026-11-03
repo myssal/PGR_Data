@@ -1,0 +1,1940 @@
+{
+    "Id": 4040,
+    "Type": 5,
+    "Category": 1,
+    "NameTextId": 1,
+    "DescTextId": 2,
+    "FinishTipTextId": 3,
+    "GameplayType": 0,
+    "IsAllowAutoActivate": true,
+    "LevelId": 4040,
+    "Condition": 0,
+    "PreFinishQuests": [],
+    "PreFinishObjectives": [],
+    "AutoUndertake": true,
+    "SystemUiStyleId": 0,
+    "IsDefaultTrack": true,
+    "TrackPriority": 0,
+    "ScriptId": 0,
+    "RewardId": 0,
+    "FirstStepId": 404001,
+    "ShieldPopViewType": 0,
+    "PopViewType": 4,
+    "IsManualPop": true,
+    "FirstStatusBarPlay": true,
+    "QuestIcon": "Assets/Product/Texture/Atlas/BigWorld/Common/UiCommon/UiBigWorldTaskMainIcon14.png",
+    "QuestBanner": null,
+    "StepList": [
+        {
+            "Id": 404001,
+            "LevelId": 4040,
+            "PreStep": [],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 4,
+            "LocationTextId": 5,
+            "ObjectiveList": [
+                {
+                    "$tag": 6,
+                    "$type": "XTableQuestObjectiveReadShortMessageComplete",
+                    "ShortMessageId": 201501,
+                    "AutoSend": true,
+                    "QuestId": 0,
+                    "Id": 40400100,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 6,
+                    "DescriptionTextId": 7,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700013,
+                                    3700007
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 1000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsAddTrialNpcToTeam",
+                                "TrialNpcIds": [
+                                    4
+                                ],
+                                "AddMode": 1,
+                                "CurNpcPos": 1
+                            }
+                        },
+                        {
+                            "ActionType": 19007,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetSystemFuncEntryEnableBatch",
+                                "EnableList": [],
+                                "DisableList": [
+                                    15,
+                                    12
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionMap",
+                                "IsLimit": true,
+                                "SystemFunctionType": 3
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionShortMsg",
+                                "IsLimit": true,
+                                "SystemFunctionType": 4
+                            }
+                        },
+                        {
+                            "ActionType": 5001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsEnableActorInteractableComponent",
+                                "PlaceId": 3700009,
+                                "ActorType": 2,
+                                "Enable": false
+                            }
+                        },
+                        {
+                            "ActionType": 5001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsEnableActorInteractableComponent",
+                                "PlaceId": 3700010,
+                                "ActorType": 2,
+                                "Enable": false
+                            }
+                        },
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    3700033,
+                                    3700034
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 15003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsOpenQuestProcessPop",
+                                "IsFinish": false
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 332.0089,
+                        "y": 125.7928,
+                        "z": 162.4844
+                    },
+                    "ReachDistance": 18.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400101,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 8,
+                    "DescriptionTextId": 9,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 374.2696,
+                                "y": 126.5253,
+                                "z": 162.0464
+                            },
+                            "Id": 1,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_001",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 23,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "PlayerNpcTrialId": 0,
+                    "QuestId": 0,
+                    "Id": 40400102,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 10,
+                    "DescriptionTextId": 11,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 6004,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeEnter",
+                                "Duration": 1.0,
+                                "ModeName": "Common",
+                                "IsIgnoreCameraFOV": true,
+                                "IsBlockInput": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 21001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadNpc",
+                                "PlaceIdList": [
+                                    3700007
+                                ]
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_002",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 23,
+                    "IsRecordDecisionSelect": true,
+                    "RecordDecisionClipSelect": {
+                        "74": "decision1"
+                    },
+                    "PlayerNpcTrialId": 0,
+                    "QuestId": 0,
+                    "Id": 40400103,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 12,
+                    "DescriptionTextId": 13,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6005,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeExit",
+                                "Duration": 1.0
+                            }
+                        },
+                        {
+                            "ActionType": 5001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsEnableActorInteractableComponent",
+                                "PlaceId": 3700009,
+                                "ActorType": 2,
+                                "Enable": true
+                            }
+                        },
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    3700026,
+                                    3700027
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null,
+            "QuestId": 0
+        },
+        {
+            "Id": 404002,
+            "LevelId": 4040,
+            "PreStep": [],
+            "PreLevelConditionGroup": {
+                "ConditionLists": [
+                    {
+                        "Conditions": [
+                            {
+                                "CondType": 1,
+                                "Params": {
+                                    "$type": "XConfigLevelConditionParamsCompareVar",
+                                    "LeftVarToken": {
+                                        "$type": "XConfigQuestVarRefToken",
+                                        "VarType": 1,
+                                        "StrKey": "decision1",
+                                        "IntKey": 0,
+                                        "QuestId": 0
+                                    },
+                                    "RightVarToken": {
+                                        "$type": "XConfigQuestVarLiteralToken",
+                                        "Literal": {
+                                            "$type": "XQuestVarValueInt",
+                                            "Value": 1
+                                        },
+                                        "QuestId": 0
+                                    },
+                                    "CompareType": 0
+                                },
+                                "InvertResult": false,
+                                "TipDescId": null
+                            }
+                        ],
+                        "LogicOp": 0
+                    }
+                ],
+                "LogicOp": 0
+            },
+            "IsEndStep": false,
+            "StepTextId": 14,
+            "LocationTextId": 15,
+            "ObjectiveList": [
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 383.1602,
+                        "y": 211.4732,
+                        "z": 172.865
+                    },
+                    "ReachDistance": 2.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400204,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 16,
+                    "DescriptionTextId": 17,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 14008,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcTetherFollowMove",
+                                "IsPlayerBecomeFollower": false,
+                                "NpcPlaceId": 3700013,
+                                "IsFollowPlayer": true,
+                                "FollowTargetNpcPlaceId": 0,
+                                "LeadExpRotRadius": 2.180141,
+                                "ExpReachTime": 0.2,
+                                "TargetPosOffset": {
+                                    "x": -0.6266845,
+                                    "y": 0.0,
+                                    "z": -0.2389245
+                                },
+                                "NpcAnimAlignRadius": 1.2,
+                                "ChaseRadius": 1.0,
+                                "EnableForceTeleport": true,
+                                "TeleportRange": 5.0,
+                                "HandType": 2,
+                                "CloneTrialNpcId": 0
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "decision2",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 1,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 383.1602,
+                                "y": 211.4732,
+                                "z": 172.865
+                            },
+                            "Id": 2,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_003",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 0,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "PlayerNpcTrialId": 0,
+                    "QuestId": 0,
+                    "Id": 40400205,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 18,
+                    "DescriptionTextId": 19,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 6004,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeEnter",
+                                "Duration": 1.0,
+                                "ModeName": "Common",
+                                "IsIgnoreCameraFOV": true,
+                                "IsBlockInput": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6005,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeExit",
+                                "Duration": 1.0
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 357.08,
+                        "y": 211.4732,
+                        "z": 172.08
+                    },
+                    "ReachDistance": 3.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400206,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 20,
+                    "DescriptionTextId": 21,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_2015_009",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0,
+                                "PlayerNpcTrialId": 4
+                            }
+                        },
+                        {
+                            "ActionType": 19014,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeIn",
+                                "ScreenEffectId": 300017,
+                                "Duration": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 21001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadNpc",
+                                "PlaceIdList": [
+                                    3700013
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700030
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 14008,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcTetherFollowMove",
+                                "IsPlayerBecomeFollower": false,
+                                "NpcPlaceId": 3700030,
+                                "IsFollowPlayer": true,
+                                "FollowTargetNpcPlaceId": 0,
+                                "LeadExpRotRadius": 3.180141,
+                                "ExpReachTime": 0.2,
+                                "TargetPosOffset": {
+                                    "x": -0.6266845,
+                                    "y": 0.0,
+                                    "z": -0.2389245
+                                },
+                                "NpcAnimAlignRadius": 1.2,
+                                "ChaseRadius": 1.0,
+                                "EnableForceTeleport": true,
+                                "TeleportRange": 5.0,
+                                "HandType": 2,
+                                "CloneTrialNpcId": 0
+                            }
+                        },
+                        {
+                            "ActionType": 14010,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcToggleFollowPauseState",
+                                "NpcPlaceId": 3700030,
+                                "IsPause": true
+                            }
+                        },
+                        {
+                            "ActionType": 19015,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeOut",
+                                "Duration": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption201507",
+                                "WaitComplete": true,
+                                "IsSequentialJob": true
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 357.08,
+                                "y": 211.4732,
+                                "z": 172.08
+                            },
+                            "Id": 3,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null,
+            "QuestId": 0
+        },
+        {
+            "Id": 404003,
+            "LevelId": 4040,
+            "PreStep": [],
+            "PreLevelConditionGroup": {
+                "ConditionLists": [
+                    {
+                        "Conditions": [
+                            {
+                                "CondType": 1,
+                                "Params": {
+                                    "$type": "XConfigLevelConditionParamsCompareVar",
+                                    "LeftVarToken": {
+                                        "$type": "XConfigQuestVarRefToken",
+                                        "VarType": 1,
+                                        "StrKey": "decision1",
+                                        "IntKey": 0,
+                                        "QuestId": 0
+                                    },
+                                    "RightVarToken": {
+                                        "$type": "XConfigQuestVarLiteralToken",
+                                        "Literal": {
+                                            "$type": "XQuestVarValueInt",
+                                            "Value": 2
+                                        },
+                                        "QuestId": 0
+                                    },
+                                    "CompareType": 0
+                                },
+                                "InvertResult": false,
+                                "TipDescId": null
+                            }
+                        ],
+                        "LogicOp": 0
+                    }
+                ],
+                "LogicOp": 0
+            },
+            "IsEndStep": false,
+            "StepTextId": 22,
+            "LocationTextId": 23,
+            "ObjectiveList": [
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 383.1602,
+                        "y": 211.4732,
+                        "z": 172.865
+                    },
+                    "ReachDistance": 2.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400304,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 24,
+                    "DescriptionTextId": 25,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700029
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 1000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsAddTrialNpcToTeam",
+                                "TrialNpcIds": [
+                                    2015
+                                ],
+                                "AddMode": 1,
+                                "CurNpcPos": 1
+                            }
+                        },
+                        {
+                            "ActionType": 21001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadNpc",
+                                "PlaceIdList": [
+                                    3700013
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 14008,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcTetherFollowMove",
+                                "IsPlayerBecomeFollower": true,
+                                "NpcPlaceId": 3700029,
+                                "IsFollowPlayer": true,
+                                "FollowTargetNpcPlaceId": 3700006,
+                                "LeadExpRotRadius": 2.180141,
+                                "ExpReachTime": 0.2,
+                                "TargetPosOffset": {
+                                    "x": 0.6266845,
+                                    "y": 0.0,
+                                    "z": -0.2389245
+                                },
+                                "NpcAnimAlignRadius": 1.2,
+                                "ChaseRadius": 1.0,
+                                "EnableForceTeleport": true,
+                                "TeleportRange": 5.0,
+                                "HandType": 1,
+                                "CloneTrialNpcId": 4
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 19002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetVar",
+                                "Key": "decision2",
+                                "VarType": 1,
+                                "BoolValue": null,
+                                "IntValue": 2,
+                                "FloatValue": null
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 383.1602,
+                                "y": 211.4732,
+                                "z": 172.865
+                            },
+                            "Id": 2,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {
+                        "1": []
+                    }
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_003",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 0,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "PlayerNpcTrialId": 4,
+                    "QuestId": 0,
+                    "Id": 40400305,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 26,
+                    "DescriptionTextId": 27,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 21002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadSceneObject",
+                                "PlaceIdList": [
+                                    3700033
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 6004,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeEnter",
+                                "Duration": 1.0,
+                                "ModeName": "Common",
+                                "IsIgnoreCameraFOV": true,
+                                "IsBlockInput": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6005,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeExit",
+                                "Duration": 1.0
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 357.08,
+                        "y": 211.4732,
+                        "z": 172.08
+                    },
+                    "ReachDistance": 3.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400306,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 28,
+                    "DescriptionTextId": 29,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_2015_009",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0,
+                                "PlayerNpcTrialId": 4
+                            }
+                        },
+                        {
+                            "ActionType": 19014,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeIn",
+                                "ScreenEffectId": 300017,
+                                "Duration": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 21001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadNpc",
+                                "PlaceIdList": [
+                                    3700029
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700030
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 1000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsAddTrialNpcToTeam",
+                                "TrialNpcIds": [
+                                    4
+                                ],
+                                "AddMode": 1,
+                                "CurNpcPos": 1
+                            }
+                        },
+                        {
+                            "ActionType": 14008,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcTetherFollowMove",
+                                "IsPlayerBecomeFollower": false,
+                                "NpcPlaceId": 3700030,
+                                "IsFollowPlayer": true,
+                                "FollowTargetNpcPlaceId": 0,
+                                "LeadExpRotRadius": 3.180141,
+                                "ExpReachTime": 0.2,
+                                "TargetPosOffset": {
+                                    "x": -0.6266845,
+                                    "y": 0.0,
+                                    "z": -0.2389245
+                                },
+                                "NpcAnimAlignRadius": 1.2,
+                                "ChaseRadius": 1.0,
+                                "EnableForceTeleport": true,
+                                "TeleportRange": 5.0,
+                                "HandType": 2,
+                                "CloneTrialNpcId": 0
+                            }
+                        },
+                        {
+                            "ActionType": 14010,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcToggleFollowPauseState",
+                                "NpcPlaceId": 3700030,
+                                "IsPause": true
+                            }
+                        },
+                        {
+                            "ActionType": 19015,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeOut",
+                                "Duration": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption201507",
+                                "WaitComplete": true,
+                                "IsSequentialJob": true
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 357.08,
+                                "y": 211.4732,
+                                "z": 172.08
+                            },
+                            "Id": 3,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null,
+            "QuestId": 0
+        },
+        {
+            "Id": 404004,
+            "LevelId": 4040,
+            "PreStep": [],
+            "PreLevelConditionGroup": {
+                "ConditionLists": [
+                    {
+                        "Conditions": [
+                            {
+                                "CondType": 1,
+                                "Params": {
+                                    "$type": "XConfigLevelConditionParamsCompareVar",
+                                    "LeftVarToken": {
+                                        "$type": "XConfigQuestVarRefToken",
+                                        "VarType": 1,
+                                        "StrKey": "decision2",
+                                        "IntKey": 0,
+                                        "QuestId": 0
+                                    },
+                                    "RightVarToken": {
+                                        "$type": "XConfigQuestVarLiteralToken",
+                                        "Literal": {
+                                            "$type": "XQuestVarValueInt",
+                                            "Value": 1
+                                        },
+                                        "QuestId": 0
+                                    },
+                                    "CompareType": 0
+                                },
+                                "InvertResult": false,
+                                "TipDescId": null
+                            },
+                            {
+                                "CondType": 1,
+                                "Params": {
+                                    "$type": "XConfigLevelConditionParamsCompareVar",
+                                    "LeftVarToken": {
+                                        "$type": "XConfigQuestVarRefToken",
+                                        "VarType": 1,
+                                        "StrKey": "decision2",
+                                        "IntKey": 0,
+                                        "QuestId": 0
+                                    },
+                                    "RightVarToken": {
+                                        "$type": "XConfigQuestVarLiteralToken",
+                                        "Literal": {
+                                            "$type": "XQuestVarValueInt",
+                                            "Value": 2
+                                        },
+                                        "QuestId": 0
+                                    },
+                                    "CompareType": 0
+                                },
+                                "InvertResult": false,
+                                "TipDescId": null
+                            }
+                        ],
+                        "LogicOp": 1
+                    }
+                ],
+                "LogicOp": 0
+            },
+            "IsEndStep": false,
+            "StepTextId": 30,
+            "LocationTextId": 31,
+            "ObjectiveList": [
+                {
+                    "$tag": 5,
+                    "$type": "XTableQuestObjectiveInteractComplete",
+                    "TargetArgs": {
+                        "1": {
+                            "3700030": 4
+                        }
+                    },
+                    "QuestId": 0,
+                    "Id": 40400407,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 32,
+                    "DescriptionTextId": 33,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_2015_007",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 27,
+                                "PlayerNpcTrialId": 0
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [
+                        {
+                            "TargetType": 1,
+                            "PlaceId": 3700030,
+                            "Id": 7,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 2.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_004",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 0,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "PlayerNpcTrialId": 0,
+                    "QuestId": 0,
+                    "Id": 40400108,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 34,
+                    "DescriptionTextId": 35,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 21001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadNpc",
+                                "PlaceIdList": [
+                                    3700030
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700031
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 14008,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsNpcTetherFollowMove",
+                                "IsPlayerBecomeFollower": false,
+                                "NpcPlaceId": 3700031,
+                                "IsFollowPlayer": true,
+                                "FollowTargetNpcPlaceId": 0,
+                                "LeadExpRotRadius": 1.670685,
+                                "ExpReachTime": 0.2,
+                                "TargetPosOffset": {
+                                    "x": -0.6266845,
+                                    "y": 0.0,
+                                    "z": -0.2389245
+                                },
+                                "NpcAnimAlignRadius": 1.2,
+                                "ChaseRadius": 1.0,
+                                "EnableForceTeleport": true,
+                                "TeleportRange": 3.0,
+                                "HandType": 2,
+                                "CloneTrialNpcId": 0
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption201505",
+                                "WaitComplete": true,
+                                "IsSequentialJob": true
+                            }
+                        },
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    3700016,
+                                    3700021,
+                                    3700022,
+                                    3700023,
+                                    3700024
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 21002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadSceneObject",
+                                "PlaceIdList": [
+                                    3700026,
+                                    3700027
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    3700028
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 344.6,
+                        "y": 285.9,
+                        "z": 219.3
+                    },
+                    "ReachDistance": 3.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400109,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 36,
+                    "DescriptionTextId": 37,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 5001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsEnableActorInteractableComponent",
+                                "PlaceId": 3700010,
+                                "ActorType": 2,
+                                "Enable": true
+                            }
+                        }
+                    ],
+                    "ExitActions": [],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 343.74,
+                                "y": 285.89,
+                                "z": 220.99
+                            },
+                            "Id": 4,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_005",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 0,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "PlayerNpcTrialId": 0,
+                    "QuestId": 0,
+                    "Id": 40400110,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 38,
+                    "DescriptionTextId": 39,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 6004,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeEnter",
+                                "Duration": 1.0,
+                                "ModeName": "Common",
+                                "IsIgnoreCameraFOV": false,
+                                "IsBlockInput": false
+                            }
+                        },
+                        {
+                            "ActionType": 21002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadSceneObject",
+                                "PlaceIdList": [
+                                    3700034
+                                ]
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6005,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeExit",
+                                "Duration": 1.0
+                            }
+                        },
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700014
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 21002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsUnloadSceneObject",
+                                "PlaceIdList": [
+                                    3700028
+                                ]
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 326.2,
+                        "y": 287.3,
+                        "z": 233.9
+                    },
+                    "ReachDistance": 2.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400113,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 40,
+                    "DescriptionTextId": 41,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 326.2,
+                                "y": 287.3,
+                                "z": 233.9
+                            },
+                            "Id": 4,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 2,
+                    "$type": "XTableQuestObjectiveDramaPlayFinish",
+                    "DramaName": "Drama_2015_011",
+                    "AutoPlay": false,
+                    "ReferencePos": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ReferenceRot": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "CombineKey": 0,
+                    "IsRecordDecisionSelect": false,
+                    "RecordDecisionClipSelect": {},
+                    "PlayerNpcTrialId": 0,
+                    "QuestId": 0,
+                    "Id": 40400111,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 42,
+                    "DescriptionTextId": 43,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 1
+                            }
+                        },
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700014
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": [],
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 342.4,
+                        "y": 292.3,
+                        "z": 255.6
+                    },
+                    "ReachDistance": 3.0,
+                    "IsNpcReach": true,
+                    "NpcPlaceId": 3700033,
+                    "QuestId": 0,
+                    "Id": 40400112,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 44,
+                    "DescriptionTextId": 45,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3700033
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_2015_012",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0,
+                                "PlayerNpcTrialId": 0
+                            }
+                        }
+                    ],
+                    "ExitActions": [],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null,
+            "QuestId": 0
+        },
+        {
+            "Id": 404005,
+            "LevelId": 4040,
+            "PreStep": [
+                404004
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": false,
+            "StepTextId": 46,
+            "LocationTextId": 47,
+            "ObjectiveList": [
+                {
+                    "$tag": 5,
+                    "$type": "XTableQuestObjectiveInteractComplete",
+                    "TargetArgs": {
+                        "1": {
+                            "3700014": 1
+                        }
+                    },
+                    "QuestId": 0,
+                    "Id": 40400511,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 48,
+                    "DescriptionTextId": 49,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_2015_010",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0,
+                                "PlayerNpcTrialId": 0
+                            }
+                        },
+                        {
+                            "ActionType": 5001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsEnableActorInteractableComponent",
+                                "PlaceId": 3700014,
+                                "ActorType": 1,
+                                "Enable": false
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [
+                        {
+                            "TargetType": 1,
+                            "PlaceId": 3700014,
+                            "Id": 6,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            },
+                            "ShowEffect": false,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 1,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null,
+            "QuestId": 0
+        },
+        {
+            "Id": 404006,
+            "LevelId": 4040,
+            "PreStep": [
+                404005
+            ],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": true,
+            "StepTextId": 50,
+            "LocationTextId": 51,
+            "ObjectiveList": [
+                {
+                    "$tag": 7,
+                    "$type": "XTableQuestObjectiveReachTargetPosition",
+                    "TargetPosition": {
+                        "x": 298.8,
+                        "y": 289.2,
+                        "z": 269.7
+                    },
+                    "ReachDistance": 5.0,
+                    "IsNpcReach": false,
+                    "NpcPlaceId": 0,
+                    "QuestId": 0,
+                    "Id": 40400612,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 52,
+                    "DescriptionTextId": 53,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 4040,
+                    "EnterActions": [],
+                    "ExitActions": [
+                        {
+                            "ActionType": 6004,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeEnter",
+                                "Duration": 1.0,
+                                "ModeName": "Common",
+                                "IsIgnoreCameraFOV": false,
+                                "IsBlockInput": false
+                            }
+                        },
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama_2015_006",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0,
+                                "PlayerNpcTrialId": 0
+                            }
+                        },
+                        {
+                            "ActionType": 6005,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsFilmImmersionModeExit",
+                                "Duration": 1.0
+                            }
+                        },
+                        {
+                            "ActionType": 19007,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetSystemFuncEntryEnableBatch",
+                                "EnableList": [
+                                    15,
+                                    12
+                                ],
+                                "DisableList": []
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionMap",
+                                "IsLimit": false,
+                                "SystemFunctionType": 3
+                            }
+                        },
+                        {
+                            "ActionType": 3003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsControlSystemFunctionShortMsg",
+                                "IsLimit": false,
+                                "SystemFunctionType": 4
+                            }
+                        },
+                        {
+                            "ActionType": 6000,
+                            "Params": {
+                                "$type": "XConfigLevelActionFinishInstLevel",
+                                "UseSwitchQuestVar": false,
+                                "QuestVarSwitchDataList": null
+                            }
+                        },
+                        {
+                            "ActionType": 18002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRequestLeaveInstLevel",
+                                "SaveOnExit": false,
+                                "UseExitTargetLevelParams": false,
+                                "WorldId": 0,
+                                "LevelId": 0,
+                                "TargetPos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "TargetRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                }
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [
+                        {
+                            "Position": {
+                                "x": 298.8,
+                                "y": 289.2,
+                                "z": 269.7
+                            },
+                            "Id": 9,
+                            "DisplayOffset": {
+                                "x": 0.0,
+                                "y": 1.2,
+                                "z": 0.0
+                            },
+                            "ShowEffect": true,
+                            "ForceMapPinActive": false,
+                            "InitHide": false,
+                            "Radius": 0.0,
+                            "FloorNum": 0
+                        }
+                    ],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 1,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null,
+            "QuestId": 0
+        }
+    ],
+    "ClearPlaceArgs": {}
+}

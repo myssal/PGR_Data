@@ -1,0 +1,60 @@
+{
+    "FileID": 5898445955860895331,
+    "Name": "DaojuMissile",
+    "GameObjects": [
+        {
+            "FileID": 5898445955860895331,
+            "Name": "DaojuMissile",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 65279188405795690,
+                    "Type": "BoxCollider",
+                    "IsTrigger": true,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.5,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 0.7,
+                            "y": 0.7,
+                            "z": 0.7
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UMissile",
+                    "FileID": 114457816430434064
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 8617008553851759289,
+                    "Parent": 8617008553851759289,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.01,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

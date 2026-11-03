@@ -15,7 +15,6 @@ local DEFAULT_SHADOW_DURATION_MS = 1000
 local UPDATE_INTERVAL_MS = 16
 
 function XUiPanelPBRRhythm:OnStart()
-    self._UpdateHandler = handler(self, self.Update)
     -- 缓存 Prefab 原始直径（OnStart 仅执行一次，不会被 _UpdateHitWindowSize 污染）
     self._OriginalBaseDiameter = self.ImgBase.rectTransform.rect.width
     self._OriginalYuanDiameter = self.ImgYuan.rectTransform.rect.width
@@ -33,10 +32,7 @@ function XUiPanelPBRRhythm:OnEnable()
 end
 
 function XUiPanelPBRRhythm:OnDisable()
-    if self._Timer then
-        XScheduleManager.UnSchedule(self._Timer)
-        self._Timer = false
-    end
+    XScheduleManagerPro.UnSchedule(self.Update, self)
     self:_CancelShadowTimer()
 end
 
@@ -79,20 +75,16 @@ function XUiPanelPBRRhythm:ShowShadow()
 
     self:_CancelShadowTimer()
     local durationMs = self._Control:GetClientPBRNumber("CalibrateShadowDurationMs") or DEFAULT_SHADOW_DURATION_MS
-    self._ShadowTimer = XScheduleManager.ScheduleOnce(handler(self, self._HideShadow), durationMs)
+    XScheduleManagerPro.ScheduleOnce(self._HideShadow, self, durationMs)
 end
 
 function XUiPanelPBRRhythm:_HideShadow()
-    self._ShadowTimer = nil
     self.ImgYuanShadow.gameObject:SetActiveEx(false)
     self.ImgPerfect.gameObject:SetActiveEx(false)
 end
 
 function XUiPanelPBRRhythm:_CancelShadowTimer()
-    if self._ShadowTimer then
-        XScheduleManager.UnSchedule(self._ShadowTimer)
-        self._ShadowTimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._HideShadow, self)
 end
 
 --- Perfect 判定：委托逻辑层统一判定（基于配置表判定窗口时间）
@@ -109,18 +101,15 @@ end
 function XUiPanelPBRRhythm:SetPlaying(playing)
     self:_UpdateHitWindowSize()
     if playing then
-        if not self._Timer then
-            self._Timer = XScheduleManager.ScheduleForever(self._UpdateHandler, UPDATE_INTERVAL_MS)
+        if not XScheduleManagerPro.HasSchedule(self.Update, self) then
+            XScheduleManagerPro.ScheduleForever(self.Update, self, UPDATE_INTERVAL_MS)
         end
         self.ImgYuan.gameObject:SetActiveEx(true)
         self.ImgYuanShadow.gameObject:SetActiveEx(false)
         self.ImgPerfect.gameObject:SetActiveEx(false)
         self:_CancelShadowTimer()
     else
-        if self._Timer then
-            XScheduleManager.UnSchedule(self._Timer)
-            self._Timer = false
-        end
+        XScheduleManagerPro.UnSchedule(self.Update, self)
         self.ImgYuan.gameObject:SetActiveEx(false)
         self:_CancelShadowTimer()
     end

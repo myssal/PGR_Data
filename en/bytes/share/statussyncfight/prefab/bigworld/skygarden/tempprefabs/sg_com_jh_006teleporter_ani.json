@@ -1,0 +1,84 @@
+{
+    "FileID": 4733141280712680708,
+    "Name": "SG_Com_JH_006Teleporter_Ani",
+    "GameObjects": [
+        {
+            "FileID": 4733141280712680708,
+            "Name": "SG_Com_JH_006Teleporter_Ani",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 5396629871284567998,
+                    "Parent": 5396629871284567998,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6524225714795682244,
+            "Name": "SG_Com_JH_006Teleporter_Ani",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 6982818421991323791,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 1.788139e-07,
+                            "y": 1.355625,
+                            "z": -5.925625e-08
+                        },
+                        {
+                            "x": 1.437602,
+                            "y": 2.719062,
+                            "z": 1.39245
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 377047441501089920,
+                    "Parent": 5396629871284567998,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 2.185569e-08,
+                        "y": 0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

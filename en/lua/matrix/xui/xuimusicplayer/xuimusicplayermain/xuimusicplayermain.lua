@@ -27,7 +27,6 @@ local TransitionPhase = {
     RecordStatusWithNotify = 3,
 }
 
-
 function XUiMusicPlayerMain:OnAwake()
     self._Control:GetCDPlayerControl():EnterMusicMainUI()
 
@@ -161,9 +160,7 @@ function XUiMusicPlayerMain:_SetEvent(flag)
         self._Control:AddEventListener(XMusicPlayerEventId.EVENT_VIEW_PLAY_SFX, self._OnPlaySfx, self)
         self._Control:AddEventListener(XMusicPlayerEventId.EVENT_PLAYER_MUSIC_CHANGE, self._OnCurPlayMusicChange, self)
         self._Control:AddEventListener(XMusicPlayerEventId.EVENT_PLAYER_PLAY_STATE_CHANGE, self._OnPlayStateChange, self)
-        self._TickTimer = XScheduleManager.ScheduleForever(function()
-            self:_Tick()
-        end, 0)
+        XScheduleManagerPro.ScheduleForever(self._OnTickScheduleCb, self, 0)
     else
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_VIEW_CALL_SWITCH_STATE, self._EventRequestSwitchStatus, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_VIEW_CONSOLE_BTN_CLICK, self._RefreshImmerseIdleRecordTime, self)
@@ -171,11 +168,12 @@ function XUiMusicPlayerMain:_SetEvent(flag)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_VIEW_PLAY_SFX, self._OnPlaySfx, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_PLAYER_MUSIC_CHANGE, self._OnCurPlayMusicChange, self)
         self._Control:RemoveEventListener(XMusicPlayerEventId.EVENT_PLAYER_PLAY_STATE_CHANGE, self._OnPlayStateChange, self)
-        if self._TickTimer then
-            XScheduleManager.UnSchedule(self._TickTimer)
-            self._TickTimer = nil
-        end
+        XScheduleManagerPro.UnSchedule(self._OnTickScheduleCb, self)
     end
+end
+
+function XUiMusicPlayerMain:_OnTickScheduleCb()
+    self:_Tick()
 end
 
 function XUiMusicPlayerMain:_OnCurPlayMusicChange()
@@ -260,7 +258,6 @@ end
 function XUiMusicPlayerMain:GetMusicPlayerUIStatus()
     return self._CurStatus
 end
-
 
 -- ==================== 状态机 ====================
 
@@ -398,6 +395,5 @@ function XUiMusicPlayerMain:_RecordStatusWithNotify(state, next)
     self._Control:DispatchEvent(XMVCA.XMusicPlayer.EventIds.EVENT_VIEW_UPDATE_STATE, lastStatus, state)
     if next then next() end
 end
-
 
 return XUiMusicPlayerMain

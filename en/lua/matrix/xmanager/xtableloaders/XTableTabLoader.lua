@@ -548,7 +548,7 @@ local function ReadByIntKeyFromTab(path, xtable, identifier)
     end
 
     if not xtable[identifier] or not xtable[identifier].PrimaryKey then
-        XLog.Error("XTableManager ReadByIntKey 主键设置异常，二进制读取会有问题, path: " .. path)
+        XLog.Warning("XTableManager ReadByIntKey 没有主键，读取配置会全表，建议设置主键去优化读取, path: " .. path)
     end
 
     if string.EndsWith(path, ".tab") then

@@ -1,0 +1,146 @@
+{
+    "StageId": 10320216,
+    "GraphId": 2,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 0.0,
+            "EditPosY": 0.0,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45200",
+            "Value": 999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 1784.0,
+            "EditPosY": 200.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                8
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45300",
+            "Value": 11,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 2,
+            "EditPosX": 136.0,
+            "EditPosY": 104.0,
+            "OutNodes": [
+                4
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 1,
+            "Text": 2,
+            "Duration": 3.0,
+            "CVID": 100006136,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 4,
+            "EditPosX": 376.0,
+            "EditPosY": 104.0,
+            "OutNodes": [
+                5
+            ],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 40,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 5,
+            "EditPosX": 617.0,
+            "EditPosY": 114.5,
+            "OutNodes": [
+                6
+            ],
+            "ParentNodes": [
+                4
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#45803",
+            "Value": 3,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 6,
+            "EditPosX": 885.0,
+            "EditPosY": 149.5,
+            "OutNodes": [
+                7
+            ],
+            "ParentNodes": [
+                5
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 20,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 7,
+            "EditPosX": 1224.0,
+            "EditPosY": 152.0,
+            "OutNodes": [
+                8
+            ],
+            "ParentNodes": [
+                6
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitCompare",
+            "Value1": "1#45803",
+            "Value2": "999",
+            "Type": 1,
+            "NodeType": "XTableDGNodeWaitCompare",
+            "Id": 8,
+            "EditPosX": 1496.0,
+            "EditPosY": 176.5,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                7
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": true
+        }
+    ]
+}

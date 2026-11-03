@@ -1,0 +1,169 @@
+{
+    "StageId": 10390117,
+    "GraphId": 22,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 40.0,
+            "EditPosY": -8.0,
+            "OutNodes": [
+                2,
+                5
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeMovieTalk",
+            "PrefabId": 0,
+            "DataCount": 2,
+            "CloseWhenEnd": true,
+            "MainTexts": [
+                1001,
+                1002
+            ],
+            "CVIDs": [
+                0,
+                100015984
+            ],
+            "ShowSkipButton": [
+                false,
+                false
+            ],
+            "ShowNextButton": [
+                true,
+                true
+            ],
+            "NextButtonDelay": [
+                0.0,
+                0.0
+            ],
+            "AutoNextTime": [
+                0.0,
+                0.0
+            ],
+            "IconStayLeft": [
+                false,
+                true
+            ],
+            "JustOneIcon": [
+                true,
+                true
+            ],
+            "ActorIcon": [
+                500618,
+                501217
+            ],
+            "ConvertIcon": [
+                false,
+                false
+            ],
+            "ActorName": [
+                2001,
+                2002
+            ],
+            "FaceExpression": [
+                0,
+                0
+            ],
+            "PlayAdditionNodes": [
+                [],
+                [
+                    3
+                ]
+            ],
+            "NodeType": "XTableDGNodeMovieTalk",
+            "Id": 2,
+            "EditPosX": 328.0,
+            "EditPosY": -8.0,
+            "OutNodes": [
+                6
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSetBehaviorInt",
+            "StoredValue": "1#24117",
+            "Value": 999,
+            "NodeType": "XTableDGNodeSetBehaviorInt",
+            "Id": 3,
+            "EditPosX": 328.0,
+            "EditPosY": 328.0,
+            "OutNodes": [],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": true,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 2002,
+            "Text": 1003,
+            "Duration": 0.0,
+            "CVID": 100015985,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 4,
+            "EditPosX": 824.0,
+            "EditPosY": 120.0,
+            "OutNodes": [],
+            "ParentNodes": [
+                6
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitCompare",
+            "Value1": "1#241171",
+            "Value2": "999",
+            "Type": 1,
+            "NodeType": "XTableDGNodeWaitCompare",
+            "Id": 5,
+            "EditPosX": 328.0,
+            "EditPosY": 152.0,
+            "OutNodes": [
+                6
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": true
+        },
+        {
+            "$type": "XTableDGNodeDialogueControl",
+            "MergeType": 1,
+            "WaitNodes": [
+                2,
+                5
+            ],
+            "SkipType": 0,
+            "NodeType": "XTableDGNodeDialogueControl",
+            "Id": 6,
+            "EditPosX": 584.0,
+            "EditPosY": 104.0,
+            "OutNodes": [
+                4
+            ],
+            "ParentNodes": [
+                2,
+                5
+            ],
+            "InterruptSkip": true,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

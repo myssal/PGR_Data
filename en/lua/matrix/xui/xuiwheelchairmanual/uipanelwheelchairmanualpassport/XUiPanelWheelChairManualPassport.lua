@@ -19,23 +19,55 @@ function XUiPanelWheelChairManualPassport:OnStart()
     self:InitScrollCards()
     self.BtnGet.CallBack = handler(self, self.OnBtnGetClick)
 
+    local agency = XMVCA.XWheelchairManual
+    self.TxtLimitedBuy.text = agency:GetWheelchairManualConfigString("BpLimitedBuyTag")
+    self.TxtBuyPermanentTip.text = agency:GetWheelchairManualConfigString("BpPurchasePermanentTip")
 end
 
 function XUiPanelWheelChairManualPassport:OnEnable()
     self:Refresh()
     self:StartScrollUpdateTimer()
-    -- 刷新红点
-    self:RefreshBtnBuyReddot()
+
+    self.BtnBuy:SetNameByGroup(0,self._Control:GetManualName(self._Control:GetCurActivitySeniorManualId()))
+
+    --重新打开页面时要完整刷新一次
+    self._LastPurchased = nil
+    self._LastCanBuy = nil
+    
+    self:RefreshPurchaseState()
+
+    XScheduleManagerPro.ScheduleForever(self.RefreshPurchaseState, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiPanelWheelChairManualPassport:OnDisable()
     self:ClearScrollTimer()
     self:ClearScrollUpdateTimer()
+    
+    XScheduleManagerPro.UnSchedule(self.RefreshPurchaseState,self)
 end
 
 function XUiPanelWheelChairManualPassport:Refresh()
     self:RefreshLevel()
     self:RefreshBtnRecieveAllState()
+end
+
+function XUiPanelWheelChairManualPassport:RefreshPurchaseState()
+    local agency = XMVCA.XWheelchairManual
+    local purchased = self._Control:GetIsSeniorManualUnLock()
+    local canBuy = agency:CheckSeniorManualCanBuy()
+    local showLimited = agency:GetSeniorManualBuyCountdown()
+    
+    self.BtnBuy:ShowTag(showLimited)
+    self.PanelBuyPermanentTip.gameObject:SetActiveEx(showLimited)
+
+    if self._LastPurchased ~= purchased or self._LastCanBuy ~= canBuy then
+        self._LastPurchased = purchased
+        self._LastCanBuy = canBuy
+        self.BtnBuy:SetDisable(not purchased and not canBuy, true)
+        
+        self._PassportPanel:UpdateLeftGrid()
+        self:RefreshBtnBuyReddot()
+    end
 end
 
 function XUiPanelWheelChairManualPassport:RefreshLevel()
@@ -63,6 +95,11 @@ function XUiPanelWheelChairManualPassport:RefreshBtnRecieveAllState()
 end
 
 function XUiPanelWheelChairManualPassport:RefreshBtnBuyReddot()
+    local agency = XMVCA.XWheelchairManual
+    if agency:CheckSeniorManualDelistedForPlayer() then
+        self.BtnBuy:ShowReddot(false)
+        return
+    end
     self.BtnBuy:ShowReddot(XMVCA.XWheelchairManual:CheckSubActivityIsNew(XEnumConst.WheelchairManual.ReddotKey.BPRewardNew))
 end
 
@@ -81,6 +118,12 @@ function XUiPanelWheelChairManualPassport:OnRecieveAllClick()
 end
 
 function XUiPanelWheelChairManualPassport:OnBuyClick()
+    local agency = XMVCA.XWheelchairManual
+    if not self._Control:GetIsSeniorManualUnLock() and not agency:CheckSeniorManualCanBuyWithTips() then
+        self:RefreshPurchaseState()
+        return
+    end
+    
     XLuaUiManager.Open('UiWheelChairManualPopupPassportCard')
     self:RefreshBtnBuyReddot()
 end
@@ -191,9 +234,7 @@ function XUiPanelWheelChairManualPassport:OnScrollDragEndEvent(index)
     end
 
     self:ClearScrollTimer()
-    self.ScrollTimer = XScheduleManager.ScheduleOnce(function()
-        self.PanelBanner:NextPage()
-    end, self._ScrollSwitchInterval * XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleOnce(self._OnScrollDragEndEventScheduleCb, self, self._ScrollSwitchInterval * XScheduleManagerPro.SECOND)
     
     self.CurIndex = nowIndex
     self:RefreshDots()
@@ -217,33 +258,17 @@ function XUiPanelWheelChairManualPassport:RefreshDots()
 end
 
 function XUiPanelWheelChairManualPassport:ClearScrollTimer()
-    if self.ScrollTimer then
-        XScheduleManager.UnSchedule(self.ScrollTimer)
-        self.ScrollTimer = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnScrollDragEndEventScheduleCb, self)
 end
 
 function XUiPanelWheelChairManualPassport:StartScrollUpdateTimer()
     if self._ImgShowCount > 1 then
-        self._ScrollCardUpdateTimeId = XScheduleManager.ScheduleForever(function()
-            local nowPosX = self.PanelBannerScroll.content.anchoredPosition.x
-            local targetPosX = -self.ChildPosXs[self.CurIndex]
-            
-            -- 当索引是1时，指向循环队列
-            if self.CurIndex == 1 and math.abs(nowPosX - targetPosX) <= MISTAKE_DISTANCE then
-                self.PanelBanner:SetIndex(self._ImgShowCount - 2)
-            elseif self.CurIndex == self._ImgShowCount and math.abs(nowPosX - targetPosX) <= MISTAKE_DISTANCE then
-                self.PanelBanner:SetIndex(1)
-            end
-        end, 100)
+        XScheduleManagerPro.ScheduleForever(self._OnStartScrollUpdateTimerScheduleCb, self, 100)
     end
 end
 
 function XUiPanelWheelChairManualPassport:ClearScrollUpdateTimer()
-    if self._ScrollCardUpdateTimeId then
-        XScheduleManager.UnSchedule(self._ScrollCardUpdateTimeId)
-        self._ScrollCardUpdateTimeId = nil
-    end
+        XScheduleManagerPro.UnSchedule(self._OnStartScrollUpdateTimerScheduleCb, self)
 end
 
 function XUiPanelWheelChairManualPassport:OnBtnGetClick()
@@ -258,5 +283,20 @@ function XUiPanelWheelChairManualPassport:OnBtnGetClick()
 end
 --endregion
 
+
+function XUiPanelWheelChairManualPassport:_OnStartScrollUpdateTimerScheduleCb()
+    local nowPosX = self.PanelBannerScroll.content.anchoredPosition.x
+    local targetPosX = -self.ChildPosXs[self.CurIndex]
+
+    -- 当索引是1时，指向循环队列
+    if self.CurIndex == 1 and math.abs(nowPosX - targetPosX) <= MISTAKE_DISTANCE then
+        self.PanelBanner:SetIndex(self._ImgShowCount - 2)
+    elseif self.CurIndex == self._ImgShowCount and math.abs(nowPosX - targetPosX) <= MISTAKE_DISTANCE then
+        self.PanelBanner:SetIndex(1)
+    end
+end
+function XUiPanelWheelChairManualPassport:_OnScrollDragEndEventScheduleCb()
+    self.PanelBanner:NextPage()
+end
 
 return XUiPanelWheelChairManualPassport

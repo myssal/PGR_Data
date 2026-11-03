@@ -14,7 +14,7 @@ function XUiLotto:OnStart(groupData, closeCb, backGround)
     XDataCenter.ItemManager.AddCountUpdateListener(XDataCenter.ItemManager.ItemId.PaidGem,function ()
         self.AssetPanel:Refresh({ XDataCenter.ItemManager.ItemId.FreeGem, XDataCenter.ItemManager.ItemId.HongKa })
     end, self.AssetPanel)
-    
+
     self.PanelLottoPreview = XUiPanelLottoPreview.New(self.PanelPreview, self, groupData)
     self:SetBtnCallBack()
     self:InitDrawBackGround(self.BackGroundPath)
@@ -169,7 +169,6 @@ function XUiLotto:OnDraw()
     local curItemCount = XDataCenter.ItemManager.GetItem(drawData:GetConsumeId()).Count
     local needItemCount = drawData:GetConsumeCount()
     if needItemCount > curItemCount then
-        XUiManager.TipMsg(CSTextManagerGetText("DrawNotEnoughSkipText"))
         XLuaUiManager.Open("UiLottoTanchuang", drawData)
         return
     end
@@ -236,26 +235,25 @@ function XUiLotto:PushShow(rewardList)
 end
 
 function XUiLotto:StartTimer()
-    if self.Timer then
+    if XScheduleManagerPro.HasSchedule(self._OnStartTimerScheduleCb, self) then
         self:StopTimer()
     end
-    self.Timer = XScheduleManager.ScheduleForever(function()
-        local now = XTime.GetServerNowTimestamp()
-        local drawData = self.LottoGroupData:GetDrawData()
-        local timeId = drawData:GetTimeId()
-        local endTime = XFunctionManager.GetEndTimeByTimeId(timeId)
-        if now > endTime then
-            XUiManager.TipText("LottoActivityOver")
-            XLuaUiManager.RunMain()
-        end
-    end,XScheduleManager.SECOND,0)
+    XScheduleManagerPro.ScheduleForever(self._OnStartTimerScheduleCb, self,XScheduleManagerPro.SECOND,0)
+end
+
+function XUiLotto:_OnStartTimerScheduleCb()
+    local now = XTime.GetServerNowTimestamp()
+    local drawData = self.LottoGroupData:GetDrawData()
+    local timeId = drawData:GetTimeId()
+    local endTime = XFunctionManager.GetEndTimeByTimeId(timeId)
+    if now > endTime then
+        XUiManager.TipText("LottoActivityOver")
+        XLuaUiManager.RunMain()
+    end
 end
 
 function XUiLotto:StopTimer()
-    if self.Timer then
-        XScheduleManager.UnSchedule(self.Timer)
-        self.Timer = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._OnStartTimerScheduleCb, self)
 end
 
 --region Event

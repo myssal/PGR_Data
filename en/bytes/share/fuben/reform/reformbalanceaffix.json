@@ -1,0 +1,702 @@
+[
+    {
+        "Id": 101101,
+        "AffixType": 1,
+        "AffixName": "Artificial Sun",
+        "FightEventId": 2501101,
+        "Desc": "Character's <color=#607dff>Raydiance DMG</color> increased by <color=#0F70BC>30%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon002.png",
+        "Label": [
+            "Damage Boost"
+        ]
+    },
+    {
+        "Id": 101102,
+        "AffixType": 1,
+        "AffixName": "Glaciated Peak",
+        "FightEventId": 2501102,
+        "Desc": "Character's <color=#607dff>Ice DMG</color> increased by <color=#0F70BC>20%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon002.png",
+        "Label": [
+            "Damage Boost"
+        ]
+    },
+    {
+        "Id": 102101,
+        "AffixType": 1,
+        "AffixName": "Flash Stasis",
+        "FightEventId": 2502101,
+        "Desc": "<color=#607dff>Matrix</color> cooldown reduced by <color=#0F70BC>5s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon025.png",
+        "Label": [
+            "Matrix Enhancement"
+        ]
+    },
+    {
+        "Id": 102102,
+        "AffixType": 1,
+        "AffixName": "Reality Shift",
+        "FightEventId": 2502102,
+        "Desc": "Casting <color=#607dff>Signature</color> triggers an additional <color=#607dff>Matrix</color> with an independent cooldown.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon026.png",
+        "Label": [
+            "Signature Move Boost"
+        ]
+    },
+    {
+        "Id": 103101,
+        "AffixType": 1,
+        "AffixName": "Cyclical Renewal",
+        "FightEventId": 2503101,
+        "Desc": "After every two <color=#607dff>3-Pings</color>, immediately restores <color=#0F70BC>1</color> set of <color=#607dff>Signal Orbs</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon015.png",
+        "Label": [
+            "3-Ping Boost"
+        ]
+    },
+    {
+        "Id": 103102,
+        "AffixType": 1,
+        "AffixName": "Synergy Relay",
+        "FightEventId": 2503102,
+        "Desc": "After triggering a <color=#607dff>QTE</color>, the active character restores <color=#0F70BC>1</color> set of <color=#607dff>Signal Orbs</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon016.png",
+        "Label": [
+            "QTE Boost"
+        ]
+    },
+    {
+        "Id": 103103,
+        "AffixType": 1,
+        "AffixName": "Echoed Cadence",
+        "FightEventId": 2503103,
+        "Desc": "After each <color=#607dff>3-Ping</color>, gain <color=#0F70BC>1 stack</color> of <color=#607dff>Reverb</color>. At <color=#0F70BC>3 stacks</color> of <color=#607dff>Reverb</color>, all Pings count as <color=#607dff>3-Pings</color> for <color=#0F70BC>10s</color>.",
+        "UpgradedDesc": "After each <color=#607dff>3-Ping</color>, gain <color=#0F70BC>1 stack</color> of <color=#607dff>Reverb</color>. At <color=#0F70BC>3 stacks</color> of <color=#607dff>Reverb</color>, all Pings count as <color=#607dff>3-Pings</color> for <color=#0F70BC>10s</color>, and grant <color=#607dff>Super Armor</color> for 5s.",
+        "StoryDesc": "A false sky mirrors our true reality, and every star within it holds its own purpose. — Vanessa",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon004.png",
+        "Label": [
+            "3-Ping Boost"
+        ]
+    },
+    {
+        "Id": 104101,
+        "AffixType": 1,
+        "AffixName": "Pocket Vacuum",
+        "FightEventId": 2504101,
+        "Desc": "After <color=#607dff>switching</color> characters, the switched-in character gains <color=#607dff>Invincibility</color> for <color=#0F70BC>3s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon019.png",
+        "Label": [
+            "Invincible on Entry"
+        ]
+    },
+    {
+        "Id": 104102,
+        "AffixType": 1,
+        "AffixName": "Mortal Gambit",
+        "FightEventId": 2504102,
+        "Desc": "For every <color=#0F70BC>10%</color> of <color=#607dff>HP</color> lost, the character's <color=#607dff>ATK</color> increases by <color=#0F70BC>10%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon029.png",
+        "Label": [
+            "Damage Boost"
+        ]
+    },
+    {
+        "Id": 104103,
+        "AffixType": 1,
+        "AffixName": "Cyclic Cover",
+        "FightEventId": 2504103,
+        "Desc": "<color=#607dff>QTE</color> cooldown is reduced by <color=#0F70BC>3s</color>. When a <color=#607dff>QTE</color> is triggered, the active character restores <color=#0F70BC>20%</color> <color=#607dff>HP</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon025.png",
+        "Label": [
+            "QTE Recovery"
+        ]
+    },
+    {
+        "Id": 105101,
+        "AffixType": 1,
+        "AffixName": "Crisis Surge",
+        "FightEventId": 2505101,
+        "Desc": "Upon a <color=#607dff>successful dodge</color>, fills <color=#607dff>Signature Energy</color>.",
+        "UpgradedDesc": "On a successful <color=#607dff>Dodge</color>, fully charge <color=#607dff>Signature Energy</color> and gain <color=#607dff>Super Armor</color> for 5s.",
+        "StoryDesc": "I hold true to this path, and to the conviction that their sacrifices meant something. — Vanessa",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon021.png",
+        "Label": [
+            "Dodge Boost"
+        ]
+    },
+    {
+        "Id": 105102,
+        "AffixType": 1,
+        "AffixName": "Blazing Beacon",
+        "FightEventId": 2505102,
+        "Desc": "Upon entering the <color=#607dff>Matrix</color>, gain massive <color=#607dff>Signature Energy</color> per second for <color=#0F70BC>5s</color>.",
+        "UpgradedDesc": "Upon entering the <color=#607dff>Matrix</color>, gain massive <color=#607dff>Signature Energy</color> per second for <color=#0F70BC>5s</color>, and gain <color=#607dff>Super Armor</color> for 5s.",
+        "StoryDesc": "Flickering motes of light drift inside the crystal, projecting the tranquil, carefree flow of everyday life. — Mio Kurono",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon026.png",
+        "Label": [
+            "Matrix Enhancement"
+        ]
+    },
+    {
+        "Id": 105103,
+        "AffixType": 1,
+        "AffixName": "Signal Retrieval",
+        "FightEventId": 2505103,
+        "Desc": "Upon triggering a <color=#607dff>QTE</color>, fills <color=#607dff>Signature Energy</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon008.png",
+        "Label": [
+            "QTE Boost"
+        ]
+    },
+    {
+        "Id": 106101,
+        "AffixType": 1,
+        "AffixName": "Rift Sever",
+        "FightEventId": 2506101,
+        "Desc": "<color=#607dff>3-Ping</color> <color=#607dff>ignores shields</color> and directly damages enemy HP.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon008.png",
+        "Label": [
+            "3-Ping Boost"
+        ]
+    },
+    {
+        "Id": 106102,
+        "AffixType": 1,
+        "AffixName": "Combo Detonation",
+        "FightEventId": 2506102,
+        "Desc": "Upon reaching a <color=#0F70BC>100</color>-hit <color=#607dff>Combo</color>, clears all enemy <color=#607dff>Shields</color> and triggers an <color=#607dff>explosion</color> that deals <color=#607dff>True DMG</color> to all enemies.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon001.png",
+        "Label": [
+            "Combo Shield Break"
+        ]
+    },
+    {
+        "Id": 106103,
+        "AffixType": 1,
+        "AffixName": "Dark Collapse",
+        "FightEventId": 2506103,
+        "Desc": "Upon entering the <color=#607dff>Matrix</color>, clears all enemy <color=#607dff>Shields</color> and prevent them from gaining <color=#607dff>Shields</color> for <color=#0F70BC>10s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon027.png",
+        "Label": [
+            "Matrix Shield Break"
+        ]
+    },
+    {
+        "Id": 112101,
+        "AffixType": 1,
+        "AffixName": "Flash Stasis",
+        "FightEventId": 2512101,
+        "Desc": "<color=#607dff>Matrix</color> cooldown reduced by <color=#0F70BC>7s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon025.png",
+        "Label": [
+            "Matrix Enhancement"
+        ]
+    },
+    {
+        "Id": 112102,
+        "AffixType": 1,
+        "AffixName": "Reality Shift",
+        "FightEventId": 2512102,
+        "Desc": "Casting <color=#607dff>Signature</color> triggers an additional <color=#607dff>Matrix</color> with an independent cooldown.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon026.png",
+        "Label": [
+            "Signature Move Boost"
+        ]
+    },
+    {
+        "Id": 113101,
+        "AffixType": 1,
+        "AffixName": "Cyclical Renewal",
+        "FightEventId": 2513101,
+        "Desc": "After every two <color=#607dff>3-Pings</color>, immediately restores <color=#0F70BC>1</color> set of <color=#607dff>Signal Orbs</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon015.png",
+        "Label": [
+            "3-Ping Boost"
+        ]
+    },
+    {
+        "Id": 113102,
+        "AffixType": 1,
+        "AffixName": "Synergy Relay",
+        "FightEventId": 2513102,
+        "Desc": "After triggering a <color=#607dff>QTE</color>, the active character restores <color=#0F70BC>1</color> set of <color=#607dff>Signal Orbs</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon016.png",
+        "Label": [
+            "QTE Boost"
+        ]
+    },
+    {
+        "Id": 113103,
+        "AffixType": 1,
+        "AffixName": "Echoed Cadence",
+        "FightEventId": 2513103,
+        "Desc": "After each <color=#607dff>3-Ping</color>, gain <color=#0F70BC>1 stack</color> of <color=#607dff>Reverb</color>. At <color=#0F70BC>3 stacks</color> of <color=#607dff>Reverb</color>, all Pings count as <color=#607dff>3-Pings</color> for <color=#0F70BC>10s</color>.",
+        "UpgradedDesc": "After each <color=#607dff>3-Ping</color>, gain <color=#0F70BC>1 stack</color> of <color=#607dff>Reverb</color>. At <color=#0F70BC>3 stacks</color> of <color=#607dff>Reverb</color>, all Pings count as <color=#607dff>3-Pings</color> for <color=#0F70BC>10s</color>, and grant <color=#607dff>Super Armor</color> for 5s.",
+        "StoryDesc": "A false sky mirrors our true reality, and every star within it holds its own purpose. — Vanessa",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon004.png",
+        "Label": [
+            "3-Ping Boost"
+        ]
+    },
+    {
+        "Id": 114101,
+        "AffixType": 1,
+        "AffixName": "Pocket Vacuum",
+        "FightEventId": 2514101,
+        "Desc": "After <color=#607dff>switching</color> characters, the switched-in character gains <color=#607dff>Invincibility</color> for <color=#0F70BC>3s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon019.png",
+        "Label": [
+            "Invincible on Entry"
+        ]
+    },
+    {
+        "Id": 114102,
+        "AffixType": 1,
+        "AffixName": "Mortal Gambit",
+        "FightEventId": 2514102,
+        "Desc": "For every <color=#0F70BC>10%</color> of <color=#607dff>HP</color> lost, the character's <color=#607dff>ATK</color> increases by <color=#0F70BC>10%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon029.png",
+        "Label": [
+            "Damage Boost"
+        ]
+    },
+    {
+        "Id": 114103,
+        "AffixType": 1,
+        "AffixName": "Cyclic Cover",
+        "FightEventId": 2514103,
+        "Desc": "<color=#607dff>QTE</color> cooldown is reduced by <color=#0F70BC>3s</color>. When a <color=#607dff>QTE</color> is triggered, the active character restores <color=#0F70BC>20%</color> <color=#607dff>HP</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon025.png",
+        "Label": [
+            "QTE Recovery"
+        ]
+    },
+    {
+        "Id": 115101,
+        "AffixType": 1,
+        "AffixName": "Crisis Surge",
+        "FightEventId": 2515101,
+        "Desc": "Upon a <color=#607dff>successful dodge</color>, fills <color=#607dff>Signature Energy</color>.",
+        "UpgradedDesc": "On a successful <color=#607dff>Dodge</color>, fully charge <color=#607dff>Signature Energy</color> and gain <color=#607dff>Super Armor</color> for 5s.",
+        "StoryDesc": "I hold true to this path, and to the conviction that their sacrifices meant something. — Vanessa",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon021.png",
+        "Label": [
+            "Dodge Boost"
+        ]
+    },
+    {
+        "Id": 115102,
+        "AffixType": 1,
+        "AffixName": "Blazing Beacon",
+        "FightEventId": 2515102,
+        "Desc": "Upon entering the <color=#607dff>Matrix</color>, gain massive <color=#607dff>Signature Energy</color> per second for <color=#0F70BC>5s</color>.",
+        "UpgradedDesc": "Upon entering the <color=#607dff>Matrix</color>, gain massive <color=#607dff>Signature Energy</color> per second for <color=#0F70BC>5s</color>, and gain <color=#607dff>Super Armor</color> for 5s.",
+        "StoryDesc": "Flickering motes of light drift inside the crystal, projecting the tranquil, carefree flow of everyday life. — Mio Kurono",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon026.png",
+        "Label": [
+            "Matrix Enhancement"
+        ]
+    },
+    {
+        "Id": 115103,
+        "AffixType": 1,
+        "AffixName": "Signal Retrieval",
+        "FightEventId": 2515103,
+        "Desc": "Upon triggering a <color=#607dff>QTE</color>, fills <color=#607dff>Signature Energy</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon008.png",
+        "Label": [
+            "QTE Boost"
+        ]
+    },
+    {
+        "Id": 116101,
+        "AffixType": 1,
+        "AffixName": "Rift Sever",
+        "FightEventId": 2516101,
+        "Desc": "<color=#607dff>3-Ping</color> <color=#607dff>ignores shields</color> and directly damages enemy HP.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon008.png",
+        "Label": [
+            "3-Ping Boost"
+        ]
+    },
+    {
+        "Id": 116102,
+        "AffixType": 1,
+        "AffixName": "Combo Detonation",
+        "FightEventId": 2516102,
+        "Desc": "Upon reaching a <color=#0F70BC>100</color>-hit <color=#607dff>Combo</color>, clears all enemy <color=#607dff>Shields</color> and triggers an <color=#607dff>explosion</color> that deals <color=#607dff>massive True DMG</color> to all enemies.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon001.png",
+        "Label": [
+            "Combo Shield Break"
+        ]
+    },
+    {
+        "Id": 116103,
+        "AffixType": 1,
+        "AffixName": "Dark Collapse",
+        "FightEventId": 2516103,
+        "Desc": "Upon entering the <color=#607dff>Matrix</color>, clears all enemy <color=#607dff>Shields</color> and prevent them from gaining <color=#607dff>Shields</color> for <color=#0F70BC>10s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon027.png",
+        "Label": [
+            "Matrix Shield Break"
+        ]
+    },
+    {
+        "Id": 101201,
+        "AffixType": 2,
+        "AffixName": "Fissure Frost",
+        "FightEventId": 2501201,
+        "Desc": "Enemy <color=#607dff>HP</color> is increased by <color=#0F70BC>50%</color>, and <color=#607dff>Ice Resistance</color> is reduced by <color=#0F70BC>25%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon006.png",
+        "Label": [
+            "HP Boost"
+        ]
+    },
+    {
+        "Id": 101202,
+        "AffixType": 2,
+        "AffixName": "Radiant Corruption",
+        "FightEventId": 2501202,
+        "Desc": "Enemy <color=#607dff>HP</color> is increased by <color=#0F70BC>50%</color>, and <color=#607dff>Raydiance Resistance</color> is reduced by <color=#0F70BC>25%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon006.png",
+        "Label": [
+            "HP Boost"
+        ]
+    },
+    {
+        "Id": 102201,
+        "AffixType": 2,
+        "AffixName": "Matrix Stall",
+        "FightEventId": 2502201,
+        "Desc": "Enemy <color=#607dff>ATK increases</color> by <color=#0F70BC>100%</color>. The ATK boost is removed upon entering the <color=#607dff>Matrix</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon002.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 102202,
+        "AffixType": 2,
+        "AffixName": "Stride Deprivation",
+        "FightEventId": 2502202,
+        "Desc": "Taking damage from the enemy reduces <color=#607dff>Dodge Gauge</color> by <color=#0F70BC>100 points</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon023.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 103201,
+        "AffixType": 2,
+        "AffixName": "Memory Rupture",
+        "FightEventId": 2503201,
+        "Desc": "When <color=#607dff>hit</color> by an enemy, scrambles the <color=#607dff>signal orb bar</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon024.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 103202,
+        "AffixType": 2,
+        "AffixName": "Desperate Barrier",
+        "FightEventId": 2503202,
+        "Desc": "When the enemy's <color=#607dff>HP</color> drops below <color=#0F70BC>5%</color>, it becomes <color=#607dff>immune</color> to all skill damage except <color=#607dff>3-Ping</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon011.png",
+        "Label": [
+            "DMG Immunity"
+        ]
+    },
+    {
+        "Id": 104201,
+        "AffixType": 2,
+        "AffixName": "Critical Execution",
+        "FightEventId": 2504201,
+        "Desc": "When the character's <color=#607dff>HP</color> drops below <color=#0F70BC>10%</color>, any enemy attack instantly <color=#607dff>kills</color> the character.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon012.png",
+        "Label": [
+            "Execution"
+        ]
+    },
+    {
+        "Id": 104202,
+        "AffixType": 2,
+        "AffixName": "Silent Blitz",
+        "FightEventId": 2504202,
+        "Desc": "Every <color=#0F70BC>10s</color>, the enemy gains <color=#607dff>Stealth</color> and <color=#607dff>flashes</color> in front of the character to attack.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon017.png",
+        "Label": [
+            "Flash Strike"
+        ]
+    },
+    {
+        "Id": 105201,
+        "AffixType": 2,
+        "AffixName": "Finishing Shatter",
+        "FightEventId": 2505201,
+        "Desc": "Enemy <color=#607dff>Resistance</color> is increased by <color=#0F70BC>30%</color>. After taking <color=#607dff>Signature</color> damage, the <color=#607dff>Resistance boost</color> is removed for <color=#0F70BC>10s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon011.png",
+        "Label": [
+            "Resistance Boost"
+        ]
+    },
+    {
+        "Id": 105202,
+        "AffixType": 2,
+        "AffixName": "Finishing Fury",
+        "FightEventId": 2505202,
+        "Desc": "Each time the enemy takes <color=#607dff>Signature</color> damage, it enters <color=#607dff>Berserk</color> for <color=#0F70BC>10s</color>, increasing <color=#607dff>ATK</color> by <color=#0F70BC>50%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon019.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 105203,
+        "AffixType": 2,
+        "AffixName": "Relentless Strikes",
+        "FightEventId": 2505203,
+        "Desc": "When the enemy takes <color=#607dff>non-Signature</color> damage, it will <color=#607dff>flash</color> in front of the character and attack. Cooldown: <color=#0F70BC>5s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon017.png",
+        "Label": [
+            "Flash Strike"
+        ]
+    },
+    {
+        "Id": 106201,
+        "AffixType": 2,
+        "AffixName": "Carapace Overlord",
+        "FightEventId": 2506201,
+        "Desc": "While <color=#607dff>shielded</color>, the enemy gains <color=#607dff>Super Armor</color> and its <color=#607dff>ATK</color> increases by <color=#0F70BC>50%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon031.png",
+        "Label": [
+            "ATK Up"
+        ]
+    },
+    {
+        "Id": 106202,
+        "AffixType": 2,
+        "AffixName": "Delayed-Blast Shell",
+        "FightEventId": 2506202,
+        "Desc": "If the enemy's <color=#607dff>Shield</color> is not broken within <color=#0F70BC>15s</color>, it <color=#607dff>explodes</color>, dealing damage equal to <color=#0F70BC>30%</color> of the character's Max HP.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon027.png",
+        "Label": [
+            "Shield Burst"
+        ]
+    },
+    {
+        "Id": 106203,
+        "AffixType": 2,
+        "AffixName": "Permanent Wither",
+        "FightEventId": 2506203,
+        "Desc": "After being attacked by an enemy with a <color=#607dff>Shield</color>, the character's <color=#607dff>Max HP</color> is permanently reduced by <color=#0F70BC>10%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon003.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 112201,
+        "AffixType": 2,
+        "AffixName": "Matrix Stall",
+        "FightEventId": 2512201,
+        "Desc": "Enemy <color=#607dff>ATK increases</color> by <color=#0F70BC>150%</color>. The ATK boost is removed upon entering the <color=#607dff>Matrix</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon002.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 112202,
+        "AffixType": 2,
+        "AffixName": "Stride Deprivation",
+        "FightEventId": 2512202,
+        "Desc": "Taking damage from the enemy reduces <color=#607dff>Dodge Gauge</color> by <color=#0F70BC>100 points</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon023.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 113201,
+        "AffixType": 2,
+        "AffixName": "Memory Rupture",
+        "FightEventId": 2513201,
+        "Desc": "When <color=#607dff>hit</color> by an enemy, scrambles the <color=#607dff>signal orb bar</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon024.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 113202,
+        "AffixType": 2,
+        "AffixName": "Desperate Barrier",
+        "FightEventId": 2513202,
+        "Desc": "When the enemy's <color=#607dff>HP</color> drops below <color=#0F70BC>10%</color>, it becomes <color=#607dff>immune</color> to all skill damage except <color=#607dff>3-Ping</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon011.png",
+        "Label": [
+            "DMG Immunity"
+        ]
+    },
+    {
+        "Id": 114201,
+        "AffixType": 2,
+        "AffixName": "Critical Execution",
+        "FightEventId": 2514201,
+        "Desc": "When the character's <color=#607dff>HP</color> drops below <color=#0F70BC>15%</color>, any enemy attack instantly <color=#607dff>kills</color> the character.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon012.png",
+        "Label": [
+            "Execution"
+        ]
+    },
+    {
+        "Id": 114202,
+        "AffixType": 2,
+        "AffixName": "Silent Blitz",
+        "FightEventId": 2514202,
+        "Desc": "Every <color=#0F70BC>10s</color>, the enemy gains <color=#607dff>Stealth</color> and <color=#607dff>flashes</color> in front of the character to attack.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon017.png",
+        "Label": [
+            "Flash Strike"
+        ]
+    },
+    {
+        "Id": 115201,
+        "AffixType": 2,
+        "AffixName": "Finishing Shatter",
+        "FightEventId": 2515201,
+        "Desc": "Enemy <color=#607dff>Resistance</color> is increased by <color=#0F70BC>50%</color>. After taking <color=#607dff>Signature</color> damage, the <color=#607dff>Resistance boost</color> is removed for <color=#0F70BC>10s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon011.png",
+        "Label": [
+            "Resistance Boost"
+        ]
+    },
+    {
+        "Id": 115202,
+        "AffixType": 2,
+        "AffixName": "Finishing Fury",
+        "FightEventId": 2515202,
+        "Desc": "Each time the enemy takes <color=#607dff>Signature</color> damage, it enters <color=#607dff>Berserk</color> for <color=#0F70BC>10s</color>, increasing <color=#607dff>ATK</color> by <color=#0F70BC>70%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon019.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 115203,
+        "AffixType": 2,
+        "AffixName": "Relentless Strikes",
+        "FightEventId": 2515203,
+        "Desc": "When the enemy takes <color=#607dff>non-Signature</color> damage, it will <color=#607dff>flash</color> in front of the character and attack. Cooldown: <color=#0F70BC>5s</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon017.png",
+        "Label": [
+            "Flash Strike"
+        ]
+    },
+    {
+        "Id": 116201,
+        "AffixType": 2,
+        "AffixName": "Carapace Overlord",
+        "FightEventId": 2516201,
+        "Desc": "While <color=#607dff>shielded</color>, the enemy gains <color=#607dff>Super Armor</color> and its <color=#607dff>ATK</color> increases by <color=#0F70BC>70%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon031.png",
+        "Label": [
+            "ATK Up"
+        ]
+    },
+    {
+        "Id": 116202,
+        "AffixType": 2,
+        "AffixName": "Delayed-Blast Shell",
+        "FightEventId": 2516202,
+        "Desc": "If the enemy's <color=#607dff>Shield</color> is not broken within <color=#0F70BC>15s</color>, it <color=#607dff>explodes</color>, dealing damage equal to <color=#0F70BC>40%</color> of the character's Max HP.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon027.png",
+        "Label": [
+            "Shield Burst"
+        ]
+    },
+    {
+        "Id": 116203,
+        "AffixType": 2,
+        "AffixName": "Permanent Wither",
+        "FightEventId": 2516203,
+        "Desc": "After being attacked by an enemy with a <color=#607dff>Shield</color>, the character's <color=#607dff>Max HP</color> is permanently reduced by <color=#0F70BC>15%</color>.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon003.png",
+        "Label": [
+            "ATK Boost"
+        ]
+    },
+    {
+        "Id": 107101,
+        "AffixType": 1,
+        "AffixName": "Instinctive Reflex",
+        "FightEventId": 2507201,
+        "Desc": "When Leia casts a <color=#607dff>Signature</color> with a <color=#607dff>Photonic Mark</color>, she immediately gains <color=#0F70BC>6</color> Signal Orbs.",
+        "StoryDesc": "Remember to thank Lady Leia. —Leia",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon008.png",
+        "Label": [
+            "Leia Exclusive"
+        ]
+    },
+    {
+        "Id": 107102,
+        "AffixType": 1,
+        "AffixName": "To the Stars Together",
+        "FightEventId": 2507202,
+        "Desc": "When Leia enters <color=#607dff>Stellar Ring</color> State, press and hold the <color=#607dff>Gravity Orb</color> to instantly unleash the <color=#607dff>final hit of Ribbon Dance</color>, gaining a <color=#607dff>Photonic Mark</color> and fully charging <color=#607dff>Signature Energy</color>.",
+        "StoryDesc": "Finally, a chance to show what I can do! —Leia",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon013.png",
+        "Label": [
+            "Leia Exclusive"
+        ]
+    },
+    {
+        "Id": 107103,
+        "AffixType": 1,
+        "AffixName": "Planet Hero",
+        "FightEventId": 2507203,
+        "Desc": "Each time Leia casts <color=#607dff>Prismatic Gravity Orb</color> skill, she gains <color=#0F70BC>1</color> stack of <color=#607dff>Performance</color>. Each stack of Performance increases the <color=#607dff>Extra DMG</color> of all team members by <color=#0F70BC>20%</color>, stacking up to <color=#0F70BC>3 times</color> and lasting <color=#0F70BC>12s</color>.",
+        "StoryDesc": "Write about how the great hero Leia saved a planet! —Leia",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon010.png",
+        "Label": [
+            "Leia Exclusive"
+        ]
+    },
+    {
+        "Id": 108101,
+        "AffixType": 1,
+        "AffixName": "Egret's Perseverance",
+        "FightEventId": 2508101,
+        "Desc": "Gains 1 <color=#607dff>Signal Orb</color> per second, and Bambinata's <color=#607dff>Extra DMG</color> is greatly increased.",
+        "StoryDesc": "A tiny space to catch your breath, won by your companions fighting with all their might to protect you.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon005.png",
+        "Label": [
+            "Bond"
+        ]
+    },
+    {
+        "Id": 108102,
+        "AffixType": 1,
+        "AffixName": "Egret's Will",
+        "FightEventId": 2508102,
+        "Desc": "All characters' <color=#607dff>ATK</color> is increased by <color=#0F70BC>20%</color>, <color=#607dff>Matrix</color> cooldown is reduced by <color=#0F70BC>2s</color>, and Bambinata's <color=#607dff>Extra DMG</color> is greatly increased.",
+        "StoryDesc": "Through the Mind Beacon, you can feel the will of your companions.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon014.png",
+        "Label": [
+            "Bond"
+        ]
+    },
+    {
+        "Id": 108103,
+        "AffixType": 1,
+        "AffixName": "Egret's Bond",
+        "FightEventId": 2508103,
+        "Desc": "<color=#607dff>QTE</color> cooldown is reduced by <color=#0F70BC>5s</color>, character <color=#607dff>switching</color> cooldown is reduced by <color=#0F70BC>5s</color>, and Bambinata's <color=#607dff>Extra DMG</color> is greatly increased.",
+        "StoryDesc": "Until the stars pierce through the clouds... you have arrived here.",
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon030.png",
+        "Label": [
+            "Bond"
+        ]
+    }
+]

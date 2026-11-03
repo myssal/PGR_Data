@@ -107,18 +107,17 @@ function XUiPurchaseBuyCoatingTips:OnSettOff()
 end
 
 function XUiPurchaseBuyCoatingTips:StartTimer()
-    if not self._IsTimeLimit or self._IsSettOff or self._Timer then return end
-    self._Timer = XScheduleManager.ScheduleForever(function()
-        if XTool.UObjIsNil(self.GameObject) then return end
-        self:RefreshTime()
-    end, 1000)
+    if not self._IsTimeLimit or self._IsSettOff then return end
+    XScheduleManagerPro.ScheduleForever(self._OnRefreshTimeTimer, self, 1000)
+end
+
+function XUiPurchaseBuyCoatingTips:_OnRefreshTimeTimer()
+    if XTool.UObjIsNil(self.GameObject) then return end
+    self:RefreshTime()
 end
 
 function XUiPurchaseBuyCoatingTips:DestroyTimer()
-    if self._Timer then
-        XScheduleManager.UnSchedule(self._Timer)
-        self._Timer = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._OnRefreshTimeTimer, self)
 end
 
 function XUiPurchaseBuyCoatingTips:CheckIsSettOff()

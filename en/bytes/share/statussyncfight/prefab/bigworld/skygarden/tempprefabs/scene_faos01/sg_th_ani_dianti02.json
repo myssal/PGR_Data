@@ -1,0 +1,84 @@
+{
+    "FileID": 9137845612072130107,
+    "Name": "SG_TH_Ani_DianTi02",
+    "GameObjects": [
+        {
+            "FileID": 9137845612072130107,
+            "Name": "SG_TH_Ani_DianTi02",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 672361861058278027,
+                    "Parent": 672361861058278027,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6037003699639394465,
+            "Name": "SG_TH_Ani_DianTi02_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 756690176776952045,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.43,
+                            "y": -0.15,
+                            "z": 0.0
+                        },
+                        {
+                            "x": 3.658493,
+                            "y": 0.3280796,
+                            "z": 4.801392
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 1236614903320467304,
+                    "Parent": 672361861058278027,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -1.0,
+                        "z": -0.0,
+                        "w": 2.698102e-06
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

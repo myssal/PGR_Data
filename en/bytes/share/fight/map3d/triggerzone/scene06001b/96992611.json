@@ -1,0 +1,921 @@
+{
+    "SceneName": "Scene06001b",
+    "MapId": 96992611,
+    "TriggerColliders": [
+        {
+            "Name": "LaserStart",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 435.75,
+                    "y": 21.7,
+                    "z": 290.44
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 1.0
+                },
+                "Size": {
+                    "x": 10.0,
+                    "y": 10.0,
+                    "z": 12.5
+                }
+            }
+        },
+        {
+            "Name": "LaserEnd",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 435.75,
+                    "y": 21.7,
+                    "z": 315.44
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 1.0
+                },
+                "Size": {
+                    "x": 10.0,
+                    "y": 10.0,
+                    "z": 12.5
+                }
+            }
+        },
+        {
+            "Name": "ChaseStart",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 14.255,
+                    "y": 57.64,
+                    "z": 232.111
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.9970674,
+                    "z": 0.0,
+                    "w": 0.07652775
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 7.5
+                }
+            }
+        },
+        {
+            "Name": "ChasePreStart2",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 21.9,
+                    "y": 43.67,
+                    "z": 198.52
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.9637912,
+                    "z": 0.0,
+                    "w": 0.2666582
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 15.0
+                }
+            }
+        },
+        {
+            "Name": "ChaseStart2",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 26.35,
+                    "y": 49.18,
+                    "z": 191.1
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.9637912,
+                    "z": 0.0,
+                    "w": 0.2666582
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 15.0
+                }
+            }
+        },
+        {
+            "Name": "ChaseEnd2",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 36.44,
+                    "y": 40.04,
+                    "z": 136.25
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.5135862,
+                    "z": 0.0,
+                    "w": -0.858038
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 7.5
+                }
+            }
+        },
+        {
+            "Name": "ChasePreStart3",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 36.44,
+                    "y": 37.48,
+                    "z": 136.25
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.5135862,
+                    "z": 0.0,
+                    "w": -0.858038
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 3.0,
+                    "z": 15.0
+                }
+            }
+        },
+        {
+            "Name": "ChaseStart3",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 40.97,
+                    "y": 38.8,
+                    "z": 133.83
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.5135862,
+                    "z": 0.0,
+                    "w": -0.858038
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 7.5
+                }
+            }
+        },
+        {
+            "Name": "ChaseEnd3",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 80.82,
+                    "y": 28.52,
+                    "z": 139.4
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.8025364,
+                    "z": 0.0,
+                    "w": -0.5966031
+                },
+                "Size": {
+                    "x": 30.0,
+                    "y": 10.0,
+                    "z": 30.0
+                }
+            }
+        },
+        {
+            "Name": "Fight1-1",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 44.95,
+                    "y": 58.32,
+                    "z": 248.95
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.9434395,
+                    "z": 0.0,
+                    "w": 0.3315448
+                },
+                "Size": {
+                    "x": 20.0,
+                    "y": 5.0,
+                    "z": 15.0
+                }
+            }
+        },
+        {
+            "Name": "Fight1-2",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 53.84,
+                    "y": 58.32,
+                    "z": 252.03
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.9886216,
+                    "z": 0.0,
+                    "w": -0.1504241
+                },
+                "Size": {
+                    "x": 20.0,
+                    "y": 5.0,
+                    "z": 30.0
+                }
+            }
+        },
+        {
+            "Name": "GraveArea",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 63.16,
+                    "y": 56.709,
+                    "z": 249.6
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.7985451,
+                    "z": 0.0,
+                    "w": -0.601935
+                },
+                "Size": {
+                    "x": 2.0,
+                    "y": 2.0,
+                    "z": 2.0
+                }
+            }
+        },
+        {
+            "Name": "Camp1",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 447.98,
+                    "y": 21.7,
+                    "z": 275.1
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 1.0
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 15.0
+                }
+            }
+        },
+        {
+            "Name": "EggArea",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 437.695,
+                    "y": 19.9,
+                    "z": 257.42
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.7985451,
+                    "z": 0.0,
+                    "w": -0.601935
+                },
+                "Size": {
+                    "x": 2.0,
+                    "y": 3.0,
+                    "z": 2.0
+                }
+            }
+        },
+        {
+            "Name": "EchoRoom",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 435.75,
+                    "y": 21.7,
+                    "z": 331.83
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "w": 1.0
+                },
+                "Size": {
+                    "x": 50.0,
+                    "y": 10.0,
+                    "z": 15.0
+                }
+            }
+        },
+        {
+            "Name": "JumpDialog",
+            "ColliderData": {
+                "$tag": 1,
+                "$type": "XStaticMeshData",
+                "Position": {
+                    "x": 79.52,
+                    "y": 39.28,
+                    "z": 139.01
+                },
+                "Rotation": {
+                    "x": 0.0,
+                    "y": 0.8025364,
+                    "z": 0.0,
+                    "w": -0.5966031
+                },
+                "Size": {
+                    "x": 15.0,
+                    "y": 10.0,
+                    "z": 15.0
+                }
+            }
+        }
+    ],
+    "MultTriggerColliders": [
+        {
+            "Name": "JumpScare",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 469.63,
+                        "y": 22.5,
+                        "z": 268.0
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 30.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 469.63,
+                        "y": 22.5,
+                        "z": 259.48
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 30.0,
+                        "y": 10.0,
+                        "z": 15.0
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "ChaseDeath",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 30.94,
+                        "y": 39.68,
+                        "z": 207.4
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.5199306,
+                        "z": 0.0,
+                        "w": 0.8542085
+                    },
+                    "Size": {
+                        "x": 15.0,
+                        "y": 10.0,
+                        "z": 15.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 44.52,
+                        "y": 38.03,
+                        "z": 148.36
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9725095,
+                        "z": 0.0,
+                        "w": -0.2328634
+                    },
+                    "Size": {
+                        "x": 15.00001,
+                        "y": 10.0,
+                        "z": 15.00001
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "Area03",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 21.3,
+                        "y": 53.35,
+                        "z": 252.21
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9504561,
+                        "z": 0.0,
+                        "w": -0.3108589
+                    },
+                    "Size": {
+                        "x": 15.0,
+                        "y": 50.0,
+                        "z": 35.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 18.35,
+                        "y": 50.85001,
+                        "z": 222.54
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9970674,
+                        "z": 0.0,
+                        "w": 0.07652775
+                    },
+                    "Size": {
+                        "x": 30.00001,
+                        "y": 50.0,
+                        "z": 50.00002
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 27.2,
+                        "y": 48.57,
+                        "z": 180.8
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9855973,
+                        "z": 0.0,
+                        "w": 0.1691091
+                    },
+                    "Size": {
+                        "x": 40.0,
+                        "y": 50.0,
+                        "z": 75.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 56.6,
+                        "y": 42.37,
+                        "z": 139.2
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.7563487,
+                        "z": 0.0,
+                        "w": 0.6541686
+                    },
+                    "Size": {
+                        "x": 49.99997,
+                        "y": 50.0,
+                        "z": 99.99995
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "ChaseEnd1",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 21.9,
+                        "y": 47.44,
+                        "z": 198.52
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9637912,
+                        "z": 0.0,
+                        "w": 0.2666582
+                    },
+                    "Size": {
+                        "x": 15.0,
+                        "y": 10.0,
+                        "z": 7.499997
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 17.75,
+                        "y": 47.44,
+                        "z": 198.97
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9988804,
+                        "z": 0.0,
+                        "w": 0.04730712
+                    },
+                    "Size": {
+                        "x": 15.0,
+                        "y": 10.0,
+                        "z": 7.499999
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "Fight1",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 55.29,
+                        "y": 58.32,
+                        "z": 255.56
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9886216,
+                        "z": 0.0,
+                        "w": -0.1504241
+                    },
+                    "Size": {
+                        "x": 15.0,
+                        "y": 5.0,
+                        "z": 20.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 47.76,
+                        "y": 58.32,
+                        "z": 247.95
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.98718,
+                        "z": 0.0,
+                        "w": 0.159611
+                    },
+                    "Size": {
+                        "x": 20.0,
+                        "y": 5.0,
+                        "z": 15.0
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "Fight2",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 469.63,
+                        "y": 22.5,
+                        "z": 268.0
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 20.0,
+                        "y": 10.0,
+                        "z": 30.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 469.63,
+                        "y": 22.5,
+                        "z": 259.48
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 30.0,
+                        "y": 10.0,
+                        "z": 15.0
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "Guide1",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 57.49,
+                        "y": 58.32,
+                        "z": 259.56
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9886216,
+                        "z": 0.0,
+                        "w": -0.1504241
+                    },
+                    "Size": {
+                        "x": 30.0,
+                        "y": 5.0,
+                        "z": 20.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 47.22,
+                        "y": 58.32,
+                        "z": 243.17
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9886216,
+                        "z": 0.0,
+                        "w": -0.1504241
+                    },
+                    "Size": {
+                        "x": 30.0,
+                        "y": 5.0,
+                        "z": 20.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 50.05,
+                        "y": 58.32,
+                        "z": 232.54
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.9886216,
+                        "z": 0.0,
+                        "w": -0.1504241
+                    },
+                    "Size": {
+                        "x": 30.0,
+                        "y": 5.0,
+                        "z": 20.0
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "Guide2",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 444.9,
+                        "y": 22.5,
+                        "z": 265.01
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 60.0,
+                        "y": 10.0,
+                        "z": 35.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 478.24,
+                        "y": 22.5,
+                        "z": 258.22
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 30.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 478.24,
+                        "y": 22.5,
+                        "z": 282.09
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 5.0
+                    }
+                }
+            ]
+        },
+        {
+            "Name": "Guide3",
+            "ColliderDatas": [
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 435.7,
+                        "y": 22.5,
+                        "z": 310.31
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 10.0,
+                        "y": 10.0,
+                        "z": 50.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 428.57,
+                        "y": 22.5,
+                        "z": 331.88
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 30.0,
+                        "y": 10.0,
+                        "z": 20.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 432.57,
+                        "y": 17.7,
+                        "z": 350.24
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 12.5,
+                        "y": 20.0,
+                        "z": 20.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 440.77,
+                        "y": 17.7,
+                        "z": 356.73
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 5.0,
+                        "y": 20.0,
+                        "z": 5.0
+                    }
+                },
+                {
+                    "$tag": 1,
+                    "$type": "XStaticMeshData",
+                    "Position": {
+                        "x": 440.77,
+                        "y": 17.7,
+                        "z": 344.77
+                    },
+                    "Rotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "Size": {
+                        "x": 5.0,
+                        "y": 20.0,
+                        "z": 10.0
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,84 @@
+{
+    "FileID": 2029004788816704875,
+    "Name": "FxBigWorldHawkEyeJiaoyin",
+    "GameObjects": [
+        {
+            "FileID": 2029004788816704875,
+            "Name": "FxBigWorldHawkEyeJiaoyin",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 8501781354663806338,
+                    "Parent": 8501781354663806338,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 6771668269473050000,
+            "Name": "1",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 3905928968323366821,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.35
+                        },
+                        {
+                            "x": 0.7,
+                            "y": 0.01,
+                            "z": 1.4
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6664145971366570475,
+                    "Parent": 8501781354663806338,
+                    "LocalPosition": {
+                        "x": 0.311047,
+                        "y": 0.01,
+                        "z": 0.189532
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.5203456,
+                        "z": -0.0,
+                        "w": 0.8539558
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,14 +1,17 @@
 local XUiPanelAsset = require("XUi/XUiCommon/XUiPanelAsset")
 --- 超难关默认的主界面控制脚本
 ---@class XUiPanelBossSingleMainNormal: XUiNode
+---@field SpineMonster Spine.Unity.SkeletonAnimation Spine 怪物组件
 local XUiPanelBossSingleMainNormal = XClass(XUiNode, 'XUiPanelBossSingleMainNormal')
 local XUiGridActivityBossSingle = require("XUi/XUiActivityBossSingle/XUiGridActivityBossSingle")
 
 local tableInsert = table.insert
 local CsXTextManager = CS.XTextManager
-local CsXScheduleManager = XScheduleManager
 
 local StageCount = 6
+
+local SPINE_ANIM_START = "Start"
+local SPINE_ANIM_LOOP = "Loop"
 
 function XUiPanelBossSingleMainNormal:OnStart(sectionId, isResume)
     self.SectionId = sectionId
@@ -18,6 +21,7 @@ function XUiPanelBossSingleMainNormal:OnStart(sectionId, isResume)
     self.GridList = {}
 
     self:InitPanel()
+    self:_PlaySpineMonsterAnim(isResume)
 
     if not isResume then
         self:PlayAnimation("Start")
@@ -25,6 +29,8 @@ function XUiPanelBossSingleMainNormal:OnStart(sectionId, isResume)
 end
 
 function XUiPanelBossSingleMainNormal:OnEnable()
+    -- 开定时器：OnDisable 每次都会销毁倒计时，重建收口在 OnEnable，切界面回来读秒才能恢复
+    self:CreateActivityTimer()
     self:PlayAnimationWithMask("DarkEnable")
     self:RefreshPanel()
     self:CheckAndPlayEnableAnimation()
@@ -50,7 +56,6 @@ function XUiPanelBossSingleMainNormal:InitPanel()
     self.BtnActDesc.gameObject:SetActiveEx(false)
     --初始化选项卡
     self:InitStageCapter()
-    self:CreateActivityTimer()
     self:InitStoryInfo()
     --标记首次进入
     XDataCenter.FubenActivityBossSingleManager.MarkFirstPlay()
@@ -87,6 +92,17 @@ function XUiPanelBossSingleMainNormal:InitStoryInfo()
         end
         self.StoryRedPoint=XRedPointManager.AddRedPointEvent(self.PanelStory,self.OnStoryRedPointCheck,self,{XRedPointConditions.Types.CONDITION_ACTIVITY_BOSS_SINGLE_NEW},nil,false)
     end
+end
+
+--播放 Spine 怪物动画：正常进场 Start 播完接 Loop 循环，恢复进场直接循环
+function XUiPanelBossSingleMainNormal:_PlaySpineMonsterAnim(isResume)
+    local animState = self.SpineMonster.AnimationState
+    if isResume then
+        animState:SetAnimation(0, SPINE_ANIM_LOOP, true)
+        return
+    end
+    animState:SetAnimation(0, SPINE_ANIM_START, false)
+    animState:AddAnimation(0, SPINE_ANIM_LOOP, true, 0)
 end
 
 --endregion
@@ -177,45 +193,47 @@ function XUiPanelBossSingleMainNormal:CreateActivityTimer()
         end
     end
 
-    self.ActivityTimer = CsXScheduleManager.ScheduleForever(function()
-        if XTool.UObjIsNil(self.TxtLeftTime) then
-            self:DestroyActivityTimer()
-            return
+    XScheduleManagerPro.ScheduleForever(XUiPanelBossSingleMainNormal._OnActivityTimeScheduleCb, self, XScheduleManagerPro.SECOND)
+end
+
+-- 活动倒计时定时器回调
+function XUiPanelBossSingleMainNormal:_OnActivityTimeScheduleCb()
+    if XTool.UObjIsNil(self.TxtLeftTime) then
+        self:DestroyActivityTimer()
+        return
+    end
+
+    local time = XTime.GetServerNowTimestamp()+1
+    local fightEndTime = XDataCenter.FubenActivityBossSingleManager.GetFightEndTime()
+    local activityEndTime = XDataCenter.FubenActivityBossSingleManager.GetActivityEndTime()
+
+    if time >= activityEndTime then
+        self:DestroyActivityTimer()
+        XDataCenter.FubenActivityBossSingleManager.OnActivityEnd()
+    elseif fightEndTime <= time then
+        local leftTime = activityEndTime - time
+        if leftTime > 0 then
+            self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+            if self.TxtLeftTimeMirror then
+                self.TxtLeftTimeMirror.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+            end
         end
-
-        time = time + 1
-
-        if time >= activityEndTime then
-            self:DestroyActivityTimer()
-            XDataCenter.FubenActivityBossSingleManager.OnActivityEnd()
-        elseif fightEndTime <= time then
-            local leftTime = activityEndTime - time
-            if leftTime > 0 then
-                self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
-                if self.TxtLeftTimeMirror then
-                    self.TxtLeftTimeMirror.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
-                end
+    else
+        local leftTime = fightEndTime - time
+        if leftTime > 0 then
+            self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+            if self.TxtLeftTimeMirror then
+                self.TxtLeftTimeMirror.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
             end
         else
-            local leftTime = fightEndTime - time
-            if leftTime > 0 then
-                self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
-                if self.TxtLeftTimeMirror then
-                    self.TxtLeftTimeMirror.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
-                end
-            else
-                self:DestroyActivityTimer()
-                self:CreateActivityTimer()
-            end
+            self:DestroyActivityTimer()
+            self:CreateActivityTimer()
         end
-    end, CsXScheduleManager.SECOND, 0)
+    end
 end
 
 function XUiPanelBossSingleMainNormal:DestroyActivityTimer()
-    if self.ActivityTimer then
-        CsXScheduleManager.UnSchedule(self.ActivityTimer)
-        self.ActivityTimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiPanelBossSingleMainNormal._OnActivityTimeScheduleCb, self)
 end
 --endregion
 

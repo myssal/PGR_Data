@@ -34,6 +34,7 @@ local METHOD_NAME = {
     GetShopInfo = "GetShopInfoRequest",
     RefreshShop = "RefreshShopRequest",
     GetShopBaseInfo = "GetShopBaseInfoRequest",
+    GetShopAllInfo = "GetFixedShopAllInfoRequest",
     Buy = "BuyRequest",
 }
 
@@ -629,8 +630,20 @@ end
 
 local function SetShopBaseInfoList(shopBaseInfoList)
     -- LastSyncBaseInfoTime = XTime.GetServerNowTimestamp()
+    if not shopBaseInfoList then
+        return
+    end
     for _, info in pairs(shopBaseInfoList) do
         ShopBaseInfoDict[info.Id] = info
+    end
+end
+
+local function SetShopValidInfos(shopValidInfos)
+    if not shopValidInfos then
+        return
+    end
+    for _, data in pairs(shopValidInfos) do
+        ShopOpenInfo[data.Id] = data
     end
 end
 
@@ -760,6 +773,41 @@ function XShopManager.GetBaseInfo(cb)
     end
     XNetwork.Call(METHOD_NAME.GetShopBaseInfo, nil, function(res)
         SetShopBaseInfoList(res.ShopBaseInfoList)
+        if cb then
+            cb()
+        end
+    end)
+end
+
+--- 一次性拉取商店的 基础信息 + 商品信息 + 开启信息
+--- 合并 GetShopBaseInfoRequest、GetFixedShopListRequest、GetShopValidInfoRequest
+--- shopIdList 无需预过滤开启状态，服务端对未开启/已下架的Id不报错
+---@param shopIdList number[] 商店Id列表
+---@param cb function 请求成功回调
+---@param notTip boolean 请求失败时是否不弹提示
+function XShopManager.GetShopAllInfo(shopIdList, cb, notTip)
+    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.ShopCommon, nil, true) or XTool.IsTableEmpty(shopIdList) then
+        if cb then
+            cb()
+        end
+        return
+    end
+    XNetwork.Call(METHOD_NAME.GetShopAllInfo, { IdList = shopIdList }, function(res)
+        if res.Code ~= XCode.Success then
+            if not notTip then
+                XUiManager.TipCode(res.Code)
+            end
+            return
+        end
+        -- 与旧接口保持一致：只覆盖回包包含的商店，未返回的商店保留原缓存。
+        SetShopBaseInfoList(res.ShopBaseInfoList)
+        SetShopValidInfos(res.ShopValidInfos)
+        if res.ClientShopList then
+            for _, v in pairs(res.ClientShopList) do
+                SetShop(v)
+                XShopManager.SetScreenData(v.Id)
+            end
+        end
         if cb then
             cb()
         end
@@ -1264,9 +1312,7 @@ function XShopManager.RequestShopValidInfo(shopIds, cb)
         return
     end
     XNetwork.CallWithAutoHandleErrorCode("GetShopValidInfoRequest", { IdList = shopIds }, function(res)
-        for _, data in pairs(res.ShopValidInfos) do
-            ShopOpenInfo[data.Id] = data
-        end
+        SetShopValidInfos(res.ShopValidInfos)
         if cb then
             cb()
         end

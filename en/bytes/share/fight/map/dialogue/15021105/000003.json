@@ -1,0 +1,83 @@
+{
+    "StageId": 15021105,
+    "GraphId": 3,
+    "ListData": [
+        {
+            "$type": "XTableDGNodeGraphHead",
+            "NodeType": "XTableDGNodeGraphHead",
+            "Id": 1,
+            "EditPosX": 0.0,
+            "EditPosY": 0.0,
+            "OutNodes": [
+                2
+            ],
+            "ParentNodes": [],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeFreeDialogue",
+            "PrefabId": 1,
+            "Icon": 1,
+            "Name": 2,
+            "Text": 3,
+            "Duration": 7.0,
+            "CVID": 100007695,
+            "FreePanelId": 1,
+            "Side": 0,
+            "PositionX": 1000.0,
+            "PositionY": 5500.0,
+            "Show": false,
+            "NodeType": "XTableDGNodeFreeDialogue",
+            "Id": 2,
+            "EditPosX": 328.0,
+            "EditPosY": -24.0,
+            "OutNodes": [
+                3
+            ],
+            "ParentNodes": [
+                1
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeWaitTime",
+            "Frame": 140,
+            "NodeType": "XTableDGNodeWaitTime",
+            "Id": 3,
+            "EditPosX": 650.0,
+            "EditPosY": -2.5,
+            "OutNodes": [
+                4
+            ],
+            "ParentNodes": [
+                2
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        },
+        {
+            "$type": "XTableDGNodeSubtitling",
+            "PrefabId": 0,
+            "Name": 4,
+            "Text": 5,
+            "Duration": 5.0,
+            "CVID": 100007696,
+            "NodeType": "XTableDGNodeSubtitling",
+            "Id": 4,
+            "EditPosX": 916.0,
+            "EditPosY": 19.5,
+            "OutNodes": [],
+            "ParentNodes": [
+                3
+            ],
+            "InterruptSkip": false,
+            "RunWhenSkip": false,
+            "ErrorWhenSkip": false
+        }
+    ]
+}

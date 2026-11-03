@@ -1,0 +1,159 @@
+{
+    "FileID": 4751407736118013388,
+    "Name": "Me1TadpoleMd010001RM",
+    "GameObjects": [
+        {
+            "FileID": 4751407736118013388,
+            "Name": "Me1TadpoleMd010001RM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": -5959349977324225542,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 5226111090367065696,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 4751407734517214710,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            4751407736028331644
+                        ],
+                        "MarkCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4751407736118112686,
+                    "Parent": 4751407736118112686,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4751407736118012970,
+            "Name": "Bip001",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 7659218108377130551,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        2.5,
+                        2.5
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        1
+                    ]
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4083638482606579025,
+                    "PartId": 8206001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 4751407736118112266,
+                    "Parent": 4751407736118112686,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 1.424067,
+                        "z": -0.6067469
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": -4.329781e-17,
+                        "z": 0.7071068,
+                        "w": 0.7071068
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 4751407736028331644,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 4751407736028331645,
+                    "Parent": 4751407736118112686,
+                    "LocalPosition": {
+                        "x": -6.854535e-07,
+                        "y": 1.731835,
+                        "z": 0.7317291
+                    },
+                    "LocalRotation": {
+                        "x": -0.6731614,
+                        "y": 0.2164572,
+                        "z": 0.673161,
+                        "w": -0.2164587
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

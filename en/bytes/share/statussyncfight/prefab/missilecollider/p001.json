@@ -1,0 +1,116 @@
+[
+    {
+        "FileID": 1,
+        "Name": "MC10621902",
+        "GameObjects": [
+            {
+                "FileID": 1,
+                "Name": "MC10621902",
+                "ActiveSelf": true,
+                "Components": [
+                    {
+                        "$type": "Collider",
+                        "FileID": 2,
+                        "Type": "SphereCollider",
+                        "IsTrigger": true,
+                        "Vector3Param": [
+                            {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        ],
+                        "FloatParam": [
+                            12.0
+                        ],
+                        "StringParam": [],
+                        "BoolParam": [],
+                        "IntParam": []
+                    },
+                    {
+                        "$type": "UMissile",
+                        "FileID": 3
+                    },
+                    {
+                        "$type": "Transform",
+                        "FileID": 4,
+                        "Parent": 0,
+                        "LocalPosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "LocalRotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "LocalScale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "FileID": 1,
+        "Name": "MC10621903",
+        "GameObjects": [
+            {
+                "FileID": 1,
+                "Name": "MC10621903",
+                "ActiveSelf": true,
+                "Components": [
+                    {
+                        "$type": "Collider",
+                        "FileID": 2,
+                        "Type": "SphereCollider",
+                        "IsTrigger": true,
+                        "Vector3Param": [
+                            {
+                                "x": 0.0,
+                                "y": 0.0,
+                                "z": 0.0
+                            }
+                        ],
+                        "FloatParam": [
+                            12.0
+                        ],
+                        "StringParam": [],
+                        "BoolParam": [],
+                        "IntParam": []
+                    },
+                    {
+                        "$type": "UMissile",
+                        "FileID": 3
+                    },
+                    {
+                        "$type": "Transform",
+                        "FileID": 4,
+                        "Parent": 0,
+                        "LocalPosition": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "LocalRotation": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0,
+                            "w": 1.0
+                        },
+                        "LocalScale": {
+                            "x": 1.0,
+                            "y": 1.0,
+                            "z": 1.0
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+]

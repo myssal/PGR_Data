@@ -2,11 +2,11 @@
     {
         "Id": 1,
         "Name": "3.4主线活动",
-        "SkipId": 537,
-        "TimeId": 50401,
+        "SkipId": 538,
+        "TimeId": 51701,
         "BtnInitMethodName": "RefreshActivityMainLine2",
         "IsRemindWhenOpen": 1,
-        "RemindPriority": 14
+        "RemindPriority": 11
     },
     {
         "Id": 2,
@@ -18,7 +18,7 @@
         "Id": 3,
         "Name": "3.4超难关",
         "SkipId": 11724,
-        "TimeId": 50501,
+        "TimeId": 51201,
         "BtnInitMethodName": "RefreshActivityBossSingle",
         "IsRemindWhenOpen": 1,
         "RemindPriority": 3,
@@ -57,18 +57,18 @@
         "Id": 8,
         "Name": "Multi Clear",
         "SkipId": 20017,
-        "TimeId": 50402,
+        "TimeId": 51501,
         "BtnInitMethodName": "RefreshActivityRepeateChallenge",
         "IsRemindWhenOpen": 1,
-        "RemindPriority": 2,
+        "RemindPriority": 1,
         "RedConditions": [
             "CONDITION_REPEAT_CHALLENGE_ENTRANCE"
         ],
         "ActivityRewardIds": [
-            69533
+            69881
         ],
         "RewardShowTimeIds": [
-            50402
+            51501
         ]
     },
     {
@@ -185,7 +185,7 @@
         "Id": 27,
         "Name": "3.4新角色试玩",
         "SkipId": 20235,
-        "TimeId": 50602,
+        "TimeId": 51205,
         "BtnInitMethodName": "RefreshNewCharActivity",
         "IsRemindWhenOpen": 1,
         "RemindPriority": 4,
@@ -198,10 +198,10 @@
         "Id": 28,
         "Name": "涂装试玩关",
         "SkipId": 10035,
-        "TimeId": 50107,
+        "TimeId": 51202,
         "BtnInitMethodName": "RefreshFubenActivityTrial",
         "IsRemindWhenOpen": 1,
-        "RemindPriority": 8,
+        "RemindPriority": 6,
         "TagCondition": "CONDITION_NEWCHARACT_SKIP_TRIAL"
     },
     {
@@ -299,7 +299,10 @@
         "Id": 44,
         "Name": "Limit Break",
         "SkipId": 81104,
+        "TimeId": 51301,
         "BtnInitMethodName": "RefreshReform",
+        "IsRemindWhenOpen": 1,
+        "RemindPriority": 5,
         "RedConditions": [
             "CONDITION_REFORM_All_RED_POINT"
         ]
@@ -857,6 +860,9 @@
         "Id": 122,
         "Name": "Pac-Man",
         "SkipId": 90025,
+        "TimeId": 51101,
+        "IsRemindWhenOpen": 1,
+        "RemindPriority": 7,
         "RedConditions": [
             "CONDITION_PACMAN2_NEW_STAGE"
         ]
@@ -984,11 +990,7 @@
     {
         "Id": 140,
         "Name": "Service Shop",
-        "SkipId": 90055,
-        "TimeId": 50937,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 13,
-        "ConstShowRewardId": 69535
+        "SkipId": 90055
     },
     {
         "Id": 141,
@@ -1006,14 +1008,13 @@
     {
         "Id": 143,
         "Name": "大好感",
-        "SkipId": 20405,
-        "TimeId": 50651,
+        "SkipId": 20415,
+        "TimeId": 51651,
         "IsRemindWhenOpen": 1,
-        "RemindPriority": 6,
+        "RemindPriority": 2,
         "RedConditions": [
             "CONDITION_FAVORABILITY_STORY_GIFT_TASK"
-        ],
-        "ConstShowRewardId": 703162
+        ]
     },
     {
         "Id": 144,
@@ -1035,9 +1036,6 @@
         "Id": 146,
         "Name": "Roguelike 6",
         "SkipId": 89102,
-        "TimeId": 50947,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 10,
         "RedConditions": [
             "CONDITION_THEATRE6_MAIN"
         ]
@@ -1075,12 +1073,20 @@
         ]
     },
     {
+        "Id": 151,
+        "Name": "Dreamhouse Tycoon",
+        "SkipId": 90082,
+        "TimeId": 51011,
+        "IsRemindWhenOpen": 1,
+        "RemindPriority": 10,
+        "RedConditions": [
+            "CONDITION_SKY_TOWER_ENTRANCE"
+        ]
+    },
+    {
         "Id": 152,
         "Name": "Circuit Calculus",
         "SkipId": 90074,
-        "TimeId": 50201,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 1,
         "RedConditions": [
             "CONDITION_PUNISHAAR_MAIN"
         ]
@@ -1089,9 +1095,6 @@
         "Id": 153,
         "Name": "破坏王",
         "SkipId": 89049,
-        "TimeId": 50801,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 7,
         "RedConditions": [
             "CONDITION_FANGKUAI_MAIN"
         ]
@@ -1100,9 +1103,6 @@
         "Id": 154,
         "Name": "联动试玩",
         "SkipId": 20395,
-        "TimeId": 50601,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 9,
         "RedConditions": [
             "CONDITION_KOROMCHARACTIVITYMAINRED"
         ],
@@ -1111,18 +1111,12 @@
     {
         "Id": 155,
         "Name": "Collab Story",
-        "SkipId": 90073,
-        "TimeId": 50202,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 11
+        "SkipId": 90073
     },
     {
         "Id": 156,
         "Name": "卡池复刻",
         "SkipId": 20400,
-        "TimeId": 51001,
-        "IsRemindWhenOpen": 1,
-        "RemindPriority": 12,
         "RedConditions": [
             "CONDITION_GACHA_FASHION_SELF_CHOICE"
         ]
@@ -1130,9 +1124,29 @@
     {
         "Id": 157,
         "Name": "Overclock Simulation",
-        "SkipId": 90077,
-        "TimeId": 50100,
+        "SkipId": 90077
+    },
+    {
+        "Id": 158,
+        "Name": "人传人H5",
+        "SkipId": 189074,
+        "TimeId": 51021,
         "IsRemindWhenOpen": 1,
-        "RemindPriority": 5
+        "RemindPriority": 8,
+        "RedConditions": [
+            "CONDITION_RECALL_H5_RED_POINT",
+            "CONDITION_ACTIVITY_BTN_ONCE"
+        ]
+    },
+    {
+        "Id": 159,
+        "Name": "Preview",
+        "SkipId": 20421,
+        "TimeId": 51503,
+        "IsRemindWhenOpen": 1,
+        "RemindPriority": 9,
+        "RedConditions": [
+            "CONDITION_ANNIVERSARY_PREHEATING_ENTRANCE"
+        ]
     }
 ]

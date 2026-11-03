@@ -1,0 +1,643 @@
+{
+    "Id": 2018,
+    "Type": 2,
+    "Category": 1,
+    "NameTextId": 1,
+    "DescTextId": 2,
+    "FinishTipTextId": 3,
+    "GameplayType": 0,
+    "IsAllowAutoActivate": true,
+    "LevelId": 6002,
+    "Condition": 0,
+    "PreFinishQuests": [],
+    "PreFinishObjectives": [],
+    "AutoUndertake": true,
+    "SystemUiStyleId": 2,
+    "IsDefaultTrack": true,
+    "TrackPriority": 1,
+    "ScriptId": 0,
+    "RewardId": 0,
+    "FirstStepId": 201801,
+    "ShieldPopViewType": 3,
+    "PopViewType": 0,
+    "IsManualPop": false,
+    "FirstStatusBarPlay": true,
+    "QuestIcon": "Assets/Product/Texture/Atlas/BigWorld/Common/UiCommon/UiBigWorldTaskMainIcon02.png",
+    "QuestBanner": null,
+    "StepList": [
+        {
+            "Id": 201801,
+            "LevelId": 6002,
+            "PreStep": [],
+            "PreLevelConditionGroup": null,
+            "IsEndStep": true,
+            "StepTextId": 4,
+            "LocationTextId": 5,
+            "ObjectiveList": [
+                {
+                    "$tag": 16,
+                    "$type": "XTableQuestObjectiveKillEnemy",
+                    "ExistsEnemyList": [
+                        1,
+                        2,
+                        8,
+                        9
+                    ],
+                    "ToLoadEnemyList": [],
+                    "Id": 20180101,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 6,
+                    "DescriptionTextId": 7,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 6002,
+                    "EnterActions": [
+                        {
+                            "ActionType": 19014,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeIn",
+                                "ScreenEffectId": 300017,
+                                "Duration": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 1000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsAddTrialNpcToTeam",
+                                "TrialNpcIds": [
+                                    3020
+                                ],
+                                "AddMode": 1,
+                                "CurNpcPos": 1
+                            }
+                        },
+                        {
+                            "ActionType": 19015,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeOut",
+                                "Duration": 1.0
+                            }
+                        },
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    1,
+                                    2,
+                                    8,
+                                    9
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 1,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 2,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 8,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 9,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 16002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayScreenEffect",
+                                "ScreenEffectId": 1002001,
+                                "EnableTimeParams": true,
+                                "EnterDuration": 0.0,
+                                "HoldDuration": 0.0,
+                                "ExitDuration": 0.0,
+                                "IsWaitEnter": true
+                            }
+                        },
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 2
+                            }
+                        },
+                        {
+                            "ActionType": 11000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsKillScreenEffectById",
+                                "EffectIdList": [
+                                    1002001
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 19003,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsShowBigWorldTeach",
+                                "TeachId": 3020
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 1,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 2,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 8,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 9,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption302001",
+                                "WaitComplete": false,
+                                "IsSequentialJob": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 16,
+                    "$type": "XTableQuestObjectiveKillEnemy",
+                    "ExistsEnemyList": [
+                        3,
+                        4,
+                        5,
+                        6,
+                        10,
+                        11
+                    ],
+                    "ToLoadEnemyList": [],
+                    "Id": 20180102,
+                    "Optional": false,
+                    "MaxProgress": 1,
+                    "TitleTextId": 8,
+                    "DescriptionTextId": 9,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 6002,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    3,
+                                    4,
+                                    5,
+                                    6,
+                                    10,
+                                    11
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 3,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 4,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 5,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 6,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 10,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 11,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 2
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 3,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 4,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 5,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 6,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 10,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 11,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption302002",
+                                "WaitComplete": false,
+                                "IsSequentialJob": false
+                            }
+                        },
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 5
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption302003",
+                                "WaitComplete": false,
+                                "IsSequentialJob": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 16,
+                    "$type": "XTableQuestObjectiveKillEnemy",
+                    "ExistsEnemyList": [
+                        7
+                    ],
+                    "ToLoadEnemyList": [],
+                    "Id": 20180103,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 10,
+                    "DescriptionTextId": 11,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 6002,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadNpc",
+                                "PlaceIdList": [
+                                    7
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 7,
+                                "ActorType": 1,
+                                "Enabled": false
+                            }
+                        },
+                        {
+                            "ActionType": 16000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDrama",
+                                "DramaName": "Drama302005",
+                                "ReferencePos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "ReferenceRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "CombineKey": 0
+                            }
+                        },
+                        {
+                            "ActionType": 19013,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsSetActorAIEnabled",
+                                "PlaceID": 7,
+                                "ActorType": 1,
+                                "Enabled": true
+                            }
+                        },
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 10
+                            }
+                        },
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption302004",
+                                "WaitComplete": false,
+                                "IsSequentialJob": false
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 16001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayDramaCaption",
+                                "DramaCaptionName": "Caption302006",
+                                "WaitComplete": false,
+                                "IsSequentialJob": false
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                },
+                {
+                    "$tag": 5,
+                    "$type": "XTableQuestObjectiveInteractComplete",
+                    "TargetArgs": {
+                        "1": {},
+                        "2": {
+                            "2": 1
+                        }
+                    },
+                    "Id": 20180104,
+                    "Optional": false,
+                    "MaxProgress": 0,
+                    "TitleTextId": 12,
+                    "DescriptionTextId": 13,
+                    "SkipUiRefreshEffect": false,
+                    "IsSuccessOrFailObjective": false,
+                    "ItemAction": 0,
+                    "ItemIds": [],
+                    "ItemCounts": [],
+                    "RecycleItemIds": [],
+                    "LevelId": 6002,
+                    "EnterActions": [
+                        {
+                            "ActionType": 12001,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsLoadSceneObject",
+                                "PlaceIdList": [
+                                    2
+                                ],
+                                "AutoUnloadWhiteList": []
+                            }
+                        }
+                    ],
+                    "ExitActions": [
+                        {
+                            "ActionType": 16002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsPlayScreenEffect",
+                                "ScreenEffectId": 1002001,
+                                "EnableTimeParams": true,
+                                "EnterDuration": 0.0,
+                                "HoldDuration": 0.0,
+                                "ExitDuration": 0.0,
+                                "IsWaitEnter": true
+                            }
+                        },
+                        {
+                            "ActionType": 23000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsWaitTime",
+                                "TimeSeconds": 1
+                            }
+                        },
+                        {
+                            "ActionType": 11000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsKillScreenEffectById",
+                                "EffectIdList": [
+                                    1002001
+                                ]
+                            }
+                        },
+                        {
+                            "ActionType": 6000,
+                            "Params": {
+                                "$type": "XConfigLevelActionFinishInstLevel",
+                                "UseSwitchQuestVar": false,
+                                "QuestVarSwitchDataList": null
+                            }
+                        },
+                        {
+                            "ActionType": 19014,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeIn",
+                                "ScreenEffectId": 300017,
+                                "Duration": 0.0
+                            }
+                        },
+                        {
+                            "ActionType": 18000,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRemoveTrialNpcFromTeam"
+                            }
+                        },
+                        {
+                            "ActionType": 19015,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsScreenFadeOut",
+                                "Duration": 0.5
+                            }
+                        },
+                        {
+                            "ActionType": 18002,
+                            "Params": {
+                                "$type": "XConfigLevelActionParamsRequestLeaveInstLevel",
+                                "SaveOnExit": false,
+                                "UseExitTargetLevelParams": false,
+                                "WorldId": 0,
+                                "LevelId": 0,
+                                "TargetPos": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                },
+                                "TargetRot": {
+                                    "x": 0.0,
+                                    "y": 0.0,
+                                    "z": 0.0
+                                }
+                            }
+                        }
+                    ],
+                    "DontNeedPathPrompt": false,
+                    "TracePosArgs": [],
+                    "TraceActorArgs": [],
+                    "RecycleQuestItems": null,
+                    "OccupiableObjectIds": [],
+                    "FixProcessors": {}
+                }
+            ],
+            "ExecMode": 1,
+            "IsFixedSaveBegin": false,
+            "IsFixedSaveEnd": false,
+            "NeedCompleteCount": 0,
+            "OccupiableObjectIds": [],
+            "StatisticModule": null
+        }
+    ],
+    "ClearPlaceArgs": {}
+}

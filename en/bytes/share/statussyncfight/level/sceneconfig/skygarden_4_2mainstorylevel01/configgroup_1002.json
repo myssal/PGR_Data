@@ -1,0 +1,551 @@
+{
+    "Id": 1002,
+    "Name": null,
+    "IdRangeSeqNo": 0,
+    "CollectableSceneObjectCount": 0,
+    "Spots": {
+        "1": {
+            "Id": 1,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 97.55,
+                "y": 3.924,
+                "z": 63.33
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "2": {
+            "Id": 2,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 105.39,
+                "y": 3.924,
+                "z": 66.21
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "3": {
+            "Id": 3,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 101.07,
+                "y": 3.924,
+                "z": 71.06
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "4": {
+            "Id": 4,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 94.24,
+                "y": 3.924,
+                "z": 73.54
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "5": {
+            "Id": 5,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 110.17,
+                "y": 3.924,
+                "z": 66.94
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "6": {
+            "Id": 6,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 96.74,
+                "y": 3.924,
+                "z": 78.17
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "7": {
+            "Id": 7,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 106.21,
+                "y": 3.924,
+                "z": 54.0
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        "8": {
+            "Id": 8,
+            "GroupId": 1002,
+            "Name": null,
+            "Position": {
+                "x": 87.98,
+                "y": 3.924,
+                "z": 68.79
+            },
+            "Rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        }
+    },
+    "Zones": {},
+    "SceneObjects": {
+        "1": {
+            "Id": 1,
+            "GroupId": 1002,
+            "BaseId": 313,
+            "Position": {
+                "x": 107.94,
+                "y": 3.924,
+                "z": 60.28
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": null,
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": {
+                "ShouldReactToPlayerInteract": true,
+                "LauncherSpots": [],
+                "DefaultOptionId": 1,
+                "NarrativeId": 0,
+                "Options": [
+                    {
+                        "Id": 1,
+                        "Type": 1,
+                        "InteractType": 1,
+                        "Time": 0.0,
+                        "Consumable": true,
+                        "RegenTime": 0.0,
+                        "ShowConditionId": 0,
+                        "PlayerInteractAnimation": null,
+                        "IsShowLockInteract": false,
+                        "LevelConditionGroup": null,
+                        "CompleteActionList": [
+                            {
+                                "ActionType": 2000,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsBindSceneObjectEffect",
+                                    "SceneObjectPlaceId": 1,
+                                    "EffectName": "FxSkyGardenCrystal",
+                                    "PosOffset": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "RotOffset": {
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "z": 0.0
+                                    },
+                                    "Scale": {
+                                        "x": 1.0,
+                                        "y": 1.0,
+                                        "z": 1.0
+                                    },
+                                    "PartNames": []
+                                }
+                            },
+                            {
+                                "ActionType": 16008,
+                                "Params": {
+                                    "$type": "XConfigLevelActionParamsPlaySound3D",
+                                    "CueId": 5500101,
+                                    "ActorType": 2,
+                                    "PlaceId": 1
+                                }
+                            }
+                        ],
+                        "InteractOptionTriggerMode": 0,
+                        "EnableCountDown": false,
+                        "CountDownTime": 0.0,
+                        "AutoTriggerOnFinish": true
+                    }
+                ],
+                "InteractDramaName": null,
+                "DramaCaptionName": null,
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "HintDistance": 2.0,
+                "HintCancelDistance": 2.5,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 1.491641,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 2,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "2": {
+            "Id": 2,
+            "GroupId": 1002,
+            "BaseId": 2,
+            "Position": {
+                "x": 98.4,
+                "y": 3.283081,
+                "z": 67.53
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": {
+                "Triggers": [
+                    {
+                        "Name": "Trigger1",
+                        "ShapeType": 3,
+                        "TouchType": 2,
+                        "Position": {
+                            "x": 0.0,
+                            "y": 1.8,
+                            "z": 0.0
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 45.0,
+                            "y": 5.0,
+                            "z": 1.0
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": {
+                            "TriggerCondition": null,
+                            "LauncherType": 1,
+                            "LogicType": 1,
+                            "ActionList": [
+                                {
+                                    "ActionType": 16006,
+                                    "Params": {
+                                        "$type": "XConfigLevelActionParamsPlayBGM",
+                                        "CueId": 7,
+                                        "StopDuration": -1.0,
+                                        "StartTime": -1.0,
+                                        "EndTime": -1.0,
+                                        "LastFor": -1.0,
+                                        "FadeIn": 0.0,
+                                        "FadeOut": 0.0
+                                    }
+                                },
+                                {
+                                    "ActionType": 16002,
+                                    "Params": {
+                                        "$type": "XConfigLevelActionParamsPlayScreenEffect",
+                                        "ScreenEffectId": 1002001,
+                                        "EnableTimeParams": false,
+                                        "EnterDuration": 0.0,
+                                        "HoldDuration": 0.0,
+                                        "ExitDuration": 0.0,
+                                        "IsWaitEnter": false
+                                    }
+                                }
+                            ]
+                        },
+                        "TriggerExitActionGroup": null
+                    }
+                ]
+            },
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        },
+        "3": {
+            "Id": 3,
+            "GroupId": 1002,
+            "BaseId": 2,
+            "Position": {
+                "x": 98.4,
+                "y": 3.283081,
+                "z": 67.53
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "MapPinId": 0,
+            "DefaultActive": true,
+            "TriggerComponent": {
+                "Triggers": [
+                    {
+                        "Name": "Trigger1",
+                        "ShapeType": 3,
+                        "TouchType": 2,
+                        "Position": {
+                            "x": 0.0,
+                            "y": 1.2,
+                            "z": 0.0
+                        },
+                        "EulerAngles": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "Size": {
+                            "x": 45.0,
+                            "y": 5.0,
+                            "z": 1.0
+                        },
+                        "CapsuleDirection": 1,
+                        "TriggerEnterActionGroup": {
+                            "TriggerCondition": null,
+                            "LauncherType": 1,
+                            "LogicType": 1,
+                            "ActionList": [
+                                {
+                                    "ActionType": 16006,
+                                    "Params": {
+                                        "$type": "XConfigLevelActionParamsPlayBGM",
+                                        "CueId": 120,
+                                        "StopDuration": -1.0,
+                                        "StartTime": -1.0,
+                                        "EndTime": -1.0,
+                                        "LastFor": -1.0,
+                                        "FadeIn": 0.0,
+                                        "FadeOut": 0.0
+                                    }
+                                },
+                                {
+                                    "ActionType": 11000,
+                                    "Params": {
+                                        "$type": "XConfigLevelActionParamsKillScreenEffectById",
+                                        "EffectIdList": [
+                                            1002001
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        "TriggerExitActionGroup": null
+                    }
+                ]
+            },
+            "MoveComponent": null,
+            "HookableComponent": null,
+            "VCameraComponent": null,
+            "CheckpointComponent": null,
+            "InteractableComponent": null,
+            "CollectableComponent": null,
+            "TransportComponent": null,
+            "SpringBoardComponent": null,
+            "ShowName": false,
+            "Height": 0.0,
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BeScannedComponent": null,
+            "DefaultLocked": false,
+            "LockedEffectName": null,
+            "TeleporterComponent": null,
+            "IsOnlyClient": false,
+            "CameraBlockHandleTag": 0,
+            "NotSaveData": false,
+            "SittableComponent": null,
+            "SpaceAudioComponent": null,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredComp": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null
+        }
+    },
+    "Npcs": {
+        "2": {
+            "Id": 2,
+            "GroupId": 1002,
+            "BaseId": 101272,
+            "Position": {
+                "x": 96.39,
+                "y": 0.0,
+                "z": 65.36
+            },
+            "EulerAngles": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "DeferLoading": true,
+            "ScriptId": 0,
+            "DefaultAction": "Idle_Loop",
+            "InteractAction": null,
+            "ShowName": false,
+            "DialogDramaName": null,
+            "IgnoreCollisionSceneObjectPlaceId": 0,
+            "MapPinId": 0,
+            "CanInteract": false,
+            "DefaultInteractOptionId": 0,
+            "FaceToInteractLauncher": false,
+            "ShouldReactToPlayerInteract": false,
+            "InteractionLauncherSpot": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "InteractOptions": [],
+            "BubbleName": null,
+            "BubbleDialogTriggerId": 0,
+            "BubbleDialogOtherNpcPlaceIds": [],
+            "EnableLookAt": false,
+            "LookAtTriggerId": 0,
+            "Triggers": [],
+            "DefaultAnimList": [],
+            "BeScannedComponent": null,
+            "IsOnlyClient": false,
+            "DramaCaptionName": null,
+            "DisableCollider": false,
+            "DisableJointList": [],
+            "InteractableComp": {
+                "TriggerDistance": 2.0,
+                "CancelDistance": 2.5,
+                "SelfTriggerAngleStart": -180.0,
+                "SelfTriggerAngleEnd": 180.0,
+                "DetectPointOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "LauncherFaceToSelf": false,
+                "KeepDirectionAfterInteractFinish": false,
+                "HintDistance": 0.0,
+                "HintCancelDistance": 0.0,
+                "DisplayMode": 0,
+                "HintUIOffset": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "DefaultHintOptionId": 0
+            },
+            "AnimationData": {
+                "DefaultFaceAnimation": null,
+                "InteractFaceAnimation": null
+            },
+            "NotSaveData": false,
+            "IsRandomAtmosphereNpc": false,
+            "RandomAtmosphereNpcGroupId": 0,
+            "SpaceAudioComponent": null,
+            "DefaultStartAction": "",
+            "DefaultEndAction": "",
+            "InteractStartAction": null,
+            "InteractEndAction": null,
+            "InteractTransitionInTime": 0.0,
+            "InteractTransitionOutTime": 0.0,
+            "DisableGravity": true,
+            "ActorSignificance": 1,
+            "PhotographBeFilteredCompTable": null,
+            "BaseInfoComp": null,
+            "AIComp": null,
+            "RevivePointComp": null,
+            "EcologyConstructInfoComp": null,
+            "NpcDisplayPropMountComp": null
+        }
+    },
+    "Routes": {},
+    "MapPins": {},
+    "RandomAtmosphereNpcGroupIds": [],
+    "Folders": {}
+}

@@ -34,6 +34,7 @@ function XMVCACls:Ctor()
     self._OneKeyReLogin = false
     self._ReleaseTimer = false
     self._CheckReleaseControlHandler = handler(self, self._CheckReleaseControl)
+    self._UiBlockOwners = {}
     if IsWindowsEditor then
         self._PreloadConfig = {}
         
@@ -247,6 +248,54 @@ function XMVCACls:_CheckControlRef(id)
     end
     return false
 end
+
+--region UI屏蔽
+-- 按Control实例记录持有者；延迟初始化兼容热更前已创建的XMVCA实例。
+function XMVCACls:AddUiBlock(uiBlockType, control)
+    --self._UiBlockOwners仅在Ctor创建，运行中热重载不会为现有XMVCA单例补字段
+    --这个类有特殊的__index，编辑器环境下读取不存在的字段会抛异常
+    local uiBlockOwners = rawget(self, "_UiBlockOwners")
+    if not uiBlockOwners then
+        uiBlockOwners = {}
+        self._UiBlockOwners = uiBlockOwners
+    end
+    local owners = uiBlockOwners[uiBlockType]
+    if not owners then
+        owners = {}
+        uiBlockOwners[uiBlockType] = owners
+    end
+    owners[control] = true
+end
+
+function XMVCACls:RemoveUiBlock(uiBlockType, control)
+    local uiBlockOwners = rawget(self, "_UiBlockOwners")
+    local owners = uiBlockOwners and uiBlockOwners[uiBlockType]
+    if not owners then
+        return
+    end
+    owners[control] = nil
+    if XTool.IsTableEmpty(owners) then
+        uiBlockOwners[uiBlockType] = nil
+    end
+end
+
+function XMVCACls:RemoveUiBlockAll(control)
+    local uiBlockOwners = rawget(self, "_UiBlockOwners")
+    if not uiBlockOwners then
+        return
+    end
+    for uiBlockType in pairs(uiBlockOwners) do
+        self:RemoveUiBlock(uiBlockType, control)
+    end
+end
+
+---@return boolean
+function XMVCACls:IsUiBlocked(uiBlockType)
+    local uiBlockOwners = rawget(self, "_UiBlockOwners")
+    local owners = uiBlockOwners and uiBlockOwners[uiBlockType]
+    return owners ~= nil and next(owners) ~= nil
+end
+--endregion
 
 ----------model相关----------
 

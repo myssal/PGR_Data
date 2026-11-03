@@ -152,7 +152,7 @@ XFubenActivityBossSingleManagerCreator = function()
         return lastScoreRecord[stage] 
     end 
     
-    function XFubenActivityBossSingleManager.GetLastDifficultScoreRecord(stage,score)
+    function XFubenActivityBossSingleManager.SetLastDifficultScoreRecord(stage,score)
         lastScoreRecord[stage] = score
     end 
 
@@ -526,6 +526,9 @@ XFubenActivityBossSingleManagerCreator = function()
     end
 
     function XFubenActivityBossSingleManager.GetProgressTips()
+        if SectionId == 0 then
+            return ""
+        end
         local sectionCfg = XFubenActivityBossSingleConfigs.GetSectionCfg(SectionId)
         local finishCount = XDataCenter.FubenActivityBossSingleManager.GetFinishCount()
         local totalCount = #sectionCfg.ChallengeId

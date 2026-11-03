@@ -1,0 +1,84 @@
+{
+    "FileID": 6051222994577735867,
+    "Name": "SG_Com_JH_Jumpbase",
+    "GameObjects": [
+        {
+            "FileID": 6051222994577735867,
+            "Name": "SG_Com_JH_Jumpbase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 7286169144283647163,
+                    "Parent": 7286169144283647163,
+                    "LocalPosition": {
+                        "x": 1.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2433204764870916017,
+            "Name": "Size",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 4412531633600146522,
+                    "Type": "BoxCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": -0.04,
+                            "y": -0.3873537,
+                            "z": -0.04
+                        },
+                        {
+                            "x": 4.7,
+                            "y": 0.59,
+                            "z": 4.7
+                        }
+                    ],
+                    "FloatParam": [],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5978163817536452782,
+                    "Parent": 7286169144283647163,
+                    "LocalPosition": {
+                        "x": -1.0,
+                        "y": 0.6460657,
+                        "z": 1.010002
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.3,
+                        "y": 1.0,
+                        "z": 1.3
+                    }
+                }
+            ]
+        }
+    ]
+}

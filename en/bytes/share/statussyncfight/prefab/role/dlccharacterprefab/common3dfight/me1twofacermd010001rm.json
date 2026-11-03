@@ -1,0 +1,187 @@
+{
+    "FileID": 3431925037774152797,
+    "Name": "Me1TwofacerMd010001RM",
+    "GameObjects": [
+        {
+            "FileID": 3431925037774152797,
+            "Name": "Me1TwofacerMd010001RM",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 2377010133629816642,
+                    "Type": "CharacterController",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.0,
+                            "y": 1.08,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        0.5,
+                        2.0,
+                        45.0,
+                        0.3,
+                        0.08,
+                        0.001
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": []
+                },
+                {
+                    "$type": "UPartBone",
+                    "FileID": -7273074666635616821,
+                    "PartId": 0,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 7092303086635191627,
+                    "Nodes": {
+                        "ModelCase": [],
+                        "HitCase": [
+                            7973794517780565814
+                        ],
+                        "MarkCase": []
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3431925037774125181,
+                    "Parent": 3431925037774125181,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3431925037774152761,
+            "Name": "BellyBone01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "UPartBone",
+                    "FileID": 4888867876171060690,
+                    "PartId": 8202001,
+                    "IsFreePart": false
+                },
+                {
+                    "$type": "Collider",
+                    "FileID": 9019000307375817454,
+                    "Type": "CapsuleCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [
+                        {
+                            "x": 0.3,
+                            "y": -1.7,
+                            "z": 0.0
+                        }
+                    ],
+                    "FloatParam": [
+                        2.0,
+                        6.0
+                    ],
+                    "StringParam": [],
+                    "BoolParam": [],
+                    "IntParam": [
+                        1
+                    ]
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 3431925037774125145,
+                    "Parent": 3431925037774125181,
+                    "LocalPosition": {
+                        "x": -1.78814e-07,
+                        "y": 0.8310355,
+                        "z": 0.05918941
+                    },
+                    "LocalRotation": {
+                        "x": -0.7069837,
+                        "y": -0.01318854,
+                        "z": 0.7069839,
+                        "w": 0.01318871
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 3431925037774152731,
+            "Name": "Bip001Neck",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 3431925037774125115,
+                    "Parent": 3431925037774125181,
+                    "LocalPosition": {
+                        "x": 1.490116e-06,
+                        "y": 2.32832,
+                        "z": 0.2581
+                    },
+                    "LocalRotation": {
+                        "x": -0.7011108,
+                        "y": 0.09188861,
+                        "z": 0.7011107,
+                        "w": -0.09189062
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 7973794517780565814,
+            "Name": "HitCase",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2991388081876454097,
+                    "Parent": 3431925037774125181,
+                    "LocalPosition": {
+                        "x": 1.66893e-06,
+                        "y": 1.718919,
+                        "z": 0.9032128
+                    },
+                    "LocalRotation": {
+                        "x": -0.5001987,
+                        "y": 0.4998006,
+                        "z": 0.5001994,
+                        "w": -0.4998012
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 0.9999999,
+                        "z": 0.9999998
+                    }
+                }
+            ]
+        }
+    ]
+}

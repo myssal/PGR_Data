@@ -1,0 +1,114 @@
+{
+    "FileID": 6370962959705534656,
+    "Name": "SG_Pla_BD_Snowshop01",
+    "GameObjects": [
+        {
+            "FileID": 6370962959705534656,
+            "Name": "SG_Pla_BD_Snowshop01",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "ObjectContainer",
+                    "FileID": 141799620931150717,
+                    "Nodes": {
+                        "Level": [
+                            2121033549848510561
+                        ]
+                    }
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 6370962959705631968,
+                    "Parent": 6370962959705631968,
+                    "LocalPosition": {
+                        "x": -0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 5071878933779752732,
+            "Name": "SG_Pla_BD_Snowshop01_Col",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Collider",
+                    "FileID": 4967347699770195456,
+                    "Type": "MeshCollider",
+                    "IsTrigger": false,
+                    "Vector3Param": [],
+                    "FloatParam": [],
+                    "StringParam": [
+                        "SG_Pla_BD_Snowshop01_Col"
+                    ],
+                    "BoolParam": [
+                        false
+                    ],
+                    "IntParam": []
+                },
+                {
+                    "$type": "Transform",
+                    "FileID": 5071878933779921724,
+                    "Parent": 6370962959705631968,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        },
+        {
+            "FileID": 2121033549848510561,
+            "Name": "Level_00",
+            "ActiveSelf": true,
+            "Components": [
+                {
+                    "$type": "Transform",
+                    "FileID": 2121033549849009537,
+                    "Parent": 6370962959705631968,
+                    "LocalPosition": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "LocalRotation": {
+                        "x": -0.0,
+                        "y": -0.0,
+                        "z": -0.0,
+                        "w": 1.0
+                    },
+                    "LocalScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    }
+                }
+            ]
+        }
+    ]
+}

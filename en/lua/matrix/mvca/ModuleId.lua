@@ -40,8 +40,10 @@ ModuleId = {
   XLinkCraftActivity = "XLinkCraftActivity",
   XLeftTime = "XLeftTime",
   XAprilFoolDay = "XAprilFoolDay",
+  XRegression4 = "XRegression4",
   XAudio = "XAudio",
   XRestaurant = "XRestaurant",
+  XSkyTower = "XSkyTower",
   XDlcMultiplayer = "XDlcMultiplayer",
   XDlcMultiMouseHunter = "XDlcMultiMouseHunter",
   XBossInshot = "XBossInshot",
@@ -154,4 +156,5 @@ ModuleId = {
   XMusicScene = "XMusicScene",
     XPartner = "XPartner",
   XTransfiniteTower = "XTransfiniteTower",
+  XAnniversaryPreHeating = "XAnniversaryPreHeating",
 }
