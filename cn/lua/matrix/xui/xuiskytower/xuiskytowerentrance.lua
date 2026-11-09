@@ -36,6 +36,7 @@ end
 
 function XUiSkyTowerEntrance:OnRelease()
     XMVCA.XFunction:ExitFunction(XFunctionManager.FunctionName.SkyTower)
+    self._Control:UpdateEntranceTime()
     self._Control:ExitRoom()
 end
 --endregion

@@ -29,9 +29,9 @@ function XUiGridRegression4Quest:Refresh()
     self:RefreshRewards()
 end
 
---- 已解锁且未点击过跳转时显示红点
+--- 已解锁、未完成且未点击过跳转时显示红点（已完成按钮不可点，无法靠点击消红点）
 function XUiGridRegression4Quest:RefreshRedPoint()
-    local show = self._IsUnLock and not self._Control:IsBoostQuestClicked(self._Cfg.Id)
+    local show = self._IsUnLock and not self._IsAchieve and not self._Control:IsBoostQuestClicked(self._Cfg.Id)
     self.BtnTongBlack:ShowReddot(show)
 end
 

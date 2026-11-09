@@ -29,6 +29,7 @@ function XUiSkyTowerMain:OnAwake()
         self.PanelListWarehouse,
         self.PanelDemand,
         self.PanelNavigation,
+        self.PanelGoldChange,
     }
     self._DragHiddenUiStates = {}
     ---@type XUiGridSkyTowerStorage[]

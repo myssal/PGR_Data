@@ -173,13 +173,13 @@ end
 ---工位当前生效的增益列表（安排工作弹窗的加成气泡用）
 ---@param productId number|nil 传入时只展示该产品的加成，不传用于页签加成提示
 ---@return {Icon:string, Desc:string, Value:string}[]
-function XSkyTowerControl:GetWorkBonusList(floorId, index, workType, productId)
+function XSkyTowerControl:GetWorkBonusList(floorId, index, workType, productId, override, previewRatios)
     local WorkType = XMVCA.XSkyTower.WorkType
     if workType ~= WorkType.Ingredient and workType ~= WorkType.Food and workType ~= WorkType.Sale then
         return table.empty
     end
     local list = {}
-    local sharedSkills = self:_GetSkillShareIndex()[self._Model:MakeWorkPosKey(floorId, index)]
+    local sharedSkills = self:_GetSkillShareIndex(override, previewRatios)[self._Model:MakeWorkPosKey(floorId, index)]
     for _, shared in ipairs(sharedSkills or table.empty) do
         if self:GetCharacterSkillSectionType(shared.SkillId) == workType then
             self:_AppendWorkBonusItems(list, shared, workType, productId)
@@ -198,7 +198,7 @@ function XSkyTowerControl:_AppendWorkBonusItems(list, shared, workType, productI
         local addition = self:GetSkillAdditionValue(item.Addition, shared.Ratio)
         local additionType = item.AdditionType
         if XTool.IsNumberValid(item.Id) and addition > 0
-            and (productId == nil or item.Id == productId)
+            and (productId == nil or item.Id == productId or productId == -1)
             and (additionType == AdditionType.ReduceTime or additionType == AdditionType.UpProduce or additionType == AdditionType.UpProductPrice or additionType == AdditionType.UpSaleCount
             or (additionType == AdditionType.ExtraProduce and workType == XMVCA.XSkyTower.WorkType.Food and not XTool.IsTableEmpty(item.ExtraRecipeInputs))) then
             local value = self:GetSkillAdditionDescText(addition, workType, additionType)

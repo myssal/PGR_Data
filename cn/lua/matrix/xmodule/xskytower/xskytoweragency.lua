@@ -25,7 +25,7 @@ function XSkyTowerAgency:InitRpc()
     XRpc.NotifySkyTowerData = handler(self, self.NotifySkyTowerData) --仅用于活动重置等服务器主动变更
     XRpc.NotifySkyTowerCharacter = handler(self, self.NotifySkyTowerCharacter)
     XRpc.NotifySkyTowerPerform = handler(self, self.NotifySkyTowerPerform)
-    XRpc.NotifySkyTowerLevel = handler(self, self.NotifySkyTowerLevel)
+    XRpc.NotifySkyTowerLoginData = handler(self, self.NotifySkyTowerLoginData)
     XRpc.NotifySkyTowerSpeedUpDailyReset = handler(self, self.NotifySkyTowerSpeedUpDailyReset)
 end
 
@@ -402,8 +402,8 @@ function XSkyTowerAgency:NotifySkyTowerPerform(notifyData)
     self._Model:UpdatePerformInfos(notifyData.ChangedPerformInfos)
 end
 
-function XSkyTowerAgency:NotifySkyTowerLevel(notifyData)
-    self._Model:UpdateSkyTowerLvLoginIn(notifyData.ActivityId, notifyData.Level)
+function XSkyTowerAgency:NotifySkyTowerLoginData(notifyData)
+    self._Model:UpdateSkyTowerLoginData(notifyData)
 end
 
 --- 每日加速次数重置推送

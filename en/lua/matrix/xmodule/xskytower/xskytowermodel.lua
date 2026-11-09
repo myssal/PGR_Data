@@ -142,11 +142,12 @@ function XSkyTowerModel:UpdateSkyTowerLv(level)
     self.ClientRun:UpdateUnlockProduct()
 end
 
-function XSkyTowerModel:UpdateSkyTowerLvLoginIn(notifyData)
+function XSkyTowerModel:UpdateSkyTowerLoginData(notifyData)
     self._DataDb = {}
     self._DataDb.ActivityId = notifyData.ActivityId
     self._DataDb.SkyTowerLv = notifyData.Level
     self._DataDb.GoldItemCount = notifyData.GoldItemCount
+    self._DataDb.PerformInfos = notifyData.PerformInfos
     self:UpdateActivityId(notifyData.ActivityId)
 end
 

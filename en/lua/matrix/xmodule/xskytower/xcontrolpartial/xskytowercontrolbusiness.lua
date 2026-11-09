@@ -4,7 +4,10 @@
 local XSkyTowerControl = XClassPartial('XSkyTowerControl')
 
 function XSkyTowerControl:InitBusiness()
+    self._SortLocalProductionEntryCb = handler(self, self.SortLocalProductionEntry)
+    self._SortLocalProductionStartEntryCb = handler(self, self.SortLocalProductionStartEntry)
     self._LocalProductionEntries = {}
+    self._LocalProductionStartEntries = {}
     self._LocalProductionEntryPool = {}
     self._LocalProductionChangedGroups = {}
     self._LocalProductionInputsDict = {}
@@ -12,12 +15,15 @@ end
 
 function XSkyTowerControl:ReleaseBusiness()
     self:StopSimulation()
+    self._SortLocalProductionEntryCb = nil
+    self._SortLocalProductionStartEntryCb = nil
     self._FoodIngredientsDict = nil
     self._FoodConsumesDict = nil
     self._ProductionStatistics = nil
     self._ProductionStatisticsDirty = nil
     self._ProductionCountsDirty = nil
     self._LocalProductionEntries = nil
+    self._LocalProductionStartEntries = nil
     self._LocalProductionEntryPool = nil
     self._LocalProductionChangedGroups = nil
     self._LocalProductionInputsDict = nil
@@ -395,7 +401,14 @@ function XSkyTowerControl:CompleteLocalProduction(entry, changedGroups)
     return goldCount
 end
 
-local function SortLocalProductionEntry(a, b)
+function XSkyTowerControl:SortLocalProductionEntry(a, b)
+    return a.Key < b.Key
+end
+
+function XSkyTowerControl:SortLocalProductionStartEntry(a, b)
+    if a.Priority ~= b.Priority then
+        return a.Priority < b.Priority
+    end
     return a.Key < b.Key
 end
 
@@ -411,11 +424,13 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         return
     end
     local entries = self._LocalProductionEntries
+    local startEntries = self._LocalProductionStartEntries
     local changedGroups = self._LocalProductionChangedGroups
     local entryPool = self._LocalProductionEntryPool
     -- 事件同步回调可能再次推进生产；外层仍持有 entries 时，内层使用独立容器。
     if #entries > 0 then
         entries = {}
+        startEntries = {}
         changedGroups = {}
     end
     for key, workPos in pairs(infos) do
@@ -437,6 +452,7 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         entry.GroupId = groupId
         entry.WorkPos = workPos
         entry.Key = self:MakeWorkPosKey(floorId, index)
+        entry.Priority = self:GetProductPriority(workPos.WorkType, workPos.ProductId)
         entry.Cycle = cycle
         entry.Time = syncTime
         entry.Inputs = inputs
@@ -446,15 +462,19 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         entry.Running = workPos.State == XMVCA.XSkyTower.ServerWorkState.Normal and (not XTool.IsTableEmpty(workPos.ReservedInputs) or noInputRoundStarted)
         entry.Changed = false
         entries[#entries + 1] = entry
+        startEntries[#startEntries + 1] = entry
         currentTime = math.min(currentTime, syncTime)
         :: continue ::
     end
     if #entries == 0 then
         return
     end
-    table.sort(entries, SortLocalProductionEntry)
+    --按工位 Id 排序，用于出货
+    table.sort(entries, self._SortLocalProductionEntryCb)
+    --按产品优先级、工位 Id 排序，用于开工抢料
+    table.sort(startEntries, self._SortLocalProductionStartEntryCb)
     local goldCount = 0
-    self:StartLocalProductionRound(entries, currentTime, changedGroups)
+    self:StartLocalProductionRound(startEntries, currentTime, changedGroups)
     repeat
         local nextTime = nowTime
         for _, entry in ipairs(entries) do
@@ -476,7 +496,7 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
                 entry.Time = nextTime
             end
         end
-        self:StartLocalProductionRound(entries, nextTime, changedGroups)
+        self:StartLocalProductionRound(startEntries, nextTime, changedGroups)
         currentTime = nextTime
     until currentTime >= nowTime
 
@@ -507,6 +527,7 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         entry.ExtraRecipeInputs = nil
         entryPool[#entryPool + 1] = entry
         entries[i] = nil
+        startEntries[i] = nil
     end
     for groupId in pairs(changedGroups) do
         changedGroups[groupId] = nil

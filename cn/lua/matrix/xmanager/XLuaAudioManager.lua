@@ -105,6 +105,23 @@ function XLuaAudioManager.PlaySoundDoNotInterrupt(cueId)
     end, 100)
 end
 
+---校验当前配音资源，未下载完成时回退到可用的默认配音。
+function XLuaAudioManager.CheckCvType()
+    local subPackage = XMVCA.XSubPackage
+    if subPackage:CheckCvDownload(XAudioManager.CvType) then
+        return
+    end
+
+    local defaultCvType = CS.XGame.Config:GetInt("DefaultCvType")
+    if not subPackage:CheckCvDownload(defaultCvType) then
+        XLog.Warning("默认配音资源未下载完成，保留当前配音设置：", defaultCvType)
+        return
+    end
+
+    XAudioManager.CvType = defaultCvType
+    XAudioManager.SaveChange()
+end
+
 function XLuaAudioManager.PlayAudioByType(soundType, cueId, ...)
     if not cueId then
         XLog.Error("XLuaAudioManager.PlaySoundByType函数错误，参数cueId不能为空")

@@ -15,12 +15,23 @@ end
 function XUiPanelWheelChairManualPopupPassportCard:OnEnable()
     self:RefreshCommonManualShow()
     self:RefreshSeniorManualShow()
-    
-    XScheduleManagerPro.ScheduleForever(self.RefreshSeniorManualShow,self,XScheduleManagerPro.SECOND)
+
+    XScheduleManagerPro.ScheduleForever(self.OnTimeTick, self, XScheduleManagerPro.SECOND)
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:OnDisable()
-    XScheduleManagerPro.UnSchedule(self.RefreshSeniorManualShow,self)
+    XScheduleManagerPro.UnSchedule(self.OnTimeTick, self)
+end
+
+function XUiPanelWheelChairManualPopupPassportCard:OnTimeTick()
+    local agency = XMVCA.XWheelchairManual
+
+    if not self._IsBuying and agency:CheckSeniorManualDelistedForPlayer() then
+        self.Parent:Close()
+        return
+    end
+
+    self:RefreshSeniorManualShow()
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:OnDestroy()

@@ -19,7 +19,7 @@ end
 
 function XUiAnniversaryPreHeating:OnStart()
     self:_Refresh()
-    self._TabAnimationDelay = TabSwitchAnimationDelay
+    self._IsStarted = true
 end
 
 function XUiAnniversaryPreHeating:OnEnable()
@@ -40,7 +40,6 @@ function XUiAnniversaryPreHeating:_RegisterButtonEvents()
 end
 
 function XUiAnniversaryPreHeating:_InitComponents()
-    self._TabAnimationDelay = TabAnimationDelay
     self._GroupAnimationGrids = {}
     self._ContentAnimationGrids = {}
     self._GroupStaggerInvoker = XUiStaggerInvoker.New(self, TabAnimationInterval,
@@ -149,7 +148,7 @@ function XUiAnniversaryPreHeating:_RefreshGroupTabs()
     )
 
     self.GroupTab:Init(self._GroupButtons, handler(self, self.OnGroupTabClick))
-    self._GroupStaggerInvoker:Play(self._GroupAnimationGrids, nil, self._TabAnimationDelay)
+    self._GroupStaggerInvoker:Play(self._GroupAnimationGrids, nil, TabAnimationDelay)
     self:_RefreshGroupRedPoints()
     local selectIndex = self:_GetDefaultGroupIndex()
     if not XTool.IsNumberValid(selectIndex) then
@@ -251,7 +250,9 @@ function XUiAnniversaryPreHeating:_RefreshContentTabs(groupId)
     else
         self._PanelContent:Close()
     end
-    self._ContentStaggerInvoker:Play(self._ContentAnimationGrids, nil, self._TabAnimationDelay)
+    if self._IsStarted then
+        self._ContentStaggerInvoker:Play(self._ContentAnimationGrids, nil, TabSwitchAnimationDelay)
+    end
 end
 
 function XUiAnniversaryPreHeating:_RefreshContentRedPoints()

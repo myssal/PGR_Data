@@ -13,6 +13,8 @@ local GuideWorkPosDragDuration = 0.6 -- 引导自动拖动时长，单位秒
 --region 生命周期
 function XUiSkyTowerCommon:OnAwake()
     self._IsHideView = false
+    self._IsHideUi = false
+    self._IsHideGameplayUi = false
     self._GuideId = self._Control:GetIntClientConfigValue("LockPerformGuideId")
     self:InitUi()
 end
@@ -191,8 +193,13 @@ function XUiSkyTowerCommon:OnNotify(evt, ...)
         self:ShowDialog(...)
     elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_3D_DIALOG then
         self:RecycleDialog(...)
-    elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_UI or evt == XEventId.EVENT_SKY_TOWER_HIDE_GAMEPLAY_UI then
-        self:HideUi(...)
+    elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_UI then
+        -- 弹窗和镜头缩放分别记录隐藏状态，任一条件仍在隐藏时都不恢复显示。
+        self._IsHideUi = ...
+        self:HideUi(self._IsHideUi or self._IsHideGameplayUi)
+    elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_GAMEPLAY_UI then
+        self._IsHideGameplayUi = ...
+        self:HideUi(self._IsHideUi or self._IsHideGameplayUi)
     elseif evt == XEventId.EVENT_SKY_TOWER_GUIDE_DRAG_WORK_POS then
         self:OnGuideDragWorkPos(...)
     elseif evt == XEventId.EVENT_SKY_TOWER_GUIDE_MOVE_CAMERA then

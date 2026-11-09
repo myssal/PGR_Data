@@ -153,8 +153,8 @@ function XUiSkyTowerLevelUp:GetWorkList()
     table.insert(datas, {
         RowType = oldOfflineBillLimit == newOfflineBillLimit and RowTypeEnum.Value or RowTypeEnum.ValueChange,
         Title = self._Control:GetClientConfigText("FloorLevelUpWorkText", 5),
-        Value = oldOfflineBillLimit,
-        AfterValue = newOfflineBillLimit,
+        Value = self._Control:GetLargeNumber(oldOfflineBillLimit),
+        AfterValue = self._Control:GetLargeNumber(newOfflineBillLimit),
     })
 
     if not self._IsMaxLevel then

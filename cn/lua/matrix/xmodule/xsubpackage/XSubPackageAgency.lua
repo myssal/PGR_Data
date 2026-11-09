@@ -1572,6 +1572,7 @@ end
 
 function XSubPackageAgency:CheckResDownloadComplete(resId)
     local resItem = self._Model:GetResourceItem(resId)
+    resItem:RefreshDownloadedFilesForCompletionCheck()
     local flag = resItem:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
     return flag
 end

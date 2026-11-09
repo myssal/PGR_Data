@@ -176,7 +176,7 @@ function XSkyTowerControl:_BuildSkillShareIndex(override, previewRatios)
             local ratios = previewRatios and (previewRatios[characterId] or table.empty) or self._Model:GetCharacterActiveSkillRatios(characterId)
             for skillId, ratio in pairs(ratios) do
                 -- 条件未满足的技能系数为0，不产生任何加成，也就不必建索引
-                if XTool.IsNumberValid(ratio) then
+                if ratio > 0 then
                     for _, target in ipairs(self:GetSkillTargetWorkPosList(skillId, location.FloorId, location.Index)) do
                         local key = self._Model:MakeWorkPosKey(target.FloorId, target.Index)
                         index[key] = index[key] or {}
@@ -269,7 +269,7 @@ end
 
 --region 技能条件重算（搬迁服务端算法，仅用于假设态预览）
 --- 角色到工位坐标的反查表
---- 通用角色可同时占多个工位、无法用单一坐标表达，故不建索引；查不到坐标的角色只有无条件技能能激活
+--- 未上岗或通用角色不建位置索引，无法确定技能作用范围，技能不激活
 ---@param override table 布局override，可空
 ---@return table<number, table> characterId -> { FloorId, Index }
 function XSkyTowerControl:_GetCharacterLocationMap(override)
@@ -452,21 +452,26 @@ end
 ---@param location { FloorId:number, Index:number } 未上工位或通用角色传nil
 ---@return table<number, number> skillId -> 万分比条件系数，未激活的技能不入表
 ---@return number[] dependentSkillIds
----@return boolean hasActiveConditionSkill 是否有已激活的非None独立技能（含零、负系数）
+---@return boolean hasActiveConditionSkill 是否有目标匹配且系数为正的非None独立技能
 function XSkyTowerControl:_CollectIndependentSkillRatios(characterId, location, override)
     local ratios = {}
     local dependentSkillIds = {}
     local hasActiveConditionSkill = false
+    if not location then
+        return ratios, dependentSkillIds, hasActiveConditionSkill
+    end
     for _, skillId in ipairs(self:GetCurCharacterSkillIds(characterId)) do
-        if XTool.IsNumberValid(skillId) and ratios[skillId] == nil then
+        if XTool.IsNumberValid(skillId) and ratios[skillId] == nil and self:_HasMatchingSkillTarget(skillId, location.FloorId, location.Index, override) then
             local conditionType = self:GetCharacterSkillConditionType(skillId)
             if conditionType == XMVCA.XSkyTower.SkillConditionType.OtherActiveCharacter then
                 dependentSkillIds[#dependentSkillIds + 1] = skillId
             else
                 local ratio = self:_GetIndependentSkillRatio(skillId, conditionType, location, override)
-                ratios[skillId] = ratio
-                if ratio ~= nil and conditionType ~= XMVCA.XSkyTower.SkillConditionType.None then
-                    hasActiveConditionSkill = true
+                if ratio and ratio > 0 then
+                    ratios[skillId] = ratio
+                    if conditionType ~= XMVCA.XSkyTower.SkillConditionType.None then
+                        hasActiveConditionSkill = true
+                    end
                 end
             end
         end
@@ -498,30 +503,25 @@ end
 ---@return boolean
 function XSkyTowerControl:_IsWorkPosMatchSkill(skillId, floorId, index, override)
     local workPosInfo = self:_GetWorkPosView(override, floorId, index)
-    if not workPosInfo then
+    if not workPosInfo or (workPosInfo.CharacterId or 0) <= 0 then
         return false
     end
     if workPosInfo.WorkType ~= self:GetCharacterSkillSectionType(skillId) then
         return false
     end
     local productIds = self:GetCharacterSkillProductIds(skillId)
-    -- 未配产品的技能不限定具体物品，工作类型对得上就算命中
-    if XTool.IsTableEmpty(productIds) then
-        return true
-    end
     for _, id in ipairs(productIds) do
-        if id == workPosInfo.ProductId then
+        if id == workPosInfo.ProductId or workPosInfo.ProductId == -1 then
             return true
         end
     end
     return false
 end
 
---- 技能在指定布局下是否生效：条件系数为正，且生效范围内至少有一个工位的工作对得上
----@param ratios table<number, number> 当前态取服务端结果，假设态取BuildPreviewSkillRatios结果里该角色那一份
+--- 自身技能检查自身，光环技能检查实际覆盖的员工
 ---@return boolean
-function XSkyTowerControl:_IsSkillEffectiveByRatios(skillId, floorId, index, override, ratios)
-    if not ratios or not XTool.IsNumberValid(ratios[skillId]) then
+function XSkyTowerControl:_HasMatchingSkillTarget(skillId, floorId, index, override)
+    if not floorId or not index then
         return false
     end
     for _, pos in ipairs(self:GetSkillTargetWorkPosList(skillId, floorId, index)) do
@@ -530,6 +530,14 @@ function XSkyTowerControl:_IsSkillEffectiveByRatios(skillId, floorId, index, ove
         end
     end
     return false
+end
+
+--- 技能在指定布局下是否生效：条件系数为正，且至少有一个实际目标匹配
+---@param ratios table<number, number> 当前态取服务端结果，假设态取BuildPreviewSkillRatios结果里该角色那一份
+---@return boolean
+function XSkyTowerControl:_IsSkillEffectiveByRatios(skillId, floorId, index, override, ratios)
+    local ratio = ratios and ratios[skillId]
+    return ratio ~= nil and ratio > 0 and self:_HasMatchingSkillTarget(skillId, floorId, index, override)
 end
 
 --endregion

@@ -8,6 +8,9 @@ function XUiTip:OnAwake()
     self:InitAutoScript()
     if self.TxtDescription then
         self.TxtDescription.onLinkClick = function(arg)
+            if XMVCA:IsUiBlocked(XEnumConst.UiBlockType.ItemTipLinkClick) then
+                return
+            end
             local urlId = tonumber(string.match(arg, "urlId=(.+)"))
             if urlId then
                 XFunctionManager.SkipInterface(urlId)

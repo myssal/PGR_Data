@@ -309,6 +309,10 @@ function XUiGridSkyTower3DWorkBench:InitDraggable(host)
         -- 3D工位每帧被重定位，故用Direct
         Mode = XEnumConst.CommonDrag.TriggerMode.Direct,
         CanDrag = function()
+            -- 引导期间禁止拖动
+            if XDataCenter.GuideManager.CheckIsInGuide() then
+                return false
+            end
             return self:CanDrag()
         end,
         GetPayload = function()

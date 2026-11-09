@@ -323,7 +323,17 @@ function XRegression4Agency:MarkBoostEntered()
     XEventManager.DispatchEvent(XEventId.EVENT_REGRESSION4_BOOST_ENTER)
 end
 
---- 助力入口红点：任一已解锁且未点击过跳转
+--- 助力问卷是否已完成
+---@param questId number
+---@return boolean
+function XRegression4Agency:IsBoostQuestAchieve(questId)
+    local surveyViewModel = self._Model:GetMainViewModel():GetProperty("_SurveyViewModel")
+    local cfg = self:GetSurveyCfgById(questId)
+    local taskId = surveyViewModel:GetSurveyTaskIdBySurveyId(questId) or cfg.TaskId
+    return XTool.IsNumberValid(taskId) and XDataCenter.TaskManager.CheckTaskFinished(taskId)
+end
+
+--- 助力入口红点：任一已解锁、未完成且未点击过跳转
 ---@return boolean
 function XRegression4Agency:CheckBoostQuestRedPoint()
     if not self:IsOpen() then
@@ -334,6 +344,7 @@ function XRegression4Agency:CheckBoostQuestRedPoint()
         local cfg = self:GetSurveyCfgById(questId)
         if cfg.ActivityId == activityId
                 and self:IsBoostQuestUnLock(cfg)
+                and not self:IsBoostQuestAchieve(questId)
                 and not self:IsBoostQuestClicked(questId) then
             return true
         end

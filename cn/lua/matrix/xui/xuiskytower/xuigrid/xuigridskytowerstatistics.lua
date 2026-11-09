@@ -80,6 +80,7 @@ function XUiGridSkyTowerStatistics:Refresh(productId, workType, data, titles, un
     self:ResetGridEnableAnimation()
     if self.ProductId ~= productId or self.WorkType ~= workType then
         self.RImgIcon:SetRawImage(self._Control:GetProductIcon(workType, productId))
+        self.ImgQualityBg:SetSprite(self._Control:GetProductQualityIcon(workType, productId))
         self.TxtName.text = self._Control:GetProductName(workType, productId)
     end
     self.ProductId = productId
@@ -92,7 +93,7 @@ function XUiGridSkyTowerStatistics:Refresh(productId, workType, data, titles, un
     self:RefreshProfit(data, true)
 end
 
--- 数据变更时只更新数值；图标、名称及列表布局在切页/格子复用时刷新
+-- 数据变更时只更新数值；图标、品质底板、名称及列表布局在切页/格子复用时刷新
 ---@param forceRefresh boolean|nil 格子复用时强制刷新标题和单位
 function XUiGridSkyTowerStatistics:RefreshProfit(data, forceRefresh)
     local digital = XMVCA.XSkyTower.Digital.One

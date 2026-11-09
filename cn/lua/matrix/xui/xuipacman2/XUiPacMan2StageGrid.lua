@@ -129,20 +129,26 @@ function XUiPacMan2StageGrid:UpdateTime()
     return false
 end
 
----不足24小时显示剩余时长；达到或超过24小时显示开放日期
+---不足24小时显示剩余时长；达到或超过24小时显示开放日期。
+---统一通过Text表中的格式配置生成解锁文案。
 ---@param unlockTime number 关卡开放时间戳
 ---@return string
 function XUiPacMan2StageGrid:GetUnlockText(unlockTime)
     local currentTime = XTime.GetServerNowTimestamp()
     local remainTime = unlockTime - currentTime
 
+    local timeText
+    local formatKey
+
     if remainTime < 86400 then
-        local timeText = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.CHATEMOJITIMER)
-        return XUiHelper.GetText("PacMan2UnlockCountdownFormat", timeText)
+        timeText = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.CHATEMOJITIMER)
+        formatKey = "PacMan2UnlockCountdownFormat"
+    else
+        timeText = XUiHelper.GetTimeMonthDay(unlockTime)
+        formatKey = "PacMan2UnlockDateFormat"
     end
 
-    local dateText = XUiHelper.GetTimeMonthDay(unlockTime)
-    return XUiHelper.GetText("PacMan2UnlockDateFormat", dateText)
+    return XUiHelper.GetText(formatKey, timeText)
 end
 
 function XUiPacMan2StageGrid:PlayAnimationStar()

@@ -4,6 +4,7 @@ local XUiSkyTowerWork = XLuaUiManager.Register(XLuaUi, "UiSkyTowerWork")
 
 --region 生命周期
 function XUiSkyTowerWork:OnAwake()
+    self._DefaultCharacterId = self._Control:GetIntClientConfigValue("DefaultCharacterId")
     self:RegisterUiEvents()
 end
 
@@ -168,7 +169,11 @@ function XUiSkyTowerWork:RefreshBonus()
         return
     end
     for workType, btn in pairs(self._TabWorkTypes) do
-        local bonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, workType)
+        local selectCharacterId = self._PanelRole:SelectCharacterId()
+        local characterId = XTool.IsNumberValid(selectCharacterId) and selectCharacterId or self._DefaultCharacterId
+        local workPosOverride = self._Control:MakeStaffPreviewOverride(characterId, self._FloorId, self._Index, workType, -1)
+        local previewRatios = self._Control:BuildPreviewSkillRatios(workPosOverride)
+        local bonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, workType, -1, workPosOverride, previewRatios)
         local hasBonus = not XTool.IsTableEmpty(bonusList)
         btn:SetSpriteVisible(hasBonus)
         if hasBonus then
@@ -191,7 +196,11 @@ function XUiSkyTowerWork:RefreshProductBonus()
     local panel = self._TabPanels[self._WorkType]
     local productId = panel and panel:GetSelectProductId()
     if XTool.IsNumberValid(productId) then
-        self.BonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, self._WorkType, productId)
+        local selectCharacterId = self._PanelRole:SelectCharacterId()
+        local characterId = XTool.IsNumberValid(selectCharacterId) and selectCharacterId or self._DefaultCharacterId
+        local workPosOverride = self._Control:MakeStaffPreviewOverride(characterId, self._FloorId, self._Index, self._WorkType, self:GetSelectProductId())
+        local previewRatios = self._Control:BuildPreviewSkillRatios(workPosOverride)
+        self.BonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, self._WorkType, productId, workPosOverride, previewRatios)
     end
     local hasBonus = not XTool.IsTableEmpty(self.BonusList)
     self.BtnBonusInfo.gameObject:SetActiveEx(hasBonus)

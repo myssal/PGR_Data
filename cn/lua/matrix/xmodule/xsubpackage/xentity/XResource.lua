@@ -46,6 +46,29 @@ function XResource:InitState()
     end
 end
 
+function XResource:RefreshDownloadedFilesForCompletionCheck()
+    -- 下载器已接管、等待暂停或用户已卸载时，不改缓存。
+    if self._TaskGroupBuilt or self._WaitPause or XLaunchDlcManager.HasUninstalledResId(self._Id) then
+        return
+    end
+    -- 已完成或仍在排队时，不改缓存。
+    local state = self._State
+    if state == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+        or state == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD then
+        return
+    end
+    local fileInfos = XMVCA.XSubPackage:GetSubIndexInfo()[self._Id]
+    if not fileInfos or not next(fileInfos) then return end
+    -- 检查完整文件清单（包括非视频文件）；有缺失就保持原状态和进度。
+    for _, info in pairs(fileInfos) do
+        if not XLaunchDlcManager.IsNameDownloaded(info[1]) then
+            return
+        end
+    end
+    self._DownSize = self:GetTotalSize()
+    self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+end
+
 function XResource:GetState()
     return self._State
 end

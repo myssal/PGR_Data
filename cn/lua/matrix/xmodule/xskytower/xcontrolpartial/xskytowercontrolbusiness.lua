@@ -4,7 +4,10 @@
 local XSkyTowerControl = XClassPartial('XSkyTowerControl')
 
 function XSkyTowerControl:InitBusiness()
+    self._SortLocalProductionEntryCb = handler(self, self.SortLocalProductionEntry)
+    self._SortLocalProductionStartEntryCb = handler(self, self.SortLocalProductionStartEntry)
     self._LocalProductionEntries = {}
+    self._LocalProductionStartEntries = {}
     self._LocalProductionEntryPool = {}
     self._LocalProductionChangedGroups = {}
     self._LocalProductionInputsDict = {}
@@ -12,12 +15,15 @@ end
 
 function XSkyTowerControl:ReleaseBusiness()
     self:StopSimulation()
+    self._SortLocalProductionEntryCb = nil
+    self._SortLocalProductionStartEntryCb = nil
     self._FoodIngredientsDict = nil
     self._FoodConsumesDict = nil
     self._ProductionStatistics = nil
     self._ProductionStatisticsDirty = nil
     self._ProductionCountsDirty = nil
     self._LocalProductionEntries = nil
+    self._LocalProductionStartEntries = nil
     self._LocalProductionEntryPool = nil
     self._LocalProductionChangedGroups = nil
     self._LocalProductionInputsDict = nil
@@ -218,9 +224,10 @@ function XSkyTowerControl:_UpdateActivityDataRequest(nowTime)
     if nowTime < self._NextActivityDataRequestTime then
         return
     end
-    -- 先推进请求时间，失败后等待下个周期，卡顿恢复也不连续补发
-    self._NextActivityDataRequestTime = nowTime + self._ActivityDataRequestInterval
-    self:RequestSettleToNow()
+    -- 实际发起请求后再推进时间，CD拦截时留到后续Tick重试，卡顿恢复也不连续补发
+    if self:RequestSettleToNow() then
+        self._NextActivityDataRequestTime = nowTime + self._ActivityDataRequestInterval
+    end
 end
 
 ---本轮开工所需材料；售卖按工位最大数量构造，制作按产品缓存配方
@@ -394,7 +401,14 @@ function XSkyTowerControl:CompleteLocalProduction(entry, changedGroups)
     return goldCount
 end
 
-local function SortLocalProductionEntry(a, b)
+function XSkyTowerControl:SortLocalProductionEntry(a, b)
+    return a.Key < b.Key
+end
+
+function XSkyTowerControl:SortLocalProductionStartEntry(a, b)
+    if a.Priority ~= b.Priority then
+        return a.Priority < b.Priority
+    end
     return a.Key < b.Key
 end
 
@@ -410,11 +424,13 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         return
     end
     local entries = self._LocalProductionEntries
+    local startEntries = self._LocalProductionStartEntries
     local changedGroups = self._LocalProductionChangedGroups
     local entryPool = self._LocalProductionEntryPool
     -- 事件同步回调可能再次推进生产；外层仍持有 entries 时，内层使用独立容器。
     if #entries > 0 then
         entries = {}
+        startEntries = {}
         changedGroups = {}
     end
     for key, workPos in pairs(infos) do
@@ -436,6 +452,7 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         entry.GroupId = groupId
         entry.WorkPos = workPos
         entry.Key = self:MakeWorkPosKey(floorId, index)
+        entry.Priority = self:GetProductPriority(workPos.WorkType, workPos.ProductId)
         entry.Cycle = cycle
         entry.Time = syncTime
         entry.Inputs = inputs
@@ -445,15 +462,19 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         entry.Running = workPos.State == XMVCA.XSkyTower.ServerWorkState.Normal and (not XTool.IsTableEmpty(workPos.ReservedInputs) or noInputRoundStarted)
         entry.Changed = false
         entries[#entries + 1] = entry
+        startEntries[#startEntries + 1] = entry
         currentTime = math.min(currentTime, syncTime)
         :: continue ::
     end
     if #entries == 0 then
         return
     end
-    table.sort(entries, SortLocalProductionEntry)
+    --按工位 Id 排序，用于出货
+    table.sort(entries, self._SortLocalProductionEntryCb)
+    --按产品优先级、工位 Id 排序，用于开工抢料
+    table.sort(startEntries, self._SortLocalProductionStartEntryCb)
     local goldCount = 0
-    self:StartLocalProductionRound(entries, currentTime, changedGroups)
+    self:StartLocalProductionRound(startEntries, currentTime, changedGroups)
     repeat
         local nextTime = nowTime
         for _, entry in ipairs(entries) do
@@ -475,7 +496,7 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
                 entry.Time = nextTime
             end
         end
-        self:StartLocalProductionRound(entries, nextTime, changedGroups)
+        self:StartLocalProductionRound(startEntries, nextTime, changedGroups)
         currentTime = nextTime
     until currentTime >= nowTime
 
@@ -506,6 +527,7 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         entry.ExtraRecipeInputs = nil
         entryPool[#entryPool + 1] = entry
         entries[i] = nil
+        startEntries[i] = nil
     end
     for groupId in pairs(changedGroups) do
         changedGroups[groupId] = nil
@@ -923,9 +945,9 @@ function XSkyTowerControl:InvalidateProductionCounts()
     self._ProductionCountsDirty = true
 end
 
----产销与收益统计，全部速率为每小时原始值；GoldSpeed按正常售卖工位的最大批次计算，供展示与任务使用
+---产销与收益统计，全部速率为每小时原始值；GoldSpeed按正常售卖工位的最大批次计算，供展示、任务与金币埋点使用
 ---CharacterSpeed随GoldSpeed换算；Products无前缀速率仍按正常工位本轮实际产销计算
----Theoretical前缀字段计入已安排的暂停、停工工位，仅供统计页展示理论能力；库存Count共用
+---Theoretical前缀字段计入已安排的暂停、停工工位，用于理论产能统计；库存Count共用
 ---返回由Control持有、原地更新的共享记录，调用方只读，展示时再取整
 ---@return table 分区Id -> { GoldSpeed, CharacterSpeed, TheoreticalGoldSpeed, TheoreticalCharacterSpeed, Products }
 function XSkyTowerControl:GetProductionStatistics()
@@ -959,7 +981,7 @@ function XSkyTowerControl:GetProductionStatistics()
     return statistics
 end
 
----退出玩法时每个已开放分区上报一次；与统计页一致，使用每小时理论速率的原始值
+---退出玩法时每个已开放分区上报一次；金币按页面的正常售卖工位满批收益，食材和食物按理论产销，均使用每小时原始值
 function XSkyTowerControl:RecordProductionStatistics()
     if not self._Model:IsOpen() then
         return
@@ -1001,7 +1023,7 @@ function XSkyTowerControl:RecordProductionStatistics()
             food_produce_speed = foodProduce,
             food_consume_speed = foodConsume,
             food_change_speed = foodChange,
-            gold_produce_speed = groupData.TheoreticalGoldSpeed,
+            gold_produce_speed = groupData.GoldSpeed,
         }
     end
     CS.XRecord.Record(record, "1000052", "SkyTowerProductionSpeed")
@@ -1413,7 +1435,7 @@ function XSkyTowerControl:GetStopTipTitleAndContent(floorId, index)
             local returnTip = ""
             for _, consume in ipairs(returnInputs) do
                 local consumeWorkType = self:_GetWorkTypeByProductType(consume.ProductType)
-                returnTip = string.format("%s%s*%s ", returnTip, self:GetProductName(consumeWorkType, consume.ProductId), consume.Count)
+                returnTip = string.format("%s%s*%s", returnTip, self:GetProductName(consumeWorkType, consume.ProductId), consume.Count)
             end
             content = self:GetClientConfigValue(key, configIndex + 1)
             content = string.format(content, name, returnTip)

@@ -93,8 +93,11 @@ function XUiPanelSkyTowerActivityAsset:Refresh(itemIds)
         end
     end
     
-    self.PanelSpecialTool.gameObject:SetActiveEx(self.PanelSpecialTool3.gameObject.activeSelf or self.PanelSpecialTool2.gameObject.activeSelf or
-            self.PanelSpecialTool1.gameObject.activeSelf)
+    -- PanelSpecialTool 可能绑定到货币栏根节点，余额刷新不能覆盖宿主的拖动隐藏状态。
+    if self.PanelSpecialTool.gameObject ~= self.GameObject then
+        self.PanelSpecialTool.gameObject:SetActiveEx(self.PanelSpecialTool3.gameObject.activeSelf or self.PanelSpecialTool2.gameObject.activeSelf or
+                self.PanelSpecialTool1.gameObject.activeSelf)
+    end
 
     for i, itemId in ipairs(self.ItemIds) do
         local count = self._Control:GetItemCount(itemId)

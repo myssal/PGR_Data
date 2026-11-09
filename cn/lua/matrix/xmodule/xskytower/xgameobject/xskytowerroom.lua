@@ -947,6 +947,7 @@ function XSkyTowerRoom:UpdateEventFurniture(isFinish)
         local binder = effectGo.transform:GetComponent(typeof(CS.XMaterialAnimation3StepRendererMuteBinder))
         if binder then
             binder.TargetModel = eventFurniture.gameObject
+            binder.IsRemoveImmediately = true
         end
         effectGo:SetActiveEx(false)
         effectGo:SetActiveEx(true)
@@ -955,7 +956,9 @@ function XSkyTowerRoom:UpdateEventFurniture(isFinish)
         end
         self._FxEventFurnitureGo = effectGo
         self._FxEventFurnitureNode = eventFurniture
+        XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_HIDE_UI, true)
         self._DestoryFxTimer = XScheduleManager.ScheduleOnce(function()
+            XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_HIDE_UI, false)
             if XTool.UObjIsNil(effectGo) then
                 return
             end
@@ -985,6 +988,7 @@ function XSkyTowerRoom:ShowLockFurnitureEffect(index)
     local binder = effectGo.transform:GetComponent(typeof(CS.XMaterialAnimation3StepRendererMuteBinder))
     if binder then
         binder.TargetModel = model.gameObject
+        binder.IsRemoveImmediately = true
     end
     effectGo:SetActiveEx(false)
     effectGo:SetActiveEx(true)

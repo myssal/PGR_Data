@@ -22,6 +22,7 @@ XClassPartialRequire("XModule/XSkyTower/XControlPartial/XSkyTowerControlTask", "
 
 function XSkyTowerControl:OnInit()
     self:AddUiBlock(XEnumConst.UiBlockType.ItemTipGet)
+    self:AddUiBlock(XEnumConst.UiBlockType.ItemTipLinkClick)
     self._UiCommonSortingOrder = 0
     XMVCA.XSkyTower:SetInActivity(true)
     self:InitScene()

@@ -62,7 +62,7 @@
             "收银台库存已满",
             "收银台货币<color=#b55252>已满</color>，员工无法立即酬宾！\\n是否继续酬宾【<color=#b55252>%s</color>】？\\n（收银台存储货币小于上限后，员工将继续酬宾工作）",
             "库存已满",
-            "【<color=#b55252>%s</color>】库存<color=#b55252>已满</color>，员工无法立即工作！\\n是否继续选择订购【<color=#b55252>%s</color>】?\\n（其库存小于上限后，员工再开始工作）"
+            "【<color=#b55252>%s</color>】库存<color=#b55252>已满</color>，员工无法立即工作！\\n是否继续选择【<color=#b55252>%s</color>】?\\n（其库存小于上限后，员工再开始工作）"
         ]
     },
     {
@@ -753,7 +753,7 @@
     {
         "Key": "ActivityDataRequestInterval",
         "Values": [
-            36000
+            3600
         ]
     },
     {
@@ -1084,7 +1084,7 @@
     {
         "Key": "DestoryFxEventFurnitureTime",
         "Values": [
-            5000
+            4000
         ]
     },
     {
@@ -1146,6 +1146,12 @@
         "Key": "CommonColonFormat",
         "Values": [
             "%s:%s"
+        ]
+    },
+    {
+        "Key": "DefaultCharacterId",
+        "Values": [
+            43
         ]
     }
 ]

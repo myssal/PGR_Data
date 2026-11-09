@@ -42,7 +42,6 @@ end
 
 function XSkyTowerModel:ClearPrivate()
     self:ConfigClearPrivate()
-    self:UpdateEntranceTime()
 end
 
 function XSkyTowerModel:ResetAll()
@@ -143,11 +142,13 @@ function XSkyTowerModel:UpdateSkyTowerLv(level)
     self.ClientRun:UpdateUnlockProduct()
 end
 
-function XSkyTowerModel:UpdateSkyTowerLvLoginIn(activityId, level)
+function XSkyTowerModel:UpdateSkyTowerLoginData(notifyData)
     self._DataDb = {}
-    self._DataDb.ActivityId = activityId
-    self._DataDb.SkyTowerLv = level
-    self:UpdateActivityId(activityId)
+    self._DataDb.ActivityId = notifyData.ActivityId
+    self._DataDb.SkyTowerLv = notifyData.Level
+    self._DataDb.GoldItemCount = notifyData.GoldItemCount
+    self._DataDb.PerformInfos = notifyData.PerformInfos
+    self:UpdateActivityId(notifyData.ActivityId)
 end
 
 --- 金币数量更新（SkyTowerFloorUpLevelResponse.Result回带剩余金币）

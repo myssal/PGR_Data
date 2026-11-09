@@ -3938,5 +3938,6 @@ XEnumConst = {
     },
     UiBlockType = {
         ItemTipGet = 1, --玩法屏蔽道具Tip的跳转按钮
+        ItemTipLinkClick = 2, --玩法屏蔽道具Tip的富文本链接点击
     },
 }
