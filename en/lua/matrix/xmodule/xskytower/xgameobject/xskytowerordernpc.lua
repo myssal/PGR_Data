@@ -13,13 +13,10 @@ end
 
 function XSkyTowerOrderNpc:Born(bornCb)
     XSkyTowerChar.Born(self, bornCb)
-    self:GetRoom():TryRemoveCustomer(self:GetNpcId())
-end
-
-function XSkyTowerOrderNpc:Show()
-    XSkyTowerChar.Show(self)
-    --处理旋转/位移/缩放
-    self:InitCharTransform()
+    if not self:IsReleased() then
+        -- 订单角色出场时移除同 NpcId 的普通顾客，避免重复出现；不是回收自己。
+        self:GetRoom():TryRemoveCustomer(self:GetNpcId())
+    end
 end
 
 --跟角色Id绑定属性初始化
@@ -28,25 +25,9 @@ function XSkyTowerOrderNpc:InitData()
     self._AnimationList = template.Anim
 end
 
-function XSkyTowerOrderNpc:GetAssetPath()
-    local npcId = self:GetNpcId()
-    if not XTool.IsNumberValid(npcId) then
-        return
-    end
-    return self._Model:GetNpcModelUrl(npcId)
-end
-
 function XSkyTowerOrderNpc:GetNpcId()
     local template = self._Model:GetOrderModelConfig(self._Id)
     return template and template.NpcId or 0
-end
-
-function XSkyTowerOrderNpc:GetControllerPath()
-    local npcId = self:GetNpcId()
-    if not XTool.IsNumberValid(npcId) then
-        return
-    end
-    return self._Model:GetNpcControllerUrl(npcId)
 end
 
 function XSkyTowerOrderNpc:GetObjName()
@@ -61,14 +42,27 @@ function XSkyTowerOrderNpc:OnClick()
 end
 
 function XSkyTowerOrderNpc:InitCharTransform()
-    self._Transform.position = self._BasePoint.position
-    self._Transform.rotation = self._BasePoint.rotation
+    if XTool.UObjIsNil(self._BasePoint) then
+        return
+    end
+    local positionX, positionY, positionZ = self._BasePoint:GetPosition()
+    self._Transform:SetPosition(positionX, positionY, positionZ)
+    -- 挂点与模型的父节点可能不同，按世界旋转对齐。
+    local rotation = self._BasePoint.rotation
+    self._Transform:SetRotation(rotation.x, rotation.y, rotation.z, rotation.w)
 end
 
 --加载进入时播放
 function XSkyTowerOrderNpc:PlayBehaviour()
-    local behaviorId = self:GetOrderNpcBehaviourId(XMVCA.XSkyTower.PerformState.NotStart)
-    XLuaBehaviorManager.PlayId(behaviorId, self._Agent)
+    -- 无模型期间订单仍会推进，重新获取模型时按最新状态恢复。
+    local state = self._OwnControl:GetState(self._Id)
+    self:ChangeState(state)
+end
+
+---订单角色始终使用订单出生挂点，不使用模型当前位置。
+---@return UnityEngine.Transform|nil
+function XSkyTowerOrderNpc:GetVisibilityTransform()
+    return self._BasePoint
 end
 
 function XSkyTowerOrderNpc:GetOrderNpcBehaviourId(state)
@@ -82,7 +76,23 @@ function XSkyTowerOrderNpc:GetActionId(index)
 end
 
 function XSkyTowerOrderNpc:ChangeState(state)
-    XLuaBehaviorManager.PlayId(self:GetOrderNpcBehaviourId(state), self._Agent)
+    if self:IsReleased() then
+        return
+    end
+    self._State = state
+    if not self:Exist() or self:IsHide() then
+        if state == XMVCA.XSkyTower.PerformState.Finish then
+            self:Dispose()
+        end
+        return
+    end
+    self:PlayBehaviorId(self:GetOrderNpcBehaviourId(state))
+end
+
+function XSkyTowerOrderNpc:OnModelPooled()
+    if self._State == XMVCA.XSkyTower.PerformState.Finish and not self:IsReleased() then
+        self:Dispose()
+    end
 end
 
 function XSkyTowerOrderNpc:IsNeedClick()
@@ -90,7 +100,15 @@ function XSkyTowerOrderNpc:IsNeedClick()
 end
 
 function XSkyTowerOrderNpc:Dispose()
-    self:GetRoom():ReleaseOrderNpc()
+    if self:IsReleased() then
+        return
+    end
+    local room = self:GetRoom()
+    if room and room._OrderNpc == self then
+        room:ReleaseOrderNpc()
+    else
+        self:Release()
+    end
 end
 
 function XSkyTowerOrderNpc:GetRandomBubbleText()

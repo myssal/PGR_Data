@@ -69,6 +69,14 @@ function XSkyTowerAgency:InitEnum()
     --endregion
 
     --region 角色与技能
+    -- 角色模型生命周期状态
+    self.NpcModelState = {
+        Active = 1, -- 正在使用
+        Pool = 2, -- 已入池
+        DestroyQueued = 3, -- 等待分帧销毁
+        DestroyPending = 4, -- 等待下一帧安全销毁
+        Destroyed = 5, -- 已销毁
+    }
     -- 技能标签类型（SkyTowerSkillType表的Type）
     self.SkillTabType = {
         Collect = 1, -- 采集

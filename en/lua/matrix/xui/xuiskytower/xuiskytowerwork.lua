@@ -249,6 +249,10 @@ end
 
 -- 显示备材/制作/销售界面
 function XUiSkyTowerWork:ShowTabView()
+    if self._AppointWorkType ~= XMVCA.XSkyTower.WorkType.None and self._WorkType ~= self._AppointWorkType then
+        self._WorkType = self._AppointWorkType
+        self.TabBtnGroup:SelectIndex(self._WorkType)
+    end
     self:RefreshViewState(true, false, false)
 end
 

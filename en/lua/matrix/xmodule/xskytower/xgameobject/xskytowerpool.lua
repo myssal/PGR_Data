@@ -74,9 +74,9 @@ function XSkyTowerPool:AttachModel(model, parent)
         return
     end
     model.transform:SetParent(parent, false)
-    model.transform.localPosition = Vector3.zero
-    model.transform.localEulerAngles = Vector3.zero
-    model.transform.localScale = Vector3.one
+    model.transform:SetLocalPosition(0, 0, 0)
+    model.transform:SetLocalRotation(0, 0, 0)
+    model.transform:SetLocalScale(1, 1, 1)
     model.gameObject:SetActiveEx(true)
 end
 
