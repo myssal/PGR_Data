@@ -133,39 +133,77 @@ function XSkyTowerRoom:TryWorking()
     self:RefreshWorkRoles()
 end
 
-function XSkyTowerRoom:RefreshWorkRoles()
+---@param index number|nil 本地生产更新的工位，不传则刷新整层
+function XSkyTowerRoom:RefreshWorkRoles(index)
     if not self._WorkRolesReady or not self:IsInBusinessScene() or not self:Exist() or XTool.UObjIsNil(self._CharacterRoot) then
         return
     end
-    local assignments = {}
-    for index, workPos in ipairs(self._Model:GetFloorWorkPosInfos(self._FloorId) or table.empty) do
-        if not self._OwnControl:IsWorkPosFree(self._FloorId, index) then
-            assignments[index] = {
-                CharacterId = workPos.CharacterId,
-                Index = index,
-                WorkType = workPos.WorkType,
-                State = self._OwnControl:GetWorkState(self._FloorId, index),
-            }
-        end
-    end
-    -- 先撤下换人或清空的工位，再分配，通用员工不按角色Id合并
-    for index, old in pairs(self._WorkAssignments) do
-        local assignment = assignments[index]
-        if not assignment or assignment.CharacterId ~= old.CharacterId then
+    local assignments = self._WorkAssignments
+    if index then
+        local workPos = self._Model:GetFloorWorkPosInfo(self._FloorId, index)
+        local isFree = not workPos or self._OwnControl:IsWorkPosFree(self._FloorId, index)
+        local old = assignments[index]
+        if old and (isFree or old.CharacterId ~= workPos.CharacterId) then
             self:UnAssignWork(old.CharacterId, index)
         end
-    end
-    local previous = self._WorkAssignments
-    self._WorkAssignments = assignments
-    for index, assignment in pairs(assignments) do
-        local old = previous[index]
-        local role = self:GetCharacterModel(assignment.CharacterId, index)
-        if not old or old.CharacterId ~= assignment.CharacterId or old.WorkType ~= assignment.WorkType
-            or not role or (not role:Exist() and not role:IsLoading()) then
-            self:AssignWork(assignment.CharacterId, assignment.WorkType, index)
-        elseif old.State ~= assignment.State then
-            self:ChangeStaffState(assignment.CharacterId, assignment.State, index)
+        if isFree then
+            assignments[index] = nil
+            return
         end
+        local assignment = self:_UpdateWorkAssignment(index, workPos)
+        self:_ApplyWorkAssignment(index, assignment)
+        return
+    end
+
+    local workPosInfos = self._Model:GetFloorWorkPosInfos(self._FloorId) or table.empty
+    -- 先撤下换人或清空的工位，再分配，通用员工不按角色Id合并。
+    for workIndex, old in pairs(assignments) do
+        local workPos = workPosInfos[workIndex]
+        local isFree = not workPos or self._OwnControl:IsWorkPosFree(self._FloorId, workIndex)
+        if isFree or workPos.CharacterId ~= old.CharacterId then
+            self:UnAssignWork(old.CharacterId, workIndex)
+        end
+        if isFree then
+            assignments[workIndex] = nil
+        end
+    end
+    -- 原地更新全部记录后再触发角色操作，加载回调始终读取本轮完整分配。
+    for workIndex, workPos in ipairs(workPosInfos) do
+        if not self._OwnControl:IsWorkPosFree(self._FloorId, workIndex) then
+            self:_UpdateWorkAssignment(workIndex, workPos)
+        end
+    end
+    for workIndex, assignment in pairs(assignments) do
+        self:_ApplyWorkAssignment(workIndex, assignment)
+    end
+end
+
+---@param workPos XSkyTowerWorkPosInfoProtocol
+function XSkyTowerRoom:_UpdateWorkAssignment(index, workPos)
+    local assignment = self._WorkAssignments[index]
+    if not assignment then
+        assignment = { Index = index }
+        self._WorkAssignments[index] = assignment
+    end
+    local state = self._OwnControl:GetWorkState(self._FloorId, index)
+    assignment.NeedsAssign = assignment.CharacterId ~= workPos.CharacterId or assignment.WorkType ~= workPos.WorkType
+    assignment.NeedsStateChange = assignment.State ~= state
+    assignment.CharacterId = workPos.CharacterId
+    assignment.WorkType = workPos.WorkType
+    assignment.State = state
+    return assignment
+end
+
+function XSkyTowerRoom:_ApplyWorkAssignment(index, assignment)
+    local needsAssign = assignment.NeedsAssign
+    local needsStateChange = assignment.NeedsStateChange
+    assignment.NeedsAssign = false
+    assignment.NeedsStateChange = false
+    local role = self:GetCharacterModel(assignment.CharacterId, index)
+    if needsAssign or not role or role:IsReleased() then
+        self:AssignWork(assignment.CharacterId, index)
+    elseif needsStateChange then
+        self:ChangeStaffState(assignment.CharacterId, assignment.State, index)
     end
 end
 
@@ -193,6 +231,11 @@ function XSkyTowerRoom:TryLoadIndent()
     if not self:Exist() or not self:IsInBusinessScene() or XTool.UObjIsNil(self._CharacterRoot) then
         return
     end
+    -- 无模型时无法播放退场树，不能让已完成订单占住下一张订单的位置。
+    if self._OrderNpc and self._OwnControl:IsFinish(self._OrderNpc:GetId()) and not self._OrderNpc:Exist() then
+        self._OrderNpc:DisposeImmediately()
+        self._OrderNpc = nil
+    end
     local performId = self._OwnControl:GetRunningIndentId(self._FloorId)
     if not XTool.IsNumberValid(performId) or self._OwnControl:IsFinish(performId) then
         return
@@ -203,15 +246,9 @@ function XSkyTowerRoom:TryLoadIndent()
             return
         end
         if self._OrderNpc:GetId() == performId then
-            if self._OrderNpc:IsLoading() then
-                return
-            end
-            if self._OrderNpc:Exist() then
-                if self._OrderNpc:IsHide() then
-                    self._OrderNpc:Show()
-                end
-                return
-            end
+            -- Show 只解除业务隐藏；离屏时由加载器决定何时重新获取模型。
+            self._OrderNpc:Show()
+            return
         end
     end
     self:LoadOrderNpc(performId)
@@ -271,7 +308,6 @@ function XSkyTowerRoom:GetObjName()
 end
 
 function XSkyTowerRoom:Release()
-    self.Super.Release(self)
     for _, role in pairs(self._CharacterMap) do
         role:Release()
     end
@@ -288,6 +324,7 @@ function XSkyTowerRoom:Release()
     if self._FloorGroupPerform then
         self._FloorGroupPerform:Release()
     end
+    self.Super.Release(self)
 
     self._WorkModel = {}
     self._WorkModelUrl = {}
@@ -326,7 +363,7 @@ function XSkyTowerRoom:StartBusiness()
     self:TryWorking()
     if not self._FocusHidden then
         for index, role in pairs(self._CharacterMap) do
-            if self._WorkAssignments[index] and role:Exist() and role:IsHide() then
+            if self._WorkAssignments[index] then
                 role:Show()
             end
         end
@@ -388,9 +425,9 @@ function XSkyTowerRoom:LoadCharacter(characterId, onLoadCb, index)
     if role and role:IsLoading() then
         return
     end
-    if not role or not role:Exist() then
+    if not role or role:IsReleased() then
         local previous = self._CharacterMap[index]
-        if previous and not previous:IsLoading() then
+        if previous then
             previous:DisposeImmediately()
         end
         role = self._OwnControl:AddEntity(XSkyTowerRole, self._CharacterRoot, characterId, self._FloorId, index)
@@ -451,11 +488,10 @@ end
 
 --- 分配工作
 ---@param characterId number
----@param workType number 区域类型（与工位WorkType数值一致）
 ---@param index number 工位下标
 ---@param onLoadCb function 只有未加载时才会执行
 ---@return void
-function XSkyTowerRoom:AssignWork(characterId, workType, index, onLoadCb)
+function XSkyTowerRoom:AssignWork(characterId, index, onLoadCb)
     if not XTool.IsNumberValid(characterId) then
         return
     end
@@ -502,13 +538,12 @@ function XSkyTowerRoom:UnAssignWork(characterId, index)
     if not XTool.IsNumberValid(characterId) then
         return
     end
-    local exist = self:IsStaffInRoom(characterId, index)
-    if not exist then
+    local role = self:GetCharacterModel(characterId, index)
+    if not role then
         return
     end
-    local role = self:GetCharacterModel(characterId, index)
-    role:UnAssignWork()
     self._PointsMap[role:GetWorkPosIndex()] = nil
+    role:UnAssignWork()
 end
 
 --- 员工状态改变
@@ -519,11 +554,11 @@ function XSkyTowerRoom:ChangeStaffState(characterId, state, index)
     if not XTool.IsNumberValid(characterId) then
         return
     end
-    local exist = self:IsStaffInRoom(characterId, index)
-    if not exist then
+    local role = self:GetCharacterModel(characterId, index)
+    if not role then
         return
     end
-    self:GetCharacterModel(characterId, index):ChangeState(state)
+    role:ChangeState(state)
 end
 
 ---@return UnityEngine.Transform
@@ -676,7 +711,7 @@ function XSkyTowerRoom:RecycleWorkModel(index)
     self._WorkbenchPool:RecycleModel(modelUrl, model)
 end
 
-function XSkyTowerRoom:UpdateWork(floorId, index)
+function XSkyTowerRoom:UpdateWork(floorId, index, isProductionOnly)
     if self._FloorId ~= floorId or not self:Exist() then
         return
     end
@@ -689,7 +724,8 @@ function XSkyTowerRoom:UpdateWork(floorId, index)
     else
         self:LoadWorkModels()
     end
-    self:RefreshWorkRoles()
+    -- 本地换批只检查对应工位；调整布局仍按整层先撤下、再分配。
+    self:RefreshWorkRoles(isProductionOnly and index or nil)
 end
 
 ---@param uiTransform UnityEngine.Transform
@@ -746,26 +782,26 @@ function XSkyTowerRoom:LoadOrderNpc(id)
 end
 
 --- 改变订单NPC状态
+---@param performId number 订单Id
 ---@param state number
-function XSkyTowerRoom:ChangeIndentNpcState(state)
-    if not self._OrderNpc then
+function XSkyTowerRoom:ChangeIndentNpcState(performId, state)
+    -- 奖励表现回调可能晚于下一张订单加载，只更新本次完成的订单。
+    local orderNpc = self._OrderNpc
+    if not orderNpc or orderNpc:GetId() ~= performId then
         return
     end
 
-    self._OrderNpc:ChangeState(state)
+    orderNpc:ChangeState(state)
 end
 
 function XSkyTowerRoom:ReleaseOrderNpc()
-    if self._OrderNpc then
-        self._OrderNpc:Release()
-    end
+    local orderNpc = self._OrderNpc
     self._OrderNpc = nil
+    if orderNpc then
+        orderNpc:Release()
+    end
 
     self:TryLoadIndent()
-end
-
-function XSkyTowerRoom:GetOrderNpcModel()
-    return self._OrderNpc and self._OrderNpc:GetTransform() or nil
 end
 
 function XSkyTowerRoom:LoadPerformer(performerId, floorId)
@@ -914,7 +950,7 @@ function XSkyTowerRoom:RestoreFocusHidden()
         self._UiObj.Furniture.gameObject:SetActiveEx(true)
     end
     for index, role in pairs(self._CharacterMap or table.empty) do
-        if self:IsInBusinessScene() and self._WorkAssignments[index] and role:Exist() then
+        if self:IsInBusinessScene() and self._WorkAssignments[index] then
             role:Show()
         end
     end

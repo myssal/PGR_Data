@@ -1,5 +1,4 @@
 
-local CsVector3 = CS.UnityEngine.Vector3
 
 ---@class XSkyTowerIScene : XEntity 通天塔场景接口
 ---@field _GameObject UnityEngine.GameObject 模型
@@ -150,9 +149,9 @@ function XSkyTowerIScene:TryResetTransform(transform)
     if XTool.UObjIsNil(transform) then
         return false
     end
-    transform.localPosition       = CsVector3.zero
-    transform.localEulerAngles    = CsVector3.zero
-    transform.localScale          = CsVector3.one
+    transform:SetLocalPosition(0, 0, 0)
+    transform:SetLocalRotation(0, 0, 0)
+    transform:SetLocalScale(1, 1, 1)
     return true
 end
 

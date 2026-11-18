@@ -6,17 +6,12 @@ local XSkyTowerChar = require("XModule/XSkyTower/XGameObject/XSkyTowerChar")
 ---@field _OwnControl XSkyTowerControl
 local XSkyTowerPerformer = XClass(XSkyTowerChar, "XSkyTowerPerformer")
 
+local LoadState = 1
+local ExitState = 4
+
 function XSkyTowerPerformer:SetPerform(perform)
     ---@type XSkyTowerPerform
     self._Perform = perform
-end
-
-function XSkyTowerPerformer:GetAssetPath()
-    return self._Model:GetNpcModelUrl(self:GetNpcId())
-end
-
-function XSkyTowerPerformer:GetControllerPath()
-    return self._Model:GetNpcControllerUrl(self:GetNpcId())
 end
 
 function XSkyTowerPerformer:GetNpcId()
@@ -37,20 +32,34 @@ function XSkyTowerPerformer:GetBehaviourId(state)
     return template and template.PerformBehaviorIds[state] or ""
 end
 
-function XSkyTowerPerformer:ChangeState(state)
-    if self._State == state then
+function XSkyTowerPerformer:ChangeState(state, forceReplay)
+    if self:IsReleased() then
         return
     end
-    if XTool.UObjIsNil(self._GameObject) then
-        return
-    end
+    local previous = self._State
     self._State = state
-    XLuaBehaviorManager.PlayId(self:GetBehaviourId(state), self._Agent)
+    if not self:Exist() or self:IsHide() then
+        if state == ExitState then
+            self:Dispose()
+        end
+        return
+    end
+    if previous == state and not forceReplay then
+        return
+    end
+    self:PlayBehaviorId(self:GetBehaviourId(state))
+end
+
+function XSkyTowerPerformer:OnModelPooled()
+    if self._State == ExitState and not self:IsReleased() then
+        self:Dispose()
+    end
 end
 
 function XSkyTowerPerformer:SetTransform(x, y, z, rX, rY, rZ)
     self._PosX, self._PosY, self._PosZ = x, y, z
     self._RotX, self._RotY, self._RotZ = rX, rY, rZ
+    self._NpcLoader:InvalidateCharacterPosition(self)
 end
 
 function XSkyTowerPerformer:InitCharTransform()
@@ -59,20 +68,34 @@ function XSkyTowerPerformer:InitCharTransform()
 end
 
 function XSkyTowerPerformer:PlayBehaviour()
-    self:ChangeState(1)
+    self:ChangeState(self._State or LoadState, true)
+end
+
+---演员始终按演出配置的出生位置检测显隐。
+---@return number|nil x
+---@return number|nil y
+---@return number|nil z
+function XSkyTowerPerformer:GetVisibilityPosition()
+    return self._PosX, self._PosY, self._PosZ
 end
 
 function XSkyTowerPerformer:Born(bornCb)
     XSkyTowerChar.Born(self, bornCb)
 
-    self:GetRoom():TryRemoveCustomer(self:GetNpcId())
+    if not self:IsReleased() then
+        self:GetRoom():TryRemoveCustomer(self:GetNpcId())
+    end
 end
 
 function XSkyTowerPerformer:Dispose()
-    if not self._OwnControl or not self._Perform then
+    if self:IsReleased() or not self._OwnControl or not self._Perform then
         return
     end
-    self._Perform:RemoveActor(self:GetId())
+    if self._Perform._Actors[self:GetId()] == self then
+        self._Perform:RemoveActor(self:GetId())
+    else
+        self:Release()
+    end
 end
 
 function XSkyTowerPerformer:SetBubbleTextList(dialogId)

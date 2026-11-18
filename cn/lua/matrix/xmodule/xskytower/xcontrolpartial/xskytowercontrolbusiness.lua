@@ -230,21 +230,29 @@ function XSkyTowerControl:_UpdateActivityDataRequest(nowTime)
     end
 end
 
----本轮开工所需材料；售卖按工位最大数量构造，制作按产品缓存配方
+---本轮开工所需材料；售卖按工位缓存最大数量，制作按产品缓存配方
 ---返回的列表及条目只读；售卖预扣另建实际数量列表，制作与快照可共用配方引用
 function XSkyTowerControl:GetLocalProductionInputs(workPos, floorId, index)
     local workType = workPos.WorkType
     local workTypes = XMVCA.XSkyTower.WorkType
-    if workType == workTypes.Sale then
-        return { { ProductType = XMVCA.XSkyTower.ProductType.Food, ProductId = workPos.ProductId, Count = self:GetMaxSaleCount(floorId, index) } }
-    end
-    if workType ~= workTypes.Food then
+    if workType ~= workTypes.Sale and workType ~= workTypes.Food then
         return table.empty
     end
     local inputsDict = self._LocalProductionInputsDict[workType]
     if not inputsDict then
         inputsDict = {}
         self._LocalProductionInputsDict[workType] = inputsDict
+    end
+    if workType == workTypes.Sale then
+        local key = self:MakeWorkPosKey(floorId, index)
+        local inputs = inputsDict[key]
+        local count = self:GetMaxSaleCount(floorId, index)
+        if not inputs or inputs[1].ProductId ~= workPos.ProductId or inputs[1].Count ~= count then
+            -- 产品或上限变化时替换整份只读列表，不能修改仍被调用方持有的旧列表。
+            inputs = { { ProductType = XMVCA.XSkyTower.ProductType.Food, ProductId = workPos.ProductId, Count = count } }
+            inputsDict[key] = inputs
+        end
+        return inputs
     end
     local productId = workPos.ProductId
     local inputs = inputsDict[productId]
@@ -516,7 +524,8 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
     end
     for _, entry in ipairs(entries) do
         if entry.Changed then
-            XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, entry.FloorId, entry.Index)
+            -- 本地换批只改变生产状态和预扣，保留技能覆盖索引，统计仍由工位事件刷新。
+            XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, entry.FloorId, entry.Index, true)
         end
     end
     for i = #entries, 1, -1 do

@@ -6,22 +6,6 @@ local XSkyTowerChar = require("XModule/XSkyTower/XGameObject/XSkyTowerChar")
 ---@field
 local XSkyTowerCustomer = XClass(XSkyTowerChar, "XSkyTowerCustomer")
 
-function XSkyTowerCustomer:GetAssetPath()
-    local npcId = self:GetNpcId()
-    if not XTool.IsNumberValid(npcId) then
-        return
-    end
-    return self._Model:GetNpcModelUrl(npcId)
-end
-
-function XSkyTowerCustomer:GetControllerPath()
-    local npcId = self:GetNpcId()
-    if not XTool.IsNumberValid(npcId) then
-        return
-    end 
-    return self._Model:GetNpcControllerUrl(npcId)
-end
-
 function XSkyTowerCustomer:GetNpcId()
     return self._Model:GetCustomerNpcId(self._Id)
 end
@@ -43,26 +27,41 @@ function XSkyTowerCustomer:SetBornPoint(point, redPoint, greenPoint)
     self._BornPoint = point
     self._RedPoint = redPoint
     self._GreedPoint = greenPoint
+    self._NpcLoader:InvalidateCharacterPosition(self)
 end
 
 --立即释放
 function XSkyTowerCustomer:Dispose()
-    self:GetRoom():RemoveCustomerByEntity(self)
+    if not self:IsReleased() then
+        self:GetRoom():RemoveCustomerByEntity(self)
+    end
 end
 
 function XSkyTowerCustomer:InitCharTransform()
-    if self._BornPoint then
-        self._Transform.position = self._BornPoint
+    -- 重新获取模型后重播行为树，顾客从出生点重新开始。
+    local position = self._BornPoint
+    if position then
+        self._Transform:SetPosition(position.x, position.y, position.z)
     end
 
-    --改变朝向
-    local target = CS.UnityEngine.Quaternion.LookRotation(CS.UnityEngine.Vector3.back)
-    self._Transform.rotation = target
+    -- 面向世界坐标后方，与 LookRotation(Vector3.back) 一致。
+    self._Transform:SetEulerRotation(0, 180, 0)
     self:TryAddNavMeshAgent()
 end
 
+---顾客始终按出生点检测显隐，与当前行走位置无关。
+---@return number|nil x
+---@return number|nil y
+---@return number|nil z
+function XSkyTowerCustomer:GetVisibilityPosition()
+    local point = self._BornPoint
+    if point then
+        return point.x, point.y, point.z
+    end
+end
+
 function XSkyTowerCustomer:PlayBehaviour()
-    XLuaBehaviorManager.PlayId(self:GetBehaviourId(), self._Agent)
+    self:PlayBehaviorId(self:GetBehaviourId())
 end
 
 function XSkyTowerCustomer:DoSetGreenPoint()

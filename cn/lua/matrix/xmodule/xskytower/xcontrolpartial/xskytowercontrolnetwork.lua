@@ -25,7 +25,7 @@ function XSkyTowerControl:OnPerformFinish(performId, func)
     local room = self:GetPerformRoom(performId)
     if room then
         if self:IsIndent(performId) then
-            room:ChangeIndentNpcState(finish)
+            room:ChangeIndentNpcState(performId, finish)
         elseif self:IsPerform(performId) then
             room:StopPerformance()
         elseif self:IsFloorGroupPerform(performId) then

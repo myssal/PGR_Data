@@ -135,6 +135,15 @@ function XSkyTowerControl:ReleaseSkill()
     self:ClearSkillShareIndex()
 end
 
+--- 本地生产换批不改变技能覆盖关系；未标记的工位变化仍按原逻辑清理。
+---@param isProductionOnly boolean|nil 是否仅本地生产状态或预扣变化
+function XSkyTowerControl:OnWorkPosChangeForSkillCache(floorId, index, isProductionOnly)
+    if isProductionOnly then
+        return
+    end
+    self:ClearSkillShareIndex()
+end
+
 --- 清掉工位相关缓存，工位布局或技能激活态一变就要重建
 function XSkyTowerControl:ClearSkillShareIndex()
     self._AllWorkPosLocations = nil
