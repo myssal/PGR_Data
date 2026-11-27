@@ -6,11 +6,11 @@ local BgmAction = EventDefine.BgmAction
 local BgmTrackState = EventDefine.BgmTrackState
 local DialogType = EventDefine.DialogType
 
----以下为临时测试参数。
-local BgmAisacControlName = "MusicTrack_Volume_1"
-local BgmNormalValue = 0.3
-local BgmDrumValue = 1
-local BgmCurveTime = 0.5
+---正式BGM资源的选择器约定。
+---A为普通轨，B为鼓点轨；切换过渡由音频资源配置决定。
+local BgmSelectorName = "MusicSwitch"
+local BgmNormalLabel = "A"
+local BgmDrumLabel = "B"
 
 ---@class XUiPacMan2AtomicEventExecutor
 ---原子事件执行器。
@@ -36,7 +36,6 @@ function XUiPacMan2AtomicEventExecutor:Ctor(visualController, eventTimerManager)
         [AtomicType.Dialogue] = self._ExecuteDialogue,
         [AtomicType.Sound] = self._ExecuteSound,
         [AtomicType.Bgm] = self._ExecuteBgm,
-        [AtomicType.MagicFilter] = self._ExecuteMagicFilter,
         [AtomicType.EndingMask] = self._ExecuteEndingMask,
         [AtomicType.Overlay] = self._ExecuteOverlay,
         [AtomicType.OverlayDialogue] = self._ExecuteOverlayDialogue,
@@ -249,9 +248,12 @@ end
 
 ---执行BGM事件。
 ---
----参数：
----Params[1]：1播放指定BGM / 2变轨；
----Params[2]：播放BGM时为CueId，变轨时为1普通轨/2鼓点轨。
+---Params[1]：1播放指定BGM / 2切换音乐选择器；
+---Params[2]：播放时为CueId；
+---变轨时为1普通轨（MusicSwitch=A）/2鼓点轨（MusicSwitch=B）。
+---
+---变轨不重新播放BGM，不维护持续时间；
+---切换过渡由音频资源配置决定。
 function XUiPacMan2AtomicEventExecutor:_ExecuteBgm(atomicConfig, atomicRuntime, onComplete)
     local params = atomicConfig.Params or {}
     local action = tonumber(params[1])
@@ -270,58 +272,25 @@ function XUiPacMan2AtomicEventExecutor:_ExecuteBgm(atomicConfig, atomicRuntime, 
     end
 
     if action == BgmAction.ChangeTrack then
-        local targetValue
+        local labelName
 
         if value == BgmTrackState.Normal then
-            targetValue = BgmNormalValue
+            labelName = BgmNormalLabel
         elseif value == BgmTrackState.Drum then
-            targetValue = BgmDrumValue
+            labelName = BgmDrumLabel
         else
             XLog.Error("[PacMan2AtomicExecutor] 未知BGM轨道状态=" .. tostring(value) .. ", atomicEventId=" .. tostring(atomicConfig.Id))
             onComplete()
             return
         end
+        
+        CS.XAudioManager.SetMusicSourceSelector(BgmSelectorName, labelName)
 
-        CS.XAudioManager.ChangeMusicSourceAisac(BgmAisacControlName, targetValue, BgmCurveTime)
         onComplete()
         return
     end
 
     XLog.Error("[PacMan2AtomicExecutor] 未知BgmAction=" .. tostring(action) .. ", atomicEventId=" .. tostring(atomicConfig.Id))
-    onComplete()
-end
-
----切换指定魔幻滤镜。
----
----参数：
----Params[1]：1开启 / 0关闭；
----Params[2]：FilterKey。
----
----滤镜属于持续状态，设置完成后原子事件立即完成。
-function XUiPacMan2AtomicEventExecutor:_ExecuteMagicFilter(atomicConfig, atomicRuntime, onComplete)
-    local params = atomicConfig.Params or {}
-    local enabled = ParseBoolean(params[1])
-    local filterKey = params[2]
-
-    if enabled == nil then
-        XLog.Error("[PacMan2AtomicExecutor] MagicFilter开关参数非法, atomicEventId=" .. tostring(atomicConfig.Id))
-        onComplete()
-        return
-    end
-
-    if not filterKey or filterKey == "" then
-        XLog.Error("[PacMan2AtomicExecutor] MagicFilter缺少FilterKey, atomicEventId=" .. tostring(atomicConfig.Id))
-        onComplete()
-        return
-    end
-
-    if not self._VisualController then
-        XLog.Error("[PacMan2AtomicExecutor] VisualController为空")
-        onComplete()
-        return
-    end
-
-    self._VisualController:SetMagicFilterEnabled(filterKey, enabled)
     onComplete()
 end
 
@@ -466,6 +435,10 @@ function XUiPacMan2AtomicEventExecutor:Reset()
 
     self._LoopSounds = {}
 
+    -- 开始新关或释放事件系统时恢复普通轨，
+    -- 避免上一局反杀留下的B选择器状态影响后续播放。
+    CS.XAudioManager.SetMusicSourceSelector(BgmSelectorName, BgmNormalLabel)
+    
     if self._VisualController then
         self._VisualController:Reset()
     end

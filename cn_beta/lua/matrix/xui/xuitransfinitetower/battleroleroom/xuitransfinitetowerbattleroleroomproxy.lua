@@ -100,6 +100,7 @@ function XUiTransfiniteTowerBattleRoleRoomProxy:AOPOnStartAfter(rootUi)
     self:RefreshEnterWarn(rootUi)
     self:RestoreGeneralSkill(rootUi)
     self._RootUi = rootUi
+    self._LastTeamKey = self:_BuildTeamKey(rootUi.Team)
     self._OnDataChangeCb = handler(self, self.OnTowerDataChange)
     XEventManager.AddEventListener(XEventId.EVENT_TRANSFINITE_TOWER_DATA_CHANGE, self._OnDataChangeCb)
 end
@@ -114,19 +115,20 @@ function XUiTransfiniteTowerBattleRoleRoomProxy:RestoreGeneralSkill(rootUi)
         return
     end
     local team = rootUi.Team
-    if self:IsGeneralSkillValid(team, skillId) then
-        team:UpdateSelectGeneralSkill(skillId, true)
-    else
-        team:AutoSelectGeneralSkill()
+    -- “无效应”不依赖角色支撑，其他效应只恢复当前队伍可用的选择。
+    if skillId ~= XEnumConst.CHARACTER.GENERALSKILLID_NONESELECT
+        and not self:IsGeneralSkillSupported(team, skillId) then
+        return
     end
+    team:UpdateSelectGeneralSkill(skillId, true)
     if rootUi.PanelGeneralSkill then
         rootUi.PanelGeneralSkill:Refresh(true)
     end
 end
 
----当前队伍是否还有角色符合该效应
+---队伍里是否仍有角色支撑该效应
 ---@return boolean
-function XUiTransfiniteTowerBattleRoleRoomProxy:IsGeneralSkillValid(team, skillId)
+function XUiTransfiniteTowerBattleRoleRoomProxy:IsGeneralSkillSupported(team, skillId)
     for _, skill in ipairs(team:GetGeneralSkillList()) do
         if skill.Id == skillId then
             return true
@@ -258,6 +260,43 @@ function XUiTransfiniteTowerBattleRoleRoomProxy:AOPRefreshRoleInfosAfter(rootUi)
     if not XTool.IsNumberValid(self._TowerCfgId)
         or not agency:IsLastSettleTower(self._TowerCfgId) then
         rootUi.BtnTeamPrefab.gameObject:SetActiveEx(false)
+    end
+    self:_CheckGeneralSkillAfterTeamChange(rootUi)
+end
+
+---队伍成员缓存
+---@return string
+function XUiTransfiniteTowerBattleRoleRoomProxy:_BuildTeamKey(team)
+    local key = ""
+    for i = 1, POS_COUNT do
+        key = key .. (team:GetEntityIdByTeamPos(i) or 0) .. "_"
+    end
+    return key
+end
+
+---换人后：选中的效应若已无人符合则清掉，避免界面残留失效效应
+function XUiTransfiniteTowerBattleRoleRoomProxy:_CheckGeneralSkillAfterTeamChange(rootUi)
+    local team = rootUi.Team
+    local teamKey = self:_BuildTeamKey(team)
+    if teamKey == self._LastTeamKey then
+        return
+    end
+    self._LastTeamKey = teamKey
+
+    local skillId = team:GetCurGeneralSkill()
+    if team:IsNoGeneralSkillSelected() then
+        return
+    end
+    if not XTool.IsNumberValid(skillId) then
+        return
+    end
+    if self:IsGeneralSkillSupported(team, skillId) then
+        return
+    end
+    -- 选中效应已无人支撑：重选
+    team:AutoSelectGeneralSkill(XMVCA.XFuben:GetGeneralSkillIds(self._StageCfgId))
+    if rootUi.PanelGeneralSkill then
+        rootUi.PanelGeneralSkill:Refresh(true)
     end
 end
 

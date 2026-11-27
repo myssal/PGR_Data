@@ -2,11 +2,43 @@ local base = require("Common/XFightBase")
 ---Relink角色底层
 ---@class XRelinkCharBase : XFightBase
 ---@field _followController XNpcFollowController 跟随组件
+---@field _localNpc number 当前本地操控角色UUID，在初始化和换人完成时刷新。
+---@field _isFullChainUiHidden boolean 是否由连携特写隐藏 UI；仅释放本次特写设置的隐藏。
+---@field _Wrestle2QteTime number 角力奖励QTE延迟时间，允许子类覆盖。
+---@field _wrestle2UiRestored boolean 本次角力是否已恢复普通操作UI。
+---@field _wrestle2UiHidden boolean 是否由本次角力隐藏普通操作UI。
+---@field _wrestle2Interrupted boolean 本次角力是否因控制权变更而中断。
+---@field _wrestle2RecoverPending boolean 初始化后是否等待玩法快照就绪再恢复。
+---@field _wrestle2QteTimerId number|false 待发送的角力奖励QTE定时器ID；false表示已失效。
 local XRelinkCharBase = XClass(base, "XRelinkCharBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 local EFightCVAction = require("Enum/XFightCVAction")
 
+local FullChainSceneRenderCloseMagic = 1200018
+local FullChainSceneRenderHideBuffKind = 1200018
+local FullChainFinalSkillActionId = 1200001
+local FullChainFinalSkillScreenEffectMagic = 1200021
+local FullChainFinalSkillTargetCameraMagic = 12000110
+local FullChainFinalSkillTargetEffectMagic = 1200023
+local FullChainTheEndBeginsEventName = "FullChainTheEndBegins"
+local FullChainMirrorBreakEventName = "FullChainMirrorBreak"
+local FullChainInHyperComputeState = 3
+local RelinkDodgeEffect2Magic = 10510708
+local RelinkBeHitScreenEffectMagic = 1000532
+local RelinkLowLifeScreenEffectMagic = 1000533
+local RelinkLowLifePercentThreshold = 30
+local RelinkReviveMultiParticleMagic = 1000536
+local RelinkReviveWaitingMagic = 1000537
+local RelinkReviveCompleteMagic = 1000538
+local RelinkReviveMultiShaderMagic = 1000539
+local RelinkReviveSingleSpeedUpMagic = 1000540
+local GenericQTEEffectEventName = "genericQTEEffect"
+local GenericQTEEffectMagic = 1200010
+local LocalCounterProtectionMagic = { Light = 1000547, Heavy = 1000548, DamageReduction = 1000530 }
+local WRESTLE2_UI_SYNC_KEY = 1000550
+
+---@param isGainControl boolean
 function XRelinkCharBase:ScriptInit(isGainControl)
     self:RegisterKeyboard()   --注册按键映射
     self:InitHandleJumpTurnSpeedParams()  --初始化跳跃相关逻辑
@@ -16,15 +48,28 @@ function XRelinkCharBase:ScriptInit(isGainControl)
     self:JumpWeaponHidShowCheckInit()
     --- 弹刀无敌通用buff id
     self._counterImmortalMagicId = 1000479
+    --- 轻弹刀50霸体buff id
+    self._lightCounterSuperArmorBuffId = 1000529
+    --- 轻弹刀减伤buff id
+    self._lightCounterDamageReduceBuffId = 1000530
+    --- 蓝弹刀减伤buff id
+    self._blueCounterDamageReduceBuffId = 1000531
     self:RebootCheckInit()--复活初始化
-    --- 初始化隐藏qte按钮
-    self._proxy:SetPlayerButtonOpEnabled(ENpcOperationKey.RelinkBreakQte,self._uuid,false)
-    --- 破韧通知buff
-    self._BreakQteBuff = 1000492
     --- 闪避能量禁止恢复buff
     self._BanDodgeRecoverBuff = 1000515
     --- 闪避能量Check开关
     self._DodgeCheck = true
+    --- 只补默认延迟，保留子类设置的角力QTE时机。
+    if self._Wrestle2QteTime == nil then
+        self._Wrestle2QteTime = 1
+    end
+    self:CancelWrestle2QteTimer()
+    self._wrestle2UiRestored = false
+    self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY)
+    local hasWrestleUiState, wrestleUiHidden = self._proxy:TryGetBBBoolean(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY)
+    self._wrestle2UiHidden = self._wrestle2UiHidden == true or hasWrestleUiState and wrestleUiHidden
+    self._wrestle2Interrupted = isGainControl and self._wrestle2UiHidden
+    self._wrestle2RecoverPending = true
     --初始化团队极限技使用次数
     -- self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid,1)
 
@@ -44,8 +89,17 @@ function XRelinkCharBase:ScriptInit(isGainControl)
     self._quickMessageInitTime = 0
     self._quickMessageCD = 0
 
-    -- 获取本地NPC
-    self._localNpc = self._proxy:GetLocalPlayerNpcId()
+    self:RefreshLocalPlayerNpc()
+
+    if self._isFullChainUiHidden == nil then
+        self._isFullChainUiHidden = false
+    end
+    if self._isFullChainSceneHiddenBySelf == nil then
+        self._isFullChainSceneHiddenBySelf = false
+    end
+    self:SyncFullChainSceneRendering()
+    self:UpdateLowLifeScreenEffect()
+
 end
 --定义UI开关
 local UIControl = {
@@ -53,13 +107,38 @@ local UIControl = {
     Off = 10                                --全关
 }
 
+---刷新本地操控角色UUID，并补齐当前角色的FullChain事件监听。
+function XRelinkCharBase:RefreshLocalPlayerNpc()
+    -- 换人事件也会通知其他角色脚本，始终查询本端当前角色，不直接使用事件里的登场UUID。
+    self._localNpc = self._proxy:GetLocalPlayerNpcId()
+
+    if self._uuid == self._localNpc then
+        if self._fullChainRegisteredKeyframeEventByBase == nil then
+            self._fullChainRegisteredKeyframeEventByBase =
+                self._proxy:RegisterEvent(EWorldEvent.NpcSkillActionKeyframeSendEvent)
+        else
+            self._proxy:RegisterEvent(EWorldEvent.NpcSkillActionKeyframeSendEvent)
+        end
+
+        if self._fullChainRegisteredExitActionEventByBase == nil then
+            self._fullChainRegisteredExitActionEventByBase = self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)
+        else
+            self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)
+        end
+    end
+end
+
 ---@param dt number @ delta time 
 function XRelinkCharBase:Update(dt)
+    -- 首次Update已晚于玩法全量快照应用，不能在ScriptInit里把尚未恢复的流程当作None。
+    if self._wrestle2RecoverPending then
+        self._wrestle2RecoverPending = false
+        self:RecoverWrestle2Control(false)
+    end
     if self._proxy:IsNpcBackState(self._uuid) then -- 在后台不触发逻辑
         return
     end
     self:JumpWeaponHidShowCheck()
-    self:HardLockInput() --手动锁定
     self:CheckDodgeEnergyAddBanRecover() --检测闪避为0
     self:ProcessChangeMoveState()
     self:ProcessResetSprintMoveTypeOnJump()
@@ -73,7 +152,49 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XRelinkCharBase:HandleEvent(eventType, eventArgs) --事件中转站
+    if eventType == EWorldEvent.NpcSkillActionKeyframeSendEvent
+        and eventArgs.LauncherUUID ~= self._uuid then
+        if eventArgs.SkillActionId == FullChainFinalSkillActionId then
+            if eventArgs.EventName == FullChainTheEndBeginsEventName then
+                self:TryPlayFullChainFinalSkillTargetEffects()
+            elseif eventArgs.EventName == FullChainMirrorBreakEventName then
+                self:TrySetFullChainSceneHidden(false)
+            end
+        end
+
+        if self._fullChainRegisteredKeyframeEventByBase then
+            return
+        end
+    end
+
+    if eventType == EWorldEvent.NpcExitAction and eventArgs.LauncherId ~= self._uuid then
+        if eventArgs.SkillActionId == FullChainFinalSkillActionId then
+            self:TrySetFullChainSceneHidden(false)
+        end
+
+        if self._fullChainRegisteredExitActionEventByBase then
+            return
+        end
+    end
+
+    -- genericQTEEffect：由各角色动作帧事件决定破韧启动特效的播放时机。
+    if eventType == EWorldEvent.NpcSkillActionKeyframeSendEvent
+        and eventArgs.LauncherUUID == self._uuid
+        and eventArgs.EventName == GenericQTEEffectEventName then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, GenericQTEEffectMagic, 1)
+    end
+
     base.HandleEvent(self, eventType, eventArgs)
+    if eventType == EWorldEvent.FullChainStageEnd and eventArgs.IsForceEnd then
+        -- 强制结束没有正常的放技能回调，主动释放特写 UI 与领域场景隐藏。
+        if self._isFullChainUiHidden then
+            self:ControlFullChainUI(UIControl.On)
+        end
+        self:TrySetFullChainSceneHidden(false)
+    elseif eventType == EWorldEvent.EnterFullChainHyperCompute
+        or eventType == EWorldEvent.FullChainHyperComputeEnd and not eventArgs.IsForceEnd then
+        self:TrySetFullChainSceneHidden(true)
+    end
     if eventType == EWorldEvent.NpcCastActionByInputActionBefore then
         -- XLog.Warning("InputNPC:" ..eventArgs.LauncherId)
         self:OnNpcCastActionByInputActionBeforeEvent(eventArgs)
@@ -119,6 +240,8 @@ end
 function XRelinkCharBase:RebootCheckInit()
     self.rebootCount = 1 --第几次复活
     self.lastDead = false --默认存活
+    self._isWaitingReboot = false
+    self._rebootRescuers = {}
 end
 
 ---复活系统Update检查
@@ -137,18 +260,47 @@ function XRelinkCharBase:RebootCheckUpdate()
                 self.rebootCount = 3
             end
         end
-        self._proxy:ApplyMagic(self._uuid,self._uuid,1000485)--去除支援特效
     end
 
     if (not self.lastDead) and isDead then
         self.lastDead = true
-        self._proxy:ApplyMagic(self._uuid,self._uuid,1000484)--挂上支援特效
     end
     
 end
 --endregion
 
+---@return nil
 function XRelinkCharBase:Terminate()
+    -- 代理进入Terminate前已清理全部定时器，此处只释放本脚本持有的状态。
+    self._wrestle2QteTimerId = false
+    self._wrestle2UiRestored = false
+    self._wrestle2UiHidden = false
+    self._wrestle2RecoverPending = false
+    self._proxy:UnregisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.ReviveValue)
+    self._proxy:UnregisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.Life)
+    base.Terminate(self)
+    self._isFullChainUiHidden = false
+    self:SetFullChainSceneHiddenBySelf(false)
+    self._proxy:RemoveBuff(self._uuid, RelinkLowLifeScreenEffectMagic)
+end
+
+---@return nil
+function XRelinkCharBase:CancelControl()
+    -- 代理在CancelControl返回后统一清理定时器，先让旧回调失效。
+    self._wrestle2QteTimerId = false
+    self._wrestle2UiRestored = false
+    self._wrestle2Interrupted = true
+    self._wrestle2RecoverPending = false
+    if XMain.IsClient and self._wrestle2UiHidden and self._uuid == self._proxy:GetLocalPlayerNpcId() then
+        self:ControlWrestleUI(UIControl.On)
+        self._wrestle2UiHidden = false
+        self._proxy:SetBBBoolean(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY, false)
+        self._proxy:Wrestle2SetCounterQteButton(false, false)
+    end
+    base.CancelControl(self)
+    self._proxy:UnregisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.Life)
+    self:SetFullChainSceneHiddenBySelf(false)
+    self._proxy:RemoveBuff(self._uuid, RelinkLowLifeScreenEffectMagic)
 end
 
 --region Keyboard 按键映射
@@ -306,6 +458,37 @@ end
 --endregion
 
 --region 属性记录
+function XRelinkCharBase:UpdateLowLifeScreenEffect()
+    -- 对应红血条绑定：按 float 计算并使用 Math.Round 的取偶规则，百分比 < 30 时维持残血屏幕Buff。
+    local shouldShow = false
+    if not self._proxy:IsNpcBackState(self._uuid) then
+        local currentLife = self._proxy:GetNpcAttribValue(self._uuid, ENpcAttrib.Life)
+        local maxLife = self._proxy:GetNpcAttribMaxValue(self._uuid, ENpcAttrib.Life)
+        local percent = 0
+        if maxLife ~= 0 then
+            -- Lua number 是 double；逐步转回 float，避免 29.5% 附近与UI的实际判定不同。
+            currentLife, maxLife = string.unpack("ff", string.pack("ff", currentLife, maxLife))
+            local ratio = string.unpack("f", string.pack("f", currentLife / maxLife))
+            percent = string.unpack("f", string.pack("f", ratio * 100))
+        end
+
+        local roundedPercent = math.floor(percent)
+        local fraction = percent - roundedPercent
+        if fraction > 0.5 or (fraction == 0.5 and roundedPercent % 2 ~= 0) then
+            roundedPercent = roundedPercent + 1
+        end
+        shouldShow = roundedPercent < RelinkLowLifePercentThreshold
+    end
+
+    local hasBuff = self._proxy:CheckBuffByKind(self._uuid, RelinkLowLifeScreenEffectMagic)
+    if shouldShow and not hasBuff then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkLowLifeScreenEffectMagic, 1)
+    elseif not shouldShow and hasBuff then
+        -- 回血退出红血条或角色进入后台时结束持续特效，避免残留。
+        self._proxy:RemoveBuff(self._uuid, RelinkLowLifeScreenEffectMagic)
+    end
+end
+
 function XRelinkCharBase:UpdateRecordAttribute(dt)
     -- 计时器确保不会频繁记录
     if self._attribRecordTimer <= 0 then
@@ -392,13 +575,14 @@ function XRelinkCharBase:InitEventCallBackRegister()
     XLog.Warning("开始注册")
 
     self._proxy:RegisterEvent(EWorldEvent.NpcDamage)            -- OnNpcDamageEvent
+    self._proxy:RegisterEvent(EWorldEvent.OnNpcBeHitBegin)      -- OnNpcBeHitBegin
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionBefore)         -- OnNpcCastActionBeforeEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)         -- OnNpcCastActionAfterEvent
+    self._proxy:RegisterEventByTarget(EWorldEvent.NpcSkillActionKeyframeSendEvent, self._uuid) -- 破韧启动特效帧事件
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionByInputActionBefore)         -- OnNpcCastActionByInputActionBeforeEvent
-    --self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)         -- OnNpcExitActionEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)               -- OnNpcDieEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcRevive)            -- OnNpcReviveEvent
-    self._proxy:RegisterEvent(EWorldEvent.NpcWaitReboot)        -- OnNpcWaitRebootEvent
+    self._proxy:RegisterEvent(EWorldEvent.NpcWaitRevive)        -- OnNpcWaitReviveEvent
     --self._proxy:RegisterEvent(EWorldEvent.NpcLoadComplete)      -- OnNpcLoadCompleteEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcDodge)               --OnNpcDodge
     --self._proxy:RegisterEvent(EWorldEvent.Behavior2ScriptMsg)   -- OnBehavior2ScriptMsgEvent
@@ -413,19 +597,55 @@ function XRelinkCharBase:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.FullChainSkillStart)      --OnFullChainSkillStart
     self._proxy:RegisterEvent(EWorldEvent.FullChainSkillEnd)        --OnFullChainSkillEnd
     self._proxy:RegisterEvent(EWorldEvent.CastFullChainFinalSkill)        --OnCastFullChainFinalSkill
+    self._proxy:RegisterEvent(EWorldEvent.CastTwoChainSkill)       --OnCastTwoChainSkill
     self._proxy:RegisterEvent(EWorldEvent.FullChainStageEnd)        --OnFullChainStageEnd
     self._proxy:RegisterEvent(EWorldEvent.FullChainShowStart) --OnFullChainShowStart
+    self._proxy:RegisterEvent(EWorldEvent.EnterFullChainHyperCompute)
+    self._proxy:RegisterEvent(EWorldEvent.FullChainHyperComputeEnd)
     self._proxy:RegisterEvent(EWorldEvent.NpcWrestleStart)
+    self._proxy:RegisterEvent(EWorldEvent.Wrestle2Result)
+    self._proxy:RegisterEvent(EWorldEvent.Wrestle2Start)          -- OnWrestle2Start
+    self._proxy:RegisterEvent(EWorldEvent.Wrestle2End)            -- OnWrestle2End
+    self._proxy:RegisterEvent(EWorldEvent.MasterControllerChanged)
     self._proxy:RegisterEvent(EWorldEvent.NpcMultiParryStart)
     self._proxy:RegisterEvent(EWorldEvent.NpcDamage)
     self._proxy:RegisterEvent(EWorldEvent.NpcCure)
 
     self._proxy:RegisterEvent(EWorldEvent.OnNpcBeginRescue)
+    self._proxy:RegisterEvent(EWorldEvent.OnNpcEndRescue)
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.ReviveValue)
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.Life)
 
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcCounterSuccess, self._uuid)  -- OnNpcCounterSuccess
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcAfterSyncCounterSuccess, self._uuid) -- OnNpcAfterSyncCounterSuccess
 
     self._proxy:RegisterEvent(EWorldEvent.EnterLevel)        --OnEnterLevel
+    self._proxy:RegisterEvent(EWorldEvent.RelinkPlayerNpcReplaced) -- 替换API完成后刷新本地角色。
+    self._proxy:RegisterEvent(EWorldEvent.SwitchChar) -- 普通换人完成后刷新本地角色。
+end
+
+---替换API成功后刷新本地角色，避免后续UI操作继续使用已销毁角色的UUID。
+---@param controllerId number 被替换玩家的控制器ID
+---@param oldNpcUUID number 已被替换的角色UUID
+---@param newNpcUUID number 新角色UUID，0表示替换失败
+---@param npcId number 新角色的NPC配置ID
+function XRelinkCharBase:OnRelinkPlayerNpcReplaced(controllerId, oldNpcUUID, newNpcUUID, npcId)
+    base.OnRelinkPlayerNpcReplaced(self, controllerId, oldNpcUUID, newNpcUUID, npcId)
+    if newNpcUUID == 0 then
+        return
+    end
+
+    self:RefreshLocalPlayerNpc()
+end
+
+---普通换人完成后刷新本地角色，后台角色脚本也更新同一份本地角色引用。
+---@param outNpcUUID number 退场角色UUID
+---@param inNpcUUID number 登场角色UUID
+---@param keyId number 触发换人的操作键
+---@param switchContext table 换人上下文，部分换人流程为空
+function XRelinkCharBase:OnSwitchChar(outNpcUUID, inNpcUUID, keyId, switchContext)
+    base.OnSwitchChar(self, outNpcUUID, inNpcUUID, keyId, switchContext)
+    self:RefreshLocalPlayerNpc()
 end
 
 function XRelinkCharBase:HandleLuaEvent(eventType, eventArgs)
@@ -451,13 +671,6 @@ end
 
 function XRelinkCharBase:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
     self:CheckDodgeEnergyAddBanRecover();
-    if launcherId ~= self._uuid then
-        return
-    end
-    local succeed, actionId, actionType = self._proxy:TryGetCurrentAction(self._uuid)
-    if succeed and actionType == 9 then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, 1200010)
-    end
 end
 
 function XRelinkCharBase:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
@@ -492,10 +705,6 @@ function XRelinkCharBase:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffK
         return
     end
 
-    if buffId == self._BreakQteBuff  then
-        self._proxy:SetPlayerButtonOpEnabled(ENpcOperationKey.RelinkBreakQte,self._uuid,true)
-    end
-
     -- 下面这段是怪物放狂暴技时，获得丽芙罩子，会弹出给丽芙点赞的快速讯息的逻辑
     -- 这个只是临时做法，可拓展性非常低
     -- 第一步先保证自己不是放罩子丽芙，且获得的是罩子的减伤buff
@@ -528,13 +737,7 @@ function XRelinkCharBase:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffK
 end
 
 function XRelinkCharBase:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-    if npcUUID ~= self._uuid then
-        return
-    end
-
-    if buffId == self._BreakQteBuff  then
-        self._proxy:SetPlayerButtonOpEnabled(ENpcOperationKey.RelinkBreakQte,self._uuid,false)
-    end
+    -- 保留子类回调入口，破韧按钮资格由C#查询目标状态控制。
 end
 
 function XRelinkCharBase:OnNpcDodge(SourceUUID, AttackerUUID, Type, MissileTemplateId)
@@ -551,42 +754,13 @@ function XRelinkCharBase:OnNpcDodge(SourceUUID, AttackerUUID, Type, MissileTempl
         self._proxy:ApplyMagic(self._uuid, self._uuid, 10510702, 1)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 10510703, 1)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 10510705, 1)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkDodgeEffect2Magic, 1) -- 极限闪避通用特效2。
         
         self._DodgeIsNotCd = false
 
         self._proxy:AddTimerTask(  1,  function()
             self._DodgeIsNotCd = true
         end)
-    end
-end
-
-function XRelinkCharBase:HardLockInput() -- tab键手动锁定
-    ----新tab逻辑
-    if self._proxy:IsKeyDown(ENpcOperationKey.Focus) then  --按下tab键
-        local targetId, npcId = self._proxy:GetLockTarget()
-        if targetId ~= 0 then               --锁定目标不为空
-            local locktargettype = self._proxy:GetCurLockTargetType()
---[[            self._proxy:ApplyMagic(self._uuid,self._uuid,105296,1)  --限制镜头拖动输入]]
---[[            self:CheckFocusTarget()]]
-            if locktargettype == ELockTargetType.ForceLock then   --强制锁定，直接返回
-                return
-            elseif locktargettype == ELockTargetType.HardLock then    --硬锁定，取消
-                self._proxy:CancelHardLockTarget(self._uuid)
-                self._proxy:CancelSoftLockTarget(self._uuid)
-                --[[self._proxy:SetNpcFocusTarget(self._uuid, nil)]]
-            else
-                self._proxy:SetHardLock(self._uuid, targetId) --软锁，切硬锁
---[[                self._proxy:SetNpcFocusTarget(self._uuid, npcId)]]
-            end
-        else
-            local searchtarget = self._proxy:GetFirstSearchTarget(self._uuid,ENpcTargetType.Enemy)
-            if searchtarget == 0 then
-                return
-            end
-            self._proxy:SetHardLock(self._uuid,searchtarget)
-            npcId = self._proxy:GetLockTarget()
-            self._proxy:SetNpcFocusTarget(self._uuid, npcId)
-        end
     end
 end
 
@@ -621,17 +795,48 @@ function XRelinkCharBase:CheckFocusTarget() --若当前有锁定，但是通过�
     end
 end
 
-function XRelinkCharBase:OnNpcCounterSuccess(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+-- 被弹刀方确认成功后，再发放公共弹刀收益。
+function XRelinkCharBase:OnNpcAfterSyncCounterSuccess(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
     if self._uuid ~= counterNpcUUID then
         return
     end
-    -- 弹刀成功后无敌
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self._counterImmortalMagicId, 1)
+    XLog.Warning(string.format("[RelinkCounter] success uuid=%s trigger=%s counter=%s", tostring(self._uuid), tostring(triggerTag), tostring(counterTag)))
+    local isHeavyCounter = GameplayTag.CSMatchAnyTag(counterTag, {
+        EGameplayTag.Missile_Parry_Counter_Heavy,
+        EGameplayTag.Missile_Parry_Counter_Block_Precise,
+        EGameplayTag.Missile_Parry_Counter_Block_Normal,
+    })
+    local isLightCounter = GameplayTag.CSMatchAnyTag(counterTag, {EGameplayTag.Missile_Parry_Counter_Light})
 
-    -- CV: 弹刀成功，通知关卡找玩家夸一句(多人弹刀不触发这句)
     if GameplayTag.CSMatchAnyTag(triggerTag, {EGameplayTag.Missile_Parry_Trigger_MultiInteract}) then
+        XLog.Warning("[RelinkCounter] multi parry branch")
+        -- 多人弹刀后续单独迭代，先保留原有处理：只给无敌，不触发普通弹刀CV
+        --self._proxy:ApplyMagic(self._uuid, self._uuid, self._counterImmortalMagicId, 1)
+        if isHeavyCounter then 
+            self._proxy:AddBuff(self._uuid, self._lightCounterSuperArmorBuffId)
+            self._proxy:AddBuff(self._uuid, self._blueCounterDamageReduceBuffId)
+        return
+        end
+    end
+
+    if isLightCounter then
+        XLog.Warning("[RelinkCounter] light counter branch")
+        -- 轻弹刀成功后触发短时减伤和霸体
+        self._proxy:AddBuff(self._uuid, self._lightCounterSuperArmorBuffId)
+        self._proxy:AddBuff(self._uuid, self._lightCounterDamageReduceBuffId)
         return
     end
+
+    if not isHeavyCounter then
+        XLog.Warning("[RelinkCounter] skip non-heavy counter branch")
+        return
+    end
+
+    XLog.Warning("[RelinkCounter] heavy counter branch")
+    -- 重弹刀成功后触发现有普通弹刀收益
+    self._proxy:ApplyMagic(self._uuid, self._uuid, self._counterImmortalMagicId, 1)
+
+    -- CV: 重弹刀成功，通知关卡找玩家夸一句
     self._proxy:ApplyMagic(self._uuid, self._uuid, self._cvEventMagics.PraiseCounterSuccess, 1)
 end
 
@@ -668,7 +873,39 @@ function XRelinkCharBase:OnNpcMultiParrySucceed(launcherNpcUUID, targetNpcUUID)
     self._proxy:ShowQuickMessage(messageid)
 end
 
-function XRelinkCharBase:OnNpcAfterSyncCounterSuccess(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+-- 本地弹刀成功先提供短时霸体/无敌，指定弹刀分支额外给减伤；持续时间由配置控制，反击仍等待同步确认。
+function XRelinkCharBase:OnNpcCounterSuccess(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+    base.OnNpcCounterSuccess(self, triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+    if counterNpcUUID ~= self._uuid then
+        return
+    end
+    -- 精准格挡优先给短时无敌，即使对方是多人弹刀也不降为霸体。
+    if GameplayTag.CSMatchAnyTag(counterTag, { EGameplayTag.Missile_Parry_Counter_Block_Precise }) then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.Heavy, 1)
+        return
+    end
+
+    -- 多人弹刀时，普通格挡也给短时无敌；轻重弹刀统一给霸体并额外减伤。
+    if GameplayTag.CSMatchAnyTag(triggerTag, { EGameplayTag.Missile_Parry_Trigger_MultiInteract }) then
+        if GameplayTag.CSMatchAnyTag(counterTag, { EGameplayTag.Missile_Parry_Counter_Block_Normal }) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.Heavy, 1)
+        else
+            self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.Light, 1)
+            if GameplayTag.CSMatchAnyTag(counterTag, { EGameplayTag.Missile_Parry_Counter_Light,
+                EGameplayTag.Missile_Parry_Counter_Heavy }) then
+                self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.DamageReduction, 1)
+            end
+        end
+        return
+    end
+
+    -- 非多人弹刀时，强弹刀给短时无敌，轻弹刀给短时霸体并额外减伤。
+    if GameplayTag.CSMatchAnyTag(counterTag, { EGameplayTag.Missile_Parry_Counter_Heavy }) then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.Heavy, 1)
+    elseif GameplayTag.CSMatchAnyTag(counterTag, { EGameplayTag.Missile_Parry_Counter_Light }) then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.Light, 1)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, LocalCounterProtectionMagic.DamageReduction, 1)
+    end
 end
 
 function XRelinkCharBase:OnFullChainSkillStart(gameplayActive, isInChain, chainRemainTime, chainNpcList, chainLevel, curChainStartNpcId)
@@ -704,6 +941,10 @@ function XRelinkCharBase:OnFullChainShowStart(gameplayActive, chainNpcList, chai
     self:ControlFullChainUI(UIControl.Off)
 end
 
+function XRelinkCharBase:OnCastTwoChainSkill(chainLevel, chainNpcList)
+    self:ControlFullChainUI(UIControl.On)
+end
+
 function XRelinkCharBase:OnCastFullChainFinalSkill(gameplayActive, isInChain, chainRemainTime, chainNpcList, chainLevel)
     self:ControlFullChainUI(UIControl.On)
     local isInChainList = false
@@ -734,6 +975,93 @@ function XRelinkCharBase:OnNpcWrestleStart(launcherNpcUUID, targetNpcUUID, succe
         return
     end
     self._proxy:PlayNpcCV(self._uuid, 0, EFightCVAction.EnterMultiQTE, EAudioLuaFuncSyncType.All)
+end
+
+---@param bossUUID number
+---@param tRoleUUID number
+---@param wrestleId number
+---@param result number
+---@param failReason number
+function XRelinkCharBase:OnWrestle2Result(bossUUID, tRoleUUID, wrestleId, result, failReason)
+    base.OnWrestle2Result(self, bossUUID, tRoleUUID, wrestleId, result, failReason)
+    if not XMain.IsClient or tRoleUUID ~= self._uuid or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+    if result ~= EWrestle2Result.Success or self._wrestle2UiRestored or self._wrestle2Interrupted then
+        return
+    end
+
+    -- 成功结果立即恢复UI，End只兜底；奖励QTE使用当前子类配置的延迟。
+    self._wrestle2UiRestored = true
+    self._wrestle2UiHidden = false
+    self._proxy:SetBBBoolean(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY, false)
+    self:ControlWrestleUI(UIControl.On)
+    local qteTimerId = 0
+    qteTimerId = self._proxy:AddTimerTask(self._Wrestle2QteTime, function()
+        -- RemoveTimerTask延后回收任务，按独立任务ID过滤同帧仍到期的旧回调。
+        if self._wrestle2QteTimerId ~= qteTimerId or self._wrestle2Interrupted then
+            return
+        end
+        self._wrestle2QteTimerId = false
+        if self._uuid == self._proxy:GetLocalPlayerNpcId() then
+            self._proxy:Wrestle2SetCounterQteButton(true, true, true)
+        end
+    end)
+    self._wrestle2QteTimerId = qteTimerId
+end
+
+---@param bossUUID number
+---@param tRoleUUID number
+---@param wrestleId number
+---@param isResume boolean
+function XRelinkCharBase:OnWrestle2Start(bossUUID, tRoleUUID, wrestleId, isResume)
+    base.OnWrestle2Start(self, bossUUID, tRoleUUID, wrestleId, isResume)
+    if not XMain.IsClient or tRoleUUID ~= self._uuid or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+    -- 活动快照仍是有效角力，不把isResume本身当作失败。
+    self:CancelWrestle2QteTimer()
+    self._wrestle2Interrupted = false
+    self._wrestle2RecoverPending = false
+    -- 仅本地角色自己进入角力时隐藏普通操作UI，重连恢复角力时同样生效。
+    self._wrestle2UiRestored = false
+    self._wrestle2UiHidden = true
+    self._proxy:SetBBBoolean(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY, true)
+    self._proxy:Wrestle2SetCounterQteButton(false, false)
+    self:ControlWrestleUI(UIControl.Off)
+end
+
+---@param bossUUID number
+---@param tRoleUUID number
+---@param wrestleId number
+---@param result number
+---@param failReason number
+---@param abortReason number
+function XRelinkCharBase:OnWrestle2End(bossUUID, tRoleUUID, wrestleId, result, failReason, abortReason)
+    base.OnWrestle2End(self, bossUUID, tRoleUUID, wrestleId, result, failReason, abortReason)
+    if not XMain.IsClient or tRoleUUID ~= self._uuid or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+
+    -- 成功结束保留尚未到期的奖励QTE；失败和异常打断必须使其失效。
+    if result ~= EWrestle2Result.Success or self._wrestle2Interrupted then
+        self:CancelWrestle2QteTimer()
+        self._wrestle2Interrupted = true
+        self._proxy:Wrestle2SetCounterQteButton(false, false, true)
+    end
+    self._wrestle2UiHidden = false
+    self._proxy:SetBBBoolean(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY, false)
+    if not self._wrestle2UiRestored then
+        self._wrestle2UiRestored = true
+        self:ControlWrestleUI(UIControl.On)
+    end
+end
+
+---@param levelId number
+---@return nil
+function XRelinkCharBase:OnMasterControllerChanged(levelId)
+    base.OnMasterControllerChanged(self, levelId)
+    self:RecoverWrestle2Control(true)
 end
 
 function XRelinkCharBase:OnNpcMultiParryStart(launcherNpcUUID, targetNpcUUID, succeed)
@@ -774,7 +1102,11 @@ end
 function XRelinkCharBase:OnSelfReviveEvent()
     self._proxy:ApplyMagic(self._uuid,self._uuid,1000478,1)--复活无敌
     self._proxy:ApplyMagic(self._uuid,self._uuid,1000477,1)--复活特效
-    self._proxy:ApplyMagic(self._uuid,self._uuid,1000485)--去掉支援等待救援特效
+    self:ResetRebootRescueState()
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiParticleMagic)
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveWaitingMagic)
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiShaderMagic)
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveSingleSpeedUpMagic)
 
     -- 播放被救的语音
     if self._cvHasBeenRescuedByOther then
@@ -800,16 +1132,58 @@ function XRelinkCharBase:OnSelfReviveEvent()
     self._cvRescueOtherPlayerForEachCdTimer = {}
 end
 
-function XRelinkCharBase:OnNpcWaitRebootEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
+function XRelinkCharBase:OnNpcWaitReviveEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
     if npcUUID == self._uuid then
-        self:OnSelfWaitRebootEvent()
+        self:OnSelfWaitReviveEvent()
     end
 end
 
-function XRelinkCharBase:OnSelfWaitRebootEvent()
+function XRelinkCharBase:OnSelfWaitReviveEvent()
     -- 挂掉时弹快速讯息：救救我
     self._proxy:ShowQuickMessage(4)
-    self._proxy:ApplyMagic(self._uuid,self._uuid,1000484)--挂上支援等待救援特效
+    self._isWaitingReboot = true
+    self._rebootRescuers = {}
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiParticleMagic)
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveCompleteMagic)
+    self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiShaderMagic)
+    self._proxy:ApplyMagic(self._uuid,self._uuid,RelinkReviveWaitingMagic,1)
+end
+
+-- 血量变化同步残血屏幕效果；复活值满时立即播放进度完成效果。
+function XRelinkCharBase:OnNpcEnergyChange(npcUUID, attribId, delta)
+    base.OnNpcEnergyChange(self, npcUUID, attribId, delta)
+
+    if npcUUID ~= self._uuid then
+        return
+    end
+
+    if attribId == ENpcAttrib.Life then
+        self:UpdateLowLifeScreenEffect()
+        return
+    end
+
+    if attribId ~= ENpcAttrib.ReviveValue or not self._isWaitingReboot then
+        return
+    end
+
+    local currentValue = self._proxy:GetNpcAttribValue(self._uuid, ENpcAttrib.ReviveValue)
+    local maxValue = self._proxy:GetNpcAttribMaxValue(self._uuid, ENpcAttrib.ReviveValue)
+    if maxValue <= 0 or currentValue < maxValue then
+        return
+    end
+
+    self:ResetRebootRescueState()
+    self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkReviveCompleteMagic, 1)
+end
+
+function XRelinkCharBase:OnNpcBeHitBegin(launcherUUID, targetUUID, hitType)
+    base.OnNpcBeHitBegin(self, launcherUUID, targetUUID, hitType)
+
+    if targetUUID ~= self._uuid then
+        return
+    end
+
+    self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkBeHitScreenEffectMagic, 1)
 end
 
 function XRelinkCharBase:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical, skillId, magicTags)
@@ -837,6 +1211,7 @@ function XRelinkCharBase:OnNpcCureEvent(launcherId, targetId, magicId, kind, val
 end
 
 function XRelinkCharBase:ControlFullChainUI(SwitchType)    --FullChain控制UI隐藏
+    self._isFullChainUiHidden = SwitchType == UIControl.Off
     if SwitchType == UIControl.Off then
         self._proxy:SetLevelUiState(EFightUiType.CommonJoystick,self._localNpc,3)            --隐藏摇杆
         self._proxy:SetLevelUiState(EFightUiType.CommonControl,self._localNpc,3)         --隐藏右侧面板
@@ -965,9 +1340,89 @@ function XRelinkCharBase:ControlUltUI(SwitchType)    --大招控制UI隐藏
     end
 end
 
+function XRelinkCharBase:ControlWrestleUI(SwitchType)    --角力控制UI隐藏
+    if SwitchType == UIControl.Off then
+        self._proxy:SetLevelUiState(EFightUiType.CommonJoystick,self._localNpc,3)            --隐藏摇杆
+        self._proxy:SetLevelUiState(EFightUiType.CommonControl,self._localNpc,3)         --隐藏右侧面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonTargetInfo,self._localNpc,3)              --隐藏目标面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonTip,self._localNpc,3)          --隐藏关卡面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonRollNumber,self._localNpc,3)          --隐藏伤害飘字
+        self._proxy:SetLevelUiState(EFightUiType.CommonBuff,self._localNpc,3)          --隐藏buff飘字
+        self._proxy:SetLevelUiState(EFightUiType.CommonLockTarget,self._localNpc,3)          --隐藏锁定面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonMenu,self._localNpc,3)                --隐藏从菜单面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonEnergy,self._localNpc,3)          --隐藏能量条面板
+        --self._proxy:SetLevelUiState(EFightUiType.RelinkTeamInfo,self._localNpc,3)            --隐藏队伍信息面板
+        self._proxy:SetLevelUiState(EFightUiType.RelinkGameplay,self._localNpc,3)            --隐藏玩法面板
+        --self._proxy:SetLevelUiState(EFightUiType.RelinkControl,self._localNpc,3)     --隐藏DLC额外面板
+        self._proxy:SetLevelUiState(EFightUiType.RelinkChat,self._localNpc,3)    --隐藏聊天记录
+        self._proxy:SetLevelUiState(EFightUiType.RelinkRoulette,self._localNpc,3)    --隐藏聊天轮盘
+        --self._proxy:SetLevelUiState(EFightUiType.RelinkTeammateIndicator,self._localNpc,3)    --隐藏队友信息
+        self._proxy:SetLevelUiState(EFightUiType.RelinkTips,self._localNpc,3)    --隐藏任务
+        self._proxy:SetLevelUiState(EFightUiType.RelinkMechanicInfo,self._localNpc,3)    --隐藏机制进度
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball4,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,false)
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._localNpc,3)
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._localNpc,3) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._localNpc,3) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._localNpc,3) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._localNpc,3) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._localNpc,3) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._localNpc,3) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._localNpc,3)
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._localNpc,3) 
+
+    elseif SwitchType == UIControl.On then
+        self._proxy:SetLevelUiState(EFightUiType.CommonJoystick,self._localNpc,1)            --隐藏摇杆
+        self._proxy:SetLevelUiState(EFightUiType.CommonControl,self._localNpc,1)         --隐藏右侧面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonTargetInfo,self._localNpc,1)              --隐藏目标面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonTip,self._localNpc,1)          --隐藏关卡面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonRollNumber,self._localNpc,1)          --隐藏伤害飘字
+        self._proxy:SetLevelUiState(EFightUiType.CommonBuff,self._localNpc,1)          --隐藏buff飘字
+        self._proxy:SetLevelUiState(EFightUiType.CommonLockTarget,self._localNpc,1)          --隐藏锁定面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonMenu,self._localNpc,1)                --隐藏从菜单面板
+        self._proxy:SetLevelUiState(EFightUiType.CommonEnergy,self._localNpc,1)          --隐藏能量条面板
+        --self._proxy:SetLevelUiState(EFightUiType.RelinkTeamInfo,self._localNpc,1)            --隐藏队伍信息面板
+        self._proxy:SetLevelUiState(EFightUiType.RelinkGameplay,self._localNpc,1)            --隐藏玩法面板
+        -- self._proxy:SetLevelUiState(EFightUiType.RelinkControl,self._localNpc,1)     --隐藏DLC额外面板
+        self._proxy:SetLevelUiState(EFightUiType.RelinkChat,self._localNpc,1)    --隐藏聊天记录
+        self._proxy:SetLevelUiState(EFightUiType.RelinkRoulette,self._localNpc,1)    --隐藏聊天轮盘
+        --self._proxy:SetLevelUiState(EFightUiType.RelinkTeammateIndicator,self._localNpc,1)    --隐藏队友信息
+        self._proxy:SetLevelUiState(EFightUiType.RelinkTips,self._localNpc,1)    --隐藏任务
+        self._proxy:SetLevelUiState(EFightUiType.RelinkMechanicInfo,self._localNpc,1)    --隐藏机制进度
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball4,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,true)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,true)
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._localNpc,1)
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._localNpc,1) 
+        self._proxy:SetLevelOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._localNpc,1)
+    end
+end
+
 function XRelinkCharBase:OnNpcBeginRescueEvent(npcUUID, npcPlaceId, npcKind, isPlayer, rescuerUUID)
     -- 我开始被救
     if npcUUID == self._uuid then
+        self:OnSelfBeginRescue(rescuerUUID)
         -- 如果没人救过我，则标记为有人救过了
         if not self._cvHasBeenRescuedByOther then
             self._cvHasBeenRescuedByOther = true
@@ -1000,9 +1455,209 @@ function XRelinkCharBase:OnNpcBeginRescueEvent(npcUUID, npcPlaceId, npcKind, isP
         end
     end
 end
+
+function XRelinkCharBase:OnNpcEndRescueEvent(npcUUID, npcPlaceId, npcKind, isPlayer, rescuerUUID)
+    if npcUUID ~= self._uuid then
+        return
+    end
+
+    self:OnSelfEndRescue(rescuerUUID)
+end
 --endregion
 
 --region 工具封装
+--------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+
+--- 通用角力恢复只负责UI和旧奖励，不访问怪物脚本或怪物效果。
+---@param isControllerChanged boolean 是否为已确认的换主控事件。
+---@return nil
+function XRelinkCharBase:RecoverWrestle2Control(isControllerChanged)
+    if not XMain.IsClient or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+    if not isControllerChanged and self._proxy:Wrestle2GetFlowType() == 1 then
+        return
+    end
+
+    self:CancelWrestle2QteTimer()
+    self._wrestle2Interrupted = true
+    self._proxy:Wrestle2SetCounterQteButton(false, false)
+    if self._wrestle2UiHidden then
+        self._wrestle2UiHidden = false
+        self._proxy:SetBBBoolean(XVarDomain.Npc, self._uuid, WRESTLE2_UI_SYNC_KEY, false)
+        self._wrestle2UiRestored = true
+        self:ControlWrestleUI(UIControl.On)
+    end
+end
+
+---@return nil
+function XRelinkCharBase:CancelWrestle2QteTimer()
+    local qteTimerId = self._wrestle2QteTimerId
+    self._wrestle2QteTimerId = false
+    if qteTimerId and qteTimerId > 0 then
+        self._proxy:RemoveTimerTask(qteTimerId)
+    end
+end
+
+-- 对应Relink复活救援人数：记录新救援发送者，按人数切换待机、单人和多人效果。
+function XRelinkCharBase:OnSelfBeginRescue(rescuerUUID)
+    if not rescuerUUID or not self._isWaitingReboot or self._rebootRescuers[rescuerUUID] then
+        return
+    end
+
+    local oldCount = self:GetRebootRescuerCount()
+    self._rebootRescuers[rescuerUUID] = true
+    self:TryChangeRebootRescueEffect(oldCount, oldCount + 1)
+end
+
+-- 对应Relink复活救援人数：移除离开的救援发送者，按人数回退效果。
+function XRelinkCharBase:OnSelfEndRescue(rescuerUUID)
+    if not rescuerUUID or not self._isWaitingReboot or not self._rebootRescuers[rescuerUUID] then
+        return
+    end
+
+    local oldCount = self:GetRebootRescuerCount()
+    self._rebootRescuers[rescuerUUID] = nil
+    self:TryChangeRebootRescueEffect(oldCount, oldCount - 1)
+end
+
+-- 对应Relink复活救援人数：统计当前有效的救援发送者。
+function XRelinkCharBase:GetRebootRescuerCount()
+    local count = 0
+    for _, isRescuing in pairs(self._rebootRescuers) do
+        if isRescuing then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+-- 对应Relink复活救援人数：只在 0、1、多人三个状态之间切换复活效果。
+function XRelinkCharBase:TryChangeRebootRescueEffect(oldCount, newCount)
+    local oldState = math.min(oldCount, 2)
+    local newState = math.min(newCount, 2)
+    if oldState == newState then
+        return
+    end
+
+    if newState == 0 then
+        self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiParticleMagic)
+        self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiShaderMagic)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkReviveWaitingMagic, 1)
+        return
+    end
+
+    if newState == 1 then
+        self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiParticleMagic)
+        self._proxy:RemoveBuff(self._uuid, RelinkReviveMultiShaderMagic)
+        if not self._proxy:CheckBuffByKind(self._uuid, RelinkReviveSingleSpeedUpMagic) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkReviveSingleSpeedUpMagic, 1)
+        end
+        return
+    end
+
+    self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkReviveMultiParticleMagic, 1)
+    self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkReviveMultiShaderMagic, 1)
+end
+
+-- 对应Relink复活救援人数：复活完成后清空救援的运行状态。
+function XRelinkCharBase:ResetRebootRescueState()
+    self._isWaitingReboot = false
+    self._rebootRescuers = {}
+end
+
+-- 对应FullChain爆炸帧：每个客户端只让本地操控角色播放屏幕特效，并选择目标播放镜头与爆炸特效。
+function XRelinkCharBase:TryPlayFullChainFinalSkillTargetEffects()
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+
+    self._proxy:ApplyMagic(self._uuid, self._uuid, FullChainFinalSkillScreenEffectMagic, 1)
+
+    local targetUuid = self:GetFullChainFinalSkillTarget()
+    if targetUuid then
+        self._proxy:ApplyMagic(self._uuid, targetUuid, FullChainFinalSkillTargetCameraMagic, 1)
+        self._proxy:ApplyMagic(self._uuid, targetUuid, FullChainFinalSkillTargetEffectMagic, 1)
+    end
+end
+
+-- 对应FullChain爆炸镜头索敌：Boss优先，其次当前锁定目标，最后选择最近敌人。
+function XRelinkCharBase:GetFullChainFinalSkillTarget()
+    local nearestBossUuid = nil
+    local nearestBossDistance = nil
+    for _, npcUuid in ipairs(self._proxy:GetNpcList()) do
+        if self:IsValidFullChainFinalSkillTarget(npcUuid)
+            and self._proxy:GetNpcKind(npcUuid) == ENpcKind.BossMonster then
+            local distance = self._proxy:GetNpcDistance(self._uuid, npcUuid, true)
+            if nearestBossDistance == nil or distance < nearestBossDistance then
+                nearestBossUuid = npcUuid
+                nearestBossDistance = distance
+            end
+        end
+    end
+
+    if nearestBossUuid then
+        return nearestBossUuid
+    end
+
+    local focusTargetUuid = self._proxy:GetNpcFocusTarget(self._uuid)
+    if self:IsValidFullChainFinalSkillTarget(focusTargetUuid) then
+        return focusTargetUuid
+    end
+
+    local nearestEnemyUuid = self._proxy:SearchNpc(self._uuid, ENpcCampType.Camp2, ENpcTargetType.Enemy, 999, -1)
+    if self:IsValidFullChainFinalSkillTarget(nearestEnemyUuid) then
+        return nearestEnemyUuid
+    end
+
+    return nil
+end
+
+-- 对应FullChain爆炸镜头候选过滤：只接受存在、存活且与本地角色敌对的Npc。
+function XRelinkCharBase:IsValidFullChainFinalSkillTarget(targetUuid)
+    return targetUuid ~= nil
+        and targetUuid ~= 0
+        and self._proxy:CheckNpc(targetUuid)
+        and not self._proxy:IsNpcDead(targetUuid)
+        and not self._proxy:CompareNpcCamp(self._uuid, targetUuid)
+end
+
+-- 对应FullChain领域本地表现：只允许当前客户端的本地角色增减一次场景隐藏引用。
+function XRelinkCharBase:TrySetFullChainSceneHidden(isHidden)
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+
+    self:SetFullChainSceneHiddenBySelf(isHidden)
+end
+
+-- 对应FullChain场景隐藏：添加Buff持有隐藏，破镜、动作退出和回收时移除Buff恢复场景。
+function XRelinkCharBase:SetFullChainSceneHiddenBySelf(isHidden)
+    local isCurrentlyHidden = self._isFullChainSceneHiddenBySelf == true
+    if isCurrentlyHidden == isHidden then
+        return
+    end
+
+    if isHidden then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, FullChainSceneRenderCloseMagic, 1)
+    else
+        self._proxy:RemoveBuff(self._uuid, FullChainSceneRenderHideBuffKind)
+    end
+    self._isFullChainSceneHiddenBySelf = isHidden
+end
+
+-- 对应初始化、重连和换主控：根据权威FullChain领域状态校正本地场景隐藏引用。
+function XRelinkCharBase:SyncFullChainSceneRendering()
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
+        return
+    end
+
+    local fullChainContext = self._proxy:GetFullChainContext()
+    local shouldHide = fullChainContext ~= nil
+        and fullChainContext.CurFullChainState == FullChainInHyperComputeState
+    self:SetFullChainSceneHiddenBySelf(shouldHide)
+end
+
 ---尝试获取公共Npc，有可能为nil
 function XRelinkCharBase:TryGetPublicNpc()
     if self._publicNpc ~= nil and self._proxy:CheckNpc(self._publicNpc) then

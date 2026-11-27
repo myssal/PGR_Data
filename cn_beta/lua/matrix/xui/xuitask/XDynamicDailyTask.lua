@@ -16,6 +16,10 @@ function XDynamicDailyTask:OnStart()
     self.GridCommon.gameObject:SetActive(false)
     self.ImgComplete.gameObject:SetActive(false)
     self.PanelAnimation.gameObject:SetActive(true)
+    if self.PanelActivity then
+        local pointerActivity = self.PanelActivity:GetComponent(typeof(CS.XUiPointer))
+        pointerActivity:AddPointerClickListener(handler(self, self.OnPointerActivityClick))
+    end
 
     self.BtnFinish.CallBack = function() self:OnBtnFinishClick() end
     self.BtnSkip.CallBack = function() self:OnBtnSkipClick() end
@@ -63,6 +67,7 @@ function XDynamicDailyTask:ResetData(data)
 
     local config = XDataCenter.TaskManager.GetTaskTemplate(self.Data.Id)
     self.tableData = config
+    local isDailyTask = config.Type == XDataCenter.TaskManager.TaskType.Daily
     self.TxtTaskName.text = config.Title
     self.TxtTaskDescribe.text = config.Desc
     self.TxtSubTypeTip.text = config.Suffix or ""
@@ -91,6 +96,13 @@ function XDynamicDailyTask:ResetData(data)
         XUiHelper.MarkLayoutForRebuild(self.Transform.parent) --异形屏适配需要
     end
 
+    if isDailyTask then
+        self.RootUi:HideTaskItemTypeAndName(self)
+        if rewards then
+            self:RefreshDailyTaskActiveness()
+        end
+    end
+
     local isFinish = data.State == XDataCenter.TaskManager.TaskState.Finish
     self.ImgComplete.gameObject:SetActive(isFinish)
     self.PanelTime.gameObject:SetActive(not isFinish)
@@ -99,6 +111,28 @@ function XDynamicDailyTask:ResetData(data)
     end
 
     self:AprilFoolShowHandle()
+end
+
+-- 7.0任务迭代，Item不显示日活跃度，文本显示日活跃度
+function XDynamicDailyTask:RefreshDailyTaskActiveness()
+    local dailyActiveness = 0
+    local rewards = XRewardManager.GetRewardList(self.tableData.RewardId)
+    for i = 1, #rewards do
+        local reward = rewards[i]
+        if reward.TemplateId == XDataCenter.ItemManager.ItemId.DailyActiveness then
+            dailyActiveness = dailyActiveness + reward.Count
+            self.RewardPanelList[i]:Refresh()
+        end
+    end
+
+    self.TxtActivityPoint.gameObject:SetActiveEx(dailyActiveness > 0)
+    if dailyActiveness > 0 then
+        self.TxtActivityPoint.text = "+" .. dailyActiveness
+    end
+end
+
+function XDynamicDailyTask:OnPointerActivityClick()
+    XLuaUiManager.Open("UiTip", XDataCenter.ItemManager.ItemId.DailyActiveness, nil, self.RootUi and self.RootUi.Name)
 end
 
 function XDynamicDailyTask:AprilFoolShowHandle()
@@ -190,6 +224,10 @@ end
 function XDynamicDailyTask:UpdateProgress(data)
     self.Data = data
     local config = XDataCenter.TaskManager.GetTaskTemplate(data.Id)
+    local isShowProgressColor = table.contains({
+        XDataCenter.TaskManager.TaskType.Daily,
+        XDataCenter.TaskManager.TaskType.Weekly,
+    }, config.Type)
     if #config.Condition < 2 then--显示进度
         self.ImgProgress.transform.parent.gameObject:SetActive(true)
         self.TxtTaskNumQian.gameObject:SetActive(true)
@@ -197,7 +235,11 @@ function XDynamicDailyTask:UpdateProgress(data)
         XTool.LoopMap(self.Data.Schedule, function(_, pair)
             self.ImgProgress.fillAmount = pair.Value / result
             pair.Value = (pair.Value >= result) and result or pair.Value
-            self.TxtTaskNumQian.text = pair.Value .. "/" .. result
+            if isShowProgressColor then
+                self.TxtTaskNumQian.text = string.format("<color=#0D70BC>%s</color>/%s", pair.Value, result)
+            else
+                self.TxtTaskNumQian.text = pair.Value .. "/" .. result
+            end
         end)
     else
         self.ImgProgress.transform.parent.gameObject:SetActive(false)

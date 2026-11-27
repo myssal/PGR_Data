@@ -1,17 +1,51 @@
 local XUiPanelHeadPortrait = require("XUi/XUiPlayer/XUiPanelHeadPortrait")
+---@class XUiPlayerPersonalizedSetting : XLuaUi
+---@field private _PanelHeadPredictionNameplate XUiPanelHeadPredictionNameplate Race铭牌列表控制器
+---@field private _PredictionActivityId number|nil 上次检查时的Race活动Id
+---@field private _IsSettingStarted boolean 基础页签是否已完成初始化
+---@field CurType number 当前内容类型
+---@field CurrHeadPortraitId number 当前头像Id
+---@field CurrHeadFrameId number 当前头像框Id
+---@field CurrHeadMedalId number 当前勋章Id
+---@field CurrHeadNameplateId number 当前普通铭牌Id
+---@field CurrChatBoardId number 当前聊天框Id
+---@field TempHeadPortraitId number 临时选中的头像Id
+---@field TempHeadFrameId number 临时选中的头像框Id
+---@field TempHeadMedalId number 临时选中的勋章Id
+---@field TempHeadNameplateId number 临时选中的普通铭牌Id
+---@field TempChatBoardId number 临时选中的聊天框Id
+---@field OldPortraitSelectGrig table 旧头像选中格子
+---@field OldFrameSelectGrig table 旧头像框选中格子
+---@field OldNameplateSelectGrig XUiGridHeadNameplate|nil 旧普通铭牌选中格子
+---@field private _CurTabType number|nil 当前页签类型
+---@field private _PanelHeadPortraitSetting XUiPanelHeadPortraitSetting 头像设置面板
+---@field private _PanelHeadFrameSetting XUiPanelHeadFrameSetting 头像框设置面板
+---@field private _PanelHeadMedalSetting XUiPanelHeadMedalSetting 勋章设置面板
+---@field private _PanelHeadNameplateSetting XUiPanelHeadNameplateSetting 普通铭牌设置面板
+---@field private _PanelChatBoardSetting XUiPanelChatBoardSetting 聊天框设置面板
+---@field private _PanelNoSelectInfo XUiPanelNoSelectInfo 未选中详情
+---@field private _PanelNameplate XUiPanelNameplate 普通铭牌预览
+---@field private _ChatBoradPreview XUiChatBoard 聊天框预览
+---@field private _PanelBtnTabGroup XUiPanelBtnTabGroup 页签控制器
 local XUiPlayerPersonalizedSetting = XLuaUiManager.Register(XLuaUi, "UiPlayerPersonalizedSetting")
+
+local XUiPanelBtnTabGroup = require("XUi/XUiPlayerPersonalizedSettings/XUiPanelBtnTabGroup")
 
 local XUiPanelHeadPortraitSetting = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelHeadPortraitSetting')
 local XUiPanelHeadFrameSetting = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelHeadFrameSetting')
 local XUiPanelHeadMedalSetting = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelHeadMedalSetting')
 local XUiPanelHeadNameplateSetting = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelHeadNameplateSetting')
 local XUiPanelChatBoardSetting = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelChatBoardSetting')
+local XUiPanelHeadPredictionNameplate = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelHeadPredictionNameplate')
 
 local XUiPanelNoSelectInfo = require('XUi/XUiPlayerPersonalizedSettings/XUiPanelNoSelectInfo')
 local XUiPanelNameplate = require("XUi/XUiNameplate/XUiPanelNameplate")
 local XUiChatBoard = require('XUi/XUiChatServe/XUiChatBoard')
 
+local PersonalizedSettings = XEnumConst.PersonalizedSettings
+
 function XUiPlayerPersonalizedSetting:OnAwake()
+    self._IsSettingStarted = false
     self.TempHeadPortraitId = 0
     self.TempHeadFrameId = 0
     self.TempHeadMedalId = 0
@@ -35,67 +69,72 @@ function XUiPlayerPersonalizedSetting:OnAwake()
     self._PanelNameplate = XUiPanelNameplate.New(self.PanelNameplate, self)
     self._ChatBoradPreview = XUiChatBoard.New(self.ChatBoardPreview, self)
     self._ChatBoradPreview:SetPlayEnableAnimOnRefresh(true)
+    -- 内容类型(XHeadPortraitConfigs.HeadType)由页签选中回调维护, 预置头像避免选中回调触发前子面板读 nil
+    self.CurType = XHeadPortraitConfigs.HeadType.HeadPortrait
+    self._PanelBtnTabGroup = XUiPanelBtnTabGroup.New(self.PanelTouxiangGroup, self)
+    --先建立基础页签，再初始化竞猜；即使数量文本不存在也不会阻断基础界面。
+    self._PanelHeadNameplateSetting:CallStart()
+    self:InitPredictionNameplateUi()
 end
 
-function XUiPlayerPersonalizedSetting:OnStart(defaultSelectIndex)
+---@param defaultSelectHeadType number|nil 默认选中的内容类型(XHeadPortraitConfigs.HeadType)
+---@param defaultSelectOptionId number|nil 默认选中的选项 Id(隶属于所选页签); 不存在或不属于该页签时退化默认展示
+function XUiPlayerPersonalizedSetting:OnStart(defaultSelectHeadType, defaultSelectOptionId)
     self:AutoAddListener()
-    self:BtnGroupInit(defaultSelectIndex)
+    if not self._PanelBtnTabGroup then
+        return
+    end
+    self._PanelBtnTabGroup:Init(defaultSelectHeadType, Handler(self, self.OnSelectTab))
+    self._IsSettingStarted = true
     self:RefreshPreviewPanel()
     self:RefreshAllRedPoint()
+    -- 预览刷新会把临时选中回写为当前穿戴, 选项预选必须在其后
+    self:_TrySelectDefaultOption(defaultSelectOptionId)
 end
 
-function XUiPlayerPersonalizedSetting:OpenWithDefaultSelect(defaultSelectIndex)
-    self:Open()
-    if XTool.IsNumberValid(defaultSelectIndex) and defaultSelectIndex<=5 then
-        self.PanelTouxiangGroup:SelectIndex(defaultSelectIndex)
+--- 页签选中回调
+--- 一级页签与首入/跨一级的二级页签走 SelectType 全量切换; 同一一级内的二级切换走面板内换数据源
+--- (禁 Close/Open: 面板 OnDisable 会重置临时选中并回写预览, 二级切换须规避该副作用链)
+function XUiPlayerPersonalizedSetting:OnSelectTab(tabType)
+    -- 重复点击同一页签不重入(避免列表重定位导致的滚动跳变)
+    if tabType == self._CurTabType then
+        return
     end
-end
 
-function XUiPlayerPersonalizedSetting:Reset()
-    self.CurType = XHeadPortraitConfigs.HeadType.HeadPortrait
-    self.TempHeadFrameId = 0
-    self.PanelTouxiangGroup:SelectIndex(self.CurType)
-    self:RefreshAllRedPoint()
-    XEventManager.AddEventListener(XEventId.EVENT_HEAD_PORTRAIT_TIMEOUT, self.TimeOutRefresh, self)
-end
-
-function XUiPlayerPersonalizedSetting:TimeOutRefresh()
-    self.TempHeadFrameId = 0
-    self.PanelTouxiangGroup:SelectIndex(self.CurType)
-    self:RefreshAllRedPoint()
-end
-
-function XUiPlayerPersonalizedSetting:BtnGroupInit(defaultSelectIndex)
-    self.CurType = XHeadPortraitConfigs.HeadType.HeadPortrait
-    self.BtnList = {self.BtnTouxiang, self.BtnTouxiangKuang}
-    
-    -- 选项的Id是固定的，但多选框长度不一样导致实际按钮索引会变，因此需要做选项Id到多选框索引的映射
-    self._BtnIdMapIndex = {
-        [1] = 1,
-        [2] = 2,
-    }
-    self._BtnIndexMapId = {
-        [1] = 1,
-        [2] = 2,
-    }
-    local index = 2
-
-    index = self:InitBtnWithFunctionOpenCheck(self.BtnXunZhang, XFunctionManager.FunctionName.Medal, self.BtnList, index, XHeadPortraitConfigs.HeadType.Medal)
-    index = self:InitBtnWithFunctionOpenCheck(self.BtnMMingPai, XFunctionManager.FunctionName.Nameplate, self.BtnList, index, XHeadPortraitConfigs.HeadType.Nameplate)
-    index = self:InitBtnWithFunctionOpenCheck(self.BtnliaoTianKuang, XFunctionManager.FunctionName.SocialChat, self.BtnList, index, XHeadPortraitConfigs.HeadType.ChatBoard)
-    
-    -- 修正获得真实的索引
-    defaultSelectIndex = self._BtnIdMapIndex[defaultSelectIndex]
-    
-    self.PanelTouxiangGroup:Init(self.BtnList, function(index) self:SelectType(index) end)
-    if XTool.IsNumberValid(defaultSelectIndex) and defaultSelectIndex<=5 then
-        self.PanelTouxiangGroup:SelectIndex(defaultSelectIndex)
+    local headType = PersonalizedSettings.Tab2Type[tabType]
+    if headType == XHeadPortraitConfigs.HeadType.PredictionNameplate
+        and not XMVCA.XRace:GetTitleActivityId() then
+        self:ReturnFromPredictionNameplate()
+        return
     end
+    local isDynamicTab = tabType == PersonalizedSettings.BtnTabType.HeadPortraitDynamic
+        or tabType == PersonalizedSettings.BtnTabType.HeadFrameDynamic
+    local isSecondLevelTab = isDynamicTab
+        or tabType == PersonalizedSettings.BtnTabType.HeadPortraitStatic
+        or tabType == PersonalizedSettings.BtnTabType.HeadFrameStatic
+
+    -- 二级页签且同父一级内容已在展示: 面板内换数据源(静态/动态筛分)
+    if isSecondLevelTab and self._CurTabType ~= nil
+        and PersonalizedSettings.Tab2Type[self._CurTabType] == headType then
+        self._CurTabType = tabType
+        if headType == XHeadPortraitConfigs.HeadType.HeadPortrait then
+            self._PanelHeadPortraitSetting:SwitchSubTab(isDynamicTab)
+        else
+            self._PanelHeadFrameSetting:SwitchSubTab(isDynamicTab)
+        end
+        self:PlayAnimation("QieHuan")
+        return
+    end
+
+    self._CurTabType = tabType
+    self:SelectType(headType, isDynamicTab)
 end
 
-function XUiPlayerPersonalizedSetting:SelectType(index)
-    -- 传入的是索引，需要获取其映射的Id
-    self.CurType = self._BtnIndexMapId[index]
+--- wantDynamic 仅头像/头像框分支消费(二级页签的动态/静态取向), 其余页签忽略
+---@param headType number 内容类型(XHeadPortraitConfigs.HeadType)
+---@param wantDynamic boolean|nil true=动态二级页签, false/nil=静态(默认)
+function XUiPlayerPersonalizedSetting:SelectType(headType, wantDynamic)
+    self.CurType = headType
     
     --关闭全部切页
     self._PanelHeadPortraitSetting:Close()
@@ -103,16 +142,21 @@ function XUiPlayerPersonalizedSetting:SelectType(index)
     self._PanelHeadMedalSetting:Close()
     self._PanelHeadNameplateSetting:Close()
     self._PanelChatBoardSetting:Close()
+    if self._PanelHeadPredictionNameplate then
+        self._PanelHeadPredictionNameplate:Close()
+    end
     
     if self.CurType == XHeadPortraitConfigs.HeadType.HeadPortrait then
         self._PanelHeadPortraitSetting:Open()
+        -- Setup 先确立页签取向, Show 再在取向下判定详情展示(与 SwitchSubTab 同序)
+        self._PanelHeadPortraitSetting:SetupHeadPortraitDynamicTable(wantDynamic)
         self._PanelHeadPortraitSetting:ShowHeadPortraitPanel()
-        self._PanelHeadPortraitSetting:SetupHeadPortraitDynamicTable(XDataCenter.HeadPortraitManager.GetHeadPortraitNumById(self.CurrHeadPortraitId, self.CurType))
         self:PlayAnimation("QieHuan")
     elseif self.CurType == XHeadPortraitConfigs.HeadType.HeadFrame then
         self._PanelHeadFrameSetting:Open()
+        -- Setup 先确立页签取向, Show 再在取向下判定详情展示(与 SwitchSubTab 同序)
+        self._PanelHeadFrameSetting:SetupHeadFrameDynamicTable(wantDynamic)
         self._PanelHeadFrameSetting:ShowHeadFramePanel()
-        self._PanelHeadFrameSetting:SetupHeadFrameDynamicTable(XDataCenter.HeadPortraitManager.GetHeadPortraitNumById(self.CurrHeadPortraitId, self.CurType))
         self:PlayAnimation("QieHuan")
     elseif self.CurType == XHeadPortraitConfigs.HeadType.Medal then
         self._PanelHeadMedalSetting:Open()
@@ -124,6 +168,11 @@ function XUiPlayerPersonalizedSetting:SelectType(index)
         self._PanelHeadNameplateSetting:ShowHeadNameplatePanel()
         self._PanelHeadNameplateSetting:SetupHeadNameplateDynamicTable()
         self:PlayAnimation("QieHuan")
+    elseif self.CurType == XHeadPortraitConfigs.HeadType.PredictionNameplate then
+        if self._PanelHeadPredictionNameplate then
+            self._PanelHeadPredictionNameplate:Open()
+        end
+        self:PlayAnimation("QieHuan")
     elseif self.CurType == XHeadPortraitConfigs.HeadType.ChatBoard then
         if XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.SocialChat) then
             self._PanelChatBoardSetting:Open()
@@ -132,6 +181,121 @@ function XUiPlayerPersonalizedSetting:SelectType(index)
             self:PlayAnimation("QieHuan")
         end
     end
+end
+
+--- 按 Open 入参预选页签内选项; 非法/不存在时保持页签默认展示
+---@param optionId number|nil 选项 Id
+function XUiPlayerPersonalizedSetting:_TrySelectDefaultOption(optionId)
+    if not XTool.IsNumberValid(optionId) then
+        return
+    end
+
+    if self.CurType == XHeadPortraitConfigs.HeadType.HeadPortrait then
+        self:_TrySelectHeadPortraitOption(optionId)
+    elseif self.CurType == XHeadPortraitConfigs.HeadType.HeadFrame then
+        self:_TrySelectHeadFrameOption(optionId)
+    elseif self.CurType == XHeadPortraitConfigs.HeadType.Medal then
+        self:_TrySelectMedalOption(optionId)
+    elseif self.CurType == XHeadPortraitConfigs.HeadType.Nameplate then
+        self:_TrySelectNameplateOption(optionId)
+    elseif self.CurType == XHeadPortraitConfigs.HeadType.PredictionNameplate and self._PanelHeadPredictionNameplate then
+        self._PanelHeadPredictionNameplate:SelectTitle(optionId)
+    elseif self.CurType == XHeadPortraitConfigs.HeadType.ChatBoard then
+        self:_TrySelectChatBoardOption(optionId)
+    end
+end
+
+--- 预选头像: 选项可能位于另一二级页签, 需先同步页签按钮态再换源
+---@param headId number 头像 Id
+function XUiPlayerPersonalizedSetting:_TrySelectHeadPortraitOption(headId)
+    local isExist, wantDynamic = self._PanelHeadPortraitSetting:GetOptionSubTabInfo(headId)
+    if not isExist then
+        return
+    end
+
+    self.TempHeadPortraitId = headId
+    local subTabType = wantDynamic and PersonalizedSettings.BtnTabType.HeadPortraitDynamic or PersonalizedSettings.BtnTabType.HeadPortraitStatic
+    if self._CurTabType == subTabType then
+        self._PanelHeadPortraitSetting:SetupHeadPortraitDynamicTable(wantDynamic)
+        self._PanelHeadPortraitSetting:ShowHeadPortraitPanel()
+        return
+    end
+
+    -- 选项属于另一二级页签: 同步按钮选中态, 由 OnSelectTab -> SwitchSubTab 完成换源/定位/展示
+    self._PanelBtnTabGroup:SelectTabType(subTabType)
+end
+
+--- 预选头像框: 选项可能位于另一二级页签, 需先同步页签按钮态再换源
+---@param headFrameId number 头像框 Id
+function XUiPlayerPersonalizedSetting:_TrySelectHeadFrameOption(headFrameId)
+    local isExist, wantDynamic = self._PanelHeadFrameSetting:GetOptionSubTabInfo(headFrameId)
+    if not isExist then
+        return
+    end
+
+    self.TempHeadFrameId = headFrameId
+    local subTabType = wantDynamic and PersonalizedSettings.BtnTabType.HeadFrameDynamic or PersonalizedSettings.BtnTabType.HeadFrameStatic
+    if self._CurTabType == subTabType then
+        self._PanelHeadFrameSetting:SetupHeadFrameDynamicTable(wantDynamic)
+        self._PanelHeadFrameSetting:ShowHeadFramePanel()
+        return
+    end
+
+    -- 选项属于另一二级页签: 同步按钮选中态, 由 OnSelectTab -> SwitchSubTab 完成换源/定位/展示
+    self._PanelBtnTabGroup:SelectTabType(subTabType)
+end
+
+--- 预选勋章
+---@param medalId number 勋章 Id
+function XUiPlayerPersonalizedSetting:_TrySelectMedalOption(medalId)
+    local index = XDataCenter.MedalManager.GetMedalIndexById(medalId)
+    if index <= 0 then
+        return
+    end
+
+    self.TempHeadMedalId = medalId
+    self._PanelHeadMedalSetting:SetupHeadMedalDynamicTable(index)
+    self._PanelHeadMedalSetting:ShowHeadMedalPanel()
+end
+
+--- 预选铭牌(列表项为铭牌组数据, 按数据 Id 定位)
+---@param nameplateId number 铭牌 Id
+function XUiPlayerPersonalizedSetting:_TrySelectNameplateOption(nameplateId)
+    local index = 0
+    local nameplateGroupList = XDataCenter.MedalManager.GetNameplateGroupList()
+    for dataIndex, nameplateData in ipairs(nameplateGroupList) do
+        if nameplateData.Id == nameplateId then
+            index = dataIndex
+            break
+        end
+    end
+    if index <= 0 then
+        return
+    end
+
+    self.TempHeadNameplateId = nameplateId
+    self._PanelHeadNameplateSetting:SetupHeadNameplateDynamicTable(index)
+    self._PanelHeadNameplateSetting:ShowHeadNameplatePanel()
+end
+
+--- 预选聊天框
+---@param chatBoardId number 聊天框 Id
+function XUiPlayerPersonalizedSetting:_TrySelectChatBoardOption(chatBoardId)
+    local index = 0
+    local chatBoardCfgList = XDataCenter.ChatManager.GetShowedChatBoardCfgList()
+    for cfgIndex, chatBoardCfg in ipairs(chatBoardCfgList) do
+        if chatBoardCfg.Id == chatBoardId then
+            index = cfgIndex
+            break
+        end
+    end
+    if index <= 0 then
+        return
+    end
+
+    self.TempChatBoardId = chatBoardId
+    self._PanelChatBoardSetting:SetupChatBoardDynamicTable(index)
+    self._PanelChatBoardSetting:ShowChatBoardPanel()
 end
 
 function XUiPlayerPersonalizedSetting:AutoAddListener()
@@ -216,17 +380,42 @@ function XUiPlayerPersonalizedSetting:RefreshAllRedPoint()
     self:ShowHeadFrameRedPoint()
     self:ShowHeadMedalRedPoint()
     self:ShowHeadNameplateRedPoint()
+    self:ShowPredictionNameplateRedPoint()
     self:ShowHeadChatBoardRedPoint()
 end
 
 function XUiPlayerPersonalizedSetting:ShowHeadPortraitRedPoint()
-    local IsShowRed = XDataCenter.HeadPortraitManager.CheckIsNewHeadPortrait(XHeadPortraitConfigs.HeadType.HeadPortrait)
-    self.BtnTouxiang:ShowReddot(IsShowRed)
+    local headType = XHeadPortraitConfigs.HeadType.HeadPortrait
+    local hasNewStatic, hasNewDynamic = self:_RefreshHeadSubTabRedPoint(headType,
+            PersonalizedSettings.BtnTabType.HeadPortraitStatic,
+            PersonalizedSettings.BtnTabType.HeadPortraitDynamic)
+    -- 一级蓝点只聚合二级结果, 不重复统计
+    self.BtnTouxiang:ShowReddot(hasNewStatic or hasNewDynamic)
 end
 
 function XUiPlayerPersonalizedSetting:ShowHeadFrameRedPoint()
-    local IsShowRed = XDataCenter.HeadPortraitManager.CheckIsNewHeadPortrait(XHeadPortraitConfigs.HeadType.HeadFrame)
-    self.BtnTouxiangKuang:ShowReddot(IsShowRed)
+    local headType = XHeadPortraitConfigs.HeadType.HeadFrame
+    local hasNewStatic, hasNewDynamic = self:_RefreshHeadSubTabRedPoint(headType,
+            PersonalizedSettings.BtnTabType.HeadFrameStatic,
+            PersonalizedSettings.BtnTabType.HeadFrameDynamic)
+    self.BtnTouxiangKuang:ShowReddot(hasNewStatic or hasNewDynamic)
+end
+
+--- 二级页签蓝点: 一趟统计出静态/动态两组结果, 分别下发后返回给一级页签做或运算
+---@param headType number XHeadPortraitConfigs.HeadType
+---@param staticTabType number PersonalizedSettings.BtnTabType
+---@param dynamicTabType number PersonalizedSettings.BtnTabType
+---@return boolean hasNewStatic
+---@return boolean hasNewDynamic
+function XUiPlayerPersonalizedSetting:_RefreshHeadSubTabRedPoint(headType, staticTabType, dynamicTabType)
+    local hasNewStatic, hasNewDynamic = XMVCA.XHeadPortrait:CheckIsNewHeadPortraitByDynamic(headType)
+
+    if self._PanelBtnTabGroup then
+        self._PanelBtnTabGroup:ShowTabRedPoint(staticTabType, hasNewStatic)
+        self._PanelBtnTabGroup:ShowTabRedPoint(dynamicTabType, hasNewDynamic)
+    end
+
+    return hasNewStatic, hasNewDynamic
 end
 
 function XUiPlayerPersonalizedSetting:ShowHeadMedalRedPoint()
@@ -235,6 +424,10 @@ end
 
 function XUiPlayerPersonalizedSetting:ShowHeadNameplateRedPoint()
     self.BtnMMingPai:ShowReddot(XDataCenter.MedalManager.CkeckHaveNewNameplate())
+end
+
+function XUiPlayerPersonalizedSetting:ShowPredictionNameplateRedPoint()
+    self._PanelBtnTabGroup:ShowPredictionNameplateRedPoint(XMVCA.XRace:CheckAnyTitleRedPoint())
 end
 
 function XUiPlayerPersonalizedSetting:ShowHeadChatBoardRedPoint()
@@ -246,17 +439,23 @@ end
 
 function XUiPlayerPersonalizedSetting:OnEnable()
     XDataCenter.UiPcManager.OnUiEnable(self, "OnBtnCancelClick")
+    if not self._IsSettingStarted then
+        return
+    end
+    XMVCA.XRace:AddEventListener(XMVCA.XRace.EventIds.EVENT_RACE_DATA_CHANGED, self.RefreshPredictionActivity, self)
+    self:RefreshPredictionActivity()
+    XMVCA.XRace:RequestTitleData()
 end
 
 function XUiPlayerPersonalizedSetting:OnDisable()
     XDataCenter.UiPcManager.OnUiDisableAbandoned(true, self)
+    XMVCA.XRace:RemoveEventListener(XMVCA.XRace.EventIds.EVENT_RACE_DATA_CHANGED, self.RefreshPredictionActivity, self)
 end
 
 function XUiPlayerPersonalizedSetting:OnBtnCancelClick()
     self.TempHeadFrameId = XPlayer.CurrHeadFrameId or 0
     self.TempHeadPortraitId = XPlayer.CurrHeadPortraitId or 0
     XEventManager.DispatchEvent(XEventId.EVENT_HEAD_PORTRAIT_RESETINFO)
-    XEventManager.RemoveEventListener(XEventId.EVENT_HEAD_PORTRAIT_TIMEOUT, self.TimeOutRefresh, self)
     self:Close()
 end
 
@@ -264,27 +463,13 @@ function XUiPlayerPersonalizedSetting:RefreshPreviewPanel()
     self._PanelHeadPortraitSetting:ShowPreviewHeadPortraitInPreviewPanelOnly()
     self._PanelHeadFrameSetting:ShowPreviewHeadFrameInPreviewPanelOnly()
     self._PanelHeadMedalSetting:ShowPreviewHeadMedalInPreviewPanelOnly()
-    self._PanelHeadNameplateSetting:ShowPreviewHeadNameplateInPreviewPanelOnly()
+    if self:IsPredictionNameplateMode() and self._PanelHeadPredictionNameplate then
+        self._PanelHeadPredictionNameplate:Refresh()
+    else
+        self._PanelHeadNameplateSetting:ShowPreviewHeadNameplateInPreviewPanelOnly()
+    end
     self._PanelChatBoardSetting:ShowPreviewChatBoardInPreviewPanelOnly()
     self:RefreshBaseData()
-end
-
---有些切页按钮开启有条件，通用处理这些按钮
-function XUiPlayerPersonalizedSetting:InitBtnWithFunctionOpenCheck(btn, functionId, btnList, index, id)
-    if XFunctionManager.DetectionFunction(functionId, false, true) then
-        index = index + 1
-        table.insert(btnList, btn)
-        btn:SetButtonState(CS.UiButtonState.Normal)
-        self._BtnIdMapIndex[id] = index
-        self._BtnIndexMapId[index] = id
-    else
-        btn:SetButtonState(CS.UiButtonState.Disable)
-        btn.CallBack = function()
-            XUiManager.TipError(XFunctionManager.GetFunctionOpenCondition(functionId))
-        end
-    end
-    
-    return index
 end
 
 --设置名称公会等在设置界面不会变更的预览数据
@@ -326,5 +511,68 @@ function XUiPlayerPersonalizedSetting:RefreshGuildRankLevel()
         self.TxtNameGuild.gameObject:SetActiveEx(false)
     end
 end
+
+--region Race铭牌页签协调
+
+function XUiPlayerPersonalizedSetting:InitPredictionNameplateUi()
+    self.HeadPredictionNameplateScrollView.gameObject:SetActiveEx(false)
+    self._PanelHeadPredictionNameplate = XUiPanelHeadPredictionNameplate.New(
+        self.HeadPredictionNameplateScrollView, self, self.PanelHeadNameplate, self.PanelNameplate)
+    self._PanelHeadPredictionNameplate:CallStart()
+end
+
+---只协调共用空提示与普通铭牌预览，竞猜详情由竞猜面板管理。
+---@param isPrediction boolean 是否进入竞猜模式
+function XUiPlayerPersonalizedSetting:SetPredictionNameplateMode(isPrediction)
+    self:RefreshPredictionNoSelectInfo(false)
+    if isPrediction then
+        self.PanelNameplate.gameObject:SetActiveEx(false)
+    else
+        self._PanelHeadNameplateSetting:ShowPreviewHeadNameplateInPreviewPanelOnly()
+    end
+end
+
+---@param show boolean 是否显示竞猜的未选中提示
+function XUiPlayerPersonalizedSetting:RefreshPredictionNoSelectInfo(show)
+    if show and self:IsPredictionNameplateMode() then
+        self._PanelNoSelectInfo:Open()
+        self._PanelNoSelectInfo:RefreshData(XUiHelper.GetText("HeadFrameNoSelectTitle"), XUiHelper.GetText("HeadNameplateNoSelectHint"))
+    else
+        self._PanelNoSelectInfo:Close()
+    end
+end
+
+function XUiPlayerPersonalizedSetting:IsPredictionNameplateMode()
+    return self.CurType == XHeadPortraitConfigs.HeadType.PredictionNameplate
+end
+
+function XUiPlayerPersonalizedSetting:ReturnFromPredictionNameplate()
+    if not self._PanelBtnTabGroup then
+        return
+    end
+    if not self._PanelBtnTabGroup:SelectTabType(PersonalizedSettings.BtnTabType.Nameplate) then
+        self._PanelBtnTabGroup:SelectTabType(PersonalizedSettings.BtnTabType.HeadPortrait)
+    end
+end
+
+function XUiPlayerPersonalizedSetting:RefreshPredictionActivity()
+    if not self._IsSettingStarted or not self._PanelBtnTabGroup or not self._PanelHeadPredictionNameplate then
+        return
+    end
+    local activityId = XMVCA.XRace:GetTitleActivityId()
+    local previousActivityId = self._PredictionActivityId
+    self._PredictionActivityId = activityId
+    self._PanelBtnTabGroup:RefreshPredictionNameplateVisible()
+    self:ShowPredictionNameplateRedPoint()
+    if self.CurType == XHeadPortraitConfigs.HeadType.PredictionNameplate then
+        if not activityId then
+            self:ReturnFromPredictionNameplate()
+        elseif activityId ~= previousActivityId then
+            self._PanelHeadPredictionNameplate:Refresh()
+        end
+    end
+end
+
+--endregion Race铭牌页签协调
 
 return XUiPlayerPersonalizedSetting

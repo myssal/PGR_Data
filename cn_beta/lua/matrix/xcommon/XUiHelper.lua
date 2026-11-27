@@ -357,10 +357,7 @@ function XUiHelper.ScrollTo(scrollRect, targetTransform, isTween, tweenTime, fin
     local offsetY = targetPosInContent.y - contentRect.yMin - viewportRect.height * 0.5
 
     local currentPos = scrollRect.normalizedPosition
-    local targetNormalizedPos = {
-        x = currentPos.x, 
-        y = currentPos.y,
-    }
+    local targetNormalizedPos = Vector2(currentPos.x, currentPos.y)
 
     if widthOffset > 0 then
         targetNormalizedPos.x = CS.UnityEngine.Mathf.Clamp(offsetX / widthOffset, 0, 1)
@@ -377,10 +374,10 @@ function XUiHelper.ScrollTo(scrollRect, targetTransform, isTween, tweenTime, fin
             local x = currentPos.x + time * (targetNormalizedPos.x - currentPos.x)
             local y = currentPos.y + time * (targetNormalizedPos.y - currentPos.y)
 
-            scrollRect:SetNormalizedPosition(x, y)
+            scrollRect.normalizedPosition = Vector2(x, y)
         end, finishCallback, easeMethod)
     else
-        scrollRect:SetNormalizedPosition(targetNormalizedPos.x, targetNormalizedPos.y)
+        scrollRect.normalizedPosition = targetNormalizedPos
     end
 end
 
@@ -1673,6 +1670,7 @@ function XUiHelper.PopupFirstGet()
 end
 
 ------------首次获得弹窗End------------
+---过时接口，推荐使用AddEventListener
 function XUiHelper.RegisterClickEvent(table, component, handle, clear, isOpenCd, cdTime)
     if clear == nil then
         clear = true
@@ -2526,7 +2524,7 @@ end
 
 ---@desc 打开聊天界面
 ---@isMain 是否从主界面打开
----@channelType 聊天类型
+---@channelType 聊天类型，也可传XUiChatServeMainOpenParam表，用于额外指定初始所在的世界子频道
 function XUiHelper.OpenUiChatServeMain(isMain, channelType, channelTypeEx)
     if isMain then
         local ui = CS.XUiManagerExtension.Find("UiChatServeMain")
@@ -3001,4 +2999,100 @@ function XUiHelper.IsAllUiHidden()
     return HideAllUiCamera ~= nil
 end
 
+--endregion
+
+--region 通用玩家/角色头像
+
+---@param parent XUiNode|XLuaUi 父节点, 参数保留，目前暂时用不到
+---@return XUiCommonPlayerHead
+function XUiHelper.XUiCommonPlayerHead(ui, parent)
+    local XUiCommonPlayerHead = require("XUi/XUiCommon/XUiHeadPortraitDisplay/XUiCommonPlayerHead")
+
+    ---@type XUiCommonPlayerHead
+    local playerHead = XUiCommonPlayerHead.New(ui, parent)
+    
+    return playerHead
+end
+
+---@param parent XUiNode|XLuaUi 父节点, 参数保留，目前暂时用不到
+---@return XUiCommonRoleHead
+function XUiHelper.XUiCommonRoleHead(ui, parent)
+    local XUiCommonRoleHead = require("XUi/XUiCommon/XUiHeadPortraitDisplay/XUiCommonRoleHead")
+
+    ---@type XUiCommonRoleHead
+    local roleHead = XUiCommonRoleHead.New(ui, parent)
+
+    return roleHead
+end
+
+--- 封装的懒加载接口
+--- 用法示例： self.PlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.PlayerHead, headPortraitId, headFrameId, false)
+---@param ui @HeadV2P0预制
+---@param parent XUiNode|XLuaUi 父节点, 参数保留，目前暂时用不到
+---@param instance XUiCommonPlayerHead
+---@return XUiCommonPlayerHead
+function XUiHelper.RefreshOrInitCommonPlayerHead(ui, parent, instance, headPortraitId, headFrameId, isNotSelf, forceStatic, hideFrontSpine)
+    if instance then
+        instance:Close()
+        instance:RefreshShow(headPortraitId, headFrameId, isNotSelf, forceStatic, hideFrontSpine)
+        instance:Open()
+        return instance
+    else
+        local newInstance = XUiHelper.XUiCommonPlayerHead(ui, parent)
+        
+        newInstance:RefreshShow(headPortraitId, headFrameId, isNotSelf, forceStatic, hideFrontSpine)
+        
+        return newInstance
+    end
+end
+
+
+--- 封装的懒加载接口
+--- 用法示例： self.PlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.PlayerHead, headPortraitId, headFrameId, false)
+---@param ui @HeadV2P0预制
+---@param parent XUiNode|XLuaUi 父节点, 参数保留，目前暂时用不到
+---@param instance XUiCommonRoleHead
+---@return XUiCommonRoleHead
+function XUiHelper.RefreshOrInitCommonRoleHead(ui, parent, instance, characterId, style, isNotSelf, headFashionId, headFashionType)
+    if instance then
+        instance:RefreshShow(characterId, style, isNotSelf, headFashionId, headFashionType)
+        return instance
+    else
+        local newInstance = XUiHelper.XUiCommonRoleHead(ui, parent)
+
+        newInstance:RefreshShow(characterId, style, isNotSelf, headFashionId, headFashionType)
+
+        return newInstance
+    end
+end
+
+---@param parent XUiNode|XLuaUi 父节点, 参数保留，目前暂时用不到
+---@return XUiBigWorldRoleHead
+function XUiHelper.XUiBigWorldRoleHead(ui, parent)
+    local XUiBigWorldRoleHead = require("XUi/XUiBigWorld/XCommon/XUiBigWorldRoleHead")
+
+    ---@type XUiBigWorldRoleHead
+    local roleHead = XUiBigWorldRoleHead.New(ui, parent)
+
+    return roleHead
+end
+
+--- 空花(DLC)角色头像的懒加载接口: 在通用角色头像流程之前先尝试空花 DLC 头像, 未命中回落通用管线
+--- 用法示例： self.CommonRoleHead = XUiHelper.RefreshOrInitBigWorldRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterId)
+---@param ui @RoleHeadV2P0预制
+---@param parent XUiNode|XLuaUi 父节点, 参数保留，目前暂时用不到
+---@param instance XUiBigWorldRoleHead
+---@return XUiBigWorldRoleHead
+function XUiHelper.RefreshOrInitBigWorldRoleHead(ui, parent, instance, characterId, style, isNotSelf, headFashionId, headFashionType)
+    if instance then
+        instance:RefreshShow(characterId, style, isNotSelf, headFashionId, headFashionType)
+        return instance
+    else
+        local newInstance = XUiHelper.XUiBigWorldRoleHead(ui, parent)
+
+        newInstance:RefreshShow(characterId, style, isNotSelf, headFashionId, headFashionType)
+
+        return newInstance
+    end
+end
 --endregion

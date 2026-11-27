@@ -29,7 +29,7 @@ end
 
 function XUiPanelSkyTowerWorkBaseFood:RefreshView(resetPosition)
     local groupId = self._Control:GetFloorGroupIdByFloorId(self.Parent:GetFloorId())
-    self._StorageList = self._Control:GetSortedStorageList(groupId, self._ProductId)
+    self._StorageList, self._ConsumeCount = self._Control:GetSortedStorageList(groupId, self._ProductId)
     self.DynamicTable:SetDataSource(self._StorageList)
     self.DynamicTable:ReloadDataSync(resetPosition and 1 or nil)
 end
@@ -38,6 +38,7 @@ end
 function XUiPanelSkyTowerWorkBaseFood:OnDynamicTableEvent(evt, index, grid)
     if evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         grid:SetData(self._StorageList[index])
+        grid.PanelTag.gameObject:SetActiveEx(index <= self._ConsumeCount)
     end
 end
 --endregion

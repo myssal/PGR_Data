@@ -100,7 +100,7 @@ function XUiStrongholdBattleRoleRoom:OnEnable()
     -- 刷新效应显示
     self.PanelGeneralSkill:Refresh()
     -- 刷新角色详细信息
-    self:RefreshRoleDetalInfo(true)
+    self:RefreshRoleDetalInfo()
     -- 刷新动画设置按钮
     self:OnAnimationSetChange()
     XEventManager.AddEventListener(XEventId.EVENT_FIGHT_ANIM_ENABLE, self.OnAnimationSetChange, self)
@@ -132,7 +132,15 @@ function XUiStrongholdBattleRoleRoom:RegisterUiEvents()
     self.BtnBack.CallBack = function() self:Close() end
     self.BtnMainUi.CallBack = function() XLuaUiManager.RunMain() end
     self.BtnEnterFight.CallBack = function() self:OnBtnEnterFightClicked() end
-    self.BtnShowInfoToggle.CallBack = function(val) self:OnBtnShowInfoToggleClicked(val) end
+    for pos = 1, MAX_ROLE_COUNT do
+        local rolePos = pos
+        self["BtnType" .. pos].CallBack = function()
+            self:OpenCharacterAttributeDetail(rolePos, XEnumConst.UiCharacterAttributeDetail.BtnTab.Career)
+        end
+        self["PanelElementGeneralSkill" .. pos]:GetObject("BtnRoleDetailToggle").CallBack = function()
+            self:OpenCharacterAttributeDetail(rolePos, XEnumConst.UiCharacterAttributeDetail.BtnTab.Element)
+        end
+    end
     self.BtnLeader.CallBack = function() self:OnBtnLeaderClicked() end
     -- 首出按钮组
     local firstTabGroup = { self.BtnRed, self.BtnBlue, self.BtnYellow }
@@ -165,6 +173,16 @@ function XUiStrongholdBattleRoleRoom:RegisterUiEvents()
     self.BtnAnimationSet.CallBack = handler(self, self.OnBtnAnimationSetClick)
 end
 
+function XUiStrongholdBattleRoleRoom:OpenCharacterAttributeDetail(pos, tabIndex)
+    local entityId = self.Team:GetEntityIdByTeamPos(pos)
+    if not XTool.IsNumberValid(entityId) then
+        return
+    end
+    local transformElement, targetPosList = self.Team:GetElementActiveTransform()
+    transformElement = table.contains(targetPosList, pos) and transformElement or 0
+    XLuaUiManager.Open("UiCharacterAttributeDetail", entityId, tabIndex, nil, transformElement)
+end
+
 function XUiStrongholdBattleRoleRoom:RegisterListeners()
     XEventManager.AddEventListener(XEventId.EVENT_FIGHT_BEGIN_PLAYMOVIE, self.OnBeginBattleAutoRemove, self)
     XEventManager.AddEventListener(XEventId.EVENT_FIGHT_LOADINGFINISHED, self.OnBeginBattleAutoRemove, self)
@@ -181,7 +199,7 @@ function XUiStrongholdBattleRoleRoom:OnBtnSupportToggleClicked(state)
     if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.OtherHelp) then
         return
     end
-    CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.AssistSwitch .. XPlayer.Id, state)
+    HaruPlayerPrefs.SetInt(XPrefs.AssistSwitch .. XPlayer.Id, state)
     if state == 1 then
         self:PlayRightTopTips(XUiHelper.GetText("FightAssistOpen"))
     else
@@ -203,8 +221,12 @@ function XUiStrongholdBattleRoleRoom:OnTeamEntityChange()
     self:RefreshTipGrids()
     self:RefreshFightControlState()
     self.PanelGeneralSkill:Refresh()
-    self:RefreshRoleDetalInfo(true)
+    self:RefreshRoleDetalInfo()
     self:OnAnimationSetChange()
+end
+
+function XUiStrongholdBattleRoleRoom:PlayJoinTeamCv(characterId, soundType)
+    XMVCA.XFavorability:PlayCvByType(characterId, soundType)
 end
 
 function XUiStrongholdBattleRoleRoom:OnBtnTeamPrefabClicked()
@@ -327,12 +349,25 @@ function XUiStrongholdBattleRoleRoom:OnBtnCharacterLongClickUp(index)
     self:ActiveSelectColorEffect(targetIndex)
     self:RefreshRoleInfos()
     self:RefreshPartners()
-    self:RefreshRoleDetalInfo(true)
+    self:RefreshRoleDetalInfo()
     self:RefreshCharacterRImgType()
 end
 
 function XUiStrongholdBattleRoleRoom:OnBtnCharacterClicked(index)
-    XLuaUiManager.Open("UiStrongholdRoomCharacterV2P6", self.TeamList, self.Team.Id, index, self.GroupId, index)
+    -- 关闭选人界面后，角色有变化才播放入队语音
+    local team = self.TeamList[self.TeamPropId]
+    local oldEntityId = team:GetMember(index):GetInTeamCharacterId()
+    local closeCb = function()
+        local member = team:GetMember(index)
+        local entityId = member:GetInTeamCharacterId()
+        if not XTool.IsNumberValid(entityId) or entityId == oldEntityId then
+            return
+        end
+
+        local soundType = team:GetCaptainPos() == index and XEnumConst.Favorability.SoundEventType.CaptainJoinTeam or XEnumConst.Favorability.SoundEventType.MemberJoinTeam
+        self:PlayJoinTeamCv(member:GetShowCharacterId(), soundType)
+    end
+    XLuaUiManager.OpenWithCloseCallback("UiStrongholdRoomCharacterV2P6", closeCb, self.TeamList, self.Team.Id, index, self.GroupId, index)
 end
 
 function XUiStrongholdBattleRoleRoom:OnBtnEnterFightClicked()
@@ -446,8 +481,11 @@ function XUiStrongholdBattleRoleRoom:RefreshPartners()
         uiObjPartner.gameObject:SetActiveEx(characterViewModel ~= nil and not XUiManager.IsHideFunc)
         rImgParnetIcon = uiObjPartner:GetObject("RImgType")
         rImgParnetIcon.gameObject:SetActiveEx(partner ~= nil)
-        rImgPlus = uiObjPartner:GetObject("Img+")
-        rImgPlus.gameObject:SetActiveEx(not partner)
+        -- 资源构建滞后兼容：旧资源节点名 Img+，新资源改名 ImgPlus
+        rImgPlus = uiObjPartner:GetObject("ImgPlus", false) or uiObjPartner:GetObject("Img+", false)
+        if rImgPlus then
+            rImgPlus.gameObject:SetActiveEx(not partner)
+        end
         if partner then
             rImgParnetIcon:SetRawImage(partner:GetIcon())
         end
@@ -457,7 +495,7 @@ end
 function XUiStrongholdBattleRoleRoom:RefreshCharacterRImgType()
     local entityId = 0
     local characterViewModel = nil
-    local curRImgType = nil
+    local btnType = nil
     local iconPath = nil
 
     local tankCharInTeamCount = 0
@@ -477,21 +515,18 @@ function XUiStrongholdBattleRoleRoom:RefreshCharacterRImgType()
         entityId = self.Team:GetEntityIdByTeamPos(pos)
         characterViewModel = self:GetCharacterViewModelByEntityId(entityId)
         -- 观测者职业的特殊处理
-        curRImgType = self["RImgType" .. pos]
-        curRImgType.gameObject:SetActiveEx(XTool.IsNumberValid(entityId))
-        local tankEffect = curRImgType.transform:Find("TankEffect")
-        local amplifierEffect = curRImgType.transform:Find("AmplifierEffect")
-        local breakerEffect = curRImgType.transform:Find("BreakerEffect")
-        local overlinkerEffect = curRImgType.transform:Find("OverlinkerEffect")
-        if not (tankEffect and amplifierEffect and breakerEffect and overlinkerEffect) then
-            return
-        end
+        btnType = self["BtnType" .. pos]
+        btnType.gameObject:SetActiveEx(XTool.IsNumberValid(entityId))
+        local btnTypeUiObject = XTool.InitUiObjectByUi({}, btnType)
+        local transformEffectRoot = btnTypeUiObject.TransformEffectRoot
 
         local isObsPos = XTool.IsNumberValid(obsPos) and obsPos == pos and obsActiveCarrer ~= XEnumConst.CHARACTER.Career.None
-        tankEffect.gameObject:SetActiveEx(isObsPos and obsActiveCarrer == XEnumConst.CHARACTER.Career.Tank)
-        amplifierEffect.gameObject:SetActiveEx(isObsPos and (obsActiveCarrer == XEnumConst.CHARACTER.Career.Amplifier or obsActiveCarrer == XEnumConst.CHARACTER.Career.Support))
-        breakerEffect.gameObject:SetActiveEx(isObsPos and obsActiveCarrer == XEnumConst.CHARACTER.Career.Breaker)
-        overlinkerEffect.gameObject:SetActiveEx(isObsPos and obsActiveCarrer == XEnumConst.CHARACTER.Career.Fusion)
+        transformEffectRoot.gameObject:SetActiveEx(isObsPos)
+        local effectNameMap = XEnumConst.CHARACTER.TransformEffectName.Career
+        local activeEffectName = isObsPos and effectNameMap[obsActiveCarrer] or nil
+        for _, effectName in pairs(effectNameMap) do
+            btnTypeUiObject[effectName].gameObject:SetActiveEx(effectName == activeEffectName)
+        end
 
         if isObsPos then
             iconPath = XMVCA.XCharacter:GetNpcTypeIconObs(obsActiveCarrer)
@@ -500,7 +535,7 @@ function XUiStrongholdBattleRoleRoom:RefreshCharacterRImgType()
         end
 
         if not string.IsNilOrEmpty(iconPath) then
-            curRImgType:SetRawImage(iconPath)
+            btnType:SetRawImage(iconPath)
         end
     end
 end
@@ -599,42 +634,44 @@ function XUiStrongholdBattleRoleRoom:RefreshStageName()
 end
 
 function XUiStrongholdBattleRoleRoom:RefreshRoleDetalInfo(isShow)
+    local transformElement, targetPosList = self.Team:GetElementActiveTransform()
     if isShow == nil then isShow = self.Team:GetIsShowRoleDetailInfo() end
-
     local entityId
     local characterViewModel
     for pos = 1, 3 do
         self["CharacterInfo" .. pos].gameObject:SetActiveEx(true)
 
-        if self._PanelGeneralSkillList == nil then
-            self._PanelGeneralSkillList = {}
+        if self._PanelElementGeneralSkillList == nil then
+            self._PanelElementGeneralSkillList = {}
         end
-        local panelGeneralSkill = self._PanelGeneralSkillList[pos]
+        local panelElementGeneralSkill = self._PanelElementGeneralSkillList[pos]
 
-        if not panelGeneralSkill then
-            panelGeneralSkill = require('XUi/XUiNewRoomSingle/XUiPanelRoleGeneralSkillList').New(self["GeneralSkillParent"..pos], self)
-            panelGeneralSkill:Close()
-            self._PanelGeneralSkillList[pos] = panelGeneralSkill
+        if not panelElementGeneralSkill then
+            panelElementGeneralSkill = require('XUi/XUiNewRoomSingle/XUiPanelRoleElementGeneralSkill').New(self["PanelElementGeneralSkill" .. pos], self, true)
+            panelElementGeneralSkill:Close()
+            self._PanelElementGeneralSkillList[pos] = panelElementGeneralSkill
         end
 
         entityId = self.Team:GetEntityIdByTeamPos(pos)
         characterViewModel = self:GetCharacterViewModelByEntityId(entityId)
         if characterViewModel then
-            -- 机制信息
             local charId = XRobotManager.GetCharacterId(entityId)
+            self["TxtFight" .. pos].text = self:GetRoleAbility(pos)
 
-            panelGeneralSkill:Open()
-            panelGeneralSkill:UpdateCharacterId(charId)
+            panelElementGeneralSkill:Open()
+            -- 元素显示
+            panelElementGeneralSkill:RefreshElement(entityId, transformElement, table.contains(targetPosList, pos))
 
+            -- 效应显示
+            panelElementGeneralSkill:UpdateGeneralSkillCharacter(charId)
             if isShow then
-                self["TxtFight" .. pos].text = self:GetRoleAbility(pos)
-                panelGeneralSkill:RefreshGeneralSkillIcons()
+                panelElementGeneralSkill:RefreshGeneralSkillIcons()
             else
-                panelGeneralSkill:ShowActiveGeneralSkillIcon()
+                panelElementGeneralSkill:ShowActiveGeneralSkillIcon()
             end
         else
             self["CharacterInfo" .. pos].gameObject:SetActiveEx(false)
-            panelGeneralSkill:Close()
+            panelElementGeneralSkill:Close()
         end
     end
 end
@@ -769,7 +806,7 @@ function XUiStrongholdBattleRoleRoom:RefreshSupportToggle()
     self.BtnSupportToggle:SetButtonState(canOpen and XUiButtonState.Normal or XUiButtonState.Disable)
     if not canOpen then return end
     -- 设置上一次支援状态
-    local assistSwitch = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id)
+    local assistSwitch = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id)
     self.BtnSupportToggle:SetButtonState(assistSwitch == 1
             and XUiButtonState.Select or XUiButtonState.Normal)
 end
@@ -869,6 +906,41 @@ function XUiStrongholdBattleRoleRoom:UpdateTeamPrefab(team)
     local currentTeamId = self.TeamPropId
     local currentTeam = teamList[currentTeamId]
     local groupId = self.GroupId
+    -- 记录更新前队伍，全部冲突弹窗处理完成后只播放一次入队语音
+    local oldEntityIds = {}
+    for index = 1, MAX_ROLE_COUNT do
+        oldEntityIds[index] = currentTeam:GetMember(index):GetInTeamCharacterId()
+    end
+    local oldCaptainEntityId = oldEntityIds[currentTeam:GetCaptainPos()]
+    local pendingDialogCount = 0
+    local function TryPlayJoinTeamCv()
+        if pendingDialogCount > 0 then
+            return
+        end
+
+        local playMember
+        local soundType = XEnumConst.Favorability.SoundEventType.MemberJoinTeam
+        local captainMember = currentTeam:GetMember(currentTeam:GetCaptainPos())
+        local captainEntityId = captainMember:GetInTeamCharacterId()
+
+        if XTool.IsNumberValid(captainEntityId) and oldCaptainEntityId ~= captainEntityId then
+            playMember = captainMember
+            soundType = XEnumConst.Favorability.SoundEventType.CaptainJoinTeam
+        else
+            for index = 1, MAX_ROLE_COUNT do
+                local member = currentTeam:GetMember(index)
+                local entityId = member:GetInTeamCharacterId()
+                if XTool.IsNumberValid(entityId) and oldEntityIds[index] ~= entityId then
+                    playMember = member
+                    break
+                end
+            end
+        end
+
+        if playMember then
+            self:PlayJoinTeamCv(playMember:GetShowCharacterId(), soundType)
+        end
+    end
 
     -- 1. 定义单人移动操作
     local function SafeMoveCharacter(characterId, targetIndex)
@@ -962,11 +1034,19 @@ function XUiStrongholdBattleRoleRoom:UpdateTeamPrefab(team)
                     local title = CsXTextManager.GetText("StrongholdDeployTipTitle")
                     local content = CsXTextManager.GetText("StrongholdDeployTipContent", charName, inTeamId, currentTeamId)
 
-                    local onConfirm = function()
-                        SafeMoveCharacter(characterId, index)
+                    local targetCharacterId = characterId
+                    local targetIndex = index
+                    local function OnDialogFinished()
+                        pendingDialogCount = pendingDialogCount - 1
+                        TryPlayJoinTeamCv()
                     end
-                    
-                    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, onConfirm)
+                    local onConfirm = function()
+                        SafeMoveCharacter(targetCharacterId, targetIndex)
+                        OnDialogFinished()
+                    end
+
+                    pendingDialogCount = pendingDialogCount + 1
+                    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, OnDialogFinished, onConfirm)
                 end
             else
                 -- === 无冲突，立即执行 ===
@@ -984,6 +1064,8 @@ function XUiStrongholdBattleRoleRoom:UpdateTeamPrefab(team)
 
     -- 触发一次初始刷新
     XEventManager.DispatchEvent(XEventId.EVENT_TEAM_PREFAB_ENTITY_CHANGE)
+
+    TryPlayJoinTeamCv()
 end
 
 --能否编入队伍

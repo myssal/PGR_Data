@@ -78,10 +78,13 @@ end
 --endregion
 
 --region UI
--- 检查播放引导
+---登录功能事件中检查引导，状态晚到时由后续回主界面的检查继续处理。
+---@return boolean 是否已发起引导
 function XLifeTreeAgency:CheckPlayGuide()
     -- 玩法未开启
     if not self:IsOpen() then return false end
+    -- 尚未取得引导数据
+    if not self._Model:HasGuideData() then return false end
     -- 引导已完成
     if self._Model:IsFinishGuide() then return false end
     -- 开始引导

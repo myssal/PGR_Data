@@ -174,6 +174,7 @@ XEnumConst = {
         -- 武器超限解锁类型
         WEAPON_OVERRUN_UNLOCK_TYPE = {
             SUIT = 1, -- 意识套装
+            ATTR_EFFECT = 2, -- 属性效果
             ATTR = 2, -- 属性效果，通过配置Magic实现，UI表现为"技能解锁"
             UP_SKILL = 3, -- 提升技能等级
         },
@@ -360,7 +361,8 @@ XEnumConst = {
             SoloReform = 100, -- mini改造
             PBRGame = 101, -- 战双兄弟
             BossInshotTower = 102, -- 评分爬塔
-            TransfiniteTower = 103 -- 超限启航（爬塔活动）
+            TransfiniteTower = 103, -- 超限启航（爬塔活动）
+            MainLineBW = 104, -- 大世界主线
         },
         ChapterType = {
             MainLine = 0,
@@ -473,6 +475,7 @@ XEnumConst = {
             DlcRelink = 107, -- 联机共斗
             FavorabilityStory = 108, -- 好感度剧情
             Theatre6 = 109, -- 肉鸽6.0
+            MainLineBW = 110, -- 大世界主线
         },
         CharacterLimitType = {
             All = 0, --构造体/感染体
@@ -543,11 +546,6 @@ XEnumConst = {
             Super = 5, -- 超级
             End = 5,
         },
-        -- 推荐类型
-        RecommendType = {
-            Character = 1, --推荐角色
-            Equip = 2, --推荐装备
-        },
         XUiCharacter_Camera = {
             MAIN = 0,
             LEVEL = 1,
@@ -594,6 +592,25 @@ XEnumConst = {
             Lightning = 4,  --雷
             Dark = 5,       --暗
             Nihil = 6,      --空
+        },
+        -- 只记录转换特效对应的 Prefab 节点名，不定义新的职业或元素转换规则
+        TransformEffectName = {
+            Career = {
+                [2] = "TankEffect",       -- Career.Tank
+                [3] = "AmplifierEffect",  -- Career.Support
+                [5] = "AmplifierEffect",  -- Career.Amplifier
+                [8] = "BreakerEffect",    -- Career.Breaker
+                [9] = "OverlinkerEffect", -- Career.Fusion
+            },
+            Element = {
+                [1] = "PhysicalEffect",  -- Element.Physical
+                [2] = "FireEffect",      -- Element.Fire
+                [3] = "IceEffect",       -- Element.Ice
+                [4] = "ElectricEffect",  -- Element.Lightning
+                [5] = "DarkEffect",      -- Element.Dark
+                [6] = "NihilityEffect",  -- Element.Nihil
+                [7] = "MixedEffect", -- 转换结果的混合元素节点，不补充 Element.Mixed 枚举
+            },
         },
         -- 技能切换的UI类型
         SKILL_EXCHANGE_UI_TYPE = {
@@ -1346,6 +1363,7 @@ XEnumConst = {
         XSignBoardEventType = {
             CLICK = 10001, --点击
             ROCK = 10002, --摇晃
+            SPECIALCLICK = 10003, --特殊点击（特定部位触发）
             LOGIN = 101, --登录
             COMEBACK = 102, --n天未登录
             WIN = 103, --胜利
@@ -1368,6 +1386,14 @@ XEnumConst = {
             UiPhotographPortrait = 2, --拍照界面(竖屏)
             UiMain = 3, --主界面
             UiFavorabilityNew = 4, --看板娘界面
+        },
+        -- 看板宿主身份名：与 XSignBoardUiShowType 键名同源，同时是配表 IsUseSelfUiAnims 的列枚举键与
+        -- 场景动画 prefab Animation 节点名；宿主 UI 以 SignBoardUiName 字段声明身份，消费方不再以界面类名反查
+        XSignBoardUiName = {
+            UiPhotograph = "UiPhotograph",
+            UiPhotographPortrait = "UiPhotographPortrait",
+            UiMain = "UiMain",
+            UiFavorabilityNew = "UiFavorabilityNew",
         },
         XSignBoardUiAnimType = {
             Normal = 0,
@@ -1483,6 +1509,13 @@ XEnumConst = {
             DOWNLOADING = 4, --下载中
             COMPLETE = 5, --完全下载
             UNINSTALLED = 6, --卸载
+            EMPTY = 7, --当前包无下载内容，无需下载
+            PAUSING = 8, --Sub等待下载器暂停完成
+        },
+        CHECK_MODE = {
+            NONE = -1, --不检查强Sub，仍检查弱Sub和散装Res
+            NECESSARY = 0, --检查必要Sub及额外Sub
+            SPECIFIED = 1, --检查指定主Sub、前置Sub及额外Sub
         },
         CUSTOM_SUBPACKAGE_ID = {
             INVALID = -1, --无效Id
@@ -1491,12 +1524,6 @@ XEnumConst = {
         SUBPACKAGE_TYPE = {
             NECESSARY = 1, --必要资源
             OPTIONAL = 2, --可选资源
-        },
-        FLOW_STATE = {
-            NONE = "None", --无流程
-            ACTIVE = "Active", --正在下载
-            QUEUED = "Queued", --排队等待
-            PAUSING = "Pausing", --暂停中
         },
     },
     CV_TYPE = {
@@ -1670,6 +1697,7 @@ XEnumConst = {
         PlayerShowState = {
             Normal = 1,
             Preparing = 2, -- 备战中
+            InGame = 3, -- 游戏中
         },
         RoomState = {
             Normal = 0,
@@ -1677,6 +1705,9 @@ XEnumConst = {
             Fight = 2, --战斗
             Settle = 3, --结算
             Close = 4, --关闭
+            MatchSucceed = 5, -- 匹配成功状态
+            RelinkFinalRankingVoting = 6, -- 终盘Rank投票阶段
+            RelinkFinalRankingPrepare = 7, -- 终盘Rank备战阶段
             None = 1001,
         },
     },
@@ -1715,6 +1746,11 @@ XEnumConst = {
             Normal = 1, -- 单人匹配进入房间
             Multiplayer = 2, -- 多人匹配进入战斗
         },
+        UniverseType = {
+            None = 0,
+            SkyGarden = 1,
+            Mainline = 2,
+        }
     },
     StrongHold = {
         AttrPluginId = 1, --攻击插件Id
@@ -1892,6 +1928,7 @@ XEnumConst = {
             ReCall = 7, -- 召回活动
             BasicDraw = 8, -- 基准卡池
             ReviewH5 = 9, -- 周年回顾H5界面
+            Video = 10, -- 周年限定视频
         },
         ShareResult = {
             Success = 0, --分享成功
@@ -2632,6 +2669,7 @@ XEnumConst = {
             Add = 1, -- 积分累加
             MULTIPLY = 2, -- 积分相乘
         },
+        WEAR_TALENT_MAX_CNT = 2, -- 穿戴天赋最大数量
         TALENT_TYPE = {
             DEFAULT_WEAR = 1, -- 默认穿戴
             HAND_WEAR = 2, -- 手动穿戴
@@ -3011,6 +3049,7 @@ XEnumConst = {
             Suit = 99,
         },
         Gender = {
+            Unknown = 0, -- 未选择
             Male = 1, -- 男性
             Female = 2, -- 女性
         },
@@ -3074,6 +3113,12 @@ XEnumConst = {
             Rewarded = 2, -- 已领取
             CanReward = 3, -- 未领取，可领取
         },
+    },
+    -- 大世界玩法数据归属标识，各系统数据表的 BelongType 字段通用取值
+    BWDataBelong = {
+        Unlimited = 0, -- 留空不限制
+        BigWorld = 1, -- 仅空花
+        MainLine = 2, -- 仅主线
     },
     -- 短信系统
     BWMessage = {
@@ -3383,6 +3428,11 @@ XEnumConst = {
             Graphics = 2,
             Other = 3,
             Input = 4,
+            -- 主线大世界设置页签
+            MainLineStageInfo = 5,
+            MainLineVoice = 6,
+            MainLineGraphics = 7,
+            MainLineOther = 8,
         },
         CursorSize = {
             Small = 0,
@@ -3488,6 +3538,29 @@ XEnumConst = {
             Two = 2,
         }
     },
+    Commander = {
+        -- 加成技（基础等级技能）三态
+        BonusSkillState = {
+            Locked = 1,     -- 等级未达（未解锁前置）
+            Unlockable = 2, -- 等级已达，待手动解锁
+            Unlocked = 3,   -- 已解锁
+        },
+        -- 养成展示表-展示类型
+        ModuleDisplayType = {
+            Int = 1,     -- 整数类型，0级为基础值，1级起为加值
+            Percent = 2, -- 百分比类型（万分数），0级为基础值，1级起为加值
+        },
+        -- 技能类型（CommanderSkill表的Type字段）
+        SkillType = {
+            Normal = 1, -- 普通技能（主动技）
+            Bonus = 2,  -- 基础等级技能（加成技，挂在主动技下）
+        },
+        -- 养成主界面页签
+        CultivateTab = {
+            BaseLv = 1,  -- 基础等级
+            Special = 2, -- 特殊强化（巅峰）
+        },
+    },
     BWHelpCourse = {
         UnlockTriggerType = {
             --引导完成
@@ -3532,11 +3605,13 @@ XEnumConst = {
     TeamPrefab = {
         TagTypeGameplay = 1,   -- 玩法标签
         TagTypeAttribute = 2,  -- 属性标签
-    }
-    ,
+    },
     DlcRelink = {
         DefaultSelfIndex = 1, -- 默认自己在队伍中的位置
+        MaxEquipSlotIndex = 5, -- 最大装备槽位索引
         MaxAttributeCount = 5, -- 最大属性词条数量
+        MainFactorInheritSlotIndex = 0, -- 自选继承时主属性对应的槽位索引
+        FinalRankingHiddenLevelId = -1, -- 终盘Rank 隐藏节点的关卡Id占位值
         FactorType = {
             MainSkill = 1, -- 技能词条
             Attribute = 2, -- 属性词条
@@ -3553,23 +3628,28 @@ XEnumConst = {
         RewardType = {
             Equip = 1, -- 装备
             RewardGoods = 2, -- 奖励组
+            RelinkItem = 3, -- Relink专属道具
         },
         EquipType = {
             None = 0,
-            Main = 1, -- 主要装备
-            Normal = 2, -- 普通装备
+            First = 1,
+            Second = 2,
+            Third = 3,
+            Fourth = 4,
+            Fifth = 5,
         },
         EquipQualityType = {
             None = 0,
-            Rare = 1, -- 精良
-            Epic = 2, -- 史诗
-            Legendary = 3, -- 传说
-            Mythic = 4, -- 神话
+            Epic = 1, -- 史诗（紫）
+            Legendary = 2, -- 传说（金）
+            Mythic = 3, -- 神话（红）
         },
         EquipSlotIndex = {
-            MainSlot = 1, -- 主控装备
-            NormalExpandBegin = 11, -- 扩展普通装备槽
-            NormalSlotBegin = 111, -- 普通装备槽
+            FirstSlot = 1,
+            SecondSlot = 2,
+            ThirdSlot = 3,
+            FourthSlot = 4,
+            FifthSlot = 5,
         },
         EquipRuleType = {
             Lock = 1, -- 锁定
@@ -3592,8 +3672,54 @@ XEnumConst = {
         FactorDetailShowType = { -- 装备详情显示类型
             Normal = 1, -- 常规
             Damage = 2, -- 伤害上限
-            SpeicalSkill = 3, -- 特殊技能
-        }
+            SpecialSkill = 3, -- 特殊技能
+        },
+        -- 天赋效果类型
+        TalentEffectType = {
+            None = 0,
+            Attribute = 1, -- 属性效果
+            Magic = 2, -- Magic效果：Params[1]=MagicId,[2]=Magic等级
+        },
+        -- 天赋激活状态
+        TalentState = {
+            Inactive = 0, -- 未激活
+            Active = 1, -- 已激活（生效）
+            Suspended = 2, -- 已停用（门槛不够被停用，点数不返还）
+        },
+        -- Relink道具类型
+        ItemType = {
+            None = 0,
+            ExpBook = 1, -- 经验书
+            EquipMaterial = 2, -- 装备辅料
+            TalentPoint = 3, -- 天赋点
+        },
+        -- 装备辅料效果类型
+        AbsorbMaterialEffectType = {
+            None = 0,
+            DoubleProbabilityEnhance = 1, -- 双词条概率提升（Params[1]=概率万分比）
+            FactorLevelUp = 2, -- 词条等级概率提升（Params[1]=概率万分比，Params[2]=等级，-1=最大）
+            InheritSlot = 3, -- 自选继承槽位（Params[1]=可继承数）
+            ResetFactorLevel = 4, -- 词条等级重抽（无参）
+        },
+        -- 房间匹配子模式
+        RoomSubMode = {
+            Casual = 0, -- 普通匹配
+            Rank = 1, -- 终局Rank匹配
+            Training = 10, -- 教学/训练关，无匹配概念，直接开始作战
+        },
+        -- 终盘Rank 节点类型
+        FinalRankingNodeType = {
+            Open = 1, -- 明牌：显示Boss头像，可投票调序
+            Hidden = 2, -- 隐藏：只显示问号，下发LevelId为-1，可投票调序
+            Fixed = 3, -- 固定：显示Boss头像，预占位，不可投票调序
+        },
+        -- 备战阶段类型，普通局与终盘Rank共用；Casual 局不会进入 Vote
+        PrepStage = {
+            None = 0, -- 未进入备战流程
+            Vote = 1, -- 投票阶段（仅终盘Rank）
+            Prep = 2, -- 备战阶段
+            Lock = 3, -- 锁定阶段
+        },
     },
     HelpCourse = {
         UiHelpType = {
@@ -3680,10 +3806,16 @@ XEnumConst = {
             Luna = 'PurchaseLunaRecommendId', --新手超S限定补给包（露娜）
             CompanyPackage = 'PurchaseCompanyPackRecommendId', --新手三日限定补给+月卡Plus
             ComboPackage = 'PurchaseComboPackRecommendId', -- 捆绑包，折扣需要动态计算
+            SeasonCard = 'PurchaseSeasonCardRecommendId', -- 国服季卡推荐位
             DynamicFace = "XUiPanelRecommendDynamicFaceId", --动态表情包
         },
     },
     FashionSuit = {
+        CardListSourceType = {
+            Shop = 1,
+            Wardrobe = 2,
+            Purchase = 3,
+        },
         GainType = {
             None = 0, --无
             Shop = 1, --商店
@@ -3704,6 +3836,11 @@ XEnumConst = {
         },
     },
     SwitchableScene = {
+        SwitchType = { TimelineDirection = 1, TimelineSwitch = 2, CalmStorm = 3, Music = 4 },
+        -- 下拉选项从0开始；这是玩家偏好，不是场景交互类型。
+        CalmStormMode = { Auto = 0, Calm = 1, Storm = 2 },
+        -- 当前画面仅有两种状态；不保存到本地，重新登录默认平静。
+        CalmStormState = { Calm = 1, Storm = 2 },
         Setting = {
             Data = {
                 Auto = 0,
@@ -3935,5 +4072,62 @@ XEnumConst = {
             [5] = { 405 },
             [6] = { 406, 1421, 1423 },
         }
+    },
+    -- 个人设置界面的枚举，因为综合了头像、勋章、铭牌系统，没法归属到单个系统，因此在全局进行定义
+    PersonalizedSettings = {
+        --- 页签类型
+        BtnTabType = {
+            HeadPortrait = 1,
+            HeadPortraitStatic = 2,
+            HeadPortraitDynamic = 3,
+            HeadFrame = 4,
+            HeadFrameStatic = 5,
+            HeadFrameDynamic = 6,
+            Medal = 7,
+            Nameplate = 8,
+            ChatBoard = 9,
+            PredictionNameplate = 10,
+        },
+        -- 内容类型到页签类型的映射
+        Type2Tab = {
+            [XHeadPortraitConfigs.HeadType.HeadPortrait] = 1,
+            [XHeadPortraitConfigs.HeadType.HeadFrame] = 4,
+            [XHeadPortraitConfigs.HeadType.Medal] = 7,
+            [XHeadPortraitConfigs.HeadType.Nameplate] = 8,
+            [XHeadPortraitConfigs.HeadType.ChatBoard] = 9,
+            [XHeadPortraitConfigs.HeadType.PredictionNameplate] = 10,
+        },
+        -- 页签类型到内容类型的映射
+        Tab2Type = {
+            XHeadPortraitConfigs.HeadType.HeadPortrait,
+            XHeadPortraitConfigs.HeadType.HeadPortrait,
+            XHeadPortraitConfigs.HeadType.HeadPortrait,
+
+            XHeadPortraitConfigs.HeadType.HeadFrame,
+            XHeadPortraitConfigs.HeadType.HeadFrame,
+            XHeadPortraitConfigs.HeadType.HeadFrame,
+
+            XHeadPortraitConfigs.HeadType.Medal,
+            XHeadPortraitConfigs.HeadType.Nameplate,
+            XHeadPortraitConfigs.HeadType.ChatBoard,
+            XHeadPortraitConfigs.HeadType.PredictionNameplate,
+        }
+    },
+    UiBlockType = {
+        ItemTipGet = 1, --玩法屏蔽道具Tip的跳转按钮
+        ItemTipLinkClick = 2, --玩法屏蔽道具Tip的富文本链接点击
+    },
+    PreHeatingTask = {
+        GameType = {
+            Puzzle = 1, -- 拼图
+            MineSweeping = 2, -- 扫雷
+            InvertCard = 3, -- 翻牌
+            ConnectingLine = 4, -- 连线涂色
+            Nonogram = 5, -- 数织
+            LivWarm = 6, -- 消消乐
+            HitMouse = 7, -- 打地鼠
+            DiceGame = 8, -- 骰子
+            BodyCombine = 9, -- 接头
+        },
     },
 }

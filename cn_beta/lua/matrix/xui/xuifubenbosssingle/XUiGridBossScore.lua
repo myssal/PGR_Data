@@ -1,10 +1,12 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
 ---@class XUiGridBossScore : XUiNode
 ---@field _Control XFubenBossSingleControl
+---@field _HostUi XUiNode|XLuaUi 仅生命周期挂靠（透传 XUiGridCommon 首参），非数据源
 local XUiGridBossScore = XClass(XUiNode, "XUiGridBossScore")
 
-function XUiGridBossScore:OnStart(rootUi, isAllReceive)
-    self._RootUi = rootUi
+---hostUi：纯生命周期宿主（由 PanelScoreInfo 以 self 充当），数据一律走 _Control/Agency，不从宿主取
+function XUiGridBossScore:OnStart(hostUi, isAllReceive)
+    self._HostUi = hostUi
     self._IsAllReceivePanel = isAllReceive or false
     self._GridRewardList = {}
 
@@ -64,7 +66,7 @@ function XUiGridBossScore:_RefreshNormalReward()
         local grid = self._GridRewardList[i]
         if not grid then
             local ui = CS.UnityEngine.Object.Instantiate(self.GridReward)
-            grid = XUiGridCommon.New(self._RootUi, ui)
+            grid = XUiGridCommon.New(self._HostUi, ui)
             grid.Transform:SetParent(self.PanelRewardContent, false)
             self._GridRewardList[i] = grid
         end

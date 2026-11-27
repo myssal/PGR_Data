@@ -1,0 +1,357 @@
+[
+    {
+        "Id": 1,
+        "Type": 1,
+        "Name": "法奥斯近战术",
+        "Tags": [
+            "普通攻击"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconCommonAtk.png",
+        "VideoId": 30005,
+        "Desc": "主动——\\n点击触发，持续对目标进行四段攻击，造成<color=#D91414>2500%</color>伤害和<color=#D91414>500%</color>破势伤害。\\n普攻命中敌人回复<color=#D91414>5</color>点<color=#D91414>强袭值</color>，每秒自然回复<color=#D91414>2</color>点<color=#D91414>强袭值</color>。",
+        "MagicIds": [
+            8021001
+        ]
+    },
+    {
+        "Id": 2,
+        "Type": 1,
+        "Name": "信标势能协议",
+        "Tags": [
+            "长按普攻"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconHoldAtk.png",
+        "VideoId": 30008,
+        "Desc": "主动——\\n长按普攻触发，进入<color=#D91414>蓄力状态</color>，附近有敌人时每秒回复<color=#D91414>1</color>点<color=#D91414>信标值</color>，松开后触发前冲斩击，斩击命中敌人时，当<color=#D91414>信标值</color>大于等于<color=#D91414>30</color>点则触发<color=#D91414>信标爆发</color>，对敌人发动多段攻击，期间持续消耗<color=#D91414>信标值</color>，造成<color=#D91414>22300%</color>伤害和<color=#D91414>3000%</color>破势伤害。最多单次消耗90点<color=#D91414>信标值</color>，<color=#D91414>信标值</color>上限90点，松开时，如果自身<color=#D91414>信标值</color>大于<color=#D91414>30</color>点，获得霸体。\\n-<color=#D91414>信标爆发</color>释放期间无法获取、拾取<color=#D91414>信标值</color>。\\n-攻击无视敌人所有<color=#D91414>态势</color>。\\n-攻击命中处于<color=#D91414>态势崩溃</color>的敌人触发<color=#D91414>爆发终结</color>斩杀敌人。\\n-在<color=#D91414>斩杀</color>、<color=#D91414>连锋协议</color>、<color=#D91414>法奥斯近战术</color>最后一段、强化的<color=#D91414>法奥斯近战术</color>等指定窗口长按，可以触发<color=#D91414>信标速聚</color>，使蓄力开始动作和<color=#D91414>信标值</color>吸取速度加快。",
+        "MagicIds": [
+            8021004
+        ]
+    },
+    {
+        "Id": 3,
+        "Type": 1,
+        "Name": "连锋协议",
+        "Tags": [
+            "红球"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconAtk10.png",
+        "VideoId": 30006,
+        "Desc": "主动——\\n点击触发，每次消耗<color=#D91414>5</color>点<color=#D91414>强袭值</color>依次发动总共三段连续攻击，造成<color=#D91414>5000%</color>伤害和<color=#D91414>1000%</color>破势伤害。\\n-本次攻击如果对敌人造成<color=#D91414>态势崩溃</color>，则触发<color=#D91414>瞬击终结</color>斩杀敌人。\\n-可打断敌人的<color=#D91414>防守态势</color>，造成额外<color=#D91414>500%</color>伤害和<color=#D91414>150%</color>破势伤害。\\n-<color=#D91414>强袭值</color>上限<color=#D91414>30</color>点，<color=#D91414>强袭值</color>不足<color=#D91414>10</color>点释放弱化的第一段攻击，在此期间<color=#D91414>连锋协议</color>的连击状态持续<color=#D91414>2</color>秒。\\n-<color=#D91414>连锋协议</color>攻击成功弹反敌人的<color=#D91414>强势攻击</color>，造成<color=#D91414>800%</color>伤害和<color=#D91414>350%</color>破势伤害，自身回复<color=#D91414>30</color>点<color=#D91414>强袭值</color>和<color=#D91414>10</color>点<color=#D91414>信标值</color>。\\n-空中点击，可消耗<color=#D91414>10</color>点<color=#D91414>强袭值</color>发动<color=#D91414>灰翼强袭</color>，造成<color=#D91414>2500%</color>伤害和<color=#D91414>250%</color>破势伤害，若攻击造成<color=#D91414>态势崩溃</color>或者命中处于<color=#D91414>态势崩溃</color>的敌人，则触发<color=#D91414>强袭终结</color>斩杀敌人。",
+        "MagicIds": [
+            8021002
+        ]
+    },
+    {
+        "Id": 4,
+        "Type": 1,
+        "Name": "定标协议",
+        "Tags": [
+            "蓝球"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconAtk20.png",
+        "VideoId": 30007,
+        "Desc": "主动——\\n点击触发，发射单发能量弹，造成<color=#D91414>300%</color>伤害和<color=#D91414>20%</color>破势伤害。\\n-长按触发，进入【瞄准模式】，可点击蓝球或普攻发射强化子弹，对敌人造成<color=#D91414>600%</color>伤害和<color=#D91414>50%</color>破势伤害，命中弱点则造成<color=#D91414>1000%</color>伤害和<color=#D91414>100%</color>破势伤害，每次装填弹夹的子弹上限为7发。\\n-【瞄准模式】可通过点击子弹按钮，切换并装填子弹，点按闪避可退出该模式。\\n-【瞄准模式】中，当目标处于<color=#D91414>态势崩溃</color>，开枪可触发<color=#D91414>锁定模式</color>斩杀敌人。\\n-子弹攻击可打断敌人的<color=#D91414>回避态势</color>，造成<color=#D91414>500%</color>伤害和<color=#D91414>150%</color>破势伤害。\\n-强化子弹：子弹数量无限。\\n-Ω强化弹：数量有限需要拾取，每发可对敌人造成<color=#D91414>1000%</color>伤害和<color=#D91414>150%</color>破势伤害，命中弱点则造成<color=#D91414>2000%</color>伤害和<color=#D91414>250%</color>破势伤害。\\n-源质弹：数量有限需要拾取，每发可对敌人造成<color=#D91414>2000%</color>伤害和<color=#D91414>200%</color>破势伤害，命中弱点则造成<color=#D91414>3000%</color>伤害和<color=#D91414>300%</color>破势伤害。\\n-Ω强化冲击弹：数量有限需要拾取，每发可对敌人造成<color=#D91414>1500%</color>伤害和<color=#D91414>150%</color>破势伤害，命中弱点则造成<color=#D91414>2500%</color>伤害和<color=#D91414>250%</color>破势伤害，可直接造成范围眩晕状态，持续3秒。",
+        "MagicIds": [
+            8021003
+        ]
+    },
+    {
+        "Id": 5,
+        "Type": 1,
+        "Name": "终结协议",
+        "Tags": [
+            "处决"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconExecute.png",
+        "VideoId": 30009,
+        "Desc": "主动——\\n当目标进入<color=#D91414>态势崩溃</color>，一定范围内可以点击交互按钮触发<color=#D91414>终结强袭</color>斩杀敌人，直接获取<color=#D91414>70%</color>的<color=#D91414>信标值</color>，并掉落<color=#D91414>30%</color><color=#D91414>信标值</color>。\\n-当目标进入<color=#D91414>态势崩溃</color>，自身处于【瞄准模式】，可自动锁定弱点，开枪后触发<color=#D91414>锁定模式</color>无视敌人<color=#D91414>态势</color>斩杀敌人，并不消耗子弹，掉落<color=#D91414>100%</color>的<color=#D91414>信标值</color>。\\n-<color=#D91414>瞬击终结</color>无视敌人<color=#D91414>态势</color>斩杀敌人，直接获取<color=#D91414>70%</color>的<color=#D91414>信标值</color>，并掉落<color=#D91414>30%</color><color=#D91414>信标值</color>。\\n-<color=#D91414>强袭终结</color>无视敌人<color=#D91414>态势</color>斩杀敌人，直接获取<color=#D91414>70%</color>的<color=#D91414>信标值</color>，并掉落<color=#D91414>30%</color><color=#D91414>信标值</color>。",
+        "MagicIds": [
+            8021005
+        ]
+    },
+    {
+        "Id": 6,
+        "Type": 1,
+        "Name": "灰鸦机动",
+        "Tags": [
+            "攻击回避"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconDodge.png",
+        "VideoId": 30005,
+        "Desc": "主动——\\n方向输入时点击闪避，释放前闪，释放后附带0.5秒精确闪避判定。闪避成功，则回复<color=#D91414>250</color>点<color=#D91414>闪避值</color>和<color=#D91414>10</color>点<color=#D91414>强袭值</color>，并获得<color=#D91414>反击协议</color>，持续3秒。\\n-无方向输入时点击闪避，释放格挡，释放后附带0.5秒精确格挡判定，长按维持格挡姿态，精确格挡成功，免疫该次伤害，并回复<color=#D91414>250</color>点<color=#D91414>闪避值</color>，获得<color=#D91414>反应机动</color>，持续3秒，格挡期间不回复闪避值，获得<color=#D91414>80%</color>减伤，闪避值消耗完毕或受到敌人的<color=#D91414>强势攻击</color>则解除格挡状态。\\n-<color=#D91414>反击协议</color>期间点击普攻会释放强化的<color=#D91414>法奥斯近战术</color>，命中敌人则回复<color=#D91414>5</color>点<color=#D91414>强袭值</color>，并且后续可接续<color=#D91414>法奥斯近战术</color>第三段。\\n-<color=#D91414>反应机动</color>期间点击普攻会释放强化的<color=#D91414>法奥斯近战术</color>，命中敌人则分别回复<color=#D91414>2</color>、<color=#D91414>2</color>、<color=#D91414>2</color>、<color=#D91414>2</color>、<color=#D91414>7</color>点<color=#D91414>强袭值</color>。\\n-闪避能量上限<color=#D91414>1000</color>点，每次闪避消耗<color=#D91414>300</color>点，回复速度120/s。",
+        "MagicIds": [
+            8021006
+        ]
+    },
+    {
+        "Id": 7,
+        "Type": 1,
+        "Name": "掠影协议",
+        "Tags": [
+            "回避反击"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconHoldDodge.png",
+        "VideoId": 30006,
+        "Desc": "主动——\\n在前闪动作中，长按闪避0.2秒额外消耗<color=#D91414>200</color>点闪避能量，进入<color=#D91414>掠影</color>状态，持续0.8秒，在0.2秒后，如果贴近敌人，则会直接踩踏敌人并跃起，进入<color=#D91414>掠影突击-预备</color>状态，<color=#D91414>掠影</color>状态附带0.3秒无敌。\\n-<color=#D91414>掠影突击-预备</color>状态下，可点击普攻释放<color=#D91414>掠影突击</color>，对敌人造成<color=#D91414>3500%</color>伤害和<color=#D91414>200%</color>破势伤害，若攻击造成或命中<color=#D91414>态势崩溃</color>的敌人，则触发<color=#D91414>强袭终结</color>斩杀敌人。\\n-<color=#D91414>掠影</color>状态结束维持长按或期间松开按键，则索敌附近敌人发动<color=#D91414>追击突刺</color>，造成<color=#D91414>400%</color>伤害和<color=#D91414>150%</color>破势伤害，且视为普攻。\\n-在前闪动作中，长按闪避0.2秒以及<color=#D91414>掠影</color>前0.2秒附带交互判定，判定成功回复<color=#D91414>300</color>点闪避值，<color=#D91414>追击突刺</color>强化为【闪避反击强普】，踩踏跃起追加眩晕效果，对敌人的<color=#D91414>强势攻击</color>存在特殊判定，交互成功必定触发踩踏目标跃起并破除敌人的霸体状态，使其进入短暂眩晕，造成造成<color=#D91414>800%</color>伤害和<color=#D91414>200%</color>破势伤害。",
+        "MagicIds": [
+            8021007
+        ]
+    },
+    {
+        "Id": 8,
+        "Type": 1,
+        "Name": "超限协议",
+        "Tags": [
+            "爆发"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPt.png",
+        "VideoId": 30007,
+        "Desc": "主动——\\n<color=#D91414>超限值</color>充满后，点击<color=#D91414>超限协议</color>按钮，进入<color=#D91414>超限状态</color>，期间角色所有攻击无视并打断敌人的<color=#D91414>态势</color>，期间造成的伤害和弱点伤害获得提升，<color=#D91414>信标势能协议</color>无需精准输入也能触发<color=#D91414>信标速聚</color>，<color=#D91414>信标爆发</color>斩杀敌人能掉落更多能量。\\n<color=#D91414>超限值</color>上限<color=#D91414>100000</color>点，击杀敌人获得<color=#D91414>5000</color>点，攻击命中获得<color=#D91414>400</color>点，打断敌人<color=#D91414>态势</color>获得<color=#D91414>3000</color>点，闪避成功获得<color=#D91414>2000</color>点。",
+        "MagicIds": [
+            8021008
+        ]
+    },
+    {
+        "Id": 201,
+        "Type": 2,
+        "Name": "超限",
+        "Tags": [
+            "回复"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive08.png",
+        "Desc": "<color=#D91414>超限协议</color>下，<color=#D91414>信标爆发</color>释放期间能吸取信标值，击杀或爆发终结斩杀敌人时，额外掉落<color=#D91414>50%</color>的信标值。",
+        "ParentId": 2,
+        "MagicIds": [
+            8021008
+        ]
+    },
+    {
+        "Id": 301,
+        "Type": 2,
+        "Name": "强袭",
+        "Tags": [
+            "回复"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive01.png",
+        "Desc": "打断敌人<color=#D91414>防守态势</color>，造成<color=#D91414>500%</color>伤害和<color=#D91414>150%</color>破势伤害，并且回复<color=#D91414>10</color>点<color=#D91414>强袭值</color>。",
+        "ParentId": 3,
+        "MagicIds": [
+            8021009
+        ]
+    },
+    {
+        "Id": 401,
+        "Type": 2,
+        "Name": "定标",
+        "Tags": [
+            "回复"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive02.png",
+        "Desc": "打断敌人<color=#D91414>回避态势</color>，造成<color=#D91414>500%</color>伤害和<color=#D91414>150%</color>破势伤害，并且回复<color=#D91414>10</color>点<color=#D91414>强袭值</color>。",
+        "ParentId": 4,
+        "MagicIds": [
+            8021010
+        ]
+    },
+    {
+        "Id": 501,
+        "Type": 2,
+        "Name": "断夜",
+        "Tags": [
+            "追击"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive05.png",
+        "Desc": "触发任意终结后，可以获得<color=#D91414>强袭爆发</color>效果，持续3秒，此时可以发动攻击追击其他敌人，如果对敌人命中或造成了<color=#D91414>态势崩溃</color>，则触发<color=#D91414>瞬击终结</color>，并获得<color=#D91414>极限强袭</color>效果，持续1秒，可持续追击敌人。",
+        "ParentId": 5,
+        "MagicIds": [
+            8021012
+        ]
+    },
+    {
+        "Id": 502,
+        "Type": 2,
+        "Name": "终结",
+        "Tags": [
+            "连击"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive04.png",
+        "Desc": "触发<color=#D91414>锁定模式</color>后，获得<color=#D91414>储能爆发</color>效果，持续3秒，此时点击蓝球，可以追加两次快速强化子弹射击，且不消耗子弹，造成<color=#D91414>1500%</color>伤害和<color=#D91414>150%</color>破势伤害，如果对敌人造成<color=#D91414>态势崩溃</color>则触发<color=#D91414>瞬时终结</color>斩杀敌人，并掉落100%<color=#D91414>信标值</color>。",
+        "ParentId": 5,
+        "MagicIds": [
+            8021011
+        ]
+    },
+    {
+        "Id": 701,
+        "Type": 2,
+        "Name": "机动",
+        "Tags": [
+            "控制"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive03.png",
+        "Desc": "踩踏对处于非<color=#D91414>态势</color>状态的小怪敌人可以造成眩晕效果。",
+        "ParentId": 7,
+        "MagicIds": [
+            8021013
+        ]
+    },
+    {
+        "Id": 70011,
+        "Type": 3,
+        "Name": "刀1级属性占位",
+        "MagicIds": [
+            7100801
+        ]
+    },
+    {
+        "Id": 70012,
+        "Type": 3,
+        "Name": "刀2级属性占位",
+        "MagicIds": [
+            7100802
+        ]
+    },
+    {
+        "Id": 70013,
+        "Type": 3,
+        "Name": "刀3级属性占位",
+        "MagicIds": [
+            7100803
+        ]
+    },
+    {
+        "Id": 70014,
+        "Type": 3,
+        "Name": "刀4级属性占位",
+        "MagicIds": [
+            7100804
+        ]
+    },
+    {
+        "Id": 70015,
+        "Type": 3,
+        "Name": "明煌连斩",
+        "Tags": [
+            "回复"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive06.png",
+        "Desc": "近战术、连锋弹刀成功或用刀刃处决敌人，回复10点强袭值",
+        "MagicIds": [
+            7100824
+        ]
+    },
+    {
+        "Id": 70016,
+        "Type": 3,
+        "Name": "刀5级属性占位",
+        "MagicIds": [
+            7100805
+        ]
+    },
+    {
+        "Id": 70021,
+        "Type": 3,
+        "Name": "枪1级属性占位",
+        "MagicIds": [
+            7100811
+        ]
+    },
+    {
+        "Id": 70022,
+        "Type": 3,
+        "Name": "枪2级属性占位",
+        "MagicIds": [
+            7100812
+        ]
+    },
+    {
+        "Id": 70023,
+        "Type": 3,
+        "Name": "枪3级属性占位",
+        "MagicIds": [
+            7100813
+        ]
+    },
+    {
+        "Id": 70024,
+        "Type": 3,
+        "Name": "枪4级属性占位",
+        "MagicIds": [
+            7100814
+        ]
+    },
+    {
+        "Id": 70025,
+        "Type": 3,
+        "Name": "超宏急袭",
+        "Tags": [
+            "回复"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive07.png",
+        "Desc": "定标协议击杀或者终结敌人，回复10点强袭值",
+        "MagicIds": [
+            7100517
+        ]
+    },
+    {
+        "Id": 70026,
+        "Type": 3,
+        "Name": "枪5级属性占位",
+        "MagicIds": [
+            7100815
+        ]
+    },
+    {
+        "Id": 70031,
+        "Type": 3,
+        "Name": "甲1级属性占位",
+        "MagicIds": [
+            7100821
+        ]
+    },
+    {
+        "Id": 70032,
+        "Type": 3,
+        "Name": "甲2级属性占位",
+        "MagicIds": [
+            7100822
+        ]
+    },
+    {
+        "Id": 70033,
+        "Type": 3,
+        "Name": "甲3级属性占位",
+        "MagicIds": [
+            7100823
+        ]
+    },
+    {
+        "Id": 70034,
+        "Type": 3,
+        "Name": "甲4级属性占位",
+        "MagicIds": [
+            7100824
+        ]
+    },
+    {
+        "Id": 70035,
+        "Type": 3,
+        "Name": "万象寰宇",
+        "Tags": [
+            "生存"
+        ],
+        "Icon": "Assets/Product/Texture/Image/IconSkill/CommanderSkllIconPassive09.png",
+        "Desc": "格挡减伤增加10%",
+        "MagicIds": [
+            7100531
+        ]
+    },
+    {
+        "Id": 70036,
+        "Type": 3,
+        "Name": "甲5级属性占位",
+        "MagicIds": [
+            7100825
+        ]
+    }
+]

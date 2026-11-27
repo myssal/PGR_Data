@@ -1,5 +1,6 @@
 local XUiGridDlcRelinkExchangeWheelEmoji = require("XUi/XUiDlcRelink/Room/Grid/XUiGridDlcRelinkExchangeWheelEmoji")
-local XUiPanelLongPressProgress = require("XUi/XUiDlcRelink/Common/XUiPanelLongPressProgress")
+local XUiCommonDragContext = require("XUi/XUiCommon/XCommonDrag/XUiCommonDragContext")
+
 ---@class XUiDlcRelinkPopupExchangeWheel : XLuaUi
 ---@field private _Control XDlcRelinkControl
 ---@field BtnTab XUiButtonGroup
@@ -9,66 +10,45 @@ local DraggingFromType = {
     List = 1, -- 从列表拖出
     Wheel = 2, -- 从轮盘拖出
 }
+local REMOVE_FROM_INDEX = 100 -- 删除区落点标识
 
 function XUiDlcRelinkPopupExchangeWheel:OnAwake()
     self.GridEmoji.gameObject:SetActiveEx(false)
     self.GridEmoji2.gameObject:SetActiveEx(false)
+    self.PanelDelete.gameObject:SetActiveEx(false)
     self:RegisterUiEvents()
 
-    -- 拖拽状态变量
-    self.Dragging = false               -- 是否正在拖拽
-    self.DraggingEmojiId = nil          -- 正在拖拽的表情ID
-    self.DraggingFrom = nil             -- DraggingFromType.List | DraggingFromType.Wheel
-    self.DraggingFromIndex = nil        -- 若来自轮盘记录槽位
     ---@type XUiGridDlcRelinkExchangeWheelEmoji
     self.DragCloneGrid = nil            -- 拖拽中的克隆格子
-    self.HoverWheelIndex = nil          -- 当前悬停的轮盘槽位
-    self.HoverInList = false            -- 是否悬停在左侧列表区域
+    -- 点击选择状态
+    self.ClickSelectFrom = nil          -- DraggingFromType
+    self.ClickSelectEmojiId = nil       -- 选中的emojiId
+    self.ClickSelectWheelIndex = nil    -- 选中的轮盘槽位index
 
-    -- 点击选择状态变量
-    self.ClickSelectFrom = nil          -- DraggingFromType.List | DraggingFromType.Wheel
-    self.ClickSelectEmojiId = nil       -- 当前点击选择的表情ID
-    self.ClickSelectWheelIndex = nil    -- 若来自轮盘则记录槽位
-
-    -- 交换面板打开时禁止拖拽
-    self.DragLocked = false
-
-    -- 长按状态变量
-    ---@type XUiGridDlcRelinkExchangeWheelEmoji
-    self.PressingGrid = nil             -- 当前正在长按交互的Grid引用
-    self.IsPressing = false             -- 是否正在长按加载进度
-    self.DragTriggered = false          -- 是否已触发拖拽
-    self.PressCancelled = false         -- 本次按压是否已取消长按
-
-    self._screenVec2 = CS.UnityEngine.Vector2(0, 0)
-    self._dragVec2 = CS.UnityEngine.Vector2(0, 0)
-    self._hideVec2 = CS.UnityEngine.Vector2(-99999, -99999)
-
-    if self.PanelEmojiList then
-        -- 列表区域hover监听，用于判断拖拽释放位置
-        self:AddPointerEnterExitClick(self.PanelEmojiList.gameObject, handler(self, self.OnPointerEnterList), handler(self, self.OnPointerExitList), handler(self, self.OnPointerClickList))
-        ---@type UnityEngine.UI.ScrollRect
-        self.EmojiListScrollRect = self.PanelEmojiList.transform:GetComponent(typeof(CS.UnityEngine.UI.ScrollRect))
-    end
+    self.DragLocked = false             -- 交换面板打开时禁止拖拽
 end
 
 function XUiDlcRelinkPopupExchangeWheel:OnStart()
     self:InitBtnTab()
     self:InitDynamicTable()
+
     self.CurSelectIndex = 2
     ---@type XUiGridDlcRelinkExchangeWheelEmoji[]
     self.EmojiGridList = {}
-    -- 缓存ImgSelect引用，避免频繁调用Find
+    -- 缓存ImgSelect引用
     self.ImgSelectList = {}
 
     -- 轮盘最大槽位数
     self.MaxEmojiWheelCount = self._Control:GetActivityEmojiWheelMaxCount()
-    -- 读取初始轮盘数据到临时编辑副本
+    -- 读取初始轮盘数据到临时表
     self.TempEmojiWheelIds = {}
     local origin = self._Control:GetEmojiWheelIds()
     for i = 1, self.MaxEmojiWheelCount do
         self.TempEmojiWheelIds[i] = origin[i] or 0
     end
+
+    -- 初始化通用拖拽上下文（Rect 落点检测 + 长按进度条）
+    self:InitDragContext()
 end
 
 function XUiDlcRelinkPopupExchangeWheel:OnEnable()
@@ -77,30 +57,10 @@ function XUiDlcRelinkPopupExchangeWheel:OnEnable()
 end
 
 function XUiDlcRelinkPopupExchangeWheel:OnDestroy()
-    self:StopDragTracking()
-    self:ClearPressState()
-end
-
--- 进入/离开/点击监听绑定
-function XUiDlcRelinkPopupExchangeWheel:AddPointerEnterExitClick(go, onEnter, onExit, onClick)
-    if not go then
-        return
+    if self.DragContext then
+        self.DragContext:Destroy()
+        self.DragContext = nil
     end
-    ---@type XUguiPointerEventListener
-    local listener = go:GetComponent(typeof(CS.XUguiPointerEventListener))
-    if XTool.UObjIsNil(listener) then
-        listener = go:AddComponent(typeof(CS.XUguiPointerEventListener))
-    end
-    if onEnter then
-        listener.OnEnter = onEnter
-    end
-    if onExit then
-        listener.OnExit = onExit
-    end
-    if onClick then
-        listener.OnClick = onClick
-    end
-    return listener
 end
 
 function XUiDlcRelinkPopupExchangeWheel:InitBtnTab()
@@ -124,12 +84,6 @@ function XUiDlcRelinkPopupExchangeWheel:SetupDynamicTable()
     self.TextEmojiIdList = self._Control:GetEmojiWheelIdsByType(self.CurSelectIndex)
     local isEmpty = XTool.IsTableEmpty(self.TextEmojiIdList)
     self.None.gameObject:SetActiveEx(isEmpty)
-    self.PanelDelete.gameObject:SetActiveEx(false)
-    if isEmpty then
-        self.DynamicTable:Clear()
-        return
-    end
-
     self.DynamicTable:SetDataSource(self.TextEmojiIdList)
     self.DynamicTable:ReloadDataASync()
 end
@@ -145,6 +99,8 @@ function XUiDlcRelinkPopupExchangeWheel:OnDynamicTableEvent(event, index, grid)
         -- 左侧选中
         local isSelect = self.ClickSelectFrom == DraggingFromType.List and self.ClickSelectEmojiId == emojiId
         grid:SetSelect(isSelect)
+        -- 拖拽
+        grid:InitGridDraggable()
     end
 end
 
@@ -161,27 +117,28 @@ function XUiDlcRelinkPopupExchangeWheel:IsUsed(emojiId)
 end
 
 function XUiDlcRelinkPopupExchangeWheel:RefreshPanelWheel()
-    for i = 1, self.MaxEmojiWheelCount do
-        local grid = self.EmojiGridList[i]
+    for index = 1, self.MaxEmojiWheelCount do
+        local grid = self.EmojiGridList[index]
         if not grid then
-            local parent = self[string.format("GridEmoji0%s", i)]
+            local parent = self[string.format("GridEmoji0%s", index)]
             if not parent then
-                XLog.Error("XUiDlcRelinkPopupExchangeWheel:RefreshPanelWheel error: not find parent for emoji grid, index:" .. i)
+                XLog.Error("XUiDlcRelinkPopupExchangeWheel:RefreshPanelWheel error: not find parent for emoji grid, index:" .. index)
                 return
             end
-            -- 槽位hover监听
-            self:AddPointerEnterExitClick(parent.gameObject, function() self:OnPointerEnterWheel(i) end, function() self:OnPointerExitWheel(i) end)
-            self.ImgSelectList[i] = self[string.format("ImgSelect0%s", i)]
+            -- 轮盘槽位为落点区域
+            self.DragContext:AddDropZone(parent.transform, index)
+            self.ImgSelectList[index] = self[string.format("ImgSelect0%s", index)]
             -- 实例化格子
             local go = XUiHelper.Instantiate(self.GridEmoji2, parent)
             grid = XUiGridDlcRelinkExchangeWheelEmoji.New(go, self)
-            self.EmojiGridList[i] = grid
+            self.EmojiGridList[index] = grid
         end
         grid:Open()
-        local emojiId = self.TempEmojiWheelIds[i] or 0
+        local emojiId = self.TempEmojiWheelIds[index] or 0
         grid:Refresh(emojiId)
         grid:SetIsWheelSlot(true)
-        grid:SetWheelIndex(i)
+        grid:SetWheelIndex(index)
+        grid:InitGridDraggable()
     end
     self:UpdateWheelSelectState()
 end
@@ -213,8 +170,8 @@ function XUiDlcRelinkPopupExchangeWheel:UpdateWheelSelectableState(emojiId)
 end
 
 -- 刷新轮盘悬停状态
-function XUiDlcRelinkPopupExchangeWheel:UpdateWheelHoverState()
-    local hoverIndex = self.Dragging and self.HoverWheelIndex or 0
+function XUiDlcRelinkPopupExchangeWheel:UpdateWheelHoverState(hoverIndex)
+    hoverIndex = hoverIndex or 0
     for i, grid in ipairs(self.EmojiGridList) do
         if grid then
             local imgSelect = self.ImgSelectList[i]
@@ -227,208 +184,79 @@ end
 
 --endregion
 
---region 监听
-
-function XUiDlcRelinkPopupExchangeWheel:OnPointerEnterList()
-    if not self.Dragging then
-        return
-    end
-    self.HoverInList = true
-    if self.DraggingFrom == DraggingFromType.List then
-        return
-    end
-    self.PanelDelete.gameObject:SetActiveEx(true)
-end
-
-function XUiDlcRelinkPopupExchangeWheel:OnPointerExitList()
-    if not self.Dragging then
-        return
-    end
-    self.HoverInList = false
-    if self.DraggingFrom == DraggingFromType.List then
-        return
-    end
-    self.PanelDelete.gameObject:SetActiveEx(false)
-end
-
-function XUiDlcRelinkPopupExchangeWheel:OnPointerClickList()
-    if self.Dragging then
-        return
-    end
-    if XTool.IsNumberValid(self.ClickSelectEmojiId) then
-        self:ExitSelectionMode()
-    end
-end
-
-function XUiDlcRelinkPopupExchangeWheel:OnPointerEnterWheel(index)
-    if not self.Dragging then
-        return
-    end
-    self.HoverWheelIndex = index
-    self:UpdateWheelHoverState()
-end
-
-function XUiDlcRelinkPopupExchangeWheel:OnPointerExitWheel(index)
-    if not self.Dragging then
-        return
-    end
-    if self.HoverWheelIndex == index then
-        self.HoverWheelIndex = nil
-        self:UpdateWheelHoverState()
-    end
-end
-
---endregion
-
 --region 拖拽逻辑
----@param grid XUiGridDlcRelinkExchangeWheelEmoji
-function XUiDlcRelinkPopupExchangeWheel:StartDrag(grid)
-    if self.Dragging or self.DragLocked then
-        return
-    end
-    local emojiId = grid and grid:GetEmojiId() or 0
-    if not XTool.IsNumberValid(emojiId) then
-        return
-    end
+-- 创建拖拽上下文（Rect 落点检测 + 长按进度条）
+function XUiDlcRelinkPopupExchangeWheel:InitDragContext()
+    local progressPath = self._Control:GetClientConfig("LongPressProgressBarPath")
+    local progressGo = self.PanelInfo.transform:LoadPrefabEx(progressPath)
+    local progressShowTime = tonumber(self._Control:GetClientConfig("LongPressProgressBarShowTime"))
 
-    self.Dragging = true
-    self.DraggingEmojiId = emojiId
-    local isWheelSlot = grid:GetIsWheelSlot()
-    self.DraggingFrom = isWheelSlot and DraggingFromType.Wheel or DraggingFromType.List
-    self.DraggingFromIndex = isWheelSlot and grid:GetWheelIndex() or nil
+    ---@type XUiCommonDragContext
+    self.DragContext = XUiCommonDragContext.New(self, self.PanelInfo, {
+        HitTest = XEnumConst.CommonDrag.HitTest.Rect,
+        ProgressUi = progressGo,
+        ProgressOrder = self:GetExchangeBaseOrder() + 3,
+        ProgressShowTime = progressShowTime,
+    })
+    self.DragContext:SetOnHoverChange(handler(self, self.OnDragHoverChange))
+    self.DragContext:SetOnDrop(handler(self, self.OnDragDrop))
 
-    ---@type XUiGridDlcRelinkExchangeWheelEmoji
-    local dragGrid = self.DragCloneGrid
-    if not dragGrid then
-        local go = XUiHelper.Instantiate(self.GridEmoji, self.PanelInfo)
-        dragGrid = XUiGridDlcRelinkExchangeWheelEmoji.New(go, self)
-        self.DragCloneGrid = dragGrid
-    end
-    dragGrid:Open()
-    dragGrid:SetIsDragClone(true)
-    dragGrid:SetOnDrag(true)
-    dragGrid:Refresh(emojiId)
-    -- 提升拖拽格子层级
-    local order = self:GetExchangeBaseOrder() + 5
-    dragGrid:SetOverrideSorting(true)
-    dragGrid:SetLayerOrder(order)
-    -- 禁用拖拽格子射线检测
-    ---@type UnityEngine.CanvasGroup
-    local canvasGroup = dragGrid.GameObject:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
-    if XTool.UObjIsNil(canvasGroup) then
-        canvasGroup = dragGrid.GameObject:AddComponent(typeof(CS.UnityEngine.CanvasGroup))
-    end
-    canvasGroup.blocksRaycasts = false
-
-    -- 禁用列表滑动，开始拖拽追踪
-    self:SetScrollEnabled(false)
-    self:StartDragTracking()
-end
-
--- 获取当前手指/鼠标屏幕坐标
-function XUiDlcRelinkPopupExchangeWheel:GetScreenPoint()
-    if CS.UnityEngine.Input.touchCount > 0 then
-        return CS.UnityEngine.Input.GetTouch(0).position
-    elseif CS.UnityEngine.Input.GetMouseButton(0) then
-        return CS.UnityEngine.Input.mousePosition
-    end
-    return nil
-end
-
--- 获取当前手指/鼠标在PanelInfo下的本地坐标
-function XUiDlcRelinkPopupExchangeWheel:GetScreenLocalPos(screenPos)
-    screenPos = screenPos or self:GetScreenPoint()
-    if not screenPos then
-        return nil
-    end
-    self._screenVec2.x = screenPos.x
-    self._screenVec2.y = screenPos.y
-    local ok, point = CS.UnityEngine.RectTransformUtility.ScreenPointToLocalPointInRectangle(self.PanelInfo.transform, self._screenVec2, CS.XUiManager.Instance.UiCamera)
-    if not ok then
-        return nil
-    end
-    return point
-end
-
--- 开始拖拽追踪（用定时器读取屏幕坐标，代替Drag事件，避免拦截ScrollRect）
--- 定时器同时负责：1)位置追踪 2)手指抬起检测
-function XUiDlcRelinkPopupExchangeWheel:StartDragTracking()
-    self:StopDragTracking()
-    self:RefreshDragClonePos()
-    XScheduleManagerPro.ScheduleForeverEx(self._OnStartDragTrackingScheduleCb, self, 0)
-end
-
-function XUiDlcRelinkPopupExchangeWheel:_OnStartDragTrackingScheduleCb()
-        if XTool.UObjIsNil(self.GameObject) then
-                    self:StopDragTracking()
-                    return
-                end
-                -- 获取屏幕坐标
-                local screenPos = self:GetScreenPoint()
-                if not screenPos then
-                    -- 手指真正抬起（Input.touchCount=0 且鼠标未按下）
-                    self:EndDrag()
-                    return
-                end
-                self:RefreshDragClonePos(screenPos)
-end
-
-function XUiDlcRelinkPopupExchangeWheel:RefreshDragClonePos(screenPos)
-    if not self.Dragging or not self.DragCloneGrid then
-        return
-    end
-    local localPos = self:GetScreenLocalPos(screenPos)
-    if localPos then
-        self._dragVec2.x = localPos.x
-        self._dragVec2.y = localPos.y
-        self.DragCloneGrid.Transform.anchoredPosition = self._dragVec2
-    else
-        self.DragCloneGrid.Transform.anchoredPosition = self._hideVec2
+    -- 删除区落点
+    if self.PanelDelete then
+        self.DragContext:AddDropZone(self.PanelDelete.transform, REMOVE_FROM_INDEX)
     end
 end
 
--- 停止拖拽追踪
-function XUiDlcRelinkPopupExchangeWheel:StopDragTracking()
-    XScheduleManagerPro.UnSchedule(self._OnStartDragTrackingScheduleCb, self)
+-- 复用克隆格子，返回 (cloneTransform, cloneObj) 供 Context 跟手
+---@param payload table { EmojiId, IsWheelSlot, WheelIndex }
+function XUiDlcRelinkPopupExchangeWheel:CreateDragClone(payload)
+    local emojiId = payload and payload.EmojiId or 0
+    if not self.DragCloneGrid then
+        local cloneGo = XUiHelper.Instantiate(self.GridEmoji, self.PanelInfo)
+        ---@type XUiGridDlcRelinkExchangeWheelEmoji
+        self.DragCloneGrid = XUiGridDlcRelinkExchangeWheelEmoji.New(cloneGo, self)
+    end
+    self.DragCloneGrid:Open()
+    self.DragCloneGrid:Refresh(emojiId)
+    self.DragCloneGrid:SetupAsDragClone(self:GetExchangeBaseOrder() + 5)
+    return self.DragCloneGrid.Transform, self.DragCloneGrid
 end
 
-function XUiDlcRelinkPopupExchangeWheel:EndDrag()
-    if not self.Dragging then
+-- 命中落点变化：高亮悬停槽位；源自轮盘拖到删除区时显示删除提示
+---@param payload table
+---@param zoneId any 槽位 index / REMOVE_FROM_INDEX / nil
+function XUiDlcRelinkPopupExchangeWheel:OnDragHoverChange(payload, zoneId)
+    self:UpdateWheelHoverState(zoneId)
+    local fromWheel = payload and payload.IsWheelSlot or false
+    local showDelete = zoneId == REMOVE_FROM_INDEX and fromWheel
+    self.PanelDelete.gameObject:SetActiveEx(showDelete)
+end
+
+-- 抬手放下：落删除区且源自轮盘→卸下；落槽位→装载/交换；落空→放弃
+---@param payload table
+---@param zoneId any
+function XUiDlcRelinkPopupExchangeWheel:OnDragDrop(payload, zoneId)
+    self:UpdateWheelHoverState()
+    self.PanelDelete.gameObject:SetActiveEx(false)
+
+    if not XTool.IsNumberValid(zoneId) then
         return
     end
 
-    local targetIndex = self.HoverWheelIndex
-    local fromWheel = self.DraggingFrom == DraggingFromType.Wheel
-    if targetIndex and targetIndex > 0 then
-        self:ApplyEmojiToWheel(targetIndex, self.DraggingEmojiId, fromWheel and self.DraggingFromIndex or nil)
-        self.DynamicTable:ReloadDataSync()
-    else
-        -- 拖出轮盘区域：若拖到左侧列表则卸下，否则放弃本次操作
-        if fromWheel and self.DraggingFromIndex and self.HoverInList then
-            self.TempEmojiWheelIds[self.DraggingFromIndex] = 0
+    local emojiId = payload and payload.EmojiId or 0
+    local fromWheel = payload and payload.IsWheelSlot or false
+    local fromIndex = payload and payload.WheelIndex or nil
+
+    if zoneId == REMOVE_FROM_INDEX then
+        if fromWheel and fromIndex then
+            self.TempEmojiWheelIds[fromIndex] = 0
             self:RefreshPanelWheel()
             self.DynamicTable:ReloadDataSync()
         end
+    else
+        self:ApplyEmojiToWheel(zoneId, emojiId, fromWheel and fromIndex or nil)
+        self.DynamicTable:ReloadDataSync()
     end
-    self:ClearDragState()
-end
-
-function XUiDlcRelinkPopupExchangeWheel:ClearDragState()
-    self:StopDragTracking()
-    self:SetScrollEnabled(true)
-    -- 重置长按状态
-    self:ClearPressState()
-    self.Dragging = false
-    self.DraggingEmojiId = nil
-    self.DraggingFrom = nil
-    self.DraggingFromIndex = nil
-    self.HoverWheelIndex = nil
-    self.HoverInList = false
-    if self.DragCloneGrid then
-        self.DragCloneGrid:Close()
-    end
-    self:UpdateWheelHoverState()
-    self.PanelDelete.gameObject:SetActiveEx(false)
 end
 
 --endregion
@@ -592,9 +420,6 @@ end
 -- 打开交换面板并锁定拖拽
 function XUiDlcRelinkPopupExchangeWheel:OpenExchangePanel()
     self.PanelExchange.gameObject:SetActiveEx(true)
-    if self.Dragging then
-        self:ClearDragState()
-    end
     self.DragLocked = true
 end
 
@@ -602,142 +427,6 @@ end
 function XUiDlcRelinkPopupExchangeWheel:CloseExchangePanel()
     self.PanelExchange.gameObject:SetActiveEx(false)
     self.DragLocked = false
-end
-
---endregion
-
---region 列表滚动控制
-
--- 启用/禁用列表滚动（拖拽emoji时需禁用，避免列表跟着滚动）
-function XUiDlcRelinkPopupExchangeWheel:SetScrollEnabled(enabled)
-    if self.EmojiListScrollRect then
-        self.EmojiListScrollRect.enabled = enabled
-    end
-end
-
---endregion
-
---region 长按进度条
-
--- Grid刷新前：若正在长按该Grid，则取消长按状态，避免刷新重置时长按残留
----@param grid XUiGridDlcRelinkExchangeWheelEmoji
-function XUiDlcRelinkPopupExchangeWheel:OnGridBeforeRefresh(grid)
-    if self.PressingGrid == grid then
-        self:CancelPress()
-        self.PressingGrid = nil
-    end
-end
-
--- Grid手指按下，开始长按流程
----@param grid XUiGridDlcRelinkExchangeWheelEmoji
-function XUiDlcRelinkPopupExchangeWheel:OnGridPointerDown(grid)
-    if self.PressingGrid and self.PressingGrid ~= grid then
-        return
-    end
-    -- 正在拖拽或拖拽被锁定时不响应
-    if self.Dragging or self.DragLocked then
-        return
-    end
-    -- 注册为当前长按交互Grid，重置状态标记
-    self.PressingGrid = grid
-    self.PressCancelled = false
-    self.DragTriggered = false
-end
-
--- Grid长按持续回调：触发拖拽进度条
----@param grid XUiGridDlcRelinkExchangeWheelEmoji
-function XUiDlcRelinkPopupExchangeWheel:OnGridPress(grid)
-    if self.DragTriggered then
-        return
-    end
-    if self.PressingGrid ~= grid then
-        return
-    end
-    if self.PressCancelled then
-        return
-    end
-    -- 拖拽被锁定时（交换面板打开），不响应长按
-    if self.DragLocked then
-        return
-    end
-    -- 开始长按，显示进度条
-    if not self.IsPressing then
-        self.IsPressing = true
-        self:ShowPressProgress(grid.PressProgressTarget, function()
-            self.IsPressing = false
-            if not self.DragLocked then
-                self.DragTriggered = true
-                self:StartDrag(grid)
-            else
-                self.DragTriggered = false
-            end
-            self:HidePressProgress()
-        end)
-    end
-end
-
--- Grid手指抬起
----@param grid XUiGridDlcRelinkExchangeWheelEmoji
-function XUiDlcRelinkPopupExchangeWheel:OnGridPointerUp(grid)
-    if self.PressingGrid ~= grid then
-        return
-    end
-    self:CancelPress()
-    self.PressingGrid = nil
-end
-
--- Grid移出范围取消长按和进度条
----@param grid XUiGridDlcRelinkExchangeWheelEmoji
-function XUiDlcRelinkPopupExchangeWheel:OnGridPointerExit(grid)
-    if self.PressingGrid ~= grid then
-        return
-    end
-    -- 仅在长按阶段（未触发拖拽）时取消
-    if self.IsPressing and not self.DragTriggered then
-        self:CancelPress()
-    end
-end
-
--- 显示长按进度条并开始加载
----@param targetTransform UnityEngine.RectTransform 目标格子的RectTransform
----@param onComplete function 进度完成回调
-function XUiDlcRelinkPopupExchangeWheel:ShowPressProgress(targetTransform, onComplete)
-    if not self.PressProgress then
-        local path = self._Control:GetClientConfig("LongPressProgressBarPath")
-        local panelTimerGo = self.PanelInfo.transform:LoadPrefabEx(path)
-        local order = self:GetExchangeBaseOrder() + 3
-        ---@type XUiPanelLongPressProgress
-        self.PressProgress = XUiPanelLongPressProgress.New(panelTimerGo, self, order)
-    end
-    self.PressProgress:Open()
-    self.PressProgress:Refresh(targetTransform, onComplete)
-end
-
--- 隐藏长按进度条
-function XUiDlcRelinkPopupExchangeWheel:HidePressProgress()
-    if self.PressProgress then
-        self.PressProgress:Close()
-    end
-end
-
--- 取消长按
-function XUiDlcRelinkPopupExchangeWheel:CancelPress()
-    if self.IsPressing then
-        self.IsPressing = false
-        self.PressCancelled = true
-        self:HidePressProgress()
-    end
-end
-
--- 重置所有长按状态变量
-function XUiDlcRelinkPopupExchangeWheel:ClearPressState()
-    if self.IsPressing then
-        self:HidePressProgress()
-    end
-    self.PressingGrid = nil
-    self.IsPressing = false
-    self.DragTriggered = false
-    self.PressCancelled = false
 end
 
 --endregion

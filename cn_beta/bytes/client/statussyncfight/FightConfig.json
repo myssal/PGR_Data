@@ -270,6 +270,11 @@
         "Value": 9999
     },
     {
+        "Key": "CameraKeySpeed",
+        "Type": "float",
+        "Value": 0.5
+    },
+    {
         "Key": "NpcBubbleDialogTriggerInterval",
         "Type": "float",
         "Value": 15
@@ -535,6 +540,16 @@
         "Value": 810106
     },
     {
+        "Key": "FirstPersonCameraModeId",
+        "Type": "int",
+        "Value": 10000005
+    },
+    {
+        "Key": "FirstPersonRotationCoe",
+        "Type": "float",
+        "Value": 0.1
+    },
+    {
         "Key": "FirstPersonCameraNearClipPanel",
         "Type": "float",
         "Value": 0.01
@@ -590,6 +605,11 @@
         "Value": 4001011
     },
     {
+        "Key": "CharacterNotSupportFirstPersonTipId",
+        "Type": "int",
+        "Value": 4001011
+    },
+    {
         "Key": "InteractCDTime",
         "Type": "float",
         "Value": 0.5
@@ -598,6 +618,16 @@
         "Key": "InteractButtonUpDelay",
         "Type": "int",
         "Value": 230
+    },
+    {
+        "Key": "InteractScreenAimWidth",
+        "Type": "float",
+        "Value": 1600
+    },
+    {
+        "Key": "InteractScreenAimHeight",
+        "Type": "float",
+        "Value": 900
     },
     {
         "Key": "MaxUpdateStepDelta",
@@ -618,6 +648,16 @@
         "Key": "MaxUpdateStepCountForBigWorld",
         "Type": "int",
         "Value": 6
+    },
+    {
+        "Key": "MaxUpdateStepDeltaForRelink",
+        "Type": "float",
+        "Value": 0
+    },
+    {
+        "Key": "MaxUpdateStepCountForRelink",
+        "Type": "int",
+        "Value": 1
     },
     {
         "Key": "OpenRenderPos",
@@ -670,6 +710,11 @@
         "Value": "FxCommonPressNormal"
     },
     {
+        "Key": "MainLineItemRouletteMinVisibleDuration",
+        "Type": "float",
+        "Value": 0.2
+    },
+    {
         "Key": "NpcCheckDynamicBoneOnWarpDistance",
         "Type": "float",
         "Value": 0.15
@@ -682,7 +727,7 @@
     {
         "Key": "DlcMonsterHpInfoUiHeightOffset",
         "Type": "float",
-        "Value": 100
+        "Value": 50
     },
     {
         "Key": "DlcMonsterHpInfoUiMinScaleDist",
@@ -743,5 +788,110 @@
         "Key": "QteMaxMashingClickVFXCountPerButton",
         "Type": "int",
         "Value": 1
+    },
+    {
+        "Key": "UiBigworldSideInfoPanel",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/BigWorld/Common/UiCommon/UiBigworldSideInfoPanel.prefab"
+    },
+    {
+        "Key": "UiBigWorldRewindTimer",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/Common/UiBigWorldRewindTimer.prefab"
+    },
+    {
+        "Key": "UiBigWorldSwipeActionPanel",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/Haru2/Common/UiCommon/UiHaru2SwipeActionPanel.prefab"
+    },
+    {
+        "Key": "UiBigWorldSwipeActionSlideHideDuration",
+        "Type": "float",
+        "Value": 5
+    },
+    {
+        "Key": "UiBigWorldFightAchievementTipPrefab",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/UiFightDlcPrefab/BigWorld/UiHaru2AchievementNotice.prefab"
+    },
+    {
+        "Key": "UiMainLineExecutePrompt",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineExecutePrompt.prefab"
+    },
+    {
+        "Key": "UiMainLineWeakness",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineWeakness.prefab"
+    },
+    {
+        "Key": "Test1",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineWeakness.prefab"
+    },
+    {
+        "Key": "Test2",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineWeakness.prefab"
+    },
+    {
+        "Key": "Test3",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineExecutePrompt.prefab"
+    },
+    {
+        "Key": "Test4",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineWeakness.prefab"
+    },
+    {
+        "Key": "Test5",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineWeakness.prefab"
+    },
+    {
+        "Key": "UiMainLineCrosshair",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineCrosshair.prefab"
+    },
+    {
+        "Key": "UiMainLineExecuteRange",
+        "Type": "float",
+        "Value": 10
+    },
+    {
+        "Key": "UiMainLineExecuteConditionId",
+        "Type": "int",
+        "Value": 7000999
+    },
+    {
+        "Key": "UiHaru2EnergyGainFxCd",
+        "Type": "float",
+        "Value": 0.5
+    },
+    {
+        "Key": "UiHaru2EnergyBoostFxCd",
+        "Type": "float",
+        "Value": 1.5
+    },
+    {
+        "Key": "UiAimShootDefaultBullet",
+        "Type": "string",
+        "Value": "Assets/Product/Texture/Image/IconToolsSp/ItBatI010010Sp.png"
+    },
+    {
+        "Key": "LevelResWarmUpEnabled",
+        "Type": "bool",
+        "Value": 1
+    },
+    {
+        "Key": "LevelResWarmUpTimeOut",
+        "Type": "float",
+        "Value": 5
+    },
+    {
+        "Key": "LevelResWarmUpMaxCountPF",
+        "Type": "int",
+        "Value": 20
     }
 ]

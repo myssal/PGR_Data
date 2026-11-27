@@ -25,7 +25,7 @@ function XSkyTowerAgency:InitRpc()
     XRpc.NotifySkyTowerData = handler(self, self.NotifySkyTowerData) --仅用于活动重置等服务器主动变更
     XRpc.NotifySkyTowerCharacter = handler(self, self.NotifySkyTowerCharacter)
     XRpc.NotifySkyTowerPerform = handler(self, self.NotifySkyTowerPerform)
-    XRpc.NotifySkyTowerLevel = handler(self, self.NotifySkyTowerLevel)
+    XRpc.NotifySkyTowerLoginData = handler(self, self.NotifySkyTowerLoginData)
     XRpc.NotifySkyTowerSpeedUpDailyReset = handler(self, self.NotifySkyTowerSpeedUpDailyReset)
 end
 
@@ -230,10 +230,9 @@ end
 --每日任务红点
 function XSkyTowerAgency:CheckDailyTaskRedPoint()
     local timeLimitTaskIds = self._Model:GetActivityTimeLimitTaskIds()
-
     for _, timeLimitTaskId in ipairs(timeLimitTaskIds) do
-        if XTaskConfig.IsTimeLimitTaskInTime(timeLimitTaskId) then
-            local timeLimitTaskCfg = timeLimitTaskId ~= 0 and XTaskConfig.GetTimeLimitTaskCfg(timeLimitTaskId) or {}
+        if XTool.IsNumberValid(timeLimitTaskId) and XTaskConfig.IsTimeLimitTaskInTime(timeLimitTaskId) then
+            local timeLimitTaskCfg = XTaskConfig.GetTimeLimitTaskCfg(timeLimitTaskId)
             for _, taskId in ipairs(timeLimitTaskCfg.DayTaskId) do
                 if XDataCenter.TaskManager.CheckTaskAchieved(taskId) then
                     return true
@@ -241,17 +240,15 @@ function XSkyTowerAgency:CheckDailyTaskRedPoint()
             end
         end
     end
-
     return false
 end
 
 --成就任务红点
 function XSkyTowerAgency:CheckAchievementTaskRedPoint()
     local timeLimitTaskIds = self._Model:GetActivityTimeLimitTaskIds()
-
     for _, timeLimitTaskId in ipairs(timeLimitTaskIds) do
-        if XTaskConfig.IsTimeLimitTaskInTime(timeLimitTaskId) then
-            local timeLimitTaskCfg = timeLimitTaskId ~= 0 and XTaskConfig.GetTimeLimitTaskCfg(timeLimitTaskId) or {}
+        if XTool.IsNumberValid(timeLimitTaskId) and XTaskConfig.IsTimeLimitTaskInTime(timeLimitTaskId) then
+            local timeLimitTaskCfg = XTaskConfig.GetTimeLimitTaskCfg(timeLimitTaskId)
             for _, taskId in ipairs(timeLimitTaskCfg.TaskId) do
                 if XDataCenter.TaskManager.CheckTaskAchieved(taskId) then
                     return true
@@ -259,7 +256,6 @@ function XSkyTowerAgency:CheckAchievementTaskRedPoint()
             end
         end
     end
-
     return false
 end
 
@@ -406,8 +402,8 @@ function XSkyTowerAgency:NotifySkyTowerPerform(notifyData)
     self._Model:UpdatePerformInfos(notifyData.ChangedPerformInfos)
 end
 
-function XSkyTowerAgency:NotifySkyTowerLevel(notifyData)
-    self._Model:UpdateSkyTowerLvLoginIn(notifyData.Level)
+function XSkyTowerAgency:NotifySkyTowerLoginData(notifyData)
+    self._Model:UpdateSkyTowerLoginData(notifyData)
 end
 
 --- 每日加速次数重置推送
@@ -421,14 +417,21 @@ function XSkyTowerAgency:NotifySkyTowerSpeedUpDailyReset(notifyData)
 end
 
 function XSkyTowerAgency:SkyTowerActivityDataRequest(responseCb)
+    local nowTime = CS.UnityEngine.Time.realtimeSinceStartup
+    if self._LastRequestRealtime and nowTime - self._LastRequestRealtime < 1 then
+        return
+    end
+    self._LastRequestRealtime = nowTime
     XNetwork.Call("SkyTowerActivityDataRequest", nil, function(res)
         if res.Code ~= XCode.Success then
             self:TipCode(res.Code)
             return
         end
         self._Model:UpdateNotifyData(res.ActivityData)
-        -- 离线收益服务端已直接入账并清零，这里只拿来展示账单
-        self._Model:UpdateAccount(res.OfflineBill, res.OfflineTime, res.OfflineCharacterLvUpItemCount)
+        -- 离线收益服务端已直接入账并清零，这里只拿来展示账单，无新收益时保留尚未清空的账单，有收益时整笔覆盖（包括零值字段）
+        if XTool.IsNumberValid(res.OfflineBill) or XTool.IsNumberValid(res.OfflineCharacterLvUpItemCount) then
+            self._Model:UpdateAccount(res.OfflineBill, res.OfflineTime, res.OfflineCharacterLvUpItemCount)
+        end
         if responseCb then
             responseCb()
         end

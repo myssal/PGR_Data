@@ -20,7 +20,22 @@ function XUiVideoPlayer:OnAwake()
     self.BtnAuto.CallBack = function() self:Pause() end
     self.BtnSkip.CallBack = function()
         XLuaVideoManager.RecordVideoSkip(self.VideoId)
-        self:Close() 
+
+        --- CE需求  跳过视频后加个黑幕
+        if self._CloseTimerId then
+            XScheduleManager.UnSchedule(self._CloseTimerId)
+            self._CloseTimerId = false
+        end
+        if self.VideoLength and self.VideoLength > 1000 then
+            XMVCA.XBigWorldUI:Open("UiBigWorldBlackMaskLoading")
+            self._CloseTimerId = XScheduleManager.ScheduleOnce(function()
+                self._CloseTimerId = false
+                XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_BLACK_MASK_LOADING_CLOSE)
+                self:Close()
+            end, XScheduleManager.SECOND)
+        else
+            self:Close()
+        end
     end
     self.BtnMask.CallBack = function() self:OnClickBtnMask() end
     self.DisplayTime = 0
@@ -88,6 +103,7 @@ function XUiVideoPlayer:OnStart(data, closeCb, needAuto, needSkip, defaultHideBu
     self.BtnAuto.gameObject:SetActiveEx(needAuto)
     self.BtnSkip.gameObject:SetActiveEx(needSkip)
 
+    self.VideoLength = self.VideoPlayerUgui:GetCurMovieLength()
     self.TimerId = XScheduleManager.ScheduleForever(handler(self, self.OnTimer), XScheduleManager.SECOND, 0)
     self.VideoId = data
 end
@@ -110,6 +126,13 @@ function XUiVideoPlayer:OnDestroy()
         self.VideoPlayerUgui:Stop()
     end
     XScheduleManager.UnSchedule(self.TimerId)
+
+    if self._CloseTimerId then
+        XScheduleManager.UnSchedule(self._CloseTimerId)
+        self._CloseTimerId = false
+        XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_BLACK_MASK_LOADING_CLOSE)
+    end
+
     if self.CloseCb then
         self.CloseCb()
     end

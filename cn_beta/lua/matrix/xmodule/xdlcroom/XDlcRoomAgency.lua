@@ -48,6 +48,7 @@ function XDlcRoomAgency:InitRpc()
     XRpc.DlcPlayerSyncInfoNotify = Handler(self, self.OnDlcPlayerSyncInfoNotify)
     XRpc.NewJoinWorldNotify = Handler(self, self.OnNewJoinWorldNotify)
     XRpc.DlcRoomInfoChangeNotify = Handler(self, self.OnDlcRoomInfoChangeNotify)
+    XRpc.DlcRoomDataNotify = Handler(self, self.OnDlcRoomDataNotify)
     XRpc.DlcRoomStateNotify = Handler(self, self.OnDlcRoomStateNotify)
     XRpc.DlcPlayerEnterNotify = Handler(self, self.OnDlcPlayerEnterNotify)
     XRpc.DlcPlayerLeaveNotify = Handler(self, self.OnDlcPlayerLeaveNotify)
@@ -56,6 +57,11 @@ function XDlcRoomAgency:InitRpc()
     XRpc.DlcRebuildRoomAfterFight = Handler(self, self.OnDlcRebuildRoomAfterFight)
     XRpc.RoomGuidNotify = Handler(self, self.OnRoomGuidNotify)
     XRpc.DlcRoomRemoveNotify = Handler(self, self.OnDlcRoomRemoveNotify)
+    XRpc.DlcRoomTipsNotify = Handler(self, self.OnDlcRoomTipsNotify)
+
+    XRpc.NotifyDlcRelinkSetSubMode = Handler(self, self.OnNotifyDlcRelinkSetSubMode)
+    XRpc.NotifyDlcRelinkFinalRankingExactMatchChanged = Handler(self, self.OnNotifyDlcRelinkFinalRankingExactMatchChanged)
+    XRpc.NotifyDlcRelinkNeedMatchTeammateChanged = Handler(self, self.OnNotifyDlcRelinkNeedMatchTeammateChanged)
 end
 
 function XDlcRoomAgency:InitEvent()
@@ -161,6 +167,7 @@ function XDlcRoomAgency:IsCancelingMatch()
     return self._Model:IsCancelingMatch()
 end
 
+---@return XDlcTeam
 function XDlcRoomAgency:GetTeam()
     if self:IsInRoom() then
         return self._Room:GetTeam()
@@ -191,6 +198,7 @@ function XDlcRoomAgency:HasFightBeginData()
     return beginData and beginData:IsExist()
 end
 
+---@return XDlcRoomData
 function XDlcRoomAgency:GetRoomData()
     return self._Model:GetRoomData()
 end
@@ -866,11 +874,11 @@ function XDlcRoomAgency:ReqReconnectRoom(callback)
     end)
 end
 
-function XDlcRoomAgency:ReqEnterTargetWorld(roomId, nodeId, isRejoin, worldId, levelId, isInvite)
+function XDlcRoomAgency:ReqEnterTargetWorld(roomId, nodeId, isRejoin, worldId, levelId, isInvite, recruitVersion, callback)
     if not XMVCA.XSubPackage:CheckSubpackage() then
         return
     end
-    if self:__CheckHasChangeProtocol("ReqEnterTargetWorld", roomId, nodeId, isRejoin, worldId, levelId, isInvite) then
+    if self:__CheckHasChangeProtocol("ReqEnterTargetWorld", roomId, nodeId, isRejoin, worldId, levelId, isInvite, recruitVersion, callback) then
         return
     end
 
@@ -881,14 +889,15 @@ function XDlcRoomAgency:ReqEnterTargetWorld(roomId, nodeId, isRejoin, worldId, l
         WorldId = worldId,
         LevelId = levelId,
         IsInvite = isInvite,
+        RecruitVersion = recruitVersion,
     }, function(res)
         if res.Code ~= XCode.Success then
             XUiManager.TipCode(res.Code)
             return
         end
         self:_OnCreateRoom(res.RoomData, false)
-        if self._Room then
-            self._Room:OnCustomEnterTargetRoom()
+        if callback then
+            callback(res.RoomData)
         end
     end)
 end
@@ -1594,6 +1603,14 @@ function XDlcRoomAgency:OnNewJoinWorldNotify(response)
     end
 end
 
+--- 服务端主动创建的新房间复用建房流程
+function XDlcRoomAgency:OnDlcRoomDataNotify(response)
+    if not response or not response.RoomData then
+        return
+    end
+    self:_OnCreateRoom(response.RoomData, false)
+end
+
 function XDlcRoomAgency:OnDlcRoomInfoChangeNotify(response)
     if XDataCenter.DlcRoomManager.IsInRoom() then
         XDataCenter.DlcRoomManager.OnRoomInfoUpdate(response)
@@ -1676,14 +1693,25 @@ function XDlcRoomAgency:OnDlcRebuildRoomAfterFight(response)
             self._Model:ClearRoomData()
             self._Model:SetIsRebuildRoom(false)
             self:_SetRoomData(response.RoomData)
+            self._Room:OnRebuildRoom()
         else
             self:_OnRebuildRoom(response.RoomData)
         end
     end
+    XEventManager.DispatchEvent(XEventId.EVENT_DLC_ROOM_REFRESH, self:GetRoomData())
 end
 
 function XDlcRoomAgency:OnDlcRoomRemoveNotify()
     self:Close()
+end
+
+--- 只提示错误码，不做其他处理
+function XDlcRoomAgency:OnDlcRoomTipsNotify(response)
+    local code = response and response.Code
+    if not code or code == XCode.Success then
+        return
+    end
+    XUiManager.TipCode(code)
 end
 
 -- endregion
@@ -1743,13 +1771,15 @@ function XDlcRoomAgency:_GetXFightClientArgs()
     end
     --结算
     args.SettleCb = function(result, summary)
-        XMVCA.XDlcRelink:DisposeWorld()
         self:RequestNormalSettle(result, summary)
     end
     --客户端本地中断游戏
     args.InterruptFightCb = function(result, summary)
-        XMVCA.XDlcRelink:DisposeWorld()
         self:RequestNormalSettle(result, summary)
+    end
+    args.ExitFightCb = function()
+        XMVCA.XDlcRelink:DisposeWorld()
+        XMVCA.XDlcRelink:CreateRoomAfterTeachingFight()
     end
     return args
 end
@@ -1761,7 +1791,7 @@ function XDlcRoomAgency:_GetXWorldData(worldData, levelId)
     csWorldData.WorldId = worldData.WorldId
     csWorldData.LevelId = worldData.LevelId
     csWorldData.MissionId = worldData.MissionId
-    csWorldData.RebootId = worldData.RebootId
+    csWorldData.ReviveId = worldData.ReviveId
     csWorldData.IsTeaching = worldData.IsTeaching
     csWorldData.IsLocalDebug = worldData.IsLocalDebug
     csWorldData.WorldType = worldData.WorldType
@@ -1794,6 +1824,33 @@ function XDlcRoomAgency:RequestNormalSettle(result, summaryData)
     end, true)
 end
 
+--endregion
+
+--region Relink相关
+function XDlcRoomAgency:OnNotifyDlcRelinkSetSubMode(response)
+    if not self:IsInRoom() then
+        return
+    end
+    self:GetRoomData():SetSubMode(response.SubMode)
+    self:GetRoomData():SetPreferredLevelIds(response.PreferredLevelIds)
+    XEventManager.DispatchEvent(XEventId.EVENT_DLC_RELINK_SUB_MODE_CHANGE, response.SubMode, response.PreferredLevelIds)
+end
+
+function XDlcRoomAgency:OnNotifyDlcRelinkFinalRankingExactMatchChanged(response)
+    if not self:IsInRoom() then
+        return
+    end
+    self:GetRoomData():SetFinalRankingExactMatch(response.Enable)
+    XEventManager.DispatchEvent(XEventId.EVENT_DLC_RELINK_FINAL_RANKING_EXACT_MATCH_CHANGE, response.Enable, response.Reason)
+end
+
+function XDlcRoomAgency:OnNotifyDlcRelinkNeedMatchTeammateChanged(response)
+    if not self:IsInRoom() then
+        return
+    end
+    self:GetRoomData():SetNeedMatchTeammate(response.Enable)
+    XEventManager.DispatchEvent(XEventId.EVENT_DLC_RELINK_NEED_MATCH_TEAMMATE_CHANGE, response.Enable)
+end
 --endregion
 
 return XDlcRoomAgency

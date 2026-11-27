@@ -85,7 +85,8 @@ function XUiPanelSocialMyMsgItem:Refresh(chatData, longClickCb)
     self.ChatContent = chatData.Content
 
     self.TxtName.text = XDataCenter.SocialManager.GetPlayerRemark(chatData.SenderId, chatData.NickName)
-    XUiPlayerHead.InitPortrait(chatData.Icon, chatData.HeadFrameId, self.Head)
+    
+    self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.Head, self, self.CommonPlayerHead, chatData.Icon, chatData.HeadFrameId, chatData.SenderId ~= XPlayer.Id)
     
     self.CreateTime = chatData.CreateTime
     self:SetText(chatData)

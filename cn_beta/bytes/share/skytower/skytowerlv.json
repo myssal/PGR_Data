@@ -28,12 +28,13 @@
         "FloorGroupId": 1,
         "FloorId": 1,
         "PerformIds": [
-            102
+            102,
+            230
         ]
     },
     {
         "Lv": 3,
-        "NeedGoldCount": 200,
+        "NeedGoldCount": 300,
         "UnlockIngredient": [
             2
         ],
@@ -48,32 +49,40 @@
         "FloorGroupId": 1,
         "FloorId": 2,
         "PerformIds": [
-            201
+            229
         ],
         "ConditionId": 1022002
     },
     {
         "Lv": 4,
-        "NeedGoldCount": 300,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 1,
-        "FloorId": 2
-    },
-    {
-        "Lv": 5,
-        "NeedGoldCount": 400,
+        "NeedGoldCount": 900,
+        "UnlockCharacter": [
+            4
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
         "FloorId": 2,
         "PerformIds": [
-            103
+            231,
+            233
+        ]
+    },
+    {
+        "Lv": 5,
+        "NeedGoldCount": 1800,
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 1,
+        "FloorId": 2,
+        "PerformIds": [
+            103,
+            242
         ]
     },
     {
         "Lv": 6,
-        "NeedGoldCount": 500,
+        "NeedGoldCount": 2000,
         "UnlockIngredient": [
             3
         ],
@@ -81,7 +90,6 @@
             3
         ],
         "UnlockCharacter": [
-            4,
             5
         ],
         "UnlockWorkNum": 1,
@@ -89,23 +97,30 @@
         "FloorGroupId": 1,
         "FloorId": 3,
         "PerformIds": [
-            202
+            232
         ],
         "ConditionId": 1022003,
-        "OfflineBillAdd": 5540
+        "OfflineBillAdd": 140000
     },
     {
         "Lv": 7,
-        "NeedGoldCount": 600,
+        "NeedGoldCount": 5600,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
         "FloorId": 3,
-        "OfflineBillAdd": 5540
+        "PerformIds": [
+            234,
+            243
+        ],
+        "OfflineBillAdd": 140000
     },
     {
         "Lv": 8,
-        "NeedGoldCount": 700,
+        "NeedGoldCount": 8000,
+        "UnlockCharacter": [
+            7
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
@@ -113,44 +128,46 @@
         "PerformIds": [
             104
         ],
-        "OfflineBillAdd": 5540
+        "OfflineBillAdd": 140000
     },
     {
         "Lv": 9,
-        "NeedGoldCount": 800,
+        "NeedGoldCount": 10800,
         "UnlockIngredient": [
-            4
+            15
         ],
         "UnlockFood": [
-            4,
             5
         ],
         "UnlockCharacter": [
-            6,
-            7
+            6
         ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
         "FloorId": 4,
         "PerformIds": [
-            203
+            235
         ],
         "ConditionId": 1022004,
-        "OfflineBillAdd": 5540
+        "OfflineBillAdd": 140000
     },
     {
         "Lv": 10,
-        "NeedGoldCount": 900,
+        "NeedGoldCount": 13900,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
         "FloorId": 4,
-        "OfflineBillAdd": 5540
+        "PerformIds": [
+            237,
+            244
+        ],
+        "OfflineBillAdd": 140000
     },
     {
         "Lv": 11,
-        "NeedGoldCount": 1000,
+        "NeedGoldCount": 17300,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
@@ -158,13 +175,12 @@
         "PerformIds": [
             105
         ],
-        "OfflineBillAdd": 5540
+        "OfflineBillAdd": 289000
     },
     {
         "Lv": 12,
-        "NeedGoldCount": 2400,
+        "NeedGoldCount": 21000,
         "UnlockCharacter": [
-            8,
             9
         ],
         "UnlockWorkNum": 1,
@@ -172,35 +188,41 @@
         "FloorGroupId": 1,
         "FloorId": 5,
         "PerformIds": [
-            204
+            238
         ],
         "ConditionId": 1022005,
-        "OfflineBillAdd": 15789
+        "OfflineBillAdd": 289000
     },
     {
         "Lv": 13,
-        "NeedGoldCount": 2700,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 1,
-        "FloorId": 5,
-        "OfflineBillAdd": 15789
-    },
-    {
-        "Lv": 14,
-        "NeedGoldCount": 3400,
+        "NeedGoldCount": 25000,
+        "UnlockCharacter": [
+            8
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 1,
         "FloorId": 5,
         "PerformIds": [
-            205
+            240
         ],
-        "OfflineBillAdd": 15789
+        "OfflineBillAdd": 289000
+    },
+    {
+        "Lv": 14,
+        "NeedGoldCount": 28400,
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 1,
+        "FloorId": 5,
+        "PerformIds": [
+            241
+        ],
+        "OfflineBillAdd": 289000
     },
     {
         "Lv": 15,
-        "NeedGoldCount": 5300,
+        "NeedGoldCount": 50100,
         "UnlockIngredient": [
             5
         ],
@@ -209,7 +231,6 @@
         ],
         "UnlockCharacter": [
             10,
-            11,
             12
         ],
         "UnlockWorkNum": 2,
@@ -217,13 +238,14 @@
         "FloorGroupId": 2,
         "FloorId": 6,
         "PerformIds": [
-            223
+            245,
+            247
         ],
-        "OfflineBillAdd": 53789
+        "OfflineBillAdd": 516000
     },
     {
         "Lv": 16,
-        "NeedGoldCount": 5900,
+        "NeedGoldCount": 8000,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 2,
@@ -231,11 +253,11 @@
         "PerformIds": [
             106
         ],
-        "OfflineBillAdd": 53789
+        "OfflineBillAdd": 516000
     },
     {
         "Lv": 17,
-        "NeedGoldCount": 6200,
+        "NeedGoldCount": 12000,
         "UnlockIngredient": [
             6
         ],
@@ -243,7 +265,22 @@
             7
         ],
         "UnlockCharacter": [
-            13,
+            13
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 2,
+        "FloorId": 7,
+        "PerformIds": [
+            246
+        ],
+        "ConditionId": 1022006,
+        "OfflineBillAdd": 516000
+    },
+    {
+        "Lv": 18,
+        "NeedGoldCount": 16000,
+        "UnlockCharacter": [
             14
         ],
         "UnlockWorkNum": 1,
@@ -251,23 +288,14 @@
         "FloorGroupId": 2,
         "FloorId": 7,
         "PerformIds": [
-            206
+            248,
+            250
         ],
-        "ConditionId": 1022006,
-        "OfflineBillAdd": 53789
-    },
-    {
-        "Lv": 18,
-        "NeedGoldCount": 6300,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 2,
-        "FloorId": 7,
-        "OfflineBillAdd": 53789
+        "OfflineBillAdd": 516000
     },
     {
         "Lv": 19,
-        "NeedGoldCount": 6700,
+        "NeedGoldCount": 19900,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 2,
@@ -275,20 +303,47 @@
         "PerformIds": [
             107
         ],
-        "OfflineBillAdd": 47689
+        "OfflineBillAdd": 516000
     },
     {
         "Lv": 20,
-        "NeedGoldCount": 7300,
+        "NeedGoldCount": 23900,
         "UnlockIngredient": [
             7
         ],
         "UnlockFood": [
-            8,
-            9
+            8
         ],
         "UnlockCharacter": [
-            15,
+            15
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 2,
+        "FloorId": 8,
+        "PerformIds": [
+            249
+        ],
+        "ConditionId": 1022007,
+        "OfflineBillAdd": 743000
+    },
+    {
+        "Lv": 21,
+        "NeedGoldCount": 27900,
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 2,
+        "FloorId": 8,
+        "PerformIds": [
+            251,
+            253
+        ],
+        "OfflineBillAdd": 743000
+    },
+    {
+        "Lv": 22,
+        "NeedGoldCount": 31900,
+        "UnlockCharacter": [
             16
         ],
         "UnlockWorkNum": 1,
@@ -296,37 +351,20 @@
         "FloorGroupId": 2,
         "FloorId": 8,
         "PerformIds": [
-            207
-        ],
-        "ConditionId": 1022007,
-        "OfflineBillAdd": 47689
-    },
-    {
-        "Lv": 21,
-        "NeedGoldCount": 8000,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 2,
-        "FloorId": 8,
-        "OfflineBillAdd": 47689
-    },
-    {
-        "Lv": 22,
-        "NeedGoldCount": 8700,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 2,
-        "FloorId": 8,
-        "PerformIds": [
             108
         ],
-        "OfflineBillAdd": 63289
+        "OfflineBillAdd": 743000
     },
     {
         "Lv": 23,
-        "NeedGoldCount": 9600,
+        "NeedGoldCount": 119800,
+        "UnlockIngredient": [
+            4
+        ],
+        "UnlockFood": [
+            9
+        ],
         "UnlockCharacter": [
-            17,
             18
         ],
         "UnlockWorkNum": 1,
@@ -334,23 +372,33 @@
         "FloorGroupId": 2,
         "FloorId": 9,
         "PerformIds": [
-            208
+            252
         ],
         "ConditionId": 1022008,
-        "OfflineBillAdd": 63289
+        "OfflineBillAdd": 743000
     },
     {
         "Lv": 24,
-        "NeedGoldCount": 9900,
+        "NeedGoldCount": 39800,
+        "UnlockCharacter": [
+            17
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 2,
         "FloorId": 9,
-        "OfflineBillAdd": 63289
+        "PerformIds": [
+            254,
+            256
+        ],
+        "OfflineBillAdd": 743000
     },
     {
         "Lv": 25,
-        "NeedGoldCount": 10300,
+        "NeedGoldCount": 43800,
+        "UnlockCharacter": [
+            11
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 2,
@@ -358,14 +406,41 @@
         "PerformIds": [
             109
         ],
-        "OfflineBillAdd": 85169
+        "OfflineBillAdd": 970000
     },
     {
         "Lv": 26,
-        "NeedGoldCount": 10900,
+        "NeedGoldCount": 47800,
         "UnlockCharacter": [
             19,
-            20,
+            20
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 2,
+        "FloorId": 10,
+        "PerformIds": [
+            255
+        ],
+        "ConditionId": 1022009,
+        "OfflineBillAdd": 970000
+    },
+    {
+        "Lv": 27,
+        "NeedGoldCount": 51800,
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 2,
+        "FloorId": 10,
+        "PerformIds": [
+            257
+        ],
+        "OfflineBillAdd": 970000
+    },
+    {
+        "Lv": 28,
+        "NeedGoldCount": 55700,
+        "UnlockCharacter": [
             21
         ],
         "UnlockWorkNum": 1,
@@ -373,35 +448,13 @@
         "FloorGroupId": 2,
         "FloorId": 10,
         "PerformIds": [
-            209
+            258
         ],
-        "ConditionId": 1022009,
-        "OfflineBillAdd": 85169
-    },
-    {
-        "Lv": 27,
-        "NeedGoldCount": 11400,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 2,
-        "FloorId": 10,
-        "OfflineBillAdd": 171713
-    },
-    {
-        "Lv": 28,
-        "NeedGoldCount": 13400,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 2,
-        "FloorId": 10,
-        "PerformIds": [
-            210
-        ],
-        "OfflineBillAdd": 171713
+        "OfflineBillAdd": 970000
     },
     {
         "Lv": 29,
-        "NeedGoldCount": 16800,
+        "NeedGoldCount": 651800,
         "UnlockIngredient": [
             8
         ],
@@ -417,13 +470,14 @@
         "FloorGroupId": 3,
         "FloorId": 11,
         "PerformIds": [
-            224
+            259,
+            261
         ],
-        "OfflineBillAdd": 350913
+        "OfflineBillAdd": 1300000
     },
     {
         "Lv": 30,
-        "NeedGoldCount": 17000,
+        "NeedGoldCount": 118100,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 3,
@@ -431,11 +485,11 @@
         "PerformIds": [
             110
         ],
-        "OfflineBillAdd": 350913
+        "OfflineBillAdd": 1300000
     },
     {
         "Lv": 31,
-        "NeedGoldCount": 17200,
+        "NeedGoldCount": 177200,
         "UnlockIngredient": [
             9
         ],
@@ -443,7 +497,22 @@
             11
         ],
         "UnlockCharacter": [
-            24,
+            24
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 3,
+        "FloorId": 12,
+        "PerformIds": [
+            260
+        ],
+        "ConditionId": 1022010,
+        "OfflineBillAdd": 1300000
+    },
+    {
+        "Lv": 32,
+        "NeedGoldCount": 236200,
+        "UnlockCharacter": [
             25
         ],
         "UnlockWorkNum": 1,
@@ -451,23 +520,14 @@
         "FloorGroupId": 3,
         "FloorId": 12,
         "PerformIds": [
-            211
+            262,
+            264
         ],
-        "ConditionId": 1022010,
-        "OfflineBillAdd": 350913
-    },
-    {
-        "Lv": 32,
-        "NeedGoldCount": 18200,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 3,
-        "FloorId": 12,
-        "OfflineBillAdd": 350913
+        "OfflineBillAdd": 1600000
     },
     {
         "Lv": 33,
-        "NeedGoldCount": 19700,
+        "NeedGoldCount": 295300,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 3,
@@ -475,11 +535,11 @@
         "PerformIds": [
             111
         ],
-        "OfflineBillAdd": 279713
+        "OfflineBillAdd": 1600000
     },
     {
         "Lv": 34,
-        "NeedGoldCount": 21100,
+        "NeedGoldCount": 354300,
         "UnlockIngredient": [
             10
         ],
@@ -487,7 +547,6 @@
             12
         ],
         "UnlockCharacter": [
-            26,
             27
         ],
         "UnlockWorkNum": 1,
@@ -495,23 +554,29 @@
         "FloorGroupId": 3,
         "FloorId": 13,
         "PerformIds": [
-            212
+            263
         ],
         "ConditionId": 1022011,
-        "OfflineBillAdd": 279713
+        "OfflineBillAdd": 1600000
     },
     {
         "Lv": 35,
-        "NeedGoldCount": 22100,
+        "NeedGoldCount": 413400,
+        "UnlockCharacter": [
+            26
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 3,
         "FloorId": 13,
-        "OfflineBillAdd": 279713
+        "PerformIds": [
+            265
+        ],
+        "OfflineBillAdd": 2150000
     },
     {
         "Lv": 36,
-        "NeedGoldCount": 23200,
+        "NeedGoldCount": 472400,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 3,
@@ -519,13 +584,28 @@
         "PerformIds": [
             112
         ],
-        "OfflineBillAdd": 327113
+        "OfflineBillAdd": 2150000
     },
     {
         "Lv": 37,
-        "NeedGoldCount": 24000,
+        "NeedGoldCount": 538300,
         "UnlockCharacter": [
-            28,
+            28
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 3,
+        "FloorId": 14,
+        "PerformIds": [
+            266
+        ],
+        "ConditionId": 1022012,
+        "OfflineBillAdd": 2500000
+    },
+    {
+        "Lv": 38,
+        "NeedGoldCount": 590500,
+        "UnlockCharacter": [
             29
         ],
         "UnlockWorkNum": 1,
@@ -533,23 +613,13 @@
         "FloorGroupId": 3,
         "FloorId": 14,
         "PerformIds": [
-            213
+            267
         ],
-        "ConditionId": 1022012,
-        "OfflineBillAdd": 327113
-    },
-    {
-        "Lv": 38,
-        "NeedGoldCount": 25200,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 3,
-        "FloorId": 14,
-        "OfflineBillAdd": 327113
+        "OfflineBillAdd": 2500000
     },
     {
         "Lv": 39,
-        "NeedGoldCount": 26100,
+        "NeedGoldCount": 649600,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 3,
@@ -557,11 +627,11 @@
         "PerformIds": [
             113
         ],
-        "OfflineBillAdd": 354547
+        "OfflineBillAdd": 3000000
     },
     {
         "Lv": 40,
-        "NeedGoldCount": 26600,
+        "NeedGoldCount": 708600,
         "UnlockIngredient": [
             11
         ],
@@ -569,8 +639,37 @@
             13
         ],
         "UnlockCharacter": [
-            30,
-            31,
+            30
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 3,
+        "FloorId": 15,
+        "PerformIds": [
+            268
+        ],
+        "ConditionId": 1022013,
+        "OfflineBillAdd": 3000000
+    },
+    {
+        "Lv": 41,
+        "NeedGoldCount": 767700,
+        "UnlockCharacter": [
+            31
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 3,
+        "FloorId": 15,
+        "PerformIds": [
+            269
+        ],
+        "OfflineBillAdd": 3600000
+    },
+    {
+        "Lv": 42,
+        "NeedGoldCount": 826700,
+        "UnlockCharacter": [
             32
         ],
         "UnlockWorkNum": 1,
@@ -578,35 +677,13 @@
         "FloorGroupId": 3,
         "FloorId": 15,
         "PerformIds": [
-            214
+            270
         ],
-        "ConditionId": 1022013,
-        "OfflineBillAdd": 354547
-    },
-    {
-        "Lv": 41,
-        "NeedGoldCount": 27400,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 3,
-        "FloorId": 15,
-        "OfflineBillAdd": 354547
-    },
-    {
-        "Lv": 42,
-        "NeedGoldCount": 30300,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 3,
-        "FloorId": 15,
-        "PerformIds": [
-            215
-        ],
-        "OfflineBillAdd": 354547
+        "OfflineBillAdd": 3600000
     },
     {
         "Lv": 43,
-        "NeedGoldCount": 65900,
+        "NeedGoldCount": 3345600,
         "UnlockIngredient": [
             12
         ],
@@ -623,13 +700,13 @@
         "FloorGroupId": 4,
         "FloorId": 16,
         "PerformIds": [
-            216
+            271
         ],
-        "OfflineBillAdd": 342147
+        "OfflineBillAdd": 10000000
     },
     {
         "Lv": 44,
-        "NeedGoldCount": 67700,
+        "NeedGoldCount": 622400,
         "UnlockIngredient": [
             13
         ],
@@ -644,34 +721,79 @@
         "FloorGroupId": 4,
         "FloorId": 17,
         "PerformIds": [
-            217
+            272
         ],
-        "OfflineBillAdd": 352747
+        "OfflineBillAdd": 10000000
     },
     {
         "Lv": 45,
-        "NeedGoldCount": 68000,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 4,
-        "FloorId": 17,
-        "OfflineBillAdd": 359147
-    },
-    {
-        "Lv": 46,
-        "NeedGoldCount": 68300,
+        "NeedGoldCount": 933400,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 4,
         "FloorId": 17,
         "PerformIds": [
-            218
+            273
         ],
-        "OfflineBillAdd": 376347
+        "OfflineBillAdd": 22000000
+    },
+    {
+        "Lv": 46,
+        "NeedGoldCount": 1244600,
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 4,
+        "FloorId": 17,
+        "PerformIds": [
+            274
+        ],
+        "OfflineBillAdd": 22000000
     },
     {
         "Lv": 47,
-        "NeedGoldCount": 68400,
+        "NeedGoldCount": 6112800,
+        "UnlockCharacter": [
+            41
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 4,
+        "FloorId": 18,
+        "PerformIds": [
+            275
+        ],
+        "OfflineBillAdd": 30000000
+    },
+    {
+        "Lv": 48,
+        "NeedGoldCount": 6112900,
+        "UnlockCharacter": [
+            42
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 4,
+        "FloorId": 18,
+        "PerformIds": [
+            276
+        ],
+        "OfflineBillAdd": 30000000
+    },
+    {
+        "Lv": 49,
+        "NeedGoldCount": 6164000,
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 4,
+        "FloorId": 18,
+        "PerformIds": [
+            277
+        ],
+        "OfflineBillAdd": 30000000
+    },
+    {
+        "Lv": 50,
+        "NeedGoldCount": 6475100,
         "UnlockIngredient": [
             14
         ],
@@ -679,108 +801,90 @@
             16
         ],
         "UnlockCharacter": [
-            37,
+            37
+        ],
+        "UnlockWorkNum": 1,
+        "CustomerLimit": 2,
+        "FloorGroupId": 4,
+        "FloorId": 19,
+        "PerformIds": [
+            278
+        ],
+        "OfflineBillAdd": 30000000
+    },
+    {
+        "Lv": 51,
+        "NeedGoldCount": 6786300,
+        "UnlockCharacter": [
             38
         ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 4,
-        "FloorId": 18,
+        "FloorId": 19,
         "PerformIds": [
-            219
+            279
         ],
-        "OfflineBillAdd": 388947
+        "OfflineBillAdd": 40000000
     },
     {
-        "Lv": 48,
-        "NeedGoldCount": 68500,
+        "Lv": 52,
+        "NeedGoldCount": 7097400,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 4,
-        "FloorId": 18,
+        "FloorId": 19,
         "PerformIds": [
-            220
+            280
         ],
-        "OfflineBillAdd": 406147
+        "OfflineBillAdd": 40000000
     },
     {
-        "Lv": 49,
-        "NeedGoldCount": 68600,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 4,
-        "FloorId": 18,
-        "PerformIds": [
-            221
+        "Lv": 53,
+        "NeedGoldCount": 7511600,
+        "UnlockIngredient": [
+            16
         ],
-        "OfflineBillAdd": 442547
-    },
-    {
-        "Lv": 50,
-        "NeedGoldCount": 68700,
         "UnlockFood": [
             17
         ],
         "UnlockCharacter": [
-            39,
             40
         ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 4,
-        "FloorId": 19,
-        "PerformIds": [
-            222
-        ],
-        "OfflineBillAdd": 440947
-    },
-    {
-        "Lv": 51,
-        "NeedGoldCount": 68900,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 4,
-        "FloorId": 19,
-        "OfflineBillAdd": 489531
-    },
-    {
-        "Lv": 52,
-        "NeedGoldCount": 69000,
-        "UnlockCharacter": [
-            41,
-            42
-        ],
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 4,
-        "FloorId": 19,
-        "OfflineBillAdd": 489531
-    },
-    {
-        "Lv": 53,
-        "NeedGoldCount": 69100,
-        "UnlockWorkNum": 1,
-        "CustomerLimit": 2,
-        "FloorGroupId": 4,
         "FloorId": 20,
-        "OfflineBillAdd": 489531
+        "PerformIds": [
+            281
+        ],
+        "OfflineBillAdd": 40000000
     },
     {
         "Lv": 54,
-        "NeedGoldCount": 69200,
+        "NeedGoldCount": 7752000,
+        "UnlockCharacter": [
+            39
+        ],
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 4,
         "FloorId": 20,
-        "OfflineBillAdd": 489531
+        "PerformIds": [
+            282
+        ],
+        "OfflineBillAdd": 40000000
     },
     {
         "Lv": 55,
-        "NeedGoldCount": 70100,
+        "NeedGoldCount": 8063200,
         "UnlockWorkNum": 1,
         "CustomerLimit": 2,
         "FloorGroupId": 4,
         "FloorId": 20,
-        "OfflineBillAdd": 489531
+        "PerformIds": [
+            283
+        ],
+        "OfflineBillAdd": 50000000
     }
 ]

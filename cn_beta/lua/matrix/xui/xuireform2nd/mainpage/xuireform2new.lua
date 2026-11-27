@@ -210,6 +210,7 @@ function XUiReform2New:RefreshDifficultyStyle()
     self.BtnChangeHardToNor.gameObject:SetActiveEx(isHard)
 
     self.BtnChangeNorToHard:ShowReddot(not isHard and XMVCA.XReform:CheckToggleHard())
+    self.BtnChangeHardToNor:ShowReddot(isHard and XMVCA.XReform:CheckToggleNor())
 end
 
 function XUiReform2New:InitTaskRewardDisplay()

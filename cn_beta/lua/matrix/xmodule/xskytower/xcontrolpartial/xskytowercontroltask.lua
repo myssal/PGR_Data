@@ -19,6 +19,7 @@ function XSkyTowerControl:InitTask()
         [TaskType.Production] = true,
         [TaskType.SellOut] = true,
         [TaskType.PerformTimes] = true,
+        [TaskType.Ingredient] = true,
     }
     --状态类型
     self._StateTaskType = {
@@ -40,6 +41,7 @@ function XSkyTowerControl:InitTask()
         [TaskType.PerformTimes] = handler(self, self._AddPerformTimesSchedule),
         [TaskType.Perform] = handler(self, self._AddPerformSchedule),
         [TaskType.GainGoldSpeed] = handler(self, self._AddGainGoldSpeedSchedule),
+        [TaskType.Ingredient] = handler(self, self._AddCollectIngredientSchedule),
     }
     --条件判断Handler
     self._CheckHandlers = {
@@ -51,6 +53,7 @@ function XSkyTowerControl:InitTask()
         [TaskType.PerformTimes] = handler(self, self._CheckPerformTimes),
         [TaskType.Perform] = handler(self, self._CheckPerform),
         [TaskType.GainGoldSpeed] = handler(self, self._CheckGainGoldSpeed),
+        [TaskType.Ingredient] = handler(self, self._CheckCollectIngredient),
     }
     --缓存下服务端任务进度
     self._TempTaskSchedule = {}
@@ -72,6 +75,23 @@ function XSkyTowerControl:UpdateTaskSchedule()
             self:_UpdatePerformSchedule(floorId, performType)
         end
     end
+    --把局外的获得金币任务也添加进去
+    local timeLimitTaskIds = self:GetActivityTimeLimitTaskIds()
+    for _, timeLimitTaskId in ipairs(timeLimitTaskIds) do
+        if XTaskConfig.IsTimeLimitTaskInTime(timeLimitTaskId) then
+            local timeLimitTaskCfg = XTaskConfig.GetTimeLimitTaskCfg(timeLimitTaskId)
+            for _, taskId in ipairs(timeLimitTaskCfg.DayTaskId) do
+                if self:_IsGainGoldTask(taskId) then
+                    self:_UpdateScheduleData(taskId)
+                end
+            end
+            for _, taskId in ipairs(timeLimitTaskCfg.TaskId) do
+                if self:_IsGainGoldTask(taskId) then
+                    self:_UpdateScheduleData(taskId)
+                end
+            end
+        end
+    end
     XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_TASK_SCHEDULE_UPDATE)
 end
 
@@ -90,35 +110,43 @@ function XSkyTowerControl:_UpdateSchedule(performId)
     if not XTool.IsNumberValid(performId) then
         return
     end
-    local TaskState = XDataCenter.TaskManager.TaskState
+
     local taskIds = self:GetPerformTaskIds(performId)
     for _, taskId in ipairs(taskIds) do
-        local taskCfg = XTaskConfig.GetTaskCfgById(taskId)
-        local conditionId = taskCfg.Condition[1]
-        if not XTool.IsNumberValid(conditionId) then
-            goto continue
-        end
-        local conditionCfg = XTaskConfig.GetTaskCondition(conditionId)
-        local taskData = XDataCenter.TaskManager.GetTaskDataById(taskId)
-        local schedule = taskData.Schedule[1].Value
-        local isNewTask = self._TaskDataDict[taskId] == nil
-        ---@type XSkyTowerTaskSchedule
-        local scheduleData = self._TaskDataDict[taskId] or {}
-        scheduleData.TaskId = taskId
-        scheduleData.Result = taskCfg.Result
-        scheduleData.TaskType = conditionCfg.Type
-        scheduleData.Params = conditionCfg.Params
-        scheduleData.IsAchieved = taskData.State == TaskState.Achieved or taskData.State == TaskState.Finish
-        if self._TempTaskSchedule[taskId] ~= schedule then
-            scheduleData.Schedule = schedule
-            self._TempTaskSchedule[taskId] = schedule
-        end
-        self._TaskDataDict[taskId] = scheduleData
-        --进入场景或新任务加入时，按任务目标分区补算当前金币速度
-        if isNewTask and scheduleData.TaskType == TaskType.GainGoldSpeed then
-            self:AddTaskCommand(TaskType.GainGoldSpeed, scheduleData.Params[1])
-        end
-        :: continue ::
+        self:_UpdateScheduleData(taskId)
+    end
+end
+
+function XSkyTowerControl:_UpdateScheduleData(taskId)
+    local TaskState = XDataCenter.TaskManager.TaskState
+    local taskCfg = XTaskConfig.GetTaskCfgById(taskId)
+    local conditionId = taskCfg.Condition[1]
+    if not XTool.IsNumberValid(conditionId) then
+        return
+    end
+    local conditionCfg = XTaskConfig.GetTaskCondition(conditionId)
+    local taskData = XDataCenter.TaskManager.GetTaskDataById(taskId)
+    local schedule = taskData.Schedule[1].Value
+    local isNewTask = self._TaskDataDict[taskId] == nil
+    ---@type XSkyTowerTaskSchedule
+    local scheduleData = self._TaskDataDict[taskId] or {}
+    scheduleData.TaskId = taskId
+    scheduleData.Result = taskCfg.Result
+    scheduleData.TaskType = conditionCfg.Type
+    scheduleData.Params = conditionCfg.Params
+    scheduleData.IsAchieved = taskData.State == TaskState.Achieved or taskData.State == TaskState.Finish
+    if self._TempTaskSchedule[taskId] ~= schedule then
+        scheduleData.Schedule = schedule
+        self._TempTaskSchedule[taskId] = schedule
+    end
+    --已完成任务固定显示目标值，兼容只变更状态、进度值不变的同步。
+    if scheduleData.IsAchieved then
+        scheduleData.Schedule = scheduleData.Result
+    end
+    self._TaskDataDict[taskId] = scheduleData
+    --进入场景或新任务加入时，按任务目标分区补算当前金币速度
+    if isNewTask and scheduleData.TaskType == TaskType.GainGoldSpeed then
+        self:AddTaskCommand(TaskType.GainGoldSpeed, scheduleData.Params[1])
     end
 end
 
@@ -145,9 +173,9 @@ function XSkyTowerControl:OnTaskTick()
     local isScheduleChange, isSettle = false, false
     for _, data in pairs(self._TaskDataDict) do
         local value = self._Commands[data.TaskType]
-        if value then
+        if value and not data.IsAchieved then
             self._ScheduleHandlers[data.TaskType](data, value)
-            if not isSettle and not data.IsAchieved then
+            if not isSettle then
                 if self._CheckHandlers[data.TaskType](data) then
                     isSettle = true
                 end
@@ -324,6 +352,29 @@ function XSkyTowerControl:_AddGainGoldSpeedSchedule(scheduleData, value)
     else
         scheduleData.Schedule = goldSpeed
     end
+end
+
+---@param scheduleData XSkyTowerTaskSchedule
+function XSkyTowerControl:_CheckCollectIngredient(scheduleData)
+    return scheduleData.Schedule >= scheduleData.Params[2]
+end
+
+---@param scheduleData XSkyTowerTaskSchedule
+function XSkyTowerControl:_AddCollectIngredientSchedule(scheduleData, value)
+    local count = value[scheduleData.Params[1]]
+    if XTool.IsNumberValid(count) then
+        scheduleData.Schedule = scheduleData.Schedule + count
+    end
+end
+
+function XSkyTowerControl:_IsGainGoldTask(taskId)
+    local taskCfg = XTaskConfig.GetTaskCfgById(taskId)
+    local conditionId = taskCfg.Condition[1]
+    if not XTool.IsNumberValid(conditionId) then
+        return false
+    end
+    local conditionCfg = XTaskConfig.GetTaskCondition(conditionId)
+    return conditionCfg.Type == TaskType.GainGold
 end
 
 return XSkyTowerControl

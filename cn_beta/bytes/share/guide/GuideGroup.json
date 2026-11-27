@@ -2,6 +2,7 @@
     {
         "Id": 100001,
         "Priority": 1,
+        "Ignore": 1,
         "Desc": "新手关1",
         "GuideType": 2,
         "ConditionId": [
@@ -14,6 +15,7 @@
     {
         "Id": 100002,
         "Priority": 2,
+        "Ignore": 1,
         "Desc": "新手关2",
         "GuideType": 2,
         "ConditionId": [
@@ -26,6 +28,7 @@
     {
         "Id": 100003,
         "Priority": 3,
+        "Ignore": 1,
         "Desc": "新手关3",
         "GuideType": 2,
         "ConditionId": [
@@ -38,6 +41,7 @@
     {
         "Id": 100004,
         "Priority": 4,
+        "Ignore": 1,
         "Desc": "动态漫",
         "GuideType": 2,
         "ConditionId": [
@@ -51,6 +55,7 @@
     {
         "Id": 50000,
         "Priority": 50000,
+        "Ignore": 1,
         "Desc": "引导进1-1",
         "GuideType": 1,
         "ConditionId": [
@@ -103,6 +108,7 @@
     {
         "Id": 50201,
         "Priority": 50201,
+        "Ignore": 1,
         "Desc": "完成1-3 领取奖励丽芙",
         "GuideType": 1,
         "ConditionId": [
@@ -129,6 +135,7 @@
     {
         "Id": 50203,
         "Priority": 50203,
+        "Ignore": 1,
         "Desc": "完成1-3 引导上阵丽芙",
         "GuideType": 1,
         "ConditionId": [
@@ -142,6 +149,7 @@
     {
         "Id": 50301,
         "Priority": 50301,
+        "Ignore": 1,
         "Desc": "完成1-4 引导露西亚升级（原为露西亚技能升级）",
         "GuideType": 1,
         "ConditionId": [
@@ -154,6 +162,7 @@
     {
         "Id": 50610,
         "Priority": 50610,
+        "Ignore": 1,
         "Desc": "完成1-11 引导成员进化",
         "GuideType": 1,
         "ConditionId": [
@@ -167,7 +176,8 @@
     {
         "Id": 50611,
         "Priority": 50611,
-        "Desc": "完成1-4 引导疾雷手册",
+        "Ignore": 1,
+        "Desc": "完成1-4 引导疾火手册",
         "GuideType": 1,
         "ConditionId": [
             70103,
@@ -181,6 +191,7 @@
     {
         "Id": 50612,
         "Priority": 50612,
+        "Ignore": 1,
         "Desc": "完成1-11 红莲引导回主线",
         "GuideType": 1,
         "ConditionId": [
@@ -194,7 +205,8 @@
     {
         "Id": 50613,
         "Priority": 50613,
-        "Desc": "完成1-12 引导疾雷手册 领取雷毛",
+        "Ignore": 1,
+        "Desc": "完成1-12 引导疾火手册 领取火露",
         "GuideType": 1,
         "ConditionId": [
             84100112,
@@ -208,11 +220,14 @@
     {
         "Id": 50614,
         "Priority": 50614,
-        "Desc": "完成1-12 引导疾雷手册 雷毛教学",
+        "Ignore": 1,
+        "Desc": "完成1-12 引导疾火手册 火露教学",
         "GuideType": 1,
         "ConditionId": [
             84100112,
-            863067
+            863280,
+            863284,
+            363
         ],
         "CompleteId": 50614,
         "ActiveUi": "UiWheelchairManualMain",
@@ -221,11 +236,13 @@
     {
         "Id": 50615,
         "Priority": 50615,
-        "Desc": "完成1-12 引导疾雷手册 关注21号",
+        "Ignore": 1,
+        "Desc": "完成1-12 引导疾火手册 关注火薇拉",
         "GuideType": 1,
         "ConditionId": [
             84100112,
-            863096
+            863281,
+            863285
         ],
         "CompleteId": 50615,
         "ActiveUi": "UiWheelchairManualMain",
@@ -234,7 +251,8 @@
     {
         "Id": 50616,
         "Priority": 50616,
-        "Desc": "Lv11 从任务界面 领取21号",
+        "Ignore": 1,
+        "Desc": "Lv11 从任务界面 领取火薇拉",
         "GuideType": 1,
         "ConditionId": [
             770417,
@@ -247,11 +265,12 @@
     {
         "Id": 50617,
         "Priority": 50617,
-        "Desc": "Lv11 疾雷手册 21号进教学",
+        "Ignore": 1,
+        "Desc": "Lv11 疾火手册 火薇拉进教学",
         "GuideType": 1,
         "ConditionId": [
             863090,
-            863093
+            863282
         ],
         "CompleteId": 50617,
         "ActiveUi": "UiWheelchairManualMain",
@@ -260,7 +279,8 @@
     {
         "Id": 50618,
         "Priority": 50618,
-        "Desc": "Lv11 疾雷手册 关注后续",
+        "Ignore": 1,
+        "Desc": "Lv11 疾火手册 关注后续",
         "GuideType": 1,
         "ConditionId": [
             863091
@@ -272,7 +292,8 @@
     {
         "Id": 50619,
         "Priority": 50619,
-        "Desc": "Lv11 疾雷手册 关注剩余任务",
+        "Ignore": 1,
+        "Desc": "Lv22 疾火手册 关注剩余任务",
         "GuideType": 1,
         "ConditionId": [
             770424,
@@ -286,6 +307,7 @@
     {
         "Id": 50401,
         "Priority": 50401,
+        "Ignore": 1,
         "Desc": "Lv11 引导新手目标",
         "GuideType": 1,
         "ConditionId": [
@@ -298,12 +320,13 @@
     {
         "Id": 50501,
         "Priority": 51602,
+        "Ignore": 1,
         "Desc": "Lv24 引导意识装备",
         "GuideType": 1,
         "ConditionId": [
             863061,
             863071,
-            349
+            363
         ],
         "CompleteId": 50501,
         "ActiveUi": "UiMain",
@@ -312,6 +335,7 @@
     {
         "Id": 50701,
         "Priority": 50701,
+        "Ignore": 1,
         "Desc": "完成1-8 开抽卡发研发券",
         "GuideType": 1,
         "ConditionId": [
@@ -325,6 +349,7 @@
     {
         "Id": 50800,
         "Priority": 50800,
+        "Ignore": 1,
         "Desc": "完成1-8 抽出七实",
         "GuideType": 1,
         "ConditionId": [
@@ -363,6 +388,7 @@
     {
         "Id": 50804,
         "Priority": 50804,
+        "Ignore": 1,
         "Desc": "完成1-8 七实引导回主线",
         "GuideType": 1,
         "ConditionId": [
@@ -390,6 +416,7 @@
     {
         "Id": 50902,
         "Priority": 50902,
+        "Ignore": 1,
         "Desc": "完成1-11 引导检定研发",
         "GuideType": 1,
         "ConditionId": [
@@ -402,6 +429,7 @@
     {
         "Id": 51101,
         "Priority": 51101,
+        "Ignore": 1,
         "Desc": "完成1-8 引导赛利卡补习班",
         "GuideType": 1,
         "ConditionId": [
@@ -414,6 +442,7 @@
     {
         "Id": 50601,
         "Priority": 50601,
+        "Ignore": 1,
         "Desc": "完成1-6 发放紫刀",
         "GuideType": 1,
         "ConditionId": [
@@ -428,6 +457,7 @@
     {
         "Id": 50602,
         "Priority": 50602,
+        "Ignore": 1,
         "Desc": "完成1-6 装备紫刀",
         "GuideType": 1,
         "ConditionId": [
@@ -453,6 +483,7 @@
     {
         "Id": 50604,
         "Priority": 50604,
+        "Ignore": 1,
         "Desc": "完成1-6 测试武器进主线",
         "GuideType": 1,
         "ConditionId": [
@@ -466,6 +497,7 @@
     {
         "Id": 50931,
         "Priority": 50931,
+        "Ignore": 1,
         "Desc": "Lv16 引导日常副本（原为单个日常副本）",
         "GuideType": 1,
         "ConditionId": [
@@ -479,6 +511,7 @@
     {
         "Id": 50932,
         "Priority": 50932,
+        "Ignore": 1,
         "Desc": "完成1-12 引导意识购买",
         "GuideType": 1,
         "ConditionId": [
@@ -494,11 +527,12 @@
     {
         "Id": 53401,
         "Priority": 53401,
+        "Ignore": 1,
         "Desc": "Lv16 引导装备目标推荐",
         "GuideType": 1,
         "ConditionId": [
             84100112,
-            349,
+            363,
             770422
         ],
         "CompleteId": 53401,
@@ -508,6 +542,7 @@
     {
         "Id": 53402,
         "Priority": 53402,
+        "Ignore": 1,
         "Desc": "完成1-12 引导使用装备目标",
         "GuideType": 1,
         "ConditionId": [
@@ -537,6 +572,7 @@
     {
         "Id": 53404,
         "Priority": 53404,
+        "Ignore": 1,
         "Desc": "引导角色一键养成",
         "GuideType": 1,
         "ConditionId": [
@@ -550,6 +586,7 @@
     {
         "Id": 64731,
         "Priority": 64731,
+        "Ignore": 1,
         "Desc": "完成1-12 Lv15 引导进入生命树系统",
         "GuideType": 1,
         "ConditionId": [
@@ -562,6 +599,7 @@
     {
         "Id": 64732,
         "Priority": 64732,
+        "Ignore": 1,
         "Desc": "完成1-12 Lv15 引导生命树系统",
         "GuideType": 1,
         "ConditionId": [
@@ -575,6 +613,7 @@
     {
         "Id": 80901,
         "Priority": 80901,
+        "Ignore": 1,
         "Desc": "完成1-12 引导新版剧情界面",
         "GuideType": 1,
         "ConditionId": [
@@ -588,6 +627,7 @@
     {
         "Id": 80902,
         "Priority": 80902,
+        "Ignore": 1,
         "Desc": "完成1-12 新玩家剧情指引（第九章）",
         "GuideType": 1,
         "ConditionId": [
@@ -604,6 +644,7 @@
     {
         "Id": 80903,
         "Priority": 80903,
+        "Ignore": 1,
         "Desc": "完成1-12 新玩家剧情指引（最新章）",
         "GuideType": 1,
         "ConditionId": [
@@ -620,6 +661,7 @@
     {
         "Id": 50402,
         "Priority": 50402,
+        "Ignore": 1,
         "Desc": "Lv26 引导每日任务",
         "GuideType": 1,
         "ConditionId": [
@@ -633,6 +675,7 @@
     {
         "Id": 51001,
         "Priority": 51001,
+        "Ignore": 1,
         "Desc": "完成2-3 引导商店与货币",
         "GuideType": 1,
         "ConditionId": [
@@ -645,6 +688,7 @@
     {
         "Id": 53201,
         "Priority": 53201,
+        "Ignore": 1,
         "Desc": "Lv22 引导考级系统",
         "GuideType": 1,
         "ConditionId": [
@@ -657,6 +701,7 @@
     {
         "Id": 53202,
         "Priority": 53202,
+        "Ignore": 1,
         "Desc": "Lv22 引导课程界面",
         "GuideType": 1,
         "ConditionId": [
@@ -669,6 +714,7 @@
     {
         "Id": 53203,
         "Priority": 53203,
+        "Ignore": 1,
         "Desc": "Lv22 引导执照界面",
         "GuideType": 1,
         "ConditionId": [
@@ -681,6 +727,7 @@
     {
         "Id": 53204,
         "Priority": 53204,
+        "Ignore": 1,
         "Desc": "Lv22 引导执照关卡界面",
         "GuideType": 1,
         "ConditionId": [
@@ -693,6 +740,7 @@
     {
         "Id": 53501,
         "Priority": 53501,
+        "Ignore": 1,
         "Desc": "引导破甲型/装甲型介绍",
         "GuideType": 1,
         "ConditionId": [
@@ -707,6 +755,7 @@
     {
         "Id": 53502,
         "Priority": 53502,
+        "Ignore": 1,
         "Desc": "引导编队",
         "GuideType": 1,
         "ConditionId": [
@@ -771,6 +820,7 @@
     {
         "Id": 51601,
         "Priority": 51601,
+        "Ignore": 1,
         "Desc": "Lv24 了解意识营救战",
         "GuideType": 1,
         "ConditionId": [
@@ -796,6 +846,7 @@
     {
         "Id": 52602,
         "Priority": 52602,
+        "Ignore": 1,
         "Desc": "Lv19 引导维系者行动",
         "GuideType": 1,
         "ConditionId": [
@@ -809,6 +860,7 @@
     {
         "Id": 53005,
         "Priority": 53005,
+        "Ignore": 1,
         "Desc": "Lv20 引导师徒系统（师徒系统内）",
         "GuideType": 1,
         "ConditionId": [
@@ -822,6 +874,7 @@
     {
         "Id": 53015,
         "Priority": 53015,
+        "Ignore": 1,
         "Desc": "Lv28 引导师徒系统(主界面)",
         "GuideType": 1,
         "ConditionId": [
@@ -835,6 +888,7 @@
     {
         "Id": 63442,
         "Priority": 63442,
+        "Ignore": 1,
         "Desc": "Lv30 引导莉莉丝卡池转移入口",
         "GuideType": 1,
         "ConditionId": [
@@ -913,6 +967,7 @@
     {
         "Id": 52301,
         "Priority": 52301,
+        "Ignore": 1,
         "Desc": "lv25或3-7 使用助战（支援）",
         "GuideType": 1,
         "ConditionId": [
@@ -926,6 +981,7 @@
     {
         "Id": 52401,
         "Priority": 52401,
+        "Ignore": 1,
         "Desc": "完成3-8 引导间章剧情（红莲）",
         "GuideType": 1,
         "ConditionId": [
@@ -938,6 +994,7 @@
     {
         "Id": 52501,
         "Priority": 52501,
+        "Ignore": 1,
         "Desc": "完成3-8 引导角色碎片（原为完成3-10了解时装）",
         "GuideType": 1,
         "ConditionId": [
@@ -963,6 +1020,7 @@
     {
         "Id": 52801,
         "Priority": 52801,
+        "Ignore": 1,
         "Desc": "lv30 引导纷争战区",
         "GuideType": 1,
         "ConditionId": [
@@ -976,6 +1034,7 @@
     {
         "Id": 52802,
         "Priority": 52802,
+        "Ignore": 1,
         "Desc": "lv30 引导全境支援",
         "GuideType": 1,
         "ConditionId": [
@@ -990,6 +1049,7 @@
     {
         "Id": 52803,
         "Priority": 52803,
+        "Ignore": 1,
         "Desc": "lv30 引导熵钟异数",
         "GuideType": 1,
         "ConditionId": [
@@ -1004,6 +1064,7 @@
     {
         "Id": 60611,
         "Priority": 60611,
+        "Ignore": 1,
         "Desc": "Lv30 引导角色塔入口",
         "GuideType": 1,
         "ConditionId": [
@@ -1017,6 +1078,7 @@
     {
         "Id": 60612,
         "Priority": 60612,
+        "Ignore": 1,
         "Desc": "Lv30 引导角色塔角色挑战",
         "GuideType": 1,
         "ConditionId": [
@@ -1030,6 +1092,7 @@
     {
         "Id": 60613,
         "Priority": 60613,
+        "Ignore": 1,
         "Desc": "Lv31 引导玩家编队",
         "GuideType": 1,
         "ConditionId": [
@@ -1042,10 +1105,10 @@
     {
         "Id": 52901,
         "Priority": 52901,
+        "Ignore": 1,
         "Desc": "lv40或5-7 引导幻痛囚笼",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862846
         ],
         "CompleteId": 52901,
@@ -1055,10 +1118,10 @@
     {
         "Id": 52902,
         "Priority": 52700,
+        "Ignore": 1,
         "Desc": "lv40或5-7 引导幻痛囚笼离群点",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862846
         ],
         "CompleteId": 52902,
@@ -1068,10 +1131,10 @@
     {
         "Id": 52701,
         "Priority": 52701,
+        "Ignore": 1,
         "Desc": "lv40或4-2 了解宿舍并打开图文",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862838
         ],
         "CompleteId": 52701,
@@ -1081,10 +1144,10 @@
     {
         "Id": 52707,
         "Priority": 52707,
+        "Ignore": 1,
         "Desc": "lv40或4-2 引导宿舍委托",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862838
         ],
         "CompleteId": 52707,
@@ -1094,10 +1157,10 @@
     {
         "Id": 52708,
         "Priority": 52708,
+        "Ignore": 1,
         "Desc": "lv40或4-2 引导宿舍委托奖励领取",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862838
         ],
         "CompleteId": 52708,
@@ -1107,10 +1170,10 @@
     {
         "Id": 52731,
         "Priority": 52731,
+        "Ignore": 1,
         "Desc": "lv40或4-5 引导公会系统",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862840
         ],
         "CompleteId": 52731,
@@ -1124,7 +1187,6 @@
         "Desc": "引导勋章",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             200000
         ],
         "CompleteId": 52931,
@@ -1134,10 +1196,10 @@
     {
         "Id": 52961,
         "Priority": 52961,
+        "Ignore": 1,
         "Desc": "Lv52 引导独域机体",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             852961
         ],
         "CompleteId": 52961,
@@ -1147,10 +1209,10 @@
     {
         "Id": 52962,
         "Priority": 52962,
+        "Ignore": 1,
         "Desc": "Lv52 引导SP角色教学关",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             852961
         ],
         "CompleteId": 52962,
@@ -1164,7 +1226,6 @@
         "Desc": "（废弃）完成AE-5 引导资源商店",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             852991
         ],
         "CompleteId": 52991,
@@ -1178,7 +1239,6 @@
         "Desc": "（废弃）参与联机boss",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             200000
         ],
         "CompleteId": 52201,
@@ -1188,6 +1248,7 @@
     {
         "Id": 53101,
         "Priority": 53101,
+        "Ignore": 1,
         "Desc": "Lv60 引导据点玩法",
         "GuideType": 1,
         "ConditionId": [
@@ -1201,6 +1262,7 @@
     {
         "Id": 61545,
         "Priority": 53100,
+        "Ignore": 1,
         "Desc": "Lv60 引导新版矿区1",
         "GuideType": 1,
         "ConditionId": [
@@ -1214,6 +1276,7 @@
     {
         "Id": 61546,
         "Priority": 61546,
+        "Ignore": 1,
         "Desc": "Lv60 引导新版矿区2",
         "GuideType": 1,
         "ConditionId": [
@@ -1227,6 +1290,7 @@
     {
         "Id": 61547,
         "Priority": 61547,
+        "Ignore": 1,
         "Desc": "Lv60 引导新版矿区3",
         "GuideType": 1,
         "ConditionId": [
@@ -1241,6 +1305,7 @@
     {
         "Id": 61548,
         "Priority": 61548,
+        "Ignore": 1,
         "Desc": "Lv60 引导新版矿区4",
         "GuideType": 1,
         "ConditionId": [
@@ -1255,6 +1320,7 @@
     {
         "Id": 54101,
         "Priority": 54101,
+        "Ignore": 1,
         "Desc": "Lv60 引导衣橱套装",
         "GuideType": 1,
         "ConditionId": [
@@ -1267,6 +1333,7 @@
     {
         "Id": 54031,
         "Priority": 54031,
+        "Ignore": 1,
         "Desc": "Lv61 引导宠物",
         "GuideType": 1,
         "ConditionId": [
@@ -1280,6 +1347,7 @@
     {
         "Id": 54032,
         "Priority": 54032,
+        "Ignore": 1,
         "Desc": "Lv61 引导宠物赛利卡教学",
         "GuideType": 1,
         "ConditionId": [
@@ -1293,6 +1361,7 @@
     {
         "Id": 60721,
         "Priority": 53000,
+        "Ignore": 1,
         "Desc": "Lv65 引导角色终阶",
         "GuideType": 1,
         "ConditionId": [
@@ -1306,6 +1375,7 @@
     {
         "Id": 53001,
         "Priority": 53001,
+        "Ignore": 1,
         "Desc": "Lv65 引导黄金之涡",
         "GuideType": 1,
         "ConditionId": [
@@ -1319,10 +1389,10 @@
     {
         "Id": 53300,
         "Priority": 53300,
+        "Ignore": 1,
         "Desc": "Lv70 引导端域公约",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             774900,
             862741
         ],
@@ -1333,10 +1403,10 @@
     {
         "Id": 53301,
         "Priority": 53301,
+        "Ignore": 1,
         "Desc": "Lv70 引导边界公约驻守成员",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             774900,
             8470100
         ],
@@ -1347,6 +1417,7 @@
     {
         "Id": 60722,
         "Priority": 60722,
+        "Ignore": 1,
         "Desc": "Lv80 引导角色超阶",
         "GuideType": 1,
         "ConditionId": [
@@ -1359,6 +1430,7 @@
     {
         "Id": 60711,
         "Priority": 60711,
+        "Ignore": 1,
         "Desc": "Lv90 引导序列公约主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -1372,6 +1444,7 @@
     {
         "Id": 60712,
         "Priority": 60712,
+        "Ignore": 1,
         "Desc": "Lv90 引导序列公约房间界面",
         "GuideType": 1,
         "ConditionId": [
@@ -1385,6 +1458,7 @@
     {
         "Id": 60713,
         "Priority": 60713,
+        "Ignore": 1,
         "Desc": "Lv90 引导公约超解效果",
         "GuideType": 1,
         "ConditionId": [
@@ -2161,6 +2235,7 @@
     {
         "Id": 58011,
         "Priority": 58011,
+        "Ignore": 1,
         "Desc": "引导肉鸽玩法主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -2188,10 +2263,10 @@
     {
         "Id": 58013,
         "Priority": 58013,
+        "Ignore": 1,
         "Desc": "引导肉鸽副本选择",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             1002036
         ],
         "CompleteId": 58013,
@@ -2201,10 +2276,10 @@
     {
         "Id": 58014,
         "Priority": 58014,
+        "Ignore": 1,
         "Desc": "引导肉鸽队伍等级提升",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             1002036
         ],
         "CompleteId": 58014,
@@ -2214,10 +2289,10 @@
     {
         "Id": 58015,
         "Priority": 58015,
+        "Ignore": 1,
         "Desc": "引导肉鸽势力选择",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             1002036
         ],
         "CompleteId": 58015,
@@ -2227,10 +2302,10 @@
     {
         "Id": 58016,
         "Priority": 58016,
+        "Ignore": 1,
         "Desc": "引导肉鸽好感系统",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             1002036
         ],
         "CompleteId": 58016,
@@ -2240,10 +2315,10 @@
     {
         "Id": 58017,
         "Priority": 58017,
+        "Ignore": 1,
         "Desc": "引导肉鸽帷幕舞台",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             1002036
         ],
         "CompleteId": 58017,
@@ -2706,10 +2781,10 @@
     {
         "Id": 60221,
         "Priority": 60221,
+        "Ignore": 1,
         "Desc": "引导公会宿舍",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             862840
         ],
         "CompleteId": 60221,
@@ -2779,7 +2854,6 @@
         "Desc": "引导公会拟真围剿",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             772310,
             1002234
         ],
@@ -2794,7 +2868,6 @@
         "Desc": "引导公会拟真围剿难度选择",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             772310,
             1002234
         ],
@@ -2809,7 +2882,6 @@
         "Desc": "引导公会拟真围剿流派选择",
         "GuideType": 1,
         "ConditionId": [
-            862418,
             772310,
             1002234
         ],
@@ -2989,6 +3061,7 @@
     {
         "Id": 60401,
         "Priority": 60401,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -3002,6 +3075,7 @@
     {
         "Id": 60402,
         "Priority": 60402,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0难度选择",
         "GuideType": 1,
         "ConditionId": [
@@ -3015,6 +3089,7 @@
     {
         "Id": 60403,
         "Priority": 60403,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0角色选择",
         "GuideType": 1,
         "ConditionId": [
@@ -3028,6 +3103,7 @@
     {
         "Id": 60404,
         "Priority": 60404,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0玩法界面",
         "GuideType": 1,
         "ConditionId": [
@@ -3041,6 +3117,7 @@
     {
         "Id": 60405,
         "Priority": 60405,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0首次结算",
         "GuideType": 1,
         "ConditionId": [
@@ -3054,6 +3131,7 @@
     {
         "Id": 60406,
         "Priority": 60406,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0技能能力",
         "GuideType": 1,
         "ConditionId": [
@@ -3067,6 +3145,7 @@
     {
         "Id": 60407,
         "Priority": 60407,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0成就系统",
         "GuideType": 1,
         "ConditionId": [
@@ -3081,6 +3160,7 @@
     {
         "Id": 60408,
         "Priority": 60408,
+        "Ignore": 1,
         "Desc": "引导肉鸽2.0灵智系统",
         "GuideType": 1,
         "ConditionId": [
@@ -3327,6 +3407,7 @@
     {
         "Id": 60700,
         "Priority": 60700,
+        "Ignore": 1,
         "Desc": "引导三周年主界面调整",
         "GuideType": 1,
         "ConditionId": [
@@ -3449,6 +3530,7 @@
     {
         "Id": 60741,
         "Priority": 60741,
+        "Ignore": 1,
         "Desc": "引导主界面切换场景",
         "GuideType": 1,
         "ConditionId": [
@@ -4152,6 +4234,7 @@
     {
         "Id": 61211,
         "Priority": 61211,
+        "Ignore": 1,
         "Desc": "Lv80 引导武器超限2",
         "GuideType": 1,
         "ConditionId": [
@@ -4166,6 +4249,7 @@
     {
         "Id": 61212,
         "Priority": 61212,
+        "Ignore": 1,
         "Desc": "Lv80 新玩家引导武器超限1",
         "GuideType": 1,
         "ConditionId": [
@@ -4181,6 +4265,7 @@
     {
         "Id": 61213,
         "Priority": 61213,
+        "Ignore": 1,
         "Desc": "Lv80 新玩家引导武器超限1+2",
         "GuideType": 1,
         "ConditionId": [
@@ -4196,6 +4281,7 @@
     {
         "Id": 61220,
         "Priority": 61220,
+        "Ignore": 1,
         "Desc": "v2.5 引导远歌深潜2期插件编辑",
         "GuideType": 1,
         "ConditionId": [
@@ -4323,6 +4409,7 @@
     {
         "Id": 61240,
         "Priority": 61240,
+        "Ignore": 1,
         "Desc": "v2.5 引导历战映射2期玩法",
         "GuideType": 1,
         "ConditionId": [
@@ -4336,6 +4423,7 @@
     {
         "Id": 61241,
         "Priority": 61241,
+        "Ignore": 1,
         "Desc": "v2.5 引导历战映射2期战斗准备",
         "GuideType": 1,
         "ConditionId": [
@@ -4349,6 +4437,7 @@
     {
         "Id": 61242,
         "Priority": 61242,
+        "Ignore": 1,
         "Desc": "v2.5 引导历战映射2期奖励",
         "GuideType": 1,
         "ConditionId": [
@@ -4376,6 +4465,7 @@
     {
         "Id": 61310,
         "Priority": 61310,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -4389,6 +4479,7 @@
     {
         "Id": 61311,
         "Priority": 61311,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0编队界面",
         "GuideType": 1,
         "ConditionId": [
@@ -4402,6 +4493,7 @@
     {
         "Id": 61312,
         "Priority": 61312,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0角色选择",
         "GuideType": 1,
         "ConditionId": [
@@ -4415,6 +4507,7 @@
     {
         "Id": 61313,
         "Priority": 61313,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0节点界面",
         "GuideType": 1,
         "ConditionId": [
@@ -4428,6 +4521,7 @@
     {
         "Id": 61314,
         "Priority": 61314,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0装备选择",
         "GuideType": 1,
         "ConditionId": [
@@ -4441,6 +4535,7 @@
     {
         "Id": 61315,
         "Priority": 61315,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0第二章",
         "GuideType": 1,
         "ConditionId": [
@@ -4455,6 +4550,7 @@
     {
         "Id": 61316,
         "Priority": 61316,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0秘藏品选择",
         "GuideType": 1,
         "ConditionId": [
@@ -4469,6 +4565,7 @@
     {
         "Id": 61317,
         "Priority": 61317,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0商店界面",
         "GuideType": 1,
         "ConditionId": [
@@ -4483,6 +4580,7 @@
     {
         "Id": 61318,
         "Priority": 61318,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0BP奖励",
         "GuideType": 1,
         "ConditionId": [
@@ -4496,6 +4594,7 @@
     {
         "Id": 61319,
         "Priority": 61319,
+        "Ignore": 1,
         "Desc": "v2.6 引导肉鸽3.0角色精通",
         "GuideType": 1,
         "ConditionId": [
@@ -5345,6 +5444,7 @@
     {
         "Id": 61543,
         "Priority": 61543,
+        "Ignore": 1,
         "Desc": "v2.9 引导御电携鸣1",
         "GuideType": 1,
         "ConditionId": [
@@ -5732,6 +5832,7 @@
     {
         "Id": 61730,
         "Priority": 61730,
+        "Ignore": 1,
         "Desc": "v2.11引导肉鸽3.0主界面溢出值",
         "GuideType": 1,
         "ConditionId": [
@@ -5747,6 +5848,7 @@
     {
         "Id": 61731,
         "Priority": 61731,
+        "Ignore": 1,
         "Desc": "v2.11引导肉鸽3.0二期天选界面",
         "GuideType": 1,
         "ConditionId": [
@@ -5760,6 +5862,7 @@
     {
         "Id": 61732,
         "Priority": 61732,
+        "Ignore": 1,
         "Desc": "v2.11引导肉鸽3.0二期量子线界面",
         "GuideType": 1,
         "ConditionId": [
@@ -5773,6 +5876,7 @@
     {
         "Id": 61733,
         "Priority": 61733,
+        "Ignore": 1,
         "Desc": "v2.11引导肉鸽3.0二期黑白切换",
         "GuideType": 1,
         "ConditionId": [
@@ -5787,6 +5891,7 @@
     {
         "Id": 61740,
         "Priority": 61740,
+        "Ignore": 1,
         "Desc": "v2.11 引导众志行征5.0界面入口",
         "GuideType": 1,
         "ConditionId": [
@@ -5818,6 +5923,7 @@
     {
         "Id": 61742,
         "Priority": 61742,
+        "Ignore": 1,
         "Desc": "v2.11 引导众志行征5.0难度选择",
         "GuideType": 1,
         "ConditionId": [
@@ -5831,6 +5937,7 @@
     {
         "Id": 61743,
         "Priority": 61743,
+        "Ignore": 1,
         "Desc": "v2.11 引导众志行征5.0玩法界面",
         "GuideType": 1,
         "ConditionId": [
@@ -5846,6 +5953,7 @@
     {
         "Id": 61744,
         "Priority": 61744,
+        "Ignore": 1,
         "Desc": "v2.11 引导众志行征5.0支援角色",
         "GuideType": 1,
         "ConditionId": [
@@ -5981,6 +6089,7 @@
     {
         "Id": 61811,
         "Priority": 61811,
+        "Ignore": 1,
         "Desc": "v2.12 引导链合回路6.0 首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -5994,6 +6103,7 @@
     {
         "Id": 61812,
         "Priority": 61812,
+        "Ignore": 1,
         "Desc": "v2.12 引导链合回路6.0 进入棋盘",
         "GuideType": 1,
         "ConditionId": [
@@ -6007,6 +6117,7 @@
     {
         "Id": 61813,
         "Priority": 61813,
+        "Ignore": 1,
         "Desc": "v2.12 引导链合回路6.0 道具教学",
         "GuideType": 1,
         "ConditionId": [
@@ -6021,6 +6132,7 @@
     {
         "Id": 61814,
         "Priority": 61814,
+        "Ignore": 1,
         "Desc": "v2.12 引导链合回路6.0 召唤物教学",
         "GuideType": 1,
         "ConditionId": [
@@ -6167,6 +6279,7 @@
     {
         "Id": 61920,
         "Priority": 61920,
+        "Ignore": 1,
         "Desc": "v2.13 引导矿区新天气 词缀",
         "GuideType": 1,
         "ConditionId": [
@@ -6182,6 +6295,7 @@
     {
         "Id": 61921,
         "Priority": 61921,
+        "Ignore": 1,
         "Desc": "v2.13 引导矿区新天气 完美战术",
         "GuideType": 1,
         "ConditionId": [
@@ -6197,6 +6311,7 @@
     {
         "Id": 61930,
         "Priority": 61930,
+        "Ignore": 1,
         "Desc": "v2.13引导肉鸽3.0三期迭变藏品",
         "GuideType": 1,
         "ConditionId": [
@@ -6210,6 +6325,7 @@
     {
         "Id": 61931,
         "Priority": 61931,
+        "Ignore": 1,
         "Desc": "v2.13引导肉鸽3.0三期坍塌点",
         "GuideType": 1,
         "ConditionId": [
@@ -6667,6 +6783,7 @@
     {
         "Id": 63002,
         "Priority": 63002,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 玩法启程",
         "GuideType": 1,
         "ConditionId": [
@@ -6680,6 +6797,7 @@
     {
         "Id": 63003,
         "Priority": 63003,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -6694,6 +6812,7 @@
     {
         "Id": 63004,
         "Priority": 63004,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 首次介绍作战目标",
         "GuideType": 1,
         "ConditionId": [
@@ -6709,6 +6828,7 @@
     {
         "Id": 63005,
         "Priority": 63005,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 新手地图2介绍行动点",
         "GuideType": 1,
         "ConditionId": [
@@ -6724,6 +6844,7 @@
     {
         "Id": 63006,
         "Priority": 63006,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 招募界面",
         "GuideType": 1,
         "ConditionId": [
@@ -6738,6 +6859,7 @@
     {
         "Id": 63007,
         "Priority": 63007,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 结算界面",
         "GuideType": 1,
         "ConditionId": [
@@ -6752,6 +6874,7 @@
     {
         "Id": 63008,
         "Priority": 63008,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 繁荣度引导",
         "GuideType": 1,
         "ConditionId": [
@@ -6767,6 +6890,7 @@
     {
         "Id": 63009,
         "Priority": 63009,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 营地支援引导",
         "GuideType": 1,
         "ConditionId": [
@@ -6781,6 +6905,7 @@
     {
         "Id": 63010,
         "Priority": 63010,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 BOSS不用行动点",
         "GuideType": 1,
         "ConditionId": [
@@ -6796,6 +6921,7 @@
     {
         "Id": 63011,
         "Priority": 63011,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 新手地图3介绍利息",
         "GuideType": 1,
         "ConditionId": [
@@ -6811,6 +6937,7 @@
     {
         "Id": 63012,
         "Priority": 63012,
+        "Ignore": 1,
         "Desc": "v2.15引导肉鸽4 新手地图1引导BOSS",
         "GuideType": 1,
         "ConditionId": [
@@ -6825,6 +6952,7 @@
     {
         "Id": 63013,
         "Priority": 63013,
+        "Ignore": 1,
         "Desc": "v3.1引导肉鸽4 第二章选择黄金城简单",
         "GuideType": 1,
         "ConditionId": [
@@ -6840,6 +6968,7 @@
     {
         "Id": 63014,
         "Priority": 63014,
+        "Ignore": 1,
         "Desc": "v3.1引导肉鸽4 第二章选择黄金城困难",
         "GuideType": 1,
         "ConditionId": [
@@ -6855,6 +6984,7 @@
     {
         "Id": 63015,
         "Priority": 63015,
+        "Ignore": 1,
         "Desc": "v3.4引导肉鸽4 DLC  代理讨伐开局效果",
         "GuideType": 1,
         "ConditionId": [
@@ -6868,6 +6998,7 @@
     {
         "Id": 63016,
         "Priority": 63016,
+        "Ignore": 1,
         "Desc": "v3.4引导肉鸽4 DLC 紫色外循环",
         "GuideType": 1,
         "ConditionId": [
@@ -6881,6 +7012,7 @@
     {
         "Id": 63017,
         "Priority": 63017,
+        "Ignore": 1,
         "Desc": "v3.4引导肉鸽4 DLC  沙盘崩落",
         "GuideType": 1,
         "ConditionId": [
@@ -6894,6 +7026,7 @@
     {
         "Id": 63030,
         "Priority": 63030,
+        "Ignore": 1,
         "Desc": "v2.13 引导矿区新天气 词缀",
         "GuideType": 1,
         "ConditionId": [
@@ -7513,6 +7646,7 @@
     {
         "Id": 63220,
         "Priority": 63220,
+        "Ignore": 1,
         "Desc": "v2.17 引导雷白毛跃升",
         "GuideType": 1,
         "ConditionId": [
@@ -7528,6 +7662,7 @@
     {
         "Id": 63301,
         "Priority": 50803,
+        "Ignore": 1,
         "Desc": "v3.0 引导S任选礼包打开",
         "GuideType": 1,
         "ConditionId": [
@@ -7786,6 +7921,7 @@
     {
         "Id": 63340,
         "Priority": 63340,
+        "Ignore": 1,
         "Desc": "v3.0 引导布局设置",
         "GuideType": 1,
         "ConditionId": [
@@ -7798,6 +7934,7 @@
     {
         "Id": 63350,
         "Priority": 63350,
+        "Ignore": 1,
         "Desc": "v3.0 引导疾雷手册转移入口",
         "GuideType": 1,
         "ConditionId": [
@@ -8179,6 +8316,7 @@
     {
         "Id": 63521,
         "Priority": 63521,
+        "Ignore": 1,
         "Desc": "v3.2 引导公会战7.0-介绍龙怒值",
         "GuideType": 1,
         "ConditionId": [
@@ -8194,6 +8332,7 @@
     {
         "Id": 63522,
         "Priority": 63522,
+        "Ignore": 1,
         "Desc": "v3.2 引导公会战7.0-介绍残垣断壁",
         "GuideType": 1,
         "ConditionId": [
@@ -8208,6 +8347,7 @@
     {
         "Id": 63523,
         "Priority": 63523,
+        "Ignore": 1,
         "Desc": "v3.2 引导公会战7.0-介绍领主BOSS",
         "GuideType": 1,
         "ConditionId": [
@@ -8221,6 +8361,7 @@
     {
         "Id": 63524,
         "Priority": 63524,
+        "Ignore": 1,
         "Desc": "v3.2 引导公会战7.0-介绍多周目",
         "GuideType": 1,
         "ConditionId": [
@@ -8280,6 +8421,7 @@
     {
         "Id": 63541,
         "Priority": 63541,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -8293,6 +8435,7 @@
     {
         "Id": 63542,
         "Priority": 63542,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡1",
         "GuideType": 1,
         "ConditionId": [
@@ -8307,6 +8450,7 @@
     {
         "Id": 63543,
         "Priority": 63543,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡2",
         "GuideType": 1,
         "ConditionId": [
@@ -8321,6 +8465,7 @@
     {
         "Id": 63544,
         "Priority": 63544,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡3",
         "GuideType": 1,
         "ConditionId": [
@@ -8335,6 +8480,7 @@
     {
         "Id": 63545,
         "Priority": 63545,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡4",
         "GuideType": 1,
         "ConditionId": [
@@ -8349,6 +8495,7 @@
     {
         "Id": 63546,
         "Priority": 63546,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡5",
         "GuideType": 1,
         "ConditionId": [
@@ -8363,6 +8510,7 @@
     {
         "Id": 63547,
         "Priority": 63547,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡5第二回合",
         "GuideType": 1,
         "ConditionId": [
@@ -8377,6 +8525,7 @@
     {
         "Id": 63548,
         "Priority": 63548,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡7",
         "GuideType": 1,
         "ConditionId": [
@@ -8391,6 +8540,7 @@
     {
         "Id": 63549,
         "Priority": 63549,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡10详情界面",
         "GuideType": 1,
         "ConditionId": [
@@ -8405,6 +8555,7 @@
     {
         "Id": 63550,
         "Priority": 63550,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 通关14关后进入教学关以外的详情",
         "GuideType": 1,
         "ConditionId": [
@@ -8420,6 +8571,7 @@
     {
         "Id": 63551,
         "Priority": 63551,
+        "Ignore": 1,
         "Desc": "v3.2 引导战双牌 关卡14详情界面",
         "GuideType": 1,
         "ConditionId": [
@@ -8434,6 +8586,7 @@
     {
         "Id": 63601,
         "Priority": 63601,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -8447,6 +8600,7 @@
     {
         "Id": 63602,
         "Priority": 63602,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 教学章节第一层",
         "GuideType": 1,
         "ConditionId": [
@@ -8461,6 +8615,7 @@
     {
         "Id": 63603,
         "Priority": 63603,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 教学章节第二层",
         "GuideType": 1,
         "ConditionId": [
@@ -8475,6 +8630,7 @@
     {
         "Id": 63604,
         "Priority": 63604,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 教学章节第二层  BOSS详情界面",
         "GuideType": 1,
         "ConditionId": [
@@ -8490,6 +8646,7 @@
     {
         "Id": 63605,
         "Priority": 63605,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 教学章节第三层",
         "GuideType": 1,
         "ConditionId": [
@@ -8504,6 +8661,7 @@
     {
         "Id": 63606,
         "Priority": 63606,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 正式章节1 组队界面",
         "GuideType": 1,
         "ConditionId": [
@@ -8518,6 +8676,7 @@
     {
         "Id": 63607,
         "Priority": 63607,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 正式章节1任一塔第一层的BOSS详情",
         "GuideType": 1,
         "ConditionId": [
@@ -8533,6 +8692,7 @@
     {
         "Id": 63608,
         "Priority": 63608,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 正式章节1核心塔第三层",
         "GuideType": 1,
         "ConditionId": [
@@ -8547,6 +8707,7 @@
     {
         "Id": 63609,
         "Priority": 63609,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 正式章节3任一塔最高层的BOSS详情",
         "GuideType": 1,
         "ConditionId": [
@@ -8562,6 +8723,7 @@
     {
         "Id": 63610,
         "Priority": 63610,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 天赋系统",
         "GuideType": 1,
         "ConditionId": [
@@ -8576,6 +8738,7 @@
     {
         "Id": 63611,
         "Priority": 63611,
+        "Ignore": 1,
         "Desc": "v3.3 引导新矿区 天赋系统2",
         "GuideType": 1,
         "ConditionId": [
@@ -8590,6 +8753,7 @@
     {
         "Id": 63620,
         "Priority": 63620,
+        "Ignore": 1,
         "Desc": "v3.3 引导背包玩法2.0 首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -8603,6 +8767,7 @@
     {
         "Id": 63621,
         "Priority": 63621,
+        "Ignore": 1,
         "Desc": "v3.3 引导背包玩法2.0 关卡2101",
         "GuideType": 1,
         "ConditionId": [
@@ -8617,6 +8782,7 @@
     {
         "Id": 63622,
         "Priority": 63622,
+        "Ignore": 1,
         "Desc": "v3.3 引导背包玩法2.0 关卡2201",
         "GuideType": 1,
         "ConditionId": [
@@ -8631,6 +8797,7 @@
     {
         "Id": 63623,
         "Priority": 63623,
+        "Ignore": 1,
         "Desc": "v3.3 引导背包玩法2.0 关卡2202",
         "GuideType": 1,
         "ConditionId": [
@@ -8645,6 +8812,7 @@
     {
         "Id": 63624,
         "Priority": 63624,
+        "Ignore": 1,
         "Desc": "v3.3 引导背包玩法2.0 关卡2301",
         "GuideType": 1,
         "ConditionId": [
@@ -8823,6 +8991,7 @@
     {
         "Id": 63720,
         "Priority": 63720,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -8836,6 +9005,7 @@
     {
         "Id": 63721,
         "Priority": 63721,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 简单1-1反复触发",
         "GuideType": 1,
         "ConditionId": [
@@ -8851,6 +9021,7 @@
     {
         "Id": 63722,
         "Priority": 63722,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 简单1-2反复触发",
         "GuideType": 1,
         "ConditionId": [
@@ -8866,6 +9037,7 @@
     {
         "Id": 63723,
         "Priority": 63723,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 简单1-3",
         "GuideType": 1,
         "ConditionId": [
@@ -8880,6 +9052,7 @@
     {
         "Id": 63724,
         "Priority": 63724,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 简单2-5",
         "GuideType": 1,
         "ConditionId": [
@@ -8894,6 +9067,7 @@
     {
         "Id": 63725,
         "Priority": 63725,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 简单2-5  扳手有力量",
         "GuideType": 1,
         "ConditionId": [
@@ -8909,6 +9083,7 @@
     {
         "Id": 63726,
         "Priority": 63726,
+        "Ignore": 1,
         "Desc": "v3.4 引导战棋 3.0 通关序章 教学困难模式",
         "GuideType": 1,
         "ConditionId": [
@@ -8923,6 +9098,7 @@
     {
         "Id": 63730,
         "Priority": 63730,
+        "Ignore": 1,
         "Desc": "v3.4 引导高难玩法2.0 首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -8936,6 +9112,7 @@
     {
         "Id": 63731,
         "Priority": 63731,
+        "Ignore": 1,
         "Desc": "v3.4 引导高难玩法2.0 驻守界面",
         "GuideType": 1,
         "ConditionId": [
@@ -8949,6 +9126,7 @@
     {
         "Id": 63732,
         "Priority": 63732,
+        "Ignore": 1,
         "Desc": "v3.4 引导高难玩法2.0 第三章",
         "GuideType": 1,
         "ConditionId": [
@@ -8963,6 +9141,7 @@
     {
         "Id": 63733,
         "Priority": 63733,
+        "Ignore": 1,
         "Desc": "v3.4 引导高难玩法2.0 扫荡教学",
         "GuideType": 1,
         "ConditionId": [
@@ -9064,6 +9243,7 @@
     {
         "Id": 63900,
         "Priority": 63900,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 首次进入PVE",
         "GuideType": 1,
         "ConditionId": [
@@ -9078,6 +9258,7 @@
     {
         "Id": 63910,
         "Priority": 63910,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 PVE事件选择",
         "GuideType": 1,
         "ConditionId": [
@@ -9092,6 +9273,7 @@
     {
         "Id": 63911,
         "Priority": 63911,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 PVE进入技能商店",
         "GuideType": 1,
         "ConditionId": [
@@ -9108,6 +9290,7 @@
     {
         "Id": 63912,
         "Priority": 63912,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 PVE进入符文商店",
         "GuideType": 1,
         "ConditionId": [
@@ -9123,6 +9306,7 @@
     {
         "Id": 63913,
         "Priority": 63913,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 首次结算流程",
         "GuideType": 1,
         "ConditionId": [
@@ -9137,6 +9321,7 @@
     {
         "Id": 63914,
         "Priority": 63914,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 PVE首次结算完毕",
         "GuideType": 1,
         "ConditionId": [
@@ -9152,6 +9337,7 @@
     {
         "Id": 63915,
         "Priority": 63915,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 PVE完成序章剧情102",
         "GuideType": 1,
         "ConditionId": [
@@ -9198,6 +9384,7 @@
     {
         "Id": 63918,
         "Priority": 63918,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 渡边介绍",
         "GuideType": 1,
         "ConditionId": [
@@ -9214,6 +9401,7 @@
     {
         "Id": 63919,
         "Priority": 63919,
+        "Ignore": 1,
         "Desc": "v3.6 引导肉鸽5 推演流程",
         "GuideType": 1,
         "ConditionId": [
@@ -9275,6 +9463,7 @@
     {
         "Id": 63923,
         "Priority": 63923,
+        "Ignore": 1,
         "Desc": "v4.0 引导肉鸽5 饰品选择",
         "GuideType": 1,
         "ConditionId": [
@@ -9289,6 +9478,7 @@
     {
         "Id": 63924,
         "Priority": 63924,
+        "Ignore": 1,
         "Desc": "v4.0 引导肉鸽5 角色升级",
         "GuideType": 1,
         "ConditionId": [
@@ -9303,6 +9493,7 @@
     {
         "Id": 63925,
         "Priority": 63925,
+        "Ignore": 1,
         "Desc": "v4.0 引导肉鸽5 商店购买角色升级",
         "GuideType": 1,
         "ConditionId": [
@@ -9333,6 +9524,7 @@
     {
         "Id": 63927,
         "Priority": 63927,
+        "Ignore": 1,
         "Desc": "v4.1 引导肉鸽5PVE剩余路线",
         "GuideType": 1,
         "ConditionId": [
@@ -9393,6 +9585,7 @@
     {
         "Id": 63931,
         "Priority": 63931,
+        "Ignore": 1,
         "Desc": "v4.5 引导肉鸽5 pve完成单条剧情节点衔接",
         "GuideType": 1,
         "ConditionId": [
@@ -9513,6 +9706,7 @@
     {
         "Id": 64000,
         "Priority": 64000,
+        "Ignore": 1,
         "Desc": "v3.7 引导比安卡晖暮形态切换",
         "GuideType": 1,
         "ConditionId": [
@@ -9526,6 +9720,7 @@
     {
         "Id": 64010,
         "Priority": 64010,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -9539,6 +9734,7 @@
     {
         "Id": 64011,
         "Priority": 64011,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1011",
         "GuideType": 1,
         "ConditionId": [
@@ -9553,6 +9749,7 @@
     {
         "Id": 64012,
         "Priority": 64012,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1012",
         "GuideType": 1,
         "ConditionId": [
@@ -9567,6 +9764,7 @@
     {
         "Id": 64013,
         "Priority": 64013,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1021",
         "GuideType": 1,
         "ConditionId": [
@@ -9581,6 +9779,7 @@
     {
         "Id": 64014,
         "Priority": 64014,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1031",
         "GuideType": 1,
         "ConditionId": [
@@ -9595,6 +9794,7 @@
     {
         "Id": 64015,
         "Priority": 64015,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1041",
         "GuideType": 1,
         "ConditionId": [
@@ -9609,6 +9809,7 @@
     {
         "Id": 64016,
         "Priority": 64016,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1014",
         "GuideType": 1,
         "ConditionId": [
@@ -9623,6 +9824,7 @@
     {
         "Id": 64017,
         "Priority": 64017,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1015",
         "GuideType": 1,
         "ConditionId": [
@@ -9637,6 +9839,7 @@
     {
         "Id": 64018,
         "Priority": 64018,
+        "Ignore": 1,
         "Desc": "v3.7 引导协奏大连线-当前位于1022",
         "GuideType": 1,
         "ConditionId": [
@@ -9710,6 +9913,7 @@
     {
         "Id": 64101,
         "Priority": 64101,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡推箱子 首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -9723,6 +9927,7 @@
     {
         "Id": 64102,
         "Priority": 64102,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡推箱子 5101",
         "GuideType": 1,
         "ConditionId": [
@@ -9737,6 +9942,7 @@
     {
         "Id": 64103,
         "Priority": 64103,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡推箱子 5301",
         "GuideType": 1,
         "ConditionId": [
@@ -9751,6 +9957,7 @@
     {
         "Id": 64104,
         "Priority": 64104,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡推箱子 5401",
         "GuideType": 1,
         "ConditionId": [
@@ -9765,6 +9972,7 @@
     {
         "Id": 64111,
         "Priority": 64111,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡大秘境 首次入关",
         "GuideType": 1,
         "ConditionId": [
@@ -9778,6 +9986,7 @@
     {
         "Id": 64112,
         "Priority": 64112,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡大秘境 插件教学",
         "GuideType": 1,
         "ConditionId": [
@@ -9792,6 +10001,7 @@
     {
         "Id": 64113,
         "Priority": 64113,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡大秘境 充能宝箱",
         "GuideType": 1,
         "ConditionId": [
@@ -9805,6 +10015,7 @@
     {
         "Id": 64114,
         "Priority": 64114,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡大秘境 图鉴加成",
         "GuideType": 1,
         "ConditionId": [
@@ -9819,6 +10030,7 @@
     {
         "Id": 64115,
         "Priority": 64115,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡大秘境 推演强化",
         "GuideType": 1,
         "ConditionId": [
@@ -9832,6 +10044,7 @@
     {
         "Id": 64116,
         "Priority": 64116,
+        "Ignore": 1,
         "Desc": "v3.8 引导维罗妮卡大秘境 图鉴组件",
         "GuideType": 1,
         "ConditionId": [
@@ -9846,6 +10059,7 @@
     {
         "Id": 64121,
         "Priority": 64121,
+        "Ignore": 1,
         "Desc": "v3.8 引导黄金矿工6.0-首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -9860,6 +10074,7 @@
     {
         "Id": 64122,
         "Priority": 64122,
+        "Ignore": 1,
         "Desc": "v3.8 引导黄金矿工6.0-通用改造",
         "GuideType": 1,
         "ConditionId": [
@@ -9874,6 +10089,7 @@
     {
         "Id": 64123,
         "Priority": 64123,
+        "Ignore": 1,
         "Desc": "v3.8 引导黄金矿工6.0-再次升级",
         "GuideType": 1,
         "ConditionId": [
@@ -10008,6 +10224,7 @@
     {
         "Id": 64211,
         "Priority": 64211,
+        "Ignore": 1,
         "Desc": "v4.0 引导跑马-赛程内",
         "GuideType": 1,
         "ConditionId": [
@@ -10023,6 +10240,7 @@
     {
         "Id": 64212,
         "Priority": 64212,
+        "Ignore": 1,
         "Desc": "v4.0 引导跑马-赛程结束",
         "GuideType": 1,
         "ConditionId": [
@@ -10052,6 +10270,7 @@
     {
         "Id": 64311,
         "Priority": 64311,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -10065,6 +10284,7 @@
     {
         "Id": 64312,
         "Priority": 64312,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期战斗关卡详情",
         "GuideType": 1,
         "ConditionId": [
@@ -10079,6 +10299,7 @@
     {
         "Id": 64313,
         "Priority": 64313,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期特派任务",
         "GuideType": 1,
         "ConditionId": [
@@ -10093,6 +10314,7 @@
     {
         "Id": 64314,
         "Priority": 64314,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期援助任务",
         "GuideType": 1,
         "ConditionId": [
@@ -10107,6 +10329,7 @@
     {
         "Id": 64315,
         "Priority": 64315,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期接受帮助",
         "GuideType": 1,
         "ConditionId": [
@@ -10121,6 +10344,7 @@
     {
         "Id": 64316,
         "Priority": 64316,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期特遣角色界面",
         "GuideType": 1,
         "ConditionId": [
@@ -10134,6 +10358,7 @@
     {
         "Id": 64317,
         "Priority": 64317,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期阶段战果",
         "GuideType": 1,
         "ConditionId": [
@@ -10147,6 +10372,7 @@
     {
         "Id": 64318,
         "Priority": 64318,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期重复演练",
         "GuideType": 1,
         "ConditionId": [
@@ -10161,6 +10387,7 @@
     {
         "Id": 64319,
         "Priority": 64319,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期藏品室",
         "GuideType": 1,
         "ConditionId": [
@@ -10176,6 +10403,7 @@
     {
         "Id": 64320,
         "Priority": 64320,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期珍稀藏品",
         "GuideType": 1,
         "ConditionId": [
@@ -10189,6 +10417,7 @@
     {
         "Id": 64321,
         "Priority": 64321,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期拍卖行",
         "GuideType": 1,
         "ConditionId": [
@@ -10203,6 +10432,7 @@
     {
         "Id": 64322,
         "Priority": 64322,
+        "Ignore": 1,
         "Desc": "v4.1 引导全服决战4期拍卖行上架",
         "GuideType": 1,
         "ConditionId": [
@@ -10231,6 +10461,7 @@
     {
         "Id": 64341,
         "Priority": 64341,
+        "Ignore": 1,
         "Desc": "v4.1 空花调频",
         "GuideType": 1,
         "ConditionId": [
@@ -10244,6 +10475,7 @@
     {
         "Id": 64400,
         "Priority": 64400,
+        "Ignore": 1,
         "Desc": "v4.2 引导主干进入空花",
         "GuideType": 1,
         "ConditionId": [
@@ -10258,6 +10490,7 @@
     {
         "Id": 64411,
         "Priority": 64411,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -10271,6 +10504,7 @@
     {
         "Id": 64412,
         "Priority": 64412,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink试玩关",
         "GuideType": 1,
         "ConditionId": [
@@ -10285,6 +10519,7 @@
     {
         "Id": 64413,
         "Priority": 64413,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink房间界面",
         "GuideType": 1,
         "ConditionId": [
@@ -10301,6 +10536,7 @@
     {
         "Id": 64414,
         "Priority": 64414,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink角色选择",
         "GuideType": 1,
         "ConditionId": [
@@ -10314,6 +10550,7 @@
     {
         "Id": 64415,
         "Priority": 64415,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink装备选择",
         "GuideType": 1,
         "ConditionId": [
@@ -10327,6 +10564,7 @@
     {
         "Id": 64416,
         "Priority": 64416,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink创建房间",
         "GuideType": 1,
         "ConditionId": [
@@ -10342,6 +10580,7 @@
     {
         "Id": 64417,
         "Priority": 64417,
+        "Ignore": 1,
         "Desc": "v4.2 引导relink装备选择左右槽",
         "GuideType": 1,
         "ConditionId": [
@@ -10356,6 +10595,7 @@
     {
         "Id": 64421,
         "Priority": 64421,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线简介",
         "GuideType": 1,
         "ConditionId": [
@@ -10369,6 +10609,7 @@
     {
         "Id": 64422,
         "Priority": 64422,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线介绍机制",
         "GuideType": 1,
         "ConditionId": [
@@ -10382,6 +10623,7 @@
     {
         "Id": 64423,
         "Priority": 64423,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线操作",
         "GuideType": 1,
         "ConditionId": [
@@ -10395,6 +10637,7 @@
     {
         "Id": 64424,
         "Priority": 64424,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线获得文件",
         "GuideType": 1,
         "ConditionId": [
@@ -10408,6 +10651,7 @@
     {
         "Id": 64425,
         "Priority": 64425,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线文件后续",
         "GuideType": 1,
         "ConditionId": [
@@ -10422,6 +10666,7 @@
     {
         "Id": 64426,
         "Priority": 64426,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线获得增益",
         "GuideType": 1,
         "ConditionId": [
@@ -10436,6 +10681,7 @@
     {
         "Id": 64427,
         "Priority": 64427,
+        "Ignore": 1,
         "Desc": "v4.2 引导罗塞塔主线下一阶段",
         "GuideType": 1,
         "ConditionId": [
@@ -10451,6 +10697,7 @@
     {
         "Id": 64431,
         "Priority": 64431,
+        "Ignore": 1,
         "Desc": "v4.2 引导躲猫猫3.0 首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -10464,6 +10711,7 @@
     {
         "Id": 64432,
         "Priority": 64432,
+        "Ignore": 1,
         "Desc": "v4.2 引导躲猫猫3.0 技能选择",
         "GuideType": 1,
         "ConditionId": [
@@ -10477,6 +10725,7 @@
     {
         "Id": 64441,
         "Priority": 64441,
+        "Ignore": 1,
         "Desc": "v4.2 引导众志行征驻扎",
         "GuideType": 1,
         "ConditionId": [
@@ -10491,6 +10740,7 @@
     {
         "Id": 64460,
         "Priority": 64460,
+        "Ignore": 1,
         "Desc": "v4.2 引导七夕打牌-欢迎",
         "GuideType": 1,
         "ConditionId": [
@@ -10505,6 +10755,7 @@
     {
         "Id": 64461,
         "Priority": 64461,
+        "Ignore": 1,
         "Desc": "v4.2 引导七夕打牌-关卡11回合1",
         "GuideType": 1,
         "ConditionId": [
@@ -10519,6 +10770,7 @@
     {
         "Id": 64462,
         "Priority": 64462,
+        "Ignore": 1,
         "Desc": "v4.2 引导七夕打牌-关卡11回合2",
         "GuideType": 1,
         "ConditionId": [
@@ -10533,6 +10785,7 @@
     {
         "Id": 64501,
         "Priority": 64501,
+        "Ignore": 1,
         "Desc": "v4.3 引导玩家好感剧情领角色",
         "GuideType": 1,
         "ConditionId": [
@@ -10603,6 +10856,7 @@
     {
         "Id": 64531,
         "Priority": 64531,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -10616,6 +10870,7 @@
     {
         "Id": 64532,
         "Priority": 64532,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 101",
         "GuideType": 1,
         "ConditionId": [
@@ -10630,6 +10885,7 @@
     {
         "Id": 64533,
         "Priority": 64533,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 102教程",
         "GuideType": 1,
         "ConditionId": [
@@ -10644,6 +10900,7 @@
     {
         "Id": 64534,
         "Priority": 64534,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 102侵蚀羁绊描述",
         "GuideType": 1,
         "ConditionId": [
@@ -10658,6 +10915,7 @@
     {
         "Id": 64535,
         "Priority": 64535,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 102侵蚀羁绊技能",
         "GuideType": 1,
         "ConditionId": [
@@ -10687,6 +10945,7 @@
     {
         "Id": 64539,
         "Priority": 64539,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 202棋盘",
         "GuideType": 1,
         "ConditionId": [
@@ -10716,6 +10975,7 @@
     {
         "Id": 64541,
         "Priority": 64541,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 302棋盘",
         "GuideType": 1,
         "ConditionId": [
@@ -10745,6 +11005,7 @@
     {
         "Id": 64543,
         "Priority": 64543,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 402棋盘",
         "GuideType": 1,
         "ConditionId": [
@@ -10774,6 +11035,7 @@
     {
         "Id": 64545,
         "Priority": 64545,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 602商店红潮",
         "GuideType": 1,
         "ConditionId": [
@@ -10788,6 +11050,7 @@
     {
         "Id": 64546,
         "Priority": 64546,
+        "Ignore": 1,
         "Desc": "v4.3 幸运房东2.0 删除棋子",
         "GuideType": 1,
         "ConditionId": [
@@ -10888,6 +11151,7 @@
     {
         "Id": 64611,
         "Priority": 64611,
+        "Ignore": 1,
         "Desc": "v4.4 疾速追缉",
         "GuideType": 1,
         "ConditionId": [
@@ -10899,8 +11163,23 @@
         "GroupId": 64611
     },
     {
+        "Id": 64612,
+        "Priority": 64612,
+        "Ignore": 1,
+        "Desc": "v7.0 疾速追缉-终焉难度",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800
+        ],
+        "CompleteId": 64612,
+        "ActiveUi": "UiBountyChallengeChapterDetail",
+        "GroupId": 64612
+    },
+    {
         "Id": 64621,
         "Priority": 64621,
+        "Ignore": 1,
         "Desc": "v4.4 神威大连线 主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -10914,6 +11193,7 @@
     {
         "Id": 64622,
         "Priority": 64622,
+        "Ignore": 1,
         "Desc": "v4.4 神威大连线 101",
         "GuideType": 1,
         "ConditionId": [
@@ -10928,6 +11208,7 @@
     {
         "Id": 64623,
         "Priority": 64623,
+        "Ignore": 1,
         "Desc": "v4.4 神威大连线 102",
         "GuideType": 1,
         "ConditionId": [
@@ -10942,6 +11223,7 @@
     {
         "Id": 64624,
         "Priority": 64624,
+        "Ignore": 1,
         "Desc": "v4.4 神威大连线 201",
         "GuideType": 1,
         "ConditionId": [
@@ -10956,6 +11238,7 @@
     {
         "Id": 64625,
         "Priority": 64625,
+        "Ignore": 1,
         "Desc": "v4.4 神威大连线 301",
         "GuideType": 1,
         "ConditionId": [
@@ -10970,6 +11253,7 @@
     {
         "Id": 64626,
         "Priority": 64626,
+        "Ignore": 1,
         "Desc": "v4.4 神威大连线 401",
         "GuideType": 1,
         "ConditionId": [
@@ -10984,6 +11268,7 @@
     {
         "Id": 64701,
         "Priority": 64701,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6主界面空引导1",
         "GuideType": 1,
         "ConditionId": [
@@ -10998,6 +11283,7 @@
     {
         "Id": 64702,
         "Priority": 64702,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6主界面空引导2",
         "GuideType": 1,
         "ConditionId": [
@@ -11012,6 +11298,7 @@
     {
         "Id": 64703,
         "Priority": 64703,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6占位引导3",
         "GuideType": 1,
         "ConditionId": [
@@ -11026,6 +11313,7 @@
     {
         "Id": 64704,
         "Priority": 64704,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6占位引导4",
         "GuideType": 1,
         "ConditionId": [
@@ -11040,6 +11328,7 @@
     {
         "Id": 64711,
         "Priority": 64711,
+        "Ignore": 1,
         "Desc": "v4.5 小游戏主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11053,6 +11342,7 @@
     {
         "Id": 64712,
         "Priority": 64712,
+        "Ignore": 1,
         "Desc": "v4.5 小游戏-2048",
         "GuideType": 1,
         "ConditionId": [
@@ -11080,6 +11370,7 @@
     {
         "Id": 64721,
         "Priority": 64721,
+        "Ignore": 1,
         "Desc": "v4.5 月卡补卡引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11093,6 +11384,7 @@
     {
         "Id": 64751,
         "Priority": 64751,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6主界面1",
         "GuideType": 1,
         "ConditionId": [
@@ -11106,6 +11398,7 @@
     {
         "Id": 64752,
         "Priority": 64752,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6主界面2",
         "GuideType": 1,
         "ConditionId": [
@@ -11120,6 +11413,7 @@
     {
         "Id": 64753,
         "Priority": 64753,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6接取调查任务",
         "GuideType": 1,
         "ConditionId": [
@@ -11133,6 +11427,7 @@
     {
         "Id": 64754,
         "Priority": 64754,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6二择环节",
         "GuideType": 1,
         "ConditionId": [
@@ -11146,6 +11441,7 @@
     {
         "Id": 64755,
         "Priority": 64755,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6二择环节一滑",
         "GuideType": 1,
         "ConditionId": [
@@ -11160,6 +11456,7 @@
     {
         "Id": 64756,
         "Priority": 64756,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6任务结算界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11173,6 +11470,7 @@
     {
         "Id": 64757,
         "Priority": 64757,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6首次进入商店",
         "GuideType": 1,
         "ConditionId": [
@@ -11186,6 +11484,7 @@
     {
         "Id": 64758,
         "Priority": 64758,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6商店技能升阶",
         "GuideType": 1,
         "ConditionId": [
@@ -11200,6 +11499,7 @@
     {
         "Id": 64759,
         "Priority": 64759,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6首次进入战斗房",
         "GuideType": 1,
         "ConditionId": [
@@ -11213,6 +11513,7 @@
     {
         "Id": 64760,
         "Priority": 64760,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6首次进入战斗结算",
         "GuideType": 1,
         "ConditionId": [
@@ -11226,6 +11527,7 @@
     {
         "Id": 64761,
         "Priority": 64761,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6首次进入存档环节",
         "GuideType": 1,
         "ConditionId": [
@@ -11239,6 +11541,7 @@
     {
         "Id": 64762,
         "Priority": 64762,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后回主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11253,6 +11556,7 @@
     {
         "Id": 64763,
         "Priority": 64763,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后剧情模式",
         "GuideType": 1,
         "ConditionId": [
@@ -11267,6 +11571,7 @@
     {
         "Id": 64764,
         "Priority": 64764,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后复刷模式",
         "GuideType": 1,
         "ConditionId": [
@@ -11281,6 +11586,7 @@
     {
         "Id": 64791,
         "Priority": 64791,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6主界面1（不带完成）",
         "GuideType": 1,
         "ConditionId": [
@@ -11295,6 +11601,7 @@
     {
         "Id": 64792,
         "Priority": 64792,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6主界面2（不带完成）",
         "GuideType": 1,
         "ConditionId": [
@@ -11309,6 +11616,7 @@
     {
         "Id": 64765,
         "Priority": 64765,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6二择环节第5步",
         "GuideType": 1,
         "ConditionId": [
@@ -11323,6 +11631,7 @@
     {
         "Id": 64766,
         "Priority": 64766,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后任务选择",
         "GuideType": 1,
         "ConditionId": [
@@ -11338,6 +11647,7 @@
     {
         "Id": 64767,
         "Priority": 64767,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后选项详情",
         "GuideType": 1,
         "ConditionId": [
@@ -11352,6 +11662,7 @@
     {
         "Id": 64769,
         "Priority": 64769,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后san值黄",
         "GuideType": 1,
         "ConditionId": [
@@ -11368,6 +11679,7 @@
     {
         "Id": 64770,
         "Priority": 64770,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后san值红",
         "GuideType": 1,
         "ConditionId": [
@@ -11384,6 +11696,7 @@
     {
         "Id": 64771,
         "Priority": 64771,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后战斗结算",
         "GuideType": 1,
         "ConditionId": [
@@ -11398,6 +11711,7 @@
     {
         "Id": 64772,
         "Priority": 64772,
+        "Ignore": 1,
         "Desc": "v4.5 肉鸽6教学后商店技能强化",
         "GuideType": 1,
         "ConditionId": [
@@ -11413,6 +11727,7 @@
     {
         "Id": 64773,
         "Priority": 64773,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP介绍",
         "GuideType": 1,
         "ConditionId": [
@@ -11428,6 +11743,7 @@
     {
         "Id": 64774,
         "Priority": 64774,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP分数",
         "GuideType": 1,
         "ConditionId": [
@@ -11441,6 +11757,7 @@
     {
         "Id": 64775,
         "Priority": 64775,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP防守",
         "GuideType": 1,
         "ConditionId": [
@@ -11455,6 +11772,7 @@
     {
         "Id": 64776,
         "Priority": 64776,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP升阶",
         "GuideType": 1,
         "ConditionId": [
@@ -11469,6 +11787,7 @@
     {
         "Id": 64777,
         "Priority": 64777,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP进阶战斗",
         "GuideType": 1,
         "ConditionId": [
@@ -11483,6 +11802,7 @@
     {
         "Id": 64778,
         "Priority": 64778,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP敌方防守隐匿",
         "GuideType": 1,
         "ConditionId": [
@@ -11497,6 +11817,7 @@
     {
         "Id": 64779,
         "Priority": 64779,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP我方防守隐匿",
         "GuideType": 1,
         "ConditionId": [
@@ -11511,6 +11832,7 @@
     {
         "Id": 64780,
         "Priority": 64780,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP我方进攻隐匿",
         "GuideType": 1,
         "ConditionId": [
@@ -11539,6 +11861,7 @@
     {
         "Id": 64782,
         "Priority": 64782,
+        "Ignore": 1,
         "Desc": "v4.6 肉鸽6PVP迷雾讲解",
         "GuideType": 1,
         "ConditionId": [
@@ -11553,6 +11876,7 @@
     {
         "Id": 64811,
         "Priority": 64811,
+        "Ignore": 1,
         "Desc": "v4.6 评分3.0主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11566,6 +11890,7 @@
     {
         "Id": 64812,
         "Priority": 64812,
+        "Ignore": 1,
         "Desc": "v4.6 评分3.0角色界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11580,6 +11905,7 @@
     {
         "Id": 64813,
         "Priority": 64813,
+        "Ignore": 1,
         "Desc": "v4.6 评分3.0爬塔",
         "GuideType": 1,
         "ConditionId": [
@@ -11595,6 +11921,7 @@
     {
         "Id": 64814,
         "Priority": 64814,
+        "Ignore": 1,
         "Desc": "v4.6 评分3.0爬塔进阶",
         "GuideType": 1,
         "ConditionId": [
@@ -11611,6 +11938,7 @@
     {
         "Id": 64821,
         "Priority": 64821,
+        "Ignore": 1,
         "Desc": "v4.6 大染色主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11624,6 +11952,7 @@
     {
         "Id": 64822,
         "Priority": 64822,
+        "Ignore": 1,
         "Desc": "v4.6 大染色1-2",
         "GuideType": 1,
         "ConditionId": [
@@ -11638,6 +11967,7 @@
     {
         "Id": 64823,
         "Priority": 64823,
+        "Ignore": 1,
         "Desc": "v4.6 大染色1-3",
         "GuideType": 1,
         "ConditionId": [
@@ -11652,6 +11982,7 @@
     {
         "Id": 64824,
         "Priority": 64824,
+        "Ignore": 1,
         "Desc": "v4.6 大染色2-1",
         "GuideType": 1,
         "ConditionId": [
@@ -11666,6 +11997,7 @@
     {
         "Id": 64825,
         "Priority": 64825,
+        "Ignore": 1,
         "Desc": "v4.6 大染色3-1",
         "GuideType": 1,
         "ConditionId": [
@@ -11680,6 +12012,7 @@
     {
         "Id": 64826,
         "Priority": 64826,
+        "Ignore": 1,
         "Desc": "v4.6 大染色4-1",
         "GuideType": 1,
         "ConditionId": [
@@ -11694,6 +12027,7 @@
     {
         "Id": 64827,
         "Priority": 64827,
+        "Ignore": 1,
         "Desc": "v4.6 大染色4-5",
         "GuideType": 1,
         "ConditionId": [
@@ -11708,6 +12042,7 @@
     {
         "Id": 64831,
         "Priority": 64831,
+        "Ignore": 1,
         "Desc": "v4.6 引导玩家好感剧情领角色（海伦汀）",
         "GuideType": 1,
         "ConditionId": [
@@ -11721,6 +12056,7 @@
     {
         "Id": 64841,
         "Priority": 64841,
+        "Ignore": 1,
         "Desc": "v4.6 引导mini改造-首次进入",
         "GuideType": 1,
         "ConditionId": [
@@ -11734,6 +12070,7 @@
     {
         "Id": 64842,
         "Priority": 64842,
+        "Ignore": 1,
         "Desc": "v4.6 引导超难关第五关",
         "GuideType": 1,
         "ConditionId": [
@@ -11748,6 +12085,7 @@
     {
         "Id": 64901,
         "Priority": 64901,
+        "Ignore": 1,
         "Desc": "v4.7 露娜皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11761,6 +12099,7 @@
     {
         "Id": 64902,
         "Priority": 64902,
+        "Ignore": 1,
         "Desc": "v4.7 薇拉皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11774,6 +12113,7 @@
     {
         "Id": 64903,
         "Priority": 64903,
+        "Ignore": 1,
         "Desc": "v4.7 卡列皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11787,6 +12127,7 @@
     {
         "Id": 64904,
         "Priority": 64904,
+        "Ignore": 1,
         "Desc": "v4.7 慈悲者皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11800,6 +12141,7 @@
     {
         "Id": 64911,
         "Priority": 64911,
+        "Ignore": 1,
         "Desc": "v4.7 战双兄弟2.0 主界面介绍",
         "GuideType": 1,
         "ConditionId": [
@@ -11813,6 +12155,7 @@
     {
         "Id": 64912,
         "Priority": 64912,
+        "Ignore": 1,
         "Desc": "v4.7 战双兄弟2.0 商店介绍",
         "GuideType": 1,
         "ConditionId": [
@@ -11826,6 +12169,7 @@
     {
         "Id": 64913,
         "Priority": 64913,
+        "Ignore": 1,
         "Desc": "v4.7 战双兄弟2.0 商店升阶",
         "GuideType": 1,
         "ConditionId": [
@@ -11840,6 +12184,7 @@
     {
         "Id": 64914,
         "Priority": 64914,
+        "Ignore": 1,
         "Desc": "v4.7 战双兄弟2.0 养成界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11853,6 +12198,7 @@
     {
         "Id": 64915,
         "Priority": 64915,
+        "Ignore": 1,
         "Desc": "v4.7 战双兄弟2.0 关卡失败",
         "GuideType": 1,
         "ConditionId": [
@@ -11867,6 +12213,7 @@
     {
         "Id": 64916,
         "Priority": 64916,
+        "Ignore": 1,
         "Desc": "v4.7 战双兄弟2.0 关卡胜利",
         "GuideType": 1,
         "ConditionId": [
@@ -11881,6 +12228,7 @@
     {
         "Id": 64921,
         "Priority": 64921,
+        "Ignore": 1,
         "Desc": "v4.7 七夕活动主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11894,6 +12242,7 @@
     {
         "Id": 64922,
         "Priority": 64922,
+        "Ignore": 1,
         "Desc": "v4.7 七夕开包",
         "GuideType": 1,
         "ConditionId": [
@@ -11907,6 +12256,7 @@
     {
         "Id": 64923,
         "Priority": 64923,
+        "Ignore": 1,
         "Desc": "v4.7 七夕乐队",
         "GuideType": 1,
         "ConditionId": [
@@ -11921,6 +12271,7 @@
     {
         "Id": 65001,
         "Priority": 65001,
+        "Ignore": 1,
         "Desc": "v4.8 比安卡皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11935,6 +12286,7 @@
     {
         "Id": 65002,
         "Priority": 65002,
+        "Ignore": 1,
         "Desc": "v4.8 赛琳娜皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11949,6 +12301,7 @@
     {
         "Id": 65003,
         "Priority": 65003,
+        "Ignore": 1,
         "Desc": "v4.8 露西亚皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11963,6 +12316,7 @@
     {
         "Id": 65004,
         "Priority": 65004,
+        "Ignore": 1,
         "Desc": "v4.8 雷阿尔法皮肤卡池引导",
         "GuideType": 1,
         "ConditionId": [
@@ -11977,6 +12331,7 @@
     {
         "Id": 65011,
         "Priority": 65011,
+        "Ignore": 1,
         "Desc": "v4.8 超频演算主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -11990,6 +12345,7 @@
     {
         "Id": 65012,
         "Priority": 65012,
+        "Ignore": 1,
         "Desc": "v4.8 超频演算教学",
         "GuideType": 1,
         "ConditionId": [
@@ -12003,6 +12359,7 @@
     {
         "Id": 65021,
         "Priority": 65021,
+        "Ignore": 1,
         "Desc": "v4.8 超频演算主界面-基准测试",
         "GuideType": 1,
         "ConditionId": [
@@ -12016,6 +12373,7 @@
     {
         "Id": 65022,
         "Priority": 65022,
+        "Ignore": 1,
         "Desc": "v4.8 超频演算选人",
         "GuideType": 1,
         "ConditionId": [
@@ -12059,6 +12417,7 @@
     {
         "Id": 65025,
         "Priority": 65025,
+        "Ignore": 1,
         "Desc": "v4.8 超频演算数据峰值演算",
         "GuideType": 1,
         "ConditionId": [
@@ -12073,6 +12432,7 @@
     {
         "Id": 65026,
         "Priority": 65026,
+        "Ignore": 1,
         "Desc": "v4.8 超频演算数据演算词缀",
         "GuideType": 1,
         "ConditionId": [
@@ -12087,6 +12447,7 @@
     {
         "Id": 65030,
         "Priority": 65030,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -12100,6 +12461,7 @@
     {
         "Id": 65031,
         "Priority": 65031,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎首次进商店",
         "GuideType": 1,
         "ConditionId": [
@@ -12113,6 +12475,7 @@
     {
         "Id": 65032,
         "Priority": 65032,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎战斗1-2",
         "GuideType": 1,
         "ConditionId": [
@@ -12127,6 +12490,7 @@
     {
         "Id": 65033,
         "Priority": 65033,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎胜利结算",
         "GuideType": 1,
         "ConditionId": [
@@ -12141,6 +12505,7 @@
     {
         "Id": 65034,
         "Priority": 65034,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎事件选择1-3",
         "GuideType": 1,
         "ConditionId": [
@@ -12155,6 +12520,7 @@
     {
         "Id": 65035,
         "Priority": 65035,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎商店升级1-6",
         "GuideType": 1,
         "ConditionId": [
@@ -12170,6 +12536,7 @@
     {
         "Id": 65036,
         "Priority": 65036,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎商店辅助机卡1-4",
         "GuideType": 1,
         "ConditionId": [
@@ -12185,6 +12552,7 @@
     {
         "Id": 65037,
         "Priority": 65037,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎自动释放2-2",
         "GuideType": 1,
         "ConditionId": [
@@ -12200,6 +12568,7 @@
     {
         "Id": 65038,
         "Priority": 65038,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎失败结算",
         "GuideType": 1,
         "ConditionId": [
@@ -12214,6 +12583,7 @@
     {
         "Id": 65039,
         "Priority": 65039,
+        "Ignore": 1,
         "Desc": "v4.8 大巴扎商店配件卡4-15",
         "GuideType": 1,
         "ConditionId": [
@@ -12229,6 +12599,7 @@
     {
         "Id": 65041,
         "Priority": 65041,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -12242,6 +12613,7 @@
     {
         "Id": 65042,
         "Priority": 65042,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王5011战斗",
         "GuideType": 1,
         "ConditionId": [
@@ -12256,6 +12628,7 @@
     {
         "Id": 65043,
         "Priority": 65043,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王5012详情",
         "GuideType": 1,
         "ConditionId": [
@@ -12270,6 +12643,7 @@
     {
         "Id": 65044,
         "Priority": 65044,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王5012战斗",
         "GuideType": 1,
         "ConditionId": [
@@ -12284,6 +12658,7 @@
     {
         "Id": 65045,
         "Priority": 65045,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王5013详情",
         "GuideType": 1,
         "ConditionId": [
@@ -12298,6 +12673,7 @@
     {
         "Id": 65046,
         "Priority": 65046,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王5021详情",
         "GuideType": 1,
         "ConditionId": [
@@ -12312,6 +12688,7 @@
     {
         "Id": 65047,
         "Priority": 65047,
+        "Ignore": 1,
         "Desc": "v4.8 忽忽破坏王5023战斗",
         "GuideType": 1,
         "ConditionId": [
@@ -12326,6 +12703,7 @@
     {
         "Id": 65051,
         "Priority": 65051,
+        "Ignore": 1,
         "Desc": "v4.8 好感剧情送阿德莱德",
         "GuideType": 1,
         "ConditionId": [
@@ -12353,6 +12731,7 @@
     {
         "Id": 65111,
         "Priority": 65111,
+        "Ignore": 1,
         "Desc": "v4.9 界限构解主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -12366,6 +12745,7 @@
     {
         "Id": 65112,
         "Priority": 65112,
+        "Ignore": 1,
         "Desc": "v4.9 界限构解配平",
         "GuideType": 1,
         "ConditionId": [
@@ -12379,6 +12759,7 @@
     {
         "Id": 65113,
         "Priority": 65113,
+        "Ignore": 1,
         "Desc": "v4.9 界限构解困难模式",
         "GuideType": 1,
         "ConditionId": [
@@ -12393,6 +12774,7 @@
     {
         "Id": 65120,
         "Priority": 65120,
+        "Ignore": 1,
         "Desc": "v4.9 通天塔主界面",
         "GuideType": 1,
         "ConditionId": [
@@ -12406,6 +12788,7 @@
     {
         "Id": 65121,
         "Priority": 65121,
+        "Ignore": 1,
         "Desc": "v4.9 通天塔制作流程",
         "GuideType": 1,
         "ConditionId": [
@@ -12417,8 +12800,23 @@
         "GroupId": 65121
     },
     {
-        "Id": 65122,
+        "Id": 65123,
         "Priority": 65122,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔快速完成",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800
+        ],
+        "CompleteId": 65123,
+        "ActiveUi": "UiSkyTowerCommon",
+        "GroupId": 65123
+    },
+    {
+        "Id": 65122,
+        "Priority": 65123,
+        "Ignore": 1,
         "Desc": "v4.9 通天塔采购酬宾流程",
         "GuideType": 1,
         "ConditionId": [
@@ -12431,23 +12829,24 @@
         "GroupId": 65122
     },
     {
-        "Id": 65123,
-        "Priority": 65123,
+        "Id": 65133,
+        "Priority": 65124,
         "Ignore": 1,
-        "Desc": "v4.9 通天塔快速完成",
+        "Desc": "v4.9 通天塔产线趋势",
         "GuideType": 1,
         "ConditionId": [
             862112,
-            774800
+            774800,
+            863277
         ],
-        "CompleteId": 65123,
-        "ActiveUi": "UiSkyTowerWork",
-        "CheckNodeActive": "PanelBtnExpedite",
-        "GroupId": 65123
+        "CompleteId": 65133,
+        "ActiveUi": "UiSkyTowerCommon",
+        "GroupId": 65133
     },
     {
         "Id": 65124,
-        "Priority": 65124,
+        "Priority": 65125,
+        "Ignore": 1,
         "Desc": "v4.9 通天塔大楼升级",
         "GuideType": 1,
         "ConditionId": [
@@ -12460,9 +12859,71 @@
         "GroupId": 65124
     },
     {
+        "Id": 65134,
+        "Priority": 65126,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔新订单任务",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            863276
+        ],
+        "CompleteId": 65134,
+        "ActiveUi": "UiSkyTowerCommon",
+        "GroupId": 65134
+    },
+    {
+        "Id": 65131,
+        "Priority": 65127,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔引导员工升级",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            863275,
+            863276
+        ],
+        "CompleteId": 65131,
+        "ActiveUi": "UiSkyTowerCommon",
+        "GroupId": 65131
+    },
+    {
+        "Id": 65132,
+        "Priority": 65128,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔员工升级",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800
+        ],
+        "CompleteId": 65132,
+        "ActiveUi": "UiSkyTowerCook",
+        "GroupId": 65132
+    },
+    {
+        "Id": 65135,
+        "Priority": 65129,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔订单页面更改",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            863278
+        ],
+        "CompleteId": 65135,
+        "ActiveUi": "UiSkyTowerWork",
+        "CheckNodeActive": "PanelBtnExpedite",
+        "GroupId": 65135
+    },
+    {
         "Id": 65125,
-        "Priority": 65125,
-        "Desc": "v4.9 通天塔二层比安卡上阵",
+        "Priority": 65130,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔二层比安卡上阵（废弃）",
         "GuideType": 1,
         "ConditionId": [
             862112,
@@ -12474,9 +12935,25 @@
         "GroupId": 65125
     },
     {
+        "Id": 65126,
+        "Priority": 65131,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔六层卡穆",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            863273
+        ],
+        "CompleteId": 65126,
+        "ActiveUi": "UiSkyTowerUnlockFood|UiSkyTowerCommon",
+        "GroupId": 65126
+    },
+    {
         "Id": 65130,
-        "Priority": 65126,
-        "Desc": "v4.9 通天塔比安卡换位",
+        "Priority": 65132,
+        "Ignore": 1,
+        "Desc": "v4.9 通天塔卡穆换位",
         "GuideType": 1,
         "ConditionId": [
             862112,
@@ -12488,22 +12965,8 @@
         "GroupId": 65130
     },
     {
-        "Id": 65126,
-        "Priority": 65127,
-        "Desc": "v4.9 通天塔六层",
-        "GuideType": 1,
-        "ConditionId": [
-            862112,
-            774800,
-            863273
-        ],
-        "CompleteId": 65126,
-        "ActiveUi": "UiSkyTowerUnlockFood",
-        "GroupId": 65126
-    },
-    {
         "Id": 65127,
-        "Priority": 65128,
+        "Priority": 65133,
         "Ignore": 1,
         "Desc": "v4.9 通天塔八层",
         "GuideType": 1,
@@ -12518,13 +12981,14 @@
     },
     {
         "Id": 65128,
-        "Priority": 65129,
+        "Priority": 65134,
         "Ignore": 1,
-        "Desc": "v4.9 通天塔指定工位",
+        "Desc": "v4.9 通天塔十一层指定工位",
         "GuideType": 1,
         "ConditionId": [
             862112,
-            774800
+            774800,
+            863279
         ],
         "CompleteId": 65128,
         "ActiveUi": "UiSkyTowerCommon",
@@ -12532,7 +12996,7 @@
     },
     {
         "Id": 65129,
-        "Priority": 65130,
+        "Priority": 65135,
         "Ignore": 1,
         "Desc": "v4.9 通天塔建筑订单",
         "GuideType": 1,
@@ -12543,5 +13007,166 @@
         "CompleteId": 65129,
         "ActiveUi": "UiSkyTowerCommon",
         "GroupId": 65129
+    },
+    {
+        "Id": 65200,
+        "Priority": 65200,
+        "Ignore": 1,
+        "Desc": "v7.0 引导七周年主界面调整",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            863287,
+            860701
+        ],
+        "CompleteId": 65200,
+        "ActiveUi": "UiMain",
+        "GroupId": 65200
+    },
+    {
+        "Id": 65211,
+        "Priority": 65211,
+        "Desc": "v7.0 relink教学关",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800
+        ],
+        "CompleteId": 65211,
+        "ActiveUi": "UiDlcRelinkRoom",
+        "GroupId": 65211
+    },
+    {
+        "Id": 65212,
+        "Priority": 65212,
+        "Desc": "v7.0 relink房间界面",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            864027,
+            863291
+        ],
+        "CompleteId": 65212,
+        "ActiveUi": "UiDlcRelinkRoom",
+        "GroupId": 65212
+    },
+    {
+        "Id": 65213,
+        "Priority": 65213,
+        "Desc": "v7.0 relink角色界面",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800
+        ],
+        "CompleteId": 65213,
+        "ActiveUi": "UiDlcRelinkCharacter",
+        "GroupId": 65213
+    },
+    {
+        "Id": 65214,
+        "Priority": 65214,
+        "Desc": "v7.0 relink装备",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            864025
+        ],
+        "CompleteId": 65214,
+        "ActiveUi": "UiDlcRelinkRoom",
+        "GroupId": 65214
+    },
+    {
+        "Id": 65215,
+        "Priority": 65215,
+        "Desc": "v7.0 relink潜能",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            864026
+        ],
+        "CompleteId": 65215,
+        "ActiveUi": "UiDlcRelinkRoom|UiDlcRelinkRoom",
+        "GroupId": 65215
+    },
+    {
+        "Id": 65216,
+        "Priority": 65216,
+        "Desc": "v7.0 relink深数作战",
+        "GuideType": 1,
+        "ConditionId": [
+            862112,
+            774800,
+            863291,
+            864023
+        ],
+        "CompleteId": 65216,
+        "ActiveUi": "UiDlcRelinkRoom",
+        "GroupId": 65216
+    },
+    {
+        "Id": 65221,
+        "Priority": 65221,
+        "Ignore": 1,
+        "Desc": "v7.0 跑马2.0主界面",
+        "GuideType": 1,
+        "ConditionId": [
+            774800,
+            863112,
+            863288
+        ],
+        "CompleteId": 65221,
+        "ActiveUi": "UiRaceMain",
+        "GroupId": 65221
+    },
+    {
+        "Id": 65222,
+        "Priority": 65222,
+        "Ignore": 1,
+        "Desc": "v7.0 跑马2.0应援界面",
+        "GuideType": 1,
+        "ConditionId": [
+            774800,
+            863112,
+            863288
+        ],
+        "CompleteId": 65222,
+        "ActiveUi": "UiRacePredict|UiRacePopupEventRecordToday",
+        "GroupId": 65222
+    },
+    {
+        "Id": 65223,
+        "Priority": 65223,
+        "Ignore": 1,
+        "Desc": "v7.0 跑马2.0赛程（主界面触发）",
+        "GuideType": 1,
+        "ConditionId": [
+            774800,
+            863112,
+            863288,
+            863289
+        ],
+        "CompleteId": 65223,
+        "ActiveUi": "UiRaceMain",
+        "GroupId": 65223
+    },
+    {
+        "Id": 65224,
+        "Priority": 65224,
+        "Ignore": 1,
+        "Desc": "v7.0 跑马2.0任务（主界面触发）",
+        "GuideType": 1,
+        "ConditionId": [
+            774800,
+            863112,
+            863288,
+            863290
+        ],
+        "CompleteId": 65224,
+        "ActiveUi": "UiRaceMain",
+        "GroupId": 65224
     }
 ]

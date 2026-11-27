@@ -70,6 +70,27 @@ XMineSweepingManagerCreator = function()
         return MineSweepingGameData
     end
     
+    ---指定活动的通关进度。
+    function XMineSweepingManager.GetActivityStageProgress(activityId)
+        if MineSweepingGameData.ActivityId ~= activityId then
+            return 0, 0
+        end
+        local current, total = 0, 0
+        -- 关卡按章节保存，直接遍历当前活动已有的关卡对象。
+        for _, chapterId in ipairs(MineSweepingGameData:GetChapterIds()) do
+            local chapter = MineSweepingGameData:GetChapterEntityById(chapterId)
+            if chapter then
+                for _, stage in pairs(chapter:GetStageEntityDic()) do
+                    total = total + 1
+                    if stage:IsFinish() then
+                        current = current + 1
+                    end
+                end
+            end
+        end
+        return current, total
+    end
+
     function XMineSweepingManager.GetMineSweepingActivityId()
         return MineSweepingGameData:GetActivityId()
     end

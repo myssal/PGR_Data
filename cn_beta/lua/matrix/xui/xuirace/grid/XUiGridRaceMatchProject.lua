@@ -8,8 +8,7 @@ local MatchState = XEnumConst.Race.MatchState
 function XUiGridRaceMatchProject:OnStart(guessId)
     self._GuessId = guessId
     self._GuessCfg = self._Control:GetRaceGuessById(guessId)
-    self._MatchData = self._Control:GetMatchGuessData()
-    
+
     self.TxtName.text = self._GuessCfg.Name
     self.ImgIcon:SetRawImage(XDataCenter.ItemManager.GetItemIcon(self.Parent._ActivityConfig.ItemId))
     self.TxtNum.text = self._GuessCfg.RewardNum
@@ -27,14 +26,14 @@ function XUiGridRaceMatchProject:UpdateView()
     
     if state == MatchState.Guess then
         self:NormalPredict()
-    elseif self._MatchData:IsWaitOpen(self._GuessId) then --等待开奖
+    elseif self._Control:IsPredictWaitOpen(nil, self._GuessId) then --等待开奖
         if mineGuessId then
             self:NormalPredict()
         else
             self:NotPredict()
         end
     else
-        if self._MatchData:IsPredictSuccess(self._GuessId) then
+        if self._Control:IsPredictSuccess(nil, self._GuessId) then
             self:PredictSuccess()
         else
             self:PredictFail()
@@ -57,7 +56,7 @@ function XUiGridRaceMatchProject:NormalPredict()
     self.PanelResult.gameObject:SetActiveEx(false)
     self.PanelDetail.gameObject:SetActiveEx(false)
     self.ImgMask.gameObject:SetActiveEx(false)
-    self.GridProject:ShowReddot(not self._MatchData:IsPredict(self._GuessId))
+    self.GridProject:ShowReddot(not self._Control:IsPredict(nil, self._GuessId))
 end
 
 ---预测已结束+未预测
@@ -124,13 +123,13 @@ end
 
 function XUiGridRaceMatchProject:OnBtnClick()
     local state = self.Parent._MatchState
-    local isPredict = self._MatchData:IsPredict(self._GuessId)
+    local isPredict = self._Control:IsPredict(nil, self._GuessId)
 
     if state == MatchState.Guess then
         self._Control:RequestGlobalRoundSupportRate(function()
-            XLuaUiManager.Open("UiRacePredict", nil, true, self._GuessId)
+            XLuaUiManager.Open("UiRacePredict", nil, self._GuessId)
         end)
-    elseif self._MatchData:IsWaitOpen(self._GuessId) then
+    elseif self._Control:IsPredictWaitOpen(nil, self._GuessId) then
         if isPredict then
             self._Control:OpenTip("RaceMatchGuessTip2") --请等待开奖
         else

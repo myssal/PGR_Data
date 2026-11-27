@@ -6,14 +6,27 @@ local XUiGridWheelChairManualPassportGrid = require("XUi/XUiWheelchairManual/UiP
 ---@class XUiPanelWheelChairManualPassportPanel:XUiNode
 local XUiPanelWheelChairManualPassportPanel = XClass(XUiNode, "XUiPanelWheelChairManualPassportPanel")
 
+local RewardSlot = {
+    Common = 1,   -- 基础协议原奖励
+    Senior = 2,   -- 进阶协议原奖励
+    Addition = 3, -- 基础协议附加奖励
+}
+
+local TimedRewardSlots = { RewardSlot.Common, RewardSlot.Addition }
+
 ---@param rootUi XLuaUi
 function XUiPanelWheelChairManualPassportPanel:OnStart(rootUi)
     self.RootUi = rootUi
+    -- 普通奖励、进阶奖励不显示限时标签
+    self.TagLimitedTimeReward1.gameObject:SetActiveEx(false)
+    self.TagLimitedTimeReward2.gameObject:SetActiveEx(false)
+
+    -- 附加奖励标签先隐藏，展示对应奖励时再决定是否打开
+    self.TagLimitedTimeReward3.gameObject:SetActiveEx(false)
     self:InitRightGrids()
     self:InitDynamicList()
     self:InitData()
     self._ActivityId = self._Control:GetCurActivityId()
-    self.GridObjs = {}
 
     for i = 1, 10 do
         local manualUi = self['Manual'..i]
@@ -26,10 +39,13 @@ function XUiPanelWheelChairManualPassportPanel:OnStart(rootUi)
     end
 
     self.BtnSeniorUnlockLeftGrid.CallBack = handler(self, self.OnBuyClick)
+    self.TxtSeniorLimited.text = XMVCA.XWheelchairManual:GetWheelchairManualConfigString("BpLimitedTag")
 end
 
 function XUiPanelWheelChairManualPassportPanel:OnEnable()
-    self:Refresh()
+    self._RewardTimeStates = self._Control:GetBPRewardTimeStates()
+    local startIndex = self:GetFirstCanReceiveRewardIndex() or math.max(1, self._Control:GetBpLevel())
+    self:Refresh(startIndex)
     XEventManager.AddEventListener(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_PASSPORTLIST, self.Refresh, self)
 end
 
@@ -39,14 +55,14 @@ end
 
 function XUiPanelWheelChairManualPassportPanel:InitRightGrids()
     self.RightGrids = {}
-    for i = 1, 3 do
-        self.RightGrids[i] = XUiGridCommon.New(self.RootUi, self["GridCommonRight" .. i])
+    for _, uiIndex in pairs(RewardSlot) do
+        self.RightGrids[uiIndex] = XUiGridCommon.New(self.RootUi, self["GridCommonRight" .. uiIndex])
     end
 end
 
 function XUiPanelWheelChairManualPassportPanel:InitData()
     self._CommonRewardCfgIds = self._Control:GetCurActivityCommanManualRewardCfgIds()
-    self._SeniorRewardCfgIds = self._Control:GetCurActivitySeniorManualRewardCfgIds()
+    self.DynamicTable:SetDataSource(self._CommonRewardCfgIds)
 end
 
 function XUiPanelWheelChairManualPassportPanel:InitDynamicList()
@@ -60,8 +76,8 @@ function XUiPanelWheelChairManualPassportPanel:InitDynamicList()
     self.DynamicTableOffsetIndex = math.floor(panelWidth / gridWidth / 2)
 end
 
-function XUiPanelWheelChairManualPassportPanel:Refresh()
-    self:UpdateDynamicTable()
+function XUiPanelWheelChairManualPassportPanel:Refresh(startIndex)
+    self:UpdateDynamicTable(startIndex)
     self:UpdateLeftGrid()
     -- 刷新列表，表示列表里道具的可领取状态可能有变化，同时需要刷新一键领取按钮的显示
     self.Parent:RefreshBtnRecieveAllState()
@@ -90,92 +106,124 @@ function XUiPanelWheelChairManualPassportPanel:UpdateRightGrid()
     self:_UpdatePermitPanel(targetLevel)
 end
 
+function XUiPanelWheelChairManualPassportPanel:GetFirstCanReceiveRewardIndex()
+    local agency = XMVCA.XWheelchairManual
+    local manualId = self.Parent:GetSelectedSeniorManualId()
+    local seniorUnlocked = self._Control:CheckManualIsUnlocked(manualId)
+
+    for index, commonRewardCfgId in ipairs(self._CommonRewardCfgIds) do
+        if agency:CheckManualRewardCanGet(commonRewardCfgId) then
+            return index
+        end
+
+        if seniorUnlocked then
+            local seniorRewardCfgId = self._Control:GetManualRewardCfgId(manualId, index)
+            if XTool.IsNumberValid(seniorRewardCfgId) and agency:CheckManualRewardCanGet(seniorRewardCfgId) then
+                return index
+            end
+        end
+    end
+end
+
 --刷新物品格子
 function XUiPanelWheelChairManualPassportPanel:_UpdatePermitPanel(level)
+    self._RewardEndTimes = {}
+    -- 先清理上一次预览的显示
+    for _, uiIndex in pairs(RewardSlot) do
+        self["PanelPermit" .. uiIndex].gameObject:SetActiveEx(false)
+        self:SetGridCommonPermitEffectActive(uiIndex, false)
+    end
+    self:RefreshRewardTime(XTime.GetServerNowTimestamp())
+
     if not XTool.IsNumberValid(level) then
         return
     end
-    
-    -- 显示普通手册奖励
-    local nextUiIndex = self:_ShowRewardGoodsList(1, self._CommonRewardCfgIds[level], true, level)
-    -- 显示高级手册奖励
-    nextUiIndex = self:_ShowRewardGoodsList(nextUiIndex, self._SeniorRewardCfgIds[level], false, level)
 
-    -- 隐藏剩余的奖励
-    for i = nextUiIndex, nextUiIndex + 10 do
-        local go = self["PanelPermit" .. i]
-        if go then
-            go.gameObject:SetActiveEx(false)
-        else
-            break
+    -- 基础协议：普通奖励和附加奖励分别展示
+    local commonRewardCfgId = self._CommonRewardCfgIds[level]
+    local commonEntries = self._Control:GetBPRewardEntries(commonRewardCfgId)
+
+    for _, entry in ipairs(commonEntries) do
+        if entry.IsInTime then
+            local slot = entry.IsAddition and RewardSlot.Addition or RewardSlot.Common
+
+            self:_ShowRewardEntry(slot, commonRewardCfgId, entry, true, level)
+        end
+    end
+
+    -- 当前选中的进阶协议：展示原奖励
+    local manualId = self.Parent:GetSelectedSeniorManualId()
+    local seniorRewardCfgId = self._Control:GetManualRewardCfgId(manualId, level)
+    local seniorEntries = self._Control:GetBPRewardEntries(seniorRewardCfgId)
+
+    for _, entry in ipairs(seniorEntries) do
+        if not entry.IsAddition and entry.IsInTime then
+            self:_ShowRewardEntry(RewardSlot.Senior, seniorRewardCfgId, entry, false, level)
         end
     end
 end
 
-function XUiPanelWheelChairManualPassportPanel:_ShowRewardGoodsList(uiIndex, rewardCfgId, isCommon, level)
-    local rewardId = self._Control:GetBPRewardIdById(rewardCfgId)
-    local primeList = self._Control:GetBPIsDisplaysById(rewardCfgId)
-    local grid
-
-    local rewardGoodsList = XRewardManager.GetRewardList(rewardId)
-    local isUnLock = isCommon and true or self._Control:GetIsSeniorManualUnLock()
-
-    local isReceiveReward = self._Control:CheckManualRewardIsGet(rewardCfgId)
-    local isCanReceiveReward = (not isReceiveReward) and (level <= self._Control:GetBpLevel()) and isUnLock
-
-    for i, rewardData in ipairs(rewardGoodsList) do
-        grid = self.GridObjs[uiIndex]
-        if self["GridCommonRight" .. uiIndex] and not grid then
-            grid = XUiGridCommon.New(self.RootUi, self["GridCommonRight" .. uiIndex])
-            self.GridObjs[uiIndex] = grid
-        end
-
-        if XTool.IsNumberValid(rewardData) then
-            if not isReceiveReward and isCanReceiveReward then
-                grid:SetClickCallback(function() self:GridOnClick(isCommon) end)
-                self:SetGridCommonPermitEffectActive(uiIndex, true)
-            else
-                grid:AutoAddListener()
-                self:SetGridCommonPermitEffectActive(uiIndex, false)
-            end
-
-            grid:Refresh(rewardData)
-            grid.GameObject:SetActive(true)
-        else
-            grid.GameObject:SetActive(false)
-        end
-
-        --已领取标志
-        local getUi = self["ImgGetOutRight" .. uiIndex]
-        if getUi then
-            getUi.gameObject:SetActiveEx(isReceiveReward or false)
-        end
-
-        --未解锁标志
-        local lockUi = self["ImgLockingRight" .. uiIndex]
-        if lockUi then
-            lockUi.gameObject:SetActiveEx(not isUnLock)
-
-            local canvasGroup = self["GridCommonPermitCanvasGroup" .. uiIndex]
-            if canvasGroup then
-                canvasGroup.alpha = isUnLock and 1 or 0.5   --未解锁时半透明
-            end
-        end
-
-        --贵重奖励
-        local isPrimeReward = table.contains(primeList, i)
-
-        local primeUi = self["RImgIsPrimeReward" .. uiIndex]
-        if primeUi then
-            primeUi.gameObject:SetActiveEx(isPrimeReward)
-        end
-
-        uiIndex = uiIndex + 1
+function XUiPanelWheelChairManualPassportPanel:_ShowRewardEntry(uiIndex, rewardCfgId, entry, isCommon, level)
+    local rewardGoodsList = XRewardManager.GetRewardList(entry.RewardId)
+    if XTool.IsTableEmpty(rewardGoodsList) then
+        return
     end
 
-    return uiIndex
+    local grid = self.RightGrids[uiIndex]
+    local manualId = self.Parent:GetSelectedSeniorManualId()
+    local isUnlocked = isCommon or self._Control:CheckManualIsUnlocked(manualId)
+    local isReceived = entry.IsReceived
+
+    local canReceive = isUnlocked and level <= self._Control:GetBpLevel() and entry.IsInTime and not isReceived
+
+    grid:Refresh(rewardGoodsList[1])
+    grid.GameObject:SetActiveEx(true)
+    self["PanelPermit" .. uiIndex].gameObject:SetActiveEx(true)
+
+    if canReceive then
+        grid:SetClickCallback(function()
+            -- 点击时再检查一次，避免显示后奖励刚好过期
+            if not XMVCA.XWheelchairManual:CheckInTime(entry.TimeId) then
+                self:UpdateRightGrid()
+                return
+            end
+
+            self:GridOnClick(isCommon)
+        end)
+    else
+        grid:AutoAddListener()
+    end
+
+    self:SetGridCommonPermitEffectActive(uiIndex, canReceive)
+    self["ImgGetOutRight" .. uiIndex].gameObject:SetActiveEx(isReceived)
+    self["ImgLockingRight" .. uiIndex].gameObject:SetActiveEx(not isUnlocked)
+
+    -- 沿用原奖励的贵重奖励标记
+    local primeList = self._Control:GetBPIsDisplaysById(rewardCfgId) or table.empty
+    local isPrimeReward = not entry.IsAddition and table.contains(primeList, 1)
+
+    self["RImgIsPrimeReward" .. uiIndex].gameObject:SetActiveEx(isPrimeReward)
+
+    -- 原奖励、附加奖励分别使用自己的时间配置
+    if uiIndex == RewardSlot.Common or uiIndex == RewardSlot.Addition then
+        self._RewardEndTimes[uiIndex] = XTool.IsNumberValid(entry.TimeId) and XFunctionManager.GetEndTimeByTimeId(entry.TimeId) or 0
+        self:RefreshRewardTime(XTime.GetServerNowTimestamp())
+    end
 end
 
+function XUiPanelWheelChairManualPassportPanel:RefreshRewardTime(now)
+    local endTimes = self._RewardEndTimes or table.empty
+
+    for _, uiIndex in ipairs(TimedRewardSlots) do
+        local leftTime = (endTimes[uiIndex] or 0) - now
+        local showTime = leftTime > 0
+
+        self["TagLimitedTimeReward" .. uiIndex].gameObject:SetActiveEx(showTime)
+        if showTime then
+            self["TxtLimitedTimeReward" .. uiIndex].text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+        end
+    end
+end
 function XUiPanelWheelChairManualPassportPanel:SetGridCommonPermitEffectActive(index, isActive)
     local effectObj = self["GridCommonPermitEffect" .. index]
     if effectObj then
@@ -184,26 +232,49 @@ function XUiPanelWheelChairManualPassportPanel:SetGridCommonPermitEffectActive(i
 end
 
 function XUiPanelWheelChairManualPassportPanel:UpdateLeftGrid()
-    -- 普通手册
+    local agency = XMVCA.XWheelchairManual
+    local manualId = self.Parent:GetSelectedSeniorManualId()
+    local hasManual = XTool.IsNumberValid(manualId)
+    local purchased = self._Control:CheckManualIsUnlocked(manualId)
+    local delisted = agency:CheckSeniorManualDelistedForPlayer(manualId)
+    local showLimited,_ = agency:GetSeniorManualBuyCountdown(manualId)
+    
     self.TxtCommonNameLeftGrid.text = self._Control:GetManualName(self._Control:GetCurActivityCommanManualId())
-    -- 高级手册
-    local isUnLock = self._Control:GetIsSeniorManualUnLock()
-    self.TxtSeniorNameLeftGrid.text = self._Control:GetManualName(self._Control:GetCurActivitySeniorManualId())
-    self.ImgSeniorLockLeftGrid.gameObject:SetActiveEx(not isUnLock)
-    self.BtnSeniorUnlockLeftGrid.gameObject:SetActiveEx(true)
-    self.BtnSeniorUnlockLeftGrid:SetDisable(isUnLock)
+    self.TxtSeniorNameLeftGrid.text = self._Control:GetManualName(manualId)
+    local icon = self._Control:GetManualBpIcon(manualId)
+    local showIcon = not string.IsNilOrEmpty(icon)
+    self.RImgIcon2.gameObject:SetActiveEx(showIcon)
+    if showIcon then
+        self.RImgIcon2:SetRawImage(icon)
+    end
+    
+    self.ImgSeniorLockLeftGrid.gameObject:SetActiveEx(hasManual and not purchased)
+    self.TagSeniorLimited.gameObject:SetActiveEx(showLimited)
+    
+    self.BtnSeniorUnlockLeftGrid.gameObject:SetActiveEx(hasManual)
+    
+    --策划要已下架的时候也可以点 显示已下架文案
+    self.BtnSeniorUnlockLeftGrid:SetDisable(purchased,true)
+    
+    local textKey = delisted and "BpSaleEndedLabel" or "BpUnlockLabel"
+    
+    local text = agency:GetWheelchairManualConfigString(textKey)
+    self.TxtSeniorUnlockNormal.text = text
+    self.TxtSeniorUnlockPress.text = text
 end
 
-function XUiPanelWheelChairManualPassportPanel:UpdateDynamicTable()
-    self.DynamicTable:SetDataSource(self._CommonRewardCfgIds)
-    self.DynamicTable:ReloadDataASync(self._Control:GetBpLevel())
+function XUiPanelWheelChairManualPassportPanel:UpdateDynamicTable(startIndex)
+    self.DynamicTable:ReloadDataSync(startIndex)
 end
 
 function XUiPanelWheelChairManualPassportPanel:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_INIT then
 
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        grid:Refresh(index, self._CommonRewardCfgIds[index], self._SeniorRewardCfgIds[index])
+        local manualId = self.Parent:GetSelectedSeniorManualId()
+        local seniorRewardCfgId = self._Control:GetManualRewardCfgId(manualId, index)
+        
+        grid:Refresh(index, self._CommonRewardCfgIds[index], seniorRewardCfgId, manualId)
         self:UpdateRightGrid()
     end
 end
@@ -211,7 +282,8 @@ end
 function XUiPanelWheelChairManualPassportPanel:GridOnClick(isCommon)
     if XMVCA.XWheelchairManual:CheckManualAnyRewardCanGet() then
         XDataCenter.ItemManager.SetAutoGiftRewardShowLock(true)
-        XMVCA.XWheelchairManual:RequestWheelchairManualGetManualReward(isCommon and self._Control:GetCurActivityCommanManualId() or self._Control:GetCurActivitySeniorManualId(), function(success, rewardGoodsList)
+        -- 0 表示领取基础协议及所有已购买进阶协议的可领奖励
+        XMVCA.XWheelchairManual:RequestWheelchairManualGetManualReward(0, function(success, rewardGoodsList)
             if success then
                 self:Refresh()
                 self._Control:ShowRewardList(rewardGoodsList)
@@ -223,9 +295,44 @@ function XUiPanelWheelChairManualPassportPanel:GridOnClick(isCommon)
 end
 
 function XUiPanelWheelChairManualPassportPanel:OnBuyClick()
-    XLuaUiManager.Open('UiWheelChairManualPopupPassportCard')
-    if self.Parent.RefreshBtnBuyReddot then
-        self.Parent:RefreshBtnBuyReddot()
+    self.Parent:OnBuyClick()
+end
+
+function XUiPanelWheelChairManualPassportPanel:OnRewardTimeTick()
+    local agency = XMVCA.XWheelchairManual
+    local now = XTime.GetServerNowTimestamp()
+    local hasChanged = false
+
+    for timeId, oldInTime in pairs(self._RewardTimeStates or table.empty) do
+        local isInTime = agency:CheckInTime(timeId)
+        if oldInTime ~= isInTime then
+            self._RewardTimeStates[timeId] = isInTime
+            hasChanged = true
+        end
+    end
+
+    -- 中间奖励列表
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        if hasChanged then
+            grid:UpdatePermitPanel()
+        else
+            grid:RefreshRewardTime(now)
+        end
+    end
+
+    -- 右侧奖励预览
+    if hasChanged then
+        self:UpdateRightGrid()
+    elseif self.PanelRewardRight.gameObject.activeSelf then
+        self:RefreshRewardTime(now)
+    end
+
+    -- 时间范围变化可能影响一键领取和红点
+    if hasChanged then
+        self.Parent:RefreshBtnRecieveAllState()
+
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_MAINLEFTENTRANCE_REDDOT)
     end
 end
 

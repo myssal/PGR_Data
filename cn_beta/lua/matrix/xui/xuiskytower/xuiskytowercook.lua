@@ -2,6 +2,11 @@ local XUiButtonLongClick = require("XUi/XUiCommon/XUiButtonLongClick")
 local XUiCommonRollingNumber = require("XUi/XUiCommon/XUiCommonRollingNumber")
 local XUiGridSkyTowerSkillItem = require("XUi/XUiSkyTower/XUiGrid/XUiGridSkyTowerSkillItem")
 local XUiGridSkyTowerCookRole = require("XUi/XUiSkyTower/XUiGrid/XUiGridSkyTowerCookRole")
+local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
+
+local GRID_ENABLE_INTERVAL = 50 -- 毫秒
+local ROLE_MASK_KEY = "XUiSkyTowerCookRoleGridEnable"
+local SKILL_MASK_KEY = "XUiSkyTowerCookSkillGridEnable"
 
 ---@class XUiSkyTowerCook : XLuaUi 角色弹窗
 ---@field private _Control XSkyTowerControl
@@ -11,6 +16,10 @@ local XUiSkyTowerCook = XLuaUiManager.Register(XLuaUi, "UiSkyTowerCook")
 
 --region 生命周期
 function XUiSkyTowerCook:OnAwake()
+    ---@type XUiStaggerInvoker
+    self.RoleStaggerInvoker = XUiStaggerInvoker.New(self, GRID_ENABLE_INTERVAL, handler(self, self.OnCookGridEnable), nil, nil, ROLE_MASK_KEY)
+    ---@type XUiStaggerInvoker
+    self.SkillStaggerInvoker = XUiStaggerInvoker.New(self, GRID_ENABLE_INTERVAL, handler(self, self.OnCookGridEnable), nil, nil, SKILL_MASK_KEY)
     self.GridRole.gameObject:SetActiveEx(false)
     self.BtnTabSkill.gameObject:SetActiveEx(false)
     self.GridSkill.gameObject:SetActiveEx(false)
@@ -54,23 +63,33 @@ function XUiSkyTowerCook:OnStart(characterId)
 end
 
 function XUiSkyTowerCook:OnEnable()
+    if self._DetailCharacterId == self.CurSelectRoleId then
+        self:RefreshDetails()
+    end
     if XTool.IsNumberValid(self.CurSelectFloorGroupTabIndex) then
-        self:SetupDynamicTable()
+        self:SetupDynamicTable(true)
     else
-        local floorGroupId = 1
+        local floorGroupId
         if XTool.IsNumberValid(self.LocateCharacterId) then
             floorGroupId = self._Control:GetCharacterFloorGroup(self.LocateCharacterId)
+        else
+            floorGroupId = self._Control:GetCurFloorGroupId()
         end
         self.PanelTabArea:SelectIndex(floorGroupId)
     end
 end
 
 function XUiSkyTowerCook:OnDisable()
+    self._PlayRoleGridEnable = nil
+    self:ResetCookGridEnable()
     self:ResetLongClick()
     self:StopLevelRoll()
 end
 
 function XUiSkyTowerCook:OnDestroy()
+    self._PlayRoleGridEnable = nil
+    self.RoleStaggerInvoker:Reset()
+    self.SkillStaggerInvoker:Reset()
     self.LevelRoll = nil
     if self.LongClick then
         self.LongClick:Destroy()
@@ -146,12 +165,13 @@ function XUiSkyTowerCook:OnSelectFloorGroupTab(tabIndex)
         return
     end
     self.CurSelectFloorGroupTabIndex = tabIndex
-    self:SetupDynamicTable()
+    self:SetupDynamicTable(true)
+    self:PlayAnimation("QieHuan")
 end
 
 function XUiSkyTowerCook:OnSelectSkillTag(tabIndex)
     self.CurSelectSkillTagIndex = self.CurSelectSkillTagIndex ~= tabIndex and tabIndex or 0
-    self:SetupDynamicTable()
+    self:SetupDynamicTable(true)
 end
 --endregion
 
@@ -197,7 +217,9 @@ function XUiSkyTowerCook:GetCharacterDataList()
     return list
 end
 
-function XUiSkyTowerCook:SetupDynamicTable()
+function XUiSkyTowerCook:SetupDynamicTable(isPlayGridEnable)
+    self:ResetRoleGridEnable()
+    self._PlayRoleGridEnable = isPlayGridEnable
     self.CharacterDataList = self:GetCharacterDataList()
     self.CurSelectRoleGrid = nil
     local isEmpty = XTool.IsTableEmpty(self.CharacterDataList)
@@ -208,6 +230,7 @@ function XUiSkyTowerCook:SetupDynamicTable()
         self.EmptyState.gameObject:SetActiveEx(isEmpty)
     end
     if isEmpty then
+        self._PlayRoleGridEnable = nil
         self.DynamicTable:Clear()
         self:ClearDetails()
         return
@@ -235,6 +258,11 @@ function XUiSkyTowerCook:OnDynamicTableEvent(event, index, grid)
         end
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
         self:RefreshDetails()
+        if self._PlayRoleGridEnable then
+            self._PlayRoleGridEnable = nil
+            self:PlayRoleGridEnable()
+            self:PlaySkillGridEnable()
+        end
     end
 end
 
@@ -249,13 +277,59 @@ function XUiSkyTowerCook:OnSelectRole(grid)
         self.CurSelectRoleGrid:SetSelect(false)
     end
     grid:SetSelect(true)
-
-    self:PlayAnimation("QieHuan")
     self.CurSelectRoleGrid = grid
     self.CurSelectRoleId = characterId
 
     self:RefreshDetails()
+    self:PlaySkillGridEnable()
     self.PanelLbEx.horizontalNormalizedPosition = 0
+end
+
+function XUiSkyTowerCook:ResetCookGridEnable()
+    self:ResetRoleGridEnable()
+    self:ResetSkillGridEnable()
+end
+
+function XUiSkyTowerCook:ResetRoleGridEnable()
+    self.RoleStaggerInvoker:Reset()
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grid:ResetGridEnableAnimation()
+    end
+end
+
+function XUiSkyTowerCook:ResetSkillGridEnable()
+    self.SkillStaggerInvoker:Reset()
+    for _, grid in ipairs(self.SkillGridList or {}) do
+        grid:ResetGridEnableAnimation()
+    end
+end
+
+function XUiSkyTowerCook:PlayRoleGridEnable()
+    local grids = {}
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grids[#grids + 1] = grid
+    end
+    table.sort(grids, function(a, b)
+        return a.Index < b.Index
+    end)
+    self.RoleStaggerInvoker:Play(grids)
+end
+
+function XUiSkyTowerCook:PlaySkillGridEnable()
+    local grids = {}
+    for _, grid in ipairs(self.SkillGridList) do
+        if grid.GameObject.activeInHierarchy then
+            grids[#grids + 1] = grid
+        end
+    end
+    self.SkillStaggerInvoker:Play(grids)
+end
+
+---@param grid XUiGridSkyTowerCookRole|XUiGridSkyTowerSkillItem
+function XUiSkyTowerCook:OnCookGridEnable(grid)
+    if grid.GameObject.activeInHierarchy then
+        grid:PlayAnimation("GridEnable")
+    end
 end
 
 -- 刷新当前选中的成员格子
@@ -266,7 +340,8 @@ function XUiSkyTowerCook:RefreshSelectGrid()
     if not self:IsCharacterInList(self.CurSelectRoleId) then
         return
     end
-    self.CurSelectRoleGrid:Refresh(self.CurSelectRoleId)
+    self.CurSelectRoleGrid:RefreshInfo()
+    self.CurSelectRoleGrid:RefreshTags()
 end
 
 -- 选中角色在列表中的下标，无选中时定位到首个
@@ -299,6 +374,7 @@ end
 
 --region 角色信息
 function XUiSkyTowerCook:ClearDetails()
+    self:ResetSkillGridEnable()
     self:ResetLongClick()
     self.PendingLevel = nil
     self._DetailCharacterId = 0
@@ -415,6 +491,7 @@ function XUiSkyTowerCook:RefreshSkillBtnList()
     self.ImgSkillDescBg.gameObject:SetActiveEx(not isEmpty)
     self.PanelTabSkill.gameObject:SetActiveEx(not isEmpty)
     if isEmpty then
+        self:ResetSkillGridEnable()
         self.CurSelectSkillBtnIndex = 0
         self.CurSelectSkillId = 0
         self.TxtSkillDesc.text = ""
@@ -486,11 +563,13 @@ end
 
 function XUiSkyTowerCook:RefreshSkillInfo()
     self.TxtSkillDesc.text = self._Control:GetCharacterSkillDesc(self:GetDisplaySkillId())
+    self.TxtSkillDesc:ForcePopulateIcons()
     self:RefreshSkillProducts()
 end
 
 -- 刷新当前技能的擅长物品加成列表
 function XUiSkyTowerCook:RefreshSkillProducts()
+    self:ResetSkillGridEnable()
     if self.IsUniversal or not XTool.IsNumberValid(self.CurSelectSkillId) then
         self:HideAllGrids(self.SkillGridList)
         return
@@ -657,10 +736,10 @@ function XUiSkyTowerCook:RefreshConsumeText(targetLevel)
     local coinId = XMVCA.XSkyTower.ItemId.SkyTowerUpgradeCoin
     local price = self:GetLevelUpCost(targetLevel)
     local ownCount = self._Control:GetItemCount(coinId)
-    self.TxtConsume.text = ownCount
+    self.TxtConsume.text = self._Control:GetLargeNumber(ownCount)
     local color = self._Control:GetClientConfigValue("StaffUpgradeCoinEnoughColor", ownCount >= price and 1 or 2)
     self.TxtConsume.color = XUiHelper.Hexcolor2Color(color)
-    self.TxtPrice.text = "/" .. price
+    self.TxtPrice.text = "/" .. self._Control:GetLargeNumber(price)
 end
 
 ---@return boolean
@@ -682,7 +761,9 @@ end
 
 ---@param targetLevel number
 function XUiSkyTowerCook:RequestLevelUp(targetLevel)
-    self._Control:RequestLevelUpStaff(self.CurSelectRoleId, targetLevel, nil, handler(self, self.RefreshDetails))
+    self._Control:RequestLevelUpStaff(self.CurSelectRoleId, targetLevel, function()
+        self:PlayAnimation("FxLevelup")
+    end, handler(self, self.RefreshDetails))
 end
 --endregion
 

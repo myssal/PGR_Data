@@ -46,8 +46,12 @@ function XUiPanelRecommendComboPackage:SetData(data, skipFunc, buyFinished)
     end
 
     -- 跳转其实是通过BtnBuy，而不是BtnHelp，目前的BtnHelp是无反应的
+    -- 埋点：注入详情计时回调（序=按钮位序 1..4）
+    -- 宿主无 TrackHelper 时传 nil（grid 侧 SetTrackInfo 接收方对回调已判空）
+    local trackReportFunc = self.RootUi.TrackHelper and self.RootUi.TrackHelper:GetReportFunc()
     ---@type XUiPanelRecommendComboPackageGrid
     self._BtnGiftBuy1 = XUiPanelRecommendComboPackageGrid.New(self.BtnGiftBuy1, self, self.BuyFinished, self.SkipFunc)
+    self._BtnGiftBuy1:SetTrackInfo(trackReportFunc, 1)
     self._BtnGiftBuy1:Update(firstUiData)
     if firstUiData.Discount and firstUiData.Discount > 0 then
         self.TxtDiscount.gameObject:SetActiveEx(true)
@@ -64,6 +68,7 @@ function XUiPanelRecommendComboPackage:SetData(data, skipFunc, buyFinished)
             if not XTool.UObjIsNil(btn) then
                 local gridName = "_BtnGiftBuy" .. i
                 self[gridName] = self[gridName] or XUiPanelRecommendComboPackageGrid.New(btn, self, self.BuyFinished, self.SkipFunc)
+                self[gridName]:SetTrackInfo(trackReportFunc, i)
                 self[gridName]:Update(firstUiData.SubDatas[i - 1])
             else
                 -- 美术去掉按钮，但是没有删除引用导致的报错，兼容一下

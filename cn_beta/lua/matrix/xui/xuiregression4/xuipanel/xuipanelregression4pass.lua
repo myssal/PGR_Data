@@ -180,6 +180,10 @@ function XUiPanelRegression4Pass:CalcFillAmount(index)
     end
 
     local prevS = levelInfos[index - 1].TotalExp
+    -- 最后一格没有后半程：达标即满格
+    if index == #levelInfos and points >= s then
+        return 1
+    end
     local half = (s - prevS) / 2
     if half <= 0 then
         return points >= s and 1 or 0
@@ -192,6 +196,9 @@ end
 
 ---大奖预览：显示滚动可视范围外下一个含大奖的挡位，全部展示后显示最后一个
 function XUiPanelRegression4Pass:RefreshPreview()
+    if not self.PreviewGrid:IsValid() then
+        return
+    end
     local primeIndex = self:GetNextPrimeIndex()
     if not primeIndex then
         return

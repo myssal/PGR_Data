@@ -4,6 +4,7 @@ local XUiObtain = require("XUi/XUiObtain/XUiObtain")
 local XUiSignCard = require("XUi/XUiSignIn/XUiSignCard")
 
 function XUiSignCardPopup:OnAwake()
+    self.IsSkip = false
     self:RegisterUiEvents()
 end
 
@@ -23,6 +24,17 @@ function XUiSignCardPopup:OnStart()
     end
 
     self:Refresh()
+end
+
+function XUiSignCardPopup:OnDestroy()
+    -- 关闭后继续打脸队列；充值流程也会打开本界面，故仅在队列中续队
+    if self.IsSkip then
+        return
+    end
+    local autoWindow = XDataCenter.AutoWindowManager
+    if autoWindow and autoWindow.IsRunning and autoWindow.IsRunning() then
+        autoWindow.NextAutoWindow()
+    end
 end
 
 function XUiSignCardPopup:OnEnable()
@@ -104,6 +116,8 @@ local ON_SIGNCARD_POPUP_INTERACTIVE_ARG_TARGET_TYPE_DEFAULT = "2"
 function XUiSignCardPopup:OnBtnContinueClick()
     self:Record(ON_SIGNCARD_POPUP_INTERACTIVE_ARG_TARGET_TYPE_CONTINUE)
 
+    -- 跳转充值界面，不再续队
+    self.IsSkip = true
     XUiSignCard.GotoPurchaseUi(
         self,
         function()

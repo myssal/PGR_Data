@@ -85,7 +85,15 @@ function XSkyTowerControl:GetTaskDescWithProgress(taskId)
     local progress = ""
     local taskLocalData = self:GetTaskLocalData(taskId)
     if taskLocalData then
-        progress = string.format("(%s/%s)", taskLocalData.Schedule, taskLocalData.Result)
+        -- 本地进度可能先于完成状态超过目标，展示时截断，不改动任务累计数据
+        local result = taskLocalData.Result
+        local schedule = taskLocalData.IsAchieved and result or math.min(taskLocalData.Schedule, result)
+        local taskType = XMVCA.XSkyTower.PerformTaskType
+        if taskLocalData.TaskType == taskType.GainGold or taskLocalData.TaskType == taskType.GainGoldSpeed then
+            schedule = self:GetLargeNumber(schedule)
+            result = self:GetLargeNumber(result)
+        end
+        progress = string.format("(%s/%s)", schedule, result)
     end
     return string.format("%s %s", XTaskConfig.GetTaskCfgById(taskId).Desc, progress)
 end
@@ -98,10 +106,14 @@ function XSkyTowerControl:GetTaskDescWithProgressRich(taskId)
     local taskLocalData = self:GetTaskLocalData(taskId)
     if taskLocalData then
         local schedule, result = taskLocalData.Schedule, taskLocalData.Result
-        if schedule >= result then
-            progress = string.format("<color=#%s>(%s/%s)</color>", finishColor, schedule, result)
+        local taskType = XMVCA.XSkyTower.PerformTaskType
+        local isLargeNumber = taskLocalData.TaskType == taskType.GainGold or taskLocalData.TaskType == taskType.GainGoldSpeed
+        local scheduleTxt = isLargeNumber and self:GetLargeNumber(schedule) or schedule
+        local resultTxt = isLargeNumber and self:GetLargeNumber(result) or result
+        if taskLocalData.IsAchieved or schedule >= result then
+            progress = string.format("<color=#%s>(%s/%s)</color>", finishColor, resultTxt, resultTxt)
         else
-            progress = string.format("(%s/%s)", schedule, result)
+            progress = string.format("(%s/%s)", scheduleTxt, resultTxt)
         end
     end
     return string.format("%s %s", XTaskConfig.GetTaskCfgById(taskId).Desc, progress)
@@ -124,11 +136,17 @@ function XSkyTowerControl:GetWorkOrderDescList(maxCount, floorId)
     }
     local performs = {}
     for _, info in pairs(self._Model:GetPerformInfos() or table.empty) do
-        --只展示已解锁且尚未结算的事件/订单，排除未开始和已结算状态
-        if not self:IsPerformShow(info.PerformId) then
+        -- 仅展示开放时间内的进行中任务，已达成但未交付的任务仍保留
+        if not self:IsOnGoing(info.PerformId) or not self:CheckPerformInTime(info.PerformId) then
             goto continue
         end
         local config = self._Model:GetPerformConfig(info.PerformId)
+        -- 前置条件全部满足即可显示，不要求已进行对话
+        for _, conditionId in ipairs(config.UnlockConditionIds) do
+            if not XConditionManager.CheckCondition(conditionId) then
+                goto continue
+            end
+        end
         local priority = typePriority[config.Type]
         if priority and self:GetFloorGroupIdByFloorId(config.FloorId) == groupId and not XTool.IsTableEmpty(config.TaskIds) then
             performs[#performs + 1] = {

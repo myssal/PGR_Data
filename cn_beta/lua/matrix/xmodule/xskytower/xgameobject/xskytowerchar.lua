@@ -7,16 +7,15 @@ local XSkyTowerIScene = require("XModule/XSkyTower/XGameObject/XSkyTowerIScene")
 ---@field _Input XGoInputHandler
 ---@field _BubbleOffset UnityEngine.Vector3 气泡偏移
 ---@field _Agent BehaviorTree.XAgent
----@field _ReferenceCount number 引用计数
 ---@field _EffectLoader XUiLoadPrefab
 ---@field _IsShowDelayBubble boolean
 ---@field _IsDoLoadBehaviour boolean
 ---@field _MoveSpeed number 移动速度
 ---@field _MoveAgent XMoveAgent
 ---@field _FloorId number 所在楼层
+---@field _NpcLoader XSkyTowerNpcLoader
+---@field _ModelEntry XSkyTowerNpcModelEntry 当前持有的模型及资源引用
 local XSkyTowerChar = XClass(XSkyTowerIScene, "XSkyTowerChar")
-
-local ResourceUnloadTime = 10000 --延时销毁
 
 ---@param root UnityEngine.Transform 父节点
 ---@param id number 对象Id
@@ -25,9 +24,10 @@ function XSkyTowerChar:OnInit(root, id, floorId)
     self._FloorId = floorId or 0
     XSkyTowerIScene.OnInit(self, root, id)
     self._Id = id
-    self._ReferenceCount = 0
     self._BubbleOffset = XMVCA.XSkyTower:StrPos2Vector3(self._Model:GetClientConfigValue("CharacterProperty", 2))
     self:InitData()
+    self._NpcLoader = self._OwnControl:GetNpcLoader()
+    self._NpcLoader:RegisterCharacter(self)
 end
 
 function XSkyTowerChar:Init()
@@ -40,24 +40,58 @@ function XSkyTowerChar:InitData()
 end
 
 function XSkyTowerChar:Born(bornCb)
-    local exist = self:Exist()
-    --存在 且 显示
-    if exist and not self:IsHide() then
-        if bornCb then bornCb() end
+    if self:IsReleased() then
         return
     end
-    self._ReferenceCount = self._ReferenceCount + 1
-    if exist then
+    if self:Exist() then
         self:Show()
-        if bornCb then bornCb() end
+        --Show会播放行为树，可能触发角色退场，所以需要再判断一次Exist
+        if bornCb and self:Exist() then
+            bornCb()
+        end
         return
     end
-
-    if self:IsLoading() then
-        return
-    end
-    
+    self._Hidden = false
     self:Load(bornCb)
+end
+
+---加载资源
+---@param onLoadCb function 加载成功回调
+function XSkyTowerChar:Load(onLoadCb)
+    self._NpcLoader:LoadCharacter(self, onLoadCb)
+end
+
+function XSkyTowerChar:IsLoading()
+    return self._NpcLoader ~= nil and self._NpcLoader:IsCharacterLoading(self)
+end
+
+---@param entry XSkyTowerNpcModelEntry
+function XSkyTowerChar:BindModel(entry)
+    self._ModelVersion = (self._ModelVersion or 0) + 1
+    self._ModelEntry = entry
+    self._GameObject = entry.GameObject
+    self._Transform = entry.GameObject.transform
+    self._ResPath = entry.ResPath
+    self:ResetTransform()
+    self._GameObject.name = self:GetObjName()
+    self:OnLoadSuccess()
+    if self._ModelEntry ~= entry or self:IsReleased() then
+        return
+    end
+    if self:CanShowModel() then
+        self._GameObject:SetActiveEx(true)
+        if not XTool.UObjIsNil(self._Animator) then
+            local positionX, positionY, positionZ = self._Transform:GetPosition()
+            local rotationX, rotationY, rotationZ = self._Transform:GetLocalRotation()
+            local scaleX, scaleY, scaleZ = self._Transform:GetLocalScale()
+            self._Animator:Rebind()
+            -- Rebind 不改变父节点，恢复本次业务初始化的站位、本地旋转和缩放。
+            self._Transform:SetPosition(positionX, positionY, positionZ)
+            self._Transform:SetLocalRotation(rotationX, rotationY, rotationZ)
+            self._Transform:SetLocalScale(scaleX, scaleY, scaleZ)
+        end
+        self:PlayBehaviour()
+    end
 end
 
 function XSkyTowerChar:CheckAfterLoad()
@@ -68,22 +102,7 @@ function XSkyTowerChar:CheckAfterLoad()
 end
 
 function XSkyTowerChar:Dispose()
-    if not self:Exist() then
-        self._ReferenceCount = 0
-        return
-    end
-    self._ReferenceCount = self._ReferenceCount - 1
-    self:Hide()
-    self:StopDelayTimer()
-    self.DelayTimer = XScheduleManager.ScheduleOnce(self._DelayReleaseCb, ResourceUnloadTime)
-end
-
-function XSkyTowerChar:StopDelayTimer()
-    if not self.DelayTimer then
-        return
-    end
-    XScheduleManager.UnSchedule(self.DelayTimer)
-    self.DelayTimer = nil
+    self:Release()
 end
 
 function XSkyTowerChar:DisposeImmediately()
@@ -91,63 +110,98 @@ function XSkyTowerChar:DisposeImmediately()
 end
 
 function XSkyTowerChar:OnLoadSuccess()
+    local entry = self._ModelEntry
     --动画
     self._Animator = self._GameObject:GetComponent(typeof(CS.UnityEngine.Animator))
     if not self._Model or not self:CheckAfterLoad() then
         self:Release()
         return
     end
-    -- 加载自定义状态机
-    local path = self:GetControllerPath()
-    if not string.IsNilOrEmpty(path) then
-        local loader = self._OwnControl:GetLoader()
-        local asset = loader:Load(path)
-        if not asset then
-            XLog.Error(string.format("%s:角色状态机加载失败, 路径: %s", self:GetCharTypeDesc(), path))
-            return
-        end
-        
-        self._CtrlPath = path
-        self._Animator.runtimeAnimatorController = asset
-    end
+    -- 资源由共用加载器持有，角色只负责绑定动画组件。
     self._ActionDurationCache = nil
-    --取消动画自带的位移
-    self._Animator.applyRootMotion = false
-    --不可见时跳过重定向、IK 和骨骼 Transform 写入，状态机仍更新
-    self._Animator.cullingMode = CS.UnityEngine.AnimatorCullingMode.CullUpdateTransforms
-    self._EffectLoader = self._GameObject:GetComponent(typeof(CS.XUiLoadPrefab))
+    if not XTool.UObjIsNil(self._Animator) then
+        if entry.Controller then
+            self._Animator.runtimeAnimatorController = entry.Controller
+        end
+        self._Animator.enabled = true
+        self._Animator.applyRootMotion = false
+        self._Animator.cullingMode = CS.UnityEngine.AnimatorCullingMode.CullUpdateTransforms
+    end
+    -- 回池时旧特效组件会被销毁，不重新获取同帧仍待销毁的组件。
+    if not entry.Initialized then
+        self._EffectLoader = self._GameObject:GetComponent(typeof(CS.XUiLoadPrefab))
+    end
     --行为树代理
     self._Agent = self._GameObject:GetComponent(typeof(CS.BehaviorTree.XAgent))
     if not self._Agent then
         self._Agent = self._GameObject:AddComponent(typeof(CS.BehaviorTree.XAgent))
+    end
+    if not self._Agent.Proxy or self._Agent.ProxyType ~= "SkyTowerChar" then
         self._Agent.ProxyType = "SkyTowerChar"
         self._Agent:InitProxy()
     end
+    entry.AgentProxy = self._Agent.Proxy
+    self._Agent.enabled = true
     self._Agent.Proxy.LuaAgentProxy:SetRole(self)
-    --是否需要点击
-    if self:IsNeedClick() then
-        --设置层级，点击生效
-        self._GameObject:SetLayerRecursively(CS.UnityEngine.LayerMask.NameToLayer(LayerMaskName.Npc))
-        self._Input = self._GameObject:GetComponent(typeof(CS.XGoInputHandler))
-        if not self._Input then
-            self._Input = self._GameObject:AddComponent(typeof(CS.XGoInputHandler))
-        end
-        self._Input:AddPointerClickListener(handler(self, self.OnClick))
-    end
-    --处理旋转/位移/缩放
+    self:InitModelInput(entry)
+    entry.Initialized = true
     self:InitCharTransform()
-    --订单NPC、演员等可能直接使用预制体自带的移动组件，也要统一关闭角色碰撞。
-    self:TryAddNavMeshAgent(true)
-    --处理阴影
-    --CS.XMaterialContainerHelper.SetCharacterShadowVolumeEnable(self._GameObject, false)
-    --CS.XShadowHelper.AddShadow(self._GameObject, true)
+    if XTool.UObjIsNil(self._MoveAgent) then
+        self:TryAddNavMeshAgent(true)
+    end
+end
 
-    self._DelayReleaseCb = handler(self, self.DelayRelease)
-
-    self:PlayBehaviour()
-
-    if self:IsHideWhenStopBusiness() and not self:GetRoom():IsInBusinessScene() then
-        self:Hide()
+---点击组件和原始层级随模型复用，只有点击类型变化时才切换层级。
+---@param entry XSkyTowerNpcModelEntry
+function XSkyTowerChar:InitModelInput(entry)
+    local needClick = self:IsNeedClick()
+    local input = entry.Input
+    if not entry.InputInitialized or (input and XTool.UObjIsNil(input)) or (needClick and not input) then
+        input = self._GameObject:GetComponent(typeof(CS.XGoInputHandler))
+        if needClick and XTool.UObjIsNil(input) then
+            input = self._GameObject:AddComponent(typeof(CS.XGoInputHandler))
+        end
+        if input ~= entry.Input then
+            -- 组件被外部销毁、替换时，需要给新组件重新注册监听。
+            entry.ClickHandler = nil
+        end
+        entry.Input = input
+        entry.InputInitialized = true
+    end
+    self._Input = input
+    if needClick then
+        if not entry.Layers then
+            entry.Layers = {}
+            local transforms = self._GameObject:GetComponentsInChildren(typeof(CS.UnityEngine.Transform), true)
+            for i = 0, transforms.Length - 1 do
+                local obj = transforms[i].gameObject
+                entry.Layers[obj] = obj.layer
+            end
+        end
+        if not entry.ClickLayerApplied then
+            self._GameObject:SetLayerRecursively(CS.UnityEngine.LayerMask.NameToLayer(LayerMaskName.Npc))
+            entry.ClickLayerApplied = true
+        end
+        if not entry.ClickHandler then
+            -- 每个模型只注册一次，只转发给当前持有者，不捕获旧角色。
+            entry.ClickHandler = function(...)
+                local owner = entry.Owner
+                if owner and owner._ModelEntry == entry and not owner:IsReleased() and owner:Exist() and not owner:IsHide() and owner:IsNeedClick() then
+                    owner:OnClick(...)
+                end
+            end
+            self._Input:AddPointerClickListener(entry.ClickHandler)
+        end
+    elseif entry.ClickLayerApplied then
+        for obj, layer in pairs(entry.Layers) do
+            if not XTool.UObjIsNil(obj) then
+                obj.layer = layer
+            end
+        end
+        entry.ClickLayerApplied = false
+    end
+    if not XTool.UObjIsNil(self._Input) then
+        self._Input.enabled = needClick
     end
 end
 
@@ -156,13 +210,108 @@ function XSkyTowerChar:IsHideWhenStopBusiness()
 end
 
 function XSkyTowerChar:Release()
-    if not string.IsNilOrEmpty(self._CtrlPath) then
-        local loader = self._OwnControl:GetLoader()
-        loader:Unload(self._CtrlPath)
-        self._CtrlPath = nil
+    if self:IsReleased() then
+        return
     end
-    XSkyTowerIScene.Release(self)
-    
+    self:OnRelease()
+    if self._OwnControl then
+        self._OwnControl:RemoveEntity(self)
+    end
+    self._OwnControl = nil
+end
+
+function XSkyTowerChar:OnRelease()
+    if self._Released then
+        return
+    end
+    self._Released = true
+    self._NpcLoader:UnregisterCharacter(self)
+    self:RemoveEvent()
+end
+
+function XSkyTowerChar:IsReleased()
+    return self._Released or not self._OwnControl
+end
+
+---持续一段时间不可见，将角色模型加入对象池
+function XSkyTowerChar:ReleaseToPool(skipBusinessCallback)
+    self._NpcLoader:ReleaseCharacterModel(self, skipBusinessCallback)
+end
+
+---模型归还前只清理角色自身的表现绑定，不操作队列和对象池。
+---@param entry XSkyTowerNpcModelEntry
+function XSkyTowerChar:UnbindModel(entry)
+    if self._ModelEntry ~= entry then
+        return
+    end
+    local agent = self._Agent
+    local tree = not XTool.UObjIsNil(agent) and agent.BTree or entry.BehaviorTree
+    entry.BehaviorTree = nil
+    -- 先保存清理信息，隐藏气泡等外部回调报错时，销毁路径仍能回收行为树。
+    entry.RecycleAgent = agent
+    entry.RecycleTree = tree
+    if not XTool.UObjIsNil(agent) then
+        -- 先暂停，避免当前 Dispose 节点退出前把节点代理回收。
+        agent.enabled = false
+        agent.BTree = nil
+    end
+    self:StopBubbleTimers()
+    if self:Exist() then
+        self:DoHideBubble()
+        self:DoStopMove()
+        self._GameObject:SetActiveEx(false)
+    end
+    if not XTool.UObjIsNil(self._MoveAgent) then
+        self._MoveAgent.enabled = false
+    end
+    if not XTool.UObjIsNil(self._Animator) then
+        self._Animator.enabled = false
+    end
+    if not XTool.UObjIsNil(self._Input) then
+        self._Input.enabled = false
+    end
+    self:DoDestroyEffect()
+    self:ClearModelReferences(entry)
+end
+
+-- 模型最终销毁时才释放 Agent 桥接；入池期间保留它供下次绑定使用。
+function XSkyTowerChar:ReleaseModelAgent(entry)
+    local proxy = entry.AgentProxy
+    entry.AgentProxy = nil
+    if proxy then
+        local luaAgent = proxy.LuaAgentProxy
+        if luaAgent then
+            luaAgent:SetRole(nil)
+            luaAgent.Agent = nil
+            luaAgent.AgentProxy = nil
+            proxy.LuaAgentProxy = nil
+        end
+        proxy.BTAgent = nil
+    end
+end
+
+function XSkyTowerChar:ResetPooledModel(entry)
+    local agent, tree = entry.RecycleAgent, entry.RecycleTree
+    entry.RecycleAgent = nil
+    entry.RecycleTree = nil
+    if tree then
+        CS.BehaviorTree.XBehaviorTreeManager.Instance:DisableBehaviorTree(tree)
+    end
+    if not XTool.UObjIsNil(agent) then
+        agent:ClearVarDic()
+        if agent.Proxy and agent.Proxy.LuaAgentProxy then
+            agent.Proxy.LuaAgentProxy:SetRole(nil)
+        end
+    end
+end
+
+---只清理 Lua 绑定；组件解绑异常时也必须断开旧模型引用。
+function XSkyTowerChar:ClearModelReferences(entry)
+    if self._ModelEntry ~= entry then
+        return
+    end
+    self._ModelVersion = (self._ModelVersion or 0) + 1
+    self._ModelEntry = nil
     self._Animator = nil
     self._ActionDurationCache = nil
     self._Input = nil
@@ -172,33 +321,74 @@ function XSkyTowerChar:Release()
     self._EffectPath = nil
     self._EffectTransform = nil
     self._MoveAgent = nil
-
-    self._ReferenceCount = 0
+    self._GameObject = nil
+    self._Transform = nil
+    self._ResPath = nil
     self._IsShowDelayBubble = false
-    
-    self:StopDelayTimer()
+    self._IsDoLoadBehaviour = false
+end
+
+function XSkyTowerChar:OnModelPooled()
 end
 
 function XSkyTowerChar:Hide()
+    self._Hidden = true
     XSkyTowerIScene.Hide(self)
+    self:StopBubbleTimers()
     self:DoHideBubble()
     self._IsDoLoadBehaviour = false
 end
 
-function XSkyTowerChar:DelayRelease()
+function XSkyTowerChar:Show()
+    if self:IsReleased() then
+        return
+    end
+    self._Hidden = false
     if not self:Exist() then
-        return
+        self:Load()
+    elseif self:IsHide() and self:CanShowModel() then
+        self:InitCharTransform()
+        self._GameObject:SetActiveEx(true)
+        self:PlayBehaviour()
     end
-    --还有引用，不销毁
-    if self._ReferenceCount > 0 then
-        return
+end
+
+function XSkyTowerChar:IsHide()
+    return not self:Exist() or not self._GameObject.activeInHierarchy
+end
+
+function XSkyTowerChar:IsHiddenForFocus()
+    return false
+end
+
+function XSkyTowerChar:CanShowModel()
+    if self:IsReleased() or self._Hidden or self:IsHiddenForFocus() then
+        return false
     end
-    
-    self:Release()
+    local room = self:GetRoom()
+    return room and room:Exist() and (not self:IsHideWhenStopBusiness() or room:IsInBusinessScene())
+end
+
+---返回固定出生挂点，不随模型移动或回池切换检测位置。
+---@return UnityEngine.Transform|nil
+function XSkyTowerChar:GetVisibilityTransform()
+    return nil
+end
+
+---没有场景挂点时，由子类提供出生点世界坐标，加载器缓存为独立 Transform。
+---@return number|nil x
+---@return number|nil y
+---@return number|nil z
+function XSkyTowerChar:GetVisibilityPosition()
+    return nil
 end
 
 function XSkyTowerChar:GetControllerPath()
-    return ""
+    return self._Model:GetNpcControllerUrl(self:GetNpcId())
+end
+
+function XSkyTowerChar:GetAssetPath()
+    return self._Model:GetNpcModelUrl(self:GetNpcId())
 end
 
 --Debug 输出, 不用于实际业务
@@ -221,12 +411,64 @@ function XSkyTowerChar:PlayBehaviour()
     XLog.Error("子类未实现该方法")
 end
 
+---切换行为树时保留旧树到下一帧，等当前节点退出后断开桥接引用。
+---@param behaviorId string
+function XSkyTowerChar:PlayBehaviorId(behaviorId)
+    local agent = self._Agent
+    if XTool.UObjIsNil(agent) then
+        return
+    end
+    local oldTree = agent.BTree
+    local entry = self._ModelEntry
+    local isDebug = CS.XApplication.Debug
+    local logUid, logCount, luaMemoryBefore
+    if isDebug then
+        local now = CS.UnityEngine.Time.realtimeSinceStartup
+        local lastBehaviorId = self._BehaviorLogId
+        local interval = self._BehaviorLogTime and now - self._BehaviorLogTime or -1
+        logUid = self:GetUid()
+        logCount = (self._BehaviorLogCount or 0) + 1
+        -- 播放可能同步重入，只保存标量，并在调用前更新计数。
+        self._BehaviorLogId = behaviorId
+        self._BehaviorLogTime = now
+        self._BehaviorLogCount = logCount
+        XLog.Debug(string.format("[XSkyTowerChar:PlayBehaviorId][Begin] uid=%s char=%s id=%s floor=%s modelVersion=%s call=%d "
+                .. "behavior=%s lastBehavior=%s sameId=%s interval=%.3fs frame=%d oldTreeExists=%s luaKB=%.1f",
+            tostring(logUid), tostring(self:GetObjName()), tostring(self._Id), tostring(self._FloorId), tostring(self._ModelVersion), logCount,
+            tostring(behaviorId), tostring(lastBehaviorId), tostring(lastBehaviorId == behaviorId), interval,
+            CS.UnityEngine.Time.frameCount, tostring(oldTree ~= nil), collectgarbage("count")))
+        -- 在入口日志之后采样，减少日志自身分配对本次增量的干扰，不主动触发 GC。
+        luaMemoryBefore = collectgarbage("count")
+    end
+    local ok, err = pcall(XLuaBehaviorManager.PlayId, behaviorId, agent)
+    if self._ModelEntry == entry and entry and not XTool.UObjIsNil(agent) then
+        entry.BehaviorTree = agent.BTree
+    end
+    -- 同步退场的树由模型回收流程先 OnRecycle，再清理，不能提前清空节点。
+    if oldTree and (not entry or entry.RecycleTree ~= oldTree)
+            and (XTool.UObjIsNil(agent) or agent.BTree ~= oldTree) then
+        self._NpcLoader:RetireBehaviorTree(oldTree)
+    end
+    if isDebug then
+        local newTree = not XTool.UObjIsNil(agent) and agent.BTree or nil
+        local luaMemoryAfter = collectgarbage("count")
+        -- 入口 XLog.Debug 已包含 Lua 调用栈，结果只输出一行；播放后模型可能已解绑。
+        CS.XLog.Debug(string.format("[XSkyTowerChar:PlayBehaviorId][End] uid=%s call=%d behavior=%s ok=%s "
+                .. "treeChanged=%s newTreeExists=%s modelChanged=%s luaKB=%.1f deltaKB=%.1f",
+            tostring(logUid), logCount, tostring(behaviorId), tostring(ok), tostring(oldTree ~= newTree),
+            tostring(newTree ~= nil), tostring(self._ModelEntry ~= entry), luaMemoryAfter, luaMemoryAfter - luaMemoryBefore))
+    end
+    if not ok then
+        error(err)
+    end
+end
+
 function XSkyTowerChar:ChangeState(state)
 end
 
 --播放动画
 function XSkyTowerChar:DoAction(actionId, needFadeCross, crossDuration)
-    if not self:Exist() then
+    if not self:Exist() or XTool.UObjIsNil(self._Animator) then
         return
     end
     if needFadeCross then
@@ -242,6 +484,9 @@ function XSkyTowerChar:DoActionIndex(index, needFadeCross, crossDuration)
 end
 
 function XSkyTowerChar:CheckPlayRepeat(index, isRequireRepeat)
+    if not self:Exist() or XTool.UObjIsNil(self._Animator) then
+        return false
+    end
     if isRequireRepeat then
         return true
     end
@@ -266,6 +511,9 @@ function XSkyTowerChar:GetActionId(index)
 end
 
 function XSkyTowerChar:GetActionDuration(index)
+    if not self:Exist() or XTool.UObjIsNil(self._Animator) then
+        return 0
+    end
     local actionId = self:GetActionId(index)
     if string.IsNilOrEmpty(actionId) then
         return 0
@@ -322,26 +570,38 @@ end
 --- 延时弹出气泡
 ---@param delay number 毫秒
 function XSkyTowerChar:DoRandomBubbleDelay(delay)
-    --上次的正在展示
-    if self:IsShowDelayBubble() then
+    if self:IsShowDelayBubble() or not self:Exist() or self:IsHide() then
         return
     end
-    
-    if not self._RandomBubbleHandler then
-        self._RandomBubbleHandler = function()
-            if not self:Exist() then
+    local version = self._ModelVersion
+    self._IsShowDelayBubble = true
+    self._BubbleTimer = XScheduleManager.ScheduleOnce(function()
+        if self:IsReleased() or self._ModelVersion ~= version then
+            return
+        end
+        self._BubbleTimer = nil
+        self:DoRandomBubble()
+        self._HideBubbleTimer = XScheduleManager.ScheduleOnce(function()
+            if self:IsReleased() or self._ModelVersion ~= version then
                 return
             end
-            
-            self:DoRandomBubble()
-            XScheduleManager.ScheduleOnce(function() 
-                self:DoHideBubble()
-                self._IsShowDelayBubble = false
-            end, self._BubbleDuration * XScheduleManager.SECOND)
-        end
+            self._HideBubbleTimer = nil
+            self:DoHideBubble()
+            self._IsShowDelayBubble = false
+        end, (self._BubbleDuration or 0) * XScheduleManager.SECOND)
+    end, delay)
+end
+
+function XSkyTowerChar:StopBubbleTimers()
+    if self._BubbleTimer then
+        XScheduleManager.UnSchedule(self._BubbleTimer)
+        self._BubbleTimer = nil
     end
-    self._IsShowDelayBubble = true
-    XScheduleManager.ScheduleOnce(self._RandomBubbleHandler, delay)
+    if self._HideBubbleTimer then
+        XScheduleManager.UnSchedule(self._HideBubbleTimer)
+        self._HideBubbleTimer = nil
+    end
+    self._IsShowDelayBubble = false
 end
 
 function XSkyTowerChar:IsShowDelayBubble()
@@ -376,6 +636,9 @@ end
 
 --随机寻路
 function XSkyTowerChar:DoFindRandomPoint()
+    if not self:Exist() or XTool.UObjIsNil(self._Agent) then
+        return
+    end
     local point = self:GetRandomPoint()
     self._Agent:SetVarDicByKey("TargetPosition", point)
 end
@@ -390,7 +653,7 @@ function XSkyTowerChar:DoStopMove()
     if not self:Exist() then
         return
     end
-    if not self._MoveAgent then
+    if XTool.UObjIsNil(self._MoveAgent) then
         return
     end
     
@@ -399,6 +662,10 @@ end
 
 function XSkyTowerChar:GetId()
     return self._Id
+end
+
+function XSkyTowerChar:GetNpcId()
+    XLog.Error("子类未重写GetNpcId方法")
 end
 
 --加载特效
@@ -512,6 +779,7 @@ function XSkyTowerChar:TryAddNavMeshAgent(onlyIfExists)
     --采样距离小于半层高；只容忍本层地板附近的烘焙高度误差。
     agent.NavMeshSampleDistance = math.min(1, floorHeight * 0.45)
     agent.MaxGroundHeightDifference = math.min(0.5, floorHeight * 0.25)
+    agent.enabled = true
     self._MoveAgent = agent
 end
 
@@ -522,7 +790,7 @@ end
 
 function XSkyTowerChar:GetRoom()
     local floorId = self:GetFloorId()
-    return self._OwnControl:GetRoom(floorId)
+    return self._OwnControl and self._OwnControl:GetRoom(floorId)
 end
 
 return XSkyTowerChar

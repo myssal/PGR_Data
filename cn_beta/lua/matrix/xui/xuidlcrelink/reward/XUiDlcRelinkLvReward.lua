@@ -19,8 +19,7 @@ function XUiDlcRelinkLvReward:OnAwake()
     end)
 end
 
-function XUiDlcRelinkLvReward:OnStart()
-    -- 设置自动关闭
+function XUiDlcRelinkLvReward:OnStart(defaultType)
     self:SetAutoCloseInfo(self._Control:GetActivityEndTime(), function(isClose)
         if isClose then
             self._Control:HandleActivityEnd()
@@ -30,10 +29,26 @@ function XUiDlcRelinkLvReward:OnStart()
     self.CurSelectIndex = 0
     self.DefaultSelectIndex = nil
     self:InitBtnTab()
+
+    -- 不传参数时沿用原来的默认页签。
+    if not defaultType then
+        return
+    end
+
+    -- 选择指定类型下的第一个子页签。
+    local targetIndex
+    for index, configId in pairs(self.TabIndexToConfigId) do
+        if self._Control:GetShopTaskType(configId) == defaultType then
+            if not targetIndex or index < targetIndex then
+                targetIndex = index
+            end
+        end
+    end
+
+    self.DefaultSelectIndex = targetIndex or self.DefaultSelectIndex
 end
 
 function XUiDlcRelinkLvReward:OnEnable()
-    self.Super.OnEnable(self)
     self.PanelBtnGroup:SelectIndex(self.DefaultSelectIndex)
 end
 
@@ -48,10 +63,6 @@ function XUiDlcRelinkLvReward:OnNotify(event, ...)
     if event == XEventId.EVENT_FINISH_TASK or event == XEventId.EVENT_FINISH_MULTI then
         self:RefreshRedPoint()
     end
-end
-
-function XUiDlcRelinkLvReward:OnDisable()
-    self.Super.OnDisable(self)
 end
 
 function XUiDlcRelinkLvReward:InitBtnTab()

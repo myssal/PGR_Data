@@ -22,13 +22,13 @@ function XUiBigWorldPhotographPopupPhoto:OnStart(isHideOtherBtn, needCloseContro
     local t = XMVCA.X3CProxy:Send(CS.X3CCommand.CMD_CAMERA_PHOTOGRAPH_DO_TAKE_PHOTO)
     self._IsFinishTask = false
     self._isNeedUpload = false
-    self._objectiveId = 0
+    self._photoRefId = 0
 
     local finishTask = {}
     if t and t.CompletedObjectiveIds and #t.CompletedObjectiveIds > 0 then
-        local isNeedUpload, objectiveId = XMVCA.XBigWorldQuest:CheckPhotoQuestNeedUpload()
-        self._isNeedUpload = isNeedUpload
-        self._objectiveId = objectiveId
+        -- local isNeedUpload, objectiveId = XMVCA.XBigWorldQuest:CheckPhotoQuestNeedUpload()
+        self._isNeedUpload = t.IsNeedUpload and t.PhotoRefId > 0
+        self._photoRefId = t.PhotoRefId
         self._IsFinishTask = true
         finishTask = t.CompletedObjectiveIds
     end
@@ -176,15 +176,16 @@ function XUiBigWorldPhotographPopupPhoto:OnBtnUploadClick()
     end
     local saveDouble = self._isNeedUpload and not isFull and self._Control:GetAutoSave()
     local descaleTimes = 6
-    XMVCA.XBigWorldAlbum:UploadTakeTexture(saveDouble, self._isNeedUpload, self._objectiveId, self.RawImage.texture, function(photoData)
+    XMVCA.XBigWorldAlbum:UploadTakeTexture(saveDouble, self._isNeedUpload, self._photoRefId, self.RawImage.texture, function(photoData)
         if not self._isNeedUpload then
             self._hasUpload = true
         end
         self._isNeedUpload = false
         self:Refresh()
         self:OnTipMsgEnqueue()
-        self:QuestFinishToFight(photoData.Id)
-    end, math.floor(self.RawImage.texture.width / descaleTimes), math.floor(self.RawImage.texture.height / descaleTimes))
+        --回包异常缺 PhotoData 时无任务照片 Id 可上报，仍刷新界面状态
+        self:QuestFinishToFight(photoData and photoData.Id or nil)
+    end, nil, math.floor(self.RawImage.texture.width / descaleTimes), math.floor(self.RawImage.texture.height / descaleTimes))
 end
 
 function XUiBigWorldPhotographPopupPhoto:OnBtnAlbumClick()

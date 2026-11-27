@@ -24,15 +24,6 @@
         ]
     },
     {
-        "Key": "WorkRImgTitle",
-        "Values": [
-            "Assets/Product/Texture/Atlas/UiRestaurant/UiRestaurantMenuTxt02.png",
-            "Assets/Product/Texture/Atlas/UiRestaurant/UiRestaurantMenuTxt04.png",
-            "Assets/Product/Texture/Atlas/UiRestaurant/UiRestaurantMenuTxt06.png",
-            "Assets/Product/Texture/Atlas/UiRestaurant/UiRestaurantMenuTxt05.png"
-        ]
-    },
-    {
         "Key": "StorageCountDesc",
         "Values": [
             "库存%s件",
@@ -71,7 +62,7 @@
             "收银台库存已满",
             "收银台货币<color=#b55252>已满</color>，员工无法立即酬宾！\\n是否继续酬宾【<color=#b55252>%s</color>】？\\n（收银台存储货币小于上限后，员工将继续酬宾工作）",
             "库存已满",
-            "【<color=#b55252>%s</color>】库存<color=#b55252>已满</color>，员工无法立即工作！\\n是否继续选择订购【<color=#b55252>%s</color>】?\\n（其库存小于上限后，员工再开始工作）"
+            "【<color=#b55252>%s</color>】库存<color=#b55252>已满</color>，员工无法立即工作！\\n是否继续选择【<color=#b55252>%s</color>】?\\n（其库存小于上限后，员工再开始工作）"
         ]
     },
     {
@@ -94,13 +85,6 @@
             "终止酬宾【%s】",
             "终止酬宾【%s】，系统将返还（%s）",
             "终止酬宾【%s】"
-        ]
-    },
-    {
-        "Key": "StopAllProductText",
-        "Values": [
-            "本工作区全员休憩",
-            "终止【<color=#b55252>%s</color>】所有员工工作？"
         ]
     },
     {
@@ -166,25 +150,6 @@
         ]
     },
     {
-        "Key": "BoardCastTips",
-        "Values": [
-            "恭喜<color=#fae94c>%s</color>加入库洛洛大楼",
-            "<color=#fae94c>%s</color>升级至<color=#fae94c>%s</color>",
-            "恭喜<color=#fae94c>库洛洛大楼</color>升级至<color=#fae94c>%s</color>"
-        ]
-    },
-    {
-        "Key": "SkyTowerLvUpEffectText",
-        "Values": [
-            "订购台数量上限:",
-            "修造台数量上限:",
-            "酬宾台数量上限:",
-            "员工雇佣上限:",
-            "收银台存储上限:",
-            "热酬宾价额外提升:"
-        ]
-    },
-    {
         "Key": "SkyTowerLvUpConditionText",
         "Values": [
             "雇佣%s名员工",
@@ -193,19 +158,6 @@
             "该等级效果已解锁，库洛洛大楼等级已达MAX",
             "未满足升级条件",
             "---暂无---"
-        ]
-    },
-    {
-        "Key": "SkyTowerLvUpPopupTip",
-        "Values": [
-            "库洛洛大楼升级",
-            "指挥官，请确认是否将库洛洛大楼\\n由【<color=#70A998>LV%s</color>】升级至【<color=#70A998>LV%s</color>】？"
-        ]
-    },
-    {
-        "Key": "StaffRecruitTip",
-        "Values": [
-            "招募员工已达上限"
         ]
     },
     {
@@ -254,18 +206,6 @@
         ]
     },
     {
-        "Key": "SignedTxt",
-        "Values": [
-            "今天已经签到过啦！"
-        ]
-    },
-    {
-        "Key": "SignNotInTimeTxt",
-        "Values": [
-            "当前不在签到时间范围内！"
-        ]
-    },
-    {
         "Key": "FoodQualityIcon3DUI",
         "Values": [
             "Assets/Product/Texture/Atlas/UiSkyTower/UiSkyTowerCommonImgQuality01.png",
@@ -291,27 +231,9 @@
         ]
     },
     {
-        "Key": "AdditionIcon",
-        "Values": [
-            "Assets/Product/Texture/Atlas/UiRestaurant/UiRestaurantDianIconSkill.png",
-            "Assets/Product/Texture/Atlas/UiRestaurant/UiRestaurantDianIconBuff.png"
-        ]
-    },
-    {
         "Key": "RequestFrequentlyTip",
         "Values": [
             "请求过于频繁，请等待%s秒后重试！"
-        ]
-    },
-    {
-        "Key": "AccelerateTip",
-        "Values": [
-            "加速提示",
-            "是否消耗%s个【%s】，对此设施进行加速%s秒\\n你将获得",
-            "是否消耗1个【调度指令】，对此设施进行加速%s秒\\n因粗糙物料/闪耀成品不足，你将获得",
-            "仓库增加%s件%s",
-            "收银台增加%s个筑梦资金",
-            "加速成功，暂无收益"
         ]
     },
     {
@@ -478,7 +400,8 @@
         "Key": "PerformTypeTitle",
         "Values": [
             "日常事件",
-            "建筑订单"
+            "建筑订单",
+            "突发事件"
         ]
     },
     {
@@ -663,15 +586,9 @@
         ]
     },
     {
-        "Key": "MaterialShortagesText",
-        "Values": [
-            "<color=red>【%s】</color>所需粗糙物料不足，员工无法立即工作！\\n是否继续修造<color=red>【%s】</color>\\n（粗糙物料足够后，员工再继续修造<color=red>【%s】</color>）"
-        ]
-    },
-    {
         "Key": "PerformProgressFinishColor",
         "Values": [
-            "4BFB34"
+            "27B057"
         ]
     },
     {
@@ -683,7 +600,8 @@
     {
         "Key": "SaleSpeedText",
         "Values": [
-            "酬宾速度：  %s秒/件"
+            "酬宾速度：  %s秒/件",
+            "酬宾速度：  %s秒/%s件"
         ]
     },
     {
@@ -701,7 +619,7 @@
     {
         "Key": "StaffUpgradeLongPressInterval",
         "Values": [
-            300
+            120
         ]
     },
     {
@@ -728,8 +646,10 @@
     {
         "Key": "SkillEffectStateDesc",
         "Values": [
-            "%s <color=#85E7A9>%s</color>",
-            "%s <color=#EF8785>%s</color>"
+            "%s <color=#356C38>%s</color>",
+            "%s <color=#E01B1B>%s</color>",
+            "%s <color=#17FF69>%s</color>",
+            "%s <color=#E01B1B>%s</color>"
         ]
     },
     {
@@ -751,6 +671,15 @@
             6,
             11,
             16
+        ]
+    },
+    {
+        "Key": "FloorGroupEventId",
+        "Values": [
+            241,
+            258,
+            270,
+            283
         ]
     },
     {
@@ -802,7 +731,8 @@
         "Key": "SkillAdditionText",
         "Values": [
             "时间-%ss",
-            "价格+%s"
+            "价格+%s",
+            "数量+%s"
         ]
     },
     {
@@ -816,14 +746,14 @@
     {
         "Key": "SkillEffectiveColor",
         "Values": [
-            "85E7A9",
+            "27B057",
             "8C8C8C"
         ]
     },
     {
         "Key": "ActivityDataRequestInterval",
         "Values": [
-            36000
+            3600
         ]
     },
     {
@@ -836,8 +766,8 @@
         "Key": "FloorGroup3DName",
         "Values": [
             "▲ %s ▲",
-            "▲ %s ▼",
-            "▼ %s ▼"
+            "▲ %s ▲",
+            "▲ %s ▲"
         ]
     },
     {
@@ -1027,6 +957,12 @@
         ]
     },
     {
+        "Key": "IconIngredientO",
+        "Values": [
+            "Assets/Product/Texture/Image/IconTools/UiSkyTowerIcon03.png"
+        ]
+    },
+    {
         "Key": "AcceleratePopupText",
         "Values": [
             "%s秒",
@@ -1052,7 +988,7 @@
         "Key": "SkyTowerTaskNoneTxt",
         "Values": [
             "每日任务已完成",
-            "食谱任务已完成",
+            "每日任务已完成",
             "成就任务已完成"
         ]
     },
@@ -1084,9 +1020,168 @@
         ]
     },
     {
+        "Key": "LevelUpEffectDelayTime",
+        "Values": [
+            2000,
+            3000
+        ]
+    },
+    {
+        "Key": "UnlockWorkDelayTime",
+        "Values": [
+            1500,
+            2000
+        ]
+    },
+    {
+        "Key": "UnlockWorkEffectPath",
+        "Values": [
+            "Assets/Product/Effect/Prefab/FxWanfa/FxTongtianta/FxSkyTowerWorkDust001.prefab"
+        ]
+    },
+    {
+        "Key": "LockPerformText",
+        "Values": [
+            "下一个订单：",
+            "下一个事件："
+        ]
+    },
+    {
         "Key": "CharacterLevelUpCoinNotEnough",
         "Values": [
-            "角色升级卷不足"
+            "晋级绩效不足"
+        ]
+    },
+    {
+        "Key": "LargeNumberShow",
+        "Values": [
+            "k",
+            10000,
+            "m",
+            10000000,
+            "b",
+            10000000000
+        ]
+    },
+    {
+        "Key": "IconIngredientP",
+        "Values": [
+            "Assets/Product/Texture/Image/IconTools/IconSuperTower01.png"
+        ]
+    },
+    {
+        "Key": "FxEventFurniture",
+        "Values": [
+            "Assets/Product/Effect/Prefab/FxWanfa/FxTongtianta/FxSkyTowerNewPlace001.prefab"
+        ]
+    },
+    {
+        "Key": "FxLockFurniture",
+        "Values": [
+            "Assets/Product/Effect/Prefab/FxWanfa/FxTongtianta/FxSkyTowerLvUp001.prefab"
+        ]
+    },
+    {
+        "Key": "DestoryFxEventFurnitureTime",
+        "Values": [
+            4000
+        ]
+    },
+    {
+        "Key": "LockPerformGuideId",
+        "Values": [
+            65129
+        ]
+    },
+    {
+        "Key": "TaskRewardPreviewItemIds",
+        "Values": [
+            50005,
+            102,
+            11000355
+        ]
+    },
+    {
+        "Key": "TaskRewardPreviewItemCounts",
+        "Values": [
+            2000,
+            2000,
+            1
+        ]
+    },
+    {
+        "Key": "CharacterSkillsNotActivated",
+        "Values": [
+            "员工技能未生效"
+        ]
+    },
+    {
+        "Key": "FloorGroupEnvCueId",
+        "Values": [
+            8701,
+            8702,
+            8703,
+            8704
+        ]
+    },
+    {
+        "Key": "StartWorkCueId",
+        "Values": [
+            8718
+        ]
+    },
+    {
+        "Key": "SkillInvalidCueId",
+        "Values": [
+            8719
+        ]
+    },
+    {
+        "Key": "AppearPerformCueId",
+        "Values": [
+            8715
+        ]
+    },
+    {
+        "Key": "CommonColonFormat",
+        "Values": [
+            "%s:%s"
+        ]
+    },
+    {
+        "Key": "LoadNpcFrame",
+        "Values": [
+            2
+        ]
+    },
+    {
+        "Key": "DestoryNpcFrame",
+        "Values": [
+            2
+        ]
+    },
+    {
+        "Key": "MoveToPoolTime",
+        "Values": [
+            3000
+        ]
+    },
+    {
+        "Key": "DestoryNpcTime",
+        "Values": [
+            3000
+        ]
+    },
+    {
+        "Key": "CharVisibleRange",
+        "Values": [
+            150
+        ]
+    },
+    {
+        "Key": "DefaultCharacterId",
+        "Values": [
+            43
         ]
     }
 ]

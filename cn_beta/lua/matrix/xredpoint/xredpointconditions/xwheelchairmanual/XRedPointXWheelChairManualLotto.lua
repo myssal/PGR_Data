@@ -1,8 +1,7 @@
 --- 定向卡池蓝点
 local XRedPointXWheelChairManualLotto = {}
 
-
-function XRedPointXWheelChairManualLotto:Check()
+function XRedPointXWheelChairManualLotto.Check(tabId)
     if not XMVCA.XWheelchairManual:GetIsOpen(nil, true) then
         return false
     end
@@ -11,10 +10,13 @@ function XRedPointXWheelChairManualLotto:Check()
         return false
     end
 
-    -- 新开启蓝点
-    if XMVCA.XWheelchairManual:CheckSubActivityIsNew(XEnumConst.WheelchairManual.ReddotKey.LottoNew) then
-        return true
+    -- 页签检测：只检查当前页签
+    if XTool.IsNumberValid(tabId) then
+        return XMVCA.XWheelchairManual:CheckLottoTabRedPoint(tabId)
     end
+
+    -- 外部入口检测：汇总所有研发页签
+    return XMVCA.XWheelchairManual:CheckLottoMainRedPoint()
 end
 
 return XRedPointXWheelChairManualLotto

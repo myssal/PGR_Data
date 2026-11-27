@@ -344,16 +344,16 @@ XEliminateGameManagerCreator = function()
     function XEliminateGameManager.SaveEliminateGamePrefs(value, id)
         if XPlayer.Id and id then
             local key = string.format("EliminateGame_%s_%s", tostring(XPlayer.Id), id)
-            CS.UnityEngine.PlayerPrefs.SetInt(key, value)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.SetInt(key, value)
+            HaruPlayerPrefs.Save()
         end
     end
 
     function XEliminateGameManager.GetEliminateGamePrefs(id)
         if XPlayer.Id and id then
             local key = string.format("EliminateGame_%s_%s", tostring(XPlayer.Id), id)
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local value = CS.UnityEngine.PlayerPrefs.GetInt(key, 0)
+            if HaruPlayerPrefs.HasKey(key) then
+                local value = HaruPlayerPrefs.GetInt(key, 0)
                 return value
             end
         end

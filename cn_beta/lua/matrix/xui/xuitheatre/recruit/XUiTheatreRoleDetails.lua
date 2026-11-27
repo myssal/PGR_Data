@@ -8,7 +8,10 @@ local XUiTheatreRoleDetails = XLuaUiManager.Register(XLuaUi, "UiTheatreRoleDetai
 function XUiTheatreRoleDetails:OnAwake()
     self:AddListener()
     self.WearingAwarenessGrids = {}
-    self.WeaponGrid = XUiGridEquipOther.New(self.GridWeapon, {Parent = self}, handler(self, self.ClickWeaponCallback))
+    -- 武器格点击已屏蔽：暂不传 ClickCb
+    self.WeaponGrid = XUiGridEquipOther.New(self.GridWeapon, {Parent = self}
+        -- , handler(self, self.ClickWeaponCallback)
+    )
     self.GridAwareness.gameObject:SetActiveEx(false)
     self.RImgIconLevelUp:SetRawImage(XTheatreConfigs.GetRoleDetailLevelIcon())
 end
@@ -97,9 +100,11 @@ function XUiTheatreRoleDetails:UpdateAwareness()
     for i = 1, AWARENESS_COUNT do
         local equip = self.AdventureRole:GetWearingEquipBySite(i)
         self.WearingAwarenessGrids[i] = self.WearingAwarenessGrids[i] or 
-            XUiGridEquipOther.New(CS.UnityEngine.Object.Instantiate(self.GridAwareness), {Parent = self}, function()
-                XLuaUiManager.Open("UiEquipDetailOther", equip, self.AdventureRole:GetCharacterViewModel())
-            end)
+            XUiGridEquipOther.New(CS.UnityEngine.Object.Instantiate(self.GridAwareness), {Parent = self}
+                -- , function()
+                --     XLuaUiManager.Open("UiEquipDetailOther", equip, self.AdventureRole:GetCharacterViewModel())
+                -- end
+            )
         self.WearingAwarenessGrids[i].Transform:SetParent(self["PanelAwareness" .. i], false)
         if not equip then
             self.WearingAwarenessGrids[i].GameObject:SetActive(false)
@@ -121,13 +126,14 @@ function XUiTheatreRoleDetails:AddListener()
     self:RegisterClickEvent(self.BtnRecruit, self.OnBtnRecruitClick)
     self:RegisterClickEvent(self.BtnCareerTips, self.OnBtnCareerTipsClick)
     self:RegisterClickEvent(self.BtnElementDetail, self.OnBtnElementDetailClick)
-    self:RegisterClickEvent(self.BtnWeaponClick, self.OnBtnWeaponClick)
-    for i = 1, AWARENESS_COUNT do
-        local index = i
-        self:RegisterClickEvent(self["BtnAwarenessReplace" .. i], function()
-            self:OnAwarenessClick(index)
-        end)
-    end
+    -- 武器格与意识格点击已屏蔽
+    -- self:RegisterClickEvent(self.BtnWeaponClick, self.OnBtnWeaponClick)
+    -- for i = 1, AWARENESS_COUNT do
+    --     local index = i
+    --     self:RegisterClickEvent(self["BtnAwarenessReplace" .. i], function()
+    --         self:OnAwarenessClick(index)
+    --     end)
+    -- end
     XUiHelper.RegisterClickEvent(self, self.BtnGeneralSkill1, function ()
         self:OnBtnGeneralSkillClick(1)
     end)

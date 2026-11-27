@@ -43,6 +43,9 @@ function XUiPanelChapterExtra:OnChapterCoverClick(chapterCfg)
     local chapterInfo = XDataCenter.ExtraChapterManager.GetChapterInfo(chapterId)
     local chapterCfg = XDataCenter.ExtraChapterManager.GetChapterDetailsCfgByChapterIdAndDifficult(chapterInfo.ChapterMainId, self.currentDifficult)
     if chapterInfo.Unlock then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ExtralChapter, chapterInfo.ChapterMainId) then
+            return
+        end
         self.rootUi:PushUi(function()
             XLuaUiManager.Open("UiFubenMainLineChapterFw", chapterCfg, nil, false)
         end)

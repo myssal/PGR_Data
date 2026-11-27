@@ -24,6 +24,7 @@ function XSkyTowerPerform:OnInit()
     self._IsInPerform = false
     --舞台的演员
     self._Actors = {}
+    self._StateVersion = 0
     --舞台的物品
     self._Furniture = {}
 
@@ -48,6 +49,9 @@ function XSkyTowerPerform:SetGameObject(obj)
     agent.Proxy.LuaAgentProxy:SetPerform(self)
     ---@type BehaviorTree.XAgent
     self._Agent = agent
+    -- 房间先销毁时仍需释放代理持有的 Lua 引用。
+    self._AgentProxy = agent.Proxy
+    self._NpcLoader = self._OwnControl:GetNpcLoader()
 end
 
 ---是否楼层区间事件
@@ -60,16 +64,18 @@ function XSkyTowerPerform:IsFloorGroupPerform()
 end
 
 --演出开始
+---@return boolean 是否开始了新的演出
 function XSkyTowerPerform:StartPerformance(performanceId)
     --演出中，不能打断上次的演出
     if self._IsInPerform then
-        return
+        return false
     end
     self._IsInPerform = true
     self._PerformanceId = performanceId
     self._FloorId = self._OwnControl:GetFloorId(performanceId)
     self:SetAgentFloorId()
     self:ChangeState(BehaviorState.Load)
+    return true
 end
 
 --演出谢幕
@@ -118,7 +124,16 @@ function XSkyTowerPerform:LoadActor(performerId, floorId, position, rotation, lo
     local targetZ = basePoint.z + position.z
     performer:SetPerform(self)
     performer:SetTransform(targetX, targetY, targetZ, rotation.x, rotation.y, rotation.z)
-    performer:Born(loadCb)
+    local stateVersion = self._StateVersion
+    performer:Born(function()
+        -- 分帧加载期间舞台可能已切换行为树，旧节点的完成回调不能再写回。
+        if not self._OwnControl or self._StateVersion ~= stateVersion or self._Actors[performerId] ~= performer then
+            return
+        end
+        if loadCb then
+            loadCb()
+        end
+    end)
 end
 
 --- 加载演出道具
@@ -184,16 +199,36 @@ function XSkyTowerPerform:OnPerformStateChanged(floorId)
 end
 
 function XSkyTowerPerform:ChangeState(state)
-    if state == BehaviorState.None then
+    if self._Released or state == BehaviorState.None then
         return
     end
     self._State = state
+    self._StateVersion = self._StateVersion + 1
+    local stateVersion = self._StateVersion
     local behaviorId = self._Model:GetPerformBehaviourId(self._PerformanceId, state)
     if not string.IsNilOrEmpty(behaviorId) then
-        XLuaBehaviorManager.PlayId(behaviorId, self._Agent)
+        local agent = self._Agent
+        local oldTree = agent.BTree
+        local ok, err = pcall(XLuaBehaviorManager.PlayId, behaviorId, agent)
+        local tree = not XTool.UObjIsNil(agent) and agent.BTree or nil
+        if not self._Released then
+            self._BehaviorTree = tree
+        end
+        if oldTree and oldTree ~= tree then
+            self._NpcLoader:RetireBehaviorTree(oldTree)
+        end
+        if not ok then
+            error(err)
+        end
+        if self._Released or self._StateVersion ~= stateVersion then
+            return
+        end
     end
     for _, actor in pairs(self._Actors) do
         actor:ChangeState(state)
+        if self._Released or self._StateVersion ~= stateVersion then
+            return
+        end
     end
     XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_PERFORM_STATE_CHANGE, self._FloorId)
 end
@@ -221,13 +256,16 @@ function XSkyTowerPerform:DoDestroyProps(npcId)
     --移除演员
     self:RemoveActor(npcId)
     --移除家具
-    local furnitureDict = self._Furniture[npcId] or {}
+    local furnitureDict = self._Furniture[npcId] or table.empty
+    local urlList = self._FurniturePath[npcId]
+    -- 单独销毁后立即移出登记表，后续整体收尾不能再次卸载同一份资源。
+    self._Furniture[npcId] = nil
+    self._FurniturePath[npcId] = nil
     for _, furniture in pairs(furnitureDict) do
         if furniture and not XTool.UObjIsNil(furniture.gameObject) then
             CS.UnityEngine.Object.Destroy(furniture.gameObject)
         end
     end
-    local urlList = self._FurniturePath[npcId]
     if not XTool.IsTableEmpty(urlList) then
         local loader = self._OwnControl:GetLoader()
         for _, url in pairs(urlList) do
@@ -247,6 +285,7 @@ function XSkyTowerPerform:IsEqualState(state)
 end
 
 function XSkyTowerPerform:DestroyAllProps(isBehavior)
+    self._StateVersion = self._StateVersion + 1
     for _, actor in pairs(self._Actors) do
         actor:Release()
     end
@@ -278,7 +317,36 @@ function XSkyTowerPerform:DestroyAllProps(isBehavior)
 end
 
 function XSkyTowerPerform:OnRelease()
+    if self._Released then
+        return
+    end
+    self._Released = true
     self:DestroyAllProps(false)
+    local agent, proxy, tree = self._Agent, self._AgentProxy, self._BehaviorTree
+    self._Agent = nil
+    self._AgentProxy = nil
+    self._BehaviorTree = nil
+    if not XTool.UObjIsNil(agent) then
+        tree = agent.BTree or tree
+        agent.enabled = false
+        agent.BTree = nil
+        agent:ClearVarDic()
+    end
+    if tree then
+        self._NpcLoader:ReleaseBehaviorTree(tree)
+    end
+    if proxy then
+        local luaAgent = proxy.LuaAgentProxy
+        if luaAgent then
+            luaAgent:SetPerform(nil)
+            luaAgent.Agent = nil
+            luaAgent.AgentProxy = nil
+            proxy.LuaAgentProxy = nil
+        end
+        proxy.BTAgent = nil
+    end
+    self._GameObject = nil
+    self._Transform = nil
 end
 
 function XSkyTowerPerform:Release()

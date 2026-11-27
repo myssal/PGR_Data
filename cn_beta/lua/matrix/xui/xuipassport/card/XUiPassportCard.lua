@@ -97,7 +97,15 @@ function XUiPassportCard:OnBtnOpenClick()
                 "UiPassportFashionDetail",
                 fashionId,
                 fashionType,
-                buyData)
+                buyData,
+                nil,
+                nil,
+                nil,
+                nil,
+                nil,
+                nil,
+                nil,
+                true)
 
             return
         end

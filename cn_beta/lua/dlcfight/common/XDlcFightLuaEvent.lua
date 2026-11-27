@@ -38,6 +38,8 @@ EFightLuaEvent = {
     Theatre6AffixBlockBreak = 1017,
     --- 肉鸽6触发怒火攻击
     Theatre6AffixAngerDamage = 1018,
+    --- Haru2 通用弹刀成功事件
+    Haru20ParrySuccess = 1019,
 }
 
 --region Define - GetEventArgs

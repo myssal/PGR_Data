@@ -22,6 +22,7 @@ function XPacMan2Model:OnInit()
     -- 同一局内，通过暂停菜单重新进入关卡的累计次数。
     -- 保留在Model中，不随Game界面的销毁而清空。
     self._RestartTimes = 0
+    
 end
 
 function XPacMan2Model:ClearPrivate()
@@ -57,6 +58,7 @@ function XPacMan2Model:SetStageData(stageData)
     end
     table.insert(self._StageRecords, stageData)
 end
+
 
 ---@return XTablePacMan2Activity
 function XPacMan2Model:GetActivityConfig()

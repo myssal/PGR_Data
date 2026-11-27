@@ -1036,7 +1036,7 @@ XRpc.NotifyLogin = function(data)
     
     local equipProfiler = loginProfiler:CreateChild("XEquipAgency")
     equipProfiler:Start()
-    XMVCA.XEquip:InitEquipData(data.EquipList)
+    XMVCA:GetAgency(ModuleId.XEquip):InitEquipData(data.EquipList)
     equipProfiler:Stop()
 
     local fubenAssignProfiler = loginProfiler:CreateChild("FubenAssignManager")
@@ -1073,6 +1073,11 @@ XRpc.NotifyLogin = function(data)
     XDataCenter.FubenManager.InitFubenData(data.FubenData, data.FubenEventData)
     fubenProfiler:Stop()
 
+    local bigWorldStageProfiler = loginProfiler:CreateChild("BigWorldStageData")
+    bigWorldStageProfiler:Start()
+    XMVCA.XBigWorldGamePlay:OnLoginStageData(data.BigWorldStageDataList)
+    bigWorldStageProfiler:Stop()
+
     local fubenMailLineProfiler = loginProfiler:CreateChild("FubenMainLineManager")
     fubenMailLineProfiler:Start()
     XDataCenter.FubenMainLineManager.InitFubenMainLineData(data.FubenMainLineData)
@@ -1082,6 +1087,12 @@ XRpc.NotifyLogin = function(data)
     mailLine2Profiler:Start()
     XMVCA.XMainLine2:OnLoginNotify(data.FubenMainLine2Data)
     mailLine2Profiler:Stop()
+
+    local mainLineBWProfiler = loginProfiler:CreateChild("MainLineBWAgency")
+    mainLineBWProfiler:Start()
+    XMVCA.XMainLineBW:OnLoginMainData(data.BigWorldMainlineMainDataList)
+    XMVCA.XMainLineBW:OnLoginMessageState(data.BigWorldMainlineMessageState)
+    mainLineBWProfiler:Stop()
 
     local mainLineLuosaitaAgency = loginProfiler:CreateChild("MainLineLuosaitaAgency")
     mainLineLuosaitaAgency:Start()
@@ -1131,6 +1142,12 @@ XRpc.NotifyLogin = function(data)
     XDataCenter.PhotographManager.InitCurSceneId(data.UseBackgroundId)
     XDataCenter.PhotographManager.InitRandomBackgroundLoginData(data.RandomBackgroundLoginData)
     shareConfigProfiler:Stop()
+
+    local skinProfiler = loginProfiler:CreateChild("MainUiSkinAgency")
+    skinProfiler:Start()
+    XMVCA.XMainUiSkin:ExHandlerLoginData(data)
+    XMVCA.XMainUiSkin:ExInitCurMainUiSkinId(data.UseMainUiSkinId)
+    skinProfiler:Stop()
 
     local signInProfiler = loginProfiler:CreateChild("SignInManager")
     signInProfiler:Start()
@@ -1201,6 +1218,16 @@ XRpc.NotifyLogin = function(data)
     
     if data.AudioPlayerLoginData then
         XMVCA.XMusicPlayer:OnNotifyAudioPlayerLoginData(data.AudioPlayerLoginData)
+    end
+    
+    -- 角色进化头像
+    if data.EvolutionHeadPortraitData then
+        XMVCA.XHeadPortrait.NetworkAgency:OnNotifyEvolutionHeadPortraitData(data.EvolutionHeadPortraitData)
+    end
+    
+    -- 服务端覆盖跳转配置
+    if data.UrlContigDictionary then
+        XMVCA.XUrl:OnNotifyUrlConfig(data)
     end
     
     XEventManager.DispatchEvent(XEventId.EVENT_LOGIN_DATA_LOAD_COMPLETE)

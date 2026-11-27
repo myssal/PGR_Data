@@ -10,6 +10,8 @@ function XUiModelEffectInfo:Ctor()
     self.TargetRootName = ""
     self.DelayFrame = 0
     self.IsIgnoreRotate = true
+    -- 特效局部位置，为nil时保持特效预设位置
+    self.LocalPosition = nil
 end
 
 ---@param controller XUiModelDisplayController
@@ -40,6 +42,10 @@ function XUiModelEffectInfo:ToClass()
     info.TargetRootName = self.TargetRootName
     info.DelayFrame = self.DelayFrame
     info.IsIgnoreRotate = self.IsIgnoreRotate
+    if self.LocalPosition then
+        info.IsSetLocalPosition = true
+        info.LocalPosition = self.LocalPosition
+    end
 
     return info
 end

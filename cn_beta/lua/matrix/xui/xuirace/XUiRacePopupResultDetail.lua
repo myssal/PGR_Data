@@ -10,11 +10,10 @@ end
 
 function XUiRacePopupResultDetail:OnStart(guessId)
     self._GuessId = guessId
-    self._MatchData = self._Control:GetMatchGuessData()
-    self._Info = self._MatchData:GetInfo(guessId)
+    self._Info = self._Control:GetGuessInfo(nil, guessId)
     self._IsHideRank = self._Control:IsGuessHideRank(guessId)
 
-    self._IsSuccess = self._MatchData:IsPredictSuccess(guessId)
+    self._IsSuccess = self._Control:IsPredictSuccess(nil, guessId)
     self.ImgRight.gameObject:SetActiveEx(self._IsSuccess)
     self.ImgWrong.gameObject:SetActiveEx(not self._IsSuccess)
     self.TxtProject.text = self._Control:GetRaceGuessById(guessId).Name

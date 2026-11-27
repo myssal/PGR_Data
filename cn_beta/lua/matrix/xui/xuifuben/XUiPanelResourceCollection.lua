@@ -5,6 +5,9 @@ local XUiGridResourceCollection = require("XUi/XUiFuben/ResourceCollection/XUiGr
 local XUiPanelResourceCollection = XClass(XSignalData, "XUiPanelResourceCollection")
 -- 资源收集 主界面(副本入口翻新)
 
+-- Regression4Double 无倍率字段，回归倍率固定 2
+local Regression4Multiple = 2
+
 function XUiPanelResourceCollection.CheckHasRedPoint(config)
     if not config or config.Id then
         return
@@ -221,6 +224,7 @@ end
 function XUiPanelResourceCollection:ShowMultiRewardTag()
     self.PanelResource:ShowMultiRewardTag(false)
 
+    -- 预热期：预热本资源入口亮
     if XDataCenter.FubenRepeatChallengeManager.IsMultiRewardOpen() then
         local multiRewardCfg = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardActivityCfg()
         local chapterViewModel = self.StrengthUpUseModelView and self.StrengthUpUseModelView[1]
@@ -229,6 +233,17 @@ function XUiPanelResourceCollection:ShowMultiRewardTag()
             local tagText = XUiHelper.GetText("ActivityRepeatChallengeName", countStr)
             self.PanelResource:ShowMultiRewardTag(true, tagText)
             return
+        end
+    end
+
+    -- 回归期：回归双倍对复刷关资源入口生效
+    if XMVCA.XRegression4:IsOpen() then
+        local chapterViewModel = self.StrengthUpUseModelView and self.StrengthUpUseModelView[1]
+        local ruleCfg = chapterViewModel and chapterViewModel:GetExtralData()
+        if ruleCfg and ruleCfg.Type == XEnumConst.FuBen.ChapterType.RepeatChallenge then
+            local countStr = XTool.ConvertChineseNumberString(Regression4Multiple)
+            local tagText = XUiHelper.GetText("ActivityRepeatChallengeName", countStr)
+            self.PanelResource:ShowMultiRewardTag(true, tagText)
         end
     end
 end

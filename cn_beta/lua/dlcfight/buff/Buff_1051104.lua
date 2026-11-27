@@ -3,17 +3,11 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@class XBuffScript1051104 : XBuffBase
 local XBuffScript1051104 = XDlcScriptManager.RegBuffScript(1051104, "XBuffScript1051104", Base)
 
---效果说明：用于添加伤害上限加成buff
+-- Legacy plugin compatibility: 1051104 no longer grants gameplay effects.
 
 function XBuffScript1051104:Init()
     --初始化
     Base.Init(self)
-    ------------配置------------
-
-    local template = self._proxy:GetNpcTemplate(self._uuid)
-    if template.Id == 1056 then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, 10511042)
-    end
 end
 
 ---@param dt number @ delta time 

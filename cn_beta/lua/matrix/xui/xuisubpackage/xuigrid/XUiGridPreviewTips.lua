@@ -10,7 +10,6 @@ end
 function XUiGridPreviewTips:Refresh(data)
     if not data then return end
     self.Data = data
-    self._SizeInfo = XMVCA.XSubPackage:CreateResListSizeInfo(data.ResIds)
 
     -- 选项名称
     if self.TxtTitle then
@@ -24,7 +23,11 @@ function XUiGridPreviewTips:Refresh(data)
 
     -- 资源大小（跨ResId去重，与Grid/下载器大小一致）
     if self.TxtNum then
-        local totalSize = self._SizeInfo.TotalSize
+        local resIdTable = {}
+        for _, resId in ipairs(data.ResIds or {}) do
+            resIdTable[resId] = true
+        end
+        local totalSize = XMVCA.XSubPackage:GetResListTotalSize(resIdTable)
         local num, unit = XMVCA.XSubPackage:TransformSize(totalSize)
         self.TxtNum.text = string.format("%d%s", num, unit)
     end
@@ -33,7 +36,7 @@ function XUiGridPreviewTips:Refresh(data)
     self:UpdateSelectState(data.IsSelected)
 
     -- 聚合进度条刷新
-    self:RefreshAggregatedProgress()
+    self:RefreshAggregatedProgress(data)
 end
 
 function XUiGridPreviewTips:UpdateSelectState(isSelected)
@@ -49,11 +52,33 @@ function XUiGridPreviewTips:OnToggleSelectClick()
     end
 end
 
-function XUiGridPreviewTips:RefreshAggregatedProgress()
-    local totalSize = self._SizeInfo.TotalSize
-    local downloadedSize = XMVCA.XSubPackage:GetSizeInfoDownloadSize(self._SizeInfo)
+function XUiGridPreviewTips:RefreshAggregatedProgress(data)
+    if not data or XTool.IsTableEmpty(data.ResIds) then
+        return
+    end
 
-    local progress = totalSize > 0 and (downloadedSize / totalSize) or 0
+    local totalSize = 0
+    local downloadedSize = 0
+    local allSatisfied = true
+    for _, resId in ipairs(data.ResIds) do
+        local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
+        if resItem then
+            totalSize = totalSize + resItem:GetTotalSize()
+            downloadedSize = downloadedSize + resItem:GetDownloadSize()
+            if not resItem:IsDownloadSatisfied() then
+                allSatisfied = false
+            end
+        else
+            allSatisfied = false
+        end
+    end
+
+    local progress = 0
+    if allSatisfied then
+        progress = 1
+    elseif totalSize > 0 then
+        progress = downloadedSize / totalSize
+    end
     if self.ImgBar then
         self.ImgBar.fillAmount = progress
     end

@@ -4,7 +4,157 @@ local CsXTextManager = CS.XTextManager
 local XUiBattleRoleRoomDefaultProxy = require("XUi/XUiNewRoomSingle/XUiBattleRoleRoomDefaultProxy")
 local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
 
----@class XUiBattleRoleRoom:XLuaUi
+---@class XUiBattleRoleRoom : XLuaUi
+---@field TxtFight2 UnityEngine.UI.Text
+---@field TxtFight3 UnityEngine.UI.Text
+---@field CharacterInfo1 UnityEngine.RectTransform
+---@field CharacterInfo2 UnityEngine.RectTransform
+---@field CharacterInfo3 UnityEngine.RectTransform
+---@field BtnSupportToggle XUiComponent.XUiButton
+---@field PanelTip UnityEngine.RectTransform
+---@field TxtTips1 UnityEngine.UI.Text
+---@field TxtTips2 UnityEngine.UI.Text
+---@field BtnBack XUiComponent.XUiButton
+---@field BtnMainUi XUiComponent.XUiButton
+---@field TxtChapterName UnityEngine.UI.Text
+---@field TxtStageName UnityEngine.UI.Text
+---@field BtnTeamPrefab XUiComponent.XUiButton
+---@field BtnChar1 UnityEngine.UI.Button
+---@field ImgAdd1 UnityEngine.UI.Image
+---@field BtnChar2 UnityEngine.UI.Button
+---@field ImgAdd2 UnityEngine.UI.Image
+---@field BtnChar3 UnityEngine.UI.Button
+---@field ImgAdd3 UnityEngine.UI.Image
+---@field PanelConditionContent UnityEngine.RectTransform
+---@field BtnEnterFight XUiComponent.XUiButton
+---@field PanelSkill UnityEngine.RectTransform
+---@field ImgSkillIcon UnityEngine.UI.Image
+---@field TxtSkillName UnityEngine.UI.Text
+---@field TxtSkillDesc XUiComponent.XUiRichTextCustomRender
+---@field ImgEnterFightOff UnityEngine.UI.Image
+---@field ImgRoleRepace UnityEngine.UI.Image
+---@field BtnRed XUiComponent.XUiButton
+---@field BtnYellow XUiComponent.XUiButton
+---@field BtnBlue XUiComponent.XUiButton
+---@field PanelTabCaptain XUiButtonGroup
+---@field PanelTeamLeader UnityEngine.RectTransform
+---@field PanelSwitchRole UnityEngine.RectTransform
+---@field BtnSwitchRole XUiComponent.XUiButton
+---@field BtnSwitchRole01 XUiComponent.XUiButton
+---@field BtnSwitchRole02 XUiComponent.XUiButton
+---@field PanelCharacterLimit UnityEngine.RectTransform
+---@field ImgCharacterLimit UnityEngine.UI.Image
+---@field TxtCharacterLimit UnityEngine.UI.Text
+---@field PanelFirstRole1 UnityEngine.RectTransform
+---@field PanelFirstRole2 UnityEngine.RectTransform
+---@field PanelFirstRole3 UnityEngine.RectTransform
+---@field PanelBtnLeader UnityEngine.RectTransform
+---@field BtnLeader XUiComponent.XUiButton
+---@field PanelRole UnityEngine.RectTransform
+---@field RImgCapIcon UnityEngine.UI.RawImage
+---@field CharacterPets2 UiObject
+---@field CharacterPets1 UiObject
+---@field CharacterPets3 UiObject
+---@field PanelExtraUiInfo UnityEngine.RectTransform
+---@field BtnShowInfoToggle XUiComponent.XUiButton
+---@field TxtFight1 UnityEngine.UI.Text
+---@field ImgSkillLine UnityEngine.UI.Image
+---@field DarkBottom UnityEngine.UI.RawImage
+---@field PanelTipContainer UnityEngine.RectTransform
+---@field GridTips UnityEngine.RectTransform
+---@field PanelFirstInfo UnityEngine.RectTransform
+---@field PanelNewRoomFightControl UnityEngine.RectTransform
+---@field PanelStaminaBar2 UnityEngine.RectTransform
+---@field PanelStaminaBar1 UnityEngine.RectTransform
+---@field PanelStaminaBar3 UnityEngine.RectTransform
+---@field ImgStaminaExpFill2 UnityEngine.UI.Image
+---@field TxtMyStamina2 UnityEngine.UI.Text
+---@field ImgStaminaExpFill1 UnityEngine.UI.Image
+---@field TxtMyStamina1 UnityEngine.UI.Text
+---@field ImgStaminaExpFill3 UnityEngine.UI.Image
+---@field TxtMyStamina3 UnityEngine.UI.Text
+---@field PanelCharacterCareer UnityEngine.RectTransform
+---@field PanelCareerList UnityEngine.RectTransform
+---@field GridCareer UiObject
+---@field PanelTipGoContainer UnityEngine.RectTransform
+---@field PanelGuildwarTips2 UnityEngine.RectTransform
+---@field PanelGuildwarTips1 UnityEngine.RectTransform
+---@field PanelGuildwarTips3 UnityEngine.RectTransform
+---@field PanelAbility1 UnityEngine.RectTransform
+---@field PanelAbility2 UnityEngine.RectTransform
+---@field PanelAbility3 UnityEngine.RectTransform
+---@field TxtAbility1 UnityEngine.UI.Text
+---@field TxtAbility2 UnityEngine.UI.Text
+---@field TxtAbility3 UnityEngine.UI.Text
+---@field RImgArms1 UnityEngine.UI.RawImage
+---@field RImgArms2 UnityEngine.UI.RawImage
+---@field RImgArms3 UnityEngine.UI.RawImage
+---@field TxtAbilityDesc1 UnityEngine.UI.Text
+---@field TxtAbilityDesc2 UnityEngine.UI.Text
+---@field TxtAbilityDesc3 UnityEngine.UI.Text
+---@field TxtLoad2 UnityEngine.UI.Text
+---@field TxtLoad1 UnityEngine.UI.Text
+---@field TxtLoad3 UnityEngine.UI.Text
+---@field BtnPanelLoad UnityEngine.RectTransform
+---@field PanelLoad1 UnityEngine.RectTransform
+---@field PanelLoad2 UnityEngine.RectTransform
+---@field PanelLoad3 UnityEngine.RectTransform
+---@field PanelColorTableTips1 UnityEngine.RectTransform
+---@field PanelGuildwarUP1 UnityEngine.RectTransform
+---@field PanelGuildwarSupport1 UnityEngine.RectTransform
+---@field PanelColorTableTips2 UnityEngine.RectTransform
+---@field PanelGuildwarUP2 UnityEngine.RectTransform
+---@field PanelGuildwarSupport2 UnityEngine.RectTransform
+---@field PanelColorTableTips3 UnityEngine.RectTransform
+---@field PanelGuildwarUP3 UnityEngine.RectTransform
+---@field PanelGuildwarSupport3 UnityEngine.RectTransform
+---@field BtnHandbookBuff XUiComponent.XUiButton
+---@field PanelBuffDetail UnityEngine.RectTransform
+---@field GridBuff UnityEngine.RectTransform
+---@field BtnTemplate XUiComponent.XUiButton
+---@field BtnBuffDetailClose UnityEngine.RectTransform
+---@field PanelRecommendGeneralSkill UnityEngine.RectTransform
+---@field BtnLink XUiComponent.XUiButton
+---@field PaneGeneralSkill UnityEngine.RectTransform
+---@field PanelEffectPlayBuff2 UnityEngine.RectTransform
+---@field PanelEffectPlayBuff1 UnityEngine.RectTransform
+---@field PanelEffectPlayBuff3 UnityEngine.RectTransform
+---@field BtnGarrisonBuff XUiComponent.XUiButton
+---@field BtnAuto XUiComponent.XUiButton
+---@field BtnAnimationSet XUiComponent.XUiButton
+---@field TeamBlendNode2 XUiComponent.XUiStateControl
+---@field TeamBlendNode1 XUiComponent.XUiStateControl
+---@field TeamBlendNode3 XUiComponent.XUiStateControl
+---@field PanelChangeMode1 UnityEngine.RectTransform
+---@field PanelChangeMode2 UnityEngine.RectTransform
+---@field PanelChangeMode3 UnityEngine.RectTransform
+---@field PanelFormationLeader1 UnityEngine.RectTransform
+---@field PanelFormationLeader2 UnityEngine.RectTransform
+---@field PanelFormationLeader3 UnityEngine.RectTransform
+---@field PanelFormationTips UnityEngine.RectTransform
+---@field TxtFormationTips UnityEngine.UI.Text
+---@field PanelTraitTips UnityEngine.RectTransform
+---@field PanelEnterWarn UnityEngine.RectTransform
+---@field PanelTraitGroup UnityEngine.RectTransform
+---@field PanelEnergy1 UnityEngine.RectTransform
+---@field PanelEnergy2 UnityEngine.RectTransform
+---@field PanelEnergy3 UnityEngine.RectTransform
+---@field BtnType1 XUiComponent.XUiButton
+---@field PanelElementGeneralSkill1 UiObject
+---@field BtnType2 XUiComponent.XUiButton
+---@field PanelElementGeneralSkill2 UiObject
+---@field BtnType3 XUiComponent.XUiButton
+---@field PanelElementGeneralSkill3 UiObject
+---@field PanelCharacterInfo1 UnityEngine.RectTransform
+---@field PanelCharacterInfo2 UnityEngine.RectTransform
+---@field PanelCharacterInfo3 UnityEngine.RectTransform
+---@field PanelTrialRole2 UnityEngine.RectTransform
+---@field PanelTrialRole1 UnityEngine.RectTransform
+---@field PanelTrialRole3 UnityEngine.RectTransform
+---@field PanelTrialRoleInfo2 UnityEngine.RectTransform
+---@field PanelTrialRoleInfo1 UnityEngine.RectTransform
+---@field PanelTrialRoleInfo3 UnityEngine.RectTransform
+-- ======== AUTO FIELDS END ========
 ---@field private _StageLineupConfig XTableStageLineupType
 local XUiBattleRoleRoom = XLuaUiManager.Register(XLuaUi, "UiBattleRoleRoom")
 local XSpecialTrainActionRandom = require("XUi/XUiSpecialTrainBreakthrough/XSpecialTrainActionRandom")
@@ -161,9 +311,11 @@ function XUiBattleRoleRoom:OnStart(
             self.Proxy = XUiBattleRoleRoomDefaultProxy.New(team, stageId) -- 写回默认的代理
         end
     end
+    -- 编队房界面元素显隐表载入（stageId 关联，缺行=全显；须在代理定稿后调用，故置于写回分支之后）
+    self.Proxy:InitStageBattleRoomUi(stageId)
     -- 关卡名字刷新
     self:RefreshStageName()
-    -- 关卡机制提示刷新
+    -- 效应功能开关，不影响元素显示
     self._IsEnableGeneralSkillSelection = true
     if self.Proxy.CheckIsEnableGeneralSkillSelection then
         self._IsEnableGeneralSkillSelection = self.Proxy:CheckIsEnableGeneralSkillSelection()
@@ -184,12 +336,21 @@ function XUiBattleRoleRoom:OnStart(
     end
     -- 设置不可编辑时按钮状态
     local canEditor = self.Proxy:CheckIsCanEditorTeam(self.StageId, false)
-    self.BtnTeamPrefab.gameObject:SetActiveEx(canEditor and not XUiManager.IsHideFunc)
-    self.BtnTeamPrefab:ShowReddot(canEditor and (not XSaveTool.GetData("HasNeverOpenTeamPrefabV4P0" .. XPlayer.Id)))
-    self.PanelFirstInfo.gameObject:SetActiveEx(canEditor)
+    self.BtnTeamPrefab.gameObject:SetActiveEx(canEditor and not XUiManager.IsHideFunc and self.Proxy:CheckShowTeamPrefab())
+    self.BtnTeamPrefab:ShowReddot(canEditor and (not XSaveTool.GetData("HasNeverOpenTeamPrefabV4P0" .. XPlayer.Id)) and self.Proxy:CheckShowTeamPrefab())
+    self.PanelFirstInfo.gameObject:SetActiveEx(canEditor and self.Proxy:CheckShowFirstSet())
+    -- 首发按钮组与 PanelFirstInfo 非 prefab 父子，须同开关双控，否则藏了首发设置入口按钮组仍可点
+    self.PanelTabCaptain.gameObject:SetActiveEx(canEditor and self.Proxy:CheckShowFirstSet())
     -- self.BtnShowInfoToggle:SetButtonState(isShowRoleDetailInfo and XUiButtonState.Select or XUiButtonState.Normal)
     -- self.BtnShowInfoToggle.gameObject:SetActiveEx(canEditor)
+    -- 常显元素按表一次性开关（房间生命周期内 stageId 不变，一次性设置即幂等）
+    -- 模块1控组根 PanelSkill（BtnLeader/技能名/技能描述/技能图标/技能线全在其子树下，关组即整组隐藏）
+    self.PanelSkill.gameObject:SetActiveEx(self.Proxy:CheckShowCaptainSet())
+    self.BtnBack.gameObject:SetActiveEx(self.Proxy:CheckShowBack())
+    self.BtnMainUi.gameObject:SetActiveEx(self.Proxy:CheckShowBack())
     self.Proxy:AOPOnStartAfter(self)
+    -- 首次打开编队页时检查彩蛋语音；不放在OnEnable，避免从其他界面返回时重复触发。
+    self:TryPlaySameTeamVoice()
 end
 
 function XUiBattleRoleRoom:OnEnable()
@@ -221,7 +382,7 @@ function XUiBattleRoleRoom:OnEnable()
     if self.Proxy.CheckIsEnableGeneralSkillSelection and self.Proxy:CheckIsEnableGeneralSkillSelection() then
         self.PanelGeneralSkill:Refresh()
     end
-    self:RefreshRoleDetalInfo(true)
+    self:RefreshRoleDetalInfo(showRoleDetail)
     :: SkipCheckShow ::
     self:RefreshRobotTeamBlenderShow()
     -- 设置子面板配置
@@ -297,8 +458,14 @@ function XUiBattleRoleRoom:RegisterUiEvents()
     self.BtnEnterFight.CallBack = function()
         self:OnBtnEnterFightClicked()
     end
-    self.BtnShowInfoToggle.CallBack = function(val)
-        self:OnBtnShowInfoToggleClicked(val)
+    for pos = 1, MAX_ROLE_COUNT do
+        local rolePos = pos
+        self["BtnType" .. pos].CallBack = function()
+            self:OpenCharacterAttributeDetail(rolePos, XEnumConst.UiCharacterAttributeDetail.BtnTab.Career)
+        end
+        self["PanelElementGeneralSkill" .. pos]:GetObject("BtnRoleDetailToggle").CallBack = function()
+            self:OpenCharacterAttributeDetail(rolePos, XEnumConst.UiCharacterAttributeDetail.BtnTab.Element)
+        end
     end
     self.BtnLeader.CallBack = function()
         self:OnBtnLeaderClicked()
@@ -356,6 +523,16 @@ function XUiBattleRoleRoom:RegisterUiEvents()
     self.BtnAnimationSet.CallBack = handler(self, self.OnBtnAnimationSetClick)
 end
 
+function XUiBattleRoleRoom:OpenCharacterAttributeDetail(pos, tabIndex)
+    local entityId = self.Team:GetEntityIdByTeamPos(pos)
+    if not XTool.IsNumberValid(entityId) then
+        return
+    end
+    local transformElement, targetPosList = self.Team:GetElementActiveTransform()
+    transformElement = table.contains(targetPosList, pos) and transformElement or 0
+    XLuaUiManager.Open("UiCharacterAttributeDetail", entityId, tabIndex, nil, transformElement)
+end
+
 function XUiBattleRoleRoom:RegisterListeners()
     XEventManager.AddEventListener(XEventId.EVENT_FIGHT_BEGIN_PLAYMOVIE, self.OnBeginBattleAutoRemove, self)
     XEventManager.AddEventListener(XEventId.EVENT_FIGHT_LOADINGFINISHED, self.OnBeginBattleAutoRemove, self)
@@ -397,7 +574,7 @@ function XUiBattleRoleRoom:OnBtnSupportToggleClicked(state)
     if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.OtherHelp) then
         return
     end
-    CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.AssistSwitch .. XPlayer.Id, state)
+    HaruPlayerPrefs.SetInt(XPrefs.AssistSwitch .. XPlayer.Id, state)
     if state == 1 then
         self:PlayRightTopTips(XUiHelper.GetText("FightAssistOpen"))
     else
@@ -418,10 +595,32 @@ function XUiBattleRoleRoom:OnTeamEntityChange()
     self:RefreshRoleModels()
     self:RefreshCharacterRImgType()
     self:RefreshPartners()
-    self:RefreshRoleDetalInfo(true)
+    self:RefreshRoleDetalInfo()
     self:RefreshRobotTeamBlenderShow()
+    self:RefreshTrialRoleShow()
     self:RefreshBtnEnterFight()
     self:RefreshAnimationSet()
+end
+
+function XUiBattleRoleRoom:TryPlaySameTeamVoice()
+    local characterIds = {}
+    for _, entityId in ipairs(self.Team:GetEntityIds()) do
+        if XTool.IsNumberValid(entityId) then
+            local characterId = self.Proxy:GetCharacterIdByEntityId(entityId)
+            if XTool.IsNumberValid(characterId) then
+                table.insert(characterIds, characterId)
+            end
+        end
+    end
+
+    return XMVCA.XFavorability:TryPlaySameTeamVoice(characterIds)
+end
+
+function XUiBattleRoleRoom:PlayJoinTeamCv(characterId, soundType)
+    -- 选人上阵和应用预设共用此入口：彩蛋语音命中则优先播放，否则保留原队长/队员入队语音。
+    if self:TryPlaySameTeamVoice() then return end
+
+    XMVCA.XFavorability:PlayCvByType(characterId, soundType)
 end
 
 function XUiBattleRoleRoom:OnBtnTeamPrefabClicked()
@@ -451,7 +650,7 @@ function XUiBattleRoleRoom:OnBtnTeamPrefabClicked()
         end
 
         if XTool.IsNumberValid(playEntityId) then
-            XMVCA.XFavorability:PlayCvByType(self.Proxy:GetCharacterIdByEntityId(playEntityId), soundType)
+            self:PlayJoinTeamCv(self.Proxy:GetCharacterIdByEntityId(playEntityId), soundType)
         end
 
         ------------------------------------------------------------
@@ -481,8 +680,9 @@ function XUiBattleRoleRoom:OnBtnTeamPrefabClicked()
                 ------------------------------------------------------------
                 self:RefreshRoleModels()
                 self:RefreshPartners()
-                self:RefreshRoleDetalInfo(true)
+                self:RefreshRoleDetalInfo()
                 self:RefreshRobotTeamBlenderShow()
+                self:RefreshTrialRoleShow()
                 self:RefreshBtnEnterFight()
                 self:RefreshAnimationSet()
                 XEventManager.DispatchEvent(XEventId.EVENT_BFRT_TEAM_UPDATE)
@@ -645,7 +845,7 @@ function XUiBattleRoleRoom:OnBtnCharacterLongClickUp(index)
     self:RefreshRoleInfos()
     self:LoadChildPanelInfo()
     self:RefreshPartners()
-    self:RefreshRoleDetalInfo(true)
+    self:RefreshRoleDetalInfo()
     self:RefreshCharacterRImgType()
 end
 
@@ -693,8 +893,7 @@ function XUiBattleRoleRoom:OnBtnCharacterClicked(index)
         if self.Team:GetCaptainPos() == index then
             soundType = XEnumConst.Favorability.SoundEventType.CaptainJoinTeam
         end
-        XMVCA.XFavorability:PlayCvByType(self.Proxy:GetCharacterIdByEntityId(newEntityId)
-        , soundType)
+        self:PlayJoinTeamCv(self.Proxy:GetCharacterIdByEntityId(newEntityId), soundType)
 
         -- 播放脚底选中特效
         self:ActiveSelectColorEffect(index)
@@ -731,7 +930,7 @@ function XUiBattleRoleRoom:EnterFight()
                 end
             end
         end
-        local isAssist = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
+        local isAssist = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
         self.Proxy:EnterFight(self.Team, self.StageId, self.ChallengeCount, isAssist)
     end)
 end
@@ -967,11 +1166,14 @@ function XUiBattleRoleRoom:RefreshPartners()
         partner = self.Proxy:GetPartnerByEntityId(entityId)
         characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(entityId)
         uiObjPartner = self["CharacterPets" .. pos]
-        uiObjPartner.gameObject:SetActiveEx(characterViewModel ~= nil and not XUiManager.IsHideFunc)
+        uiObjPartner.gameObject:SetActiveEx(characterViewModel ~= nil and not XUiManager.IsHideFunc and self.Proxy:CheckShowRoleTypeInfo())
         rImgParnetIcon = uiObjPartner:GetObject("RImgType")
         rImgParnetIcon.gameObject:SetActiveEx(partner ~= nil)
-        rImgPlus = uiObjPartner:GetObject("Img+")
-        rImgPlus.gameObject:SetActiveEx(not partner)
+        -- 资源构建滞后兼容：旧资源节点名 Img+，新资源改名 ImgPlus
+        rImgPlus = uiObjPartner:GetObject("ImgPlus", false) or uiObjPartner:GetObject("Img+", false)
+        if rImgPlus then
+            rImgPlus.gameObject:SetActiveEx(not partner)
+        end
         if partner then
             rImgParnetIcon:SetRawImage(partner:GetIcon())
         end
@@ -981,7 +1183,7 @@ end
 function XUiBattleRoleRoom:RefreshCharacterRImgType()
     local entityId = 0
     local characterViewModel = nil
-    local curRImgType = nil
+    local btnType = nil
     local iconPath = nil
 
     local tankCharInTeamCount = 0
@@ -1001,21 +1203,18 @@ function XUiBattleRoleRoom:RefreshCharacterRImgType()
         entityId = self.Team:GetEntityIdByTeamPos(pos)
         characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(entityId)
         -- 观测者职业的特殊处理
-        curRImgType = self["RImgType" .. pos]
-        curRImgType.gameObject:SetActiveEx(XTool.IsNumberValid(entityId))
-        local tankEffect = curRImgType.transform:Find("TankEffect")
-        local amplifierEffect = curRImgType.transform:Find("AmplifierEffect")
-        local breakerEffect = curRImgType.transform:Find("BreakerEffect")
-        local overlinkerEffect = curRImgType.transform:Find("OverlinkerEffect")
-        if not (tankEffect and amplifierEffect and breakerEffect and overlinkerEffect) then
-            return
-        end
+        btnType = self["BtnType" .. pos]
+        btnType.gameObject:SetActiveEx(XTool.IsNumberValid(entityId) and self.Proxy:CheckShowRoleTypeInfo())
+        local btnTypeUiObject = XTool.InitUiObjectByUi({}, btnType)
+        local transformEffectRoot = btnTypeUiObject.TransformEffectRoot
 
         local isObsPos = XTool.IsNumberValid(obsPos) and obsPos == pos and obsActiveCarrer ~= XEnumConst.CHARACTER.Career.None
-        tankEffect.gameObject:SetActiveEx(isObsPos and obsActiveCarrer == XEnumConst.CHARACTER.Career.Tank)
-        amplifierEffect.gameObject:SetActiveEx(isObsPos and (obsActiveCarrer == XEnumConst.CHARACTER.Career.Amplifier or obsActiveCarrer == XEnumConst.CHARACTER.Career.Support))
-        breakerEffect.gameObject:SetActiveEx(isObsPos and obsActiveCarrer == XEnumConst.CHARACTER.Career.Breaker)
-        overlinkerEffect.gameObject:SetActiveEx(isObsPos and obsActiveCarrer == XEnumConst.CHARACTER.Career.Fusion)
+        transformEffectRoot.gameObject:SetActiveEx(isObsPos)
+        local effectNameMap = XEnumConst.CHARACTER.TransformEffectName.Career
+        local activeEffectName = isObsPos and effectNameMap[obsActiveCarrer] or nil
+        for _, effectName in pairs(effectNameMap) do
+            btnTypeUiObject[effectName].gameObject:SetActiveEx(effectName == activeEffectName)
+        end
 
         if isObsPos then
             iconPath = XMVCA.XCharacter:GetNpcTypeIconObs(obsActiveCarrer)
@@ -1024,7 +1223,7 @@ function XUiBattleRoleRoom:RefreshCharacterRImgType()
         end
 
         if not string.IsNilOrEmpty(iconPath) then
-            curRImgType:SetRawImage(iconPath)
+            btnType:SetRawImage(iconPath)
         end
     end
 end
@@ -1064,7 +1263,7 @@ end
 
 function XUiBattleRoleRoom:RefreshFirstFightInfo()
     for i = 1, MAX_ROLE_COUNT do
-        self["PanelFirstRole" .. i].gameObject:SetActiveEx(self.Team:GetFirstFightPos() == i)
+        self["PanelFirstRole" .. i].gameObject:SetActiveEx(self.Team:GetFirstFightPos() == i and self.Proxy:CheckShowFirstTag())
     end
 end
 
@@ -1072,6 +1271,7 @@ function XUiBattleRoleRoom:RefreshCaptainPosInfo()
     local captainPos = self.Team:GetCaptainPos()
     local entityId = self.Team:GetEntityIdByTeamPos(captainPos)
     local characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(entityId)
+    -- 三件套均在 PanelSkill 组根子树下，组根已被 OnStart 模块1开关控制，此处只按队长是否在场显隐
     self.RImgCapIcon.gameObject:SetActiveEx(characterViewModel ~= nil)
     self.TxtSkillDesc.gameObject:SetActiveEx(characterViewModel ~= nil)
     if characterViewModel then
@@ -1094,6 +1294,8 @@ function XUiBattleRoleRoom:RefreshRoleInfos()
     self:RefreshCaptainPosInfo()
     -- 刷新职业信息
     self:RefreshCharacterRImgType()
+    -- 刷新战术投影角标与机器人信息卡
+    self:RefreshTrialRoleShow()
     self.Proxy:AOPRefreshRoleInfosAfter(self)
 end
 
@@ -1134,55 +1336,60 @@ function XUiBattleRoleRoom:RefreshRoleDetalInfo(isShow)
     if isShow == nil then
         isShow = self.Team:GetIsShowRoleDetailInfo()
     end
-
     local entityId
     local characterViewModel
+    local transformElement, targetPosList = self.Team:GetElementActiveTransform()
     for pos = 1, 3 do
-        self["CharacterInfo" .. pos].gameObject:SetActiveEx(true)
+        -- 模块9组根：角色信息整卡 PanelCharacterInfo（CharacterInfo/BtnType/PanelElementGeneralSkill 均在其下；CharacterPets 在 BtnChar 下由 :1017 另控）
+        local characterInfoPanel = self["CharacterInfo" .. pos].transform.parent
+        characterInfoPanel.gameObject:SetActiveEx(self.Proxy:CheckShowRoleTypeInfo())
 
-        local panelGeneralSkill = nil
+        local panelElementGeneralSkill = nil
 
-        if self._PanelGeneralSkillList == nil then
-            self._PanelGeneralSkillList = {}
+        if self._PanelElementGeneralSkillList == nil then
+            self._PanelElementGeneralSkillList = {}
         end
-        panelGeneralSkill = self._PanelGeneralSkillList[pos]
+        panelElementGeneralSkill = self._PanelElementGeneralSkillList[pos]
 
-        if not panelGeneralSkill then
-            -- 检查是否开启效应选择
-            local uiName = "GeneralSkillParent" .. pos
+        if not panelElementGeneralSkill then
+            local uiName = "PanelElementGeneralSkill" .. pos
             self[uiName].gameObject:SetActiveEx(false)
-            panelGeneralSkill = require('XUi/XUiNewRoomSingle/XUiPanelRoleGeneralSkillList').New(self[uiName], self, self._IsEnableGeneralSkillSelection)
-            panelGeneralSkill:Close()
+            panelElementGeneralSkill = require('XUi/XUiNewRoomSingle/XUiPanelRoleElementGeneralSkill').New(self[uiName], self, self._IsEnableGeneralSkillSelection)
+            panelElementGeneralSkill:Close()
 
-            self._PanelGeneralSkillList[pos] = panelGeneralSkill
+            self._PanelElementGeneralSkillList[pos] = panelElementGeneralSkill
         end
 
         entityId = self.Team:GetEntityIdByTeamPos(pos)
         characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(entityId)
         if characterViewModel then
-            -- 机制信息
             local charId = XRobotManager.GetCharacterId(entityId)
+            self["TxtFight" .. pos].text = self.Proxy:GetRoleAbility(entityId)
 
-            if self._IsEnableGeneralSkillSelection then
-                panelGeneralSkill:Open()
-                panelGeneralSkill:UpdateCharacterId(charId)
-            end
+            if self.Proxy:CheckShowRoleTypeInfo() then
+                panelElementGeneralSkill:Open()
+                -- 元素显示
+                panelElementGeneralSkill:RefreshElement(entityId, transformElement, table.contains(targetPosList, pos))
 
-            if isShow then
-                self["TxtFight" .. pos].text = self.Proxy:GetRoleAbility(entityId)
-                if self._IsEnableGeneralSkillSelection then
-                    panelGeneralSkill:RefreshGeneralSkillIcons()
+                -- 效应显示
+                if isShow then
+                    if self._IsEnableGeneralSkillSelection then
+                        panelElementGeneralSkill:UpdateGeneralSkillCharacter(charId)
+                        panelElementGeneralSkill:RefreshGeneralSkillIcons()
+                    end
+                else
+                    if self._IsEnableGeneralSkillSelection then
+                        panelElementGeneralSkill:UpdateGeneralSkillCharacter(charId)
+                        panelElementGeneralSkill:ShowActiveGeneralSkillIcon()
+                    end
                 end
             else
-                if self._IsEnableGeneralSkillSelection then
-                    panelGeneralSkill:ShowActiveGeneralSkillIcon()
-                end
+                -- 宿主面板隐藏：元素格与效应 icon 池连坐（XUiNode 生命周期收口，禁裸 SetActiveEx）
+                panelElementGeneralSkill:Close()
             end
         else
-            self["CharacterInfo" .. pos].gameObject:SetActiveEx(false)
-            if self._IsEnableGeneralSkillSelection then
-                panelGeneralSkill:Close()
-            end
+            characterInfoPanel.gameObject:SetActiveEx(false)
+            panelElementGeneralSkill:Close()
         end
     end
 end
@@ -1195,6 +1402,11 @@ function XUiBattleRoleRoom:RefreshPanelRecommendGeneralSkill()
         if self.Proxy:AOPOnRefreshRecommendGeneralSkillBefore(self, self.PanelRecommendGeneralSkill) then
             return
         end
+    end
+
+    -- 效应隐藏时推荐面板不创建（root 已被上方置 inactive，实例不创建即无生命周期问题）
+    if self.Proxy.CheckIsEnableGeneralSkillSelection and not self.Proxy:CheckIsEnableGeneralSkillSelection() then
+        return
     end
 
     local generalSkillIds = XMVCA.XFuben:GetGeneralSkillIds(self.StageId)
@@ -1325,6 +1537,11 @@ function XUiBattleRoleRoom:RefreshRoleLimitTip()
 end
 
 function XUiBattleRoleRoom:RefreshSupportToggle()
+    -- 表开关仅否决（藏），不改动 HaveAssist/功能锁/PlayerPrefs 既有逻辑
+    if not self.Proxy:CheckShowSupportToggle() then
+        self.BtnSupportToggle.gameObject:SetActiveEx(false)
+        return
+    end
     local stageInfo = XMVCA.XFuben:GetStageInfo(self.StageId)
     -- 关卡不需要支援直接隐藏返回
     if stageInfo and stageInfo.HaveAssist ~= 1 then
@@ -1340,7 +1557,7 @@ function XUiBattleRoleRoom:RefreshSupportToggle()
         return
     end
     -- 设置上一次支援状态
-    local assistSwitch = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id)
+    local assistSwitch = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id)
     self.BtnSupportToggle:SetButtonState(assistSwitch == 1
             and XUiButtonState.Select or XUiButtonState.Normal)
 end
@@ -1421,6 +1638,10 @@ function XUiBattleRoleRoom:RefreshRobotTeamBlenderShow()
                     stateCtrl:ChangeState('Lock')
                 elseif type == XEnumConst.FuBen.StageLineupType.CharacterOnly then
                     stateCtrl:ChangeState('Change')
+                    -- 只能选同角色的自机或机器人，仍属"可选择上阵"，空位保留加号
+                    if imgAdd then
+                        imgAdd.gameObject:SetActiveEx(isImgAddShow)
+                    end
                 else
                     stateCtrl:ChangeState('None')
 
@@ -1431,6 +1652,127 @@ function XUiBattleRoleRoom:RefreshRobotTeamBlenderShow()
             end
         end
     end
+end
+
+--- 刷新战术投影角标与机器人信息卡
+--- 配置数组均按 RobotIds 下标对齐；显示位置以队伍当前编队为准，机器人上阵/换位后自动跟随
+function XUiBattleRoleRoom:RefreshTrialRoleShow()
+    -- 互斥显隐成对：先整体收起，再按队伍实际编队逐槽点亮
+    for pos = 1, MAX_ROLE_COUNT do
+        self["PanelTrialRole" .. pos].gameObject:SetActiveEx(false)
+        self["PanelTrialRoleInfo" .. pos].gameObject:SetActiveEx(false)
+    end
+
+    local lineupConfig = self._StageLineupConfig
+    if not self._CanStageRobotBlendUse or lineupConfig == nil or self.Team == nil then
+        return
+    end
+
+    if XTool.IsTableEmpty(lineupConfig.RobotIds) then
+        return
+    end
+
+    -- 遍历队伍实际槽位而非配置 RobotPos：换位/换人后角标与信息卡随之移动或收起
+    for pos = 1, MAX_ROLE_COUNT do
+        local robotId = self.Team:GetEntityIdByTeamPos(pos)
+        local configIndex = self:_GetTrialRoleConfigIndex(robotId)
+        if configIndex ~= nil then
+            self:_RefreshTrialRoleNode(pos, configIndex, robotId)
+        end
+    end
+end
+
+--- 查找该实体在战术投影配置中的条目下标（RobotLabels/IsRobotShowNames 与 RobotIds 下标对齐）
+---@param robotId number 队伍槽位上的实体Id
+---@return number 配置条目下标；未配置该实体时返回 nil
+function XUiBattleRoleRoom:_GetTrialRoleConfigIndex(robotId)
+    if not XTool.IsNumberValid(robotId) then
+        return nil
+    end
+
+    local robotIds = self._StageLineupConfig and self._StageLineupConfig.RobotIds
+    if XTool.IsTableEmpty(robotIds) then
+        return nil
+    end
+
+    for index, configRobotId in ipairs(robotIds) do
+        if configRobotId == robotId then
+            return index
+        end
+    end
+
+    return nil
+end
+
+--- 刷新单个槽位的战术投影角标与机器人信息卡
+---@param pos number 队伍槽位 1~3
+---@param index number 配置条目序号
+---@param robotId number 该槽位配置的机器人实体Id
+function XUiBattleRoleRoom:_RefreshTrialRoleNode(pos, index, robotId)
+    local lineupConfig = self._StageLineupConfig
+
+    -- 角标文本直接取配置字符串；未配置文本时保持收起（RefreshTrialRoleShow 已统一置灰）
+    local labelNode = self["PanelTrialRole" .. pos]
+    local labelContent = lineupConfig.RobotLabels and lineupConfig.RobotLabels[index]
+    if not string.IsNilOrEmpty(labelContent) then
+        local labelUiObject = labelNode:GetComponent(typeof(CS.UiObject))
+        local labelText = labelUiObject:GetObject("Text")
+        labelText.text = labelContent
+        labelNode.gameObject:SetActiveEx(true)
+    end
+
+    -- IsRobotShowNames 控制整套信息卡显隐
+    local isRobotShowNames = lineupConfig.IsRobotShowNames
+    if not (isRobotShowNames and isRobotShowNames[index] == true) then
+        return
+    end
+
+    local characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(robotId)
+    if characterViewModel == nil then
+        return
+    end
+
+    local infoNode = self["PanelTrialRoleInfo" .. pos]
+    local infoUiObject = infoNode:GetComponent(typeof(CS.UiObject))
+    local rawCharacter = infoUiObject:GetObject("RawCharacter")
+    local textName = infoUiObject:GetObject("TextName")
+    local textType = infoUiObject:GetObject("Text1")
+    local iconElement = infoUiObject:GetObject("IconElement")
+
+    -- RawCharacter 显示角色职业图标；名字显示完全限定名
+    rawCharacter:SetRawImage(characterViewModel:GetProfessionIcon())
+    textName.text = characterViewModel:GetLogName()
+
+    -- 类型文本 = 元素名 + 职业名，文案模板与抽卡横幅同源（“火系进攻型”）
+    local elementName = ""
+    local elementIcon = nil
+    local elementList = characterViewModel:GetObtainElements()
+    if not XTool.IsTableEmpty(elementList) then
+        local elementConfig = XMVCA.XCharacter:GetCharElement(elementList[1])
+        if elementConfig then
+            elementName = elementConfig.ElementName or ""
+            elementIcon = elementConfig.Icon
+        end
+    end
+    local careerName = ""
+    local careerId = characterViewModel:GetCareer()
+    if XTool.IsNumberValid(careerId) then
+        careerName = XMVCA.XCharacter:GetCareerName(careerId) or ""
+    end
+    if not string.IsNilOrEmpty(elementName) and not string.IsNilOrEmpty(careerName) then
+        textType.text = XUiHelper.GetText("DrawBannerRoleTypeText", elementName, careerName)
+    else
+        -- 缺元素或职业时模板会残留连接字，退回拼接避免出现“系进攻型”
+        textType.text = elementName .. careerName
+    end
+
+    local isHasElementIcon = not string.IsNilOrEmpty(elementIcon)
+    if isHasElementIcon then
+        iconElement:SetRawImage(elementIcon)
+    end
+    iconElement.gameObject:SetActiveEx(isHasElementIcon)
+
+    infoNode.gameObject:SetActiveEx(true)
 end
 
 function XUiBattleRoleRoom:CheckTeamMemberValid(stageId, team)
@@ -1459,35 +1801,83 @@ function XUiBattleRoleRoom:GetBlendTeamDataByStageId(stageId, robotIds)
     local team = self.TeamManager.GetXTeamByStageIdEx(stageId)
     team:UpdateAutoSave(true)
 
-    if team:GetIsEmpty() then
-        -- 如果是空队伍，则直接覆盖
-        team:UpdateEntityIds(XTool.CloneEx(robotIds, true))
-    else
-        -- 否则需要根据各个位置的权限和上阵角色进行校验和修正
-        for k, v in pairs(robotIds) do
-            local entityId = team:GetEntityIdByTeamPos(k)
+    -- RobotPos 与 RobotIds 下标对齐：0 表示该机器人不上阵，1~3 为实际上阵槽位
+    -- 未配置 RobotPos 时沿用旧规则「RobotIds 下标即上阵槽位」
+    local robotTargetPos = nil
+    local lineupConfig = self._StageLineupConfig
+    if lineupConfig and not XTool.IsTableEmpty(lineupConfig.RobotPos)
+            and not XTool.IsTableEmpty(lineupConfig.RobotIds) then
+        robotTargetPos = {}
+        for index, robotId in ipairs(lineupConfig.RobotIds) do
+            local pos = lineupConfig.RobotPos[index]
+            if pos ~= nil then
+                robotTargetPos[robotId] = pos
+            end
+        end
+    end
 
-            if self._StageLineupConfig.Type[k] == XEnumConst.FuBen.StageLineupType.Lock then
+    -- 汇总目标槽位：posRobotIds[pos] = 该槽位要上阵的机器人
+    local posRobotIds = {}
+    for index, robotId in ipairs(robotIds) do
+        local targetPos = index
+        if robotTargetPos and robotTargetPos[robotId] ~= nil then
+            targetPos = robotTargetPos[robotId]
+        end
+        if targetPos >= 1 and targetPos <= MAX_ROLE_COUNT then
+            posRobotIds[targetPos] = robotId
+        end
+    end
+
+    local isTeamEmpty = team:GetIsEmpty()
+    if isTeamEmpty then
+        -- 空队伍先按旧规则落位（不补零，避免 UpdateEntityIds 查重把 0 与被占位归一成同一 charId 而误删）
+        team:UpdateEntityIds(XTool.CloneEx(robotIds, true))
+    end
+
+    -- 配置了 RobotPos 时先撤下不在目标槽位的试玩机器人，避免重定位后残留在旧槽位
+    if robotTargetPos ~= nil then
+        for index, robotId in ipairs(robotIds) do
+            local targetPos = robotTargetPos[robotId]
+            if targetPos ~= nil then
+                for pos = 1, MAX_ROLE_COUNT do
+                    if pos ~= targetPos and team:GetEntityIdByTeamPos(pos) == robotId then
+                        team:UpdateEntityTeamPos(robotId, pos, false)
+                    end
+                end
+            end
+        end
+    end
+
+    -- 根据各个位置的权限和上阵角色进行校验和修正
+    for pos = 1, MAX_ROLE_COUNT do
+        local robotId = posRobotIds[pos]
+        if robotId ~= nil then
+            local entityId = team:GetEntityIdByTeamPos(pos)
+
+            if lineupConfig.Type[pos] == XEnumConst.FuBen.StageLineupType.Lock then
                 -- 锁定的位置不能有角色
-                if XTool.IsNumberValid(team:GetEntityIdByTeamPos(k)) then
-                    team:UpdateEntityTeamPos(entityId, k, false)
+                if XTool.IsNumberValid(entityId) then
+                    team:UpdateEntityTeamPos(entityId, pos, false)
                 end
-            elseif self._StageLineupConfig.Type[k] == XEnumConst.FuBen.StageLineupType.RobotOnly then
+            elseif lineupConfig.Type[pos] == XEnumConst.FuBen.StageLineupType.RobotOnly then
                 -- 机器人位必须和配置一致
-                if entityId ~= v then
-                    team:UpdateEntityTeamPos(v, k, true)
+                if entityId ~= robotId then
+                    team:UpdateEntityTeamPos(robotId, pos, true)
                 end
-            elseif self._StageLineupConfig.Type[k] == XEnumConst.FuBen.StageLineupType.CharacterOnly then
+            elseif lineupConfig.Type[pos] == XEnumConst.FuBen.StageLineupType.CharacterOnly then
                 -- 角色位, 不是指定机器人或关联角色，则强制上机器人
-                local characterId = XRobotManager.GetCharacterId(v)
+                local characterId = XRobotManager.GetCharacterId(robotId)
 
                 if XMVCA.XCharacter:CheckIsCharOrRobot(entityId) then
-                    if (entityId ~= v and entityId ~= characterId) or (entityId == characterId and not XMVCA.XCharacter:IsOwnCharacter(characterId)) then
-                        team:UpdateEntityTeamPos(v, k, true)
+                    if (entityId ~= robotId and entityId ~= characterId) or (entityId == characterId and not XMVCA.XCharacter:IsOwnCharacter(characterId)) then
+                        team:UpdateEntityTeamPos(robotId, pos, true)
                     end
                 else
-                    team:UpdateEntityTeamPos(v, k, true)
+                    team:UpdateEntityTeamPos(robotId, pos, true)
                 end
+            elseif robotTargetPos ~= nil and entityId ~= robotId then
+                -- RobotPos 显式指定落位：Free 槽位也按配置上阵该机器人
+                team:UpdateEntityTeamPos(robotId, pos, true)
             end
         end
     end
@@ -1510,3 +1900,1221 @@ function XUiBattleRoleRoom:GetStageCfg()
 end
 
 return XUiBattleRoleRoom
+
+-- ======== UI INFO BEGIN ========
+--[[
+# UiBattleRoleRoom UI 信息
+- GameObject: `UiBattleRoleRoom`
+- Hierarchy 路径: `UiBattleRoleRoom`
+- 基类: XLuaUi
+
+## 节点树（被 UiObject 引用的物体会标注变量名）
+```
+UiBattleRoleRoom
+└─ Animation
+  └─ AnimEnable
+  └─ PanelTipEnable
+└─ FullScreenBackground
+  └─ RawImage
+└─ SafeAreaContentPane
+  └─ PanelRoom
+    └─ DarkBottom (被UiObject引用: DarkBottom)
+    └─ PanelTop
+      └─ PanelStageInfo
+        └─ Image
+        └─ TxtChapterName (被UiObject引用: TxtChapterName)
+          └─ TxtStageName (被UiObject引用: TxtStageName)
+      └─ BtnTeamPrefab (被UiObject引用: BtnTeamPrefab)
+        └─ Normal
+          └─ bg
+          └─ Text
+        └─ Press
+          └─ bg
+          └─ Text
+        └─ Disable
+          └─ Image
+          └─ Text
+        └─ Red
+          └─ ImgBg
+            └─ Text
+    └─ PanelTraitGroup (被UiObject引用: PanelTraitGroup)
+      └─ PanelTraitTips
+        └─ ImgBg
+        └─ TxtTraitName
+          └─ ImgTrait
+        └─ BtnTrait
+    └─ PanelButtonTop
+      └─ BtnBack
+        └─ Normal
+          └─ ImgNormal
+            └─ TextBack
+          └─ ImgNormalTxt
+            └─ Txt
+            └─ TextBack
+          └─ ImgNormalTxtHandle
+            └─ PcHandle
+            └─ TextBack
+        └─ Press
+          └─ ImgNormal
+            └─ TextBack
+          └─ ImgNormalTxt
+            └─ Txt
+            └─ TextBack
+          └─ ImgNormalHandle
+            └─ PcHandle
+            └─ TextBack
+        └─ Select
+        └─ Disable
+      └─ BtnMainUi
+        └─ Normal
+          └─ ImgNormal
+            └─ TextMainUi
+          └─ ImgNormalTxt
+            └─ Txt
+            └─ TextMainUi
+          └─ ImgNormalHandle
+            └─ PcHandle
+            └─ TextMainUi
+        └─ Press
+          └─ ImgNormal
+            └─ TextMainUi
+          └─ ImgNormalTxt
+            └─ Txt
+            └─ TextMainUi
+          └─ ImgNormalHandle
+            └─ PcHandle
+            └─ TextMainUi
+        └─ Select
+        └─ Disable
+    └─ PanelTeam
+      └─ BtnChar2 (被UiObject引用: BtnChar2)
+        └─ PanelAbility2 (被UiObject引用: PanelAbility2)
+          └─ TxtAbility2 (被UiObject引用: TxtAbility2)
+          └─ TxtAbilityDesc2 (被UiObject引用: TxtAbilityDesc2)
+          └─ RImgArms2 (被UiObject引用: RImgArms2)
+        └─ ImgAdd2 (被UiObject引用: ImgAdd2)
+          └─ ImgNormal
+          └─ Image
+        └─ PanelCharacterInfo2 (被UiObject引用: PanelCharacterInfo2)
+          └─ BtnType2
+            └─ RImgType
+            └─ TransformEffectRoot
+              └─ TankEffect
+              └─ AmplifierEffect
+              └─ BreakerEffect
+              └─ OverlinkerEffect
+            └─ Normal
+            └─ Press
+              └─ ImgPressMask
+          └─ PanelElementGeneralSkill2
+            └─ PanelContent
+              └─ PanelElementList
+                └─ GridElement1
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ IceEffect
+                      └─ FireEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ PhysicalEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+                └─ GridElement2
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ IceEffect
+                      └─ FireEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ PhysicalEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+                └─ GridElement3
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ IceEffect
+                      └─ FireEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ PhysicalEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+              └─ PanelGeneralSkillList
+                └─ GridGeneralSkill
+                  └─ RImgGeneralSkill
+                  └─ RImgGeneralSkillNotActive
+              └─ BtnRoleDetailToggle
+                └─ Normal
+                └─ Press
+                  └─ ImgPress
+            └─ ImgLine
+          └─ CharacterInfo2 (被UiObject引用: CharacterInfo2)
+            └─ line
+            └─ TxtDis
+            └─ TxtFight2 (被UiObject引用: TxtFight2)
+            └─ line
+            └─ ExpeditionPanelLevel
+              └─ ImgLevel
+              └─ ImgLevelMax
+                └─ Text
+            └─ ListGeneralSkill2
+              └─ RImgGeneralSkill1
+                └─ Mask
+                  └─ Line
+              └─ RImgGeneralSkill2
+                └─ Line
+        └─ PanelTrialRoleInfo2
+          └─ RawImage
+            └─ RawCharacter
+          └─ Line
+          └─ Text1
+          └─ TextName
+            └─ IconBg
+              └─ IconElement
+        └─ CharacterPets2
+          └─ TxtDis
+          └─ TxtFight
+          └─ Image
+          └─ ImgPlus
+          └─ RImgType
+          └─ BtnClick
+        └─ PanelFirstRole2 (被UiObject引用: PanelFirstRole2)
+          └─ Bg
+          └─ Text
+          └─ Text2
+          └─ Text3
+        └─ PanelTrialRole2
+          └─ Bg
+          └─ BgIcon1
+          └─ BgIcon2
+          └─ Text
+        └─ PanelStaminaBar2 (被UiObject引用: PanelStaminaBar2)
+          └─ ImgStaminaExpFill2 (被UiObject引用: ImgStaminaExpFill2)
+          └─ Image
+            └─ Image
+          └─ TxtMyStamina2 (被UiObject引用: TxtMyStamina2)
+        └─ PanelGuildwarTips2
+          └─ PanelGuildwarUP2
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarUP
+            └─ RImgGuildwarUP
+          └─ PanelGuildwarSupport2
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarSupport 
+            └─ RImgGuildwarSupport 
+        └─ PanelColorTableTips2
+          └─ PanelGuildwarUP2
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarUP
+            └─ RImgGuildwarUP
+          └─ PanelGuildwarSupport2
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarSupport 
+            └─ RImgGuildwarSupport 
+        └─ PanelLoad2 (被UiObject引用: PanelLoad2)
+          └─ RImgDi
+          └─ TxtLoad2 (被UiObject引用: TxtLoad2)
+          └─ TxtFuZai
+        └─ PanelDead
+          └─ ImgBg
+          └─ Text
+        └─ PanelEffectPlayBuff
+          └─ UiEffectPlayBuff
+            └─ ImgBg
+            └─ RImgBuff
+            └─ PanelLock
+              └─ ImgMask
+              └─ ImgLock
+            └─ Red
+              └─ Image2
+              └─ Image1
+              └─ Animation
+                └─ AnimEnable
+        └─ ImgLock
+          └─ Image
+        └─ ImgDisable
+          └─ Image
+        └─ TeamBlendNode2 (被UiObject引用: TeamBlendNode2)
+        └─ PanelChangeMode2 (被UiObject引用: PanelChangeMode2)
+          └─ BattleRoleRoomChangeMode
+            └─ TxtMode
+            └─ TxtModeName
+            └─ RImgModeIcon
+            └─ Btn
+        └─ PanelFormationLeader2 (被UiObject引用: PanelFormationLeader2)
+          └─ BattleRoleRoomFormationLeader
+            └─ ImgIcon
+            └─ TxtLeader
+        └─ PanelEnergy2
+          └─ TxtEnergy2
+          └─ BattleRoleRoomEnergy
+            └─ ImgEnergy1
+            └─ ImgEnergy2
+            └─ ImgEnergy3
+            └─ ImgIconInfinite
+      └─ BtnChar1 (被UiObject引用: BtnChar1)
+        └─ PanelAbility1 (被UiObject引用: PanelAbility1)
+          └─ TxtAbility1 (被UiObject引用: TxtAbility1)
+          └─ TxtAbilityDesc1 (被UiObject引用: TxtAbilityDesc1)
+          └─ RImgArms1 (被UiObject引用: RImgArms1)
+        └─ ImgAdd1 (被UiObject引用: ImgAdd1)
+          └─ ImgNormal
+          └─ Image
+        └─ PanelCharacterInfo1 (被UiObject引用: PanelCharacterInfo1)
+          └─ BtnType1
+            └─ RImgType
+            └─ TransformEffectRoot
+              └─ TankEffect
+              └─ AmplifierEffect
+              └─ BreakerEffect
+              └─ OverlinkerEffect
+            └─ Normal
+            └─ Press
+              └─ ImgPressMask
+          └─ ImgLine
+          └─ PanelElementGeneralSkill1
+            └─ PanelContent
+              └─ PanelElementList
+                └─ GridElement1
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ PhysicalEffect
+                      └─ FireEffect
+                      └─ IceEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+                └─ GridElement2
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ PhysicalEffect
+                      └─ FireEffect
+                      └─ IceEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+                └─ GridElement3
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ PhysicalEffect
+                      └─ FireEffect
+                      └─ IceEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+              └─ PanelGeneralSkillList
+                └─ GridGeneralSkill
+                  └─ RImgGeneralSkill
+                  └─ RImgGeneralSkillNotActive
+              └─ BtnRoleDetailToggle
+                └─ Normal
+                └─ Press
+                  └─ ImgPress
+          └─ CharacterInfo1 (被UiObject引用: CharacterInfo1)
+            └─ line
+            └─ line
+            └─ TxtDis
+            └─ TxtFight1 (被UiObject引用: TxtFight1)
+            └─ ExpeditionPanelLevel
+              └─ ImgLevel
+              └─ ImgLevelMax
+                └─ Text
+        └─ PanelTrialRoleInfo1
+          └─ RawImage
+            └─ RawCharacter
+          └─ Line
+          └─ Text1
+          └─ TextName
+            └─ IconBg
+              └─ IconElement
+        └─ CharacterPets1
+          └─ TxtDis
+          └─ TxtFight
+          └─ Image
+          └─ ImgPlus
+          └─ RImgType
+          └─ BtnClick
+        └─ PanelFirstRole1 (被UiObject引用: PanelFirstRole1)
+          └─ Bg
+          └─ Text
+          └─ Text2
+          └─ Text3
+        └─ PanelTrialRole1
+          └─ Bg
+          └─ BgIcon1
+          └─ BgIcon2
+          └─ Text
+        └─ PanelStaminaBar1 (被UiObject引用: PanelStaminaBar1)
+          └─ ImgStaminaExpFill1 (被UiObject引用: ImgStaminaExpFill1)
+          └─ Image
+            └─ Image
+          └─ TxtMyStamina1 (被UiObject引用: TxtMyStamina1)
+        └─ PanelGuildwarTips1
+          └─ PanelGuildwarUP1
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarUP
+            └─ RImgGuildwarUP
+          └─ PanelGuildwarSupport1
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarSupport 
+            └─ RImgGuildwarSupport 
+        └─ PanelColorTableTips1
+          └─ PanelGuildwarUP1
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarUP
+            └─ RImgGuildwarUP
+          └─ PanelGuildwarSupport1
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarSupport 
+            └─ RImgGuildwarSupport 
+        └─ PanelLoad1 (被UiObject引用: PanelLoad1)
+          └─ RImgDi
+          └─ TxtLoad1 (被UiObject引用: TxtLoad1)
+          └─ TxtFuZai
+        └─ PanelDead
+          └─ ImgBg
+          └─ Text
+        └─ PanelEffectPlayBuff
+          └─ UiEffectPlayBuff
+            └─ ImgBg
+            └─ RImgBuff
+            └─ PanelLock
+              └─ ImgMask
+              └─ ImgLock
+            └─ Red
+              └─ Image2
+              └─ Image1
+              └─ Animation
+                └─ AnimEnable
+        └─ ImgLock
+          └─ Image
+        └─ ImgDisable
+          └─ Image
+        └─ TeamBlendNode1 (被UiObject引用: TeamBlendNode1)
+        └─ PanelChangeMode1 (被UiObject引用: PanelChangeMode1)
+          └─ BattleRoleRoomChangeMode
+            └─ TxtMode
+            └─ TxtModeName
+            └─ RImgModeIcon
+            └─ Btn
+        └─ PanelFormationLeader1 (被UiObject引用: PanelFormationLeader1)
+          └─ BattleRoleRoomFormationLeader
+            └─ ImgIcon
+            └─ TxtLeader
+        └─ PanelEnergy1
+          └─ TxtEnergy
+          └─ BattleRoleRoomEnergy
+            └─ ImgEnergy1
+            └─ ImgEnergy2
+            └─ ImgEnergy3
+            └─ ImgIconInfinite
+      └─ BtnChar3 (被UiObject引用: BtnChar3)
+        └─ PanelAbility3 (被UiObject引用: PanelAbility3)
+          └─ TxtAbility3 (被UiObject引用: TxtAbility3)
+          └─ TxtAbilityDesc3 (被UiObject引用: TxtAbilityDesc3)
+          └─ RImgArms3 (被UiObject引用: RImgArms3)
+        └─ ImgAdd3 (被UiObject引用: ImgAdd3)
+          └─ ImgNormal
+          └─ Image
+        └─ PanelCharacterInfo3 (被UiObject引用: PanelCharacterInfo3)
+          └─ BtnType3
+            └─ RImgType
+            └─ TransformEffectRoot
+              └─ TankEffect
+              └─ AmplifierEffect
+              └─ BreakerEffect
+              └─ OverlinkerEffect
+            └─ Normal
+            └─ Press
+              └─ ImgPressMask
+          └─ ImgLine
+          └─ PanelElementGeneralSkill3
+            └─ PanelContent
+              └─ PanelElementList
+                └─ GridElement1
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ PhysicalEffect
+                      └─ FireEffect
+                      └─ IceEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+                └─ GridElement2
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ PhysicalEffect
+                      └─ FireEffect
+                      └─ IceEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+                └─ GridElement3
+                  └─ RImgElement
+                  └─ PanelElementTransform
+                    └─ RImgElementTransform
+                    └─ TransformEffectRoot
+                      └─ PhysicalEffect
+                      └─ FireEffect
+                      └─ IceEffect
+                      └─ ElectricEffect
+                      └─ DarkEffect
+                      └─ NihilityEffect
+                      └─ MixedEffect
+              └─ PanelGeneralSkillList
+                └─ GridGeneralSkill
+                  └─ RImgGeneralSkill
+                  └─ RImgGeneralSkillNotActive
+              └─ BtnRoleDetailToggle
+                └─ Normal
+                └─ Press
+                  └─ ImgPress
+          └─ CharacterInfo3 (被UiObject引用: CharacterInfo3)
+            └─ line
+            └─ TxtDis
+            └─ TxtFight3 (被UiObject引用: TxtFight3)
+            └─ line
+            └─ ExpeditionPanelLevel
+              └─ ImgLevel
+              └─ ImgLevelMax
+                └─ Text
+            └─ ListGeneralSkill3
+              └─ RImgGeneralSkill1
+                └─ Mask
+                  └─ Line
+              └─ RImgGeneralSkill2
+                └─ Line
+        └─ PanelTrialRoleInfo3
+          └─ RawImage
+            └─ RawCharacter
+          └─ Line
+          └─ Text1
+          └─ TextName
+            └─ IconBg
+              └─ IconElement
+        └─ CharacterPets3
+          └─ TxtDis
+          └─ TxtFight
+          └─ Image
+          └─ ImgPlus
+          └─ RImgType
+          └─ BtnClick
+        └─ PanelFirstRole3 (被UiObject引用: PanelFirstRole3)
+          └─ Bg
+          └─ Text
+          └─ Text2
+          └─ Text3
+        └─ PanelTrialRole3
+          └─ Bg
+          └─ BgIcon1
+          └─ BgIcon2
+          └─ Text
+        └─ PanelStaminaBar3 (被UiObject引用: PanelStaminaBar3)
+          └─ ImgStaminaExpFill3 (被UiObject引用: ImgStaminaExpFill3)
+          └─ Image
+            └─ Image
+          └─ TxtMyStamina3 (被UiObject引用: TxtMyStamina3)
+        └─ PanelGuildwarTips3
+          └─ PanelGuildwarUP3
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarUP
+            └─ RImgGuildwarUP
+          └─ PanelGuildwarSupport3
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarSupport 
+            └─ RImgGuildwarSupport 
+        └─ PanelColorTableTips3
+          └─ PanelGuildwarUP3
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarUP
+            └─ RImgGuildwarUP
+          └─ PanelGuildwarSupport3
+            └─ Bg
+              └─ Bg2
+            └─ TxtGuildwarSupport 
+            └─ RImgGuildwarSupport 
+        └─ PanelLoad3 (被UiObject引用: PanelLoad3)
+          └─ RImgDi
+          └─ TxtLoad3 (被UiObject引用: TxtLoad3)
+          └─ TxtFuZai
+        └─ PanelDead
+          └─ ImgBg
+          └─ Text
+        └─ PanelEffectPlayBuff
+          └─ UiEffectPlayBuff
+            └─ ImgBg
+            └─ RImgBuff
+            └─ PanelLock
+              └─ ImgMask
+              └─ ImgLock
+            └─ Red
+              └─ Image2
+              └─ Image1
+              └─ Animation
+                └─ AnimEnable
+        └─ ImgLock
+          └─ Image
+        └─ ImgDisable
+          └─ Image
+        └─ TeamBlendNode3 (被UiObject引用: TeamBlendNode3)
+        └─ PanelChangeMode3 (被UiObject引用: PanelChangeMode3)
+          └─ BattleRoleRoomChangeMode
+            └─ TxtMode
+            └─ TxtModeName
+            └─ RImgModeIcon
+            └─ Btn
+        └─ PanelFormationLeader3 (被UiObject引用: PanelFormationLeader3)
+          └─ BattleRoleRoomFormationLeader
+            └─ ImgIcon
+            └─ TxtLeader
+        └─ PanelEnergy3
+          └─ TxtEnergy
+          └─ BattleRoleRoomEnergy
+            └─ ImgEnergy1
+            └─ ImgEnergy2
+            └─ ImgEnergy3
+            └─ ImgIconInfinite
+      └─ ImageLine1
+      └─ ImageLine2
+    └─ PanelNewRoomFightControl
+      └─ BtnTishen
+        └─ Normal
+          └─ ImgNormal
+            └─ Triangle
+          └─ Text
+          └─ Image
+        └─ Press
+          └─ ImgNormal
+            └─ Triangle
+          └─ Text
+          └─ Image
+        └─ Select
+        └─ Disable
+      └─ Normal
+        └─ ImageTitleBg
+          └─ Triangle0
+          └─ Triangle1
+          └─ Triangle2
+          └─ Triangle3
+        └─ TxtNormalControlName
+        └─ Text
+        └─ TxtNormalCurFight
+        └─ TxtNormalMaxFight
+        └─ Image
+          └─ Bg
+            └─ Bg
+            └─ Bg
+            └─ Text
+          └─ Icon
+            └─ Text
+        └─ TxtHard
+        └─ Text1
+          └─ Icon
+      └─ Hard
+        └─ ImageTitleBg
+          └─ Triangle0
+          └─ Triangle1
+          └─ Triangle2
+          └─ Triangle3
+        └─ PanelTxt
+          └─ TxtHardControlName
+          └─ TxtHardMaxFight
+        └─ TxtHardCurFight
+        └─ Image
+          └─ Bg
+            └─ Bg
+            └─ Bg
+            └─ Text
+          └─ Icon
+            └─ Text
+        └─ TxtHard
+        └─ Text
+          └─ Icon
+      └─ Ex
+        └─ ImageTitleBg
+          └─ Triangle0
+          └─ Triangle1
+          └─ Triangle2
+          └─ Triangle3
+        └─ PanelTxt
+          └─ TxtExControlName
+          └─ TxtExMaxFight
+        └─ TxtExCurFight
+        └─ Image
+          └─ Bg
+            └─ Bg
+            └─ Bg
+            └─ Text
+          └─ Icon
+            └─ Text
+        └─ Text
+        └─ Text1
+          └─ Icon
+    └─ PanelInfo
+      └─ PanelTipContainer (被UiObject引用: PanelConditionContent、PanelTipContainer)
+        └─ GridTips
+          └─ ImageBg
+          └─ TxtDesc
+      └─ PanelCharacterLimit2 (被UiObject引用: PanelCharacterCareer)
+        └─ ImageTitleBg
+        └─ TxtRecommend
+        └─ PanelCharElement (被UiObject引用: PanelCareerList)
+          └─ OccupationIcon
+            └─ Normal
+              └─ RImgCharElement1
+            └─ Disable
+              └─ RImgCharElement1
+        └─ PanelEffect
+          └─ FxUiBattleRoleRoomTishi
+            └─ hua
+              └─ hua
+              └─ liang
+      └─ PanelCharacterLimit (被UiObject引用: PanelCharacterLimit)
+        └─ ImageTitleBg
+        └─ ImgCharacterLimit (被UiObject引用: ImgCharacterLimit)
+        └─ TxtCharacterLimit (被UiObject引用: TxtCharacterLimit)
+      └─ PanelTipGoContainer (被UiObject引用: PanelTipGoContainer)
+      └─ PanelFormationTips (被UiObject引用: PanelFormationTips)
+        └─ Image
+        └─ TxtFormationTips (被UiObject引用: TxtFormationTips)
+      └─ PanelGeneralSkillGroup
+        └─ PanelRecommendGeneralSkill
+          └─ Bg
+            └─ Image (1)
+          └─ TxtRecommend
+          └─ PanelGeneralSkillBubble
+            └─ TxtGeneralSKillName
+              └─ Line
+            └─ TxtGeneralSKillDesc
+          └─ BtnCloseBubble
+          └─ ListGeneralSkill
+            └─ BtnGeneralSkill
+              └─ Normal
+                └─ RImgIcon
+              └─ Press
+                └─ RImgIcon
+          └─ PanelEffect
+            └─ FxUiBattleRoleRoomTishiBlue
+              └─ hua
+                └─ hua
+                └─ liang
+        └─ PaneGeneralSkill
+          └─ BtnGeneralSkill
+            └─ ImageTitleBg
+              └─ Image
+              └─ Triangle
+            └─ ImgBgRecommendOff
+            └─ TxtRecommend
+            └─ TxtGenera
+            └─ Normal
+              └─ SkillIcon
+            └─ Press
+              └─ SkillIcon
+            └─ Select
+              └─ SkillIcon
+            └─ Disable
+              └─ SkillIcon
+          └─ BtnGeneralSkillNotactive
+            └─ ImageTitleBg
+            └─ ImgBgRecommendOff
+            └─ TxtRecommend
+            └─ TxtGenera
+            └─ Normal
+              └─ NotActive
+                └─ NotActive
+            └─ Press
+              └─ NotActive
+                └─ NotActive
+            └─ Select
+              └─ NotActive
+                └─ NotActive
+            └─ Disable
+              └─ NotActive
+                └─ NotActive
+      └─ PanelSkill (被UiObject引用: PanelSkill)
+        └─ ImgSkillLine (被UiObject引用: ImgSkillLine)
+        └─ PanelRole (被UiObject引用: PanelRole)
+          └─ Bg
+          └─ RImgCapIcon (被UiObject引用: RImgCapIcon)
+        └─ ImgSkillIcon (被UiObject引用: ImgSkillIcon)
+        └─ TxtSkillName (被UiObject引用: TxtSkillName)
+        └─ TxtSkillDesc (被UiObject引用: TxtSkillDesc)
+        └─ PanelBtnLeader (被UiObject引用: PanelBtnLeader)
+          └─ BtnLeader (被UiObject引用: BtnLeader)
+            └─ Normal
+              └─ ImgNormal
+              └─ Txt
+              └─ Icon
+            └─ Press
+              └─ ImgNormal
+              └─ Txt
+              └─ Icon
+    └─ PanelUnder
+      └─ BtnEnterFight (被UiObject引用: BtnEnterFight)
+        └─ Normal
+          └─ ImgNormal
+          └─ Txt
+          └─ PClHandle
+          └─ PCTextBg2
+            └─ PCText
+        └─ Press
+          └─ ImgNormal
+          └─ Txt
+          └─ PClHandle
+          └─ PCTextBg2
+            └─ PCText
+        └─ Select
+        └─ Disable
+          └─ Image
+          └─ Txt
+          └─ PClHandle
+          └─ PCTextBg2
+            └─ PCText
+        └─ Red
+          └─ Red
+            └─ Image2
+            └─ Image1
+            └─ Animation
+              └─ AnimEnable
+        └─ Timeline
+          └─ Triangle
+          └─ Triangle1
+          └─ Triangle2
+          └─ Triangle3
+          └─ Triangle4
+      └─ PanelEnterWarn (被UiObject引用: PanelEnterWarn)
+        └─ ImgBg
+        └─ TxtEnterWarn
+      └─ ImgEnterFightOff (被UiObject引用: ImgEnterFightOff)
+        └─ Text
+      └─ PanelSwitchRole (被UiObject引用: PanelSwitchRole)
+        └─ Image
+        └─ GridHead
+          └─ HeadObject
+            └─ ImgIcon
+              └─ Effect
+            └─ ImgIconKuang
+              └─ Effect
+        └─ BtnSwitchRole01 (被UiObject引用: BtnSwitchRole、BtnSwitchRole01)
+          └─ Normal
+            └─ ImgNormal
+            └─ Txt
+            └─ ImgIcon
+            └─ Image
+          └─ Press
+            └─ ImgNormal
+            └─ Txt
+            └─ ImgIcon
+            └─ Image
+          └─ Select
+          └─ Disable
+            └─ ImgNormal
+            └─ Txt
+            └─ ImgIcon
+            └─ Image
+        └─ BtnSwitchRole02 (被UiObject引用: BtnSwitchRole02)
+          └─ Normal
+            └─ ImgNormal
+            └─ Txt
+            └─ ImgIcon
+            └─ Image
+          └─ Press
+            └─ ImgNormal
+            └─ Txt
+            └─ ImgIcon
+            └─ Image
+          └─ Select
+          └─ Disable
+            └─ ImgNormal
+            └─ Txt
+            └─ ImgIcon
+            └─ Image
+    └─ BtnHandbookBuff (被UiObject引用: BtnHandbookBuff)
+      └─ Normal
+        └─ ImgBlue
+        └─ Text
+      └─ Press
+        └─ ImgBlue
+        └─ Text
+    └─ BtnBuffDetailClose (被UiObject引用: BtnBuffDetailClose)
+    └─ PanelBuffDetail (被UiObject引用: PanelBuffDetail)
+      └─ GridBuff
+        └─ ImgBg
+        └─ TxtName
+        └─ TxtNum
+    └─ BtnPanelLoad
+      └─ Normal
+        └─ ImgBlack
+        └─ ImgBlue
+        └─ RImgIcon
+        └─ TxtLv
+        └─ TxtZi
+        └─ Txt01
+          └─ TxtSu01
+        └─ Txt02
+          └─ TxtSu02
+        └─ Txt03
+          └─ TxtSu03
+        └─ Txt04
+          └─ TxtSu04
+      └─ Press
+        └─ ImgBlack
+        └─ ImgBlue
+        └─ RImgIcon
+        └─ TxtLv
+        └─ TxtZi
+        └─ Txt01
+          └─ TxtSu01
+        └─ Txt02
+          └─ TxtSu02
+        └─ Txt03
+          └─ TxtSu03
+        └─ Txt04
+          └─ TxtSu04
+      └─ Red
+        └─ Image2
+        └─ Image1
+        └─ Animation
+          └─ AnimEnable
+    └─ BtnTemplate (被UiObject引用: BtnTemplate)
+      └─ Normal
+        └─ ImgBlue
+        └─ Text
+      └─ Press
+        └─ ImgBlue
+        └─ Text
+    └─ ImgRoleRepace (被UiObject引用: ImgRoleRepace)
+    └─ PanelRight
+      └─ BtnShowInfoToggle (被UiObject引用: BtnShowInfoToggle)
+        └─ Normal
+          └─ ImgNormal
+          └─ Txt
+        └─ Select
+          └─ ImgNormal
+          └─ Txt
+        └─ Disable
+          └─ ImgNormal
+          └─ Txt
+      └─ BtnSupportToggle (被UiObject引用: BtnSupportToggle)
+        └─ Normal
+          └─ ImgNormal
+          └─ Txt
+        └─ Select
+          └─ ImgNormal
+          └─ Txt
+        └─ Disable
+          └─ ImgNormal
+          └─ Txt
+      └─ PanelInfo (被UiObject引用: PanelFirstInfo)
+        └─ PanelTeamLeader (被UiObject引用: PanelTeamLeader)
+          └─ Text
+          └─ Bg
+          └─ PanelTabCaptain (被UiObject引用: PanelTabCaptain)
+            └─ BtnBlue (被UiObject引用: BtnBlue)
+              └─ Normal
+                └─ ImgNormal
+                └─ Txt
+              └─ Press
+                └─ ImgNormal
+                └─ Txt
+              └─ Select
+                └─ ImgNormal
+                └─ Kuang
+                └─ Txt
+            └─ BtnRed (被UiObject引用: BtnRed)
+              └─ Normal
+                └─ ImgNormal
+                └─ Txt
+              └─ Press
+                └─ ImgNormal
+                └─ Txt
+              └─ Select
+                └─ ImgNormal
+                └─ Kuang
+                └─ Txt
+            └─ BtnYellow (被UiObject引用: BtnYellow)
+              └─ Normal
+                └─ ImgNormal
+                └─ Txt
+              └─ Press
+                └─ ImgNormal
+                └─ Txt
+              └─ Select
+                └─ ImgNormal
+                └─ Kuang
+                └─ Txt
+    └─ PanelExtraUiInfo (被UiObject引用: PanelExtraUiInfo)
+    └─ BtnLink
+      └─ Normal
+        └─ ImgBg
+      └─ Press
+        └─ ImgBg
+      └─ GridSkill1
+        └─ ImgBg
+        └─ RImgSkill
+        └─ Img
+      └─ GridSkill2
+        └─ ImgBg
+        └─ RImgSkill
+        └─ Img
+      └─ GridSkill3
+        └─ ImgBg
+        └─ RImgSkill
+      └─ TxtName
+    └─ BtnGarrisonBuff (被UiObject引用: BtnGarrisonBuff)
+      └─ Normal
+        └─ ImgBlue
+        └─ Text
+      └─ Press
+        └─ ImgBlue
+        └─ Text
+    └─ BtnAuto (被UiObject引用: BtnAuto)
+      └─ Normal
+        └─ ImgBlue
+        └─ Text
+      └─ Press
+        └─ ImgBlue
+        └─ Text
+    └─ BtnAnimationSet (被UiObject引用: BtnAnimationSet)
+      └─ Normal
+        └─ ImgNormal
+        └─ Txt
+      └─ Press
+        └─ ImgNormal
+        └─ Txt
+      └─ Select
+      └─ Disable
+    └─ DARK
+  └─ PanelTip (被UiObject引用: PanelTip)
+    └─ Bg
+    └─ B1
+    └─ TxtTips1 (被UiObject引用: TxtTips1)
+    └─ TxtTips2 (被UiObject引用: TxtTips2)
+```
+
+## UiObject 引用
+| 变量名 | 组件类型 | MidPath |
+|---|---|---|
+| `TxtFight2` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelCharacterInfo2/CharacterInfo2/TxtFight2` |
+| `TxtFight3` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelCharacterInfo3/CharacterInfo3/TxtFight3` |
+| `CharacterInfo1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelCharacterInfo1/CharacterInfo1` |
+| `CharacterInfo2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelCharacterInfo2/CharacterInfo2` |
+| `CharacterInfo3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelCharacterInfo3/CharacterInfo3` |
+| `BtnSupportToggle` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelRight/BtnSupportToggle` |
+| `PanelTip` | RectTransform | `SafeAreaContentPane/PanelTip` |
+| `TxtTips1` | Text | `SafeAreaContentPane/PanelTip/TxtTips1` |
+| `TxtTips2` | Text | `SafeAreaContentPane/PanelTip/TxtTips2` |
+| `BtnBack` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelButtonTop/BtnBack` |
+| `BtnMainUi` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelButtonTop/BtnMainUi` |
+| `TxtChapterName` | Text | `SafeAreaContentPane/PanelRoom/PanelTop/PanelStageInfo/TxtChapterName` |
+| `TxtStageName` | Text | `SafeAreaContentPane/PanelRoom/PanelTop/PanelStageInfo/TxtChapterName/TxtStageName` |
+| `BtnTeamPrefab` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelTop/BtnTeamPrefab` |
+| `BtnChar1` | Button | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1` |
+| `ImgAdd1` | Image | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/ImgAdd1` |
+| `BtnChar2` | Button | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2` |
+| `ImgAdd2` | Image | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/ImgAdd2` |
+| `BtnChar3` | Button | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3` |
+| `ImgAdd3` | Image | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/ImgAdd3` |
+| `PanelConditionContent` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelTipContainer` |
+| `BtnEnterFight` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelUnder/BtnEnterFight` |
+| `PanelSkill` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill` |
+| `ImgSkillIcon` | Image | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/ImgSkillIcon` |
+| `TxtSkillName` | Text | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/TxtSkillName` |
+| `TxtSkillDesc` | XUiRichTextCustomRender | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/TxtSkillDesc` |
+| `ImgEnterFightOff` | Image | `SafeAreaContentPane/PanelRoom/PanelUnder/ImgEnterFightOff` |
+| `ImgRoleRepace` | Image | `SafeAreaContentPane/PanelRoom/ImgRoleRepace` |
+| `BtnRed` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelRight/PanelInfo/PanelTeamLeader/PanelTabCaptain/BtnRed` |
+| `BtnYellow` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelRight/PanelInfo/PanelTeamLeader/PanelTabCaptain/BtnYellow` |
+| `BtnBlue` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelRight/PanelInfo/PanelTeamLeader/PanelTabCaptain/BtnBlue` |
+| `PanelTabCaptain` | XUiButtonGroup | `SafeAreaContentPane/PanelRoom/PanelRight/PanelInfo/PanelTeamLeader/PanelTabCaptain` |
+| `PanelTeamLeader` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelRight/PanelInfo/PanelTeamLeader` |
+| `PanelSwitchRole` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelUnder/PanelSwitchRole` |
+| `BtnSwitchRole` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelUnder/PanelSwitchRole/BtnSwitchRole01` |
+| `BtnSwitchRole01` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelUnder/PanelSwitchRole/BtnSwitchRole01` |
+| `BtnSwitchRole02` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelUnder/PanelSwitchRole/BtnSwitchRole02` |
+| `PanelCharacterLimit` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelCharacterLimit` |
+| `ImgCharacterLimit` | Image | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelCharacterLimit/ImgCharacterLimit` |
+| `TxtCharacterLimit` | Text | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelCharacterLimit/TxtCharacterLimit` |
+| `PanelFirstRole1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelFirstRole1` |
+| `PanelFirstRole2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelFirstRole2` |
+| `PanelFirstRole3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelFirstRole3` |
+| `PanelBtnLeader` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/PanelBtnLeader` |
+| `BtnLeader` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/PanelBtnLeader/BtnLeader` |
+| `PanelRole` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/PanelRole` |
+| `RImgCapIcon` | RawImage | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/PanelRole/RImgCapIcon` |
+| `CharacterPets2` | UiObject | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/CharacterPets2` |
+| `CharacterPets1` | UiObject | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/CharacterPets1` |
+| `CharacterPets3` | UiObject | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/CharacterPets3` |
+| `PanelExtraUiInfo` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelExtraUiInfo` |
+| `BtnShowInfoToggle` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelRight/BtnShowInfoToggle` |
+| `TxtFight1` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelCharacterInfo1/CharacterInfo1/TxtFight1` |
+| `ImgSkillLine` | Image | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelSkill/ImgSkillLine` |
+| `DarkBottom` | RawImage | `SafeAreaContentPane/PanelRoom/DarkBottom` |
+| `PanelTipContainer` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelTipContainer` |
+| `GridTips` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelTipContainer/GridTips` |
+| `PanelFirstInfo` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelRight/PanelInfo` |
+| `PanelNewRoomFightControl` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelNewRoomFightControl` |
+| `PanelStaminaBar2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelStaminaBar2` |
+| `PanelStaminaBar1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelStaminaBar1` |
+| `PanelStaminaBar3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelStaminaBar3` |
+| `ImgStaminaExpFill2` | Image | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelStaminaBar2/ImgStaminaExpFill2` |
+| `TxtMyStamina2` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelStaminaBar2/TxtMyStamina2` |
+| `ImgStaminaExpFill1` | Image | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelStaminaBar1/ImgStaminaExpFill1` |
+| `TxtMyStamina1` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelStaminaBar1/TxtMyStamina1` |
+| `ImgStaminaExpFill3` | Image | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelStaminaBar3/ImgStaminaExpFill3` |
+| `TxtMyStamina3` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelStaminaBar3/TxtMyStamina3` |
+| `PanelCharacterCareer` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelCharacterLimit2` |
+| `PanelCareerList` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelCharacterLimit2/PanelCharElement` |
+| `GridCareer` | UiObject | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelCharacterLimit2/PanelCharElement/OccupationIcon` |
+| `PanelTipGoContainer` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelTipGoContainer` |
+| `PanelGuildwarTips2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelGuildwarTips2` |
+| `PanelGuildwarTips1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelGuildwarTips1` |
+| `PanelGuildwarTips3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelGuildwarTips3` |
+| `PanelAbility1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelAbility1` |
+| `PanelAbility2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelAbility2` |
+| `PanelAbility3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelAbility3` |
+| `TxtAbility1` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelAbility1/TxtAbility1` |
+| `TxtAbility2` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelAbility2/TxtAbility2` |
+| `TxtAbility3` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelAbility3/TxtAbility3` |
+| `RImgArms1` | RawImage | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelAbility1/RImgArms1` |
+| `RImgArms2` | RawImage | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelAbility2/RImgArms2` |
+| `RImgArms3` | RawImage | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelAbility3/RImgArms3` |
+| `TxtAbilityDesc1` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelAbility1/TxtAbilityDesc1` |
+| `TxtAbilityDesc2` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelAbility2/TxtAbilityDesc2` |
+| `TxtAbilityDesc3` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelAbility3/TxtAbilityDesc3` |
+| `TxtLoad2` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelLoad2/TxtLoad2` |
+| `TxtLoad1` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelLoad1/TxtLoad1` |
+| `TxtLoad3` | Text | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelLoad3/TxtLoad3` |
+| `BtnPanelLoad` | RectTransform | `SafeAreaContentPane/PanelRoom/BtnPanelLoad` |
+| `PanelLoad1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelLoad1` |
+| `PanelLoad2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelLoad2` |
+| `PanelLoad3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelLoad3` |
+| `PanelColorTableTips1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelColorTableTips1` |
+| `PanelGuildwarUP1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelColorTableTips1/PanelGuildwarUP1` |
+| `PanelGuildwarSupport1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelColorTableTips1/PanelGuildwarSupport1` |
+| `PanelColorTableTips2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelColorTableTips2` |
+| `PanelGuildwarUP2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelColorTableTips2/PanelGuildwarUP2` |
+| `PanelGuildwarSupport2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelColorTableTips2/PanelGuildwarSupport2` |
+| `PanelColorTableTips3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelColorTableTips3` |
+| `PanelGuildwarUP3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelColorTableTips3/PanelGuildwarUP3` |
+| `PanelGuildwarSupport3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelColorTableTips3/PanelGuildwarSupport3` |
+| `BtnHandbookBuff` | XUiButton | `SafeAreaContentPane/PanelRoom/BtnHandbookBuff` |
+| `PanelBuffDetail` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelBuffDetail` |
+| `GridBuff` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelBuffDetail/GridBuff` |
+| `BtnTemplate` | XUiButton | `SafeAreaContentPane/PanelRoom/BtnTemplate` |
+| `BtnBuffDetailClose` | RectTransform | `SafeAreaContentPane/PanelRoom/BtnBuffDetailClose` |
+| `PanelRecommendGeneralSkill` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelGeneralSkillGroup/PanelRecommendGeneralSkill` |
+| `BtnLink` | XUiButton | `SafeAreaContentPane/PanelRoom/BtnLink` |
+| `PaneGeneralSkill` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelGeneralSkillGroup/PaneGeneralSkill` |
+| `PanelEffectPlayBuff2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelEffectPlayBuff` |
+| `PanelEffectPlayBuff1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelEffectPlayBuff` |
+| `PanelEffectPlayBuff3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelEffectPlayBuff` |
+| `BtnGarrisonBuff` | XUiButton | `SafeAreaContentPane/PanelRoom/BtnGarrisonBuff` |
+| `BtnAuto` | XUiButton | `SafeAreaContentPane/PanelRoom/BtnAuto` |
+| `BtnAnimationSet` | XUiButton | `SafeAreaContentPane/PanelRoom/BtnAnimationSet` |
+| `TeamBlendNode2` | XUiStateControl | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/TeamBlendNode2` |
+| `TeamBlendNode1` | XUiStateControl | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/TeamBlendNode1` |
+| `TeamBlendNode3` | XUiStateControl | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/TeamBlendNode3` |
+| `PanelChangeMode1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelChangeMode1` |
+| `PanelChangeMode2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelChangeMode2` |
+| `PanelChangeMode3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelChangeMode3` |
+| `PanelFormationLeader1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelFormationLeader1` |
+| `PanelFormationLeader2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelFormationLeader2` |
+| `PanelFormationLeader3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelFormationLeader3` |
+| `PanelFormationTips` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelFormationTips` |
+| `TxtFormationTips` | Text | `SafeAreaContentPane/PanelRoom/PanelInfo/PanelFormationTips/TxtFormationTips` |
+| `PanelTraitTips` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTraitGroup/PanelTraitTips` |
+| `PanelEnterWarn` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelUnder/PanelEnterWarn` |
+| `PanelTraitGroup` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTraitGroup` |
+| `PanelEnergy1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelEnergy1` |
+| `PanelEnergy2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelEnergy2` |
+| `PanelEnergy3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelEnergy3` |
+| `BtnType1` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelCharacterInfo1/BtnType1` |
+| `PanelElementGeneralSkill1` | UiObject | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelCharacterInfo1/PanelElementGeneralSkill1` |
+| `BtnType2` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelCharacterInfo2/BtnType2` |
+| `PanelElementGeneralSkill2` | UiObject | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelCharacterInfo2/PanelElementGeneralSkill2` |
+| `BtnType3` | XUiButton | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelCharacterInfo3/BtnType3` |
+| `PanelElementGeneralSkill3` | UiObject | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelCharacterInfo3/PanelElementGeneralSkill3` |
+| `PanelCharacterInfo1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelCharacterInfo1` |
+| `PanelCharacterInfo2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelCharacterInfo2` |
+| `PanelCharacterInfo3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelCharacterInfo3` |
+| `PanelTrialRole2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelTrialRole2` |
+| `PanelTrialRole1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelTrialRole1` |
+| `PanelTrialRole3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelTrialRole3` |
+| `PanelTrialRoleInfo2` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar2/PanelTrialRoleInfo2` |
+| `PanelTrialRoleInfo1` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar1/PanelTrialRoleInfo1` |
+| `PanelTrialRoleInfo3` | RectTransform | `SafeAreaContentPane/PanelRoom/PanelTeam/BtnChar3/PanelTrialRoleInfo3` |
+
+## 子 UI 引用
+| 变量名 | 目标 UI |
+|---|---|
+| `CharacterPets2` | `CharacterPets2` |
+| `CharacterPets1` | `CharacterPets2` |
+| `CharacterPets3` | `CharacterPets2` |
+| `GridTips` | `GridTips` |
+| `PanelNewRoomFightControl` | `PanelNewRoomFightControl` |
+| `GridCareer` | `OccupationIcon` |
+| `PanelGuildwarTips2` | `PanelGuildwarTips2` |
+| `PanelGuildwarTips1` | `PanelGuildwarTips2` |
+| `PanelGuildwarTips3` | `PanelGuildwarTips2` |
+| `BtnPanelLoad` | `BtnPanelLoad` |
+| `PanelColorTableTips1` | `PanelGuildwarTips2` |
+| `PanelColorTableTips2` | `PanelGuildwarTips2` |
+| `PanelColorTableTips3` | `PanelGuildwarTips2` |
+| `GridBuff` | `GridBuff` |
+| `PanelRecommendGeneralSkill` | `PanelRecommendGeneralSkill` |
+| `BtnLink` | `BtnLink` |
+| `PaneGeneralSkill` | `PaneGeneralSkill` |
+| `PanelEffectPlayBuff2` | `PanelEffectPlayBuff` |
+| `PanelEffectPlayBuff1` | `PanelEffectPlayBuff` |
+| `PanelEffectPlayBuff3` | `PanelEffectPlayBuff` |
+| `PanelTraitTips` | `PanelTraitTips` |
+| `PanelEnergy1` | `PanelEnergy2` |
+| `PanelEnergy2` | `PanelEnergy2` |
+| `PanelEnergy3` | `PanelEnergy2` |
+| `BtnType1` | `BtnType2` |
+| `PanelElementGeneralSkill1` | `PanelElementGeneralSkill2` |
+| `BtnType2` | `BtnType2` |
+| `PanelElementGeneralSkill2` | `PanelElementGeneralSkill2` |
+| `BtnType3` | `BtnType2` |
+| `PanelElementGeneralSkill3` | `PanelElementGeneralSkill2` |
+| `PanelTrialRole2` | `PanelTrialRole2` |
+| `PanelTrialRole1` | `PanelTrialRole2` |
+| `PanelTrialRole3` | `PanelTrialRole2` |
+| `PanelTrialRoleInfo2` | `PanelTrialRoleInfo2` |
+| `PanelTrialRoleInfo1` | `PanelTrialRoleInfo2` |
+| `PanelTrialRoleInfo3` | `PanelTrialRoleInfo2` |
+]]
+-- ======== UI INFO END ========

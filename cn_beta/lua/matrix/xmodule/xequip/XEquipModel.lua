@@ -30,10 +30,6 @@ local TableKey =
     EquipResonanceEffect = { DirPath = XConfigUtil.DirectoryType.Client, CacheType = XConfigUtil.CacheType.Normal },
 }
 
-local EquipRecommendTableKey =
-{
-    EquipRecommend = { CacheType = XConfigUtil.CacheType.Normal }
-}
 
 local AWARENESS_ENHANCE_MAIN_AUTO_EXCHANGE_KEY = "AwarenessEnhanceMainAutoExchange"
 local AWARENESS_STRENGTHEN_AUTO_EXCHANGE_KEY = "AwarenessStrengthenAutoExchange"
@@ -1405,7 +1401,6 @@ end
 
 function XEquipModel:InitConfig()
     self._ConfigUtil:InitConfigByTableKey("Equip", TableKey)
-    self._ConfigUtil:InitConfigByTableKey("Equip/EquipGuide", EquipRecommendTableKey)
 
     self:InitEquipLevelUpConfig()
     self:InitWeaponSkillPoolConfig()
@@ -2991,18 +2986,6 @@ end
 ---------------------------------------- #region EquipResByFool ----------------------------------------
 
 
-function XEquipModel:GetEquipRecommend(id)
-    local cfgs = self._ConfigUtil:GetByTableKey(EquipRecommendTableKey.EquipRecommend)
-    if id then
-        if cfgs[id] then
-            return cfgs[id]
-        else
-            XLog.Error("请检查配置表Client/Equip/EquipGuide/EquipRecommend.tab，未配置行Lv = " .. tostring(id))
-        end
-    else
-        return cfgs
-    end
-end
 
 
 ---------------------------------------- #region WeaponOverrun ----------------------------------------
@@ -3380,16 +3363,12 @@ end
 
 
 ---------------------------------------- #region EquipAnimReset -----------------------------------------
--- 缓存装备动画是否重置/是否立刻过渡
+-- 缓存装备动画是否重置
 function XEquipModel:InitEquipAnimResetConfig()
     self.EquipAnimResetDic = {}
-    self.EquipAnimImmediateTransition = {}
     local animResetCfgs = self:GetConfigEquipAnimReset()
     for _, v in pairs(animResetCfgs) do
         self.EquipAnimResetDic[v.CharacterModel] = true
-        if XTool.IsNumberValid(v.IsImmediateTransition) then
-            self.EquipAnimImmediateTransition[v.CharacterModel] = v.IsImmediateTransition == 1
-        end
     end
 end
 
@@ -3408,14 +3387,6 @@ end
 
 function XEquipModel:GetEquipAnimIsReset(modelId)
     return self.EquipAnimResetDic[modelId] or false
-end
-
--- 因角色和特效的Animation的时间不同步，在XPlayRoleAnimation里进行了补帧处理。
--- 武器动画在SetBool("UiActionBegin", true)后，会在下一帧才开始播放。
--- 本来下一帧播放是正确了，但是角色进行了补帧，导致了武器动画和角色动画不同步。
--- 这里通过配置表来控制是否立刻过渡。来解决武器动画和角色动画不同步的问题。
-function XEquipModel:GetEquipAnimIsImmediateTransition(modelId)
-    return self.EquipAnimImmediateTransition[modelId] or false
 end
 ---------------------------------------- #endregion EquipAnimReset ----------------------------------------
 

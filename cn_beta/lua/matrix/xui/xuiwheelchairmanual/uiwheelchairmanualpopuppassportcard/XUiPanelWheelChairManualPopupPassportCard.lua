@@ -5,7 +5,9 @@ local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
 ---@field BtnBuy XUiComponent.XUiButton
 local XUiPanelWheelChairManualPopupPassportCard = XClass(XUiNode, 'XUiPanelWheelChairManualPopupPassportCard')
 
-function XUiPanelWheelChairManualPopupPassportCard:OnStart()
+function XUiPanelWheelChairManualPopupPassportCard:OnStart(manualId)
+    self._SeniorManualId = manualId or self._Control:GetLegacySeniorManualId()
+    self._IsBuying = false
     self._PrefabCfg = self._Control:GetCurActivityPassportCardPrefabCfg()
     self:InitCommonManualShow()
     self:InitSeniorManualShow()
@@ -13,6 +15,23 @@ end
 
 function XUiPanelWheelChairManualPopupPassportCard:OnEnable()
     self:RefreshCommonManualShow()
+    self:RefreshSeniorManualShow()
+
+    XScheduleManagerPro.ScheduleForever(self.OnTimeTick, self, XScheduleManagerPro.SECOND)
+end
+
+function XUiPanelWheelChairManualPopupPassportCard:OnDisable()
+    XScheduleManagerPro.UnSchedule(self.OnTimeTick, self)
+end
+
+function XUiPanelWheelChairManualPopupPassportCard:OnTimeTick()
+    local agency = XMVCA.XWheelchairManual
+
+    if not self._IsBuying and agency:CheckSeniorManualDelistedForPlayer(self._SeniorManualId) then
+        self.Parent:Close()
+        return
+    end
+
     self:RefreshSeniorManualShow()
 end
 
@@ -44,7 +63,6 @@ function XUiPanelWheelChairManualPopupPassportCard:InitCommonManualShow()
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:InitSeniorManualShow()
-    self._SeniorManualId = self._Control:GetCurActivitySeniorManualId()
     
     --self.SeniorTxtTitle.text = self._Control:GetManualName(self._SeniorManualId)
 
@@ -73,16 +91,47 @@ function XUiPanelWheelChairManualPopupPassportCard:RefreshCommonManualShow()
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:RefreshSeniorManualShow()
-    local seniorIsUnLock = self._Control:GetIsSeniorManualUnLock()
+    local agency = XMVCA.XWheelchairManual
+    local purchased = self._Control:CheckManualIsUnlocked(self._SeniorManualId)
+    local canBuy = agency:CheckSeniorManualCanBuy(self._SeniorManualId)
+    local delisted = agency:CheckSeniorManualDelistedForPlayer(self._SeniorManualId)
+    local buying = self._IsBuying == true
 
-    self.BtnBuy:SetButtonState(seniorIsUnLock and CS.UiButtonState.Disable or CS.UiButtonState.Normal)
-    self.PanelConsume.gameObject:SetActiveEx(not seniorIsUnLock)
+    if self._LastPurchased ~= purchased or self._LastCanBuy ~= canBuy or self._LastBuying ~= buying then
+        self._LastPurchased = purchased
+        self._LastCanBuy = canBuy
+        self._LastBuying = buying
+        self.BtnBuy:SetDisable(not canBuy or buying,true)
+    end
     
-    if not seniorIsUnLock then
-        self.BtnBuy:SetNameByGroup(0, self._Control:GetManualConsumeItemCount(self._SeniorManualId))
-        
+    self.PanelConsume.gameObject:SetActiveEx(canBuy and not buying)
+    if canBuy then
+        self.BtnBuy:SetNameByGroup(0,self._Control:GetManualConsumeItemCount(self._SeniorManualId))
         self.BtnBuy:SetRawImage(XItemConfigs.GetItemIconById(self._Control:GetManualConsumeItemId(self._SeniorManualId)))
     end
+    
+    local textKey
+    if purchased then
+        textKey = "BpOwnedLabel"
+    elseif delisted then
+        textKey= "BpSaleEndedLabel"
+    elseif canBuy then
+        textKey = "BpBuyLabel"
+    else
+        textKey = "BpUnavailableLabel"
+    end
+    
+    local text = agency:GetWheelchairManualConfigString(textKey)
+    self.TxtBuyNormal.text = text
+    self.TxtBuyPress.text = text
+    self.TxtBuyDisable.text = text
+    
+    local showCountdown, countdownText = agency:GetSeniorManualBuyCountdownText(self._SeniorManualId)
+    if showCountdown then
+        self.TxtBuyCountdown.text = countdownText
+    end
+    
+    self.BtnBuy:ShowTag(showCountdown)
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:OnCommonBtnClick()
@@ -98,35 +147,61 @@ function XUiPanelWheelChairManualPopupPassportCard:OnSeniorBtnClick()
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:OnBuyClick()
-    if self._Control:GetIsSeniorManualUnLock() then
+    if self._IsBuying then
         return
     end
-    
+    local agency = XMVCA.XWheelchairManual
+    if not agency:CheckSeniorManualCanBuyWithTips(self._SeniorManualId) then
+        self:RefreshSeniorManualShow()
+        return
+    end
     local costItemId = self._Control:GetManualConsumeItemId(self._SeniorManualId)
-    local haveCostItemCount = XDataCenter.ItemManager.GetCount(costItemId)
     local costItemCount = self._Control:GetManualConsumeItemCount(self._SeniorManualId)
     local manualName = self._Control:GetManualName(self._SeniorManualId)
     local costItemName = XItemConfigs.GetItemNameById(costItemId)
+    
     local title = XUiHelper.GetText("BuyConfirmTipsTitle")
-    local desc = XUiHelper.GetText("PassportBuyPassportTipsDesc", costItemCount, costItemName, manualName)
+    local desc = XUiHelper.GetText("PassportBuyPassportTipsDesc",costItemCount,costItemName,manualName)
+    
     local sureCallback = function()
+        if not self:IsValid() or self._IsBuying then
+            return
+        end
+
+        if not agency:CheckSeniorManualCanBuyWithTips(self._SeniorManualId) then
+            self:RefreshSeniorManualShow()
+            return
+        end
+        
+        local haveCostItemCount = XDataCenter.ItemManager.GetCount(costItemId)
         if haveCostItemCount < costItemCount then
             XUiHelper.OpenPurchaseBuyHongKaCountTips()
             if costItemId == XDataCenter.ItemManager.ItemId.HongKa then
-                XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.Pay)
+                XLuaUiManager.Open("UiPurchase",XPurchaseConfigs.TabsConfig.Pay)
             elseif costItemId == XDataCenter.ItemManager.ItemId.FreeGem then
-                XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.HK)
+                XLuaUiManager.Open("UiPurchase",XPurchaseConfigs.TabsConfig.HK)
             end
             return
         end
-        XMVCA.XWheelchairManual:RequestWheelchairManualPurchase(self._SeniorManualId, function() 
-            self.Parent:Close()
-            XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_PASSPORTLIST)
-            XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+        self._IsBuying = true
+        self:RefreshSeniorManualShow()
+        
+        agency:RequestWheelchairManualPurchase(self._SeniorManualId,function(success)
+            if self:IsValid() then
+                self._IsBuying = false
+                if success then
+                    self.Parent:Close()
+                else
+                    self:RefreshSeniorManualShow()
+                end
+            end
+            if success then
+                XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_PASSPORTLIST)
+                XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+            end
         end)
     end
-
-    XUiManager.DialogTip(title, desc, nil, nil, sureCallback)
+    XUiManager.DialogTip(title,desc,nil,nil,sureCallback)
 end
 
 return XUiPanelWheelChairManualPopupPassportCard

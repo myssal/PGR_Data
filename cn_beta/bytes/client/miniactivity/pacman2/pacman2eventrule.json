@@ -32,13 +32,10 @@
         "Logic": "All",
         "EventGroupId": 800103,
         "ConditionFields": [
-            "PlayerOrbProgress"
+            "OpeningCountdownCompleted"
         ],
         "ConditionOperators": [
-            "GreaterEqual"
-        ],
-        "ConditionValues": [
-            0
+            "Triggered"
         ]
     },
     {
@@ -80,13 +77,10 @@
         "Logic": "All",
         "EventGroupId": 800107,
         "ConditionFields": [
-            "PlayerOrbProgress"
+            "OpeningCountdownCompleted"
         ],
         "ConditionOperators": [
-            "GreaterEqual"
-        ],
-        "ConditionValues": [
-            0
+            "Triggered"
         ]
     },
     {
@@ -112,13 +106,10 @@
         "Logic": "All",
         "EventGroupId": 800109,
         "ConditionFields": [
-            "PlayerOrbProgress"
+            "OpeningCountdownCompleted"
         ],
         "ConditionOperators": [
-            "GreaterEqual"
-        ],
-        "ConditionValues": [
-            0
+            "Triggered"
         ]
     },
     {
@@ -192,13 +183,10 @@
         "Logic": "All",
         "EventGroupId": 800115,
         "ConditionFields": [
-            "PlayerOrbProgress"
+            "OpeningCountdownCompleted"
         ],
         "ConditionOperators": [
-            "GreaterEqual"
-        ],
-        "ConditionValues": [
-            0
+            "Triggered"
         ]
     },
     {
@@ -304,13 +292,10 @@
         "Logic": "All",
         "EventGroupId": 800123,
         "ConditionFields": [
-            "PlayerOrbProgress"
+            "OpeningCountdownCompleted"
         ],
         "ConditionOperators": [
-            "GreaterEqual"
-        ],
-        "ConditionValues": [
-            0
+            "Triggered"
         ]
     },
     {
@@ -343,6 +328,42 @@
         ],
         "ConditionValues": [
             60
+        ]
+    },
+    {
+        "Id": 900122,
+        "TriggerMode": "EveryMatch",
+        "Logic": "All",
+        "EventGroupId": 800126,
+        "ConditionFields": [
+            "PlayerKillGhostPhaseEntered"
+        ],
+        "ConditionOperators": [
+            "Triggered"
+        ]
+    },
+    {
+        "Id": 900123,
+        "TriggerMode": "EveryMatch",
+        "Logic": "All",
+        "EventGroupId": 800127,
+        "ConditionFields": [
+            "PlayerKillGhostPhaseExited"
+        ],
+        "ConditionOperators": [
+            "Triggered"
+        ]
+    },
+    {
+        "Id": 900124,
+        "TriggerMode": "EveryMatch",
+        "Logic": "All",
+        "EventGroupId": 800133,
+        "ConditionFields": [
+            "KillCount"
+        ],
+        "ConditionOperators": [
+            "Increased"
         ]
     }
 ]

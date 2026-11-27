@@ -1,3 +1,4 @@
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 XBountyTaskManagerCreator = function()
 
     local XBountyTaskManager = {}
@@ -307,13 +308,13 @@ XBountyTaskManagerCreator = function()
     --设置上次进入赏金的时间
     function XBountyTaskManager.SetBountyTaskLastLoginTime()
         local key = tostring(XPlayer.Id) .. "_LastBountyTaskTime"
-        CS.UnityEngine.PlayerPrefs.SetInt(key, XTime.GetServerNowTimestamp())
+        PlayerPrefs.SetInt(key, XTime.GetServerNowTimestamp())
     end
 
     --获取上次进入赏金的时间
     function XBountyTaskManager.GetBountyTaskLastLoginTime()
         local key = tostring(XPlayer.Id) .. "_LastBountyTaskTime"
-        local lastLoginTime = CS.UnityEngine.PlayerPrefs.GetInt(key, -1)
+        local lastLoginTime = PlayerPrefs.GetInt(key, -1)
         return lastLoginTime
     end
 
@@ -327,7 +328,7 @@ XBountyTaskManagerCreator = function()
         end
 
         local key = tostring(XPlayer.Id) .. "_BountyTaskLastRefreshTime"
-        CS.UnityEngine.PlayerPrefs.SetInt(key, RefreshTime)
+        PlayerPrefs.SetInt(key, RefreshTime)
 
 
         XEventManager.DispatchEvent(XEventId.EVENT_BOUNTYTASK_INFO_CHANGE_NOTIFY)
@@ -337,7 +338,7 @@ XBountyTaskManagerCreator = function()
     --获取上次刷新赏金的时间
     function XBountyTaskManager.GetBountyTaskLastRefreshTime()
         local key = tostring(XPlayer.Id) .. "_BountyTaskLastRefreshTime"
-        local lastLoginTime = CS.UnityEngine.PlayerPrefs.GetInt(key, -1)
+        local lastLoginTime = PlayerPrefs.GetInt(key, -1)
         return lastLoginTime
     end
 

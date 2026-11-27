@@ -1,5 +1,6 @@
 local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
-local XUiPanelDlcRelinkCharacterRightOther = require("XUi/XUiDlcRelink/Room/Panel/XUiPanelDlcRelinkCharacterRightOther")
+local XUiPanelDlcRelinkCharacterInfoOther = require("XUi/XUiDlcRelink/Room/Character/Panel/XUiPanelDlcRelinkCharacterInfoOther")
+
 ---@class XUiDlcRelinkCharacterOther : XLuaUi
 ---@field private _Control XDlcRelinkControl
 ---@field PanelDrag XDrag
@@ -18,14 +19,13 @@ function XUiDlcRelinkCharacterOther:OnStart(member)
         end
     end)
 
-    self._Control.OtherMemberControl:SetMemberData(member)
+    self._Control.OtherDataProvider:SetMemberData(member)
     self.Member = member
 
     self:InitSceneModel()
 end
 
 function XUiDlcRelinkCharacterOther:OnEnable()
-    self.Super.OnEnable(self)
     if not self.Member then
         XLog.Error("XUiDlcRelinkCharacterOther:OnEnable() self.Member is nil")
         return
@@ -36,12 +36,8 @@ function XUiDlcRelinkCharacterOther:OnEnable()
     self:RefreshPanelRight()
 end
 
-function XUiDlcRelinkCharacterOther:OnDisable()
-    self.Super.OnDisable(self)
-end
-
 function XUiDlcRelinkCharacterOther:OnDestroy()
-    self._Control.OtherMemberControl:ClearMemberData()
+    self._Control.OtherDataProvider:ClearMemberData()
     self.Member = nil
 end
 
@@ -77,12 +73,12 @@ function XUiDlcRelinkCharacterOther:RefreshModel()
 end
 
 function XUiDlcRelinkCharacterOther:RefreshPanelRight()
-    if not self.PanelRightNode then
-        ---@type XUiPanelDlcRelinkCharacterRightOther
-        self.PanelRightNode = XUiPanelDlcRelinkCharacterRightOther.New(self.PanelRight, self)
+    if not self.PanelInfoNode then
+        ---@type XUiPanelDlcRelinkCharacterInfoOther
+        self.PanelInfoNode = XUiPanelDlcRelinkCharacterInfoOther.New(self.PanelInfo, self)
     end
-    self.PanelRightNode:Open()
-    self.PanelRightNode:Refresh(self.Member)
+    self.PanelInfoNode:Open()
+    self.PanelInfoNode:Refresh(self.Member)
 end
 
 function XUiDlcRelinkCharacterOther:RegisterUiEvents()
@@ -96,6 +92,10 @@ end
 
 -- 查看个人信息
 function XUiDlcRelinkCharacterOther:OnBtnPlayerClick()
+    if self._Control:IsInPrepProcess() then
+        self._Control:OpenCommonTipText("PlayerInfoInPreparing")
+        return
+    end
     XDataCenter.PersonalInfoManager.ReqShowInfoPanel(self.Member:GetPlayerId())
 end
 

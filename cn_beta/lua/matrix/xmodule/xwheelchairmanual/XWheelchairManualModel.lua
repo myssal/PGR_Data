@@ -16,6 +16,7 @@ local TableNormal = {
     WheelchairManualBattlePassManual = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.Int, Identifier = "Id" },
 
     WheelchairManualCoreRewardPreview = { DirPath = XConfigUtil.DirectoryType.Client, ReadFunc = XConfigUtil.ReadType.Int, Identifier = "Id" },
+    WheelchairManualCoreReward = { DirPath = XConfigUtil.DirectoryType.Client, ReadFunc = XConfigUtil.ReadType.Int, Identifier = "Id", },
 }
 
 local TablePrivate = {
@@ -64,6 +65,13 @@ function XWheelchairManualModel:UpdateManualData(data)
     self._ManualData.BluePointSet = data.BluePointSet -- 页签首次点击的红点
     self._ManualData.RedPointSet = data.RedPointSet -- 其他杂红点
     self._ManualData.StartTick = data.StartTick
+    self._ManualData.GetAdditionRewardInfos = data.GetAdditionRewardInfos or table.empty
+    self._ManualData.ReissueExtRewardPlanIds = data.ReissueExtRewardPlanIds or table.empty
+    -- BP 附加奖励领取记录
+    self._ManualData.GetManualAdditionRewardIds = data.GetManualAdditionRewardIds or table.empty
+    -- 已购买的新增进阶协议
+    self._ManualData.UnlockSeniorManualIds = data.UnlockSeniorManualIds or table.empty
+    
     self.CurrentGuildBossEndTime = data.CurrentGuildBossEndTime
     --针对引导活动需要合在一起参与排序
     -- 当前开启的活动Id是全量，覆盖和刷新新增
@@ -237,7 +245,24 @@ function XWheelchairManualModel:GetManualRewardIds()
     end
 end
 
-function XWheelchairManualModel:GetIsSeniorManualUnLock()
+--- 检查某条 BP 奖励配置下的指定附加奖励是否已领取
+--- 服务器下发的 GetManualAdditionRewardIds 结构：
+--- BP 奖励配置行 ID -> 已领取的附加奖励包 ID 数组
+---@param rewardConfigId number WheelchairManualBattlePassReward 表的 Id
+---@param rewardId number 该配置行 AdditionRewardIds 中的一个奖励包 ID
+---@return boolean
+function XWheelchairManualModel:CheckManualAdditionRewardIsGot(rewardConfigId, rewardId)
+    if not self._ManualData then
+        return false
+    end
+    
+    local infos = self._ManualData.GetManualAdditionRewardIds or table.empty
+    local rewardIds = infos[rewardConfigId]
+    return not XTool.IsTableEmpty(rewardIds) and table.contains(rewardIds,rewardId)
+end
+
+-- 原进阶协议的购买状态，使用旧协议字段
+function XWheelchairManualModel:IsLegacySeniorManualUnlocked()
     if not XTool.IsTableEmpty(self._ManualData) then
         return self._ManualData.IsSeniorManualUnlock or false
     end
@@ -245,14 +270,81 @@ function XWheelchairManualModel:GetIsSeniorManualUnLock()
     return false
 end 
 
+function XWheelchairManualModel:CheckManualIsUnlocked(manualId)
+    if not XTool.IsNumberValid(manualId) or XTool.IsTableEmpty(self._ManualData) then
+        return false
+    end
+
+    -- 基础协议无需购买
+    if manualId == self:GetCurActivityCommanManualId() then
+        return true
+    end
+
+    -- 原进阶协议使用旧购买记录
+    if manualId == self:GetLegacySeniorManualId() then
+        return self:IsLegacySeniorManualUnlocked()
+    end
+
+    -- 新增进阶协议按各自的 ID 判断
+    local unlockIds = self._ManualData.UnlockSeniorManualIds
+    return not XTool.IsTableEmpty(unlockIds) and table.contains(unlockIds, manualId)
+end
+
+function XWheelchairManualModel:GetUnlockedSeniorManualIds()
+    return self._ManualData and self._ManualData.UnlockSeniorManualIds or table.empty
+end
+
+---取制定手册奖励的一条奖励ID
+---@param manualId number
+---@param level number
+---@return number|nil
+function XWheelchairManualModel:GetManualRewardCfgId(manualId, level)
+    if not XTool.IsNumberValid(manualId) then
+        return
+    end
+    local cfg = self:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg then
+        return
+    end
+    local beginId = cfg.BpRewardConfig[1]
+    local endId = cfg.BpRewardConfig[2]
+    local rewardCfgId = beginId + level -1
+    if rewardCfgId < beginId or rewardCfgId > endId then
+        return
+    end
+    return rewardCfgId
+end
+
 function XWheelchairManualModel:GetActivityDataList()
     return self._ActivityDataList
+end
+
+function XWheelchairManualModel:CheckPlanAdditionRewardIsGot(planId, rewardId)
+    if not self._ManualData then
+        return false
+    end
+
+    local infos = self._ManualData.GetAdditionRewardInfos or table.empty
+    local rewardIds = infos[planId]
+
+    return not XTool.IsTableEmpty(rewardIds)
+        and table.contains(rewardIds, rewardId)
+        or false
 end
 
 function XWheelchairManualModel:CheckPlanIsGetReward(planId)
     local gotList = self:GetRewardPlanIdList()
 
     return not XTool.IsTableEmpty(gotList) and table.contains(gotList, planId) or false
+end
+
+function XWheelchairManualModel:CheckPlanExtRewardIsGot(planId)
+    if not self._ManualData then
+        return false
+    end
+    
+    local planIds = self._ManualData.ReissueExtRewardPlanIds
+    return not XTool.IsTableEmpty(planIds) and table.contains(planIds, planId) or false
 end
 
 -- 将一个页签的首次显示红点提示点掉
@@ -308,6 +400,26 @@ function XWheelchairManualModel:SetLocalReddotAsOld(key)
     if not XSaveTool.GetData(fullKey) then
         XSaveTool.SaveData(fullKey, true)
     end
+end
+
+function XWheelchairManualModel:GetHasClickedSeniorManualSwitch()
+    local key = "WheelchairManualSeniorManualClicked_" .. tostring(XPlayer.Id)
+    return XSaveTool.GetData(key) == true
+end
+
+function XWheelchairManualModel:SetSeniorManualSwitchClicked()
+    local key = "WheelchairManualSeniorManualClicked_" .. tostring(XPlayer.Id)
+    XSaveTool.SaveData(key, true)
+end
+
+function XWheelchairManualModel:GetHasViewedSeniorManual(manualId)
+    local key = "WheelchairManualSeniorViewed_" .. tostring(XPlayer.Id) .. "_" .. tostring(manualId)
+    return XSaveTool.GetData(key) == true
+end
+
+function XWheelchairManualModel:SetSeniorManualViewed(manualId)
+    local key = "WheelchairManualSeniorViewed_" .. tostring(XPlayer.Id) .. "_" .. tostring(manualId)
+    XSaveTool.SaveData(key, true)
 end
 
 -- 判断客户端缓存蓝点是否存在
@@ -377,7 +489,7 @@ function XWheelchairManualModel:GetCurActivityCommanManualId()
     end
 end
 
-function XWheelchairManualModel:GetCurActivitySeniorManualId()
+function XWheelchairManualModel:GetLegacySeniorManualId()
     local activityId = self:GetActivityId()
 
     if XTool.IsNumberValid(activityId) then
@@ -389,6 +501,29 @@ function XWheelchairManualModel:GetCurActivitySeniorManualId()
             return manualId
         end
     end
+end
+
+function XWheelchairManualModel:GetSeniorManualIds()
+    local activityId = self:GetActivityId()
+    if not XTool.IsNumberValid(activityId) then
+        return table.empty
+    end
+    local activityCfg = self:GetWheelchairManualActivityCfg(activityId)
+    if not activityCfg then
+        return table.empty
+    end
+    local manualIds = {}
+    local legacyManualId = activityCfg.SeniorBattlePassManualId
+    if XTool.IsNumberValid(legacyManualId) then
+        manualIds[#manualIds + 1] = legacyManualId
+    end
+
+    for _, manualId in ipairs(activityCfg.SeniorBattlePassManualIds or table.empty) do
+        if XTool.IsNumberValid(manualId) and manualId ~= legacyManualId then
+            manualIds[#manualIds + 1] = manualId
+        end
+    end
+    return manualIds
 end
 
 function XWheelchairManualModel:GetCurActivityCommanManualRewardCfgIds()
@@ -429,7 +564,7 @@ function XWheelchairManualModel:GetCurActivityCommanManualRewardIdRange()
 end
 
 function XWheelchairManualModel:GetCurActivitySeniorManualRewardCfgIds()
-    local manualId = self:GetCurActivitySeniorManualId()
+    local manualId = self:GetLegacySeniorManualId()
 
     if XTool.IsNumberValid(manualId) then
         local manualCfg = self:GetWheelchairManualBattlePassManualCfg(manualId)
@@ -448,10 +583,15 @@ function XWheelchairManualModel:GetCurActivitySeniorManualRewardCfgIds()
     end
 end
 
+---@return table<number, XTableWheelchairManualCoreReward>
+function XWheelchairManualModel:GetWheelchairManualCoreRewardCfgs()
+    return self._ConfigUtil:GetByTableKey(TableNormal.WheelchairManualCoreReward)
+end
+
 --- 获取高级手册的Id范围
 ---@return @<起始索引，末尾索引>
 function XWheelchairManualModel:GetCurActivitySeniorManualRewardIdRange()
-    local manualId = self:GetCurActivitySeniorManualId()
+    local manualId = self:GetLegacySeniorManualId()
 
     if XTool.IsNumberValid(manualId) then
         local manualCfg = self:GetWheelchairManualBattlePassManualCfg(manualId)
@@ -499,15 +639,14 @@ function XWheelchairManualModel:GetCurActivityShowPurchaseIds()
     end
 end
 
-function XWheelchairManualModel:GetCurActivityLottoId()
+function XWheelchairManualModel:GetCurActivityLottoIds()
     local activityId = self:GetActivityId()
-
-    if XTool.IsNumberValid(activityId) then
-        local cfg = self:GetWheelchairManualActivityCfg(activityId)
-        if cfg then
-            return cfg.LottoId
-        end
+    if not XTool.IsNumberValid(activityId) then
+        return table.empty
     end
+
+    local cfg = self:GetWheelchairManualActivityCfg(activityId)
+    return cfg and cfg.LottoIds or table.empty
 end
 
 --- 检查在索引范围内的bp奖励是否都获取了

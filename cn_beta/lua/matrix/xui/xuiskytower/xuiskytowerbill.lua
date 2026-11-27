@@ -56,8 +56,9 @@ function XUiSkyTowerBill:RefreshAllReward()
         self._PanelAllReward:Close()
         return
     end
+    local maxCount = self._Control:GetIntConfigValue("OfflineBillLimit") + self._Control:GetLvOfflineBillAdd(self._Control:GetSkyTowerLv())
     self._PanelAllReward:Open()
-    self._PanelAllReward:Refresh(self._Control:GetItemIcon(XMVCA.XSkyTower.ItemId.SkyTowerCoin), count)
+    self._PanelAllReward:Refresh(self._Control:GetItemIcon(XMVCA.XSkyTower.ItemId.SkyTowerCoin), count, maxCount)
 end
 
 -- 角色券为服务端下发的离线实际收益，仅展示

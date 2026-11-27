@@ -28,9 +28,9 @@ function XBuffScript1052339:Terminate()
 end
 
 function XBuffScript1052339:CheckCurAction()
-    if not (self._proxy:CheckNpcCurrentAction(self._uuid,105244) or  self._proxy:CheckNpcCurrentAction(self._uuid,105245)
-            or self._proxy:CheckNpcCurrentAction(self._uuid,105246) or self._proxy:CheckNpcCurrentAction(self._uuid,105247)
-            or self._proxy:CheckNpcCurrentAction(self._uuid,105248))then
+    if not (self._proxy:CheckNpcCurrentAction(self._uuid,1052044) or  self._proxy:CheckNpcCurrentAction(self._uuid,1052045)
+            or self._proxy:CheckNpcCurrentAction(self._uuid,1052046) or self._proxy:CheckNpcCurrentAction(self._uuid,1052047)
+            or self._proxy:CheckNpcCurrentAction(self._uuid,1052048))then
         --XLog.Warning("异常退出角力")
         self._proxy:RemoveBuffByKindAndCount(self._uuid,1052339,0)
     end

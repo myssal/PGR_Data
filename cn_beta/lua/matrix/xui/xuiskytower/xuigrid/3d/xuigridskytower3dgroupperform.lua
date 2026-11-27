@@ -14,7 +14,9 @@ function XUiGridSkyTower3DGroupPerform:OnGridFloorGroupEventClick()
 end
 
 function XUiGridSkyTower3DGroupPerform:OnRefresh(performId)
+    local finish = self._Control:CheckPerformFinish(performId)
     self._PerformId = performId
+    self.PanelComplete.gameObject:SetActiveEx(finish)
 end
 
 return XUiGridSkyTower3DGroupPerform

@@ -53,6 +53,10 @@ function XDlcMember:IsPreparing()
     return self:GetShowState() == XEnumConst.DlcRoom.PlayerShowState.Preparing
 end
 
+function XDlcMember:IsInGame()
+    return self:GetShowState() == XEnumConst.DlcRoom.PlayerShowState.InGame
+end
+
 function XDlcMember:GetPlayerId()
     if not self:IsEmpty() then
         return self._PlayerData:GetPlayerId()
@@ -89,13 +93,6 @@ function XDlcMember:GetCharacterId(pos)
         return self._PlayerData:GetCharacterId(pos)
     end
 
-    return 0
-end
-
-function XDlcMember:GetStyleType(pos)
-    if not self:IsEmpty() then
-        return self._PlayerData:GetStyleType(pos)
-    end
     return 0
 end
 
@@ -161,11 +158,26 @@ function XDlcMember:EqualsPlayerId(playerId)
 end
 
 --region DlcRelink相关
-
--- 获取Relink研发等级
-function XDlcMember:GetRelinkPlayerLevel()
+-- 获取Relink角色风格
+function XDlcMember:GetStyleType()
     if not self:IsEmpty() then
-        return self._PlayerData:GetRelinkPlayerLevel()
+        return self._PlayerData:GetStyleType()
+    end
+    return 0
+end
+
+-- 获取Relink角色经验
+function XDlcMember:GetRelinkCharacterExp()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkCharacterExp()
+    end
+    return 0
+end
+
+-- 获取Relink角色等级
+function XDlcMember:GetRelinkCharacterLevel()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkCharacterLevel()
     end
     return 0
 end
@@ -202,10 +214,51 @@ function XDlcMember:GetRelinkEquipByEquipUid(equipUid)
     return nil
 end
 
--- 获取Relink装备总战力
-function XDlcMember:GetRelinkEquipTotalAbility()
+-- 获取Relink装备评分（装分）
+function XDlcMember:GetRelinkEquLevel()
     if not self:IsEmpty() then
         return self._PlayerData:GetRelinkEquLevel()
+    end
+    return 0
+end
+
+-- 获取Relink天赋评分
+function XDlcMember:GetRelinkTalentScore()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkTalentScore()
+    end
+    return 0
+end
+
+-- 获取Relink总评分 = 装分 + 天赋评分
+function XDlcMember:GetRelinkTotalScore()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkTotalScore()
+    end
+    return 0
+end
+
+-- 获取Relink天赋树数据
+---@return XDlcRelinkTalentTreeData
+function XDlcMember:GetRelinkTalentTreeData()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkTalentTreeData()
+    end
+    return nil
+end
+
+-- 获取Relink终盘Rank段位
+function XDlcMember:GetRelinkFinalRankingId()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkFinalRankingId()
+    end
+    return 0
+end
+
+-- 获取Relink终盘Rank段位分
+function XDlcMember:GetRelinkFinalRankingScore()
+    if not self:IsEmpty() then
+        return self._PlayerData:GetRelinkFinalRankingScore()
     end
     return 0
 end

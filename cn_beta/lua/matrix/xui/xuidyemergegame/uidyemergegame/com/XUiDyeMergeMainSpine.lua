@@ -32,7 +32,7 @@ end
 
 ---spine对象播放动画（内部方法）
 function XUiDyeMergeMainSpine:_PlaySpineObjAnimation(spineObject, fromAnim, toAnim, upCb)
-    if XTool.UObjIsNil(spineObject) then return end
+    if XTool.UObjIsNil(spineObject) or not spineObject.skeletonDataAsset then return end
 
     self:_RemovePendingCb(spineObject)
 

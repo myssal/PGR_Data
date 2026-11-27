@@ -37,7 +37,8 @@ function XDyeMergeGameAgency:ExOnSkip()
 end
 
 function XDyeMergeGameAgency:GetIsActivityOpen(needTips)
-    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.DyeMergeGame, true, needTips) then
+    -- 仅显式要求提示时才提示：红点/探测类调用不传参，不能因此弹出等级不足等错误提示
+    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.DyeMergeGame, true, needTips ~= true) then
         return false
     end
 

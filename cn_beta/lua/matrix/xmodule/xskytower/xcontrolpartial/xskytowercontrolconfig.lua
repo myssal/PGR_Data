@@ -86,10 +86,11 @@ end
 ---@return string
 function XSkyTowerControl:GetProductSpeedText(workType, productId)
     if self:IsSaleArea(workType) then
-        return self:GetClientConfigText("SaleSpeedText", 1, self:GetFoodSaleNeedTime(productId))
+        local count = self:GetFoodBaseSellCount(productId)
+        return self:GetClientConfigText("SaleSpeedText", count > 1 and 2 or 1, self:GetFoodSaleNeedTime(productId), count)
     end
     if self:IsIngredientArea(workType) then
-        return self:GetClientConfigText("ProductSpeedText", 1, self:GetIngredientProduceNeedTime(productId))
+        return self:GetClientConfigText("MaterialsSpeedText", 1, self:GetIngredientProduceNeedTime(productId))
     end
     return self:GetClientConfigText("ProductSpeedText", 1, self:GetFoodProduceNeedTime(productId))
 end
@@ -407,6 +408,11 @@ function XSkyTowerControl:GetCharacterSkillAdditionTypes(skillId)
     return config and config.SkillAdditionType or table.empty
 end
 
+function XSkyTowerControl:GetCharacterSkillParams(skillId)
+    local config = self._Model:GetCharacterSkillConfig(skillId)
+    return config and config.SkillParams or table.empty
+end
+
 function XSkyTowerControl:GetCharacterSkillShareType(skillId)
     local config = self._Model:GetCharacterSkillConfig(skillId)
     return config and config.ShareType or table.empty
@@ -453,8 +459,39 @@ function XSkyTowerControl:GetCharacterSkillConditionOffsetList(skillId)
     return list
 end
 
+--- 按效果槽解析额外配方；整项拒绝非法配置，返回列表及条目只读
+---@return table[] { ProductType, ProductId, Count }，同类型同Id合并
+function XSkyTowerControl:_ParseSkillExtraRecipeInputs(skillId, effectIndex, parameters)
+    if type(parameters) ~= "string" or parameters == "" then
+        return table.empty
+    end
+
+    local inputs, inputDict = {}, {}
+    local productTypeEnum = XMVCA.XSkyTower.ProductType
+    local maxCount = XMath.IntMax()
+    for item in string.gmatch(parameters .. "|", "(.-)|") do
+        local typeText, idText, countText = string.match(item, "^%s*([+-]?%d+)%s*_%s*([+-]?%d+)%s*_%s*([+-]?%d+)%s*$")
+        local productType, productId, count = tonumber(typeText), tonumber(idText), tonumber(countText)
+        if not productId or productId <= 0 or productId >= 100 or not count or count <= 0 or count > maxCount
+            or not ((productType == productTypeEnum.Ingredient and self._Model:GetIngredientConfig(productId))
+            or (productType == productTypeEnum.Food and self._Model:GetFoodConfig(productId))) then
+            XLog.Error(string.format("角色技能Id=%s的SkillParams[%s]无效：%s", skillId, effectIndex, tostring(parameters)))
+            return table.empty
+        end
+        local key = self._Model:MakeStorageKey(productType, productId)
+        local input = inputDict[key]
+        if not input then
+            input = { ProductType = productType, ProductId = productId, Count = 0 }
+            inputDict[key] = input
+            inputs[#inputs + 1] = input
+        end
+        input.Count = input.Count + count
+    end
+    return inputs
+end
+
 --- 技能的加成产品列表,三列长度不齐时截到最短
----@return { Id:number, Addition:number, WorkType:number, AdditionType:number }[]
+---@return { Id:number, Addition:number, WorkType:number, AdditionType:number, ExtraRecipeInputs:table[] }[]
 function XSkyTowerControl:GetCharacterSkillAdditionList(skillId)
     self._SkillAdditionListDict = self._SkillAdditionListDict or {}
     local list = self._SkillAdditionListDict[skillId]
@@ -472,7 +509,12 @@ function XSkyTowerControl:GetCharacterSkillAdditionList(skillId)
         XLog.Error(string.format("角色技能表Id=%s的ProductId与SkillAddition/SkillAdditionType长度不一致，只取前%s项", skillId, count))
     end
     for i = 1, count do
-        list[i] = { Id = productIds[i], Addition = additions[i], WorkType = workType, AdditionType = additionTypes[i] }
+        local extraInputs = table.empty
+        if additionTypes[i] == XMVCA.XSkyTower.SkillAdditionType.ExtraProduce and workType == XMVCA.XSkyTower.WorkType.Food then
+            local skillParams = self:GetCharacterSkillParams(skillId)
+            extraInputs = self:_ParseSkillExtraRecipeInputs(skillId, i, skillParams[i])
+        end
+        list[i] = { Id = productIds[i], Addition = additions[i], WorkType = workType, AdditionType = additionTypes[i], ExtraRecipeInputs = extraInputs }
     end
     self._SkillAdditionListDict[skillId] = list
     return list
@@ -658,6 +700,10 @@ function XSkyTowerControl:GetFoodBaseProduceSpeed(productId)
     return self._Model:GetFoodBaseProduceSpeed(productId)
 end
 
+function XSkyTowerControl:GetFoodBaseSellCount(productId)
+    return self._Model:GetFoodBaseSellCount(productId)
+end
+
 function XSkyTowerControl:GetFoodBaseSellPrice(productId)
     return self._Model:GetFoodBaseSellPrice(productId)
 end
@@ -701,13 +747,22 @@ end
 ---@param additionType number 取XMVCA.XSkyTower.SkillAdditionType
 ---@return string
 function XSkyTowerControl:GetSkillAdditionDescText(addition, workType, additionType)
-    if additionType == XMVCA.XSkyTower.SkillAdditionType.UpProduce then
+    if additionType == XMVCA.XSkyTower.SkillAdditionType.UpProduce or additionType == XMVCA.XSkyTower.SkillAdditionType.ExtraProduce then
         local percent = math.floor(addition * 100 / XMVCA.XSkyTower.TenThousandRate)
         local percentText = string.format(addition > 0 and "+%s%%" or "%s%%", percent)
         local words = self._Model:GetClientConfigValue("SkillAdditionProduceText", workType)
         return string.IsNilOrEmpty(words) and percentText or string.format(words, percentText)
     end
-    local index = additionType == XMVCA.XSkyTower.SkillAdditionType.ReduceTime and 1 or 2
+    local index
+    if additionType == XMVCA.XSkyTower.SkillAdditionType.ReduceTime then
+        index = 1
+    elseif additionType == XMVCA.XSkyTower.SkillAdditionType.UpProductPrice then
+        index = 2
+    elseif additionType == XMVCA.XSkyTower.SkillAdditionType.UpSaleCount then
+        index = 3
+    else
+        return tostring(addition)
+    end
     local words = self._Model:GetClientConfigValue("SkillAdditionText", index)
     return string.IsNilOrEmpty(words) and tostring(addition) or string.format(words, addition)
 end
@@ -770,6 +825,20 @@ function XSkyTowerControl:GetProductSellSpeed(workType, productId)
         return 0
     end
     return self._Model:GetFoodBaseSellSpeed(productId)
+end
+
+--- 基础周期叠加减时技能；和服务端一样，只在有效周期被正加成缩短时夹下限
+---@param baseDuration number 配表基础周期（秒），非正值表示不可生产
+---@param reduceTime number 技能缩短秒数
+---@return number 实际周期（秒），无效配方返回0
+function XSkyTowerControl:GetSkillReducedCycleDuration(baseDuration, reduceTime)
+    if baseDuration <= 0 then
+        return 0
+    end
+    if reduceTime <= 0 then
+        return baseDuration
+    end
+    return math.max(baseDuration - reduceTime, self:GetIntConfigValue("MinWorkTime"))
 end
 
 --endregion
@@ -859,7 +928,8 @@ end
 --- 演出标题（带剧情备注）
 function XSkyTowerControl:GetPerformTitleWithStory(performId)
     local title = self:GetPerformTitle(performId)
-    return string.format("%s：%s", title, self._Model:GetStoryNote(self:GetPerformStoryId(performId)))
+    local colonFormat = self:GetClientConfigValue("CommonColonFormat")
+    return string.format(colonFormat, title, self._Model:GetStoryNote(self:GetPerformStoryId(performId)))
 end
 
 --- 演出奖励Id
@@ -922,6 +992,10 @@ end
 --- 楼层所属分区Id
 function XSkyTowerControl:GetFloorGroupIdByFloorId(floorId)
     return self._Model:GetFloorGroupIdByFloorId(floorId)
+end
+
+function XSkyTowerControl:GetFloorConfig(floorId)
+    return self._Model:GetFloorConfig(floorId)
 end
 
 function XSkyTowerControl:GetFloorWorkNum(floorId)
@@ -990,8 +1064,9 @@ end
 
 --- 分区仓库物品列表，材料在前、物品在后；已解锁物品即使数量为0也展示
 ---@param groupId number
+---@param workType number|nil XMVCA.XSkyTower.WorkType，为空时返回全部类型
 ---@return { WorkType:number, ProductId:number }
-function XSkyTowerControl:GetFloorGroupProductList(groupId)
+function XSkyTowerControl:GetFloorGroupProductList(groupId, workType)
     self._FloorGroupProductListDict = self._FloorGroupProductListDict or {}
     local cache = self._FloorGroupProductListDict[groupId]
     if not cache then
@@ -1009,7 +1084,7 @@ function XSkyTowerControl:GetFloorGroupProductList(groupId)
 
     local list = {}
     for _, data in ipairs(cache) do
-        if self:IsProductUnlock(data.WorkType, data.ProductId) then
+        if (not workType or data.WorkType == workType) and self:IsProductUnlock(data.WorkType, data.ProductId) then
             table.insert(list, data)
         end
     end

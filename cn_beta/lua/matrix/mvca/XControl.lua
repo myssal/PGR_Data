@@ -203,6 +203,7 @@ end
 
 function XControl:Release()
     self._IsRelease = true
+    self:RemoveUiBlockAll()
     if self:UseUiStackOperationRef() then
         CsXGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_REMOVE_STACK_OPERATION, self._OnRemoveStackOperationHandler)
         self._OnRemoveStackOperationHandler = nil
@@ -244,6 +245,7 @@ end
 ---热重载的释放得特殊处理
 function XControl:_HotReloadRelease()
     self._IsRelease = true
+    self:RemoveUiBlockAll()
     self:RemoveAgencyEvent()
     self._RefUi = nil
     self._RefUiStackOperation = nil
@@ -386,6 +388,21 @@ function XControl:GetConfigInst()
         end
     end
     return self._TabConfig
+end
+
+function XControl:AddUiBlock(uiBlockType)
+    if self._IsRelease then
+        return
+    end
+    XMVCA:AddUiBlock(uiBlockType, self)
+end
+
+function XControl:RemoveUiBlock(uiBlockType)
+    XMVCA:RemoveUiBlock(uiBlockType, self)
+end
+
+function XControl:RemoveUiBlockAll()
+    XMVCA:RemoveUiBlockAll(self)
 end
 
 --endregion

@@ -25,6 +25,7 @@ function XUiSkyTowerUnlockFood:OnStart(title, itemDict, isShowTip, onCloseCb)
     end
 
     --原料＞食谱/物品＞角色
+    local idx = 1
     for itemType = UnlockItemType.Illustrated, UnlockItemType.Character do
         local datas = itemDict[itemType]
         local count = datas and #datas or 0
@@ -35,6 +36,7 @@ function XUiSkyTowerUnlockFood:OnStart(title, itemDict, isShowTip, onCloseCb)
                 local itemId = datas[i]
                 local name, icon, desc, tags = self._Handers[itemType](itemId)
                 XUiHelper.InitUiClass(grid, go)
+                grid.Transform.name = string.format("GridNewContent%s", idx) --特殊命名 新手引导用
                 grid.TxtName.text = name
                 grid.RImgIcon:SetRawImage(icon)
                 grid.TxtMeterialInfo.requestImage = XMVCA.XSkyTower.RichTextImageCallBack
@@ -51,6 +53,7 @@ function XUiSkyTowerUnlockFood:OnStart(title, itemDict, isShowTip, onCloseCb)
                         uiObj.TxtMeterial.text = tags[j]
                     end
                 end
+                idx = idx + 1
             end
         end
     end

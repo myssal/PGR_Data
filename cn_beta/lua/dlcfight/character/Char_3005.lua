@@ -77,7 +77,7 @@ function XCharTest:UpdateAndCheckAirError(dt)
     self._curAirErrorTime = self._curAirErrorTime + dt
     if self._curAirErrorTime >= self._airErrorTime then
         self._curAirErrorTime = 0
-        self._proxy:TeleportWithBlackUi(self._uuid, self._cueBeforeAirPos, self._proxy:GetNpcRotation(self._uuid))
+        self._proxy:TeleportWithBlackUi(self._uuid, self._cueBeforeAirPos, self._proxy:GetNpcRotation(self._uuid), nil)
     end
 end
 

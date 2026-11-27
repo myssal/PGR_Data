@@ -1,4 +1,8 @@
 local EnumConst = {
+    ColorId = {
+        Brown = 9999,
+    },
+
     --- 方块旋转参数(顺时针方向）
     RotateIndex = {
         Zero = 0,

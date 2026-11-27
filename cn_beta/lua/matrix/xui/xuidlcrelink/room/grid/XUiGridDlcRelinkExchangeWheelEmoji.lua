@@ -1,7 +1,8 @@
+local XUiCommonDraggable = require("XUi/XUiCommon/XCommonDrag/XUiCommonDraggable")
+
 ---@class XUiGridDlcRelinkExchangeWheelEmoji : XUiNode
 ---@field private _Control XDlcRelinkControl
 ---@field Parent XUiDlcRelinkPopupExchangeWheel
----@field Pointer XUguiPointerEventListener
 local XUiGridDlcRelinkExchangeWheelEmoji = XClass(XUiNode, "XUiGridDlcRelinkExchangeWheelEmoji")
 
 function XUiGridDlcRelinkExchangeWheelEmoji:OnStart()
@@ -11,30 +12,22 @@ function XUiGridDlcRelinkExchangeWheelEmoji:OnStart()
     if self.ImgOnDrag then
         self.ImgOnDrag.gameObject:SetActiveEx(false)
     end
+    self.BtnEmoji:AddEventListener(handler(self, self.OnBtnEmojiClick))
     if self.BtnDelete then
         self.BtnDelete:AddEventListener(handler(self, self.OnBtnDeleteClick))
     end
 
     self.DefaultLayer = self.Canvas.sortingOrder
-    self.Pointer.OnDown = function(eventData) self:OnPointerDown(eventData) end
-    self.Pointer.OnClick = function(eventData) self:OnPointerClick(eventData) end
-    self.Pointer.OnPress = function(pressTime) self:OnPress(pressTime) end
-    self.Pointer.OnUp = function(eventData) self:OnPointerUp(eventData) end
-    self.Pointer.OnExit = function(eventData) self:OnPointerExit(eventData) end
 
-    self.IsDragClone = false  -- 是否是拖拽出来的克隆
-    self.IsWheelSlot = false  -- 是否是表情轮盘的槽位
-    self.WheelIndex = nil -- 表情轮盘的槽位索引
-
-    self.PressProgressTarget = self.ImgEmoji.transform -- 长按进度条的目标位置
+    self.IsWheelSlot = false -- 是否是表情轮盘槽位
+    self.WheelIndex = nil -- 轮盘槽位索引
 end
 
-function XUiGridDlcRelinkExchangeWheelEmoji:SetIsDragClone(isDragClone)
-    self.IsDragClone = isDragClone
-end
-
-function XUiGridDlcRelinkExchangeWheelEmoji:GetIsDragClone()
-    return self.IsDragClone
+function XUiGridDlcRelinkExchangeWheelEmoji:OnDestroy()
+    if self._Draggable then
+        self._Draggable:Destroy()
+        self._Draggable = nil
+    end
 end
 
 function XUiGridDlcRelinkExchangeWheelEmoji:SetIsWheelSlot(isWheelSlot)
@@ -58,7 +51,6 @@ function XUiGridDlcRelinkExchangeWheelEmoji:GetEmojiId()
 end
 
 function XUiGridDlcRelinkExchangeWheelEmoji:Refresh(emojiId)
-    self.Parent:OnGridBeforeRefresh(self)
     self.EmojiId = emojiId
     if not XTool.IsNumberValid(emojiId) then
         self:HideAll()
@@ -73,10 +65,8 @@ function XUiGridDlcRelinkExchangeWheelEmoji:Refresh(emojiId)
         local icon = self._Control:GetTextEmojiIcon(emojiId)
         self.ImgEmoji:SetSprite(icon)
         self.TxtDescribe.text = self._Control:GetTextEmojiConnotationDesc(emojiId)
-        self.PressProgressTarget = self.ImgEmoji.transform
     elseif emojiType == XEnumConst.DlcRelink.ChatType.Text then
         self.TxtTalk.text = self._Control:GetTextEmojiText(emojiId)
-        self.PressProgressTarget = self.TxtTalk.transform
     end
 end
 
@@ -102,10 +92,7 @@ function XUiGridDlcRelinkExchangeWheelEmoji:SetTag(isTag)
 end
 
 -- 点击
-function XUiGridDlcRelinkExchangeWheelEmoji:OnPointerClick(eventData)
-    if self.IsDragClone then
-        return
-    end
+function XUiGridDlcRelinkExchangeWheelEmoji:OnBtnEmojiClick()
     if self.IsWheelSlot then
         self.Parent:OnClickWheelEmoji(self)
     else
@@ -122,48 +109,67 @@ end
 
 -- 删除
 function XUiGridDlcRelinkExchangeWheelEmoji:OnBtnDeleteClick()
-    if self.IsDragClone or not self.IsWheelSlot then
+    if not self.IsWheelSlot then
         return
     end
     self.Parent:OnClickDeleteWheelEmoji(self)
 end
 
--- 手指按下
-function XUiGridDlcRelinkExchangeWheelEmoji:OnPointerDown(eventData)
-    if self.IsDragClone then
-        return
-    end
-    self.Parent:OnGridPointerDown(self)
+-- 是否启用按钮
+function XUiGridDlcRelinkExchangeWheelEmoji:SetBtnEnable(isEnabled)
+    self.BtnEmoji.enabled = isEnabled
 end
 
--- 长按触发拖拽
-function XUiGridDlcRelinkExchangeWheelEmoji:OnPress(pressTime)
-    if self.IsDragClone then
+--region 拖拽相关
+function XUiGridDlcRelinkExchangeWheelEmoji:InitGridDraggable()
+    if self._Draggable then
         return
     end
 
-    local emojiId = self:GetEmojiId()
-    if not XTool.IsNumberValid(emojiId) then
-        return
-    end
-
-    self.Parent:OnGridPress(self)
+    self:SetBtnEnable(false) -- 禁用按钮事件，点击改由拖拽源 OnClick 派发
+    ---@type XUiCommonDraggable
+    self._Draggable = XUiCommonDraggable.New(self.Transform, {
+        Context = self.Parent.DragContext,
+        Mode = XEnumConst.CommonDrag.TriggerMode.Press,
+        CanDrag = function()
+            return XTool.IsNumberValid(self:GetEmojiId()) and not self.Parent.DragLocked
+        end,
+        GetPayload = function()
+            return {
+                EmojiId = self:GetEmojiId(),
+                IsWheelSlot = self.IsWheelSlot,
+                WheelIndex = self.WheelIndex,
+            }
+        end,
+        CloneFactory = function(payload) return self.Parent:CreateDragClone(payload) end,
+        CloneRecycle = function(cloneObj)
+            if cloneObj then
+                cloneObj:Close()
+            end
+        end,
+        OnClick = function() self:OnBtnEmojiClick() end,
+        ProgressTarget = self.Transform,
+        ProgressAnchor = XEnumConst.CommonDrag.AnchorType.TopRight,
+    })
 end
 
--- 手指抬起
-function XUiGridDlcRelinkExchangeWheelEmoji:OnPointerUp(eventData)
-    if self.IsDragClone then
-        return
-    end
-    self.Parent:OnGridPointerUp(self)
-end
+-- 设为拖拽克隆体样式：置顶、锚点居中、禁射线
+function XUiGridDlcRelinkExchangeWheelEmoji:SetupAsDragClone(order)
+    self:SetOnDrag(true)
+    self:SetOverrideSorting(true)
+    self:SetLayerOrder(order)
 
--- 移出Grid范围
-function XUiGridDlcRelinkExchangeWheelEmoji:OnPointerExit(eventData)
-    if self.IsDragClone then
-        return
+    local center = CS.UnityEngine.Vector2(0.5, 0.5)
+    self.Transform.anchorMin = center
+    self.Transform.anchorMax = center
+    self.Transform.pivot = center
+
+    ---@type UnityEngine.CanvasGroup
+    local canvasGroup = self.GameObject:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+    if XTool.UObjIsNil(canvasGroup) then
+        canvasGroup = self.GameObject:AddComponent(typeof(CS.UnityEngine.CanvasGroup))
     end
-    self.Parent:OnGridPointerExit(self)
+    canvasGroup.blocksRaycasts = false
 end
 
 -- 设置 Canvas 覆盖排序
@@ -189,5 +195,6 @@ function XUiGridDlcRelinkExchangeWheelEmoji:RestoreLayerOrder()
     end
     self.Canvas.sortingOrder = self.DefaultLayer
 end
+--endregion
 
 return XUiGridDlcRelinkExchangeWheelEmoji

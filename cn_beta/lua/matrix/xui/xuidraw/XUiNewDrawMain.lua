@@ -1334,6 +1334,13 @@ function XUiNewDrawMain:UpdatePurchase(cb)
             end
         else
             self.BtnDrawPurchaseLB.gameObject:SetActiveEx(false)
+            if not XTool.IsTableEmpty(self.DrawInfo.ExPurchaseIds)
+               or not XTool.IsTableEmpty(self.DrawInfo.ExComboPurchaseIds) then
+                if self.DrawInfo.PurchaseUiType and self.DrawInfo.PurchaseUiType ~= 0 then
+                    local uiType = self.DrawInfo.PurchaseUiType
+                    XDataCenter.PurchaseManager.GetPurchaseListRequest(uiType, cb)
+                end
+            end
         end
     end
 end

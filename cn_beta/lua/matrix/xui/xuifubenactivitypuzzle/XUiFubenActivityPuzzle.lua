@@ -7,6 +7,7 @@ local XUiFubenActivityPuzzle = XLuaUiManager.Register(XLuaUi, "UiFubenActivityPu
 local XUiFubenActivityPuzzleRewardPanel = require("XUi/XUiFubenActivityPuzzle/XUiFubenActivityPuzzleRewardPanel")
 local XUiFubenActivityPuzzleGamePanel = require("XUi/XUiFubenActivityPuzzle/XUiFubenActivityPuzzleGamePanel")
 local XUiFubenActivityPuzzlePasswordRewardPanel = require("XUi/XUiFubenActivityPuzzle/XUiFubenActivityPuzzlePasswordRewardPanel")
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 function XUiFubenActivityPuzzle:OnAwake()
     self.PanelReward = XUiFubenActivityPuzzleRewardPanel.New(self, self.LeftAwardPanel)
@@ -15,6 +16,9 @@ function XUiFubenActivityPuzzle:OnAwake()
 end
 
 function XUiFubenActivityPuzzle:OnStart()
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
     self.RedPointIdArr = {}
     self:AutoRegisterBtn()
     self.AssetPanel = XUiPanelActivityAsset.New(self.PanelAsset, self, true)
@@ -22,6 +26,10 @@ function XUiFubenActivityPuzzle:OnStart()
 end
 
 function XUiFubenActivityPuzzle:OnEnable()
+    if self.PreHeatingTaskButton then
+        local activityInfo = XDataCenter.FubenActivityPuzzleManager.GetActivityInfo()
+        self.PreHeatingTaskButton:Refresh(activityInfo and activityInfo.Id or 0, XEnumConst.PreHeatingTask.GameType.Puzzle)
+    end
     self.AssetPanel:Refresh({ XDataCenter.FubenActivityPuzzleManager.GetActivityInfo().ItemId })
     self:RefreshBtnTab()
     self:StartActivityTimer()

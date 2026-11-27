@@ -2171,11 +2171,11 @@ XGuildManagerCreator = function()
         if XPlayer.Id and guildId then
             key = string.format("%s_%s_%s", key, tostring(XPlayer.Id), tostring(guildId))
             if type == DataType.String then
-                CS.UnityEngine.PlayerPrefs.SetString(key, value)
+                HaruPlayerPrefs.SetString(key, value)
             else
-                CS.UnityEngine.PlayerPrefs.SetInt(key, value)
+                HaruPlayerPrefs.SetInt(key, value)
             end
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.Save()
         end
     end
 
@@ -2184,12 +2184,12 @@ XGuildManagerCreator = function()
         local guildId = XGuildManager.GetGuildId()
         if XPlayer.Id and guildId then
             key = string.format("%s_%s_%s", key, tostring(XPlayer.Id), tostring(guildId))
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
+            if HaruPlayerPrefs.HasKey(key) then
                 local guildPref = nil
                 if type == DataType.String then
-                    guildPref = CS.UnityEngine.PlayerPrefs.GetString(key)
+                    guildPref = HaruPlayerPrefs.GetString(key)
                 else
-                    guildPref = CS.UnityEngine.PlayerPrefs.GetInt(key)
+                    guildPref = HaruPlayerPrefs.GetInt(key)
                 end
                 return (guildPref == nil or guildPref == 0) and defaultValue or guildPref
             end
@@ -2359,13 +2359,13 @@ XGuildManagerCreator = function()
             GuildScriptListDatas = {}
             for i = 1, XGuildConfig.GuildDefaultWelcomeWord do
                 local key = string.format("%s_%d_%d", GuildWelcomeWordKey, XPlayer.Id, i)
-                if not CS.UnityEngine.PlayerPrefs.HasKey(key) then
+                if not HaruPlayerPrefs.HasKey(key) then
                     break
                 end
                 GuildScriptListDatas[i] = {}
-                GuildScriptListDatas[i].WelcomeWord = CS.UnityEngine.PlayerPrefs.GetString(key ,nil)
+                GuildScriptListDatas[i].WelcomeWord = HaruPlayerPrefs.GetString(key ,nil)
                 key = string.format("%s_%d_%d", GuildWelcomeSelectKey, XPlayer.Id, i)
-                GuildScriptListDatas[i].Select = (CS.UnityEngine.PlayerPrefs.GetInt(key, 0) == 1)
+                GuildScriptListDatas[i].Select = (HaruPlayerPrefs.GetInt(key, 0) == 1)
             end
             if not next(GuildScriptListDatas) then
                 GuildScriptListDatas = XGuildConfig.GetDefaultWelcomeWords()
@@ -2399,24 +2399,24 @@ XGuildManagerCreator = function()
                 if v then
                     table.insert(GuildScriptListDatas, v)
                     local key = string.format("%s_%d_%d", GuildWelcomeWordKey, XPlayer.Id, k)
-                    CS.UnityEngine.PlayerPrefs.SetString(key, v.WelcomeWord)
+                    HaruPlayerPrefs.SetString(key, v.WelcomeWord)
                     key = string.format("%s_%d_%d", GuildWelcomeSelectKey, XPlayer.Id, k)
-                    CS.UnityEngine.PlayerPrefs.SetInt(key, v.Select and 1 or 0)
+                    HaruPlayerPrefs.SetInt(key, v.Select and 1 or 0)
                 end
             end
             XGuildManager.HandleGuildScriptSelectedDatas(scriptsData)
         end
         GuildScriptAutoChat = autoChat
         local key = string.format("%s_%d", GuildWelcomeAutoChatKey, XPlayer.Id)
-        CS.UnityEngine.PlayerPrefs.SetInt(key, GuildScriptAutoChat and 1 or 0)
-        CS.UnityEngine.PlayerPrefs.Save()
+        HaruPlayerPrefs.SetInt(key, GuildScriptAutoChat and 1 or 0)
+        HaruPlayerPrefs.Save()
     end
 
     function XGuildManager.GetGuildScriptAutoChat()
         if GuildScriptAutoChat == nil then
             local key = string.format("%s_%d", GuildWelcomeAutoChatKey, XPlayer.Id)
             -- 是否自动喊话，默认开启
-            GuildScriptAutoChat = (CS.UnityEngine.PlayerPrefs.GetInt(key, 1) == 1)
+            GuildScriptAutoChat = (HaruPlayerPrefs.GetInt(key, 1) == 1)
         end
         return GuildScriptAutoChat
     end

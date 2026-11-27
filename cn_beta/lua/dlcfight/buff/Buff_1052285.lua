@@ -47,7 +47,7 @@ function XBuffScript1052285:CheckTargetDistanceForAttackMove()
     end
     local distance = self._proxy:CalcNpcDistance(self._uuid,npcid)
     --XLog.Warning("打印间距"..distance)
-    if self._proxy:CheckNpcDistance(self._uuid,npcid,20) then
+    if self._proxy:CheckNpcDistance(self._uuid,npcid,30) then
         --XLog.Warning("与锁定目标距离小于5m，该吸过去了")
         self._proxy:ApplyMagic(self._uuid,self._uuid,1052286,1,1)
     end

@@ -10,14 +10,11 @@ function XUiGridRegression4Pass:OnStart()
     self.TrackUis = { self.GridRewardNormal, self.GridRewardAdvanced }
     self.TrackIcons = {}
     self.GridObjs = {}
-    self.SlotDatas = {}
     for i, ui in ipairs(self.TrackUis) do
         self.TrackIcons[i] = XTool.InitUiObjectByUi({}, ui)
         local grid = XUiGridCommon.New(self.RootUi, ui)
         self.GridObjs[i] = grid
-        -- 首次创建时绑定一次，点击时读取 SlotDatas 决定行为
-        local slotIndex = i
-        grid:SetClickCallback(function() self:OnSlotClick(slotIndex) end)
+        grid:SetProxyClickFunc(handler(self, self.OnSlotClick))
     end
 end
 
@@ -59,16 +56,6 @@ function XUiGridRegression4Pass:RefreshTrack(slotIndex, typeInfo, levelInfo)
     local isReceived = viewModel:CheckReceive(rewardInfo.Id, typeInfo.Id)
     local isCanReceive = viewModel:CheckAvailable(levelInfo.Level, rewardInfo.Id, typeInfo.Id)
 
-    -- 只更新数据，不重新绑定按钮
-    local slotData = self.SlotDatas[slotIndex]
-    if not slotData then
-        slotData = {}
-        self.SlotDatas[slotIndex] = slotData
-    end
-    slotData.RewardId = rewardInfo.Id
-    slotData.IsReceived = isReceived
-    slotData.IsCanReceive = isCanReceive
-
     -- 先刷奖励图标（XUiGridCommon.Refresh 内部 ResetUi 会重置 ImgReceived 等节点），再设置状态图标
     grid:Refresh(rewardList and rewardList[1])
 
@@ -80,17 +67,10 @@ function XUiGridRegression4Pass:RefreshTrack(slotIndex, typeInfo, levelInfo)
     end
 end
 
---- 点击轨道奖励：可领取则领取，否则走默认的物品详情
-function XUiGridRegression4Pass:OnSlotClick(slotIndex)
-    local slotData = self.SlotDatas[slotIndex]
-    if slotData and not slotData.IsReceived and slotData.IsCanReceive then
-        self._Control:RequestSinglePassportReward(slotData.RewardId)
-        return
-    end
-    local grid = self.GridObjs[slotIndex]
-    if grid then
-        grid:OnBtnClickClick()
-    end
+--- 点击任意轨道奖励：直接一键领取全部可领奖励
+function XUiGridRegression4Pass:OnSlotClick()
+    self._Control:RequestAvailablePassportReward()
+    return false
 end
 
 function XUiGridRegression4Pass:GetPassportViewModel()

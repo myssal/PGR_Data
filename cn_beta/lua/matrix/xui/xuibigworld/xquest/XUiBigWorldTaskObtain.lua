@@ -50,7 +50,7 @@ end
 function XUiBigWorldTaskObtain:InitView()
     local questId = self._QuestId
     local isFinish = self._IsFinish
-    self.TxtTaskTitle.text = self._Control:GetQuestName(questId)
+    self.TxtTaskTitle.text = XMVCA.XBigWorldQuest:GetQuestName(questId)
     self.PanelClear.gameObject:SetActiveEx(isFinish)
     self.PanelReceive.gameObject:SetActiveEx(not isFinish)
 end

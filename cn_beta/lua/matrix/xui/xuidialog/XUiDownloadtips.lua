@@ -10,7 +10,6 @@ function XUiDownloadtips:OnStart(title, content, subContent, confirmCallback, ju
     self.Content = content
     self.SubContent = subContent
     self.ConfirmCb = confirmCallback
-    self.JumpCb = jumpCallback
     self.CloseCb = closeCallback
     
     self:InitView()
@@ -36,19 +35,11 @@ function XUiDownloadtips:InitCb()
         if self.CloseCb then self.CloseCb() end
         self:Close()
     end
-    --战斗外才显示按钮
-    self.BtnTcanchaungBlack.gameObject:SetActiveEx(CS.XFightInterface.IsOutFight)
     
     self.BtnTcanchaungBlue.CallBack = function() self:OnBtnConfirmClick() end
-    self.BtnTcanchaungBlack.CallBack = function() self:OnBtnJumpClick() end
 end 
 
 function XUiDownloadtips:OnBtnConfirmClick()
     self:Close()
     if self.ConfirmCb then self.ConfirmCb() end
-end 
-
-function XUiDownloadtips:OnBtnJumpClick()
-    self:Close()
-    if self.JumpCb then self.JumpCb() end
 end 

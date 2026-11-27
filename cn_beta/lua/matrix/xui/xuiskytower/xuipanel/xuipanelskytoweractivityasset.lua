@@ -9,7 +9,14 @@ function XUiPanelSkyTowerActivityAsset:OnStart()
 end
 
 function XUiPanelSkyTowerActivityAsset:OnEnable()
+    self.Super.OnEnable(self)
+    self._ItemCountRecord = {}
     self:RefreshCurrentAssets()
+end
+
+function XUiPanelSkyTowerActivityAsset:OnDisable()
+    self.Super.OnDisable(self)
+    self:HideFx()
 end
 
 function XUiPanelSkyTowerActivityAsset:OnGetLuaEvents()
@@ -67,7 +74,8 @@ function XUiPanelSkyTowerActivityAsset:Refresh(itemIds)
         return
     end
 
-    self.GameObject:SetActiveEx(true)
+    -- 显隐由宿主控制，隐藏期间只更新余额，不重新显示面板或播放特效。
+    local canPlayFx = self.GameObject.activeInHierarchy
     for i = 1, 3 do
         if i > #self.ItemIds then
             self["PanelSpecialTool" .. i].gameObject:SetActive(false)
@@ -85,14 +93,29 @@ function XUiPanelSkyTowerActivityAsset:Refresh(itemIds)
         end
     end
     
-    self.PanelSpecialTool.gameObject:SetActiveEx(self.PanelSpecialTool3.gameObject.activeSelf or self.PanelSpecialTool2.gameObject.activeSelf or
-            self.PanelSpecialTool1.gameObject.activeSelf)
+    -- PanelSpecialTool 可能绑定到货币栏根节点，余额刷新不能覆盖宿主的拖动隐藏状态。
+    if self.PanelSpecialTool.gameObject ~= self.GameObject then
+        self.PanelSpecialTool.gameObject:SetActiveEx(self.PanelSpecialTool3.gameObject.activeSelf or self.PanelSpecialTool2.gameObject.activeSelf or
+                self.PanelSpecialTool1.gameObject.activeSelf)
+    end
 
     for i, itemId in ipairs(self.ItemIds) do
         local count = self._Control:GetItemCount(itemId)
-        local content = CS.XTextManager.GetText("ShopActivityItemCount", count)
+        local lastCount = self._ItemCountRecord[i]
+        if canPlayFx and lastCount and lastCount < count then
+            local fx = self["FXShuaguang" .. i]
+            if fx then
+                fx.gameObject:SetActiveEx(false)
+                fx.gameObject:SetActiveEx(true)
+            end
+        end
+        self._ItemCountRecord[i] = count
+        
+        if itemId == XMVCA.XSkyTower.ItemId.SkyTowerCoin or itemId == XMVCA.XSkyTower.ItemId.SkyTowerUpgradeCoin then
+            count = self._Control:GetLargeNumber(count)
+        end
         self["PanelSpecialTool" .. i].gameObject:SetActive(true)
-        self["TxtSpecialTool" .. i].text = content
+        self["TxtSpecialTool" .. i].text = count
 
         local rImgSpecialTool = self["RImgSpecialTool" .. i]
         if rImgSpecialTool and rImgSpecialTool:Exist() then
@@ -104,6 +127,18 @@ end
 function XUiPanelSkyTowerActivityAsset:RefreshCurrentAssets()
     if self.ItemIds then
         self:Refresh(self.ItemIds)
+    end
+end
+
+function XUiPanelSkyTowerActivityAsset:HideFx()
+    if XTool.IsTableEmpty(self.ItemIds) then
+        return
+    end
+    for i in ipairs(self.ItemIds) do
+        local fx = self["FXShuaguang" .. i]
+        if fx then
+            fx.gameObject:SetActiveEx(false)
+        end
     end
 end
 

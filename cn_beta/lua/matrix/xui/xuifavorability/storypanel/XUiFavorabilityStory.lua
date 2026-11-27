@@ -1,5 +1,7 @@
 ---@class XUiFavorabilityStory: XUiNode
 ---@field _Control XFavorabilityControl
+---@field _PanelStoryList XUiPanelFavorabilityStoryList|nil
+---@field _PanelStoryReward XUiPanelFavorabilityStoryReward|nil
 local XUiFavorabilityStory=XLuaUiManager.Register(XLuaUi,"UiFavorabilityStory")
 local XUiPanelFavorabilityStoryList = require('XUi/XUiFavorability/StoryPanel/XUiPanelFavorabilityStoryList')
 local XUiPanelFavorabilityStoryReward = require('XUi/XUiFavorability/StoryPanel/XUiPanelFavorabilityStoryReward')
@@ -36,6 +38,31 @@ end
 
 function XUiFavorabilityStory:OnDisable()
     self._Control:RemoveEventListener(XControlEventId.EVENT_OPEN_STORY_DETAIL, self.OnOpenStoryDetailEvent, self)
+end
+
+---@return number[]
+function XUiFavorabilityStory:OnGetLuaEvents()
+    return {
+        XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_STAGE_DATA_UPDATE,
+        XEventId.EVENT_TASK_SYNC,
+    }
+end
+
+---关卡数据更新后同步剧情列表和奖励区域的通关进度。
+---@param eventId number
+function XUiFavorabilityStory:OnNotify(eventId)
+    if eventId == XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_STAGE_DATA_UPDATE then
+        if self._PanelStoryList then
+            self._PanelStoryList:RefreshStoryData()
+        end
+        if self._PanelStoryReward then
+            self._PanelStoryReward:RefreshProgress()
+        end
+    elseif eventId == XEventId.EVENT_TASK_SYNC then
+        if self._PanelStoryReward then
+            self._PanelStoryReward:RefreshRewardGrids()
+        end
+    end
 end
 --endregion
 

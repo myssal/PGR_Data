@@ -8,6 +8,9 @@ function XUiTip:OnAwake()
     self:InitAutoScript()
     if self.TxtDescription then
         self.TxtDescription.onLinkClick = function(arg)
+            if XMVCA:IsUiBlocked(XEnumConst.UiBlockType.ItemTipLinkClick) then
+                return
+            end
             local urlId = tonumber(string.match(arg, "urlId=(.+)"))
             if urlId then
                 XFunctionManager.SkipInterface(urlId)
@@ -81,7 +84,9 @@ end
 function XUiTip:InitAutoScript()
     self.SpecialSoundMap = {}
     self:AutoAddListener()
-    self.Txtcall = self.Transform:Find("SafeAreaContentPane/Txtcall"):GetComponent(typeof(CS.UnityEngine.UI.Text))
+    if not self.Txtcall then
+        self.Txtcall = self.Transform:Find("SafeAreaContentPane/Txtcall"):GetComponent(typeof(CS.UnityEngine.UI.Text))
+    end
     self.Txtcall.gameObject:SetActiveEx(false)
 end
 
@@ -131,9 +136,14 @@ function XUiTip:OnBtnBackClick()
     self:Close()
 end
 
-function XUiTip:OnBtnGetClick()
+function XUiTip:IsGetButtonBlocked()
     local isShieldBusiness = XMVCA.XBigWorldGamePlay:IsInGame() and XMVCA.XBigWorldFunction:GetShieldOfMainBusiness()
-    if not isShieldBusiness then
+    local isUiBlocked = XMVCA:IsUiBlocked(XEnumConst.UiBlockType.ItemTipGet)
+    return isUiBlocked or isShieldBusiness
+end
+
+function XUiTip:OnBtnGetClick()
+    if not self:IsGetButtonBlocked() then
         XLuaUiManager.Open("UiSkip", self.TemplateId, function()
             self:Close()
         end, self.HideSkipBtn)
@@ -182,6 +192,12 @@ function XUiTip:ResetUi()
     self:SetUiActive(self.BtnGet, false)
     self:SetUiActive(self.CountTitle, false)
     self:SetUiActive(self.BtnAction, false)
+    -- 头像组件对称收起(Refresh 内走组件时 Open, ResetUi 收; 覆盖重复刷新/换数据场景防残留)
+    if self._PlayerHead then
+        self._PlayerHead:Close()
+    else
+        self:SetUiActive(self.HeadV2P0, false)
+    end
 end
 
 -- data 可以是 XItemData / XEquipData / XCharacterData / XFashionData
@@ -225,8 +241,7 @@ function XUiTip:Refresh(data)
     -- 获取途径按钮
 
     local skipIdParams = XGoodsCommonManager.GetGoodsSkipIdParams(self.TemplateId)
-    local isShieldBusiness = XMVCA.XBigWorldGamePlay:IsInGame() and XMVCA.XBigWorldFunction:GetShieldOfMainBusiness()
-    if skipIdParams and #skipIdParams > 0 and not isShieldBusiness then
+    if skipIdParams and #skipIdParams > 0 and not self:IsGetButtonBlocked() then
         self:SetUiActive(self.BtnGet, true)
     end
 
@@ -264,6 +279,39 @@ function XUiTip:Refresh(data)
     end
 
     -- 图标
+    -- 头像/头像框奖励接通用头像组件(HeadV2P0 为 UiTip prefab 按需摆放的头像预制节点): 组件内部出静态图/特效/spine
+    -- 走组件则旧图标/旧特效路径让位(表现收敛在头像预制内部); prefab 无该引用时沿用旧路径, 行为不变
+    local headPortraitCfg = XHeadPortraitConfigs.GetHeadPortraitsCfg()[goodsShowParams.TemplateId]
+    local headPortraitType = headPortraitCfg and headPortraitCfg.Type
+    local isHeadFrameReward = headPortraitType == XHeadPortraitConfigs.HeadType.HeadFrame
+    local isHeadPortraitByDisplay = not XTool.UObjIsNil(self.HeadV2P0)
+        and goodsShowParams.RewardType == XRewardManager.XRewardType.HeadPortrait
+        and (headPortraitType == XHeadPortraitConfigs.HeadType.HeadPortrait or isHeadFrameReward)
+
+    if isHeadPortraitByDisplay then
+        -- 头像与头像框共用同一张配置表, 按类型决定占组件的头像域还是头像框域(另一侧传 nil, 由组件清空)
+        local headPortraitId, headFrameId
+        if isHeadFrameReward then
+            headFrameId = self.TemplateId
+        else
+            headPortraitId = self.TemplateId
+        end
+        -- 奖励场景无"本人头像"语义, isNotSelf 固定 true 强制动态(低配/战斗/空花园的默认限制不适用)
+        self._PlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self._PlayerHead, headPortraitId, headFrameId, true)
+        -- Open 复活预制根节点(else 分支 Close 过则根已隐藏, RefreshShow 只切子节点), 幂等
+        self._PlayerHead:Open()
+        self:SetUiActive(self.RImgIcon, false)
+        self:SetUiActive(self.HeadIconEffect, false)
+        self:SetUiActive(self.HeadFrameEffect, false)
+    else
+        -- 换数据/重复刷新时对称收起组件, 防上次头像内容残留; 组件未创建时收预制根节点(兜底 prefab 默认激活态)
+        if self._PlayerHead then
+            self._PlayerHead:Close()
+        else
+            self:SetUiActive(self.HeadV2P0, false)
+        end
+    end
+
     if self.RImgIcon and self.RImgIcon:Exist() then
         local icon = goodsShowParams.Icon
 
@@ -271,7 +319,7 @@ function XUiTip:Refresh(data)
             icon = goodsShowParams.BigIcon
         end
 
-        if icon and #icon > 0 then
+        if not isHeadPortraitByDisplay and icon and #icon > 0 then
             self.RImgIcon:SetRawImage(icon)
             self:SetUiActive(self.RImgIcon, true)
         end
@@ -282,10 +330,9 @@ function XUiTip:Refresh(data)
     end
 
     -- 特效
-    if self.HeadIconEffect then
+    if self.HeadIconEffect and not isHeadPortraitByDisplay then
         local effect = goodsShowParams.Effect
-        local config = XHeadPortraitConfigs.GetHeadPortraitsCfg()[goodsShowParams.TemplateId]
-        if effect and config.Type == XHeadPortraitConfigs.HeadType.HeadPortrait then
+        if effect and headPortraitType == XHeadPortraitConfigs.HeadType.HeadPortrait then
             self.HeadIconEffect.gameObject:LoadPrefab(effect)
             self.HeadIconEffect.gameObject:SetActiveEx(true)
             self.HeadIconEffect:Init()
@@ -294,10 +341,9 @@ function XUiTip:Refresh(data)
         end
     end
 
-    if self.HeadFrameEffect then
+    if self.HeadFrameEffect and not isHeadPortraitByDisplay then
         local effect = goodsShowParams.Effect
-        local config = XHeadPortraitConfigs.GetHeadPortraitsCfg()[goodsShowParams.TemplateId]
-        if effect and config.Type == XHeadPortraitConfigs.HeadType.HeadFrame then
+        if effect and isHeadFrameReward then
             self.HeadFrameEffect.gameObject:LoadPrefab(effect)
             self.HeadFrameEffect.gameObject:SetActiveEx(true)
             self.HeadFrameEffect:Init()
@@ -307,10 +353,7 @@ function XUiTip:Refresh(data)
     end
 
     -- 品质底图
-    if self.ImgQuality and goodsShowParams.Quality then
-        XUiHelper.SetQualityIcon(self, self.ImgQuality, goodsShowParams.Quality)
-        self:SetUiActive(self.ImgQuality, true)
-    end
+    self:RefreshQualityIcon(goodsShowParams.Quality, goodsShowParams.QualityIcon)
 
     -- 世界观描述
     if self.TxtWorldDesc then
@@ -382,6 +425,15 @@ function XUiTip:Refresh(data)
     end
 end
 
+---@param quality number
+---@param qualityIcon string
+function XUiTip:RefreshQualityIcon(quality, qualityIcon)
+    if self.ImgQuality and quality then
+        XUiHelper.SetQualityIcon(self, self.ImgQuality, quality)
+        self:SetUiActive(self.ImgQuality, true)
+    end
+end
+
 --===============
 --显示临时道具(非背包道具或者需要改数据的道具)
 --===============
@@ -404,10 +456,7 @@ function XUiTip:SetTempData(data)
         self:SetUiActive(self.RImgIcon, true)
     end
     -- 品质底图
-    if self.ImgQuality and data.Quality then
-        XUiHelper.SetQualityIcon(self, self.ImgQuality, data.Quality)
-        self:SetUiActive(self.ImgQuality, true)
-    end
+    self:RefreshQualityIcon(data.Quality, data.QualityIcon)
     -- 世界观描述
     if self.TxtWorldDesc and data.WorldDesc then
         self.TxtWorldDesc.text = data.WorldDesc
@@ -421,8 +470,7 @@ function XUiTip:SetTempData(data)
 
     -- 获取途径按钮
     local skipIdParams = data.TemplateId and XGoodsCommonManager.GetGoodsSkipIdParams(data.TemplateId)
-    local isShieldBusiness = XMVCA.XBigWorldGamePlay:IsInGame() and XMVCA.XBigWorldFunction:GetShieldOfMainBusiness()
-    if skipIdParams and #skipIdParams > 0 and not isShieldBusiness then
+    if skipIdParams and #skipIdParams > 0 and not self:IsGetButtonBlocked() then
         self.TemplateId = data.TemplateId
         self:SetUiActive(self.BtnGet, true)
     end

@@ -13,8 +13,9 @@ function XUiSkyTowerAcceleratePopup:OnStart(floorId, index, count)
     self._Count = count or 1
     local itemId = self._Control:GetIntConfigValue("SpeedUpItemId")
     self.RImgIcon:SetRawImage(self._Control:GetItemIcon(itemId))
-    self.TxtProductMax.text = self._Control:GetClientConfigText("AcceleratePopupText", 3)
-    self.TxtProductLack.text = self._Control:GetClientConfigText("AcceleratePopupText", 4)
+    --限制说明合并到产出数量的富文本后缀中
+    self.TxtProductMax.gameObject:SetActiveEx(false)
+    self.TxtProductLack.gameObject:SetActiveEx(false)
 end
 
 function XUiSkyTowerAcceleratePopup:OnEnable()
@@ -64,12 +65,15 @@ end
 
 function XUiSkyTowerAcceleratePopup:RefreshProduct(totalTime)
     local workInfo = self._Control:GetWorkPos(self._FloorId, self._Index)
-    local count, isFull, isLack = self._Control:GetSpeedUpProductPreview(self._FloorId, self._Index, workInfo, totalTime)
+    local count, isFull, isLack, theoreticalCount = self._Control:GetSpeedUpProductPreview(self._FloorId, self._Index, workInfo, totalTime)
     self._IsFull = isFull
     self._IsLack = isLack
-    self.TxtProductCount.text = count
-    self.TxtProductMax.gameObject:SetActiveEx(isFull)
-    self.TxtProductLack.gameObject:SetActiveEx(isLack)
+    local suffix = ""
+    --原料恰好耗尽时仍限制继续加速，只有实际产量减少才提示原料不足
+    if isFull or (isLack and count < theoreticalCount) then
+        suffix = self._Control:GetClientConfigText("SpeedUpLimitReached", isFull and 1 or 2, theoreticalCount)
+    end
+    self.TxtProductCount.text = count .. suffix
 end
 
 function XUiSkyTowerAcceleratePopup:RefreshButtons()

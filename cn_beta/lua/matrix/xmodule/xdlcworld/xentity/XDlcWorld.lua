@@ -91,7 +91,7 @@ function XDlcWorld:GetDifficultyId()
 end 
 
 function XDlcWorld:GetRebootId()
-    return self._Config.RebootId
+    return self._Config.ReviveId
 end
 
 function XDlcWorld:IsEmpty()

@@ -10,7 +10,7 @@ end
 function XUiGridDownloadPreview:Refresh(data)
     if not data then return end
     self.Data = data
-    self._SizeInfo = XMVCA.XSubPackage:CreateResListSizeInfo(data.ResIds)
+    self._SizeInfo = XMVCA.XSubPackage:CreateResListSizeInfo(data.ResIds or {})
 
     -- 选项名称
     if self.TxtTitle then
@@ -22,10 +22,9 @@ function XUiGridDownloadPreview:Refresh(data)
         self.TxtTips.text = data.Desc or ""
     end
 
-    -- 资源大小（聚合所有ResIds）
+    -- 共享文件在选项内只计一次
     if self.TxtNum then
-        local totalSize = self._SizeInfo.TotalSize
-        local num, unit = XMVCA.XSubPackage:TransformSize(totalSize)
+        local num, unit = XMVCA.XSubPackage:TransformSize(self._SizeInfo.TotalSize)
         self.TxtNum.text = string.format("%d%s", num, unit)
     end
 
@@ -52,7 +51,7 @@ function XUiGridDownloadPreview:Refresh(data)
     end
 
     -- 聚合进度条刷新
-    self:RefreshAggregatedProgress()
+    self:RefreshAggregatedProgress(data)
 end
 
 function XUiGridDownloadPreview:UpdateSelectState(isSelected)
@@ -73,11 +72,27 @@ function XUiGridDownloadPreview:OnToggleSelectClick()
 end
 
 -- 刷新聚合进度
-function XUiGridDownloadPreview:RefreshAggregatedProgress()
-    local totalSize = self._SizeInfo.TotalSize
-    local downloadedSize = XMVCA.XSubPackage:GetSizeInfoDownloadSize(self._SizeInfo)
+function XUiGridDownloadPreview:RefreshAggregatedProgress(data)
+    if not data or XTool.IsTableEmpty(data.ResIds) then
+        return
+    end
 
-    local progress = totalSize > 0 and (downloadedSize / totalSize) or 0
+    local allSatisfied = true
+    for _, resId in ipairs(data.ResIds) do
+        local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
+        if not resItem or not resItem:IsDownloadSatisfied() then
+            allSatisfied = false
+            break
+        end
+    end
+
+    local progress = 0
+    if allSatisfied then
+        progress = 1
+    elseif self._SizeInfo.TotalSize > 0 then
+        local downloadedSize = XMVCA.XSubPackage:GetSizeInfoDownloadSize(self._SizeInfo)
+        progress = downloadedSize / self._SizeInfo.TotalSize
+    end
     if self.ImgBar then
         self.ImgBar.fillAmount = progress
     end

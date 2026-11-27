@@ -12,7 +12,7 @@ end
 
 --初始化
 function XLevelScript1031:Init()
-    self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         --获取本端玩家npc
+    -- self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         --获取本端玩家npc
     self._proxy:SetUiWidgetActive(EUiIndex.FightControl, EUiFightWidgetKey.BtnFocus, false) --锁定
     self._proxy:SetUiWidgetActive(EUiIndex.FightControl, EUiFightWidgetKey.BtnSpear, false) --猎矛
     self._proxy:SetUiWidgetActive(EUiIndex.CasualGames, EUiFightDlcCasualWidgetKey.BtnSkillBlue, false)
@@ -23,6 +23,7 @@ function XLevelScript1031:Init()
     XLog.Debug("Level0100 Present trigger事件注册完成")
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
     self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff)
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
     self._bossNpcId = self._proxy:GetLevelMemoryInt(2002)
     if self._bossNpcId > 0 then
         self._proxy:ShowDynamicHpBar(self._bossNpcId, true)
@@ -40,6 +41,10 @@ function XLevelScript1031:HandleEvent(eventType, eventArgs)
     if eventType == EWorldEvent.ActorTrigger then
         XLog.Debug(string.format("Level0100 Present 有trigger被触发了:%d %d", eventArgs.TriggerId, eventArgs.HostSceneObjectPlaceId))
     end--]]
+
+    if eventType == EWorldEvent.EnterLevel then
+        self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         --获取本端玩家npc
+    end
 
     if eventType == EWorldEvent.NpcAddBuff or eventType == EWorldEvent.NpcRemoveBuff then
         local show = eventType == EWorldEvent.NpcRemoveBuff

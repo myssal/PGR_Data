@@ -306,6 +306,8 @@ XFubenRepeatChallengeManagerCreator = function()
         MultiRewardActivityId = data.ActivityId
         MultiRewardTotalUsedCount = data.TotalUsedCount
         MultiRewardDailyUsedCount = data.DailyUsedCount
+        -- 次数消耗/活动开启都要让红点树立刻重算（活动中心入口红点挂在这个条件上）
+        XEventManager.DispatchEvent(XEventId.EVENT_REPEAT_CHALLENGE_MULTI_REWARD_CHANGED)
     end
 
     function XFubenRepeatChallengeManager.IsMultiRewardOpen()
@@ -330,6 +332,57 @@ XFubenRepeatChallengeManagerCreator = function()
 
     function XFubenRepeatChallengeManager.GetMultiRewardDailyUsedCount()
         return MultiRewardDailyUsedCount
+    end
+
+    ---剩余可用双倍次数：日上限与总上限取小（入口页进度文案与红点共用此口径）
+    ---@return number
+    function XFubenRepeatChallengeManager.GetMultiRewardRemainCount()
+        if not XFubenRepeatChallengeManager.IsMultiRewardOpen() then
+            return 0
+        end
+
+        local cfg = XFubenRepeatChallengeManager.GetMultiRewardActivityCfg()
+        if not cfg then
+            return 0
+        end
+
+        return math.max(0, math.min(
+            cfg.DailyMultiRewardCount - MultiRewardDailyUsedCount,
+            cfg.MultiRewardCount - MultiRewardTotalUsedCount))
+    end
+
+    local TaskProgressBuffer = {}
+
+    ---与 UiActivityRepeatchallengeTask 同走 GetTimeLimitTaskListByGroupId，CheckTask 过滤后的条数才能和界面对上
+    ---@param taskGroupId number TaskTimeLimit.Id
+    ---@return number done 含已领取
+    ---@return number total
+    ---@return boolean hasAchieved 有可领取任务
+    ---@return number timeId 任务组 TimeId
+    function XFubenRepeatChallengeManager.GetTaskGroupProgress(taskGroupId)
+        if not XTool.IsNumberValid(taskGroupId) then
+            return 0, 0, false, 0
+        end
+        -- GetTimeLimitTaskListByGroupId 只追加不清空
+        table.clear(TaskProgressBuffer)
+        local taskManager = XDataCenter.TaskManager
+        local tasks = taskManager.GetTimeLimitTaskListByGroupId(taskGroupId, false, false, TaskProgressBuffer)
+        local total = #tasks
+        if total == 0 then
+            return 0, 0, false, 0
+        end
+
+        local taskState = taskManager.TaskState
+        local done, hasAchieved = 0, false
+        for _, task in ipairs(tasks) do
+            if task.State == taskState.Achieved then
+                hasAchieved = true
+                done = done + 1
+            elseif task.State == taskState.Finish then
+                done = done + 1
+            end
+        end
+        return done, total, hasAchieved, XTaskConfig.GetTimeLimitTaskCfg(taskGroupId).TimeId or 0
     end
 
     function XFubenRepeatChallengeManager.InitMultiRewardData()

@@ -276,7 +276,18 @@ end
 function XUiFubenExploreDetail:OnBtnEnterFightClick()
     if XDataCenter.FubenManager.CheckPreFight(self.StageCfg) then
         self:OnBtnMaskClick()
-        XMVCA.XFuben:OpenUiBattleRoleRoom(self.StageCfg.StageId)
+        -- 进编队房前先检查关卡角色表演(PerformanceCharId 填值且关卡未通关时先播表演, 否则直接开房)
+        -- 表演界面不自行关闭: 表演结束 closeCb 通知后先开编队房, 待编队房入栈完成再按 uiName Remove 表演界面(无缝切换)
+        local stageId = self.StageCfg.StageId
+        local isStagePass = XMVCA.XFuben:CheckStageIsPass(stageId)
+        local isPlayingPerformance = (not isStagePass) and XMVCA.XFuben:TryPlayStagePerformance(stageId, function()
+            XMVCA.XFuben:OpenUiBattleRoleRoomWithCallback(function()
+                XLuaUiManager.Remove("UiRolePerformanceShow")
+            end, stageId)
+        end)
+        if not isPlayingPerformance then
+            XMVCA.XFuben:OpenUiBattleRoleRoom(stageId)
+        end
     end
 end
 

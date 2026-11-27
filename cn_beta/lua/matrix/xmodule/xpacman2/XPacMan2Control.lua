@@ -209,12 +209,22 @@ function XPacMan2Control:SetPlaying(value)
 end
 
 function XPacMan2Control:GetCurrentStageId()
+    local activityConfig = self._Model:GetActivityConfig()
+    if not activityConfig then
+        return nil
+    end
+    
+    local targetConfig
     local stages = self._Model:GetStageConfigs()
-    for i, config in ipairs(stages) do
-        if not self._Model:IsStagePassed(config.Id) then
-            return config.Id
+
+    for _, config in ipairs(stages) do
+        if config.GroupId == activityConfig.GroupId and not self._Model:IsStagePassed(config.Id) then
+            if not targetConfig or config.GroupOrder < targetConfig.GroupOrder then
+                targetConfig = config
+            end
         end
     end
+    return targetConfig and targetConfig.Id
 end
 
 function XPacMan2Control:GetToggleTouch()

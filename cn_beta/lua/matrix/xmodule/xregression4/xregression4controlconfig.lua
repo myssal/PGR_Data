@@ -124,6 +124,12 @@ function XRegression4Control:GetPassportTaskList(taskType, groupId)
     return self:GetAgency():GetPassportTaskList(taskType, groupId)
 end
 
+--- 战令最后一档奖励是否已领取（免费轨）
+---@return boolean
+function XRegression4Control:IsPassportLastRewardReceived()
+    return self:GetAgency():IsPassportLastRewardReceived()
+end
+
 --endregion------------------战令 finish------------------
 
 --region   ------------------客户端配置 start-------------------
@@ -143,6 +149,30 @@ end
 ---@return XTableRegression4Survey
 function XRegression4Control:GetSurveyCfgById(id)
     return self:GetAgency():GetSurveyCfgById(id)
+end
+
+--- 助力入口是否已到解锁日
+---@param cfg XTableRegression4Survey
+---@return boolean
+function XRegression4Control:IsBoostQuestUnLock(cfg)
+    return self:GetAgency():IsBoostQuestUnLock(cfg)
+end
+
+--- 助力入口是否已点击过跳转
+---@param questId number
+---@return boolean
+function XRegression4Control:IsBoostQuestClicked(questId)
+    return self:GetAgency():IsBoostQuestClicked(questId)
+end
+
+---@param questId number
+function XRegression4Control:MarkBoostQuestClicked(questId)
+    return self:GetAgency():MarkBoostQuestClicked(questId)
+end
+
+--- 标记今天进入过助力页
+function XRegression4Control:MarkBoostEntered()
+    return self:GetAgency():MarkBoostEntered()
 end
 
 --endregion------------------问卷 finish------------------

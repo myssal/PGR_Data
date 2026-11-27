@@ -19,6 +19,7 @@ end
 function XSwitchableSceneModel:ResetAll()
     self._PlayProgress = 0
     self._SettingCache = nil
+    self._CalmStormRuntime = nil
     self._LowPowerValue = nil
     self._BackgroundChangeTimeStr = nil
     self._BackgroundChangeTimeEnd = nil

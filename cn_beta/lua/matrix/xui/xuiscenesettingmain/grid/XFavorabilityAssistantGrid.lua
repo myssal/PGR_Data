@@ -20,7 +20,16 @@ function XFavorabilityAssistantGrid:RefreshAssist(value)
 
     self.CharacterData = data
     self.TrustExp = self._Control:GetTrustExpById(data.Id)
-    self.RImgHeadIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(data.Id))
+
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, data.Id)
+
+        if self.RImgHeadIcon then
+            self.RImgHeadIcon.gameObject:SetActiveEx(false)
+        end
+    else
+        self.RImgHeadIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(data.Id))
+    end
 
     local trustLv = data.TrustLv or 1
     self.TxtLevel.text = trustLv

@@ -20,10 +20,10 @@ function XChar3502:SkillCastConfig()
     ---------游荡配置---------
     self.haveWander = true -- 开启游荡逻辑
     self.wanderSkills = { -- 前后左右的游荡技能
-        front = 350290,
-        back = 350291,
-        left = 350292,
-        right = 350293,
+        front = 3502090,
+        back = 3502091,
+        left = 3502092,
+        right = 3502093,
     }
     self.wanderWeights = { -- 游荡判断权重
         near = { -- 近距离攻击或游荡
@@ -60,8 +60,8 @@ function XChar3502:SkillCastConfig()
         -- 中距离：8
         -- 近距离：5
         { -- 普通释放组
-            [350201]=10, -- 回旋后摆
-            [350204]=10, -- 冲撞
+            [3502001]=10, -- 回旋后摆
+            [3502004]=10, -- 冲撞
         }
     }
     self.isOpenChase = true
@@ -70,7 +70,7 @@ end
 -- 测试用Update配置，按需临时打开。
 --function XChar3502:Update(dt)
 --    Base.Update(self,dt)
---    self.skillTestId = 350204
+--    self.skillTestId = 3502004
 --end
 --
 ---技能测试配置，按需临时打开。
@@ -79,7 +79,7 @@ end
 --    --self.skillTestType = Base.SkillTestType.CustomFuc -- 开启后只执行这个函数里的测试逻辑
 --    --self:InitSkillCd(805201,0,0) -- 格挡
 --
---    self.skillTestId = 350204
+--    self.skillTestId = 3502004
 --    self.skillTestInitialCd = 10 -- 测试初始CD
 --    --self.skillTestInitialCd = 1.5 -- 测试初始CD
 --    self.skillTestCd = 5

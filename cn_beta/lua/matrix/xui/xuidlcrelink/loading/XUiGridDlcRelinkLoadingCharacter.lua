@@ -15,9 +15,9 @@ function XUiGridDlcRelinkLoadingCharacter:Refresh(playerData)
         self.TxtName.text = playerData:GetNickname() or ""
     end
 
-    -- 装备总战力
+    -- 总评分
     if self.TxtLv then
-        self.TxtLv.text = playerData:GetRelinkEquLevel()
+        self.TxtLv.text = playerData:GetRelinkTotalScore()
     end
 
     -- 角色图标

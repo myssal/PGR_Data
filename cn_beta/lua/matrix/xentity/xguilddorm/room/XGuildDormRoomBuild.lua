@@ -45,11 +45,11 @@ end
 
 function XGuildDormRoomBuild:InitSwitchCameras()
     self.SwitchMainCamera = XDataCenter.GuildDormManager.SceneManager.GetCurrentScene():GetCamera()
-        .transform:GetComponent("CinemachineBrain")
+        .transform:GetComponent(typeof(CS.Cinemachine.CinemachineBrain))
     local child = nil
     for i = 0, self.SwitchCameraRoot.childCount - 1 do
         child = self.SwitchCameraRoot:GetChild(i)
-        self.SwitchCameraDic[child.gameObject.name] = child:GetComponent("CinemachineVirtualCamera")
+        self.SwitchCameraDic[child.gameObject.name] = child:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     end
 end
 

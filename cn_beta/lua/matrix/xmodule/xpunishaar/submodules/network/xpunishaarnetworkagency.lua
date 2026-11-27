@@ -303,10 +303,10 @@ function XPunishaarNetworkAgency:DoFinishFight(isWin, loseMaxColor, stats, cb)
         AutoUseSkillCount = stats and stats.AutoUseSkillCount or 0,
         BallProduction = stats and stats.BallProduction or 0,
         BallConsumption = stats and stats.BallConsumption or 0,
-        StartHp = stats and stats.StartHp or 0,
-        EndHp = stats and stats.EndHp or 0,
-        EnemyStartHp = stats and stats.EnemyStartHp or 0,
-        EnemyEndHp = stats and stats.EnemyEndHp or 0,
+        StartHp = stats and XMath.ToInt(stats.StartHp) or 0,
+        EndHp = stats and XMath.ToInt(stats.EndHp) or 0,
+        EnemyStartHp = stats and XMath.ToInt(stats.EnemyStartHp) or 0,
+        EnemyEndHp = stats and XMath.ToInt(stats.EnemyEndHp) or 0,
     }, function(res)
         self:UnlockWithFlag(NetworkLockFlagEnum.FinishFight)
         if res.Code ~= XCode.Success then

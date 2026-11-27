@@ -66,6 +66,48 @@ function XDyeMergeGameModel:MarkNewChapter(chapterId)
     self._SaveUtil:SaveData(key, true)
 end
 
+function XDyeMergeGameModel:_GetStageEnteredKey(stageId)
+    return "StageEntered_" .. self:GetCurActivityId() .. "_" .. stageId
+end
+
+function XDyeMergeGameModel:GetStageIsEntered(stageId)
+    local key = self:_GetStageEnteredKey(stageId)
+    return self._SaveUtil:GetData(key) or false
+end
+
+function XDyeMergeGameModel:MarkStageEntered(stageId)
+    local key = self:_GetStageEnteredKey(stageId)
+    self._SaveUtil:SaveData(key, true)
+end
+
+function XDyeMergeGameModel:_GetColorDescViewedKey(colorId)
+    return "ColorDescViewed_" .. self:GetCurActivityId() .. "_" .. colorId
+end
+
+function XDyeMergeGameModel:GetColorDescIsViewed(colorId)
+    local key = self:_GetColorDescViewedKey(colorId)
+    return self._SaveUtil:GetData(key) or false
+end
+
+function XDyeMergeGameModel:MarkColorDescViewed(colorId)
+    local key = self:_GetColorDescViewedKey(colorId)
+    self._SaveUtil:SaveData(key, true)
+end
+
+function XDyeMergeGameModel:_GetColorDescFxShownKey(colorId)
+    return "ColorDescFxShown_" .. self:GetCurActivityId() .. "_" .. colorId
+end
+
+function XDyeMergeGameModel:GetColorDescFxShown(colorId)
+    local key = self:_GetColorDescFxShownKey(colorId)
+    return self._SaveUtil:GetData(key) or false
+end
+
+function XDyeMergeGameModel:MarkColorDescFxShown(colorId)
+    local key = self:_GetColorDescFxShownKey(colorId)
+    self._SaveUtil:SaveData(key, true)
+end
+
 --endregion
 
 return XDyeMergeGameModel

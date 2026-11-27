@@ -1,0 +1,583 @@
+---@class XMainLineBWQuestOperation HUD追踪操作队列：入队即数据快照(XBWQuestViewData)，按序重放动画。
+---所有权约定：viewData 一经传入 Enqueue 即归队列所有(无论入队成败)，由队列在消费/丢弃时 Despawn 回池；
+---事件派发方只负责 Spawn+填充，不得复用已入队的实例
+---@field _View XUiMainLineBWPanelQuest
+local XMainLineBWQuestOperation = XClass(nil, "XMainLineBWQuestOperation")
+
+local tableRemove = table.remove
+
+local Pattern = "{(.-)}"
+local SplitPattern = "^(.-){.-}(.-)$"
+
+function XMainLineBWQuestOperation:Ctor(view)
+    self._View = view
+    ---队列元素: { Operate, ViewData(XBWQuestViewData快照), NodeId(本次变更的目标,无则0), IsTempShow }
+    self._Queue = {}
+    self._OpPool = {}
+    self._OperateBehavior = {}
+    self._OperateChecker = {}
+
+    self:InitChecker()
+    self:InitBehavior()
+end
+
+--region 操作记录池
+
+---@return XBWQuestOp
+function XMainLineBWQuestOperation:AcquireOp(operate, viewData, nodeId, isTempShow)
+    local op = tableRemove(self._OpPool)
+    if not op then
+        op = {}
+    end
+    op.Operate = operate
+    op.ViewData = viewData
+    op.NodeId = nodeId or 0
+    op.IsTempShow = isTempShow or false
+    return op
+end
+
+--- 释放操作记录：快照随之归还 Agency 对象池
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:ReleaseOp(op)
+    if not op then
+        return
+    end
+    if op.ViewData then
+        XMVCA.XBigWorldQuest:DespawnQuestViewData(op.ViewData)
+        op.ViewData = false
+    end
+    self._OpPool[#self._OpPool + 1] = op
+end
+
+--endregion
+
+--region 队列操作
+
+--- 入队。viewData 为事件时刻的数据快照(必带，UnTrack等无内容操作传空壳快照即可)
+---@param operate number QuestOpType
+---@param viewData XBWQuestViewData 事件时刻的展示数据快照
+---@param nodeId number|nil 本次变更的目标节点Id(目标类操作必带)
+function XMainLineBWQuestOperation:Enqueue(operate, viewData, nodeId)
+    local checker = self._OperateChecker[operate]
+    if not checker then
+        XLog.Error("XMainLineBWQuestOperation:Enqueue - No checker for operate: " .. tostring(operate))
+        if viewData then
+            XMVCA.XBigWorldQuest:DespawnQuestViewData(viewData)
+        end
+        return
+    end
+    if not viewData then
+        XLog.Error("XMainLineBWQuestOperation:Enqueue - viewData is nil, operate: " .. tostring(operate))
+        return
+    end
+
+    --入队前置过滤(追踪匹配/临时展示/跳过演出等)
+    local pass, isTempShow = checker(operate, viewData, nodeId)
+    if not pass then
+        XMVCA.XBigWorldQuest:DespawnQuestViewData(viewData)
+        return
+    end
+
+    local op = self:AcquireOp(operate, viewData, nodeId, isTempShow)
+    if not self:CheckOp(op) then
+        self:ReleaseOp(op)
+        return
+    end
+    self._Queue[#self._Queue + 1] = op
+end
+
+function XMainLineBWQuestOperation:Dequeue()
+    self:ReleaseRunning()
+    --没有数据
+    if self:IsEmpty() then
+        return true
+    end
+    ---@type XBWQuestOp
+    local op = tableRemove(self._Queue, 1)
+    if not op then
+        XLog.Error("XMainLineBWQuestOperation:Dequeue - No op to dequeue")
+        return false
+    end
+    local hostId = op.ViewData:GetHostId()
+    --副本任务与关卡状态不匹配的操作丢弃(仅任务宿主有副本语义)
+    local isInstLevel = XMVCA.XBigWorldGamePlay:IsInstLevel()
+    local isTempTrack = XMVCA.XBigWorldQuest:IsTempTrack(op.ViewData:GetBTreeClassification(), hostId)
+    if isTempTrack ~= isInstLevel then
+        ----这两种状态需要先把事件给移除掉
+        --if op.Operate == XMVCA.XBigWorldQuest.QuestOpType.QuestUnTrack
+        --        or op.Operate == XMVCA.XBigWorldQuest.QuestOpType.QuestFinish then
+        --    self._View:RemoveStepValueChangeListener(hostId)
+        --end
+        self:ReleaseOp(op)
+        return false
+    end
+    local behavior = self._OperateBehavior[op.Operate]
+    if not behavior then
+        XLog.Error("XMainLineBWQuestOperation:Dequeue - No behavior for operate: " .. tostring(op.Operate))
+        self:ReleaseOp(op)
+        return false
+    end
+    self._RunningOp = op
+    return true, behavior(op)
+end
+
+--- 入队检查：同操作+同变更目标+快照数据等价(XBWQuestViewData:Equal)判重——
+--- 同一目标不同进度的快照不等价，两条按序重放；
+--- 取消追踪会抵消队列中未消费的同宿主追踪操作
+function XMainLineBWQuestOperation:CheckOp(op)
+    local isUnTrack = op.Operate == XMVCA.XBigWorldQuest.QuestOpType.QuestUnTrack
+    for i = #self._Queue, 1, -1 do
+        local queued = self._Queue[i]
+        --完全相同的操作已存在
+        if queued.Operate == op.Operate
+                and queued.NodeId == op.NodeId
+                and queued.ViewData:Equal(op.ViewData) then
+            return false
+        end
+
+        --如果是取消追踪操作，且队列中存在同宿主的追踪操作，则移除追踪操作
+        if isUnTrack
+                and queued.Operate == XMVCA.XBigWorldQuest.QuestOpType.QuestTrack
+                and queued.ViewData:GetHostId() == op.ViewData:GetHostId()
+                and queued.ViewData:GetBTreeClassification() == op.ViewData:GetBTreeClassification() then
+            tableRemove(self._Queue, i)
+            self:ReleaseOp(queued)
+            return false
+        end
+    end
+    return true
+end
+
+function XMainLineBWQuestOperation:IsEmpty()
+    return #self._Queue <= 0
+end
+
+function XMainLineBWQuestOperation:ReleaseRunning()
+    if self._RunningOp then
+        self:ReleaseOp(self._RunningOp)
+        self._RunningOp = nil
+    end
+end
+
+function XMainLineBWQuestOperation:Clear()
+    for i = #self._Queue, 1, -1 do
+        self:ReleaseOp(tableRemove(self._Queue, i))
+    end
+    self:ReleaseRunning()
+end
+
+--endregion
+
+--region 通用
+
+function XMainLineBWQuestOperation:GetTrackQuestId()
+    return XMVCA.XBigWorldQuest:GetTrackQuestId()
+end
+
+--- 任务是否进行中(或已激活)
+function XMainLineBWQuestOperation:IsQuestInProgress(questId)
+    if not XTool.IsNumberValid(questId) then
+        return false
+    end
+    local agency = XMVCA.XBigWorldQuest
+    return agency:CheckQuestInProgress(questId) or agency:CheckQuestReady(questId)
+end
+
+--- 解析步骤标题：提取"{key}"型特殊分数占位
+function XMainLineBWQuestOperation:ParseStepTitle(title)
+    local key
+    --if not string.IsNilOrEmpty(title) then
+    --    key = string.match(title, Pattern)
+    --    if not string.IsNilOrEmpty(key) then
+    --        local before, after = string.match(title, SplitPattern)
+    --        if not string.IsNilOrEmpty(before) then
+    --            title = before
+    --        elseif not string.IsNilOrEmpty(after) then
+    --            title = after
+    --        end
+    --    end
+    --end
+    return title, key
+end
+
+--endregion
+
+--region 入队前置过滤(checker返回: 是否通过, 是否临时展示)
+
+function XMainLineBWQuestOperation:InitChecker()
+    local operate = XMVCA.XBigWorldQuest.QuestOpType
+
+    self:AddChecker(operate.QuestTrack, self.CheckQuestTrack)
+    self:AddChecker(operate.QuestUnTrack, self.CheckAlwaysPass)
+    self:AddChecker(operate.QuestFinish, self.CheckTrackedOnly)
+    self:AddChecker(operate.StepActive, self.CheckStepActive)
+    self:AddChecker(operate.StepFinish, self.CheckStepFinish)
+    self:AddChecker(operate.StepRefresh, self.CheckStepRefresh)
+    self:AddChecker(operate.ObjectiveActive, self.CheckObjectiveActive)
+    self:AddChecker(operate.ObjectiveFinish, self.CheckObjectiveFinish)
+    self:AddChecker(operate.ObjectiveRefresh, self.CheckObjectiveRefresh)
+end
+
+function XMainLineBWQuestOperation:AddChecker(operate, func)
+    if not operate or not func then
+        return
+    end
+    self._OperateChecker[operate] = handler(self, func)
+end
+
+function XMainLineBWQuestOperation:CheckAlwaysPass()
+    return true, false
+end
+
+--- 仅追踪中的任务
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckTrackedOnly(operate, viewData)
+    return self:GetTrackQuestId() == viewData:GetHostId(), false
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckQuestTrack(operate, viewData)
+    local hostId = viewData:GetHostId()
+    if self:GetTrackQuestId() ~= hostId then
+        return false
+    end
+    if viewData:IsQuest() then
+        return self:IsQuestInProgress(hostId), false
+    end
+    return true, false
+end
+
+--- 追踪中直接通过；非追踪任务若配置了首次状态条演出则临时展示
+function XMainLineBWQuestOperation:CheckTempShowPass(bTreeClassification, hostId)
+    if self:GetTrackQuestId() == hostId then
+        return true, false
+    end
+    if XTool.IsNumberValid(hostId) then
+        if bTreeClassification == XMVCA.XBigWorldQuest.BTreeClassification.Quest then
+            local isTempTrack = XMVCA.XBigWorldQuest:IsTempTrack(bTreeClassification, hostId)
+            if XMVCA.XBigWorldQuest:IsFirstStatusBarPlay(hostId) and not isTempTrack then
+                return true, true
+            end
+        end
+    end
+    return false, false
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckStepActive(operate, viewData, stepId)
+    local hostId = viewData:GetHostId()
+    local pass, isTempShow = self:CheckTempShowPass(viewData:GetBTreeClassification(), hostId)
+    if not pass then
+        return false
+    end
+    if string.IsNilOrEmpty(viewData:GetCompositeText()) then
+        return false
+    end
+    if viewData:IsQuest() then
+        return self:IsQuestInProgress(hostId), isTempShow
+    end
+    return XMVCA.XBigWorldQuest:IsBTNodeRunning(viewData:GetBTreeClassification(), hostId, stepId), isTempShow
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckStepFinish(operate, viewData, stepId)
+    local hostId = viewData:GetHostId()
+    local pass, isTempShow = self:CheckTempShowPass(viewData:GetBTreeClassification(), hostId)
+    if not pass then
+        return false
+    end
+    if string.IsNilOrEmpty(viewData:GetCompositeText()) then
+        return
+    end
+    if viewData:IsQuest() then
+        return self:IsQuestInProgress(hostId), isTempShow
+    end
+    return true, isTempShow
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckStepRefresh(operate, viewData, stepId)
+    local hostId = viewData:GetHostId()
+    local pass, isTempShow = self:CheckTempShowPass(viewData:GetBTreeClassification(), hostId)
+    if not pass then
+        return false
+    end
+    if string.IsNilOrEmpty(viewData:GetCompositeText()) then
+        return
+    end
+    if viewData:IsQuest() then
+        return self:IsQuestInProgress(hostId), isTempShow
+    end
+    return true, isTempShow
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckObjectiveActive(operate, viewData, objectiveId)
+    local hostId = viewData:GetHostId()
+    if not XTool.IsNumberValid(objectiveId) or not XTool.IsNumberValid(hostId) then
+        return false
+    end
+    local pass, isTempShow = self:CheckTempShowPass(viewData:GetBTreeClassification(), hostId)
+    if not pass then
+        return false
+    end
+    local child = viewData:GetChild(objectiveId)
+    if not child or string.IsNilOrEmpty(child:GetTitle()) then
+        return false
+    end
+    if viewData:IsQuest() then
+        return self:IsQuestInProgress(hostId), isTempShow
+    end
+    return XMVCA.XBigWorldQuest:IsBTNodeRunning(viewData:GetBTreeClassification(), hostId, objectiveId), isTempShow
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckObjectiveFinish(operate, viewData, objectiveId)
+    local hostId = viewData:GetHostId()
+    if not XTool.IsNumberValid(objectiveId) or not XTool.IsNumberValid(hostId) then
+        return false
+    end
+    if self:GetTrackQuestId() ~= hostId then
+        return false
+    end
+    
+    --跳过演出的目标不入队
+    if XMVCA.XBigWorldQuest:GetQuestNodeSkipUiRefreshEffect(viewData:GetBTreeClassification(), hostId, objectiveId) then
+        return false
+    end
+    local child = viewData:GetChild(objectiveId)
+    if not child or string.IsNilOrEmpty(child:GetTitle()) then
+        return false
+    end
+    return true, false
+end
+
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:CheckObjectiveRefresh(operate, viewData, objectiveId)
+    local hostId = viewData:GetHostId()
+    if not XTool.IsNumberValid(objectiveId) or not XTool.IsNumberValid(hostId) then
+        return false
+    end
+    local child = viewData:GetChild(objectiveId)
+    if not child or string.IsNilOrEmpty(child:GetTitle()) then
+        return false
+    end
+    return self:GetTrackQuestId() == hostId, false
+end
+
+--endregion
+
+--region 行为操作
+
+function XMainLineBWQuestOperation:InitBehavior()
+    local operate = XMVCA.XBigWorldQuest.QuestOpType
+
+    self:AddBehavior(operate.QuestTrack, self.DoQuestTrack)
+    self:AddBehavior(operate.QuestUnTrack, self.DoQuestUnTrack)
+    self:AddBehavior(operate.QuestFinish, self.DoQuestFinish)
+    self:AddBehavior(operate.StepActive, self.DoStepActive)
+    self:AddBehavior(operate.StepFinish, self.DoStepFinish)
+    self:AddBehavior(operate.StepRefresh, self.DoStepRefresh)
+    self:AddBehavior(operate.ObjectiveActive, self.DoObjectiveActive)
+    self:AddBehavior(operate.ObjectiveFinish, self.DoObjectiveFinish)
+    self:AddBehavior(operate.ObjectiveRefresh, self.DoObjectiveRefresh)
+end
+
+function XMainLineBWQuestOperation:AddBehavior(operate, behavior)
+    if not operate or not behavior then
+        return
+    end
+    self._OperateBehavior[operate] = handler(self, behavior)
+end
+
+--- 刷新步骤标题(含特殊分数占位处理)
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:DoRefreshStep(hostId, viewData)
+    local title = viewData:GetCompositeText()
+    self._View:RefreshStep(viewData:GetCompositeId(), title, false)
+    return title
+    --local title, key = self:ParseStepTitle(viewData:GetCompositeText())
+    --local isSpecialTitle = not string.IsNilOrEmpty(key)
+    --if isSpecialTitle then
+    --    self._View:AddStepValueChangeListener(hostId, key)
+    --end
+    --self._View:RefreshStep(viewData:GetCompositeId(), title, isSpecialTitle)
+    --return title, key
+end
+
+--- 全量刷新目标列表
+---@param viewData XBWQuestViewData
+function XMainLineBWQuestOperation:DoRefreshChildren(viewData)
+    self._View:HideAllObjective()
+    local children = viewData:GetDisplayChildren()
+    if XTool.IsTableEmpty(children) then
+        return
+    end
+    local index = 1
+    for i = 1, #children do
+        local child = children[i]
+        if not string.IsNilOrEmpty(child:GetTitle()) then
+            self._View:RefreshObjective(child, index)
+            index = index + 1
+        end
+    end
+end
+
+--- 任务追踪
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoQuestTrack(op)
+    local viewData = op.ViewData
+    local hostId = viewData:GetHostId()
+    self._View:RefreshQuest(viewData:GetBTreeClassification() , hostId)
+    self:DoRefreshStep(hostId, viewData)
+    self:DoRefreshChildren(viewData)
+    self._View:InsertAnimationAction("TaskEnable")
+
+    self._View:StartAction()
+end
+
+--- 任务取消追踪
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoQuestUnTrack(op)
+    --self._View:RemoveStepValueChangeListener(op.ViewData:GetHostId())
+    self._View:InsertAnimationAction("TaskDisable")
+    self._View:InsertFuncAction(self._View.HideAll, self._View)
+    self._View:StartAction()
+end
+
+--- 任务完成
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoQuestFinish(op)
+    --self._View:RemoveStepValueChangeListener(op.ViewData:GetHostId())
+    self._View:InsertAnimationAction("TaskDisable")
+    self._View:InsertFuncAction(self._View.HideAll, self._View)
+    self._View:StartAction()
+end
+
+--- 步骤激活
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoStepActive(op)
+    local viewData = op.ViewData
+    local hostId = viewData:GetHostId()
+    local title = self:DoRefreshStep(hostId, viewData)
+    self._View:HideAllObjective()
+
+    ----并行的情况下，在步骤激活时就播放动画，不然表现很拖沓
+    --if viewData:IsParallelStep() then
+    --    local children = viewData:GetChildren()
+    --    if not XTool.IsTableEmpty(children) then
+    --        for i = 1, #children do
+    --            local child = children[i]
+    --            self._View:InsertDelayAction((i - 1) * 50)
+    --            self._View:InsertFuncAction(self._View.RefreshObjective, self._View, child, i)
+    --            self._View:InsertFuncAction(self._View.PlayObjectiveAnimation, self._View, child:GetNodeId(), true, false, false)
+    --        end
+    --    end
+    --else
+        --有文本才播放动画
+        if not string.IsNilOrEmpty(title) then
+            self._View:InsertAnimationAction("StepStart")
+        end
+    --end
+
+    self._View:StartAction()
+end
+
+--- 步骤完成(快照的组合节点即完成的那个步骤)
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoStepFinish(op)
+    --有文本才播放动画
+    if not string.IsNilOrEmpty(op.ViewData:GetCompositeText()) then
+        self._View:InsertAnimationAction("StepFinish")
+    end
+    self._View:HideAllObjective()
+
+    self._View:StartAction()
+end
+
+--- 步骤刷新
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoStepRefresh(op)
+    local viewData = op.ViewData
+    local hostId = viewData:GetHostId()
+    self:DoRefreshStep(hostId, viewData)
+
+    self._View:StartAction()
+end
+
+--- 目标激活
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoObjectiveActive(op)
+    local viewData = op.ViewData
+    local hostId = viewData:GetHostId()
+    self._View:RefreshQuest(viewData:GetBTreeClassification(), hostId)
+    if op.IsTempShow then
+        self._View:InsertAnimationAction("TaskEnable")
+        local title = self:DoRefreshStep(hostId, viewData)
+        --有文本才播放动画
+        if not string.IsNilOrEmpty(title) then
+            self._View:InsertAnimationAction("StepStart")
+        end
+    end
+    --由于数据更新时机，可能会出现先刷新目标激活再追踪任务
+    if not self._View:IsDisplay() then
+        self._View:InsertAnimationAction("TaskEnable")
+    end
+    --并行的情况下，在步骤激活时就播放动画，这里则不处理
+    --if viewData:IsSequenceStep() then
+        self:DoRefreshChildren(viewData)
+        if not XMVCA.XBigWorldQuest:GetQuestNodeSkipUiRefreshEffect(viewData:GetBTreeClassification(), hostId, op.NodeId) then
+            self._View:InsertObjectiveAnimation(op.NodeId, false, true, false)
+        end
+    --end
+    --只有当前追踪的任务不是需要临时显示的任务才会显示
+    if op.IsTempShow and self:GetTrackQuestId() ~= hostId then
+        self._View:InsertTempShow(3000)
+    end
+    self._View:StartAction()
+end
+
+--- 目标完成
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoObjectiveFinish(op)
+    local viewData = op.ViewData
+    local hostId = viewData:GetHostId()
+    self._View:RefreshQuest(viewData:GetBTreeClassification(), hostId, true)
+    --串行任务，目标完成则隐藏跳转按钮
+    if viewData:IsSequenceStep() then
+        self._View:RefreshBtnGo(viewData:GetBTreeClassification(), 0)
+    else --并行时
+        self._View:RefreshBtnGo(viewData:GetBTreeClassification(), hostId)
+    end
+    --刷新完成目标所在格子(快照中已不存在的目标保持原格子只播完成动画)
+    local child = viewData:GetChild(op.NodeId)
+    if child then
+        self._View:RefreshObjective(child, self._View:GetGridObjectiveIndex(op.NodeId))
+    end
+    self._View:InsertObjectiveAnimation(op.NodeId, false, false, true)
+
+    self._View:StartAction()
+end
+
+--- 刷新目标(进度变化)
+---@param op XBWQuestOp
+function XMainLineBWQuestOperation:DoObjectiveRefresh(op)
+    local viewData = op.ViewData
+    self._View:RefreshQuest(viewData:GetBTreeClassification(), viewData:GetHostId())
+    local child = viewData:GetChild(op.NodeId)
+    if child then
+        self._View:RefreshObjective(child, self._View:GetGridObjectiveIndex(op.NodeId))
+    end
+
+    self._View:StartAction()
+end
+
+--endregion
+
+return XMainLineBWQuestOperation
+
+---@class XBWQuestOp
+---@field Operate number
+---@field ViewData XBWQuestViewData
+---@field NodeId number
+---@field IsTempShow bool

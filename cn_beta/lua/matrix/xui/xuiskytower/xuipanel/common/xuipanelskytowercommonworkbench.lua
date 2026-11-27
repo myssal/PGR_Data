@@ -22,7 +22,6 @@ end
 
 function XUiPanelSkyTowerCommonWorkbench:OnEnable()
     self.Super.OnEnable(self)
-    self:RefreshRedPoint()
 end
 
 function XUiPanelSkyTowerCommonWorkbench:OnDisable()
@@ -51,7 +50,9 @@ function XUiPanelSkyTowerCommonWorkbench:OnNotify(evt)
         self._Targets = {}
         return
     end
-    self:RefreshRedPoint()
+    self:EachGrid(function(grid)
+        grid:RequestRefresh(false, false)
+    end)
 end
 --endregion
 
@@ -74,11 +75,10 @@ function XUiPanelSkyTowerCommonWorkbench:CreateWorkBench(floorId, index, target)
     end
     grid:SetName(string.format("WorkBench_%s_%s", floorId, index))
     grid:SetTarget(target)
-    --Open会触发OnEnable，先设置透明度，避免复用格子时显示出交换前的内容
+    -- 先复位拖拽，再应用交换等待态；Open前保持隐藏，避免复用格子提前显露。
+    grid:InitDraggable(self.Parent)
     grid:SetSwapHidden(self:IsSwapWaitingKey(self._Control:MakeWorkPosKey(floorId, index)))
     grid:Show(floorId, index)
-    -- 基类会把grid.Parent覆写成3D挂点
-    grid:InitDraggable(self.Parent)
     floorGrids[index] = grid
     self._GridsDirty = true
     return grid
@@ -151,6 +151,9 @@ end
 ---@param floorId number
 function XUiPanelSkyTowerCommonWorkbench:UpdateFloorWorkBench(floorId)
     local room = self._Control:GetRoom(floorId)
+    if not room then
+        return
+    end
     for index = 1, self:GetFloorWorkCount(floorId) do
         if not self._Control:GetWorkPos(floorId, index) then
             goto continue
@@ -170,18 +173,11 @@ function XUiPanelSkyTowerCommonWorkbench:UpdateFloorWorkBench(floorId)
                 grid = self:CreateWorkBench(floorId, index, target)
                 if grid then
                     grid:UpdateTransform(room)
-                    grid:OnRefresh()
                 end
             end
         end
         :: continue ::
     end
-end
-
-function XUiPanelSkyTowerCommonWorkbench:RefreshRedPoint()
-    self:EachGrid(function(grid)
-        grid:RefreshRedPoint()
-    end)
 end
 
 -- 楼层工位总数
@@ -327,7 +323,7 @@ function XUiPanelSkyTowerCommonWorkbench:EndSwapWaiting()
     self:EachGrid(function(grid)
         local key = grid:GetWorkPosKey()
         if key == waiting.FromKey or key == waiting.ToKey then
-            grid:OnRefresh()
+            grid:OnRefresh(grid.FloorId, grid.Index)
             grid:SetSwapHidden(false)
         end
     end)

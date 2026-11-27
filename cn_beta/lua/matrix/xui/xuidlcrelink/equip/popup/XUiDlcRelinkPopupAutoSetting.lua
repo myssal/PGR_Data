@@ -10,12 +10,11 @@ local CharacteristicState = {
 }
 
 -- 预计算全选掩码常量
-local EQUIP_TYPE_ALL_MASK = (1 << XEnumConst.DlcRelink.EquipType.Main) | (1 << XEnumConst.DlcRelink.EquipType.Normal)
-local QUALITY_ALL_MASK = (1 << XEnumConst.DlcRelink.EquipQualityType.Rare) | (1 << XEnumConst.DlcRelink.EquipQualityType.Epic) | (1 << XEnumConst.DlcRelink.EquipQualityType.Legendary) | (1 << XEnumConst.DlcRelink.EquipQualityType.Mythic)
+local EQUIP_TYPE_ALL_MASK = (1 << XEnumConst.DlcRelink.EquipType.First) | (1 << XEnumConst.DlcRelink.EquipType.Second) | (1 << XEnumConst.DlcRelink.EquipType.Third) | (1 << XEnumConst.DlcRelink.EquipType.Fourth) | (1 << XEnumConst.DlcRelink.EquipType.Fifth)
+local QUALITY_ALL_MASK = (1 << XEnumConst.DlcRelink.EquipQualityType.Epic) | (1 << XEnumConst.DlcRelink.EquipQualityType.Legendary) | (1 << XEnumConst.DlcRelink.EquipQualityType.Mythic)
 
 function XUiDlcRelinkPopupAutoSetting:OnAwake()
     self:RegisterUiEvents()
-    self.BtnTab.gameObject:SetActiveEx(false)
     self.GridContent1.gameObject:SetActiveEx(false)
     self.GridContent2.gameObject:SetActiveEx(false)
     self.GridCharacteristic.gameObject:SetActiveEx(false)
@@ -37,7 +36,7 @@ end
 
 function XUiDlcRelinkPopupAutoSetting:OnStart()
     self.CurTabIndex = 0 -- 当前选中的Tab索引
-    local markSettingDataList = self._Control:GetEquipsMarkSettingDataList()
+    local markSettingDataList = XTool.CloneEx(self._Control:GetEquipsMarkSettingDataList())
     -- 初始化数据
     for ruleType = XEnumConst.DlcRelink.EquipRuleType.Lock, XEnumConst.DlcRelink.EquipRuleType.Discard do
         markSettingDataList[ruleType] = markSettingDataList[ruleType] or {}
@@ -46,9 +45,9 @@ function XUiDlcRelinkPopupAutoSetting:OnStart()
         markSettingDataList[ruleType].FactorIds = markSettingDataList[ruleType].FactorIds or {}
     end
     ---@type table<number, XDlcRelinkEquipMarkSettingData>
-    self.OriginalData = XTool.Clone(markSettingDataList)
+    self.OriginalData = XTool.CloneEx(markSettingDataList)
     ---@type table<number, XDlcRelinkEquipMarkSettingData>
-    self.EditCache = XTool.Clone(markSettingDataList) -- 编辑缓存
+    self.EditCache = XTool.CloneEx(markSettingDataList) -- 编辑缓存
 end
 
 function XUiDlcRelinkPopupAutoSetting:OnEnable()
@@ -63,16 +62,7 @@ end
 --region Tab初始化
 
 function XUiDlcRelinkPopupAutoSetting:InitPanelTab()
-    for index = XEnumConst.DlcRelink.EquipRuleType.Lock, XEnumConst.DlcRelink.EquipRuleType.Discard do
-        ---@type XUiComponent.XUiButton
-        local btn = XUiHelper.Instantiate(self.BtnTab, self.PanelTab.transform)
-        local name = self._Control:GetClientConfig("AutoSettingTabName", index)
-        btn:SetNameByGroup(0, name)
-        local image = self._Control:GetClientConfig("AutoSettingTabImage", index)
-        btn:SetSprite(image)
-        btn.gameObject:SetActiveEx(true)
-        self.TabButtons[index] = btn
-    end
+    self.TabButtons = { self.BtnTab01, self.BtnTab02 }
     self.PanelTab:Init(self.TabButtons, function(index) self:OnTabClick(index) end)
 end
 
@@ -96,7 +86,7 @@ end
 
 -- 初始化装备类型网格
 function XUiDlcRelinkPopupAutoSetting:InitEquipTypeGrid()
-    for index = 1, XEnumConst.DlcRelink.EquipType.Normal do
+    for index = 1, XEnumConst.DlcRelink.MaxEquipSlotIndex do
         ---@type UiObject
         local grid = XUiHelper.Instantiate(self.GridContent1, self.ImgBgContent1.transform)
         local btn = grid:GetObject("TogType")
@@ -280,7 +270,7 @@ end
 -- 刷新装备类型开关显示
 function XUiDlcRelinkPopupAutoSetting:RefreshEquipTypeToggles()
     local data = self.EditCache[self.CurTabIndex]
-    for index = 1, XEnumConst.DlcRelink.EquipType.Normal do
+    for index = 1, XEnumConst.DlcRelink.MaxEquipSlotIndex do
         local bit = 1 << index
         local btn = self.EquipTypeToggles[index]
         local isSelected = (data.EquipTypes & bit) ~= 0
@@ -419,8 +409,7 @@ end
 
 -- 刷新规则说明文本
 function XUiDlcRelinkPopupAutoSetting:RefreshDesc()
-    local desc = self._Control:GetClientConfig("AutoSettingDesc", self.CurTabIndex)
-    self.TxtDesc.text = desc
+    self.TxtDesc.text = self._Control:GetClientConfig("AutoSettingDesc", self.CurTabIndex)
 end
 
 -- 刷新弃置Tab的冲突标记

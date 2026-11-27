@@ -23,7 +23,7 @@ function XUiGridFavorabilityStory:Refresh(data)
         self.IsUnlock = self._Control:IsStoryUnlock(characterId, self.PlotData.Id)
         self.CanUnlock = self._Control:IsStorySatisfyUnlock(characterId, self.PlotData.Id)
     elseif XTool.IsNumberValid(self.PlotData.StageId) then
-        self.IsUnlock = XMVCA.XFuben:CheckStageIsUnlock(self.PlotData.StageId)
+        self.IsUnlock = self._Control:IsStageUnlock(self.PlotData.StageId)
         self.CanUnlock = self._Control:IsStorySatisfyUnlock(characterId, self.PlotData.Id)
     else
         XLog.Error("好感度剧情没有关卡配置，Id:"..tostring(self.PlotData.Id))
@@ -37,14 +37,21 @@ function XUiGridFavorabilityStory:Refresh(data)
     self.GridStoryStage:SetRawImage(self.PlotData.Icon)
 
     if XTool.IsNumberValid(self.PlotData.StageId) then
-        ---@type XTableStage
-        local stageCfg = XMVCA.XFuben:GetStageCfg(self.PlotData.StageId)
+        -- DLC大世界关卡按IsStory区分纯AVG剧情关与Level战斗关
+        if self._Control:IsBigWorldStage(self.PlotData.StageId) then
+            local isStory = self._Control:IsBigWorldStoryStage(self.PlotData.StageId)
+            local iconKey = isStory and 'CharacterTrustStoryNoBattleIcon' or 'CharacterTrustStoryBattleIcon'
+            self:SetStageIcon(CS.XGame.ClientConfig:GetString(iconKey))
+        else
+            ---@type XTableStage
+            local stageCfg = XMVCA.XFuben:GetStageCfg(self.PlotData.StageId)
 
-        if stageCfg then
-            if stageCfg.StageType == XFubenConfigs.STAGETYPE_FIGHT then
-                self:SetStageIcon(CS.XGame.ClientConfig:GetString('CharacterTrustStoryBattleIcon'))
-            else
-                self:SetStageIcon(CS.XGame.ClientConfig:GetString('CharacterTrustStoryNoBattleIcon'))
+            if stageCfg then
+                if stageCfg.StageType == XFubenConfigs.STAGETYPE_FIGHT then
+                    self:SetStageIcon(CS.XGame.ClientConfig:GetString('CharacterTrustStoryBattleIcon'))
+                else
+                    self:SetStageIcon(CS.XGame.ClientConfig:GetString('CharacterTrustStoryNoBattleIcon'))
+                end
             end
         end
     end

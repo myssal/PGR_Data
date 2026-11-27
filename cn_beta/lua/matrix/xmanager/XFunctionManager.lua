@@ -56,6 +56,7 @@ XFunctionManager.FunctionName = {
     SpCharacterEnhanceSkill = 108, --SP角色补强技能
     CharacterExhibition = 105, --构造体展示厅
     Isomer = 106, --感染体
+    CharacterLiberate = 109, --构造体-解放
 
     Equip = 201, --装备
     EquipStrengthen = 202, --装备强化
@@ -293,6 +294,7 @@ XFunctionManager.FunctionName = {
     CharacterOneClick = 10511, --角色一键养成
     AwarenessOneClickResonance = 10515, -- 意识一键共鸣
     TransfiniteTower = 10510, -- 超限启航（爬塔活动
+    CommanderSystem = 10520, -- 指挥官系统-整体
 }   
 
 
@@ -418,17 +420,12 @@ function XFunctionManager.SkipInterface(id, fromMsg, ...)
 
     end
 
-
     if XTool.IsNumberValid(list.ConditionId) then
         if not XConditionManager.CheckCondition(list.ConditionId, list) then
             return false
         end
     end
-    local isOpen = XFunctionManager.CheckInTimeByTimeId(list.TimeId,true)
-    if not isOpen then
-        XUiManager.TipText("ActivityBaseTaskSkipNotInDuring")
-        return
-    end
+
     -- 提审包屏蔽，跳转到主线页面
     if XUiManager.IsHideFunc and list.IsHideFunc then
         -- XLuaUiManager.Open("UiFuben", XDataCenter.FubenManager.StageType.Mainline, nil, 1)
@@ -679,6 +676,12 @@ end
 --获取功能开启提醒方式
 function XFunctionManager.ShowOpenHint()
     if not CanOpenId or #CanOpenId <= 0 then
+        return false
+    end
+    
+    -- 提审模式屏蔽
+    if XUiManager.IsHideFunc then
+        CanOpenId = {}
         return false
     end
 

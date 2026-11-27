@@ -93,13 +93,27 @@ function XSwitchableSceneAgency:GetCfgSwitchableSceneSettingsTipsById(id)
     return ''
 end
 
----@return XTableSwitchableSceneSettings
+---@return number|nil
 function XSwitchableSceneAgency:GetSwitchableSceneProxyTypeById(id, notips)
-   local cfg = self._Model:GetTableSwitchableSceneSettingsCfgById(id, notips)
+    -- 音乐场景沿用原 Background.Type 配置，不要求重复补 SwitchableSceneSettings。
+    if XPhotographConfigs.GetBackgroundTypeById(id) == XPhotographConfigs.BackGroundType.Music then
+        return XEnumConst.SwitchableScene.SwitchType.Music
+    end
+
+    local cfg = self._Model:GetTableSwitchableSceneSettingsCfgById(id, notips)
 
     if cfg then
         return cfg.SwitchType
     end
+end
+
+---判断场景配置是否使用指定的交互代理类型，不判断场景当前的表现状态。
+---@param sceneId number
+---@param proxyType number 对应 XSceneAnimPlayer.ProxyType
+---@return boolean
+function XSwitchableSceneAgency:IsSceneProxyType(sceneId, proxyType)
+    local sceneProxyType = self:GetSwitchableSceneProxyTypeById(sceneId, true)
+    return sceneProxyType ~= nil and sceneProxyType == proxyType
 end
 
 ---[场景设置（昼夜/电量），环境音设置，交互设置]
@@ -123,6 +137,14 @@ end
 function XSwitchableSceneAgency:GetGyroSetting(sceneId)
     local datas = self._Model:GetSetting(sceneId)
     return datas[3]
+end
+
+---场景交互下拉框的选项文本。
+function XSwitchableSceneAgency:GetGyroOptions(sceneId)
+    if self:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        return self:GetClientConfig("DropCloud")
+    end
+    return self:GetClientConfig("DropGyro")
 end
 
 function XSwitchableSceneAgency:SetSceneSetting(sceneId, sceneOpIdx)
@@ -200,10 +222,39 @@ function XSwitchableSceneAgency:PlaySceneAnim(sceneId, playFullCb, playLowCb)
     end
 end
 
+--region 平静/风云场景专用设置与运行状态
+
+-- 类型3沿用设置数组的交互槽，但取值使用CalmStormMode，与旧Open/Close分开。
+function XSwitchableSceneAgency:GetCalmStormMode(sceneId)
+    local mode = self:GetGyroSetting(sceneId)
+    local enum = XEnumConst.SwitchableScene.CalmStormMode
+    if mode == enum.Calm or mode == enum.Storm then
+        return mode
+    end
+    return enum.Auto
+end
+
+function XSwitchableSceneAgency:GetCalmStormRuntime(sceneId)
+    self._Model._CalmStormRuntime = self._Model._CalmStormRuntime or {}
+    local state = self._Model._CalmStormRuntime[sceneId]
+    if not state then
+        state = { State = XEnumConst.SwitchableScene.CalmStormState.Calm }
+        self._Model._CalmStormRuntime[sceneId] = state
+    end
+    return state
+end
+
+--endregion
+
 function XSwitchableSceneAgency:CheckSceneChange(newSceneId)
     local isPcMode = XDataCenter.UiPcManager.GetUiPcMode() == XDataCenter.UiPcManager.XUiPcMode.Pc
     if isPcMode and self:IsSceneGyro(newSceneId) then
-        local isShow = self:GetGyroSetting(newSceneId) == XEnumConst.SwitchableScene.Setting.Open
+        local isShow
+        if self:IsSceneProxyType(newSceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+            isShow = self:GetCalmStormMode(newSceneId) == XEnumConst.SwitchableScene.CalmStormMode.Auto
+        else
+            isShow = self:GetGyroSetting(newSceneId) == XEnumConst.SwitchableScene.Setting.Open
+        end
         self._Model:SetShowGyroTip(isShow)
     else
         self._Model:SetShowGyroTip(false)

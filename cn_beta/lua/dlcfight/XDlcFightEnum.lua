@@ -26,6 +26,10 @@ EWorldEvent = {
     LoadSceneObjectSuccess = 2005, -- 加载场景物件成功
     MasterControllerChanged = 2006, -- 主控端发生改变
     PlayerLeaveLevel = 2007, -- 玩家离开关卡(服务端事件)
+    PlayerSwitchLevelComplete = 2008, -- 玩家切换关卡完成(服务端事件)
+    PlayerEnterLevelComplete = 2009, -- 玩家进入关卡完成(服务端事件)
+    PlayerCurCharTeamPosChange = 2010, -- 玩家当前角色队中位置改变(服务端事件)
+    CombatSignal = 2011, -- 战斗信号
     NpcCalcDamageBefore = 3000, -- Npc计算伤害前
     NpcChangeDamageBeforeCalc = 3001, -- Npc计算前修改伤害
     NpcCalcDamageAfter = 3002, -- Npc计算伤害后
@@ -46,7 +50,7 @@ EWorldEvent = {
     NpcGoingDie = 3017, -- Npc将要死亡前
     NpcDying = 3018, -- Npc濒死
     NpcDie = 3019, -- Npc死亡
-    NpcWaitReboot = 3020, -- Npc等待复活
+    NpcWaitRevive = 3020, -- Npc等待复活
     NpcRevive = 3021, -- Npc复活
     NpcLoadComplete = 3022, -- Npc加载资源完成
     Behavior2ScriptMsg = 3023, -- Npc行为树消息
@@ -89,32 +93,86 @@ EWorldEvent = {
     NpcWrestleLocked = 3060, -- Npc角力僵持
     NpcWrestleReversal = 3061, -- Npc角力顶开
     NpcWrestlePursuit = 3062, -- Npc角力追击
-    NpcMultiParryStart = 3063, -- Npc多人弹刀
-    NpcMultiParrySucceed = 3064, -- Npc多人弹刀成功
-    NpcMultiParryFail = 3065, -- Npc多人弹刀失败
-    OnNpcBeHitBegin = 3066, -- Npc受击前/受击刚开始
-    NpcSkillActionKeyframeSendEvent = 3067, -- Npc帧事件类型发送事件
-    NpcSkillActionKeyframeSendUIEvent = 3068, -- Npc帧事件类型发送UI事件
-    NpcGuardianAngelConsume = 3069, -- Npc消耗复活甲
-    NpcHurtProtector = 3070, -- Npc护盾消耗
-    NpcWaitRescue = 3071, -- Npc等待救援
-    OnNpcBeginRescue = 3072, -- Npc开始救援
-    OnNpcEndRescue = 3073, -- Npc结束救援
-    NpcInteractCountDownFinish = 3074, -- Npc交互倒计时结束
+    Wrestle2Start = 3063, -- 角力2.0玩法开始
+    Wrestle2StageChanged = 3064, -- 角力2.0阶段转换
+    Wrestle2Result = 3065, -- 角力2.0结果通知
+    Wrestle2End = 3066, -- 角力2.0玩法结束
+    Wrestle2CounterQte = 3067, -- 角力2.0反击QTE奖励按钮开关
+    Wrestle2NonTParryStart = 3068, -- 角力2.0非T位流程开始
+    Wrestle2NonTParryEnd = 3069, -- 角力2.0非T位流程结束
+    Wrestle2NonTParryCountChanged = 3070, -- 角力2.0非T位弹刀次数变更
+    Wrestle2CounterQteClick = 3071, -- 角力2.0反击QTE奖励按钮按下
+    Wrestle2ActiveQte = 3072, -- 角力2.0主动接入QTE按钮开关
+    Wrestle2ProgressEvent = 3073, -- 角力2.0进度条事件点(信号灯)
+    SkipVoteStart = 3074, -- 投票跳过会话开始
+    SkipVoteChanged = 3075, -- 投票跳过票数变更
+    SkipVotePassed = 3076, -- 投票跳过票满通过
+    SkipVoteEnd = 3077, -- 投票跳过会话结束
+    NpcMultiParryStart = 3078, -- Npc多人弹刀
+    NpcMultiParrySucceed = 3079, -- Npc多人弹刀成功
+    NpcMultiParryFail = 3080, -- Npc多人弹刀失败
+    OnNpcBeHitBegin = 3081, -- Npc受击前/受击刚开始
+    NpcSkillActionKeyframeSendEvent = 3082, -- Npc帧事件类型发送事件
+    NpcSkillActionKeyframeSendUIEvent = 3083, -- Npc帧事件类型发送UI事件
+    NpcGuardianAngelConsume = 3084, -- Npc消耗复活甲
+    NpcHurtProtector = 3085, -- Npc护盾消耗
+    NpcWaitRescue = 3086, -- Npc等待救援
+    OnNpcBeginRescue = 3087, -- Npc开始救援
+    OnNpcEndRescue = 3088, -- Npc结束救援
+    NpcInteractCountDownFinish = 3089, -- Npc交互倒计时结束
+    ActionStayTimeOut = 3090, -- Npc当前Action留场时间超时
+    CharStayStateChanged = 3091, -- 角色留场状态变化
+    SwitchChar = 3092, -- 换人完成
+    KeyOperation = 3093, -- 玩家输入
+    ComboAttackExit = 3094, -- 合击退场
+    BreakPursuitCountDownFinish = 3095, -- 破韧追击倒计时结束
+    BreakPursuitStateChanged = 3096, -- 破韧追击状态发生变化
+    Haru2ShowPBPanel = 3097, -- 破韧追击显示换人面板
+    PowerTimeCountDownFinish = 3098, -- PT倒计时结束
+    PowerTimeStateChanged = 3099, -- PT状态发生变化
+    PowerTimeEnergyChanged = 3100, -- PT能量发生变化
+    Haru2ShowPTPanel = 3101, -- PT显示换人面板
+    PtRateValueChanged = 3102, -- PT评分值发生变化
+    PtRateLevelChanged = 3103, -- PT评分等级发生变化
+    Haru2PBAtkTargetListInitAfter = 3104, -- 可破韧追击目标列表获得第一个元素
+    Haru2PBAtkTargetListEmptyAfter = 3105, -- 可破韧追击目标列表清空
+    NpcSkillBeginBefore = 3106, -- 技能启动前
+    NpcEnergyChange = 3107, -- Npc能量变化
+    Haru2PBAtkTargetChangedAfter = 3108, -- 可破韧追击目标状态变化
+    Haru2PortraitHeavyEnergyChanged = 3109, -- Haru2头像重击能量属性变化
+    TeamNpcListChanged = 3110, -- 队伍角色列表变化
     ActorTrigger = 4000, -- Actor触发器触发
     ActorInteractableDestroyed = 4001, -- 可交互的Actor被销毁
     SceneObjectMoveStop = 4002, -- 场景物件移动停止
     SceneObjectActionFinish = 4003, -- 场景物件动作执行结束
     NavigationPointActorRefStateChanged = 4004, -- 移除 Actor 导航点引用
+    SceneObjectCustomStateChanged = 4005, -- SceneObject 自定义状态变化
+    SceneObjectBeforeHit = 4006, -- SceneObject受击前
+    SceneObjectHpChanged = 4007, -- SceneObject血量变化
+    SceneObjectAfterHit = 4008, -- SceneObject受击后
+    MobSpawnerStateChanged = 4009, -- 刷怪器状态变化
+    MobSpawnerWaveStart = 4010, -- 刷怪器波次开始
+    MobSpawnerWaveSpawned = 4011, -- 刷怪器波次刷怪完毕
+    MobSpawnerWaveFinish = 4012, -- 刷怪器波次结束
     DramaBegin = 5000, -- 剧情播放开始
     DramaFinish = 5001, -- 剧情播放结束
     DramaCaptionBegin = 5002, -- 简易台词播放开始
     DramaCaptionEnd = 5003, -- 简易台词播放结束
     DramaInterTitleDialogBegin = 5004, -- 插卡字幕播放开始
     DramaInterTitleDialogEnd = 5005, -- 插卡字幕播放结束
+    DramaPlay = 5006, -- 剧情播放
+    DramaSignalAction = 5007, -- 剧情信号行为
+    DramaSignalEvent = 5008, -- 剧情信号事件
+    DramaQteResult = 5009, -- 剧情 QTE 结果
+    DramaStop = 5010, -- 剧情停止
     QuestDeliverItemConfirm = 6000, -- 任务确认交付道具
     QuestPopupClosed = 6001, -- 任务弹窗关闭
     QuestVarChange = 6002, -- 任务变量改变
+    QuestObjectiveDeliverItemsSuccess = 6003, -- 任务道具交付成功
+    QuestStateChange = 6004, -- 任务状态变化
+    LevelBtVarChange = 6005, -- 关卡行为树变量改变
+    LevelBtObjectiveFinish = 6006, -- 关卡行为树目标完成
+    LevelBtStart = 6007, -- 关卡行为树开始执行
     ShortMessageReadComplete = 7000, -- 短信阅读完毕
     MissileHit = 8000, -- 子弹命中
     MissileDead = 8001, -- 子弹死亡
@@ -124,19 +182,28 @@ EWorldEvent = {
     NpcExitMissileTrigger = 8005, -- Npc离开子弹触发区
     MissileEnterMissileTrigger = 8006, -- 子弹进入子弹触发区
     MissileExitMissileTrigger = 8007, -- 子弹离开子弹触发区
+    MissileHitPart = 8008, -- 子弹命中Npc部位
     ConditionCheckTrigger = 9000, -- 触发条件检查
     UiClose = 10000, -- Ui关闭
     NarrativeComplete = 10001, -- 叙事任务完成
     SendUIEvent = 10002, -- 发送UI事件
     UIShakeGroupDoShake = 10003, -- UI震动组件整组震动
+    RelinkTrainingSetMonsterSwitch = 10004, -- 训练场怪物切换
     TakePhotoComplete = 11000, -- 拍照
     ExitPhotograph = 11001, -- 拍照-退出
     PhotographFilterChanged = 11002, -- 拍照-滤镜切换
     TakePhotoSilentComplete = 11003, -- 无感拍照完成
+    CameraTimelineFinished = 11004, -- 镜头Timeline播放结束
+    SeverAttackAimTargetEnter = 11005, -- 斩切目标进入瞄准
+    SeverAttackAimTargetExit = 11006, -- 斩切目标退出瞄准
+    CommanderShootingAimTargetEnter = 11007, -- 指挥官射击弱点进入瞄准
+    CommanderShootingAimTargetExit = 11008, -- 指挥官射击弱点退出瞄准
     ExplorationScanAbilityStateChanged = 12000, -- 扫描状态改变
     SceneObjectBeCollected = 12001, -- 收集物收集
     ScanPlusAbilitySearchedTargetChanged = 12002, -- 鹰眼Plus检索目标发生改变
     ScanPlusAbilitySearchStateChanged = 12003, -- 鹰眼Plus检索状态发生改变
+    MiniGameStateChanged = 12004, -- MiniGame状态改变
+    MiniGameCompleted = 12005, -- MiniGame完成
     CastFullChainFinalSkill = 13000, -- 释放连锁终结技
     FullChainSkillStart = 13001, -- 连锁玩法收到技能连锁开始
     FullChainSkillEnd = 13002, -- 连锁玩法收到技能连锁结束
@@ -153,9 +220,9 @@ EWorldEvent = {
     Theatre6WrestleRollDiceEnd = 13013, -- 肉鸽6拼点结束
     Theatre6DodgeRollDiceEnd = 13014, -- 肉鸽6超算拼点结束
     Theatre6Environment = 13015, -- 肉鸽6环境触发
-    QuestObjectiveComplete = 14000, -- 任务目标完成
-    QuestObjectiveDeliverItemsSuccess = 14001, -- 任务道具交付成功
-    QuestObjectiveKillEnemyGroupStart = 14002, -- 任务目标消灭敌人组开始
+    EnterFullChainHyperCompute = 13016, -- 进入连锁超算空间
+    FullChainHyperComputeEnd = 13017, -- 连锁超算空间结束
+    CastTwoChainSkill = 13018, -- 释放TwoChain技能
     MouseHunterMouseDropCheese = 15000, -- 躲猫猫丢弃奶酪
     MouseHunterMouseTakingEnd = 15001, -- 躲猫猫道具箱拾取完毕
     GameplayEnterHeavyArtilleryFire = 16000, -- 进入重炮射击玩法
@@ -163,7 +230,36 @@ EWorldEvent = {
     GameplayHeavyArtilleryFireTriggerFire = 16002, -- 重炮射击玩法触发辅助机射击
     RelinkGuideFinish = 17000, -- Relink引导完成
     MiniMapNavPointPathUpdate = 18000, -- 更新小地图提示路径
-    Max = 18001,
+    CapabilityEnable = 19000, -- Capability 启用
+    CapabilityDisable = 19001, -- Capability 禁用
+    Haru2SuperQteUIActive = 21000, -- Haru2超QTE头像特效显隐
+    Haru2PortraitPlayStateChange = 21001, -- Haru2头像玩法表现状态变化
+    Haru2PortraitClick = 21002, -- Haru2普通换人头像点击
+    Haru2PTButtonClick = 21003, -- Haru2 PT面板按钮点击
+    Haru2ComboPortraitClick = 21004, -- Haru2合击头像点击
+    Haru2MonsterBallSlotChanged = 21005, -- Haru2怪物交互球变化
+    Haru2PortraitStoryStateChanged = 21006, -- Haru2头像剧情状态变化
+    Haru2PortraitStoryCdChanged = 21007, -- Haru2头像剧情CD变化
+    Haru2AimBulletClick = 21008, -- Haru2瞄准子弹面板点击
+    RelinkPartDamage = 30000, -- 部位受伤(Relink)
+    RelinkPartStateChange = 30001, -- 部位破坏(Relink)
+    RelinkDamageBoostChanged = 30003, -- 增伤统计变化(Relink)
+    StateTreeTask = 31000, -- 状态树任务
+    StateTreeRestored = 31001, -- 状态树重连恢复
+    LevelPlayStateChanged = 32000, -- LevelPlay状态变化
+    NpcCounterSuccessBroadcast = 32001, -- 所有端弹刀反制成功后
+    NpcSkillActionCastTimeEnd = 32002, -- Action主体结束
+    NpcSkillEndBefore = 32003, -- 已废弃：整次技能终止前
+    NpcSkillActionConditionCheck = 32004, -- Npc技能释放条件检查
+    NpcExecuteEnemySuccess = 32005, -- Npc处决敌人成功
+    NpcBlockSuccess = 32006, -- Npc格挡成功
+    RelinkPlayerNpcReplaced = 32007, -- Relink 玩家角色替换结果
+    NpcAIEnable = 32507, -- Npc AI打开
+    NpcAIDisable = 32508, -- Npc AI关闭
+    NpcAIReset = 32509, -- Npc AI重置
+    NpcAIDataChanged = 32510, -- Npc AI数据变化
+    Wrestle2BossEndPerformEnd = 32511, -- 角力2.0怪物结束表演动作播完
+    Max = 32512,
 }
 ---@enum ELuaEventTarget
 ELuaEventTarget = {
@@ -240,7 +336,9 @@ ENpcAction = {
     Sit = 11,
     Custom = 12,
     Perform = 13,
-    Reboot = 14,
+    Revive = 14,
+    Fly = 15,
+    Count = 16,
     None = -1,
 }
 ---@enum ENpcJumpState
@@ -262,6 +360,7 @@ ENpcJumpState = {
     MoveJumpToStand = 14,
     FPJumpStart = 15,
     FPJumpUp = 16,
+    Count = 17,
 }
 ---@enum ENpcMoveState
 ENpcMoveState = {
@@ -281,6 +380,10 @@ ENpcMoveState = {
     FPWalk = 13,
     FPRun = 14,
     FPSprint = 15,
+    StrafeWalk = 16,
+    StrafeRun = 17,
+    StrafeSprint = 18,
+    Count = 19,
 }
 ---@enum ENpcOperationKey
 ENpcOperationKey = {
@@ -381,12 +484,29 @@ ENpcOperationKey = {
     DramaJumpToNext = 94, -- 剧情:跳过至下一个节点
     EmojiPanel = 95, -- 表情面板
     QuickEmoji = 96, -- 快速信息按钮
-    Reborn = 97, -- Relink复活
+    Revive = 97, -- Relink复活
     PCEmojiPanelLeft = 98, -- RelinkPC表情轮盘逆时针
     PCEmojiPanelRight = 99, -- RelinkPC表情轮盘顺时针
     DramaSoundSetting = 100, -- 剧情:音量设置
     RelinkSwitchStageInfoPanel = 101, -- Relink切换关卡信息面板
-    Max = 102,
+    SpacetimeFixAim = 102, -- 时空核心:瞄准
+    ComboAttack = 104, -- 合击
+    Haru2BreakPursuitStartSkill = 105, -- Haru2破韧追击启动技
+    Haru2PowerTimeStartSkill = 106, -- Haru2 PT启动技
+    Wrestle2ActiveQte = 107, -- 角力2.0主动接入QTE
+    Wrestle2ClashClick = 108, -- 角力2.0僵持连点
+    Wrestle2CounterQte = 109, -- 角力2.0反击QTE
+    ReviveAtCurPos = 110, -- 原地复活
+    SpecialSkill1 = 111, -- 特殊技能1
+    PartLockRoulette = 112, -- 部位轮盘打开
+    RelinkCycleDpsPanel = 113, -- Relink轮切DPS面板
+    RelinkNextDpsPage = 114, -- RelinkDPS下一页
+    InteractButton1 = 200, -- 自定义交互按钮1
+    InteractButton2 = 201, -- 自定义交互按钮2
+    InteractButton3 = 202, -- 自定义交互按钮3
+    InteractButton4 = 203, -- 自定义交互按钮4
+    InteractButton5 = 204, -- 自定义交互按钮5
+    Max = 205,
 }
 ---@enum EOperationType
 EOperationType = {
@@ -507,7 +627,7 @@ ENpcAttrib = {
     OverDriveRaiseLimit = 94, -- OD累计上限
     OverDriveDecreaseLimit = 95, -- OD衰减上限
     CauseDamageThreatCoe = 96, -- 造成仇恨系数
-    RebootValue = 97, -- 复活值
+    ReviveValue = 97, -- 复活值
     DmgAmplification = 98, -- 易伤
     CooldownReduction = 99, -- 冷却缩减
     DodgeIncreaseP = 100, -- 极限闪避时间延长倍率
@@ -558,6 +678,32 @@ ENpcAttrib = {
     DamageTypeQteWeaknessP = 145, -- QTE伤害弱点
     DamageTypeEntryWeaknessP = 146, -- 入场伤害弱点
     BreakResistP = 147, -- 破韧抵抗
+    TransformSkillEnergy1 = 148, -- 变身技能量1
+    TransformSkillEnergy2 = 149, -- 变身技能量2
+    HealTakenAmpP = 150, -- 受治疗强度
+    PartPierceP = 151, -- 部位穿透倍率
+    PartDestructionAmpP = 152, -- 部位破坏加成
+    ExtraDmgP = 153, -- 额外伤害
+    DamageConversionP = 154, -- 伤害转化倍率
+    ExSkillPointRecoveryP = 155, -- 必杀回能效率
+}
+---@enum ENpcEnergy
+ENpcEnergy = {
+    Life = 0, -- 生命
+    CharacterValue = 1, -- 角色值
+    ExSkillPoint = 2, -- 大招点数
+    DodgeEnergy = 3, -- 闪避能量
+    JumpEnergy = 4, -- 跳跃能量
+    CustomEnergyGroup1 = 5, -- 自定义能量组1
+    CustomEnergyGroup2 = 6, -- 自定义能量组2
+    CustomEnergyGroup3 = 7, -- 自定义能量组3
+    CustomEnergyGroup4 = 8, -- 自定义能量组4
+    BreakGauge = 9, -- 韧性值
+    OverDrive = 10, -- OD值
+    ReviveValue = 11, -- 复活值
+    HeavyEnergy = 12, -- 重击能量
+    TransformSkillEnergy1 = 13, -- 变身技能量1
+    TransformSkillEnergy2 = 14, -- 变身技能量2
 }
 ---@enum ENpcFlag
 ENpcFlag = {
@@ -608,7 +754,18 @@ ENpcFlag = {
     CustomFlagEnd = 75,
     SuperArmorMax = 90, -- 霸体Max
     StopBreak = 91, -- Break系统停滞
-    End = 92,
+    Paralysis = 92, -- 瘫痪
+    LockBreakGaugeRecovery = 93, -- 锁定破韧状态下的韧性自动恢复
+    SuspendPtRateDuringCombo = 94, -- PT合击期间暂停评分衰减与超时掉段
+    IgnoreSearchGeometryRange = 95, -- 索敌无视几何范围
+    SoftLockNeverUnlock = 96, -- 软锁不脱锁
+    Throw = 97, -- 投技受控
+    TranslateDamageMagic = 98, -- 伤害属性转换
+    ImmuneFrameHitch = 99, -- 免疫顿帧
+    HideMonsterHpInfo = 100, -- 隐藏小怪血条
+    ForbidFightReward = 101, -- 禁止获取战斗奖励
+    ImmuneBeHit = 102, -- 免疫受击
+    End = 103,
 }
 ---@enum EInteractType
 EInteractType = {
@@ -718,6 +875,8 @@ ESystemFunctionType = {
     Walk = 20,
     Run = 21,
     Interact = 22,
+    Haru2PortraitPtBar = 23,
+    CommanderTraining = 24, -- 指挥官养成
 }
 ---@enum ETrialNpcAddMode
 ETrialNpcAddMode = {
@@ -748,8 +907,12 @@ EQuestObjectiveType = {
     DeliverItems = 14,
     KillEnemyGroup = 15,
     KillEnemy = 16,
-    MainAvgFinish = 17,
+    DlcAvgFinish = 17,
     ScanPlusSearchComplete = 18,
+    CheckNpcAttrib = 19,
+    MobSpawnerState = 20,
+    MobWaveState = 21,
+    ListenQuestState = 22,
 }
 ---@enum EIntCheckType
 EIntCheckType = {
@@ -787,6 +950,10 @@ EHitType = {
     BeHitFlyToDown = 16, -- 空中受击子状态:转下落
     BeHitFlyDownLoop = 17, -- 空中受击子状态:下落循环
     BeHitFlyDownToBounce = 18, -- 空中受击子状态:下落转回弹
+    FlyHitLeft = 19, -- 飞行左侧受击
+    FlyHitRight = 20, -- 飞行右侧受击
+    FlyHit = 21, -- 飞行受击
+    Count = 22,
 }
 ---@enum EInstLevelSettleType
 EInstLevelSettleType = {
@@ -799,6 +966,7 @@ ELevelPlayType = {
     None = 0,
     JumpPlay = 1, -- 跳跳乐
     Review = 2, -- 回顾副本
+    SpacetimeFix = 3, -- 时空修复
 }
 ---@enum ESkillTargetType
 ESkillTargetType = {
@@ -866,7 +1034,7 @@ EFightUiType = {
     UiFightTipsDLC = 2,
     UiFightGuideDLC = 3,
     UiFightDlcLevelPlayTimer = 4,
-    UiFightRebornDLC = 5,
+    UiFightReviveDLC = 5,
     UiFightOnlineMsgDLC = 6,
     UiFightDlcResilience = 7,
     UiFightControlDLC = 8,
@@ -881,7 +1049,7 @@ EFightUiType = {
     UiFightDlcExplorationControl = 17,
     UiSkyGardenCombat = 18, -- 空花战斗
     CommonEnergy = 19, -- 玩家角色能量条面板
-    CommonReborn = 20, -- 复活面板
+    CommonRevive = 20, -- 复活面板
     UiFightDlcNavigation = 21,
     UiFightDlcVideoPlayer = 22,
     UiBigWorldBeamCannonControl = 23,
@@ -906,7 +1074,30 @@ EFightUiType = {
     RelinkMechanicInfo = 42, -- 机制进度
     RelinkMonsterHpInfo = 43, -- Relink小怪血条
     RelinkTrainingSet = 44, -- 木桩关设置界面
-    UiFightTheatre6 = 45,
+    UiFightTheatre6 = 45, -- 肉鸽6
+    Haru2TargetInfo = 46, -- Haru2目标信息
+    Haru2Joystick = 47, -- Haru2摇杆
+    Haru2LockTarget = 48, -- Haru2锁定信息
+    Haru2Control = 49, -- Haru2操作面板
+    Haru2Portrait = 50, -- Haru2头像
+    Haru2Energy = 51, -- Haru2角色能量
+    Haru2ComboRate = 52, -- Haru2连击评价
+    Haru2PTPanel = 53, -- Haru2PT激活按钮
+    Haru2HpBar = 54, -- Haru2当前操控角色血量
+    Wrestle2PowerClash = 55, -- 角力2.0UI
+    CePause = 56, -- Haru2 CE暂停和结算
+    UiFightDlcCameraTimeline = 57, -- 镜头Timeline跳过面板
+    SkipVote = 58, -- 投票跳过剧情UI
+    UiFightChoicePanelAbility = 59, -- MiniGame选择面板
+    Haru2MainLineControl = 60, -- 主线操作面板
+    Haru2Dialog = 61, -- Haru2主线战斗台词
+    FightAchievementNotice = 62, -- 战斗成就提示挂载界面
+    RelinkBreakDamage = 63, -- FullChain结算
+    UiHaru2ExplorationControl = 64, -- 2.0 探索界面
+    UiHaru2Navigation = 65, -- 2.0 追踪点
+    UiHaru2Drama = 66, -- 2.0 剧情
+    UiHaru2ReviewDialogue = 67, -- 2.0 剧情回顾
+    CustomInteractButton = 68, -- 2.0 自定义交互按钮
 }
 ---@enum EGuideUiNodeType
 EGuideUiNodeType = {
@@ -943,12 +1134,13 @@ EBuffValueRefType = {
 ESequentialJobsSerial = {
     Main = 0,
     Drama = 1,
+    DramaParallel = 2,
 }
----@enum ENpcRebootSubState
-ENpcRebootSubState = {
+---@enum ENpcReviveSubState
+ENpcReviveSubState = {
     None = 0,
-    WaitReboot = 1,
-    Rebooting = 2,
+    WaitRevive = 1,
+    Reviving = 2,
 }
 ---@enum EEcologySaveKey
 EEcologySaveKey = {
@@ -995,4 +1187,201 @@ EConfigHitType = {
     HitDown = 4, -- 击倒
     HeavyLeft = 5, -- 左重
     HeavyRight = 6, -- 右重
+}
+---@enum EHaru2PBState
+EHaru2PBState = {
+    None = 0,
+    End = 1,
+    Prepare = 2,
+    Qte = 3,
+    TeamAtkPrepare = 4,
+    TeamAtkExec = 5,
+}
+---@enum EHaru2PBPanelType
+EHaru2PBPanelType = {
+    Qte = 0,
+    TeamAtk = 1,
+}
+---@enum EHaru2PTState
+EHaru2PTState = {
+    None = 0,
+    End = 1,
+    Prepare = 2,
+    SuperCombo = 3,
+    TeamAtkPrepare = 4,
+    TeamAtkExec = 5,
+    FullChain = 6,
+    PreActivate = 7,
+}
+---@enum EHaru2PTMode
+EHaru2PTMode = {
+    Haru2 = 0,
+    Commander = 1,
+}
+---@enum ECharSwitchMode
+ECharSwitchMode = {
+    Normal = 0,
+    Disabled = 1,
+    AiTeammate = 2,
+}
+---@enum EHaru2PTPanelType
+EHaru2PTPanelType = {
+    Start = 0,
+    SuperCombo = 1,
+    TeamAtk = 2,
+    Hide = 3,
+}
+---@enum EHaru2PTButtonType
+EHaru2PTButtonType = {
+    SmallPt = 0,
+    BigPt = 1,
+    Combo = 2,
+}
+---@enum EHaru2PtRateLevel
+EHaru2PtRateLevel = {
+    Lv0 = 0,
+    B = 1,
+    A = 2,
+    S = 3,
+    SS = 4,
+    SSS = 5,
+}
+---@enum EHaru2SuperQteState
+EHaru2SuperQteState = {
+    End = 0,
+    Prepare = 1,
+    Activate = 2,
+    CountDown = 3,
+}
+---@enum EStateTreeRunStatus
+EStateTreeRunStatus = {
+    Running = 0,
+    Succeeded = 1,
+    Failed = 2,
+    Stopped = 3,
+    Unset = 4,
+}
+---@enum ECharState
+ECharState = {
+    Control = 0,
+    Stay = 1,
+    Background = 2,
+}
+---@enum ECharSwitchType
+ECharSwitchType = {
+    Null = 0,
+    Normal = 1,
+    SuperQTE = 2,
+    BreakCombo = 4,
+    BreakLink = 8,
+    PTCombo = 16,
+    PTLink = 32,
+}
+---@enum ECharSwitchInType
+ECharSwitchInType = {
+    Move = 0,
+    OldSkill = 1,
+    NewSkill = 2,
+}
+---@enum ESwitchInActionType
+ESwitchInActionType = {
+    BaseAttack = 1,
+    SuperQTE = 2,
+    BreakCombo = 3,
+    BreakLinkMain = 4,
+    BreakLinkAssist = 5,
+    PTCombo = 6,
+    PTLinkStart = 7,
+    PTLinkAssist = 8,
+}
+---@enum EParalysisState
+EParalysisState = {
+    None = 0,
+    EnterParalysis = 1,
+    EnterParalysisOnAir = 2,
+    ParalysisOnAirDropLooping = 3,
+    ParalysisOnAirDropLanding = 4,
+    EnterParalysisLooping = 5,
+    ExitParalysis = 6,
+    EnterParalysisCustom = 7,
+    Count = 8,
+}
+---@enum EWrestle2Stage
+EWrestle2Stage = {
+    None = 0,
+    EnterPerform = 1,
+    EnterDash = 2,
+    Clash = 3,
+    Punish = 4,
+    EndPerform = 5,
+}
+---@enum EWrestle2Result
+EWrestle2Result = {
+    None = 0,
+    Success = 1,
+    Fail = 2,
+    Abort = 3,
+}
+---@enum EWrestle2FailReason
+EWrestle2FailReason = {
+    None = 0,
+    PlayerAdvantageEmpty = 1,
+    TimeoutBossHigher = 2,
+    HpReachOne = 3,
+}
+---@enum EWrestle2AbortReason
+EWrestle2AbortReason = {
+    None = 0,
+    BossMissing = 1,
+    TRoleMissing = 2,
+    BossDead = 3,
+    TRoleDead = 4,
+    TRoleOffline = 5,
+    BossControllerChanged = 6,
+}
+---@enum EWrestle2FlowType
+EWrestle2FlowType = {
+    None = 0,
+    TWrestle = 1,
+    NonTParry = 2,
+}
+---@enum ENpcFlySubMode
+ENpcFlySubMode = {
+    None = 0,
+    Hover = 1,
+    Fly = 2,
+}
+---@enum EFlyCombatControlMask
+EFlyCombatControlMask = {
+    None = 0,
+    Move = 1,
+    Attack = 2,
+    Dodge = 4,
+    Collision = 8,
+}
+---@enum EPartConfigGroupActiveMode
+EPartConfigGroupActiveMode = {
+    CloseAll = 0,
+    OpenAll = 1,
+    UseConfigOperation = 2,
+}
+---@enum EHaru2ComboAttackSource
+EHaru2ComboAttackSource = {
+    None = 0,
+    BreakPursuit = 1,
+    PowerTime = 2,
+}
+---@enum EMobSpawnerState
+EMobSpawnerState = {
+    None = 0,
+    Inactive = 1,
+    Active = 2,
+    Paused = 3,
+    Completed = 4,
+    Failed = 5,
+}
+---@enum ECombatSignalFlow
+ECombatSignalFlow = {
+    ToActor = 0,
+    ToLevel = 1,
 }

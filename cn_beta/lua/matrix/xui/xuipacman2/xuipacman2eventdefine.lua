@@ -6,7 +6,6 @@ XUiPacMan2EventDefine.AtomicType = {
     Dialogue = "Dialogue",
     Sound = "Sound",
     Bgm = "Bgm",
-    MagicFilter = "MagicFilter",
     EndingMask = "EndingMask",
     Overlay = "Overlay",
     OverlayDialogue = "OverlayDialogue",

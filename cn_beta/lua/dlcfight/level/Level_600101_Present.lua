@@ -1,3 +1,5 @@
+---@class XLevel6001Present
+---@field _robotDancePending boolean
 local XLevel6001Present = XDlcScriptManager.RegLevelPresentScript(600101)
 local XPlayerNpcContainer = require("Level/Common/XPlayerNpcContainer")
 local Timer = require("Level/Common/XTaskScheduler")
@@ -98,15 +100,12 @@ function XLevel6001Present:HandleEvent(eventType, eventArgs)
                 --选择了对话选项1
                 self._proxy:RequestEnterInstLevel(6003, { x = 33.35, y = 0, z = 21.53 }, { x = 0, y = -268.832, z = 0 })
             end
-        elseif eventArgs.DramaName == "Drama60010110" then  --跳舞机器人的对话，先随便抓个DramaID凑合一下后面记得改
+        elseif eventArgs.DramaName == "Drama60010110" then
             local dramaOptions = self._proxy:GetDramaDialogFirstDecisionId(11)
-            if dramaOptions == 2 then   --选择了对话选项1，那就让机器人开始跳舞
-                self:OnRobotDancing(eventType, eventArgs) --播放动作与特效
-            end
+            self._robotDancePending = dramaOptions == 2
         elseif eventArgs.DramaName == "Drama60010130" then--如果播放完了机器人Drama且过完了选项
             self._proxy:LoadLevelNpc(4000047) --那就吧机器人给显示出来
             self.RobotUUid = self._proxy:GetNpcUUID(4000047)
-            self._proxy:SetNpcAnimationLayer(self.RobotUUid, 1)
         elseif eventArgs.DramaName == "Drama60010109" then --抓到的Drama是外卖柜任务，标志外卖柜任务结束，加载外卖柜相关的后续逻辑
             -- 读取分期选项数据
             local selectOptionIdList = eventArgs.HistoryDecisionDict[2]
@@ -186,6 +185,13 @@ function XLevel6001Present:HandleEvent(eventType, eventArgs)
     end
     ---监听交互结束
     if eventType == EWorldEvent.NpcInteractComplete then
+        -- 交互收尾已恢复待机，此时再启动跳舞，避免请求被覆盖。
+        if eventArgs.TargetActorType == ETargetActorType.Npc
+            and eventArgs.TargetPlaceId == self._DanceRobotParam.RobotPlaceID
+            and self._robotDancePending then
+            self._robotDancePending = false
+            self:OnRobotDancing(eventType, eventArgs)
+        end
         if eventArgs.TargetPlaceId == self._TrafficHubElevator.NPC01 then --如果交互结束的NPC是电梯修理工（修理电梯ver）
             self._TrafficHubElevator.State = ETrafficHubElevatorState.Up --把电梯状态设置为在上层
             self._proxy:UnBindSceneObjectEffect(self._TrafficHubElevator.PlaceId, "FxSkyGardenDtihuangLoop") --删除掉电梯原有的特效
@@ -197,7 +203,7 @@ function XLevel6001Present:HandleEvent(eventType, eventArgs)
                 self._proxy:BindSceneObjectEffect(self._TrafficHubElevator.PlaceId, "FxSkyGardenDtiTouping", { x = 1, y = 0, z = 0 }, { x = 0, y = 0, z = 0 }, { x = 0.9, y = 1, z = 1 })--延迟1.5s播放投屏特效
                 self._proxy:SetActorInteractableComponentEnableByPlaceId(ETargetActorType.SceneObject, self._TrafficHubElevator.PlaceId, true) --设置电梯为可交互状态
             end)
-        --elseif self._proxy:IsQuestObjectiveFinished(60040101) and eventArgs.TargetPlaceId == self._TrafficHubElevator.NPC01 then --如果交互结束的是修理工，且成功完成了Drama
+        --elseif self._proxy:IsQuestObjectiveFinished(6004, 60040101) and eventArgs.TargetPlaceId == self._TrafficHubElevator.NPC01 then --如果交互结束的是修理工，且成功完成了Drama
 
         elseif eventArgs.TargetPlaceId == self._TrafficHubElevator.PlaceId then --如果交互结束的NPC是电梯本身（使用电梯点击完后）
             self._proxy:PlaySound(5500140,ETargetActorType.Npc,self.TrafficHubElevatorUUid,-1,-1,-1,-1,-1,-1,-1)--播放电梯开闸音效
@@ -215,7 +221,7 @@ end
 --------------事件本体---------------
 --region 饮料机初始化
 function XLevel6001Present:InitCoinMachine()
-    if self._proxy:IsQuestObjectiveFinished(60030103) then --如果自动贩卖机的任务全部完成了的话
+    if self._proxy:IsQuestObjectiveFinished(6003, 60030103) then --如果自动贩卖机的任务全部完成了的话
         self._proxy:LoadSceneObject(4000001) --完成饮料机任务，获得小卡片
         self._proxy:LoadLevelNpc(4000059)--加载饮料机NPC
     end
@@ -312,7 +318,7 @@ function XLevel6001Present:InitTrafficHubElevator()
         ADstate = 1, --电梯广告状态，0-无广告；1-有广告
     }
     self.TrafficHubElevatorUUid = self._proxy:GetNpcUUID(self._TrafficHubElevator.PlaceId)
-    if self._proxy:IsQuestObjectiveFinished(60040101) then
+    if self._proxy:IsQuestObjectiveFinished(6004, 60040101) then
         --如果剧情播放完了，就隐藏NPC1显示NPC2并设置对应的状态
         self._TrafficHubElevator.State = ETrafficHubElevatorState.Up --把电梯状态设置为在上层
         self._proxy:LoadLevelNpc(self._TrafficHubElevator.NPC02) --加载好哥们
@@ -320,7 +326,7 @@ function XLevel6001Present:InitTrafficHubElevator()
         self._proxy:SetActorInteractableComponentEnableByPlaceId(ETargetActorType.SceneObject, self._TrafficHubElevator.PlaceId, true) --设置电梯为可交互状态
         self._proxy:BindSceneObjectEffect(self._TrafficHubElevator.PlaceId, "FxSkyGardenDtiTouping", { x = 1, y = 0, z = 0 }, { x = 0, y = 0, z = 0 }, { x = 1, y = 1, z = 1 })
 
-    elseif (not self._proxy:IsQuestObjectiveFinished(60040101)) then
+    elseif (not self._proxy:IsQuestObjectiveFinished(6004, 60040101)) then
         --剧情没有播放过的话
         self._TrafficHubElevator.State = ETrafficHubElevatorState.forbidden --把电梯状态设置为被禁用
         self._proxy:SetActorInteractableComponentEnableByPlaceId(ETargetActorType.SceneObject, self._TrafficHubElevator.PlaceId, false) --设置电梯为不可交互状态
@@ -481,17 +487,17 @@ function XLevel6001Present:InitInformation()
         Student02After = 4000002, --选择选项2后，刷新的女学生ID
 
     }
-    if self._proxy:IsQuestObjectiveFinished(60020201) then --检测到玩家选完了选项1
+    if self._proxy:IsQuestObjectiveFinished(6002, 60020201) then --检测到玩家选完了选项1
         self._proxy:LoadLevelNpc(self._InformationParam.Waitress01After) --加载后续1的服务生
         self._proxy:LoadLevelNpc(self._InformationParam.Student01After) --加载后续1的学生
-    elseif self._proxy:IsQuestObjectiveFinished(60020301) then --检测到玩家选了选项2
+    elseif self._proxy:IsQuestObjectiveFinished(6002, 60020301) then --检测到玩家选了选项2
         self._proxy:LoadLevelNpc(self._InformationParam.Waitress02After) --加载后续2的服务生
         self._proxy:LoadLevelNpc(self._InformationParam.Student02After)--加载后续2的学生
-    elseif self._proxy:IsQuestObjectiveFinished(60020102) and (not self._proxy:IsQuestObjectiveFinished(60020201)) and (not self._proxy:IsQuestObjectiveFinished(60020301)) then--如果玩家直接跳过了，那就按照选项1来
+    elseif self._proxy:IsQuestObjectiveFinished(6002, 60020102) and (not self._proxy:IsQuestObjectiveFinished(6002, 60020201)) and (not self._proxy:IsQuestObjectiveFinished(6002, 60020301)) then--如果玩家直接跳过了，那就按照选项1来
         self._proxy:UnloadLevelNpc(self._InformationParam.WaitressStartID) --卸载初始的NPC
         self._proxy:LoadLevelNpc(self._InformationParam.Waitress01Underway) --加载选项1NPC
         self._proxy:LoadLevelNpc(self._InformationParam.Student01After) --加载选项1的学生
-    elseif (not self._proxy:IsQuestObjectiveFinished(60020201)) and (not self._proxy:IsQuestObjectiveFinished(60020301)) and (not self._proxy:IsQuestObjectiveFinished(60020102)) then--如果什么都没做，那就直接加载初始的
+    elseif (not self._proxy:IsQuestObjectiveFinished(6002, 60020201)) and (not self._proxy:IsQuestObjectiveFinished(6002, 60020301)) and (not self._proxy:IsQuestObjectiveFinished(6002, 60020102)) then--如果什么都没做，那就直接加载初始的
         self._proxy:LoadLevelNpc(self._InformationParam.WaitressStartID) --加载初始服务生
     end
 end
@@ -543,6 +549,7 @@ local ETrafficDanceRobotState = {
     Done = 2,
 }
 function XLevel6001Present:InitDanceRobot()
+    self._robotDancePending = false
     self._DanceRobotParam = {
         RobotPlaceID = 4000047, --小机器人的ID
         BoxPlaceID = 4000010,
@@ -559,17 +566,15 @@ function XLevel6001Present:InitDanceRobot()
     --self.Audience03Rot = self._proxy:GetNpcRotation(self.Audience03UUid)--观众03的朝向
 
     self._DanceRobotState = ETrafficDanceRobotState.Prepare
-    if self._proxy:IsQuestObjectiveFinished(60050101) then
+    if self._proxy:IsQuestObjectiveFinished(6005, 60050101) then
         self._proxy:LoadLevelNpc(self._DanceRobotParam.RobotPlaceID) --如果完成了的话那就加载机器人
         self.RobotUUid = self._proxy:GetNpcUUID(4000047)
-        self._proxy:SetNpcAnimationLayer(self.RobotUUid, 1)
     end
 end
 
 --跳舞事件
 function XLevel6001Present:OnRobotDancing(eventType, eventArgs) --开始跳舞逻辑
 
-    self._proxy:SetNpcAnimationLayer(self.RobotUUid, 1)
     self._proxy:PlayNpcCustomPerformAnim(self.RobotUUid, "Dance_Loop", 0, 0, false, {}, true)
     self._proxy:BindNpcEffect(self._DanceRobotParam.RobotPlaceID, "FxSkyGardenJqrTiaowuJgd", { x=0, y=1.8, z=0 }, { x=0, y=0, z=0 }, { x = 1, y = 1, z = 1 })
     self._proxy:BindNpcEffect(self._DanceRobotParam.RobotPlaceID, "FxSkyGardenJqrTiaowuWutai", { x=0, y=0, z=0 }, { x=0, y=0, z=0 }, { x = 1, y = 1, z = 1 })
@@ -591,7 +596,6 @@ function XLevel6001Present:StopDancing(dt) --跳舞停止逻辑，开始跳舞�
         self._DancingTimer = self._DancingTimer + dt
         if self._DancingTimer >= self._DanceTime then --动作时间超过之后
             self._proxy:StopNpcPerformAnim(self.RobotUUid) --停止播放跳舞动作
-            self._proxy:SetNpcAnimationLayer(self.RobotUUid, 0)--设置回正常层级
             self._proxy:PlayNpcCustomPerformAnim(self.RobotUUid, "Drama_Stand_01", 0, 0, false, {}, true) --播放战立动作
             self._proxy:UnBindNpcEffect(self._DanceRobotParam.RobotPlaceID, "FxSkyGardenJqrTiaowuJgd") --删除两个特效
             self._proxy:UnBindNpcEffect(self._DanceRobotParam.RobotPlaceID, "FxSkyGardenJqrTiaowuWutai")

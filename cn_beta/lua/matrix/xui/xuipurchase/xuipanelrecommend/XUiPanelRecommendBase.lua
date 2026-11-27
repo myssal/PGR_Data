@@ -50,10 +50,39 @@ function XUiPanelRecommendBase:OnClickPackage(package)
     end
     local buyData = self.Recommend:GetPurchasePackage()
     if buyData then
-        self.PurchaseManager.OpenPurchaseBuyUiByPurchasePackage(package, function(_, payCount)
-            self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
-        end, nil, self.BuyFinished)
+        -- 埋点：点推荐礼包开详情计时（B），序=GetPurchasePackage() 注册序（找不到则 0）
+        -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+        if self.RootUi.TrackHelper then
+            self.RootUi.TrackHelper:StartDetailTimer(package:GetName(), self:_GetGiftOrder(package))
+        end
+        self:_OpenPurchaseBuyUiByPackage(package)
     end
+end
+
+--- 埋点：礼包在推荐礼包列表中的实时序（本类与子类直开点共用），找不到则 0
+---@param package XPurchasePackage
+---@return number
+function XUiPanelRecommendBase:_GetGiftOrder(package)
+    local giftOrder = 0
+    local packageList = self.Recommend:GetPurchasePackage()
+    for index, packageData in ipairs(packageList) do
+        if packageData == package then
+            giftOrder = index
+            break
+        end
+    end
+    return giftOrder
+end
+
+---@param package XPurchasePackage
+function XUiPanelRecommendBase:_OpenPurchaseBuyUiByPackage(package)
+    local fashionCardListData
+    if package:IsCoatingLB() then
+        fashionCardListData = self.RootUi:CreatePurchaseFashionCardListData()
+    end
+    self.PurchaseManager.OpenPurchaseBuyUiByPurchasePackage(package, function(_, payCount)
+        self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
+    end, nil, self.BuyFinished, fashionCardListData)
 end
 
 function XUiPanelRecommendBase:SetData(data, skipFunc, buyFinished)

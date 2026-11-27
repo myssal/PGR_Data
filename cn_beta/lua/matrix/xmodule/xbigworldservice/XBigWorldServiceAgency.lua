@@ -699,9 +699,7 @@ function XBigWorldServiceAgency:GetGoodsCurrentCountByTemplateId(templateId)
 end
 
 function XBigWorldServiceAgency:GetQualityIcon(quality)
-    local key = self._Model:GetQualityPathKey(quality)
-
-    return XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetString(key)
+    return XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetQualityIcon(quality)
 end
 
 -- endregion

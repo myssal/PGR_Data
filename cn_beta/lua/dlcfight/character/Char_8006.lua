@@ -1,14 +1,40 @@
+--v1
 local Base = require("Character/Char_8005")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 local RelinkStateMachine = require("Tools/StateMachine/RelinkStateMachine")
+local TutorialConfig = require("Level/LevelConfig/RelinkTutorial9021Config")
 
----白龙（教学版）
+---复用教学版白龙：9001保留旧教学状态机，9021由关卡控制技能与真实OD。
 ---@class XChar8006 : XFightBase
+---@field _wrestle2Id number
 local XChar8006 = XDlcScriptManager.RegCharScript(8006, "XChar8006", Base)
 
+-- 初始化白龙系统；9021读取普通进攻间隔及动作集合，默认空轴，9001保留旧教学状态机。
+---@param isGainControl boolean
+---@return nil
 function XChar8006:ScriptInit(isGainControl)
+    self._wrestle2Id = 800501
+    self._isTutorial9021 = self._proxy:GetCurrentLevelId() == 9021
+    if self._isTutorial9021 then
+        self._tutorialCfg = TutorialConfig.New()
+        self._tutorialNormalAI = false
+        self._tutorialAttackWait = 0
+        self._tutorialNormalActions = {}
+    end
     Base.ScriptInit(self, isGainControl)
+    if self._isTutorial9021 then
+        for _, entry in ipairs(self._tutorialCfg.BossNormalSkillSequence) do
+            for _, skill in ipairs(self._skillGroup[entry[1]]) do
+                self._tutorialNormalActions[skill[1]] = true
+            end
+        end
+        self._enableSoftFury = false
+        self._maxRectifyIrritation = math.maxinteger
+        self._irritationSkills = {}
+        self._proxy:SetNpcOverDriveActive(self._uuid, false)
+        return
+    end
 
     -- 定义特殊教学技能轴
     self._intendSkillSeqs = {
@@ -167,10 +193,44 @@ function XChar8006:ScriptInit(isGainControl)
 end
 
 ---@param dt number @ delta time
+-- 9021按关卡开关更新原生AI；OD期间清零教学间隔并继续原生状态更新，9001保留原时序。
 function XChar8006:Update(dt)
+    if self._isTutorial9021 then
+        self:UpdateTutorialNormalAI()
+        if self._proxy:GetNpcOverDriveState(self._uuid) == ENpcOverDriveState.OverDrive then
+            self._tutorialAttackWait = 0
+        else
+            self._tutorialAttackWait = math.max(0, self._tutorialAttackWait - dt)
+        end
+    end
     Base.Update(self, dt)
+    if not self._isTutorial9021 then
+        self._tutorialSM:Update(dt)
+    end
+end
 
-    self._tutorialSM:Update(dt)
+-- 9021按关卡开关启停普通技能轴，开启时恢复原生AI标记；普通与OD共用小技能列表，禁止自主OD技能。
+function XChar8006:UpdateTutorialNormalAI()
+    local key = self._tutorialCfg.Memory.BossNormalAI
+    local enabled = self._proxy:CheckLevelMemoryInt(key) and self._proxy:GetLevelMemoryInt(key) == 1
+    if enabled == self._tutorialNormalAI then return end
+    self._tutorialNormalAI = enabled
+    if enabled then
+        self._bb:SetSyncVar(self._syncKeys.isAiActivated, true)
+        local sequence = self._tutorialCfg.BossNormalSkillSequence
+        self._intendSkillSeqs = { { sequence, sequence } }
+        self._skillSeqLoopKeys = { 1 }
+        self._curSkillSeq = sequence
+        self._bb:SetSyncVar(self._syncKeys.battleLoopIdx, 1)
+    else
+        self._intendSkillSeqs = {}
+        self._skillSeqLoopKeys = {}
+        self._curSkillSeq = nil
+        self._bb:SetSyncVar(self._syncKeys.battleLoopIdx, 0)
+    end
+    self._bb:SetSyncVar(self._syncKeys.curSeqIdx, 0)
+    self._bb:SetSyncVar(self._syncKeys.nextSeqIdx, 1)
+    self:RefreshSkillCD(false)
 end
 
 ---@param eventType number
@@ -183,7 +243,13 @@ function XChar8006:InitEventCallBackRegister()
     Base.InitEventCallBackRegister(self)
 end
 
+-- 9021普通态间隔内阻止选招，OD态忽略该间隔；保留公共技能筛选和9001旧教学QTE修正。
 function XChar8006:CustomSelectSkillLogic()
+    if self._isTutorial9021 then
+        if self._proxy:GetNpcOverDriveState(self._uuid) ~= ENpcOverDriveState.OverDrive
+            and self._tutorialAttackWait > 0 then return true end
+        return Base.CustomSelectSkillLogic(self)
+    end
     Base.CustomSelectSkillLogic(self)
 
     if self._proxy:CheckBuffByKind(self._uuid, 8005974) then
@@ -195,9 +261,23 @@ function XChar8006:CustomSelectSkillLogic()
     end
 end
 
+-- 普通态小技能退出后留间隔，OD态不加间隔；教学喷火退出恢复原生AI及关卡开关，后续自然选招。
+function XChar8006:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
+    Base.OnNpcExitActionEvent(self, skillId, launcherId, targetId, targetSceneObjId, isAbort)
+    if self._isTutorial9021 and launcherId == self._uuid and skillId == self._tutorialCfg.Action.BossFire then
+        self._bb:SetSyncVar(self._syncKeys.isAiActivated, true)
+        self._proxy:SetLevelMemoryInt(self._tutorialCfg.Memory.BossNormalAI, 1)
+    end
+    if self._isTutorial9021 and launcherId == self._uuid and self._tutorialNormalActions[skillId] then
+        self._tutorialAttackWait = self._proxy:GetNpcOverDriveState(self._uuid) == ENpcOverDriveState.OverDrive
+            and 0 or self._tutorialCfg.BossNormalAttackInterval
+    end
+end
+
+-- 处理公共Buff；9001响应原教学阶段Buff，9021由关卡记忆阶段控制。
 function XChar8006:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     Base.OnNpcAddBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-    if npcUUID ~= self._uuid then return end
+    if self._isTutorial9021 or npcUUID ~= self._uuid then return end
 
     if buffId == 8005962 then
         self._tutorialSM:SetTrigger(self._tutorialSMTriggers.ToCommonSkill)
@@ -212,14 +292,54 @@ function XChar8006:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
     end
 end
 
+-- 仅存在旧教学状态机时执行其销毁，再交给公共白龙回收。
 function XChar8006:Terminate()
-    -- 教学状态机注销
-    self._tutorialSM:Terminate()
+    if self._tutorialSM then self._tutorialSM:Terminate() end
 
     Base.Terminate(self)
 end
 --endregion
 
 
+
+-- 保留原技能定义；9021清空自主技能轴与循环键，避免常规白龙技能插入教学。
+function XChar8006:InitCoreCombatSkillCastSystem()
+    Base.InitCoreCombatSkillCastSystem(self)
+    if self._isTutorial9021 then
+        self._intendSkillSeqs = {}
+        self._skillSeqLoopKeys = {}
+    end
+end
+
+-- 保留原战斗状态机；9021收到真实OD状态后直接转换，跳过常规弹刀链前置。
+function XChar8006:InitFightStateMachine()
+    Base.InitFightStateMachine(self)
+    if self._isTutorial9021 then
+        self._fightSM:SetTransition(Base.EFightState.Normal, 0, function()
+            return self._proxy:GetNpcOverDriveState(self._uuid) == ENpcOverDriveState.OverDrive
+        end, 0, 0)
+    end
+end
+
+-- 9021锁血归关卡所有，不让常规技能保底按当前动作移除；其他技能保护及9001沿用父实现。
+function XChar8006:ProtectComboSkill(curActionId, buffTemplateId, removeBuffTemplateId, actionIds, onlyCareRemove)
+    if self._isTutorial9021 and buffTemplateId == self._tutorialCfg.Magic.LockLife then return end
+    Base.ProtectComboSkill(self, curActionId, buffTemplateId, removeBuffTemplateId, actionIds, onlyCareRemove)
+end
+
+-- 9021技能退出只解锁其他战斗状态，保留关卡锁血；最终碎镜由关卡FinishBoss直接解锁并击杀。
+function XChar8006:UnlockGameplayState(overDrive, tenaBreak, tenaChange, ultraHit, health, additionHit)
+    if self._isTutorial9021 then health = false end
+    Base.UnlockGameplayState(self, overDrive, tenaBreak, tenaChange, ultraHit, health, additionHit)
+end
+
+-- 9021FC衔接和领域内不因三人大招反复播放带后退位移的受击动作；伤害已结算，普通AI保持运行。
+function XChar8006:CastUltraHitBySrcPos(srcId, isHeavy)
+    if self._isTutorial9021 then
+        local phase = self._proxy:GetLevelMemoryInt(self._tutorialCfg.Memory.Phase)
+        if phase == self._tutorialCfg.Phase.Chain or phase == self._tutorialCfg.Phase.Field then return end
+    end
+    Base.CastUltraHitBySrcPos(self, srcId, isHeavy)
+end
 
 return XChar8006

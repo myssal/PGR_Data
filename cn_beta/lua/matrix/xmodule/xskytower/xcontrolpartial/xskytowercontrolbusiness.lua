@@ -4,7 +4,10 @@
 local XSkyTowerControl = XClassPartial('XSkyTowerControl')
 
 function XSkyTowerControl:InitBusiness()
+    self._SortLocalProductionEntryCb = handler(self, self.SortLocalProductionEntry)
+    self._SortLocalProductionStartEntryCb = handler(self, self.SortLocalProductionStartEntry)
     self._LocalProductionEntries = {}
+    self._LocalProductionStartEntries = {}
     self._LocalProductionEntryPool = {}
     self._LocalProductionChangedGroups = {}
     self._LocalProductionInputsDict = {}
@@ -12,12 +15,15 @@ end
 
 function XSkyTowerControl:ReleaseBusiness()
     self:StopSimulation()
+    self._SortLocalProductionEntryCb = nil
+    self._SortLocalProductionStartEntryCb = nil
     self._FoodIngredientsDict = nil
     self._FoodConsumesDict = nil
     self._ProductionStatistics = nil
     self._ProductionStatisticsDirty = nil
     self._ProductionCountsDirty = nil
     self._LocalProductionEntries = nil
+    self._LocalProductionStartEntries = nil
     self._LocalProductionEntryPool = nil
     self._LocalProductionChangedGroups = nil
     self._LocalProductionInputsDict = nil
@@ -133,8 +139,8 @@ function XSkyTowerControl:GetWorkedSeconds(floorId, index)
 end
 
 ---在每秒本地结算之间补齐显示进度，跨轮产出由OnSimulationTick统一处理
-function XSkyTowerControl:GetWorkDisplaySeconds(floorId, index)
-    local singleTime = self:GetProduceSingleTime(floorId, index)
+---@param singleTime number 调用方本次查询计算的生产周期
+function XSkyTowerControl:GetWorkDisplaySeconds(floorId, index, singleTime)
     if singleTime <= 0 or self:IsWorkPosFree(floorId, index) then
         return 0
     end
@@ -149,7 +155,7 @@ end
 ---当前生产进度（0~1）
 function XSkyTowerControl:GetWorkProgress(floorId, index)
     local singleTime = self:GetProduceSingleTime(floorId, index)
-    return singleTime > 0 and self:GetWorkDisplaySeconds(floorId, index) / singleTime or 0
+    return singleTime > 0 and self:GetWorkDisplaySeconds(floorId, index, singleTime) / singleTime or 0
 end
 
 ---当前产出倒计时（秒）
@@ -157,7 +163,8 @@ function XSkyTowerControl:GetCountDown(floorId, index)
     if self:IsWorkPosFree(floorId, index) then
         return 0
     end
-    return math.max(0, self:GetProduceSingleTime(floorId, index) - self:GetWorkDisplaySeconds(floorId, index))
+    local singleTime = self:GetProduceSingleTime(floorId, index)
+    return math.max(0, singleTime - self:GetWorkDisplaySeconds(floorId, index, singleTime))
 end
 
 ---本轮已预扣的实际输入，停工返还按此列表展示，不重新按现配方推算
@@ -203,6 +210,7 @@ function XSkyTowerControl:OnSimulationTick()
     self:OnRoomSimulation(nowTime)
     self:_UpdateActivityDataRequest(nowTime)
     self:OnTaskTick()
+    self:CheckUpdateAllPerformTime()
 end
 
 --- 模拟运行期间定时请求服务端结算
@@ -216,17 +224,18 @@ function XSkyTowerControl:_UpdateActivityDataRequest(nowTime)
     if nowTime < self._NextActivityDataRequestTime then
         return
     end
-    -- 先推进请求时间，失败后等待下个周期，卡顿恢复也不连续补发
-    self._NextActivityDataRequestTime = nowTime + self._ActivityDataRequestInterval
-    self:RequestSettleToNow()
+    -- 实际发起请求后再推进时间，CD拦截时留到后续Tick重试，卡顿恢复也不连续补发
+    if self:RequestSettleToNow() then
+        self._NextActivityDataRequestTime = nowTime + self._ActivityDataRequestInterval
+    end
 end
 
----本轮开工所需材料；售卖消耗一份食物，制作按现有配方消耗
----按工作类型和产品缓存；返回的列表及条目只读，工位预扣材料与快照会共用引用
-function XSkyTowerControl:GetLocalProductionInputs(workPos)
-    local WorkType = XMVCA.XSkyTower.WorkType
+---本轮开工所需材料；售卖按工位缓存最大数量，制作按产品缓存配方
+---返回的列表及条目只读；售卖预扣另建实际数量列表，制作与快照可共用配方引用
+function XSkyTowerControl:GetLocalProductionInputs(workPos, floorId, index)
     local workType = workPos.WorkType
-    if workType ~= WorkType.Sale and workType ~= WorkType.Food then
+    local workTypes = XMVCA.XSkyTower.WorkType
+    if workType ~= workTypes.Sale and workType ~= workTypes.Food then
         return table.empty
     end
     local inputsDict = self._LocalProductionInputsDict[workType]
@@ -234,26 +243,35 @@ function XSkyTowerControl:GetLocalProductionInputs(workPos)
         inputsDict = {}
         self._LocalProductionInputsDict[workType] = inputsDict
     end
+    if workType == workTypes.Sale then
+        local key = self:MakeWorkPosKey(floorId, index)
+        local inputs = inputsDict[key]
+        local count = self:GetMaxSaleCount(floorId, index)
+        if not inputs or inputs[1].ProductId ~= workPos.ProductId or inputs[1].Count ~= count then
+            -- 产品或上限变化时替换整份只读列表，不能修改仍被调用方持有的旧列表。
+            inputs = { { ProductType = XMVCA.XSkyTower.ProductType.Food, ProductId = workPos.ProductId, Count = count } }
+            inputsDict[key] = inputs
+        end
+        return inputs
+    end
     local productId = workPos.ProductId
     local inputs = inputsDict[productId]
     if inputs then
         return inputs
     end
     inputs = {}
-    if workType == WorkType.Sale then
-        inputs[1] = { ProductType = XMVCA.XSkyTower.ProductType.Food, ProductId = workPos.ProductId, Count = 1 }
-    elseif workType == WorkType.Food then
-        local inputDict = {}
-        for _, consume in ipairs(self:GetFoodConsumes(workPos.ProductId)) do
-            if consume.Count > 0 then
-                local key = self._Model:MakeStorageKey(consume.ProductType, consume.Id)
-                local input = inputDict[key]
-                if not input then
-                    input = { ProductType = consume.ProductType, ProductId = consume.Id, Count = 0 }
-                    inputDict[key] = input
-                    inputs[#inputs + 1] = input
-                end
-                input.Count = input.Count + consume.Count
+    local inputDict = {}
+    for _, consume in ipairs(self:GetFoodConsumes(productId)) do
+        local count = consume.Count
+        if count > 0 then
+            local key = self._Model:MakeStorageKey(consume.ProductType, consume.Id)
+            local input = inputDict[key]
+            if input then
+                input.Count = input.Count + count
+            else
+                input = { ProductType = consume.ProductType, ProductId = consume.Id, Count = count }
+                inputDict[key] = input
+                inputs[#inputs + 1] = input
             end
         end
     end
@@ -261,38 +279,80 @@ function XSkyTowerControl:GetLocalProductionInputs(workPos)
     return inputs
 end
 
----材料与仓位都满足才预扣并开工；返回值表示本次是否成功开工
+--- 基础材料已支付后，额外材料整包可支付才预扣；不修改共享基础配方/旧快照
+function XSkyTowerControl:ReserveLocalExtraInputs(entry, changedGroups)
+    local workPos = entry.WorkPos
+    workPos.ReservedExtraProduceRatio = 0
+    local inputs = entry.ExtraRecipeInputs or table.empty
+    if workPos.WorkType ~= XMVCA.XSkyTower.WorkType.Food or (entry.ExtraProduceRatio or 0) <= 0 or #inputs == 0 then
+        return
+    end
+    for _, input in ipairs(inputs) do
+        if self:GetStorageProductCount(entry.GroupId, input.ProductType, input.ProductId) < input.Count then
+            return
+        end
+    end
+    local reservedInputs = {}
+    for _, input in ipairs(workPos.ReservedInputs) do
+        reservedInputs[#reservedInputs + 1] = input
+    end
+    for _, input in ipairs(inputs) do
+        local count = self:GetStorageProductCount(entry.GroupId, input.ProductType, input.ProductId)
+        self._Model:UpdateStorageCount(entry.GroupId, input.ProductType, input.ProductId, count - input.Count)
+        reservedInputs[#reservedInputs + 1] = input
+    end
+    workPos.ReservedInputs = reservedInputs
+    workPos.ReservedExtraProduceRatio = entry.ExtraProduceRatio
+    changedGroups[entry.GroupId] = true
+end
+
+---材料与仓位都满足才预扣并开工；额外材料缺少不阻止基础生产
 function XSkyTowerControl:TryStartLocalProduction(entry, time, changedGroups)
     if entry.Running or entry.Time > time then
         return false
     end
     local workPos = entry.WorkPos
+    local isSale = workPos.WorkType == XMVCA.XSkyTower.WorkType.Sale
     local state = XMVCA.XSkyTower.ServerWorkState.Normal
     for _, input in ipairs(entry.Inputs) do
-        if self:GetStorageProductCount(entry.GroupId, input.ProductType, input.ProductId) < input.Count then
+        local stock = self:GetStorageProductCount(entry.GroupId, input.ProductType, input.ProductId)
+        local isLack = isSale and (input.Count <= 0 or stock <= 0) or (not isSale and stock < input.Count)
+        if isLack then
             state = XMVCA.XSkyTower.ServerWorkState.WaitForConsume
             break
         end
     end
-    if state == XMVCA.XSkyTower.ServerWorkState.Normal and workPos.WorkType ~= XMVCA.XSkyTower.WorkType.Sale
-        and self:GetFreeCapacity(entry.GroupId, workPos.ProductType, workPos.ProductId) <= 0 then
+    if state == XMVCA.XSkyTower.ServerWorkState.Normal and not isSale and self:GetFreeCapacity(entry.GroupId, workPos.ProductType, workPos.ProductId) <= 0 then
         state = XMVCA.XSkyTower.ServerWorkState.WaitForStorage
     end
     if workPos.State ~= state then
         workPos.State = state
         entry.Changed = true
+        if isSale then
+            -- 本地缺货、补货会改变分区收益速率，任务须在本轮生产推进后重新检查。
+            self:AddTaskCommand(XMVCA.XSkyTower.PerformTaskType.GainGoldSpeed, entry.GroupId)
+        end
     end
     if state ~= XMVCA.XSkyTower.ServerWorkState.Normal then
         return false
     end
+    local reservedInputs = isSale and {} or entry.Inputs
     for _, input in ipairs(entry.Inputs) do
         local count = self:GetStorageProductCount(entry.GroupId, input.ProductType, input.ProductId)
-        self._Model:UpdateStorageCount(entry.GroupId, input.ProductType, input.ProductId, count - input.Count)
+        local consumeCount = isSale and math.min(count, input.Count) or input.Count
+        self._Model:UpdateStorageCount(entry.GroupId, input.ProductType, input.ProductId, count - consumeCount)
+        if isSale then
+            reservedInputs[#reservedInputs + 1] = { ProductType = input.ProductType, ProductId = input.ProductId, Count = consumeCount }
+        end
         changedGroups[entry.GroupId] = true
     end
-    workPos.ReservedInputs = entry.Inputs
+    workPos.ReservedInputs = reservedInputs
+    self:ReserveLocalExtraInputs(entry, changedGroups)
+    workPos.HasStartedRound = true
     entry.Time = time
     entry.Running = true
+    -- Normal到Normal换批时，预扣件数也可能变化，需要刷新实际收益速率。
+    entry.Changed = true
     return true
 end
 
@@ -317,13 +377,14 @@ function XSkyTowerControl:CompleteLocalProduction(entry, changedGroups)
     local workPos = entry.WorkPos
     local goldCount = 0
     if workPos.WorkType == XMVCA.XSkyTower.WorkType.Sale then
-        goldCount = self:GetFoodSinglePrice(entry.FloorId, entry.Index)
-        self:AddTaskCommand(XMVCA.XSkyTower.PerformTaskType.SellOut, workPos.ProductId, 1)
+        local saleCount = self:GetCurrentSaleCount(entry.FloorId, entry.Index)
+        goldCount = saleCount * self:GetFoodSinglePrice(entry.FloorId, entry.Index)
+        self:AddTaskCommand(XMVCA.XSkyTower.PerformTaskType.SellOut, workPos.ProductId, saleCount)
     else
         local capacity = self:GetFreeCapacity(entry.GroupId, workPos.ProductType, workPos.ProductId)
         if capacity > 0 then
             local ratioBase = XMVCA.XSkyTower.TenThousandRate
-            local outputRatio = math.floor(self:GetOutputCount(entry.FloorId, entry.Index) * ratioBase + 0.5)
+            local outputRatio = math.floor(self:GetCurrentOutputCount(entry.FloorId, entry.Index) * ratioBase + 0.5)
             local total = outputRatio + (workPos.ProduceRemainder or 0)
             local outputCount = math.min(math.floor(total / ratioBase), capacity)
             workPos.ProduceRemainder = total % ratioBase
@@ -332,6 +393,8 @@ function XSkyTowerControl:CompleteLocalProduction(entry, changedGroups)
                 self._Model:UpdateStorageCount(entry.GroupId, workPos.ProductType, workPos.ProductId, count + outputCount)
                 if workPos.WorkType == XMVCA.XSkyTower.WorkType.Food then
                     self:AddTaskCommand(XMVCA.XSkyTower.PerformTaskType.Production, workPos.ProductId, outputCount)
+                elseif workPos.WorkType == XMVCA.XSkyTower.WorkType.Ingredient then
+                    self:AddTaskCommand(XMVCA.XSkyTower.PerformTaskType.Ingredient, workPos.ProductId, outputCount)
                 end
                 changedGroups[entry.GroupId] = true
             end
@@ -339,12 +402,21 @@ function XSkyTowerControl:CompleteLocalProduction(entry, changedGroups)
     end
     workPos.WorkedSeconds = 0
     workPos.ReservedInputs = table.empty
+    workPos.ReservedExtraProduceRatio = 0
+    workPos.HasStartedRound = false
     entry.Running = false
     entry.Changed = true
     return goldCount
 end
 
-local function SortLocalProductionEntry(a, b)
+function XSkyTowerControl:SortLocalProductionEntry(a, b)
+    return a.Key < b.Key
+end
+
+function XSkyTowerControl:SortLocalProductionStartEntry(a, b)
+    if a.Priority ~= b.Priority then
+        return a.Priority < b.Priority
+    end
     return a.Key < b.Key
 end
 
@@ -360,11 +432,13 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         return
     end
     local entries = self._LocalProductionEntries
+    local startEntries = self._LocalProductionStartEntries
     local changedGroups = self._LocalProductionChangedGroups
     local entryPool = self._LocalProductionEntryPool
     -- 事件同步回调可能再次推进生产；外层仍持有 entries 时，内层使用独立容器。
     if #entries > 0 then
         entries = {}
+        startEntries = {}
         changedGroups = {}
     end
     for key, workPos in pairs(infos) do
@@ -379,28 +453,36 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
             goto continue
         end
         self._Model:SaveLocalWorkPosSnapshot(floorId, index)
-        local inputs = self:GetLocalProductionInputs(workPos)
+        local inputs = self:GetLocalProductionInputs(workPos, floorId, index)
         local entry = table.remove(entryPool) or {}
         entry.FloorId = floorId
         entry.Index = index
         entry.GroupId = groupId
         entry.WorkPos = workPos
         entry.Key = self:MakeWorkPosKey(floorId, index)
+        entry.Priority = self:GetProductPriority(workPos.WorkType, workPos.ProductId)
         entry.Cycle = cycle
         entry.Time = syncTime
         entry.Inputs = inputs
-        entry.Running = workPos.State == XMVCA.XSkyTower.ServerWorkState.Normal and (#inputs == 0 or not XTool.IsTableEmpty(workPos.ReservedInputs))
+        entry.ExtraProduceRatio, entry.ExtraRecipeInputs = self:GetExtraProduceAdditions(floorId, index)
+        -- 无基础配方的制造也要经过首次开工，不能跳过额外材料预扣。
+        local noInputRoundStarted = #inputs == 0 and (workPos.HasStartedRound or (workPos.WorkedSeconds or 0) > 0 or workPos.WorkType ~= XMVCA.XSkyTower.WorkType.Food or entry.ExtraProduceRatio <= 0)
+        entry.Running = workPos.State == XMVCA.XSkyTower.ServerWorkState.Normal and (not XTool.IsTableEmpty(workPos.ReservedInputs) or noInputRoundStarted)
         entry.Changed = false
         entries[#entries + 1] = entry
+        startEntries[#startEntries + 1] = entry
         currentTime = math.min(currentTime, syncTime)
         :: continue ::
     end
     if #entries == 0 then
         return
     end
-    table.sort(entries, SortLocalProductionEntry)
+    --按工位 Id 排序，用于出货
+    table.sort(entries, self._SortLocalProductionEntryCb)
+    --按产品优先级、工位 Id 排序，用于开工抢料
+    table.sort(startEntries, self._SortLocalProductionStartEntryCb)
     local goldCount = 0
-    self:StartLocalProductionRound(entries, currentTime, changedGroups)
+    self:StartLocalProductionRound(startEntries, currentTime, changedGroups)
     repeat
         local nextTime = nowTime
         for _, entry in ipairs(entries) do
@@ -422,12 +504,16 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
                 entry.Time = nextTime
             end
         end
-        self:StartLocalProductionRound(entries, nextTime, changedGroups)
+        self:StartLocalProductionRound(startEntries, nextTime, changedGroups)
         currentTime = nextTime
     until currentTime >= nowTime
 
     for _, entry in ipairs(entries) do
         self._Model:UpdateWorkPosSyncTime(entry.FloorId, entry.Index, entry.Time)
+        if entry.Changed then
+            -- 库存事件监听方可能立即读统计，必须在首个通知之前使本轮锁定速率失效。
+            self:InvalidateProductionStatistics()
+        end
     end
     if goldCount > 0 then
         self._Model:ApplyLocalGoldProduction(goldCount)
@@ -438,7 +524,8 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
     end
     for _, entry in ipairs(entries) do
         if entry.Changed then
-            XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, entry.FloorId, entry.Index)
+            -- 本地换批只改变生产状态和预扣，保留技能覆盖索引，统计仍由工位事件刷新。
+            XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, entry.FloorId, entry.Index, true)
         end
     end
     for i = #entries, 1, -1 do
@@ -446,8 +533,10 @@ function XSkyTowerControl:AdvanceLocalProduction(nowTime)
         -- 只回收 entry 外壳，Inputs 仍可能被工位的 ReservedInputs 或快照引用。
         entry.WorkPos = nil
         entry.Inputs = nil
+        entry.ExtraRecipeInputs = nil
         entryPool[#entryPool + 1] = entry
         entries[i] = nil
+        startEntries[i] = nil
     end
     for groupId in pairs(changedGroups) do
         changedGroups[groupId] = nil
@@ -503,30 +592,74 @@ function XSkyTowerControl:GetProduceSingleTime(floorId, index, override, preview
     if baseSpeed <= 0 then
         return 0
     end
-    -- 周期减到0工位会以极限速度空转，故封在下限
     local reduceTime = self:GetAdditions(floorId, index, override, previewRatios)
-    return math.max(baseSpeed - reduceTime, XMVCA.XSkyTower.MinCycleDuration)
+    return self:GetSkillReducedCycleDuration(baseSpeed, reduceTime)
 end
 
---- 工位的三类加成合计（员工技能）
+--- 工位普通加成及可选额外增产
 ---@param override table 布局override，为空表示按当前实际布局算，用于拖动预览
 ---@param previewRatios table<number, table<number, number>> 假设布局下的条件系数，override为空时不传
----@return number, number, number 生产周期缩短秒数、产出数量提升万分比、售卖单价金币增量
+---@return number, number, number, number, number, table[] 周期缩短、普通增产、单价、额外增产、售卖数量、额外配方
 function XSkyTowerControl:GetAdditions(floorId, index, override, previewRatios)
     local workPosInfo = self:_GetWorkPosView(override, floorId, index)
     if not workPosInfo or not (XTool.IsNumberValid(workPosInfo.CharacterId) and XTool.IsNumberValid(workPosInfo.ProductId)) then
-        return 0, 0, 0
+        return 0, 0, 0, 0, 0, table.empty
     end
     -- 技能来源不限本工位角色，还含光环覆盖过来的技能
     return self:GetWorkPosSkillAdditions(floorId, index, override, previewRatios)
 end
 
---- 平均每轮产出份数：收集与制作的基数恒为1，仅计算增产；实际整件产出通过跨轮余数累计
+--- 当前技能下每轮可选增产及额外材料，只用于理论能力和下一轮开工
+function XSkyTowerControl:GetExtraProduceAdditions(floorId, index, override, previewRatios)
+    local _, _, _, extraProduceRatio, _, extraInputs = self:GetAdditions(floorId, index, override, previewRatios)
+    return extraProduceRatio or 0, extraInputs or table.empty
+end
+
+--- 单轮最大售卖件数；技能只改变后续开工上限，不改本轮已预扣件数
+---@param override table 布局override，为空时读取实际工位
+---@param previewRatios table 与override同源的技能条件系数
+function XSkyTowerControl:GetMaxSaleCount(floorId, index, override, previewRatios)
+    local workPos = self:_GetWorkPosView(override, floorId, index)
+    if not workPos or workPos.WorkType ~= XMVCA.XSkyTower.WorkType.Sale or not (XTool.IsNumberValid(workPos.CharacterId) and XTool.IsNumberValid(workPos.ProductId)) then
+        return 0
+    end
+    local baseCount = self:GetFoodBaseSellCount(workPos.ProductId)
+    if baseCount <= 0 then
+        return 0
+    end
+    local _, _, _, _, upSaleCount = self:GetAdditions(floorId, index, override, previewRatios)
+    return baseCount + upSaleCount
+end
+
+--- 本轮实际售卖件数只取预扣快照，不能用现库存或最大件数反推
+function XSkyTowerControl:GetCurrentSaleCount(floorId, index)
+    local count = 0
+    for _, input in ipairs(self:GetReservedInputs(floorId, index)) do
+        count = count + input.Count
+    end
+    return count
+end
+
+--- 理论平均每轮产出份数，包含可选额外增产；实际结算须读GetCurrentOutputCount
 ---@param override table 布局override，为空表示按当前实际布局算，用于拖动预览
 ---@param previewRatios table<number, table<number, number>> 假设布局下的条件系数，override为空时不传
 function XSkyTowerControl:GetOutputCount(floorId, index, override, previewRatios)
-    local _, upProduceRatio = self:GetAdditions(floorId, index, override, previewRatios)
+    local _, upProduceRatio, _, extraProduceRatio = self:GetAdditions(floorId, index, override, previewRatios)
+    return math.max((XMVCA.XSkyTower.TenThousandRate + upProduceRatio + (extraProduceRatio or 0)) / XMVCA.XSkyTower.TenThousandRate, XMVCA.XSkyTower.MinOutputCount)
+end
+
+--- 不含可选增产的基础产量，供只沿必需配方推导的事件提示使用
+function XSkyTowerControl:GetBaseOutputCount(floorId, index)
+    local _, upProduceRatio = self:GetAdditions(floorId, index)
     return math.max((XMVCA.XSkyTower.TenThousandRate + upProduceRatio) / XMVCA.XSkyTower.TenThousandRate, XMVCA.XSkyTower.MinOutputCount)
+end
+
+--- 当前轮只使用已支付的额外增产，不能使用开工后变化的额外技能
+function XSkyTowerControl:GetCurrentOutputCount(floorId, index)
+    local _, upProduceRatio = self:GetAdditions(floorId, index)
+    local workPos = self:GetWorkPos(floorId, index)
+    local extraProduceRatio = workPos.WorkType == XMVCA.XSkyTower.WorkType.Food and (workPos.ReservedExtraProduceRatio or 0) or 0
+    return math.max((XMVCA.XSkyTower.TenThousandRate + upProduceRatio + extraProduceRatio) / XMVCA.XSkyTower.TenThousandRate, XMVCA.XSkyTower.MinOutputCount)
 end
 
 --- 售卖单价相对基础售价的金币增量，仅包含单价提升加成，供工位详情展示
@@ -580,6 +713,13 @@ function XSkyTowerControl:GetConsumption(floorId, index, consumeProductId, timeU
                 speed = speed + consume.Count * count
             end
         end
+        local _, extraInputs = self:GetExtraProduceAdditions(floorId, index)
+        for _, input in ipairs(extraInputs) do
+            local inputWorkType = input.ProductType == XMVCA.XSkyTower.ProductType.Ingredient and WorkType.Ingredient or WorkType.Food
+            if input.ProductId == consumeProductId and (not consumeWorkType or inputWorkType == consumeWorkType) then
+                speed = speed + input.Count * count
+            end
+        end
         return speed
     elseif workType == WorkType.Sale then
         if consumeProductId ~= productId then
@@ -590,7 +730,7 @@ function XSkyTowerControl:GetConsumption(floorId, index, consumeProductId, timeU
             XLog.Error("食物的售卖速度小于等于0，请检查配置! foodId = ", productId)
             return timeUnit
         end
-        return timeUnit / saleNeedTime
+        return timeUnit / saleNeedTime * self:GetMaxSaleCount(floorId, index)
     end
     return 0
 end
@@ -664,6 +804,10 @@ function XSkyTowerControl:CheckCanAccelerate(floorId, index)
     if not self:IsWorking(floorId, index) then
         return false
     end
+    --停工退料可能使仍在工作的工位产物满仓，此时不能继续加速
+    if self:IsFull(floorId, index) then
+        return false
+    end
     --Normal表示服务端已开工；预扣后库存可能已为0，不能据此再判定缺料
     return true
 end
@@ -729,7 +873,7 @@ function XSkyTowerControl:GetSortedStorageList(groupId, productId)
         end
     end
 
-    local consumeDict = self:GetFoodConsumeDict(productId)
+    local consumeDict, consumeCount = self:GetFoodConsumeDict(productId)
     table.sort(list, function(a, b)
         local needA = consumeDict[a.ProductType] and consumeDict[a.ProductType][a.ProductId] or false
         local needB = consumeDict[b.ProductType] and consumeDict[b.ProductType][b.ProductId] or false
@@ -742,23 +886,25 @@ function XSkyTowerControl:GetSortedStorageList(groupId, productId)
         -- 同组内按Id定序
         return a.ProductId < b.ProductId
     end)
-    return list
+    return list, consumeCount
 end
 
 --- 食物配方需求，按 [产品类型][产品Id] 索引
 ---@param foodId number
----@return table<number, table<number, boolean>>
+---@return table<number, table<number, boolean>>, number
 function XSkyTowerControl:GetFoodConsumeDict(foodId)
     if not XTool.IsNumberValid(foodId) then
-        return table.empty
+        return table.empty, 0
     end
     local dict = {}
+    local count = 0
     for _, consume in ipairs(self:GetFoodConsumes(foodId)) do
         local productType = consume.ProductType
         dict[productType] = dict[productType] or {}
         dict[productType][consume.Id] = true
+        count = count + 1
     end
-    return dict
+    return dict, count
 end
 
 --endregion
@@ -808,8 +954,9 @@ function XSkyTowerControl:InvalidateProductionCounts()
     self._ProductionCountsDirty = true
 end
 
----产销与收益统计，全部速率为每小时原始值；原字段仅计入正常工作工位，供趋势与任务使用
----Theoretical前缀字段计入已安排的暂停、停工工位，仅供统计页展示理论能力；库存Count共用
+---产销与收益统计，全部速率为每小时原始值；GoldSpeed按正常售卖工位的最大批次计算，供展示、任务与金币埋点使用
+---CharacterSpeed随GoldSpeed换算；Products无前缀速率仍按正常工位本轮实际产销计算
+---Theoretical前缀字段计入已安排的暂停、停工工位，用于理论产能统计；库存Count共用
 ---返回由Control持有、原地更新的共享记录，调用方只读，展示时再取整
 ---@return table 分区Id -> { GoldSpeed, CharacterSpeed, TheoreticalGoldSpeed, TheoreticalCharacterSpeed, Products }
 function XSkyTowerControl:GetProductionStatistics()
@@ -843,7 +990,7 @@ function XSkyTowerControl:GetProductionStatistics()
     return statistics
 end
 
----退出玩法时每个已开放分区上报一次；与统计页一致，使用每小时理论速率的原始值
+---退出玩法时每个已开放分区上报一次；金币按页面的正常售卖工位满批收益，食材和食物按理论产销，均使用每小时原始值
 function XSkyTowerControl:RecordProductionStatistics()
     if not self._Model:IsOpen() then
         return
@@ -874,7 +1021,7 @@ function XSkyTowerControl:RecordProductionStatistics()
             end
             :: continue ::
         end
-        table.insert(record, {
+        record[tostring(groupId)] = {
             role_id = XPlayer.Id,
             tower_level = towerLevel,
             floor_group = string.char(string.byte("A") + groupId - 1),
@@ -885,8 +1032,8 @@ function XSkyTowerControl:RecordProductionStatistics()
             food_produce_speed = foodProduce,
             food_consume_speed = foodConsume,
             food_change_speed = foodChange,
-            gold_produce_speed = groupData.TheoreticalGoldSpeed,
-        })
+            gold_produce_speed = groupData.GoldSpeed,
+        }
     end
     CS.XRecord.Record(record, "1000052", "SkyTowerProductionSpeed")
 end
@@ -938,7 +1085,7 @@ function XSkyTowerControl:_AccumulateProductionWorkPos(statistics, maxGroupId)
     end
 end
 
----已安排工位累计理论能力，仅正常工作工位同时累计趋势与任务使用的速率
+---已安排工位累计理论能力，正常工作工位同时累计满批收益与本轮实际产销速率
 ---@param workPos XSkyTowerWorkPosInfoProtocol
 function XSkyTowerControl:_AccumulateWorkPosProduction(statistics, maxGroupId, floorId, index, workPos)
     local groupId = self:GetFloorGroupIdByFloorId(floorId)
@@ -966,13 +1113,15 @@ function XSkyTowerControl:_AccumulateWorkPosProduction(statistics, maxGroupId, f
     local data = self:GetOrCreateProductionProduct(groupData, productType, workPos.ProductId)
     local cyclesPerHour = XMVCA.XSkyTower.TimeUnit.Hour / cycle
     if workType == WorkType.Sale then
-        --同产品在不同售卖工位的售价可能不同，逐工位累计
-        local goldSpeed = cyclesPerHour * self:GetFoodSinglePrice(floorId, index)
-        data.TheoreticalConsumeSpeed = data.TheoreticalConsumeSpeed + cyclesPerHour
-        groupData.TheoreticalGoldSpeed = groupData.TheoreticalGoldSpeed + goldSpeed
+        --理论能力和正常工位金币速率按满批计算；库存消耗仍按本轮预扣件数计算。
+        local price = self:GetFoodSinglePrice(floorId, index)
+        local theoreticalConsumeSpeed = cyclesPerHour * self:GetMaxSaleCount(floorId, index)
+        data.TheoreticalConsumeSpeed = data.TheoreticalConsumeSpeed + theoreticalConsumeSpeed
+        groupData.TheoreticalGoldSpeed = groupData.TheoreticalGoldSpeed + theoreticalConsumeSpeed * price
         if isWorking then
-            data.ConsumeSpeed = data.ConsumeSpeed + cyclesPerHour
-            groupData.GoldSpeed = groupData.GoldSpeed + goldSpeed
+            local consumeSpeed = cyclesPerHour * self:GetCurrentSaleCount(floorId, index)
+            data.ConsumeSpeed = data.ConsumeSpeed + consumeSpeed
+            groupData.GoldSpeed = groupData.GoldSpeed + theoreticalConsumeSpeed * price
         end
         return
     end
@@ -980,23 +1129,30 @@ function XSkyTowerControl:_AccumulateWorkPosProduction(statistics, maxGroupId, f
     local produceSpeed = cyclesPerHour * self:GetOutputCount(floorId, index)
     data.TheoreticalProduceSpeed = data.TheoreticalProduceSpeed + produceSpeed
     if isWorking then
-        data.ProduceSpeed = data.ProduceSpeed + produceSpeed
+        data.ProduceSpeed = data.ProduceSpeed + cyclesPerHour * self:GetCurrentOutputCount(floorId, index)
     end
     if workType == WorkType.Food then
-        self:_AccumulateFoodProductionConsumes(groupData, workPos.ProductId, cyclesPerHour, isWorking)
+        local _, extraInputs = self:GetExtraProduceAdditions(floorId, index)
+        self:_AccumulateFoodProductionConsumes(groupData, workPos.ProductId, cyclesPerHour, isWorking, extraInputs, workPos.ReservedInputs)
     end
 end
 
----读取缓存配方，避免构造本轮生产用的临时材料表
-function XSkyTowerControl:_AccumulateFoodProductionConsumes(groupData, foodId, cyclesPerHour, isWorking)
+---理论消耗不受库存限制；实际消耗只读本轮真实预扣（包含基础与额外配方）
+function XSkyTowerControl:_AccumulateFoodProductionConsumes(groupData, foodId, cyclesPerHour, isWorking, extraInputs, reservedInputs)
     for _, consume in ipairs(self:GetFoodConsumes(foodId)) do
         if consume.Count > 0 then
             local consumeData = self:GetOrCreateProductionProduct(groupData, consume.ProductType, consume.Id)
-            local consumeSpeed = cyclesPerHour * consume.Count
-            consumeData.TheoreticalConsumeSpeed = consumeData.TheoreticalConsumeSpeed + consumeSpeed
-            if isWorking then
-                consumeData.ConsumeSpeed = consumeData.ConsumeSpeed + consumeSpeed
-            end
+            consumeData.TheoreticalConsumeSpeed = consumeData.TheoreticalConsumeSpeed + cyclesPerHour * consume.Count
+        end
+    end
+    for _, input in ipairs(extraInputs or table.empty) do
+        local consumeData = self:GetOrCreateProductionProduct(groupData, input.ProductType, input.ProductId)
+        consumeData.TheoreticalConsumeSpeed = consumeData.TheoreticalConsumeSpeed + cyclesPerHour * input.Count
+    end
+    if isWorking then
+        for _, input in ipairs(reservedInputs or table.empty) do
+            local consumeData = self:GetOrCreateProductionProduct(groupData, input.ProductType, input.ProductId)
+            consumeData.ConsumeSpeed = consumeData.ConsumeSpeed + cyclesPerHour * input.Count
         end
     end
 end
@@ -1163,7 +1319,7 @@ function XSkyTowerControl:GetUnlockProductIds(workType, isSort)
         end
         return list
     end
-    for _, food in ipairs(self._Model:GetFoodConfigs()) do
+    for _, food in pairs(self._Model:GetFoodConfigs()) do
         if self._Model.ClientRun:CheckFoodUnlock(food.Id) then
             table.insert(list, food.Id)
         end
@@ -1217,19 +1373,19 @@ end
 --region 提示文案
 
 ---库存满提示
----@return string, string 标题, 内容
+---@return string, string 标题, 内容, 弹窗登录提醒key
 ---@param override table 布局override，为空时读取实际工位
 function XSkyTowerControl:GetFullTitleAndContent(floorId, index, override)
     local key = "StorageFullTip"
     local workPos = self:_GetWorkPosView(override, floorId, index)
     local productName = self:GetProductName(workPos.WorkType, workPos.ProductId)
     if workPos.WorkType == XMVCA.XSkyTower.WorkType.Sale then
-        return nil, nil
+        return nil, nil, nil
     end
     local title = self:GetClientConfigValue(key, 3)
     local content = self:GetClientConfigValue(key, 4)
     content = XUiHelper.ReplaceTextNewLine(string.format(content, productName, productName))
-    return title, content
+    return title, content, key
 end
 
 ---原料不足提示（备菜台无原料消耗，返回nil）
@@ -1245,12 +1401,12 @@ function XSkyTowerControl:GetInsufficientTitleAndContent(floorId, index, overrid
         local title = self:GetClientConfigValue(key, 1)
         local content = self:GetClientConfigValue(key, 2)
         content = XUiHelper.ReplaceTextNewLine(string.format(content, productName, productName, productName))
-        return title, content
+        return title, content, key
     elseif workType == WorkType.Sale then
         local title = self:GetClientConfigValue(key, 3)
         local content = self:GetClientConfigValue(key, 4)
         content = XUiHelper.ReplaceTextNewLine(string.format(content, productName, productName))
-        return title, content
+        return title, content, key
     end
 end
 
@@ -1265,31 +1421,35 @@ function XSkyTowerControl:GetStopTipTitleAndContent(floorId, index)
         local title = self:GetClientConfigValue(key, 1)
         local content = self:GetClientConfigValue(key, 2)
         return string.format(title, name), XUiHelper.ReplaceTextNewLine(string.format(content, name))
-    elseif workType == WorkType.Food then
-        local title = self:GetClientConfigValue(key, 3)
+    elseif workType == WorkType.Food or workType == WorkType.Sale then
+        local configIndex = workType == WorkType.Food and 3 or 6
+        local title = self:GetClientConfigValue(key, configIndex)
         local content
         if self:IsConsume(floorId, index) then
             --按服务端的预扣快照展示返还数量，配方热更也不改变这批已扣材料
-            local returnTip = ""
+            local returnInputs = {}
+            local returnInputDict = {}
             for _, consume in ipairs(self:GetReservedInputs(floorId, index)) do
-                local consumeWorkType = self:_GetWorkTypeByProductType(consume.ProductType)
-                returnTip = string.format("%s%s*%s ", returnTip, self:GetProductName(consumeWorkType, consume.ProductId), consume.Count)
+                local storageKey = self._Model:MakeStorageKey(consume.ProductType, consume.ProductId)
+                local returnInput = returnInputDict[storageKey]
+                if returnInput then
+                    returnInput.Count = returnInput.Count + consume.Count
+                else
+                    --基础和技能消耗按同种产品合并，保留首次出现顺序，不修改预扣快照
+                    returnInput = { ProductType = consume.ProductType, ProductId = consume.ProductId, Count = consume.Count }
+                    returnInputDict[storageKey] = returnInput
+                    returnInputs[#returnInputs + 1] = returnInput
+                end
             end
-            content = self:GetClientConfigValue(key, 4)
+            local returnTip = ""
+            for _, consume in ipairs(returnInputs) do
+                local consumeWorkType = self:_GetWorkTypeByProductType(consume.ProductType)
+                returnTip = string.format("%s%s*%s", returnTip, self:GetProductName(consumeWorkType, consume.ProductId), consume.Count)
+            end
+            content = self:GetClientConfigValue(key, configIndex + 1)
             content = string.format(content, name, returnTip)
         else
-            content = self:GetClientConfigValue(key, 5)
-            content = string.format(content, name)
-        end
-        return string.format(title, name), XUiHelper.ReplaceTextNewLine(content)
-    elseif workType == WorkType.Sale then
-        local title = self:GetClientConfigValue(key, 6)
-        local content
-        if self:IsConsume(floorId, index) then
-            content = self:GetClientConfigValue(key, 7)
-            content = string.format(content, name, name)
-        else
-            content = self:GetClientConfigValue(key, 8)
+            content = self:GetClientConfigValue(key, configIndex + 2)
             content = string.format(content, name)
         end
         return string.format(title, name), XUiHelper.ReplaceTextNewLine(content)
@@ -1356,15 +1516,14 @@ function XSkyTowerControl:IsOfflineBillReady()
     return XTool.IsNumberValid(self._Model:GetOfflineBill()) or XTool.IsNumberValid(self._Model:GetOfflineCharacterLvUpItemCount())
 end
 
----通天塔升级（刷新等级与已解锁产品）
-function XSkyTowerControl:LevelUp(level)
-    self._Model:UpdateSkyTowerLv(level)
+---创建新楼层、刷新相机
+function XSkyTowerControl:BuildFloorOnLevelUp()
     ---实例化新楼层（已预加载）
     local maxFloorId = self._Model:GetMaxFloorId()
     for floorId = 1, maxFloorId do
         if not self:IsExistRoom(floorId) then
             local go = XMVCA.XSkyTower:LoadFloor(floorId)
-            self:GetRoom(floorId):SetGameObject(go)
+            self:CreateRoom(floorId):SetGameObject(go)
         end
     end
     --新楼层创建完成后立即同步镜头范围，避免后续界面事件中断时仍沿用旧高度上限

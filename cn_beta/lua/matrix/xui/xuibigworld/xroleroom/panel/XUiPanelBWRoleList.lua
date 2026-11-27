@@ -19,7 +19,13 @@ function XUiGridBWRoleVTeam:Refresh(id, selectId, pos, index)
     self:SetSelect(id == selectId)
 
     local agency = XMVCA.XBigWorldCharacter
-    self.RImgHeadIcon:SetRawImage(agency:GetSquareHeadIcon(id))
+
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitBigWorldRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, id)
+    else
+        self.RImgHeadIcon:SetRawImage(agency:GetSquareHeadIcon(id))
+    end
+    
     local isInTeam = pos > 0
     self.PanelOrder.gameObject:SetActiveEx(isInTeam)
     self.PanelInTeam.gameObject:SetActiveEx(isInTeam)

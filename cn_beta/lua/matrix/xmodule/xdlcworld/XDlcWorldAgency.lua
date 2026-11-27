@@ -23,12 +23,14 @@ function XDlcWorldAgency:InitEvent()
     CS.StatusSyncFight.XFightDelegate.GetDlcBaseAttrib = Handler(self, self.OnGetDlcBaseAttrib)
     CS.StatusSyncFight.XFightDelegate.GetDlcNpcAttrib = Handler(self, self.OnGetDlcNpcAttrib)
     CS.StatusSyncFight.XFightDelegate.GetWorldNpcBornMagicLevelMap = Handler(self, self.OnGetWorldNpcBornMagicLevelMap)
+    CS.StatusSyncFight.XFightDelegate.GetDlcAttribById = Handler(self, self.OnGetDlcAttribById)
 end
 
 function XDlcWorldAgency:RemoveEvent()
     CS.StatusSyncFight.XFightDelegate.GetDlcBaseAttrib = nil
     CS.StatusSyncFight.XFightDelegate.GetDlcNpcAttrib = nil
     CS.StatusSyncFight.XFightDelegate.GetWorldNpcBornMagicLevelMap = nil
+    CS.StatusSyncFight.XFightDelegate.GetDlcAttribById = nil
 end
 
 -- region World相关
@@ -176,6 +178,39 @@ function XDlcWorldAgency:GetAttributeConfigById(attribId)
     return self._Model:GetAttributeConfigById(attribId)
 end
 
+---@return number 指定Npc指定属性类型（XDlcNpcAttribType枚举值）的基础属性值（属性未设置时返回0）
+function XDlcWorldAgency:GetDlcBaseAttribValue(npcId, attribType)
+    if not attribType then
+        return 0
+    end
+
+    local template = CS.StatusSyncFight.XNpcConfig.GetTemplate(npcId)
+
+    if not template then
+        return 0
+    end
+
+    local attribConfig = self:GetAttributeConfigById(template.AttribId)
+
+    if XTool.IsTableEmpty(attribConfig) then
+        return 0
+    end
+
+    local agency = require("XModule/XBase/XDlcActivityAgency")
+    -- 与XDlcActivityAgency:DlcParseToXAttribs同口径：放大属性乘1000、四舍五入取整
+    local enlargedAttribs = agency:DlcGetEnlargedAttribs() or table.empty
+
+    for attrStr, attrValue in pairs(attribConfig) do
+        if attrValue and XDlcNpcAttribType[attrStr] == attribType then
+            local value = enlargedAttribs[attribType] and attrValue * 1000 or attrValue
+
+            return math.floor(value + 0.5)
+        end
+    end
+
+    return 0
+end
+
 -- endregion
 
 -- region 战斗相关
@@ -311,6 +346,16 @@ function XDlcWorldAgency:OnGetWorldNpcBornMagicLevelMap(worldType, worldNpcData)
     return agency:DlcGetWorldNpcBornMagicLevelMap(worldNpcData)
 end
 
+function XDlcWorldAgency:OnGetDlcAttribById(worldType, attribId)
+    local agency = self:GetAgencyByWorldType(worldType, true)
+
+    if not agency then
+        return self:_OnGetDlcAttribByIdDefault(attribId)
+    end
+
+    return agency:DlcGetAttribById(attribId)
+end
+
 -- endregion
 
 -- region 活动相关
@@ -378,6 +423,12 @@ function XDlcWorldAgency:_OnGetWorldNpcBornMagicLevelMapDefault(worldNpcData)
     local agency = require("XModule/XBase/XDlcActivityAgency")
 
     return agency:DlcGetWorldNpcBornMagicLevelMap(worldNpcData)
+end
+
+function XDlcWorldAgency:_OnGetDlcAttribByIdDefault(attribId)
+    local agency = require("XModule/XBase/XDlcActivityAgency")
+
+    return agency:DlcGetAttribById(attribId)
 end
 
 ---@return XDlcWorld

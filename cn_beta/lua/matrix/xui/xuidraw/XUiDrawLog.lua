@@ -159,11 +159,9 @@ function XUiDrawLog:InitDrawPreview()
             tmpObj.TxtProbability.text = data.ProbShow[i]
         end
     end
-    XScheduleManagerPro.ScheduleNextFrame(self._ForceRebuildCardLayout, self)
-end
-
-function XUiDrawLog:_ForceRebuildCardLayout()
-    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(PanelObj.PanelCardParent)
+    XScheduleManager.ScheduleOnce(function()
+        CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(PanelObj.PanelCardParent);
+    end, 0)
 end
 --endregion
 

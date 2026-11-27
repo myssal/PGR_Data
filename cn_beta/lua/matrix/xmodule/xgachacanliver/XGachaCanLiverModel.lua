@@ -46,16 +46,25 @@ function XGachaCanLiverModel:GetCurActivityId()
 end
 
 function XGachaCanLiverModel:GetCurActivityIsClose()
-    local curActivityId = self:GetCurActivityId()
-    if XTool.IsNumberValid(curActivityId) then
-        local data = self:GetActivityDataById(curActivityId)
+    return self:CheckActivityIsCloseById(self:GetCurActivityId())
+end
 
-        if data then
-            return data.IsClose or false
-        else
-            return not self:CheckActivityIsExist(curActivityId)
-        end
+--- 指定可肝活动是否已关闭（服务端口径：代币兑完+限时卡池全结束+常驻卡池抽完）
+--- 未开启/无数据属合法空态：不在"进行中"列表内视为活动已结束
+---@param id number 可肝Id（GachaCanLiver.tab）
+---@return boolean
+function XGachaCanLiverModel:CheckActivityIsCloseById(id)
+    if not XTool.IsNumberValid(id) then
+        return false
     end
+
+    local data = self:GetActivityDataById(id)
+
+    if data then
+        return data.IsClose or false
+    end
+
+    return not self:CheckActivityIsExist(id)
 end
 
 function XGachaCanLiverModel:GetCurActivityFreeItemIdGainTimes()

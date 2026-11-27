@@ -1,5 +1,6 @@
 ---@class XUiDownloadFashion : XLuaUi
 local XUiDownloadFashion = XLuaUiManager.Register(XLuaUi, "UiDownloadFashion")
+local DOWNLOAD_STATE = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE
 
 local FilterType = {
     All = 0,
@@ -149,10 +150,23 @@ function XUiDownloadFashion:OnToggleSelectAllClick()
 end
 
 function XUiDownloadFashion:OnBtnDownloadClick()
-    -- 只下载未下载完成的ResId
+    local download = function()
+        if not XTool.UObjIsNil(self.GameObject) then
+            self:StartSelectedDownload()
+        end
+    end
+    if XMVCA.XSubPackage:HasDownloadTask() then
+        XUiManager.DialogTip(XUiHelper.GetText("TipTitle"), XUiHelper.GetText("SubpackageDownloadBusyConfirm"), nil, nil, download)
+        return
+    end
+    download()
+end
+
+function XUiDownloadFashion:StartSelectedDownload()
+    -- 只下载尚未满足下载要求的 ResId，COMPLETE 和 EMPTY 不入队。
     local resIds = {}
     for resId, _ in pairs(self._SelectedResIds) do
-        if not XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
+        if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
             table.insert(resIds, resId)
         end
     end
@@ -169,14 +183,9 @@ function XUiDownloadFashion:OnBtnDownloadClick()
     self._DownloadMode = DownloadMode.Res
     self._DownloadSubId = nil
     self:SaveDownloadSession(DownloadMode.Res, 0, resIds)
-    -- 清除涂装分包(Sub=4000)的跳过热更自动补全标记
-    XMVCA.XSubPackage:SetSubPackageSkipAutoComplete(4000, false)
-    -- 加入下载队列
-    for _, resId in ipairs(resIds) do
-        XMVCA.XSubPackage:AddResToDownload(resId)
-    end
     self._IsDownloading = true
     self._DownloadingResIds = resIds
+    XMVCA.XSubPackage:StartSubpackageDownloadByUser(self:GetFashionSubId(), resIds)
     self:ClearSelection()
     self:RefreshGridDataOnly()
     self:UpdatePanelState()
@@ -226,7 +235,7 @@ function XUiDownloadFashion:OnBtnContinueClick()
     end
     -- Res模式：维持原行为
     for _, resId in ipairs(self._DownloadingResIds or {}) do
-        if not XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
+        if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
             XMVCA.XSubPackage:AddResToDownload(resId)
         end
     end
@@ -260,29 +269,15 @@ function XUiDownloadFashion:OnBtnPauseClick()
         return
     end
     -- 有异步下载中的res，走正常暂停流程 + 遮罩
-    XMVCA.XSubPackage:PauseResListDownload(self._DownloadingResIds)
     self._IsPausing = true
+    XMVCA.XSubPackage:PauseResListDownload(self._DownloadingResIds)
     self:UpdateDownloadBtnState()
 end
 
 function XUiDownloadFashion:OnBtnCancelDownloadClick()
-    -- Sub 模式：暂停整个 Sub
-    if self._DownloadMode == DownloadMode.Sub and self._DownloadSubId then
-        local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(self._DownloadSubId)
-        if flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.QUEUED then
-            XMVCA.XSubPackage:ProcessPrepare(self._DownloadSubId)
-        elseif flowState ~= XEnumConst.SUBPACKAGE.FLOW_STATE.NONE then
-            XMVCA.XSubPackage:PauseDownload(self._DownloadSubId)
-        end
-    end
-    -- Res 模式 或 Sub 模式兜底：暂停所有管理中的 Res
-    if not XTool.IsTableEmpty(self._DownloadingResIds) then
-        XMVCA.XSubPackage:PauseResListDownload(self._DownloadingResIds)
-    end
+    XMVCA.XSubPackage:CancelSubpackageDownloadByUser(self._DownloadSubId or self:GetFashionSubId(), self._DownloadingResIds)
 
     -- 清除下载状态，回到选择模式
-    -- 对涂装分包(Sub=4000)打跳过热更自动补全标记
-    XMVCA.XSubPackage:SetSubPackageSkipAutoComplete(4000, true)
     self:ClearDownloadSession()
     self._IsDownloading = false
     self._IsPaused = false
@@ -340,12 +335,13 @@ function XUiDownloadFashion:GetFashionDownloadList()
         local fashionId = config.FashionId
         local resId = config.ResId
 
-        -- NotShow=1 的涂装不在此界面展示
-        if config.NotShow then goto continue end
+        -- 人工控制NotShow=1的涂装不在此界面展示。
+        local control = XMVCA.XSubPackage:GetFashionDownloadDetailControl(fashionId)
+        if control and control.NotShow then goto continue end
 
         if XDataCenter.FashionManager.IsFashionInTime(fashionId) then
             local isOwn = XDataCenter.FashionManager.CheckHasFashion(fashionId)
-            local isDownloaded = XMVCA.XSubPackage:CheckResDownloadComplete(resId)
+            local isDownloadSatisfied = XMVCA.XSubPackage:CheckResDownloadSatisfied(resId)
             local isDownloading = self:_CheckResDownloading(resId)
 
             -- 双筛选交集：拥有组 AND 下载状态组
@@ -360,9 +356,9 @@ function XUiDownloadFashion:GetFashionDownloadList()
 
             local passDownload = false
             if self._DownloadFilterType == DownloadFilterType.UnDownload then
-                passDownload = not isDownloaded  -- 未下载 + 下载中
+                passDownload = not isDownloadSatisfied  -- 未下载 + 下载中
             elseif self._DownloadFilterType == DownloadFilterType.Download then
-                passDownload = isDownloaded
+                passDownload = isDownloadSatisfied
             end
 
             if passOwnership and passDownload then
@@ -371,7 +367,7 @@ function XUiDownloadFashion:GetFashionDownloadList()
                     FashionId = fashionId,
                     ResId = resId,
                     IsOwn = isOwn,
-                    IsDownloaded = isDownloaded,
+                    IsDownloaded = isDownloadSatisfied,
                     IsDownloading = isDownloading,
                     CharacterId = template and template.CharacterId or 0,
                     Name = template and template.Name or "",
@@ -429,16 +425,19 @@ end
 function XUiDownloadFashion:UpdateBottomBtnState()
     -- 分别收集未下载和已下载的resId，再用跨resId去重方式计算大小
     local downloadResIds = {}
+    local downloadResIdList = {}
     local uninstallResIds = {}
     for resId, _ in pairs(self._SelectedResIds) do
         if XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
             uninstallResIds[resId] = true
-        else
+        elseif not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
             downloadResIds[resId] = true
+            table.insert(downloadResIdList, resId)
         end
     end
 
-    local downloadSize = XMVCA.XSubPackage:GetResListTotalSize(downloadResIds)
+    local sizeInfo = XMVCA.XSubPackage:CreateResListSizeInfo(downloadResIdList)
+    local downloadSize = sizeInfo.TotalSize - XMVCA.XSubPackage:GetSizeInfoDownloadSize(sizeInfo)
     local uninstallSize = XMVCA.XSubPackage:GetResListTotalSize(uninstallResIds)
 
     local downloadMB = string.format("%.1fMB", downloadSize / 1024 / 1024)
@@ -500,9 +499,9 @@ end
 function XUiDownloadFashion:OnSubpackagePrepareOrStart(subpackageId)
     -- 已在 Sub 模式且是同一个 sub，不重复处理
     if self._DownloadMode == DownloadMode.Sub and self._DownloadSubId == subpackageId then
-        -- 但如果从暂停恢复（Prepare→Active），更新暂停态
-        local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(subpackageId)
-        if flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.ACTIVE or flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.QUEUED then
+        -- 整包重新排队或开始下载时，刷新按钮。
+        local subState = XMVCA.XSubPackage:GetSubpackageItem(subpackageId):GetState()
+        if subState == DOWNLOAD_STATE.DOWNLOADING or subState == DOWNLOAD_STATE.PREPARE_DOWNLOAD then
             self._IsPaused = false
             self._IsPausing = false
             self:UpdateDownloadBtnState()
@@ -532,11 +531,11 @@ function XUiDownloadFashion:OnSubpackagePrepareOrStart(subpackageId)
     end
 
     if hasOverlap then
-        -- 只有 Sub 真正被 AddToDownload 入队（ACTIVE/QUEUED）时才接管
+        -- 只有整包已经排队或开始下载才接管。
         -- Res 级 PrepareDownload 触发的 EVENT_SUBPACKAGE_PREPARE 不应导致模式切换
-        local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(subpackageId)
-        if flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.ACTIVE
-            or flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.QUEUED then
+        local subState = XMVCA.XSubPackage:GetSubpackageItem(subpackageId):GetState()
+        if subState == DOWNLOAD_STATE.DOWNLOADING
+            or subState == DOWNLOAD_STATE.PREPARE_DOWNLOAD then
             self:TryEnterSubMode(subpackageId)
         end
     end
@@ -577,16 +576,17 @@ end
 --- [F6] Sub 模式暂停
 function XUiDownloadFashion:PauseSubMode()
     local subId = self._DownloadSubId
-    local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(subId)
+    local subState = XMVCA.XSubPackage:GetSubpackageItem(subId):GetState()
 
-    if flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.QUEUED then
-        XMVCA.XSubPackage:ProcessPrepare(subId)
+    if subState == DOWNLOAD_STATE.PREPARE_DOWNLOAD then
+        XMVCA.XSubPackage:ProcessSubpackagePrepare(subId)
         XMVCA.XSubPackage:PauseResListDownload(self._DownloadingResIds)
-    elseif flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.ACTIVE or flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.PAUSING then
-        XMVCA.XSubPackage:PauseDownload(subId)
+    elseif subState == DOWNLOAD_STATE.DOWNLOADING or subState == DOWNLOAD_STATE.PAUSING then
+        XMVCA.XSubPackage:PauseSubpackageDownload(subId)
     end
 
     self._IsPaused = true
+    self._IsPausing = XMVCA.XSubPackage:GetSubpackageItem(subId):GetState() == DOWNLOAD_STATE.PAUSING
     self:SaveDownloadSession(DownloadMode.Sub, subId, self._DownloadingResIds)
     self:UpdateDownloadBtnState()
 end
@@ -595,7 +595,7 @@ end
 function XUiDownloadFashion:ContinueSubMode()
     local subId = self._DownloadSubId
     -- [F5] 显式 Sub 级继续，传 true 恢复 PAUSE Res
-    XMVCA.XSubPackage:AddToDownload(subId, true)
+    XMVCA.XSubPackage:StartSubpackageDownloadByUser(subId)
     self._IsPaused = false
     self._IsPausing = false
     self:SaveDownloadSession(DownloadMode.Sub, subId, self._DownloadingResIds)
@@ -730,14 +730,14 @@ function XUiDownloadFashion:_TryRestoreFromSession(session)
     -- ========== Sub 模式恢复优先 ==========
     if session.Mode == DownloadMode.Sub and session.SubId and session.SubId > 0 then
         local subId = session.SubId
-        local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(subId)
-        local isActivated = XMVCA.XSubPackage:IsSubpackageActivated(subId)
+        local subItem = XMVCA.XSubPackage:GetSubpackageItem(subId)
+        local subState = subItem:GetState()
 
         -- 全量集合重算（不依赖缓存中的 ResIds）
         local fullResIds = self:GetFashionSubResIds(subId)
         local allComplete = true
         for _, resId in ipairs(fullResIds) do
-            if not XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
+            if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
                 allComplete = false
                 break
             end
@@ -747,19 +747,9 @@ function XUiDownloadFashion:_TryRestoreFromSession(session)
             return false
         end
 
-        -- 判断是否应恢复Sub下载模式：
-        -- 1. flowState ~= NONE: Sub 正在运行时管线中（ACTIVE/QUEUED/PAUSING）
-        -- 2. Sub 实体状态为 PAUSE/DOWNLOADING/PREPARE_DOWNLOAD 且未 finished: Sub 曾下载过但当前未在管线中（如暂停后）
-        -- 不再仅凭 isActivated 持久化标记恢复，避免历史残留标记导致每次重启错误恢复
+        -- 会话保留整包选择；当前任务已停止时，仅恢复尚未完成的暂停会话。
         local isFinished = XMVCA.XSubPackage:IsSubpackageFinished(subId)
-        local subItem = XMVCA.XSubPackage:GetSubpackageItem(subId)
-        local subState = subItem and subItem:GetState()
-        local isSubInProgress = subState == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE
-            or subState == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING
-            or subState == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD
-
-        local shouldRestore = flowState ~= XEnumConst.SUBPACKAGE.FLOW_STATE.NONE
-            or (isSubInProgress and not isFinished and not allComplete)
+        local shouldRestore = subItem:HasDownloadTask() or subState == DOWNLOAD_STATE.PAUSE and not isFinished
 
         if shouldRestore then
             self._DownloadMode = DownloadMode.Sub
@@ -767,12 +757,12 @@ function XUiDownloadFashion:_TryRestoreFromSession(session)
             self._IsDownloading = true
             self._DownloadingResIds = fullResIds
 
-            if flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.ACTIVE then
+            if subState == DOWNLOAD_STATE.DOWNLOADING then
                 self._IsPaused = false
                 self._IsPausing = false
             else
                 self._IsPaused = true
-                self._IsPausing = false
+                self._IsPausing = subState == DOWNLOAD_STATE.PAUSING
             end
             return true
         end
@@ -789,7 +779,7 @@ function XUiDownloadFashion:_TryRestoreFromSession(session)
         local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
         if resItem then
             local state = resItem:GetState()
-            if state ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+            if not resItem:IsDownloadSatisfied()
                 and state ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.UNINSTALLED then
                 table.insert(needDownloadResIds, resId)
             end
@@ -889,7 +879,7 @@ function XUiDownloadFashion:CheckDownloadComplete()
     end
 
     for _, resId in ipairs(self._DownloadingResIds) do
-        if not XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
+        if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
             return
         end
     end
@@ -959,29 +949,29 @@ function XUiDownloadFashion:TryRestoreSubModeFromMainWithoutSession()
 
     local allComplete = true
     for _, resId in ipairs(fullResIds) do
-        if not XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
+        if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
             allComplete = false
             break
         end
     end
     if allComplete then return false end
 
-    local FLOW = XEnumConst.SUBPACKAGE.FLOW_STATE
-    local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(subId)
+    local subItem = XMVCA.XSubPackage:GetSubpackageItem(subId)
+    local subState = subItem:GetState()
 
-    -- 仅当 Sub 当前在下载管线中（ACTIVE/QUEUED/PAUSING）才接管，不依赖持久化标记
-    if flowState ~= FLOW.NONE then
+    -- 无会话时只接管当前整包任务，历史下载意图不代表正在下载。
+    if subItem:HasDownloadTask() then
         self._DownloadMode = DownloadMode.Sub
         self._DownloadSubId = subId
         self._IsDownloading = true
         self._DownloadingResIds = fullResIds
 
-        if flowState == FLOW.ACTIVE or flowState == FLOW.QUEUED then
+        if subState == DOWNLOAD_STATE.DOWNLOADING or subState == DOWNLOAD_STATE.PREPARE_DOWNLOAD then
             self._IsPaused = false
             self._IsPausing = false
         else
             self._IsPaused = true
-            self._IsPausing = false
+            self._IsPausing = subState == DOWNLOAD_STATE.PAUSING
         end
 
         self:SaveDownloadSession(DownloadMode.Sub, subId, fullResIds)
@@ -1005,11 +995,8 @@ function XUiDownloadFashion:GetTakeoverSubId()
     end
     local subId = subIds[1]
 
-    -- 仅看运行时状态：Sub 在下载管线中才接管
-    -- 持久化 Active 标记不触发接管，避免历史标记覆盖用户的 Res 部分选择意图
-    -- （重启恢复由 _TryRestoreFromSession 的 Sub 模式分支处理，不依赖此处）
-    local FLOW = XEnumConst.SUBPACKAGE.FLOW_STATE
-    if XMVCA.XSubPackage:GetSubpackageFlowState(subId) ~= FLOW.NONE then
+    -- 只有整包任务才能接管，持久化选择不能覆盖当前Res会话。
+    if XMVCA.XSubPackage:GetSubpackageItem(subId):HasDownloadTask() then
         return subId
     end
     return nil
@@ -1025,9 +1012,9 @@ function XUiDownloadFashion:TryEnterSubMode(subpackageId)
     self._DownloadingResIds = self:GetFashionSubResIds(subpackageId)
     self:SaveDownloadSession(DownloadMode.Sub, subpackageId, self._DownloadingResIds)
 
-    -- [F5] Sub 已在 Active 时，自动恢复 PAUSE 资源
-    local flowState = XMVCA.XSubPackage:GetSubpackageFlowState(subpackageId)
-    if flowState == XEnumConst.SUBPACKAGE.FLOW_STATE.ACTIVE then
+    -- 整包正在下载时，恢复其中暂停的Res。
+    local subState = XMVCA.XSubPackage:GetSubpackageItem(subpackageId):GetState()
+    if subState == DOWNLOAD_STATE.DOWNLOADING then
         for _, resId in ipairs(self._DownloadingResIds) do
             local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
             if resItem and resItem:IsPause() then

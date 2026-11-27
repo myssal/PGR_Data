@@ -3,9 +3,11 @@ local XDynamicTableFixed3D = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTabl
 -- Parent是CharacterSystem
 ---@class XUiPanelModelV2P6 XUiPanelModelV2P6
 ---@field _Control XCharacterControl
+---@field SssBallAvatarAnchor UnityEngine.Transform|nil @SSS+小珠的3D空锚点:由本模型在 OnDynamicTableEvent 从 grid 直取,供 UI 层头像奖励面板(XPanelQualityWholeV2P6)逐帧同步世界坐标
 local XUiPanelModelV2P6 = XClass(XUiNode, "XUiPanelModelV2P6")
 local XUiGridSkillEffectBall3D = require("XUi/XUiCharacterV2P6/Grid/XUiGridSkillEffectBall3D")
 local XModelHX = require("XModule/XModel/XModelHX")
+local XUiPanelQualityFullReward = require("XUi/XUiCharacterV2P6/Grid/XUiPanelQualityFullReward")
 
 local BtnNodeName = "BtnNodeName"
 local BtnDropName = "BtnDropName"
@@ -13,9 +15,10 @@ local BtnDropName = "BtnDropName"
 function XUiPanelModelV2P6:OnStart()
     self.SeleQuality = nil
     self.BigBallGridDic = {}
+    self.SssBallAvatarAnchor = nil
     self.NodeAllTagsDic = {}    --每次切换球都要刷新
     self.TagBtnSkillEventDic = {} --记录是否注册过bubble里的skillBtn事件，每次切换球都要刷新
-    
+
     self:InitCamera()
 end
 
@@ -387,6 +390,9 @@ function XUiPanelModelV2P6:OpenBigEffectBall(quality)
         local bigBallTrans = self.PanelEffectBallBig:FindTransform("EffectBallBig".. i)
         bigBallTrans.gameObject:SetActiveEx(quality == i)
     end
+    -- 完整奖励面板与球 UI 平级(不是球节点的后代),只按"当前品质为最高 + 有配置"自行判定,与球的激活态、球节点是否建好都无关
+    -- 此处的调用只是共用同一个"当前展示品质"刷新时机,不构成对球逻辑的依赖
+    self:RefreshBigBallFullReward(quality)
 end
 
 -- single界面大球特效相关
@@ -461,6 +467,57 @@ function XUiPanelModelV2P6:RefreshBigBallEffect(quality, isActive, isEvo)
     self:LoadQualityEffectIcon(obj.EffectBallBig, quality)
 end
 
+-- 进化内部的完整奖励信息:与大球节点平级(同挂 PanelBigBall 下),按「当前品质是最高 + 该角色有进化头像奖励配置 + 大球2D容器已激活」判定显示
+-- 与球节点逻辑互相独立:不读3D球实体/单颗球节点的激活态,也不依赖球节点是否建好;球的显隐只影响本函数被调用的时机
+-- 调用时机:当前展示品质的刷新点(OpenBigEffectBall)与球重新激活后(SetPanelEffectBallBigActive(true) → RefreshBigBallRewardPanel)
+---@param quality number 当前展示品质
+function XUiPanelModelV2P6:RefreshBigBallFullReward(quality)
+    local character = self.Parent.CurCharacter
+    local maxQuality = XMVCA.XCharacter:GetCharMaxQuality(character.Id)
+    local hasCfg = XMVCA.XHeadPortrait:GetTableEvolutionHeadPortraitLinkById(character.Id, true) ~= nil
+    local hasRef = not XTool.UObjIsNil(self.PanelFullReward)
+    -- 面板挂在大球2D容器 PanelBigBall 下:容器(及其祖先)未激活时(进化详情等只展示3D球的场景)不能打开,
+    -- 否则 Open 态 XUiNode 挂在 inactive 祖先下会触发框架报错;回到单球视图后由刷新链重新同步
+    local isContainerActive = not XTool.UObjIsNil(self.PanelBigBall) and self.PanelBigBall.gameObject.activeInHierarchy
+    -- 尚未选中品质(单球界面 OnEnable 先于 Refresh,此时 SeleQuality 为 nil)算不满足,一并收起
+    local isShow = quality ~= nil and quality >= maxQuality and hasCfg and isContainerActive
+
+    if not isShow then
+        -- 不满足显示条件(非最高品质 / 无配置 / 未选中品质 / 大球2D容器隐藏)时对称收起:实例已建走 Close,
+        -- 实例尚未建(本次进入从未显示过)时直接写节点显隐,否则节点停在预制默认态
+        if self.PanelQualityFullReward then
+            self.PanelQualityFullReward:Close()
+        elseif hasRef then
+            self.PanelFullReward.gameObject:SetActiveEx(false)
+        end
+        return
+    end
+
+    if not self.PanelQualityFullReward then
+        -- 引用挂在模型节点(3D镜头)的UiObject上,是全品质球共用的一个引用:引用缺席时无从显示
+        if not hasRef then
+            return
+        end
+        ---@type XUiPanelQualityFullReward
+        self.PanelQualityFullReward = XUiPanelQualityFullReward.New(self.PanelFullReward, self)
+    end
+
+    self.PanelQualityFullReward:Open()
+    self.PanelQualityFullReward:Refresh(character.Id)
+end
+
+-- 收起大球内部的完整奖励面板(离开单球展示、大球实体隐藏时调用)
+function XUiPanelModelV2P6:CloseBigBallRewardPanel()
+    if self.PanelQualityFullReward then
+        self.PanelQualityFullReward:Close()
+    end
+end
+
+-- 重新同步大球内部的完整奖励面板(球重新激活时调用:概览关回单球视图只重新激活大球,不走刷新链)
+function XUiPanelModelV2P6:RefreshBigBallRewardPanel()
+    self:RefreshBigBallFullReward(self.SeleQuality)
+end
+
 --region 动态列表相关
 function XUiPanelModelV2P6:SetDynamicTableClickCb(cb)
     self.OnSelectCb = cb
@@ -490,6 +547,11 @@ function XUiPanelModelV2P6:OnDynamicTableEvent(event, index, grid)
         local curQuality = self.InitQuality + index - 1 
         local characterId = self.Parent.CurCharacter.Id
         grid:Refresh(characterId, curQuality)
+
+        -- SSS+ 球是3D空锚点宿主:模型经回调参数 grid 直取其锚点(球侧不向上找),供 UI 层头像奖励面板逐帧同步世界坐标
+        if not XTool.UObjIsNil(grid.PanelAvatarReward) and curQuality >= XMVCA.XCharacter:GetCharMaxQuality(characterId) then
+            self.SssBallAvatarAnchor = grid.PanelAvatarReward.transform
+        end
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
         local curSelectQuality = self.DynamicTable3D.DataSource[index].Quality
         self:SetSelectQuality(curSelectQuality)
@@ -567,6 +629,14 @@ end
 -- 只打开特效球
 function XUiPanelModelV2P6:SetPanelEffectBallBigActive(flag)
     self.PanelEffectBallBig.gameObject:SetActiveEx(flag)
+
+    -- 大球实体是裸 SetActiveEx 隐显(不走 XUiNode 级联),内部的完整奖励面板必须在显隐两侧各自同步:
+    -- 隐藏侧不收掉面板 → 面板 _IsNodeShow 仍为 true,重新激活时被级联重 Enable 会报"未激活的父节点"
+    if flag then
+        self:RefreshBigBallRewardPanel()
+    else
+        self:CloseBigBallRewardPanel()
+    end
 end
 
 function XUiPanelModelV2P6:LoadQualityEffectIcon(transform, quality)

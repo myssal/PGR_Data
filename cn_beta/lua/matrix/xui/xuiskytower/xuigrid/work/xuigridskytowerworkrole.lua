@@ -8,6 +8,7 @@ function XUiGridSkyTowerWorkRole:OnStart(onClick)
     self._OnClick = onClick
     ---@type UiObject[] 技能加成文本复用池
     self._GridSkillList = {}
+    self.GridSkill.gameObject:SetActiveEx(false)
     self:RegisterUiEvents()
 end
 --endregion
@@ -43,15 +44,22 @@ end
 function XUiGridSkyTowerWorkRole:RefreshAddition()
     local list = self._SkillDescList or table.empty
     local hasEffective = false
-    XUiHelper.RefreshUiObjectList(self._GridSkillList, self.PanelSkill, self.GridSkill, #list, function(index, grid)
+    for index = 1, #list do
+        local grid = self._GridSkillList[index]
+        if not grid then
+            local ui = XUiHelper.Instantiate(self.GridSkill, self.PanelSkill)
+            grid = XTool.InitUiObjectByUi({}, ui)
+            grid.TxtSkill.requestImage = XMVCA.XSkyTower.RichTextImageCallBack
+            self._GridSkillList[index] = grid
+        end
         local item = list[index]
         hasEffective = hasEffective or item.IsEffective
+        grid.GameObject:SetActiveEx(true)
         grid.TxtPercent.gameObject:SetActiveEx(false)
-        grid.TxtSkill.requestImage = XMVCA.XSkyTower.RichTextImageCallBack
         grid.TxtSkill.text = self._Control:GetCharacterSkillDesc(item.SkillId)
         grid.TxtSkill.color = XUiHelper.Hexcolor2Color(self._Control:GetClientConfigValue("SkillEffectiveColor", item.IsEffective and 1 or 2))
         grid.ImgIcon:SetSprite(self._Control:GetClientConfigValue("SkillTypeIcon", item.IconType))
-    end)
+    end
     self.ImgUpgrade.gameObject:SetActiveEx(hasEffective)
 end
 

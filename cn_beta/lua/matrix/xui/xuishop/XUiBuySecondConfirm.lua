@@ -1,4 +1,18 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+
+-- 二次确认弹窗只做展示：命中类型的商品点击不跳详情
+-- 判定用 XRewardManager.XRewardType（取 GoodsShowParams.RewardType，与 XUiGridCommon 跳转分流同字段），不是道具 ItemType
+-- 现状在代码里按类型屏蔽；后续可改为独立小表（RewardType → 是否禁止跳转），表内取值同样是 XRewardType
+local NO_JUMP_REWARD_TYPES = {
+    [XRewardManager.XRewardType.Background] = true,   -- 场景
+    [XRewardManager.XRewardType.MainUiSkin] = true,   -- 主界面UI皮肤
+}
+
+-- ProxyClickFunc 返回 false 时 XUiGridCommon 不再走默认跳转分发
+local function ForbidGridClickJump()
+    return false
+end
+
 local XUiBuySecondConfirm = XLuaUiManager.Register(XLuaUi, "UiBuySecondConfirm")
 
 function XUiBuySecondConfirm:OnAwake()
@@ -37,6 +51,16 @@ function XUiBuySecondConfirm:RefreshUi()
     self.TxtTargetName.text = XDataCenter.ItemManager.GetItemName(self.TargetId)
     -- 购买的商品图标
     self.Grid:Refresh(self.TargetId)
+    self:RefreshGridClick()
+end
+
+function XUiBuySecondConfirm:RefreshGridClick()
+    local rewardType = self.Grid.GoodsShowParams.RewardType
+    if NO_JUMP_REWARD_TYPES[rewardType] then
+        self.Grid:SetProxyClickFunc(ForbidGridClickJump)
+        return
+    end
+    self.Grid:SetProxyClickFunc(nil)
 end
 
 function XUiBuySecondConfirm:AddOnClickListener()

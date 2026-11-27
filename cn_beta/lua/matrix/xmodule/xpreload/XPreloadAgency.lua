@@ -14,16 +14,16 @@ local CsTool = CS.XTool
 local CsApplication = CS.XApplication
 local UnityApplication = CS.UnityEngine.Application
 local UnityRuntimePlatform = CS.UnityEngine.RuntimePlatform
--- local CSPlayerPrefs = CS.UnityEngine.PlayerPrefs
+-- local CSPlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 local DownloadType = DOWNLOAD_SOURCE.PRELOAD
 -- local DOWNLOADING = false
 
-local SingleThread = 1 --单线程数量
-local MultiThread = 5 --多线程数量
+local SingleThread = 3 --单线程数量
+local MultiThread = 10 --多线程数量
 local IsNewDownload = true      -- 是否是新版预下载
 
 local State = XEnumConst.Preload.State
-local CSXMTDownloadTaskGroupState = XTool.GetDownloadStateEnum()
+local CSDownloadTaskGroupState = XTool.GetDownloadStateEnum()
 local XLaunchPreloadModuleCls = require("XLaunchPreloadModule")
 
 ---@class XPreloadAgency : XAgency
@@ -133,7 +133,7 @@ function XPreloadAgency:InitEvent()
     XEventManager.AddEventListener(XEventId.EVENT_LOGIN_UI_OPEN, self.OnLoginUiOpenHandler, self)
     XEventManager.AddEventListener(XEventId.EVENT_MAINUI_ENABLE, self.OnMainUiEnableHandler, self)
 
-    if self._CurTaskGroup and self._CurTaskGroup.State == CSXMTDownloadTaskGroupState.Downloading then --这里是断线重连回到登录界面可能导致的
+    if self._CurTaskGroup and self._CurTaskGroup.State == CSDownloadTaskGroupState.Downloading then --这里是断线重连回到登录界面可能导致的
         self:RemoveProgressTimer()
         self:AddProgressTimer()
     end
@@ -256,6 +256,8 @@ function XPreloadAgency:GetRecordDict()
         dict.file_count = 0
     end
     dict.file_size = self._CurDownloadSize
+    dict.cur_version = self:GetLocalDocVersion()
+    dict.target_version = self:GetPreloadVersion()
     return dict
 end
 
@@ -587,6 +589,7 @@ function XPreloadAgency:ResolvePreloadIndex()
                 self._AllDownloadSize = self._AllDownloadSize + patchInfo.Size
             end
             self._AllDownloadSizeMB = self._AllDownloadSize / 1024 / 1024
+            self._Model:SetDownloadSizeCache(self._AllDownloadSize)
 
             CsLog.Debug(string.format("[Preload] 预下载资源总数: %s (%sMB)", self._AllDownloadCount, self._AllDownloadSizeMB))
             -- 无需解析本地包体里有没有, preloadIndex已经过滤下个版本进包的资源了
@@ -757,7 +760,7 @@ function XPreloadAgency:ResumeDownload()
     self:SetStatus(State.Downloading)
     if self._CurDownloader then
         local state = self._CurTaskGroup.State
-        if state == CSXMTDownloadTaskGroupState.CompleteError then
+        if state == CSDownloadTaskGroupState.CompleteError then
             self._CurDownloader:SetFailedTaskGroupMethod(1) --重试
         else
             self._CurDownloader:StartAll()
@@ -782,8 +785,12 @@ function XPreloadAgency:PreloadComplete()
     self:ClearAllDownload()
 
     local costTime = self:CostTimer()
-    CsLog.Debug(string.format("[Preload] 预下载完成, 耗时: %s 秒", tostring(costTime)))
+    dict.costTime = costTime
+    local downloadSize = self._Model:GetDownloadSizeCache()
+    dict.downloadSize = downloadSize
     CS.XRecord.Record(dict, "88803", "PreloadComplete") --预下载完成埋点
+
+    CsLog.Debug(string.format("[Preload] 预下载完成, 耗时: %s 秒", tostring(costTime)))
 end
 
 function XPreloadAgency:Print()
@@ -820,7 +827,7 @@ function XPreloadAgency:MultiThreadDownload()
 
     self._CurDownloader = XTool.CreateDownloadManager()
     self._CurDownloader:SetThreadNumber(self._CurDownloadThreadCount) --先设置一次线程数量
-    self._CurTaskGroup = XTool.CreateDownloadTaskGroup(1, true)
+    self._CurTaskGroup = XTool.CreateDownloadTaskGroup(1)
     self._CurTaskGroup.NotifyStateChanged = self._OnDownloadStateUpdate
     --self._CurTaskGroup.NotifyProgressChanged = self._OnDownloadProgressUpdate --使用定时器
 
@@ -875,15 +882,15 @@ end
 function XPreloadAgency:DownloadStateUpdate()
     local state = self._CurTaskGroup.State
     XLog.Error("下载器刷新: " .. tostring(state))
-    if state == CSXMTDownloadTaskGroupState.Registered then --暂停后会回到这个状态
+    if state == CSDownloadTaskGroupState.Registered then --暂停后会回到这个状态
         self:RemoveProgressTimer()
         self:CheckPauseStatus()
-    elseif state == CSXMTDownloadTaskGroupState.Downloading then --下载中
+    elseif state == CSDownloadTaskGroupState.Downloading then --下载中
         self:AddProgressTimer()
-    elseif state == CSXMTDownloadTaskGroupState.Complete then --下载完成
+    elseif state == CSDownloadTaskGroupState.Complete then --下载完成
         self:RemoveProgressTimer()
         self:PreloadComplete()
-    elseif state == CSXMTDownloadTaskGroupState.CompleteError then --下载完成但是存在失败文件
+    elseif state == CSDownloadTaskGroupState.CompleteError then --下载完成但是存在失败文件
         self:RemoveProgressTimer()
         self:PreloadCompleteWithError()
     end

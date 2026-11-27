@@ -174,6 +174,14 @@ function XUiPanelFavorabilityAction:OnActionClick(clickAction, grid, index)
 
         self._ActionClickTimer = XScheduleManager.ScheduleNextFrame(function()
             self.UiRoot.SignBoard:ForcePlayCross(clickAction.config.SignBoardActionId, self.Parent.CvType, true)
+            if XMVCA.XFavorability:GetSignBoardSpecialActionConfig(clickAction.config.SignBoardActionId) then
+                local roleModel = self.UiRoot:GetRoleModel()
+                local dict = {}
+                dict["fashion_id"] = roleModel.NowFashionId
+                dict["action_id"] = clickAction.config.SignBoardActionId
+                dict["role_id"] = XPlayer.Id
+                CS.XRecord.Record(dict, "1000055", "SignBoardSpecialInteraction")
+            end
             --self.UiRoot.SignBoard:ForcePlay(clickAction.SignBoardActionId, self.Parent.CvType, true)
             self.CurrentPlayAction = clickAction
             self.CurrentPlayAction.Index = index
@@ -234,13 +242,17 @@ function XUiPanelFavorabilityAction:OnActionClick(clickAction, grid, index)
             self.UiRoot.FavorabilityCG:PlayCG(videoId)
         end
     else
-        local tipText = clickAction.config.ConditionDescript
-        for _, conditionId in pairs(clickAction.config.UnlockCondition) do
+        local config = clickAction.config
+        local conditionTexts = {}
+        for _, conditionId in pairs(config.UnlockCondition) do
             local desc = XConditionManager.GetConditionDescById(conditionId)
-            if desc then
-                tipText = desc
-                break
+            if not string.IsNilOrEmpty(desc) then
+                conditionTexts[#conditionTexts + 1] = desc
             end
+        end
+        local tipText = table.concat(conditionTexts, " & ")
+        if string.IsNilOrEmpty(tipText) then
+            tipText = config.ConditionDescript
         end
         XUiManager.TipMsg(tipText)
     end

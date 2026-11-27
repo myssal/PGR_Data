@@ -19,6 +19,7 @@ function XUiGridSkyTowerTask:ResetData(data, taskType)
         return
     end
     self.GameObject:SetActiveEx(true)
+    self:ResetGridEnableAnimation()
     self.Data = data
     self.TaskType = taskType
     self.TaskConfig = XDataCenter.TaskManager.GetTaskTemplate(self.Data.Id)
@@ -27,6 +28,23 @@ function XUiGridSkyTowerTask:ResetData(data, taskType)
     self:RefreshState()     -- 状态
     self:RefreshReward()    -- 奖励
     self:RefreshProcess()   -- 进度
+end
+
+function XUiGridSkyTowerTask:DoBeforeGridEnableAnimPlay()
+    if not self._IsGridEnableReset then
+        self:StopAnimation("GridEnable", true, false)
+    end
+    self._IsGridEnableReset = false
+    self.PanelAnimationGroup.alpha = 0
+end
+
+function XUiGridSkyTowerTask:ResetGridEnableAnimation()
+    if self._IsGridEnableReset then
+        return
+    end
+    self:StopAnimation("GridEnable", true, false)
+    self:ForceSkipToEndAnimation("GridEnable")
+    self._IsGridEnableReset = self.GameObject.activeInHierarchy
 end
 
 -- Ui刷新相关

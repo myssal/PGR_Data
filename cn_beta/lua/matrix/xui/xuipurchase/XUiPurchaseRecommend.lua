@@ -9,7 +9,8 @@ local RecommendUiProxy = {
     [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.Luna)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendLuna"),
     [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.CompanyPackage)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendCompanyPackage"),
     [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.ComboPackage)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendComboPackage/XUiPanelRecommendComboPackage"),
-    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.DynamicFace)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendDynamicFace")
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.DynamicFace)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendDynamicFace"),
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.SeasonCard)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendSeasonCard"), -- 国服季卡推荐位
 }
 
 function XUiRecommendGrid:Ctor(ui)
@@ -19,7 +20,7 @@ function XUiRecommendGrid:Ctor(ui)
 end
 
 ---@param data XPurchaseRecommend
-function XUiRecommendGrid:SetData(data, skipFunc, buyFinished)
+function XUiRecommendGrid:SetData(data, skipFunc, buyFinished, rootUi)
     self:SetUiProxy(data:GetPurchasePackageId())
     local go
     if self.Transform.childCount > 0 then
@@ -28,6 +29,7 @@ function XUiRecommendGrid:SetData(data, skipFunc, buyFinished)
         go = self.GameObject:LoadPrefab(data:GetAssetPath())
     end
     self.UiPanelRecommend:SetUi(go)
+    self.UiPanelRecommend.RootUi = rootUi
     self.UiPanelRecommend:SetData(data, skipFunc, buyFinished)
 end
 
@@ -125,7 +127,15 @@ function XUiPurchaseRecommend:UpdateRecommend(uiType, childTabIndex)
         end
 
         uiObject:GetObject("StateControl"):ChangeState(stateName)
-        
+
+        local bannerUrl = recommend:GetBannerAssetUrl()
+        if string.IsNilOrEmpty(bannerUrl) then
+            button:SetRawImageVisible(false)
+        else
+            button:SetRawImage(bannerUrl)
+            button:SetRawImageVisible(true)
+        end
+
         button:ShowReddot(recommend:GetIsShowRedPoint())
         table.insert(btns, button)
     end)
@@ -164,7 +174,7 @@ function XUiPurchaseRecommend:OnDynamicTableEvent(event, index, grid)
                 return
             end
             self:OnRefresh()
-        end)
+        end, self.RootUi)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_TWEEN_OVER then
         if self.DynamicTable:GetTweenIndex() == self.CurrentIndex - 1 then
             return
@@ -196,6 +206,11 @@ function XUiPurchaseRecommend:OnBtnTabClicked(index)
     
     self.CurrentIndex = index
     local recommend = self.Recommends[index]
+    -- 埋点：切推荐行页签开 A 计时（列名取 UI 真实态，行名=Recommends[index]:GetName()，行序=Recommends 序）
+    -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.RootUi.TrackHelper then
+        self.RootUi.TrackHelper:StartFocus(self.RootUi.TabsCfg[self.RootUi.CurGroupTab].GroupName, recommend:GetName(), index)
+    end
     recommend:SetShowRedPoint()
     self.CurrentSelectId = recommend:GetPurchasePackageId()
 

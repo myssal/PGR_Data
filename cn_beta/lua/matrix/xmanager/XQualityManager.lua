@@ -3,7 +3,7 @@ XQualityManagerCreator = function()
 
     local CSXQualityManager = CS.XQualityManager.Instance
 
-    local PlayerPrefs = CS.UnityEngine.PlayerPrefs
+    local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
     local VersionQualityKey = "v2.9-QualityCustom"
 
@@ -50,7 +50,7 @@ XQualityManagerCreator = function()
         local curPlatform = CS.UnityEngine.Application.platform
         if curPlatform == CS.UnityEngine.RuntimePlatform.Android or curPlatform == CS.UnityEngine.RuntimePlatform.IPhonePlayer then
             -- 单一次标记
-            local closeBigWorldHighFrameSettings = CS.UnityEngine.PlayerPrefs.GetInt("CloseBigWorldHighFrameSettings", 0)
+            local closeBigWorldHighFrameSettings = PlayerPrefs.GetInt("CloseBigWorldHighFrameSettings", 0)
             if closeBigWorldHighFrameSettings == 1 then
                 return
             end
@@ -66,7 +66,7 @@ XQualityManagerCreator = function()
                 local curQuality = CSXQualityManager:GetQualitySettings(curLevel)
                 CSXQualityManager:SetQualitySettings(curLevel, curQuality)
             end
-            CS.UnityEngine.PlayerPrefs.SetInt("CloseBigWorldHighFrameSettings", 1)
+            PlayerPrefs.SetInt("CloseBigWorldHighFrameSettings", 1)
         end
     end
 

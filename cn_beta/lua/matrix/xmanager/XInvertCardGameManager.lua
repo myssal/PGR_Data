@@ -175,6 +175,24 @@ XInvertCardGameManagerCreator = function()
         end
     end
 
+    ---指定活动的通关进度。
+    function XInvertCardGameManager.GetActivityStageProgress(activityId)
+        if ActId ~= activityId then
+            return 0, 0
+        end
+        local current = 0
+        for _, stage in ipairs(StageEntityList) do
+            if stage:GetStatus() == XInvertCardGameConfig.InvertCardGameStageStatusType.Finish then
+                current = current + 1
+            end
+        end
+        return current, #StageEntityList
+    end
+
+    function XInvertCardGameManager.GetActivityId()
+        return ActId
+    end
+
     function XInvertCardGameManager.GetActivityTimeId()
         if ActId and ActId ~= 0 then
             return XInvertCardGameConfig.GetActivityTimeId(ActId)

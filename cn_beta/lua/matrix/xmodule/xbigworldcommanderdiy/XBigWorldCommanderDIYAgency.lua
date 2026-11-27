@@ -4,6 +4,7 @@ local XBigWorldCommanderDIYAgency = XClass(XAgency, "XBigWorldCommanderDIYAgency
 
 local Protocol = {
     BigWorldShowRewardFinishRequest = "BigWorldShowRewardFinishRequest",
+    BigWorldCommanderFashionUpdateRequest = "BigWorldCommanderFashionUpdateRequest",
 }
 
 function XBigWorldCommanderDIYAgency:OnInit()
@@ -70,8 +71,13 @@ function XBigWorldCommanderDIYAgency:CheckHasNew()
     return false
 end
 
-function XBigWorldCommanderDIYAgency:OpenMainUi()
-    XMVCA.XBigWorldUI:Open("UiBigWorldDIY")
+---@param callback function|nil 界面关闭回调
+function XBigWorldCommanderDIYAgency:OpenMainUi(callback)
+    local uiName = "UiBigWorldDIY"
+    if XMVCA.XBigWorldGamePlay:IsInGame() == ModuleId.XMainLineBW then
+        uiName = "UiMainLineBWDIY"
+    end
+    XMVCA.XBigWorldUI:OpenWithCloseCallback(uiName, callback)
 end
 
 function XBigWorldCommanderDIYAgency:UpdateData(res)
@@ -80,15 +86,131 @@ function XBigWorldCommanderDIYAgency:UpdateData(res)
     local commanderFashionOutfits = res.CommanderFashionOutfits
     local commanderFashionBags = res.CommanderFashionBags
     local isInitDiy = res.CharacterInitialized
-    self._Model:SetInitDiy(isInitDiy)
-    self._Model:SetGender(gender)
-    self._Model:SetCommanderFashionOutfitsData(commanderFashionOutfits, curCommanderOutfitType)
+    self:UpdateCharacterInitialized(isInitDiy)
+    self:SetCurrentGender(gender)
+    self:UpdateFashionOutfitsData(commanderFashionOutfits, curCommanderOutfitType)
     -- self._Model:UpdateFashion(fashionList)
     self:UpdateUnlockParts(commanderFashionBags)
 end
 
 function XBigWorldCommanderDIYAgency:UpdateUnlockParts(fashionBags)
     self._Model:UpdateUnlockParts(fashionBags)
+end
+
+function XBigWorldCommanderDIYAgency:UpdateFashionOutfitsData(commanderFashionOutfits, commanderOutfitType)
+    self._Model:SetCommanderFashionOutfitsData(commanderFashionOutfits, commanderOutfitType)
+end
+
+function XBigWorldCommanderDIYAgency:UpdateLocalFashionOutfitsData(commanderOutfitType)
+    local outfitsConfigs = self._Model:GetDlcPlayerFashionOutfitConfigs()
+    local result = {}
+
+    if not XTool.IsTableEmpty(outfitsConfigs) then
+        for id, config in pairs(outfitsConfigs) do
+            local partIds = config.DefaultPartIds
+
+            result[id] = {
+                WearFashionDict = {}
+            }
+
+            if not XTool.IsTableEmpty(partIds) then
+                for _, partId in pairs(partIds) do
+                    local typeId = self._Model:GetDlcPlayerFashionPartTypeIdById(partId)
+                    local colorId = self._Model:GetDefaultColorIdByPartId(partId)
+
+                    result[id].WearFashionDict[typeId] = {
+                        PartId = partId,
+                        ColourId = colorId,
+                    }
+                end
+            end
+        end
+    end
+
+    self:UpdateFashionOutfitsData(result, commanderOutfitType)
+end
+
+function XBigWorldCommanderDIYAgency:UpdateLocalUnlockParts()
+    local partHash = {}
+    local configs = self._Model:GetDlcPlayerFashionBagInitConfigs()
+
+    if not XTool.IsTableEmpty(configs) then
+        for _, config in pairs(configs) do
+            partHash[config.PartId] = true
+        end
+    end
+
+    self._Model:SetUnlockPartMap(partHash)
+end
+
+function XBigWorldCommanderDIYAgency:UpdateCharacterInitialized(isInitDiy)
+    self._Model:SetInitDiy(isInitDiy)
+end
+
+function XBigWorldCommanderDIYAgency:IsInitDiy()
+    return self._Model:IsInitDiy()
+end
+
+---按指定涂装所属预设和部位默认色保存形象，协议成功后同步初始化状态。
+---@param gender number 性别
+---@param fashionId number 涂装Id，用于匹配所属预设
+---@param partIds number[] 部位Id列表
+---@param callback function|nil 保存成功回调
+function XBigWorldCommanderDIYAgency:RequestApplyDefaultFashion(gender, fashionId, partIds, callback)
+    local fashionList = {}
+    for _, partId in ipairs(partIds or table.empty) do
+        local typeId = self._Model:GetDlcPlayerFashionPartTypeIdById(partId)
+        local colorId = self._Model:GetDefaultColorIdByPartId(partId, gender)
+        fashionList[typeId] = {
+            PartId = partId,
+            ColourId = colorId,
+        }
+    end
+
+    local outfitType = self:_GetOutfitTypeByFashionId(fashionId)
+    self:RequestUpdate(outfitType, gender, fashionList, callback)
+end
+
+---@return number 涂装所属的预设类型，未匹配时使用常服
+function XBigWorldCommanderDIYAgency:_GetOutfitTypeByFashionId(fashionId)
+    local outfitConfigs = self._Model:GetDlcPlayerFashionOutfitConfigs()
+    for outfitType, config in pairs(outfitConfigs) do
+        for _, allowFashionId in ipairs(config.AllowFashionIds or table.empty) do
+            if allowFashionId == fashionId then
+                return outfitType
+            end
+        end
+    end
+    return XEnumConst.PlayerFashion.OutfitType.Normal
+end
+
+---@param callback function|nil 保存成功回调，参数为是否成功
+function XBigWorldCommanderDIYAgency:RequestUpdate(outfitType, gender, fashionList, callback)
+    self._Model:FilterFashionListBySuit(fashionList)
+    -- 发包前先校验拥有性，避免把未拥有部件发出去再被服务端 HasOwnPart 打回
+    if not self._Model:IsFashionListAllOwned(fashionList) then
+        return
+    end
+    XMessagePack.MarkAsTable(fashionList)
+    XNetwork.Call(Protocol.BigWorldCommanderFashionUpdateRequest, {
+        OutfitType = outfitType,
+        Gender = gender,
+        CommanderFashionList = fashionList,
+    }, function(res)
+        if res.Code ~= XCode.Success then
+            XUiManager.TipCode(res.Code)
+            return
+        end
+
+        self._Model:DoSetCommanderFashionOutfitsData(fashionList, outfitType)
+        self._Model:SetCurrentOutfitType(outfitType)
+        self._Model:SetGender(gender)
+        self._Model:SetInitDiy(true)
+        XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_COMMANDER_DIY_MODEL_UPDATE)
+        if callback then
+            callback(true)
+        end
+    end)
 end
 
 ---@param displayController XUiModelDisplayController
@@ -184,6 +306,79 @@ function XBigWorldCommanderDIYAgency:LoadCurrentModel(displayController, camera,
         -- 加载材质
         self:LoadMaterials(displayController, modelId)
     end
+    return modelId, isExist
+end
+
+---@param fashionId number 目标涂装Id
+---@param partIds number[] 目标部位Id列表
+---@param gender number 性别
+---@param displayController XUiModelDisplayController
+function XBigWorldCommanderDIYAgency:LoadTargetModel(fashionId, partIds, gender, displayController, camera, parent, ikTarget)
+    if not displayController then
+        return
+    end
+
+    local modelId = XMVCA.XBigWorldCharacter:GetUiModelIdByFashionId(fashionId)
+
+    if string.IsNilOrEmpty(modelId) then
+        XLog.Error("目标形象涂装对应的模型为空，FashionId=" .. tostring(fashionId))
+        return
+    end
+
+    local isExist = displayController:IsModelExist(modelId)
+
+    if isExist then
+        displayController:SetParent(modelId, parent, false)
+        displayController:SetModelActive(modelId, true)
+        return modelId, isExist
+    end
+
+    local helper = displayController:GetDisplayHelper()
+    local modelInfo = helper.CreateBWCommonModelDisplayInfo(modelId, camera, parent,
+        XEnumConst.PlayerFashion.PartType.Fashion, ikTarget)
+    modelInfo:InitComponentType(XEnumConst.UiModel.ComponentType.PartCombine)
+    displayController:AddModel(modelInfo)
+    helper.AddEffectInfos(modelInfo, fashionId)
+
+    local urls = {}
+    local materialList = {}
+
+    for _, partId in ipairs(partIds or table.empty) do
+        local partConfig = self:GetDlcPlayerFashionPartConfigById(partId)
+        local typeId = partConfig.TypeId
+        local targetModelId = modelId
+
+        if typeId ~= XEnumConst.PlayerFashion.PartType.Fashion and typeId ~= XEnumConst.PlayerFashion.PartType.Suit then
+            targetModelId = self:GetPartModelIdByPartId(partId, gender)
+
+            if not string.IsNilOrEmpty(targetModelId) then
+                urls[#urls + 1] = XMVCA.XBigWorldResource:GetPartModelUrlByPartId(targetModelId)
+            end
+        end
+
+        -- 目标形象只取各部位的默认色，不读取DIY当前穿戴和染色
+        if typeId ~= XEnumConst.PlayerFashion.PartType.Suit and not string.IsNilOrEmpty(targetModelId) then
+            local resId = self:GetResIdByPartId(partId, gender)
+            local colorId = self:GetDlcPlayerFashionResDefaultColorIdById(resId)
+            local colorName = XTool.IsNumberValid(colorId) and self:GetMaterialNameByColorId(colorId) or ""
+
+            if not string.IsNilOrEmpty(colorName) then
+                materialList[#materialList + 1] = XMVCA.XBigWorldResource:GetPartModelMaterials(targetModelId, colorName)
+            end
+        end
+    end
+
+    displayController:CombineParts(modelId, XEnumConst.PlayerFashion.PartType.Fashion, urls)
+
+    for _, materials in ipairs(materialList) do
+        if materials then
+            for i = 0, materials.Count - 1 do
+                displayController:SetModelComponentMaterials(modelId, XEnumConst.PlayerFashion.PartType.Fashion,
+                    materials[i].PartNodeName, materials[i].MaterialPathList)
+            end
+        end
+    end
+
     return modelId, isExist
 end
 

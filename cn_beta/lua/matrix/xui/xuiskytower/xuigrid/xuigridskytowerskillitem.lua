@@ -8,12 +8,34 @@ local ROLL_SCALE = 10
 local XUiGridSkyTowerSkillItem = XClass(XUiNode, "XUiGridSkyTowerSkillItem")
 
 --region 生命周期
+function XUiGridSkyTowerSkillItem:OnStart()
+    self._CanvasGroup = self.Transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+end
+
 function XUiGridSkyTowerSkillItem:OnDisable()
+    self:ResetGridEnableAnimation()
     self:StopRoll()
 end
 
 function XUiGridSkyTowerSkillItem:OnDestroy()
     self.NumberRoll = nil
+end
+
+function XUiGridSkyTowerSkillItem:DoBeforeGridEnableAnimPlay()
+    if not self._IsGridEnableReset then
+        self:StopAnimation("GridEnable", true, false)
+    end
+    self._IsGridEnableReset = false
+    self._CanvasGroup.alpha = 0
+end
+
+function XUiGridSkyTowerSkillItem:ResetGridEnableAnimation()
+    if self._IsGridEnableReset then
+        return
+    end
+    self:StopAnimation("GridEnable", true, false)
+    self:ForceSkipToEndAnimation("GridEnable")
+    self._IsGridEnableReset = self.GameObject.activeInHierarchy
 end
 --endregion
 
@@ -23,6 +45,7 @@ end
 ---@param previewAddition number 目标等级加成，非预览态传nil
 ---@param isRoll boolean 是否播放预览滚动，长按累计时直接显示目标值
 function XUiGridSkyTowerSkillItem:Refresh(data, isAura, previewAddition, isRoll)
+    self:ResetGridEnableAnimation()
     local workType = data.WorkType -- 工作类型
     local productId = data.Id  -- 加成内容
     local addition = data.Addition or 0 -- 当前加成

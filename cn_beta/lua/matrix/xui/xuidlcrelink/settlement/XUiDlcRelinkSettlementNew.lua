@@ -1,9 +1,12 @@
+local XUiDlcRelinkBubbleTip = require("XUi/XUiDlcRelink/Common/XUiDlcRelinkBubbleTip")
 local XUiPanelDlcRelinkSettlementResult = require("XUi/XUiDlcRelink/Settlement/XUiPanelDlcRelinkSettlementResult")
 local XUiPanelDlcRelinkSettlementCharacter = require("XUi/XUiDlcRelink/Settlement/XUiPanelDlcRelinkSettlementCharacter")
 local XUiPanelDlcRelinkSettlementReward = require("XUi/XUiDlcRelink/Settlement/XUiPanelDlcRelinkSettlementReward")
 ---@class XUiDlcRelinkSettlementNew : XLuaUi
 ---@field private _Control XDlcRelinkControl
 local XUiDlcRelinkSettlementNew = XLuaUiManager.Register(XLuaUi, "UiDlcRelinkSettlementNew")
+
+local BubbleOptions = { PanelKey = "PanelDetail" }
 
 function XUiDlcRelinkSettlementNew:OnAwake()
     self.PanelResult.gameObject:SetActiveEx(false)
@@ -29,6 +32,9 @@ function XUiDlcRelinkSettlementNew:OnStart(settleData)
     self.WorldData = self.ResultData.WorldData
     ---@type XDlcRelinkSettleResult
     self.RelinkSettleResult = settleData.RelinkSettleResult
+
+    -- 贡献分埋点
+    self._Control:RecordSettlementContributionScore(self.ResultData, self.RelinkSettleResult)
 end
 
 function XUiDlcRelinkSettlementNew:OnEnable()
@@ -69,13 +75,24 @@ end
 
 function XUiDlcRelinkSettlementNew:RefreshPanelTitle()
     self.PanelTitle.gameObject:SetActiveEx(true)
-    -- 关卡章节
-    local levelId = self.WorldData.LevelId
-    local chapterId = self._Control:GetLevelChapterId(levelId)
-    local chapterName = self._Control:GetChapterName(chapterId)
-    local levelName = self._Control:GetLevelName(levelId)
-    -- 关卡名称
-    self.TxtName.text = string.format("%s-%s", levelName, chapterName)
+
+    if self.RelinkSettleResult.FinalRankingSettle then
+        -- 排位连战
+        self.TxtName.text = self._Control:GetClientConfig("RoomBossFightModeLevelName")
+        self.ImgRankIcon.gameObject:SetActiveEx(true)
+        local rankId = self.RelinkSettleResult.FinalRankingSettle.AfterRankId
+        local icon = self._Control:GetFinalRankingIcon(rankId)
+        self.ImgRankIcon:SetSprite(icon)
+    else
+        -- 关卡章节
+        local levelId = self.WorldData.LevelId
+        local chapterId = self._Control:GetLevelChapterId(levelId)
+        local chapterName = self._Control:GetChapterName(chapterId)
+        local levelName = self._Control:GetLevelName(levelId)
+        -- 关卡名称
+        self.TxtName.text = string.format("%s-%s", levelName, chapterName)
+        self.ImgRankIcon.gameObject:SetActiveEx(false)
+    end
     -- 是否通关
     local isWin = self.ResultData.IsPlayerWin
     self.TxtTime.gameObject:SetActiveEx(isWin)
@@ -113,8 +130,7 @@ function XUiDlcRelinkSettlementNew:RefreshPanelReward()
             break
         end
     end
-    -- 刷新奖励
-    self.PanelRewardNode:Refresh(myPlayerSettleResult, self.RelinkSettleResult.RewardGoodsList, self.WorldData.LevelId)
+    self.PanelRewardNode:Refresh(myPlayerSettleResult, self.RelinkSettleResult, self.WorldData, self.ResultData.CustomData)
 end
 
 -- 通过玩家Id获取玩家名称
@@ -139,19 +155,12 @@ end
 ---@param targetTransform UnityEngine.RectTransform
 ---@param tagId number
 function XUiDlcRelinkSettlementNew:OnShowPanelDetail(targetTransform, tagId)
-    self.TxtDesc.text = self._Control:GetMedalTagDesc(tagId)
-    -- 计算目标格子左下角的世界坐标
-    local rect = targetTransform.rect
-    local tempVec3 = CS.UnityEngine.Vector3(rect.xMin, rect.yMin, 0)
-    local bottomLeftWorld = targetTransform:TransformPoint(tempVec3)
-    -- 将世界坐标转换为PanelDetail的局部坐标
-    local localPos = self.PanelDetail.transform:InverseTransformPoint(bottomLeftWorld)
-    self.TxtDesc.transform.parent.anchoredPosition = CS.UnityEngine.Vector2(localPos.x, localPos.y)
-    self.PanelDetail.gameObject:SetActiveEx(true)
+    local desc = self._Control:GetMedalTagDesc(tagId)
+    XUiDlcRelinkBubbleTip.Show(self, targetTransform, desc, BubbleOptions)
 end
 
 function XUiDlcRelinkSettlementNew:OnBtnDetailCloseClick()
-    self.PanelDetail.gameObject:SetActiveEx(false)
+    XUiDlcRelinkBubbleTip.Hide(self, BubbleOptions)
 end
 
 return XUiDlcRelinkSettlementNew

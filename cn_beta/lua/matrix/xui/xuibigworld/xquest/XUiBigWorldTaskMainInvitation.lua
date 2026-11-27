@@ -58,7 +58,7 @@ function XUiBigWorldTaskMainInvitation:InitUi()
         componentGroupList[#componentGroupList + 1] = componentGroup
         tabList[#tabList + 1] = btn
         componentGroup:SetRawImageWithGroup(0, XMVCA.XBigWorldQuest:GetInviteQuestRoleIcon(id))
-        local conditionId = self._Control:GetInviteQuestCondition(id)
+        local conditionId = XMVCA.XBigWorldQuest:GetInviteQuestCondition(id)
         if conditionId and conditionId > 0 then
             local isPass, desc = XMVCA.XBigWorldService:CheckCondition(conditionId)
             btn:SetDisable(not isPass)
@@ -108,7 +108,7 @@ function XUiBigWorldTaskMainInvitation:InitDisplay()
     self._DisplayController = XUiModelDisplayController.New(uiModelRoot, true)
     
     self.PanelRoleModel = panelRoleModel
-    self.NearCamera = uiModelRoot:FindTransform("UiNearCamera"):GetComponent(typeof(CS.UnityEngine.Camera))
+    self.NearCamera = uiModelRoot:FindTransform("UiNearCamera"):GetComponent("Camera")
     self.EffectChangeRole = uiModelRoot and uiModelRoot:FindTransform("FxUiBigWorldRoleRoom3DShenqi")
 end
 
@@ -146,16 +146,15 @@ end
 
 function XUiBigWorldTaskMainInvitation:RefreshDetail(tabIndex)
     local questId = self._BranchIds[tabIndex]
-    self:RefreshTotalReward(self._Control:GetInviteQuestTotalRewardId(questId))
+    self:RefreshTotalReward(XMVCA.XBigWorldQuest:GetInviteQuestTotalRewardId(questId))
     self:RefreshResult(tabIndex)
 
     local name = XMVCA.XBigWorldQuest:GetInviteQuestName(questId)
     self.TxtName.text = name
-    self.TxtDetail.text = XMVCA.XBigWorldQuest:GetQuestText(questId)
-    self.TxtInfo.text = self._Control:GetInviteQuestTipText(questId)
+    self.TxtDetail.text = XMVCA.XBigWorldQuest:GetQuestName(questId)
+    self.TxtInfo.text = XMVCA.XBigWorldQuest:GetInviteQuestTipText(questId)
 
-    local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
-    local isOpened = questData:IsInProgress()
+    local isOpened = XMVCA.XBigWorldQuest:CheckQuestInProgress(questId)
 
     self.BtnStart.gameObject:SetActiveEx(not isOpened)
     self.BtnContinue.gameObject:SetActiveEx(isOpened)
@@ -164,7 +163,7 @@ end
 
 function XUiBigWorldTaskMainInvitation:RefreshNumber()
     local questId = self._BranchIds[self._TabIndex]
-    local resultIds = self._Control:GetInviteQuestResultIds(questId)
+    local resultIds = XMVCA.XBigWorldQuest:GetInviteQuestResultIds(questId)
     local total = XTool.IsTableEmpty(resultIds) and 0 or #resultIds
     local finished = 0
     if not XTool.IsTableEmpty(resultIds) then
@@ -182,7 +181,7 @@ function XUiBigWorldTaskMainInvitation:RefreshRole(tabIndex)
         self._DisplayController:SetModelActive(self._DisplayModelId, false)
     end
     local id = self._BranchIds[tabIndex]
-    local modelId = self._Control:GetInviteQuestModelId(id)
+    local modelId = XMVCA.XBigWorldQuest:GetInviteQuestModelId(id)
     
     local modelUrl = XMVCA.XBigWorldResource:GetModelUrl(modelId)
     local controllerUrl = XMVCA.XBigWorldResource:GetModelControllerUrl(modelId)
@@ -217,7 +216,7 @@ end
 
 function XUiBigWorldTaskMainInvitation:RefreshResult(tabIndex)
     local questId = self._BranchIds[tabIndex]
-    local resultIds = self._Control:GetInviteQuestResultIds(questId)
+    local resultIds = XMVCA.XBigWorldQuest:GetInviteQuestResultIds(questId)
     local dataSource = {}
     if not XTool.IsTableEmpty(resultIds) then
         for _, resultId in ipairs(resultIds) do
@@ -320,19 +319,18 @@ function XUiBigWorldTaskMainInvitation:RefreshRedPoint()
 end
 
 function XUiBigWorldTaskMainInvitation:SortBranchIds()
-    local ids = self._Control:GetInviteIds()
+    local ids = XMVCA.XBigWorldQuest:GetInviteIds()
     if XTool.IsTableEmpty(ids) then
         return ids
     end
-    local control = self._Control
     table.sort(ids, function(a, b)
         local completeA = XMVCA.XBigWorldQuest:CheckInviteFinish(a)
         local completeB = XMVCA.XBigWorldQuest:CheckInviteFinish(b)
         if completeA ~= completeB then
             return completeB
         end
-        local pA = control and control:GetInviteQuestPriority(a) or 0
-        local pB = control and control:GetInviteQuestPriority(b) or 0
+        local pA = XMVCA.XBigWorldQuest:GetInviteQuestPriority(a) or 0
+        local pB = XMVCA.XBigWorldQuest:GetInviteQuestPriority(b) or 0
         if pA ~= pB then
             return pA > pB
         end
@@ -352,7 +350,7 @@ function XUiBigWorldTaskMainInvitation:OnClickCommon(itemParms, goodsParams)
             self:RefreshRedPoint()
         end)
     else
-        local rewardId = self._Control:GetInviteQuestTotalRewardId(questId)
+        local rewardId = XMVCA.XBigWorldQuest:GetInviteQuestTotalRewardId(questId)
         XMVCA.XBigWorldUI:OpenBigWorldObtain(XMVCA.XBigWorldService:GetRewardDataList(rewardId), XMVCA.XBigWorldService:GetText("TipReward"), nil, true, false)
     end
 end
@@ -386,7 +384,7 @@ function XUiBigWorldTaskMainInvitation:OnBtnStartClick()
     end
     local questId = self._BranchIds[self._TabIndex]
     if not XMVCA.XBigWorldQuest:IsInvitePopped(questId) then
-        local popTip = self._Control:GetInviteQuestPopTipText(questId)
+        local popTip = XMVCA.XBigWorldQuest:GetInviteQuestPopTipText(questId)
         if not string.IsNilOrEmpty(popTip) then
             local commonData = XMVCA.XBigWorldCommon:GetPopupConfirmData()
             local markFunc = function()
@@ -421,7 +419,7 @@ function XUiBigWorldTaskMainInvitation:OnBtnContinueClick()
         self:Close()
     else
         XMVCA.XBigWorldUI:CloseAllUpperUiWithCallback("UiFightDLC", function() 
-            XMVCA.XBigWorldQuest:OpenQuestMainByType(XMVCA.XBigWorldQuest.QuestType.Invitation)
+            XMVCA.XBigWorldQuest:OpenQuestMainByType(XMVCA.XBigWorldQuest.QuestClassification.Invitation)
         end)
     end
 end

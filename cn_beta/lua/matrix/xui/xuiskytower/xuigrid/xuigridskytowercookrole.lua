@@ -4,11 +4,33 @@ local XUiGridSkyTowerCookRole = XClass(XUiNode, "XUiGridSkyTowerCookRole")
 
 --region 生命周期
 function XUiGridSkyTowerCookRole:OnStart(onClick)
+    self._CanvasGroup = self.Transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
     self.GridTag.gameObject:SetActiveEx(false)
     self.OnClick = onClick
     ---@type UiObject[]
     self.GridSkillTagList = {}
     self:RegisterUiEvents()
+end
+
+function XUiGridSkyTowerCookRole:OnDisable()
+    self:ResetGridEnableAnimation()
+end
+
+function XUiGridSkyTowerCookRole:DoBeforeGridEnableAnimPlay()
+    if not self._IsGridEnableReset then
+        self:StopAnimation("GridEnable", true, false)
+    end
+    self._IsGridEnableReset = false
+    self._CanvasGroup.alpha = 0
+end
+
+function XUiGridSkyTowerCookRole:ResetGridEnableAnimation()
+    if self._IsGridEnableReset then
+        return
+    end
+    self:StopAnimation("GridEnable", true, false)
+    self:ForceSkipToEndAnimation("GridEnable")
+    self._IsGridEnableReset = self.GameObject.activeInHierarchy
 end
 --endregion
 
@@ -18,6 +40,7 @@ function XUiGridSkyTowerCookRole:Refresh(characterId)
     if not XTool.IsNumberValid(characterId) then
         return
     end
+    self:ResetGridEnableAnimation()
     self.CharacterId = characterId
     self:RefreshInfo()
     self:RefreshTags()

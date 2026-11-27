@@ -1,4 +1,4 @@
-local CSPlayerPrefs = CS.UnityEngine.PlayerPrefs
+local CSPlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 local CsLog = CS.XLog
 local CsRemoteConfig = CS.XRemoteConfig
 
@@ -174,7 +174,6 @@ function XPreloadModel:SavePreloadRedPoint()
     --CSPlayerPrefs.Save()
 end
 
-
 -----清理本地的preLoadindex版本号
 --function XPreloadModel:ClearPreloadVersion()
 --    self._LocalPreloadDlcIds = nil
@@ -183,6 +182,27 @@ end
 --    CSPlayerPrefs.DeleteKey(PreloadIndexKey)
 --    CSPlayerPrefs.Save()
 --end
+
+function XPreloadModel:SetDownloadSizeCache(size)
+    local info = CSPlayerPrefs.GetString("DownloadSizeCache")
+    if info then
+        local parts = string.Split(info, ":")
+        if parts[1] == self:GetPreloadVersion() then return end
+    end
+    info = string.format("%s:%s", self:GetPreloadVersion(), size)
+    CSPlayerPrefs.SetString("DownloadSizeCache", info)
+end
+
+function XPreloadModel:GetDownloadSizeCache()
+    local info = CSPlayerPrefs.GetString("DownloadSizeCache")
+    if info then
+        local parts = string.Split(info, ":")
+        if parts[1] == self:GetPreloadVersion() then
+            return tonumber(parts[2]) or 0
+        end
+    end
+    return 0
+end
 
 ---清理所有预下载记录, 包括预下载完成版本号+预下载index版本号
 function XPreloadModel:ClearPreloadAll()
@@ -195,8 +215,6 @@ function XPreloadModel:ClearPreloadAll()
     CSPlayerPrefs.Save()
     CsLog.Debug("[Preload] 清除所有预下载记录")
 end
-
-
 
 ----------public end----------
 

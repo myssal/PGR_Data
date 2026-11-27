@@ -1,5 +1,6 @@
 --从服务器接收的格式
 ---@class XChatData 聊天数据
+---@field DlcRoomRecruitInfo XDlcRoomRecruitInfo|nil Relink招募
 XChatData = XClass(nil, "XChatData")
 
 local Default = {
@@ -24,6 +25,8 @@ local Default = {
     CollectWordId = 0,
     NameplateId = 0,
     ChatBoardId = 0,
+    --赛事头衔快照RaceTitle为服务端可选字段，默认值是nil，
+    --而Ctor用pairs遍历Default，值为nil的键不会被遍历到，所以不列入本表，仅在Ctor中单独透传
 }
 
 function XChatData:Ctor(chatData)
@@ -58,6 +61,9 @@ function XChatData:Ctor(chatData)
     self.IsRead = false
     self.NameplateId = chatData.NameplateId or 0
     self.ChatBoardId = chatData.ChatBoardId
+    --赛事头衔快照只做透传，由赛事模块接口解析
+    self.RaceTitle = chatData.RaceTitle
+    self.DlcRoomRecruitInfo = chatData.DlcRoomRecruitInfo
 end
 
 function XChatData:GetSendTime()
@@ -196,6 +202,8 @@ ChatChannelType = {
     Battle = 5, --战斗
     Guild = 6, --公会
     Mentor = 7,--师徒
+    --8被服务端的公会宿舍频道占用，活动频道从9开始
+    Activity = 9, --活动，按活动分组划分子频道，当前服务于星间飞驰活动
 }
 
 ChatMsgType = {
@@ -207,6 +215,7 @@ ChatMsgType = {
     System = 6, --公会系统消息
     SpringFestival = 7, --春节集字活动消息
     DlcRoomMsg = 8, --Dlc房间邀请消息
+    DlcRoomRecruit = 9, --Dlc房间招募信息
 }
 
 -- PrivateChatPrefabType = {

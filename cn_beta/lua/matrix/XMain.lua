@@ -85,9 +85,11 @@ local function ImportXCommonDir()
     require("XCommon/XTableExtension")
     -- XTable名字排序位置，只给配置引用，放到最前面
     require("XCommon/XTime")
+    require("XCommon/XTimeUtil")
     require("XCommon/XTool")
     require("XCommon/XUiGravity")
     require("XCommon/XUiHelper")
+    require("XCommon/XUiObjectUtil")
     CS.XApplication.SetProgress(0.3)
 
     --------------------------------------------------------------------------------

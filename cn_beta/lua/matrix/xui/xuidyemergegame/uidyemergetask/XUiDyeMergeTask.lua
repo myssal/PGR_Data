@@ -1,4 +1,8 @@
 local XUiDyeMergeTaskGridTask = require("XUi/XUiDyeMergeGame/UiDyeMergeTask/XUiDyeMergeTaskGridTask")
+
+local GRID_ENABLE_INTERVAL = 100
+local GRID_ENABLE_MASK_KEY = "UiDyeMergeTask"
+
 ---
 ---@class XUiDyeMergeTask: XLuaUi
 ---@field protected _Control
@@ -17,6 +21,8 @@ function XUiDyeMergeTask:InitComponents()
     self._OnRecievedAllHandler = handler(self, self._OnRecievedAll)
 
     self.DynamicTable = XUiHelper.DynamicTableNormal(self, self.SViewTask, XUiDyeMergeTaskGridTask, self._OnRecievedAllHandler)
+
+    self._GridEnableMaskOn = false
 end
 
 function XUiDyeMergeTask:OnStart(...)
@@ -35,6 +41,8 @@ function XUiDyeMergeTask:OnDisable()
     XEventManager.RemoveEventListener(XEventId.EVENT_FINISH_TASK, self.RefreshCurTabTasks, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_TASK_SYNC, self.RefreshCurTabTasks, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_FINISH_MULTI, self.RefreshCurTabTasks, self)
+
+    self:_ClearGridEnableAnim()
 end
 
 function XUiDyeMergeTask:OnDestroy()
@@ -54,7 +62,7 @@ function XUiDyeMergeTask:RefreshCurTabTasks()
 
     if not XTool.IsTableEmpty(taskDataList) then
         self.DynamicTable:SetDataSource(taskDataList)
-        self.DynamicTable:ReloadDataASync(1)
+        self.DynamicTable:ReloadDataSync(1)
         self.ImgEmpty.gameObject:SetActiveEx(false)
         return
     end
@@ -76,7 +84,64 @@ function XUiDyeMergeTask:OnDynamicTableEvent(event, index, grid)
         end
 
         grid:ResetData(taskData)
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self:_PlayGridEnableAnim()
     end
+end
+
+function XUiDyeMergeTask:_PlayGridEnableAnim()
+    self:_ClearGridEnableAnim()
+
+    local grids = self.DynamicTable:GetGrids()
+    if XTool.IsTableEmpty(grids) or #grids <= 0 then
+        return
+    end
+
+    for _, grid in ipairs(grids) do
+        grid.GameObject:SetActiveEx(false)
+    end
+
+    local gridCount = XTool.GetTableCount(grids)
+    local shownCount = 0
+    self._GridEnableTimers = {}
+    self:_SetGridEnableMask(true)
+
+    for i, grid in ipairs(grids) do
+        self._GridEnableTimers[i] = XScheduleManager.ScheduleOnce(function()
+            if not XTool.UObjIsNil(grid.GameObject) then
+                grid.GameObject:SetActiveEx(true)
+                local animTrans = XUiHelper.TryGetComponent(grid.Transform, "Animation/GridEnable", nil)
+                if animTrans then
+                    animTrans:PlayTimelineAnimation()
+                end
+            end
+
+            shownCount = shownCount + 1
+            if shownCount >= gridCount then
+                self._GridEnableTimers = nil
+                self:_SetGridEnableMask(false)
+            end
+        end, GRID_ENABLE_INTERVAL * i)
+    end
+end
+
+function XUiDyeMergeTask:_ClearGridEnableAnim()
+    if self._GridEnableTimers then
+        for _, timer in ipairs(self._GridEnableTimers) do
+            XScheduleManager.UnSchedule(timer)
+        end
+        self._GridEnableTimers = nil
+    end
+
+    self:_SetGridEnableMask(false)
+end
+
+function XUiDyeMergeTask:_SetGridEnableMask(isOn)
+    if self._GridEnableMaskOn == isOn then
+        return
+    end
+    self._GridEnableMaskOn = isOn
+    XLuaUiManager.SetMask(isOn, GRID_ENABLE_MASK_KEY)
 end
 
 function XUiDyeMergeTask:_OnRecievedAll()

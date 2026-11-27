@@ -215,6 +215,12 @@ function XBigWorldTeachModel:AddTeachQueue(teachData)
     end
 end
 
+function XBigWorldTeachModel:AddTeachQueueFront(teachData)
+    if teachData then
+        self._TeachUnlockQueue:EnqueueFront(teachData)
+    end
+end
+
 function XBigWorldTeachModel:GetTeachFromQueue()
     if not self._TeachUnlockQueue:IsEmpty() then
         return self._TeachUnlockQueue:Dequeue()

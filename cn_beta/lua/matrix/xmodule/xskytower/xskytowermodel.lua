@@ -15,6 +15,9 @@ function XSkyTowerModel:OnInit()
     self:OnInitConfig()
     self:OnInitSave()
 
+    -- 本次登录不再提醒，退出玩法时保留，重登时清空。
+    self.CommonTipNoRemindMap = {}
+
     self.ClientRun = self:AddSubModel(require("XModule/XSkyTower/XSubModel/XSkyTowerClientRunModel"))
     self.Perform = self:AddSubModel(require("XModule/XSkyTower/XSubModel/XSkyTowerPerformModel"))
 
@@ -47,7 +50,9 @@ function XSkyTowerModel:ResetAll()
     self:ConfigResetAll()
     self._DataDb = nil
     self._ActivityId = 0
+    self.CommonTipNoRemindMap = {}
     self:InitClientData()
+    self:ClearSaveData()
 end
 
 --region 活动切换
@@ -109,6 +114,11 @@ function XSkyTowerModel:UpdateNotifyData(data)
     if oldLevel ~= self._DataDb.SkyTowerLv then
         XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_LEVEL_CHANGE)
     end
+    -- 全量回包可能已恢复工位状态，不会再触发本地复工，补查已开放分区的收益速率任务。
+    local maxGroupId = self:GetFloorGroupIdByFloorId(self:GetMaxFloorId())
+    for groupId = 1, maxGroupId do
+        XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_TASK_ADD_COMMAND, XMVCA.XSkyTower.PerformTaskType.GainGoldSpeed, groupId)
+    end
 end
 
 --- 离线账单更新
@@ -132,9 +142,13 @@ function XSkyTowerModel:UpdateSkyTowerLv(level)
     self.ClientRun:UpdateUnlockProduct()
 end
 
-function XSkyTowerModel:UpdateSkyTowerLvLoginIn(level)
+function XSkyTowerModel:UpdateSkyTowerLoginData(notifyData)
     self._DataDb = {}
-    self._DataDb.SkyTowerLv = level
+    self._DataDb.ActivityId = notifyData.ActivityId
+    self._DataDb.SkyTowerLv = notifyData.Level
+    self._DataDb.GoldItemCount = notifyData.GoldItemCount
+    self._DataDb.PerformInfos = notifyData.PerformInfos
+    self:UpdateActivityId(notifyData.ActivityId)
 end
 
 --- 金币数量更新（SkyTowerFloorUpLevelResponse.Result回带剩余金币）
@@ -157,6 +171,20 @@ function XSkyTowerModel:UpdateCharacterLvUpItemCount(count)
     self._DataDb.CharacterLvUpItemCount = count or 0
 end
 
+function XSkyTowerModel:UpdateTotalGoldProduced(count)
+    if not self._DataDb then
+        return
+    end
+    self._DataDb.TotalGoldProduced = count or 0
+end
+
+function XSkyTowerModel:UpdateTotalTransCharacterLvUpItem(count)
+    if not self._DataDb then
+        return
+    end
+    self._DataDb.TotalTransCharacterLvUpItem = count or 0
+end
+
 --- 结算增量落库，字段都是变更后的终值，直接覆盖不累加
 --- 未变更的工位与仓库不在字典里，三种道具余额则每次都填当前值
 ---@param data XSkyTowerDataUpdateProtocol
@@ -172,6 +200,8 @@ function XSkyTowerModel:ApplyDataUpdate(data)
     self:UpdateSpeedUpItemCount(data.SpeedUpItemCount)
     self:UpdateGoldItemCount(data.GoldItemCount)
     self:UpdateCharacterLvUpItemCount(data.CharacterLvUpItemCount)
+    self:UpdateTotalGoldProduced(data.TotalGoldProduced)
+    self:UpdateTotalTransCharacterLvUpItem(data.TotalTransCharacterLvUpItem)
     for groupId in pairs(restoredGroups) do
         if not data.ChangedStorages or not data.ChangedStorages[groupId] then
             XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_STORAGE_CHANGE, groupId)
@@ -227,6 +257,7 @@ function XSkyTowerModel:SaveLocalWorkPosSnapshot(floorId, index)
     self._LocalWorkPosSnapshots[key] = {
         WorkPos = workPos, State = workPos.State, WorkedSeconds = workPos.WorkedSeconds,
         ProduceRemainder = workPos.ProduceRemainder, ReservedInputs = workPos.ReservedInputs,
+        ReservedExtraProduceRatio = workPos.ReservedExtraProduceRatio, HasStartedRound = workPos.HasStartedRound,
     }
 end
 
@@ -238,6 +269,8 @@ function XSkyTowerModel:RestoreLocalProduction()
             workPos.WorkedSeconds = snapshot.WorkedSeconds
             workPos.ProduceRemainder = snapshot.ProduceRemainder
             workPos.ReservedInputs = snapshot.ReservedInputs
+            workPos.ReservedExtraProduceRatio = snapshot.ReservedExtraProduceRatio
+            workPos.HasStartedRound = snapshot.HasStartedRound
         end
     end
     local nowTime = XTime.GetServerNowTimestamp()
@@ -442,19 +475,6 @@ end
 ---获取最后解锁的工位
 function XSkyTowerModel:GetLastUnlockedWork()
     return self._DataDb.LastUnlockedWorkPosLocation
-end
-
---- 遍历全部工位
----@param func fun(groupId:number, floorId:number, index:number, workPosInfo:XSkyTowerWorkPosInfoProtocol)
-function XSkyTowerModel:EachWorkPos(func)
-    local infos = self:GetAllWorkPosInfos()
-    if XTool.IsTableEmpty(infos) then
-        return
-    end
-    for key, workPosInfo in pairs(infos) do
-        local floorId, index = self:ParseWorkPosKey(key)
-        func(self:GetFloorGroupIdByFloorId(floorId), floorId, index, workPosInfo)
-    end
 end
 
 ---清理楼层工位查询缓存，必须在派发数据变更事件前调用

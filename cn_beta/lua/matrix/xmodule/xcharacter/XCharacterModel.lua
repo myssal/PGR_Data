@@ -9,9 +9,6 @@ local CharacterTableKey =
     CharacterDetail = { DirPath = XConfigUtil.DirectoryType.Client, TableDefindName = "XTableCharDetail" },
     CharacterCareer = { Identifier = "Type" },
     CharacterGraph = { DirPath = XConfigUtil.DirectoryType.Client, TableDefindName = "XTableGraph", CacheType = XConfigUtil.CacheType.Private },
-    CharacterRecommend = { DirPath = XConfigUtil.DirectoryType.Client },
-    CharacterTabId = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "CharacterRecommendTypeId" },
-    CharacterTabByRecommendTypeTab = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "CharacterRecommendTypeTabId" },
     CharacterLiberation = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "CharacterGrowUpLevelId" },
     CharacterLiberationIcon = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "LiberationLv" },
     CharacterElement = { DirPath = XConfigUtil.DirectoryType.Client },
@@ -24,6 +21,7 @@ local CharacterTableKey =
     CharacterClientConfig = { CacheType = XConfigUtil.CacheType.Normal, ReadFunc = XConfigUtil.ReadType.String, DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Key", },
     CharacterPopupGetCharacterController = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "CharacterId" },
     CharacterObsTransform = {}, -- 观测者职业转换规则表（Share/Character/CharacterObsTransform.tab）
+    CharacterElementTransform = {}, -- 队伍属性转换规则表（Share/Character/CharacterElementTransform.tab）
 }
 
 local CharacterEnhanceSkillTableKey = 
@@ -240,14 +238,7 @@ function XCharacterModel:GetCharacterGraph()
     return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterGraph)
 end
 
-function XCharacterModel:GetCharacterRecommend()
-    return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterRecommend)
-end
 
----@return XTableCharacterTabId[]
-function XCharacterModel:GetCharacterTabId()
-    return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterTabId)
-end
 
 ---@return XTableCharacterClientConfig[]
 function XCharacterModel:GetCharacterClientConfig()
@@ -262,10 +253,6 @@ function XCharacterModel:GetClientConfigParams(key)
     return config.Params
 end
 
----@return XTableCharacterTabByRecommendTypeTab[]
-function XCharacterModel:GetCharacterTabByRecommendTypeTab()
-    return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterTabByRecommendTypeTab)
-end
 
 function XCharacterModel:GetCharacterLiberation()
     return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterLiberation)
@@ -316,6 +303,11 @@ end
 --- @return XTableCharacterObsTransform[]
 function XCharacterModel:GetCharacterObsTransform()
     return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterObsTransform)
+end
+
+--- @return XTableCharacterElementTransform[]
+function XCharacterModel:GetCharacterElementTransform()
+    return self._ConfigUtil:GetByTableKey(CharacterTableKey.CharacterElementTransform)
 end
 
 --- @return XTableCharacterSkill[]

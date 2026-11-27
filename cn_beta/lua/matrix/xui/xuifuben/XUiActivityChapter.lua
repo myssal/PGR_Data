@@ -4,6 +4,9 @@ local XChapterViewModel = require("XEntity/XFuben/XChapterViewModel")
 --============================ XUiGridActivity ============================
 local XUiGridActivity = XClass(nil, "XUiGridActivity")
 
+-- Regression4Double 无倍率字段，回归倍率固定 2
+local Regression4Multiple = 2
+
 function XUiGridActivity:Ctor(ui)
     self.Data = nil
     XUiHelper.InitUiClass(self, ui)
@@ -84,6 +87,7 @@ function XUiGridActivity:RefreshMultiReward()
 
     self.PanelMultiRewardTag.gameObject:SetActiveEx(false)
 
+    -- 预热期：章节功能匹配复刷关才亮
     if XDataCenter.FubenRepeatChallengeManager.IsMultiRewardOpen() then
         local multiRewardCfg = XDataCenter.FubenRepeatChallengeManager.GetMultiRewardActivityCfg()
         if multiRewardCfg.FunctionalOpenId == self.Data:ExGetFunctionNameType() then
@@ -92,6 +96,14 @@ function XUiGridActivity:RefreshMultiReward()
             self.TxtTag.text = XUiHelper.GetText("ActivityRepeatChallengeName", countStr)
             return
         end
+    end
+
+    -- 回归期：回归双倍对复刷关章节生效
+    if XMVCA.XRegression4:IsOpen()
+            and self.Data:ExGetFunctionNameType() == XFunctionManager.FunctionName.RepeatChallenge then
+        local countStr = XTool.ConvertChineseNumberString(Regression4Multiple)
+        self.PanelMultiRewardTag.gameObject:SetActiveEx(true)
+        self.TxtTag.text = XUiHelper.GetText("ActivityRepeatChallengeName", countStr)
     end
 end
 

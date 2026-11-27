@@ -19,12 +19,11 @@ function XUiGridBWQuestItem:OnDisable()
     self.FxGridQuestFinish.gameObject:SetActiveEx(false)
 end
 
----@param objective XBigWorldObjectiveData
+---@param objective XBWQuestNodeViewData
 function XUiGridBWQuestItem:Update(objective, index)
-    self:SetObjectiveId(objective.Id)
-    self.TxtContent.text = objective.Description
-    local isFinish = objective.IsCompleted
-    self:UpdateFinish(isFinish)
+    self:SetObjectiveId(objective:GetNodeId())
+    self.TxtContent.text = objective:GetTitle()
+    self:UpdateFinish(objective:IsFinished())
 end
 
 function XUiGridBWQuestItem:UpdateFinish(isFinish)

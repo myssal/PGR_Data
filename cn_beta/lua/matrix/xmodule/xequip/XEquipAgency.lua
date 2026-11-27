@@ -205,10 +205,13 @@ function XEquipAgency:NotifyEquipDataTestList(data)
 end
 
 function XEquipAgency:NotifyEquipDataList(data)
+    local pgsSnapshot = XPgsGameStats.CaptureEquipChanges(data.EquipDataList)
     local changedCharacterIdDic = {}
     if data.EquipDataList then
         changedCharacterIdDic = self._Model:UpdateEquipData(data.EquipDataList)
     end
+    -- 更新后识别新增/首次达标，即使同一通知随后删除该装备，也保留已发生的增量。
+    XPgsGameStats.OnEquipDataChanged(data.EquipDataList, pgsSnapshot)
 
     if data.DeletedEquipIdList then 
         self._Model:DeleteEquips(data.DeletedEquipIdList)
@@ -429,6 +432,7 @@ function XEquipAgency:LevelUp(equipId, equipIdCheckList, useItemDic, callBackBef
         XNetwork.CallWithAutoHandleErrorCode("EquipLevelUpRequest", req, function(res)
             local charIdDic = {}
             local equip = self:GetEquip(equipId)
+            local oldLevel, oldBreakthrough = equip.Level, equip.Breakthrough
             equip:SetLevel(res.Level)
             equip:SetExp(res.Exp)
             if equip:IsWearing() then
@@ -450,7 +454,7 @@ function XEquipAgency:LevelUp(equipId, equipIdCheckList, useItemDic, callBackBef
             -- 更新角色数据
             XMVCA:GetAgency(ModuleId.XCharacter):OnSyncCharacterEquipChange(charIdDic)
             CsXGameEventManager.Instance:Notify(XEventId.EVENT_EQUIP_STRENGTHEN_NOTYFY, equipId)
-            XEventManager.DispatchEvent(XEventId.EVENT_EQUIP_STRENGTHEN_NOTYFY, equipId)
+            XEventManager.DispatchEvent(XEventId.EVENT_EQUIP_STRENGTHEN_NOTYFY, equipId, oldLevel, oldBreakthrough)
         end)
     end
 
@@ -574,6 +578,7 @@ function XEquipAgency:EquipOneKeyFeedRequest(equipId, targetBreakthrough, target
         local charIdDic = {}
         --更新装备数据
         local equip = self:GetEquip(equipId)
+        local oldLevel, oldBreakthrough = equip.Level, equip.Breakthrough
         equip:SetBreakthrough(res.Breakthrough)
         equip:SetLevel(res.Level)
         equip:SetExp(res.Exp)
@@ -591,7 +596,7 @@ function XEquipAgency:EquipOneKeyFeedRequest(equipId, targetBreakthrough, target
         XMVCA:GetAgency(ModuleId.XCharacter):OnSyncCharacterEquipChange(charIdDic)
         CsXGameEventManager.Instance:Notify(XEventId.EVENT_EQUIP_QUICK_STRENGTHEN_NOTYFY, equipId)
         CsXGameEventManager.Instance:Notify(XEventId.EVENT_EQUIP_STRENGTHEN_NOTYFY, equipId)
-        XEventManager.DispatchEvent(XEventId.EVENT_EQUIP_STRENGTHEN_NOTYFY, equipId)
+        XEventManager.DispatchEvent(XEventId.EVENT_EQUIP_STRENGTHEN_NOTYFY, equipId, oldLevel, oldBreakthrough)
     end)
 end
 
@@ -1310,24 +1315,7 @@ function XEquipAgency:GetEquipStarByEquipId(equipId)
     return quality
 end
 
-function XEquipAgency:GetCharDetailEquipTemplate(templateId)
-    local config = self._Model:GetEquipRecommend(templateId)
-    return config
-end
 
-function XEquipAgency:GetEquipRecommendListByIds(ids)
-    local list = {}
-    for _, id in ipairs(ids) do
-        local config = self:GetCharDetailEquipTemplate(id)
-        if config then
-            table.insert(list, config)
-        end
-    end
-    local voteNumSort = XDataCenter.VoteManager.GetVoteNumSortFun()
-    table.sort(list, voteNumSort)
-
-    return list
-end
 
 --- 是否拥有这件装备
 function XEquipAgency:IsOwnEquip(templateId)
@@ -2628,10 +2616,6 @@ end
 ---------------------------------------- #region EquipAnimReset -----------------------------------------
 function XEquipAgency:GetEquipAnimIsReset(modelId)
     return self._Model:GetEquipAnimIsReset(modelId)
-end
-
-function XEquipAgency:GetEquipAnimIsImmediateTransition(modelId)
-    return self._Model:GetEquipAnimIsImmediateTransition(modelId)
 end
 ---------------------------------------- #endregion EquipAnimReset ----------------------------------------
 

@@ -37,6 +37,7 @@ function XUiNode:InitNode(ui, parent, ...)
     self._Control = nil
     self._AbleCount = 0
     self._BindControlId = nil
+    self._RegisteredInputActions = {} -- { [EInputActionKind] = {button1, ...} } 动态绑定的 Action 按钮，销毁时自动解绑
     ---@type XLuaUi
     self._TweenAnimationAgency = nil
     self:BindParent() --跟父节点绑定关系
@@ -159,10 +160,46 @@ function XUiNode:OnDisableUi()
     end
 end
 
+-- 动态绑定 Action 到按钮，触发时模拟点击走按钮自己的 callback。OnDestroyUi 自动解绑。
+function XUiNode:RegisterInputAction(button, action)
+    local go = button.gameObject or button
+    CS.XLuaInputButtonBridge.BindButtonAction(go, action)
+    self._RegisteredInputActions[action] = self._RegisteredInputActions[action] or {}
+    table.insert(self._RegisteredInputActions[action], go)
+end
+
+-- 主动解绑单个 Action 按钮（需与 RegisterInputAction 同 button/action 配对）
+function XUiNode:UnregisterInputAction(button, action)
+    local go = button.gameObject or button
+    local gos = self._RegisteredInputActions[action]
+    if not gos then return end
+    for i = #gos, 1, -1 do
+        if gos[i] == go then
+            table.remove(gos, i)
+            CS.XLuaInputButtonBridge.UnbindButtonAction(go, action)
+            break
+        end
+    end
+    if #gos == 0 then
+        self._RegisteredInputActions[action] = nil
+    end
+end
+
+function XUiNode:UnregisterAllInputActions()
+    for action, gos in pairs(self._RegisteredInputActions) do
+        for _, go in ipairs(gos) do
+            CS.XLuaInputButtonBridge.UnbindButtonAction(go, action)
+        end
+    end
+    self._RegisteredInputActions = {}
+end
+
 function XUiNode:OnDestroyUi()
     if self._StateFlag >= XUiNodeState.Start and self._StateFlag < XUiNodeState.Destroy then
         self._StateFlag = XUiNodeState.Destroy
-        
+
+        self:UnregisterAllInputActions()
+
         self._TweenAnimationAgency = nil
         self._IsNodeShow = false
         self:RemoveAllCacheTexture()
@@ -321,6 +358,21 @@ function XUiNode:UnBindControl()
     end
 end
 
+---@return XLuaUi|nil
+function XUiNode:GetRootLuaUI()
+    local parent = self.Parent
+    if not parent then
+        return nil
+    end
+
+    if CheckClassSuper(parent, XLuaUi) then --应该只有两种情况吧
+        return parent
+    else
+        return parent:GetRootLuaUI() 
+    end
+    return nil
+end
+
 function XUiNode:BindTweenAnimationAgency()
     if self.Parent then
         if CheckClassSuper(self.Parent, XUiNode) then
@@ -453,13 +505,13 @@ function XUiNode:PlayAnimation(animeName, finCb, beginCb, wrapMode)
     animTrans:PlayTimelineAnimation(finCb, nil, wrapMode or CS.UnityEngine.Playables.DirectorWrapMode.Hold)
 end
 
-function XUiNode:StopAnimation(animeName)
-    local animTrans = self:GetTimelineTransform(animeName)
+function XUiNode:StopAnimation(animName, isTriggerCallBack, isEvaluate)
+    local animTrans = self:GetTimelineTransform(animName)
     if not animTrans or not animTrans.gameObject.activeInHierarchy then
         return
     end
 
-    animTrans:StopTimelineAnimation()
+    animTrans:StopTimelineAnimation(isTriggerCallBack, isEvaluate)
 end
 
 -- 完成已开始播放的动画，会结束播放状态并执行完成回调
@@ -612,4 +664,34 @@ function XUiNode:RemoveAllCacheTexture()
     self._CacheTextureDic = nil
 end
 
+--endregion
+
+
+--region 和XLuaUI 共享的事件中心 
+function XUiNode:AddUIEventListener(eventId, func, obj)
+    local rootUi = self:GetRootLuaUI()
+    if not rootUi then
+        XLog.Error("添加UI事件失败，所属界面不存在", self.__cname)
+        return
+    end
+    rootUi:AddUIEventListener(eventId, func, obj)
+end
+
+function XUiNode:RemoveUIEventListener(eventId, func, obj)
+    local rootUi = self:GetRootLuaUI()
+    if not rootUi then
+        XLog.Error("移除UI事件失败，所属界面不存在", self.__cname)
+        return
+    end
+    rootUi:RemoveUIEventListener(eventId, func, obj)
+end
+
+function XUiNode:DispatchUIEvent(eventId, ...)
+    local rootUi = self:GetRootLuaUI()
+    if not rootUi then
+        XLog.Error("推送UI事件失败，所属界面不存在", self.__cname)
+        return
+    end
+    rootUi:DispatchUIEvent(eventId, ...)
+end
 --endregion

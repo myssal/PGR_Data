@@ -102,7 +102,7 @@ function XSignBoardPlayer:Play(tab, cvType)
     -- 获取相应语言的动作持续时间
     local duration
     local defaultCvType = 1
-    local curElementCvType = cvType or CS.UnityEngine.PlayerPrefs.GetInt("CV_TYPE", defaultCvType)
+    local curElementCvType = cvType or CS.XAudioManager.CvType
 
     if tab.Duration[curElementCvType] == nil then
         if tab.Duration[defaultCvType] == nil then
@@ -303,6 +303,24 @@ function XSignBoardPlayer:Stop(force, isForceStop)
     self.LastPlayTime = XTime.GetServerNowTimestamp()
 end
 
+-- 特殊动作自然结束：保留场景镜头，交由宿主显示分支选择并进入第二阶段待机。
+function XSignBoardPlayer:StopSpecialActionOnFinish()
+    if self.PlayerData.PlayingElement == nil then
+        return
+    end
+    self.PlayerData.PlayedList[self.PlayerData.PlayingElement.Id] = XTime.GetServerNowTimestamp() + self.PlayerData.PlayingElement.CoolTime
+    self:SetStatus(PlayerState.IDLE)
+    self.PlayUi:OnStop(self.PlayerData.PlayingElement)
+    -- 与 Stop 的区别：只结束 UI 动画处理和打断监听，不调用 SceneAnimStop。
+    if self:IsPlayingElementHaveUiAnim() then
+        local signBoardId = self.PlayerData.PlayingElement.SignBoardConfig.Id
+        XEventManager.DispatchEvent(XEventId.EVENT_ROLE_ACTION_UIANIM_END, signBoardId)
+    end
+    XMVCA.XFavorability:StopBreakTimer()
+    self.PlayerData.PlayingElement = nil
+    self.LastPlayTime = XTime.GetServerNowTimestamp()
+end
+
 --暂停
 function XSignBoardPlayer:Pause()
     self:SetStatus(PlayerState.PAUSE)
@@ -356,7 +374,12 @@ function XSignBoardPlayer:Update(deltaTime)
                 self.PlayUi.Parent:SetWhetherPlayChangeActionEffect(false)
             end
             self:SetInterruptDetection(false)
-            self:Stop()
+            local signBoardId = self.PlayerData.PlayingElement.SignBoardConfig.Id
+            if XMVCA.XFavorability:GetSignBoardSpecialActionConfig(signBoardId) then
+                self:StopSpecialActionOnFinish()
+            else
+                self:Stop()
+            end
             return
         end
     end

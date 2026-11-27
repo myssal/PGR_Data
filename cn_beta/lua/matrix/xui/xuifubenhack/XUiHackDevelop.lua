@@ -107,13 +107,18 @@ function XUiHackDevelop:Refresh()
     for i = 1, XFubenHackConfig.BuffBarCapacity do
         self.BtnBuffBarList[i]:SetButtonState(XDataCenter.FubenHackManager.IsBuffPosUnlock(i) and XUiButtonState.Normal or XUiButtonState.Disable)
         local item = self.BtnBuffBarList[i].transform
-        local imgPlus = item:Find("ImgPlus")
+        -- 资源构建滞后兼容：旧资源节点名 Img+，新资源改名 ImgPlus
+        local imgPlus = item:Find("ImgPlus") or item:Find("Img+")
         local rimgBuff = item:Find("RImgBuff"):GetComponent(typeof(CS.UnityEngine.UI.RawImage))
         if self.BuffBarList[i] == 0 then
-            imgPlus.gameObject:SetActiveEx(XDataCenter.FubenHackManager.IsBuffPosUnlock(i))
+            if imgPlus then
+                imgPlus.gameObject:SetActiveEx(XDataCenter.FubenHackManager.IsBuffPosUnlock(i))
+            end
             rimgBuff.gameObject:SetActiveEx(false)
         else
-            imgPlus.gameObject:SetActiveEx(false)
+            if imgPlus then
+                imgPlus.gameObject:SetActiveEx(false)
+            end
             rimgBuff.gameObject:SetActiveEx(true)
             rimgBuff:SetRawImage(XFubenHackConfig.GetBuffById(self.BuffBarList[i]).Icon)
             if self.BuffBarLastState and self.BuffBarLastState[i] == 0 then

@@ -174,4 +174,23 @@ function XStageMemoryAgency:OpenMain()
     return false
 end
 
+function XStageMemoryAgency:CheckActivityComplete(activityId)
+    local config = self._Model:GetActivityConfig()
+    if not config or config.Id ~= activityId then
+        return false
+    end
+
+    if XTool.IsTableEmpty(config.RewardIds) then
+        return false
+    end
+
+    for index = 1, #config.RewardIds do
+        if not self._Model:IsRewardReceived(index) then
+            return false
+        end
+    end
+
+    return true
+end
+
 return XStageMemoryAgency

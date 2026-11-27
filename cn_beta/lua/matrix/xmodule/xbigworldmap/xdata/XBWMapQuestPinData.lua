@@ -38,13 +38,13 @@ function XBWMapQuestPinData:UpdateData(pinId, data)
         ConditionId = 0,
         CanInteract = true,
     }, {
-        Name = XMVCA.XBigWorldQuest:GetQuestText(questId),
-        Desc = XMVCA.XBigWorldQuest:GetQuestDesc(questId),
+        Name = XMVCA.XBigWorldQuest:GetQuestName(questId),
+        Desc = XMVCA.XBigWorldQuest:GetQuestDescription(questId),
     })
 end
 
 function XBWMapQuestPinData:UpdateOther()
-    local questType = XMVCA.XBigWorldQuest:GetQuestTypeByQuestId(self.QuestId)
+    local questType = XMVCA.XBigWorldQuest:GetQuestType(self.QuestId)
 
     if self.QuestState == XMVCA.XBigWorldQuest.QuestState.Ready then
         --- 因战斗任务初始化时间差问题，屏蔽该报错

@@ -27,7 +27,7 @@ end
 
 -- 装备列表排序
 -- 1.按品质排，品质越高越前
--- 2.按类型排，主控装备比常规装备优先
+-- 2.按类型排降序
 function XUiDlcRelinkPopupEquipComposeResult:SortEquipList()
     table.sort(self.EquipUidList, function(a, b)
         local templateIdA = self._Control:GetEquipTemplateIdByEquipUid(a)
@@ -37,10 +37,10 @@ function XUiDlcRelinkPopupEquipComposeResult:SortEquipList()
         if qualityA ~= qualityB then
             return qualityA > qualityB
         end
-        local isMainEquipA = self._Control:GetEquipType(templateIdA) == XEnumConst.DlcRelink.EquipType.Main
-        local isMainEquipB = self._Control:GetEquipType(templateIdB) == XEnumConst.DlcRelink.EquipType.Main
-        if isMainEquipA ~= isMainEquipB then
-            return isMainEquipA
+        local equipTypeA = self._Control:GetEquipType(templateIdA)
+        local equipTypeB = self._Control:GetEquipType(templateIdB)
+        if equipTypeA ~= equipTypeB then
+            return equipTypeA > equipTypeB
         end
         return a < b
     end)

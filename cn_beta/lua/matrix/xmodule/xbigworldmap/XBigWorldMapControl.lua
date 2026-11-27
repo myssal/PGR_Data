@@ -603,7 +603,7 @@ function XBigWorldMapControl:TrackPin(levelId, pinId)
                 if pinData:IsReadyQuest() then
                     self:RequestTrackReadyQuest(levelId, pinId, true)
                 else
-                    XMVCA.XBigWorldQuest:TrackQuest(pinData.QuestId)
+                    XMVCA.XBigWorldQuest:TrackQuest(XMVCA.XBigWorldQuest.BTreeClassification.Quest, pinData.QuestId)
                 end
             end
         else
@@ -625,7 +625,7 @@ function XBigWorldMapControl:CancelTrackPin(levelId, pinId)
                 if pinData:IsReadyQuest() then
                     self:RequestTrackReadyQuest(levelId, pinId, false)
                 else
-                    XMVCA.XBigWorldQuest:UnTrackQuest(pinData.QuestId)
+                    XMVCA.XBigWorldQuest:UnTrackQuest(XMVCA.XBigWorldQuest.BTreeClassification.Quest, pinData.QuestId)
                     XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_MAP_PIN_DETAIL_CLOSE)
                 end
             end

@@ -41,8 +41,8 @@ function XLevel4001Present:Init() --初始化逻辑
     self._streetMall1F_ElevatorPortPos = self._proxy:GetSpot(self._streetMall1F_ElevatorPortSpotId)
     self._streetMall4F_ElevatorPortPos = self._proxy:GetSpot(self._streetMall4F_ElevatorPortSpotId)
     self._tempLevelSwitcherBackUUID = self._proxy:GetSceneObjectUUID(self._WeComeBackID)
-    self._questNpcUUID = self._proxy:GetNpcUUID(self._CoffeeNpcUUID)
-    self._PlazaLevelSwitchUUID = self._proxy:GetNpcUUID(self._transportNPCPlazaId)         --传送去商业街玩法
+    -- self._questNpcUUID = self._proxy:GetNpcUUID(self._CoffeeNpcUUID)
+    -- self._PlazaLevelSwitchUUID = self._proxy:GetNpcUUID(self._transportNPCPlazaId)         --传送去商业街玩法
     self._storyInstLevelEntranceNpcPID = 100234            --测试版剧情副本入口NPC
     self._storyInstLevelEntranceNpc2PID = 600003
     self._storyInstLevelEntranceNpc3PID = 600021
@@ -55,18 +55,21 @@ function XLevel4001Present:Init() --初始化逻辑
     self._proxy:RegisterEvent(EWorldEvent.NpcInteractStart)
     self._proxy:RegisterEvent(EWorldEvent.ActorTrigger)
     self._proxy:RegisterEvent(EWorldEvent.DramaFinish)
-    self:InitDeathZoneParams()
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
 end
 
 ---@param dt number @ delta time
 function XLevel4001Present:Update(dt) --每帧更新逻辑
     self:UpdateSpaceAudio(dt)
-    self:UpdateDeathZoneCheck(dt)
 end
 
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevel4001Present:HandleEvent(eventType, eventArgs) --事件响应逻辑
+    if eventType == EWorldEvent.EnterLevel then
+        self._questNpcUUID = self._proxy:GetNpcUUID(self._CoffeeNpcUUID)
+        self._PlazaLevelSwitchUUID = self._proxy:GetNpcUUID(self._transportNPCPlazaId) --传送去商业街玩法
+    end
     if eventType == EWorldEvent.NpcInteractStart then
         if self._proxy:IsPlayerNpc(eventArgs.LauncherId) then --是玩家发起的交互
             --if eventArgs.TargetId == self._streetMall2F_ElevatorCallerUUID then
@@ -319,24 +322,6 @@ function XLevel4001Present:TriggerSpaceAudio(spaceAudioInfo, isEnter)
     -- 重置时长
     spaceAudioInfo.CurPlayTime = 0
     spaceAudioInfo.IsTrigger = isTrigger
-end
---endregion
-
---region 究极死区保底
-function XLevel4001Present:InitDeathZoneParams()
-    self._deathZoneCheckTime = 5
-end
-
-function XLevel4001Present:UpdateDeathZoneCheck(dt)
-    if self._deathZoneCheckTime <= 0 then
-        local playerId = self._proxy:GetLocalPlayerNpcId()
-        local npcPosition = self._proxy:GetNpcPosition(playerId)
-        if npcPosition.y <= 90 then
-            self._proxy:SetNpcPosAndRot(self._proxy:GetLocalPlayerNpcId(), self._revivePoint, self._reviveRotation, true)
-        end
-        self._deathZoneCheckTime = 5
-    end
-    self._deathZoneCheckTime = self._deathZoneCheckTime - dt
 end
 --endregion
 

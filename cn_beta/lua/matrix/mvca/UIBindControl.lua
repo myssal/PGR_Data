@@ -20,6 +20,10 @@ local UIBindControl = {
     UiEquipDetailV2P6 = ModuleId.XEquip,
     UiEquipOverrunV2P6 = ModuleId.XEquip,
     UiEquipOverrunV4P6 = ModuleId.XEquip,
+    -- 装备
+    UiEquipDetailChildV2P6 = ModuleId.XEquip,
+    UiEquipDetailV2P6 = ModuleId.XEquip,
+    UiEquipOverrunV2P6 = ModuleId.XEquip,
     UiEquipOverrunSelect = ModuleId.XEquip,
     UiEquipOverrunLevel = ModuleId.XEquip,
     UiEquipStrengthenV2P6 = ModuleId.XEquip,
@@ -191,6 +195,7 @@ local UIBindControl = {
     UiConnectingLineReward = ModuleId.XConnectingLine,
     UiConnectingLineTableTask = ModuleId.XConnectingLine,
     UiFightHackerGameV440 = ModuleId.XConnectingLine,
+    UiFightHackerGameV449 = ModuleId.XConnectingLine,
     --endregion
 
     --region 分包下载
@@ -385,8 +390,27 @@ local UIBindControl = {
     UiMainLine41PopupSkyGardenDetail = ModuleId.XMainLine2,
     --endregion
 
+    --region 大世界主线
+    UiMainLineBWChapter = ModuleId.XMainLineBW,
+    UiMainLineBWDetailStory = ModuleId.XMainLineBW,
+    UiMainLineBWDetailBattle = ModuleId.XMainLineBW,
+    UiMainLineBWDetailBattleChallenge = ModuleId.XMainLineBW,
+    UiMainLineBWChallengeBackpackPopup = ModuleId.XMainLineBW,
+    UiMainLineBWSettlement = ModuleId.XMainLineBW,
+    UiMainLineBWFavorStorySettle = ModuleId.XMainLineBW,
+    UiMainLineBWChallengeDefeatTips = ModuleId.XMainLineBW,
+    UiMainLineBWChallengeSuccessTips = ModuleId.XMainLineBW,
+    UiMainLineBWDetailAchievement = ModuleId.XMainLineBW,
+    UiMainLineBWEggsTreasureTips = ModuleId.XMainLineBW,
+    UiMainLineBWEggsTreasureMail = ModuleId.XMainLineBW,
+    UiMainLineBWTask = ModuleId.XMainLineBW,
+    UiMainLineBWPopupExplore = ModuleId.XMainLineBW,
+    UiMainLineBWPopupSkyGardenDetail = ModuleId.XMainLineBW,
+    --endregion
+
     --region 幻痛囚笼
     UiFubenBossSingle = ModuleId.XFubenBossSingle,
+    UiFubenBossSinglePanelScoreInfo = ModuleId.XFubenBossSingle,
     UiFubenBossSingleRank = ModuleId.XFubenBossSingle,
     UiFubenBossSingleChooseDetail = ModuleId.XFubenBossSingle,
     UiFubenBossSingleChooseLevelType = ModuleId.XFubenBossSingle,
@@ -497,6 +521,8 @@ local UIBindControl = {
 
     --region Dlc猫鼠游戏
     UiDlcMultiPlayerRoomCute = ModuleId.XDlcMultiMouseHunter,
+    UiDlcMultiPlayerSocialMedia = ModuleId.XDlcMultiMouseHunter,
+    UiDlcMultiPlayerNewContent = ModuleId.XDlcMultiMouseHunter,
     UiDlcMultiPlayerInvite = ModuleId.XDlcMultiMouseHunter,
     UiDlcMultiPlayerShop = ModuleId.XDlcMultiMouseHunter,
     UiDlcMultiPlayerTitle = ModuleId.XDlcMultiMouseHunter,
@@ -698,6 +724,7 @@ local UIBindControl = {
 
     --region 指挥官DIY系统
     UiBigWorldDIY = ModuleId.XBigWorldCommanderDIY,
+    UiMainLineBWDIY = ModuleId.XBigWorldCommanderDIY,
     UiShopPopupSkyGardenFashion = ModuleId.XBigWorldCommanderDIY,
     UiBigWorldFashionPreview = ModuleId.XBigWorldCommanderDIY,
     --endregion
@@ -739,6 +766,13 @@ local UIBindControl = {
     UiBigWorldPopupMessage = ModuleId.XBigWorldMessage,
     UiBigWorldMessageTips = ModuleId.XBigWorldMessage,
     UiBigWorldPopupMessageSingle = ModuleId.XBigWorldMessage,
+    --endregion
+
+    --region 主线大世界短信(Ui 层独立副本, 模块层共享 XBigWorldMessage)
+    UiMainLineBWMessage = ModuleId.XBigWorldMessage,
+    UiMainLineBWMessageTips = ModuleId.XBigWorldMessage,
+    UiMainLineBWPopupMessage = ModuleId.XBigWorldMessage,
+    UiMainLineBWPopupMessageSingle = ModuleId.XBigWorldMessage,
     --endregion
 
     --region 空花-咖啡
@@ -809,6 +843,7 @@ local UIBindControl = {
     XUiPanelWheelchairManualLotto = ModuleId.XWheelchairManual,
     XUiPanelWheelChairManualTeaching = ModuleId.XWheelchairManual,
     XUiGridMainWheelchairEntranceEx = ModuleId.XWheelchairManual,
+    UiWheelChairManualPopupCoreReward = ModuleId.XWheelchairManual,
     --endregion
 
     --region 2.17战斗拍照玩法
@@ -927,6 +962,16 @@ local UIBindControl = {
     UiBigWorldSetPanelOther = ModuleId.XBigWorldSet,
     UiBigWorldSetPanelOtherPC = ModuleId.XBigWorldSet,
     UiBigWorldSetPanelFightPC = ModuleId.XBigWorldSet,
+    -- region 主线大世界设置(Ui 层独立副本, 模块层共享 XBigWorldSet)
+    UiMainLineBWSet = ModuleId.XBigWorldSet,
+    UiMainLineBWSetPanelStageInfo = ModuleId.XMainLineBW,
+    UiMainLineBWSetPanelVoice = ModuleId.XBigWorldSet,
+    UiMainLineBWSetPanelGraphics = ModuleId.XBigWorldSet,
+    UiMainLineBWSetPanelGraphicsPC = ModuleId.XBigWorldSet,
+    UiMainLineBWSetPanelOther = ModuleId.XBigWorldSet,
+    UiMainLineBWSetPanelOtherPC = ModuleId.XBigWorldSet,
+    UiMainLineBWSetPanelFightPC = ModuleId.XBigWorldSet,
+    -- endregion
     -- endregion
     
     --region 合版本活动
@@ -939,6 +984,14 @@ local UIBindControl = {
     UiBigWorldPhotographPopupAlbumDetail = ModuleId.XBigWorldAlbum,
     UiBigWorldPhotographPopupPhoto = ModuleId.XBigWorldAlbum,
     UiBigWorldPhotographPopupPhotoReName = ModuleId.XBigWorldAlbum,
+    UiMainLineBWPhotographControl = ModuleId.XBigWorldAlbum,
+    UiMainLineBWPhotographPopupAlbum = ModuleId.XBigWorldAlbum,
+    UiMainLineBWPhotographPopupAlbumDetail = ModuleId.XBigWorldAlbum,
+    UiMainLineBWPhotographPopupPhoto = ModuleId.XBigWorldAlbum,
+    UiMainLineBWPhotographPopupPhotoReName = ModuleId.XBigWorldAlbum,
+    UiMainLineBWTeachMain = ModuleId.XBigWorldTeach,
+    UiMainLineBWTeachTips = ModuleId.XBigWorldTeach,
+    UiMainLineBWPopupTeach = ModuleId.XBigWorldTeach,
     --endregion
     
     --region 公会战
@@ -1037,12 +1090,16 @@ local UIBindControl = {
     UiDlcRelinkChooseBoss = ModuleId.XDlcRelink,
     UiDlcRelinkCharacter = ModuleId.XDlcRelink,
     UiDlcRelinkCharacterOther = ModuleId.XDlcRelink,
-    UiDlcRelinkEquipBag = ModuleId.XDlcRelink,
-    UiDlcRelinkEquipReform = ModuleId.XDlcRelink,
+    UiDlcRelinkRoom = ModuleId.XDlcRelink,
+    UiDlcRelinkPopupPlayerInvite = ModuleId.XDlcRelink,
+    UiDlcRelinkCharacter = ModuleId.XDlcRelink,
+    UiDlcRelinkCharacterOther = ModuleId.XDlcRelink,
+    UiDlcRelinkChangeEquipment = ModuleId.XDlcRelink,
+    UiDlcRelinkEnhanceEquipment = ModuleId.XDlcRelink,
     UiDlcRelinkEquipDecompose = ModuleId.XDlcRelink,
     UiDlcRelinkPopupEquipDecomposeResult = ModuleId.XDlcRelink,
     UiDlcRelinkPopupFilter = ModuleId.XDlcRelink,
-    UiDlcRelinkPopupEquipCompose = ModuleId.XDlcRelink,
+    UiDlcRelinkEquipCompose = ModuleId.XDlcRelink,
     UiDlcRelinkPopupEquipComposeResult = ModuleId.XDlcRelink,
     UiDlcRelinkPopupEquipAttributeDetail = ModuleId.XDlcRelink,
     UiDlcRelinkPopupEquipReformResult = ModuleId.XDlcRelink,
@@ -1058,8 +1115,7 @@ local UIBindControl = {
     UiDlcRelinkPopupInvitation = ModuleId.XDlcRelink,
     UiDlcRelinkSettlementNew = ModuleId.XDlcRelink,
     UiDlcRelinkLoadingNew = ModuleId.XDlcRelink,
-    UiDlcRelinkPopupResearch = ModuleId.XDlcRelink,
-    UiDlcRelinkToastResearchUp = ModuleId.XDlcRelink,
+    UiDlcRelinkRankLoading = ModuleId.XDlcRelink,
     UiDlcRelinkPopupSwitchCareer = ModuleId.XDlcRelink,
     UiDlcRelinkPopupExchangeWheel = ModuleId.XDlcRelink,
     UiDlcRelinkPopupSkillDetail = ModuleId.XDlcRelink,
@@ -1071,6 +1127,13 @@ local UIBindControl = {
     UiDlcRelinkPopupChooseAttribute = ModuleId.XDlcRelink,
     UiDlcRelinkPopupTutorial = ModuleId.XDlcRelink,
     UiDlcRelinkPopupAutoSetting = ModuleId.XDlcRelink,
+    UiDlcRelinkLevelUpTips = ModuleId.XDlcRelink,
+    UiDlcRelinkLvScoreTips = ModuleId.XDlcRelink,
+    UiDlcRelinkChooseMode = ModuleId.XDlcRelink,
+    UiDlcRelinkPopupDropBag = ModuleId.XDlcRelink,
+    UiDlcRelinkRankPopup = ModuleId.XDlcRelink,
+    UiDlcRelinkPopupRewardDetail = ModuleId.XDlcRelink,
+    UiDlcRelinkFightCd = ModuleId.XDlcRelink,
     --endregion
 
     --region mini改造
@@ -1121,6 +1184,11 @@ local UIBindControl = {
     UiRaceToastHall = ModuleId.XRace,
     UiRaceToastHallChat = ModuleId.XRace,
     UiRaceObtain = ModuleId.XRace,
+    UiRaceFightDanmaku = ModuleId.XRace,
+
+    UiRacePopupEventRecord = ModuleId.XRace,
+    UiRacePopupEventRecordToday = ModuleId.XRace,
+    UiRacePopupMember = ModuleId.XRace,
     --endregion
     
     --region 军团系统/PlotExhibition
@@ -1228,6 +1296,7 @@ local UIBindControl = {
     UiPBRPopupSkin = ModuleId.XPBRGame,
     --endregion
     
+    --endregion
     --region XLineArithmetic3
     UiLineArithmetic3Chapter = ModuleId.XLineArithmetic3,
     UiLineArithmetic3Game = ModuleId.XLineArithmetic3,
@@ -1390,8 +1459,25 @@ local UIBindControl = {
     UiPunishaarSellCardTip = ModuleId.XPunishaar,
     --endregion
 
+    --region 活动中心
+    UiActivityCenter = ModuleId.XActivityCenter,
+    --endregion
+    UiMainLineEquipCostPopup = ModuleId.XMainLineBWItem,
+    UiMainLineBackpack = ModuleId.XMainLineBWItem,
+    UiHaru2CommanderCultureMain = ModuleId.XCommander,
+    UiHaru2CommanderSkillEnhanceMain = ModuleId.XCommander,
+    UiHaru2CommanderSkillDetailMain = ModuleId.XCommander,
+    UiHaru2CommanderPtAssign = ModuleId.XCommander,
+    UiHaru2CommanderLevelUp = ModuleId.XCommander,
+    UiHaru2CommanderEnhanceTip = ModuleId.XCommander,
+
     --region 周年前瞻预热
     UiAnniversaryPreHeating = ModuleId.XAnniversaryPreHeating,
+    --endregion
+
+    --region 7.1情人节活动
+    UiMasqueradeMain = ModuleId.XMasquerade,
+    UiMasqueradePopupRoleDetail = ModuleId.XMasquerade,
     --endregion
 }
 

@@ -12,7 +12,10 @@ function XSkyTowerControl:ReleaseRequest()
     self._WorkPosSwapRequest = nil
     self._WorkPosSetProductRequest = nil
     self._WorkPosStopRequest = nil
-    self._LastSettleRequestTime = nil
+    self._LastSettleRequestRealtime = nil
+    self._PerformDataRefreshPending = nil
+    self._PerformDataRequesting = nil
+    self._NextPerformDataRequestTime = nil
 end
 
 function XSkyTowerControl:OnPerformFinish(performId, func)
@@ -22,7 +25,7 @@ function XSkyTowerControl:OnPerformFinish(performId, func)
     local room = self:GetPerformRoom(performId)
     if room then
         if self:IsIndent(performId) then
-            room:ChangeIndentNpcState(finish)
+            room:ChangeIndentNpcState(performId, finish)
         elseif self:IsPerform(performId) then
             room:StopPerformance()
         elseif self:IsFloorGroupPerform(performId) then
@@ -41,9 +44,28 @@ end
 --region 工位变更
 --- 工位变更回包统一落库
 ---@param dataUpdate XSkyTowerDataUpdateProtocol
-function XSkyTowerControl:OnWorkPosChanged(dataUpdate, cb)
+---@param startWorkPosIds number[]|nil 安排角色或移动、交换后需检查的工位，设置产品的中间回包不传
+function XSkyTowerControl:OnWorkPosChanged(dataUpdate, cb, startWorkPosIds)
     -- 落库内部按楼层聚合派发FLOOR_CHANGE与WORK_POS_CHANGE，界面据此重刷
     self._Model:ApplyDataUpdate(dataUpdate)
+    local cueId
+    for _, workPosId in ipairs(startWorkPosIds or table.empty) do
+        local floorId, index = self:ParseWorkPosKey(workPosId)
+        -- 只有实际生产才播放上工音效，缺料、满仓或主动停工均跳过
+        if self:IsWorking(floorId, index) then
+            local _, _, state = self:GetStaffSkillEffectList(floorId, index)
+            -- 一次移动、交换只播一条音效，任一角色技能未生效时优先提示
+            if state == XMVCA.XSkyTower.SkillEffectState.NotActive then
+                cueId = self:GetIntClientConfigValue("SkillInvalidCueId")
+                break
+            end
+            -- 无产能技能的角色沿用正常上工音效，与技能未生效提示保持一致
+            cueId = self:GetIntClientConfigValue("StartWorkCueId")
+        end
+    end
+    if XTool.IsNumberValid(cueId) then
+        XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, cueId)
+    end
     if cb then
         cb()
     end
@@ -67,7 +89,7 @@ function XSkyTowerControl:RequestAssignWorkPos(floorId, index, characterId, cb)
         WorkPosId = self._Model:MakeWorkPosKey(floorId, index),
     }
     self._WorkPosAssignRequest:Call(req, function(res)
-        self:OnWorkPosChanged(res.DataUpdate, cb)
+        self:OnWorkPosChanged(res.DataUpdate, cb, { req.WorkPosId })
     end)
 end
 
@@ -84,7 +106,7 @@ function XSkyTowerControl:RequestSwapWorkPos(fromFloorId, fromIndex, toFloorId, 
         ToWorkPosId = self._Model:MakeWorkPosKey(toFloorId, toIndex),
     }
     self._WorkPosSwapRequest:Call(req, function(res)
-        self:OnWorkPosChanged(res.DataUpdate, cb)
+        self:OnWorkPosChanged(res.DataUpdate, cb, { req.FromWorkPosId, req.ToWorkPosId })
     end, finishCb, finishCb)
 end
 
@@ -165,7 +187,7 @@ function XSkyTowerControl:RequestLevelUpStaff(characterId, targetLevel, cb, fail
     end
     local ownCount = self._Model:GetCharacterLvUpItemCount()
     if ownCount < needCount then
-        XMVCA.XSkyTower:TipText("CommonCoinNotEnough")
+        XMVCA.XSkyTower:TipMsg(self:GetClientConfigText("CharacterLevelUpCoinNotEnough"))
         if failCb then failCb() end
         return
     end
@@ -193,7 +215,7 @@ function XSkyTowerControl:RequestLevelUpStaff(characterId, targetLevel, cb, fail
         CharacterLv = targetLevel,
     }
     if not self._CharacterUpLevelRequest then
-        self._CharacterUpLevelRequest = XNetworkCallCd.New("SkyTowerCharacterUpLevelRequest", 1, XMVCA.XSkyTower)
+        self._CharacterUpLevelRequest = XNetworkCallCd.New("SkyTowerCharacterUpLevelRequest", 1.3, XMVCA.XSkyTower)
     end
     -- 公共完成回调同时覆盖成功和冷却拦截，只有后者需要通知失败
     local completeCb = function()
@@ -261,7 +283,12 @@ function XSkyTowerControl:RequestFloorLevelUp(targetLv, cb, failCb)
             self._Model:UpdateLastUnlockedWork(result.NewWorkPosIds[#result.NewWorkPosIds], floorId)
         end
         self:UpdateLevelUpUnlock(result.NewCharacterIds, result.NewPerformIds)
-        self:LevelUp(result.SkyTowerLv)
+        self._Model:UpdateSkyTowerLv(result.SkyTowerLv)
+        self:UpdateAllPerformTime()
+        --同层升级直接通知等级变化，新楼层仍等场景创建完成后通知
+        if self:GetLvFloorId(curLevel) == self:GetLvFloorId(result.SkyTowerLv) then
+            XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_LEVEL_CHANGE)
+        end
         self:AddTaskCommand(XMVCA.XSkyTower.PerformTaskType.TowerLevel)
         if cb then
             cb(result)
@@ -354,18 +381,23 @@ function XSkyTowerControl:RequestExit(cb)
     end, nil, nil, nil, true)
 end
 
---- 拉取全部演出/订单数据，供日志、总览等只关心事件的界面单独刷新
-function XSkyTowerControl:RequestPerformData(cb)
+---拉取全部演出/订单数据，同时由服务端检查时间与条件解锁
+---@param failCb function|nil 传入时由调用方处理失败，自动刷新可据此重试
+function XSkyTowerControl:RequestPerformData(cb, failCb)
     XNetwork.Call("SkyTowerPerformDataRequest", nil, function(res)
         if res.Code ~= XCode.Success then
-            XMVCA.XSkyTower:TipCode(res.Code)
+            if failCb then
+                failCb()
+            else
+                XMVCA.XSkyTower:TipCode(res.Code)
+            end
             return
         end
         self._Model:UpdatePerformInfos(res.PerformInfos)
         if cb then
             cb()
         end
-    end)
+    end, nil, failCb, failCb)
 end
 
 ---保存进行中事件的剧情选择
@@ -397,11 +429,12 @@ end
 ---@param cb function|nil 已发起请求成功或失败回包后执行，CD拦截时不执行
 ---@return boolean 是否已发起请求，不代表服务端处理成功
 function XSkyTowerControl:RequestSettleToNow(cb)
-    local nowTime = XTime.GetServerNowTimestamp()
-    if self._LastSettleRequestTime and nowTime - self._LastSettleRequestTime < SettleRequestInterval then
+    -- 请求CD按实际经过时间计算，避免整秒取整及心跳校时导致提前放行。
+    local nowTime = CS.UnityEngine.Time.realtimeSinceStartup
+    if self._LastSettleRequestRealtime and nowTime - self._LastSettleRequestRealtime < SettleRequestInterval then
         return false
     end
-    self._LastSettleRequestTime = nowTime
+    self._LastSettleRequestRealtime = nowTime
     XNetwork.Call("SkyTowerSettleToNowRequest", nil, function(res)
         if res.Code ~= XCode.Success then
             XMVCA.XSkyTower:TipCode(res.Code)

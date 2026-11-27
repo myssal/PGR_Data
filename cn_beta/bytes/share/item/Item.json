@@ -1236,7 +1236,7 @@
         "Description": "完成归航任务获得，可提升信笺记录等级。",
         "WorldDesc": "灰鸦小队为久别归来的指挥官准备的专属信物。彩旗扬起，礼物已经备好，那些未曾说出口的惦念，都封存在这一页信笺之中。",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/IconRegression4Coin01.png",
-        "Icon": "Assets/Product/Texture/Image/IconTools/IconRegression4Coin01.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconRegression4Coin01Sp.png",
         "ItemType": 2097156,
         "Quality": 5,
         "Priority": 10,
@@ -1988,6 +1988,23 @@
         "WorldDesc": "支援单位的核心技术都浓缩在架构上。只要收集足够的架构零件，就能组合出支援单位来。",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/IconPet3Gemfox1.png",
         "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconPet3Gemfox1Sp.png",
+        "ItemType": 8,
+        "Quality": 5,
+        "Priority": 29600,
+        "MaxCount": 9999,
+        "GridCount": 9999,
+        "SkipIdParams": [
+            15006,
+            7212
+        ]
+    },
+    {
+        "Id": 245,
+        "Name": "支援架构零件-提安马特",
+        "Description": "支援单位提安马特的架构零件，收集一定数量后可组合支援单位。",
+        "WorldDesc": "支援单位的核心技术都浓缩在架构上。只要收集足够的架构零件，就能组合出支援单位来。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconPet3Chaoshudie1.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconPet3Chaoshudie1.png",
         "ItemType": 8,
         "Quality": 5,
         "Priority": 29600,
@@ -4128,6 +4145,21 @@
         "SellForCount": 10
     },
     {
+        "Id": 488,
+        "Name": "终解·卡俄斯",
+        "Description": "构造体终阶解放后，将会在每一场战斗中，首次登场时获取3个同色信号球。",
+        "WorldDesc": "科学理事会研发，根据机体单独配备的光环型装置，内含动能驱动的纳米机器人，可以辅助构造体进行高频计算，立刻产生信号球。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconSkillRelease64.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconSkillRelease64Sp.png",
+        "ItemType": 1,
+        "Quality": 5,
+        "Priority": 50,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10
+    },
+    {
         "Id": 501,
         "Name": "逆元碎片-异火",
         "Description": "里·异火的逆元碎片，收集一定数量后可连接构造体。",
@@ -5731,6 +5763,24 @@
         ]
     },
     {
+        "Id": 598,
+        "Name": "逆元碎片-卡俄斯",
+        "Description": "卡俄斯的逆元碎片，收集一定数量后可连接构造体。",
+        "WorldDesc": "构造体的意识可以分解为数个逆元碎片，当这些碎片聚合完整后，指挥官就可以与对应构造体产生连接。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconTools1441003.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconTools1441003Sp.png",
+        "ItemType": 8,
+        "Quality": 5,
+        "Priority": 50,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 35,
+        "SellForCount": 5,
+        "SkipIdParams": [
+            10012
+        ]
+    },
+    {
         "Id": 1000,
         "Name": "圣诞礼品券",
         "Description": "可以用来和构造体交换圣诞礼物。",
@@ -6152,7 +6202,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/4/13 5:00",
         "SkipIdParams": [
             20332
         ]
@@ -6943,7 +6992,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/3/9 5:00",
         "SkipIdParams": [
             20322
         ]
@@ -6960,7 +7008,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/5/25 5:00",
         "SkipIdParams": [
             20354
         ]
@@ -7072,7 +7119,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/8/11 5:00",
         "SkipIdParams": [
             20378
         ]
@@ -7089,7 +7135,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/9/14 5:00",
         "SkipIdParams": [
             20383
         ]
@@ -7106,7 +7151,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/9/14 5:00",
         "SkipIdParams": [
             20389
         ]
@@ -7116,17 +7160,29 @@
         "Name": "“清庭白鹭”",
         "Description": "可在【宇宙奇趣】玩法中用于开启游戏。",
         "WorldDesc": "凡妮莎为小队设计的徽章。每一位成员的都由她亲手制作，形制上稍有差异。",
-        "BigIcon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg8.png",
-        "Icon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg8.png",
+        "BigIcon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg9.png",
+        "Icon": "Assets/Product/Texture/Image/UiSweep/UiSweepImg9.png",
         "ItemType": 262148,
         "Quality": 4,
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/10/26 5:00",
         "SkipIdParams": [
             20409
         ]
+    },
+    {
+        "Id": 1091,
+        "Name": "Placeholder_占位",
+        "Description": "Placeholder_占位",
+        "WorldDesc": "Placeholder_占位",
+        "BigIcon": "Assets/Product/Texture/Image/UiFubenYureYuandan/IconDice03.png",
+        "Icon": "Assets/Product/Texture/Image/UiFubenYureYuandan/IconDice03Sp.png",
+        "ItemType": 262148,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999
     },
     {
         "Id": 1101,
@@ -7288,6 +7344,19 @@
         "Name": "看板动作-绯耀",
         "Description": "解锁动作-看板动作4",
         "WorldDesc": "在本我回廊-绯耀的心锁试炼挑战关中，累计10星获取",
+        "BigIcon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07.png",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07Sp.png",
+        "ItemType": 262148,
+        "Quality": 5,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999
+    },
+    {
+        "Id": 1207,
+        "Name": "颠扑几文",
+        "Description": "解锁动作-休怠",
+        "WorldDesc": "如今已成古物，但在千年前的九龙，它可以买到任何东西……甚至可以请来赫赫有名的“长梧居士”拔剑相助。",
         "BigIcon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07.png",
         "Icon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07Sp.png",
         "ItemType": 262148,
@@ -26645,7 +26714,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/12/1 5:00",
         "SellForId": 1,
         "SellForCount": 10,
         "SuitId": 18,
@@ -26791,8 +26859,8 @@
         "Name": "梦蝶时刻图纸",
         "Description": "类型：沙发。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【梦蝶时刻】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasushesofa001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasushesofa001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26810,8 +26878,8 @@
         "Name": "蓝调引力图纸",
         "Description": "类型：地板。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【蓝调引力】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlooring001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlooring001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26829,8 +26897,8 @@
         "Name": "幕间聆星图纸",
         "Description": "类型：墙。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【幕间聆星】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheWall001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheWall001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26848,8 +26916,8 @@
         "Name": "失重节拍图纸",
         "Description": "类型：物件。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【失重节拍】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheStage001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheStage001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26867,8 +26935,8 @@
         "Name": "绮物随行图纸",
         "Description": "类型：物件。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【绮物随行】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheBasket001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheBasket001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26884,10 +26952,10 @@
     {
         "Id": 3022,
         "Name": "掌上星球图纸",
-        "Description": "类型：物件。",
+        "Description": "类型：桌子。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【掌上星球】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheDesk001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheDesk001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26903,10 +26971,10 @@
     {
         "Id": 3023,
         "Name": "拾光物语图纸",
-        "Description": "类型：物件。",
+        "Description": "类型：桌子。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【拾光物语】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheSales001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheSales001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26924,8 +26992,8 @@
         "Name": "星海回音图纸",
         "Description": "类型：物件。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【星海回音】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheSound001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheSound001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26943,8 +27011,8 @@
         "Name": "振风蝶翼图纸",
         "Description": "类型：物件。",
         "WorldDesc": "在家具改装时使用，可以将其他家具改装为【振风蝶翼】。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueAdelaidesusheChair001.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueAdelaidesusheChair001Sp.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
         "ItemType": 16388,
         "Quality": 4,
         "Priority": 10,
@@ -26953,6 +27021,177 @@
         "SellForId": 1,
         "SellForCount": 10,
         "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3026,
+        "Name": "未识之契图纸",
+        "Description": "类型：挂饰。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【未识之契】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 18,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3027,
+        "Name": "菱星夜图纸",
+        "Description": "类型：床。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【菱星夜】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3028,
+        "Name": "明日栖野图纸",
+        "Description": "类型：地板。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【明日栖野】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3029,
+        "Name": "鸦羽衔时图纸",
+        "Description": "类型：挂饰。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【鸦羽衔时】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3030,
+        "Name": "悬蝶晚灯图纸",
+        "Description": "类型：物件。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【悬蝶晚灯】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3031,
+        "Name": "一椅欢乐图纸",
+        "Description": "类型：椅子。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【一椅欢乐】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3032,
+        "Name": "未竟茶会图纸",
+        "Description": "类型：桌子。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【未竟茶会】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3033,
+        "Name": "梦的光点图纸",
+        "Description": "类型：物件。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【梦的光点】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3035,
+        "Name": "白夜飞驰图纸",
+        "Description": "类型：物件。",
+        "WorldDesc": "在家具改装时使用，可以将其他家具改装为【白夜飞驰】。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
         "SubTypeParams": [
             211301001
         ]
@@ -28124,6 +28363,21 @@
         "SellForCount": 10
     },
     {
+        "Id": 10067,
+        "Name": "生日留声匣",
+        "Description": "赛利卡寄来的礼物。",
+        "WorldDesc": "大家将想对你说的话一句句录入、珍藏于匣中。只需开启，便能听见来自每个人的声音与心意，愿这份陪伴始终不散。",
+        "BigIcon": "Assets/Product/Texture/Image/UiCollection/Iconcollection268.png",
+        "Icon": "Assets/Product/Texture/Image/UiCollection/Iconcollection268.png",
+        "ItemType": 262148,
+        "Quality": 5,
+        "Priority": 1,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10
+    },
+    {
         "Id": 11001,
         "Name": "咖啡厅家具",
         "Description": "咖啡厅风格的家具。",
@@ -29036,6 +29290,25 @@
         "WorldDesc": "记录有大量战斗数据的数据晶片，能够让机体的战斗性能显著提高。",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/ItCharEx126.png",
         "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItCharEx126Sp.png",
+        "ItemType": 4,
+        "Quality": 5,
+        "Priority": 86902,
+        "MaxCount": 999999,
+        "GridCount": 999999,
+        "SellForId": 32000,
+        "SellForCount": 5,
+        "FastTrading": 1,
+        "SkipIdParams": [
+            10036
+        ]
+    },
+    {
+        "Id": 32022,
+        "Name": "跃升晶片·幻日",
+        "Description": "在【幻日】的机能跃升中作为材料使用",
+        "WorldDesc": "记录有大量战斗数据的数据晶片，能够让机体的战斗性能显著提高。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItCharEx127.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItCharEx127Sp.png",
         "ItemType": 4,
         "Quality": 5,
         "Priority": 86902,
@@ -30300,9 +30573,27 @@
     },
     {
         "Id": 40646,
+        "Name": "珍珠发卡",
+        "Description": "赠送给成员能增加信赖度，莱亚喜爱的珍贵礼物。",
+        "WorldDesc": "莱亚的无数发卡中她最喜欢的珍珠系列。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItGift0346.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItGift0346Sp.png",
+        "ItemType": 524292,
+        "Quality": 5,
+        "Priority": 69901,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 20,
+        "SkipIdParams": [
+            10007
+        ]
+    },
+    {
+        "Id": 40647,
         "Name": "占位",
         "Description": "占位",
-        "WorldDesc": "占位",
+        "WorldDesc": "殷红的石榴，其中饱满的石榴籽密密排列，似乎凝聚了某种未知的力量。",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/ItGift0346.png",
         "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItGift0346Sp.png",
         "ItemType": 524292,
@@ -31139,6 +31430,26 @@
         "SubTypeParams": [
             3,
             1471,
+            1
+        ]
+    },
+    {
+        "Id": 40926,
+        "Name": "评定手册碎片自选",
+        "Description": "在仓库-道具界面使用该道具。",
+        "WorldDesc": "使用后可以从丽芙·仰光、罗塞塔·凛冽、里·乱数、卡列尼娜·烬燃、七实·脉冲、神威·暗能、露西亚·深红之渊、比安卡·真理、薇拉·绯耀、丽芙·极昼、卡列尼娜·辉晓、比安卡·深痕、露西亚·深红囚影、亚里莎·回音、渡边·尘铭、露娜·终焉、含英·檀心、七实·芒星之迹、露西亚·誓焰、伊什梅尔·幻日的逆元碎片中任选一个。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconAlterRole15.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconAlterRole15Sp.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 100004,
+        "MaxCount": 9999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 100,
+        "SubTypeParams": [
+            3,
+            1495,
             1
         ]
     },
@@ -32845,9 +33156,24 @@
         "MaxCount": 99999,
         "GridCount": 9999,
         "TimelinessType": 1,
-        "StartTime": "2026/9/4 10:00",
+        "StartTime": "2026/11/12 10:00",
         "Duration": 3006000,
         "RecycleRewardId": 826,
+        "RecycleByMail": true
+    },
+    {
+        "Id": 50180,
+        "Name": "浮光一掠",
+        "Description": "【拭剑问尘】研发活动用道具",
+        "WorldDesc": "前路浮沉，行人无法窥见远方，那就依靠这枚骰子吧。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/UiLottoCardEv400.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/UiLottoCardEv400Sp.png",
+        "ItemType": 32772,
+        "Quality": 5,
+        "Priority": 800,
+        "MaxCount": 99999,
+        "GridCount": 9999,
+        "RecycleRewardId": 909,
         "RecycleByMail": true
     },
     {
@@ -41515,7 +41841,6 @@
         "MaxCount": 1,
         "GridCount": 1,
         "SkipIdParams": [
-            80186,
             80187
         ],
         "SubTypeParams": [
@@ -42534,7 +42859,7 @@
         "MaxCount": 1,
         "GridCount": 1,
         "SkipIdParams": [
-            80305,
+            80342,
             80306
         ],
         "SubTypeParams": [
@@ -42701,8 +43026,8 @@
         "Name": "银漪曳星",
         "Description": "游诗歌谣系列——钥杖",
         "WorldDesc": "远处的流星本在各自的轨道上奔逃，却在擦过轻纱的一瞬，被一双白皙的手轻轻拽住了尾迹。她不想留住这颗星，只是坐着，垂着指尖，任那星辰的轨迹在星空间曳出一道流动的弧。仿佛她触及的，只是这苍茫宇宙间一抹肯为她停驻的光。",
-        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3HeavycrossMd020011Sp.png",
-        "Icon": "Assets/Product/Texture/Image/IconTools/E3HeavycrossMd020011.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3KeywandMd050011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3KeywandMd050011.png",
         "ItemType": 32,
         "Quality": 5,
         "Priority": 2100,
@@ -42718,10 +43043,10 @@
     {
         "Id": 80148,
         "Name": "绯色慕意",
-        "Description": "新生活系列——遣光编绳",
+        "Description": "新生活系列——遣光鞭绳",
         "WorldDesc": "她在镜子前练习了无数次——举杖、转身、念出那些她并不知道具体含义的咒语。镜中的少女看起来笨手笨脚，绯色的丝带总在挥动时散开，但只有那一抹笑容，是谁都无法否认的快乐。她比任何人都知道自己并没有魔法，动画片里那些属于变身少女们的奇迹也永远不会发生，但她至少可以选择成为，守护身边所有重要之人的英雄。",
-        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3HeavycrossMd020011Sp.png",
-        "Icon": "Assets/Product/Texture/Image/IconTools/E3HeavycrossMd020011.png",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3GymnasticMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3GymnasticMd020011.png",
         "ItemType": 32,
         "Quality": 5,
         "Priority": 2100,
@@ -42733,6 +43058,67 @@
         ],
         "SubTypeParams": [
             12700001
+        ]
+    },
+    {
+        "Id": 80149,
+        "Name": "占位",
+        "Description": "占位",
+        "WorldDesc": "占位",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3SsalphaMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3SsalphaMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80340
+        ],
+        "SubTypeParams": [
+            12650002
+        ]
+    },
+    {
+        "Id": 80150,
+        "Name": "占位",
+        "Description": "占位",
+        "WorldDesc": "占位",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3SsalphaMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3SsalphaMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80342
+        ],
+        "SubTypeParams": [
+            12660002
+        ]
+    },
+    {
+        "Id": 80151,
+        "Name": "占位",
+        "Description": "占位",
+        "WorldDesc": "占位",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3SsalphaMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3SsalphaMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80342,
+            80343
+        ],
+        "SubTypeParams": [
+            12710001
         ]
     },
     {
@@ -44950,6 +45336,42 @@
         ]
     },
     {
+        "Id": 94078,
+        "Name": "S级泛用机体自选礼包",
+        "Description": "使用后可在6个S级泛用机体中，任选获得其中1个。",
+        "WorldDesc": "可选S级泛用机体：不落日、极锋、铮骨、晖暮、灼惘、希声。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItZixuanS018.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItZixuanS018Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98001,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            92000,
+            1
+        ]
+    },
+    {
+        "Id": 94079,
+        "Name": "6星武器自选箱",
+        "Description": "使用后可在6把6星武器中，任选获得其中1个。",
+        "WorldDesc": "可选6星武器：朗日耀斑、幻象戟·统合、怒霆敕天、奥罗拉、烬劫归墟、奥菲厄斯的摇篮。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconNewbieZixuan14.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconNewbieZixuan14Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 97501,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            92001,
+            1
+        ]
+    },
+    {
         "Id": 95000,
         "Name": "涂装自选补给包",
         "Description": "在仓库-道具界面使用该道具。",
@@ -45070,6 +45492,53 @@
         "ItemType": 67108868,
         "Quality": 6,
         "Priority": 95006,
+        "MaxCount": 9,
+        "GridCount": 1
+    },
+    {
+        "Id": 95007,
+        "Name": "誓焰意识包",
+        "Description": "使用后可获得一整套赫拉克利特意识",
+        "WorldDesc": "在仓库-道具界面使用该道具。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconWheelchairSuitbag04.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconWheelchairSuitbag04Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98001,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            1,
+            70014
+        ]
+    },
+    {
+        "Id": 95008,
+        "Name": "灼惘意识包",
+        "Description": "使用后可获得一整套赫尔薇意识",
+        "WorldDesc": "在仓库-道具界面使用该道具。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconWheelchairSuitbag05.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconWheelchairSuitbag05Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98000,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            1,
+            70015
+        ]
+    },
+    {
+        "Id": 95009,
+        "Name": "季度惠礼",
+        "Description": "购买季度惠礼后立即获得680黑卡，并为黑卡月卡增加90天有效时间。",
+        "WorldDesc": "购买礼包，立刻激活。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconJK90Day.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/IconJK90Day.png",
+        "ItemType": 67108868,
+        "Quality": 6,
+        "Priority": 95009,
         "MaxCount": 9,
         "GridCount": 1
     },
@@ -46596,6 +47065,329 @@
             3,
             1484,
             1
+        ]
+    },
+    {
+        "Id": 95501,
+        "Name": "[战备部署]组合包",
+        "Description": "使用后可获得【战备部署】系列的主界面场景和主界面涂装",
+        "WorldDesc": "精英小队配给的战备部署室，也是指挥官的办公室，搭载了多种功能，能够应付各种突发情况。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage001.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage001.png",
+        "ItemType": 16,
+        "Quality": 4,
+        "Priority": 2000000,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69864
+        ]
+    },
+    {
+        "Id": 95502,
+        "Name": "[闲庭疏影]组合包",
+        "Description": "使用后可获得【闲庭疏影】系列的主界面场景和主界面涂装",
+        "WorldDesc": "以九龙庭院为原型制作的投影景观，飘零的落叶与配套冷气设备，无论在什么季节都能完美还原九龙的秋天。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage002.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage002.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000001,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69865
+        ]
+    },
+    {
+        "Id": 95503,
+        "Name": "[银光教堂]组合包",
+        "Description": "使用后可获得【银光教堂】系列的主界面场景和主界面涂装",
+        "WorldDesc": "以过去的教堂为原型制作的投影景观，银色晨光从窗间透出，永恒的誓言亦始于此处。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage003.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage003.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000002,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69866
+        ]
+    },
+    {
+        "Id": 95504,
+        "Name": "[耀阳映画]组合包",
+        "Description": "使用后可获得【耀阳映画】系列的主界面场景和主界面涂装",
+        "WorldDesc": "取黄金时代最火爆的度假胜地制作的投影景观。盛夏的海滨，阳光灿烂，水波辽阔，海浪的声音让人惬意。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage004.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage004.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000003,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69867
+        ]
+    },
+    {
+        "Id": 95505,
+        "Name": "[白梦游弋]组合包",
+        "Description": "使用后可获得【白梦游弋】系列的主界面场景和主界面涂装",
+        "WorldDesc": "那是她梦境的终点，本该是万籁俱寂的沉眠之地，此刻，却早已拥有了不同的意义。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage005.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage005.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000004,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69868
+        ]
+    },
+    {
+        "Id": 95506,
+        "Name": "[家园]组合包",
+        "Description": "使用后可获得【家园】系列的主界面场景和主界面涂装",
+        "WorldDesc": "愿每一位重返家园的人类之子平安。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage006.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage006.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000005,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69869
+        ]
+    },
+    {
+        "Id": 95507,
+        "Name": "[溺梦游歌]组合包",
+        "Description": "使用后可获得【溺梦游歌】系列的主界面场景和主界面涂装",
+        "WorldDesc": "再次回到这里，你还会记得她哼唱的旋律吗？",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage007.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage007.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000006,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69870
+        ]
+    },
+    {
+        "Id": 95508,
+        "Name": "[鸣神叹妙]组合包",
+        "Description": "使用后可获得【鸣神叹妙】系列的主界面场景和主界面涂装",
+        "WorldDesc": "山椿亭亭，远雷之鸣，一刹余音。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage008.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage008.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000007,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69871
+        ]
+    },
+    {
+        "Id": 95509,
+        "Name": "[花溪憩乡]组合包",
+        "Description": "使用后可获得【花溪憩乡】系列的主界面场景和主界面涂装",
+        "WorldDesc": "以恬静的乡野为原型制作的投影景观，清澈的溪水穿过盛开的花田，阳光洒落，满是自然的恬适与安逸。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage009.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage009.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000008,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69872
+        ]
+    },
+    {
+        "Id": 95510,
+        "Name": "[离诗遗城]组合包",
+        "Description": "使用后可获得【离诗遗城】系列的主界面场景和主界面涂装",
+        "WorldDesc": "神遗之地，死城颓圮。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage010.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage010.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000009,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69873
+        ]
+    },
+    {
+        "Id": 95511,
+        "Name": "[恋屿千年歌]组合包",
+        "Description": "使用后可获得【恋屿千年歌】系列的主界面场景和主界面涂装",
+        "WorldDesc": "圣徒的歌声，见证着你与露西亚的誓言。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage011.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage011.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000010,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69874
+        ]
+    },
+    {
+        "Id": 95512,
+        "Name": "[梦栖宵暮]组合包",
+        "Description": "使用后可获得【梦栖宵暮】系列的主界面场景和主界面涂装",
+        "WorldDesc": "水灯荧荧，紫藤垂落，她立于池面上，足尖轻点涟漪，长袖轻扬。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage012.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage012.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000011,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69875
+        ]
+    },
+    {
+        "Id": 95513,
+        "Name": "[黄金假日]组合包",
+        "Description": "使用后可获得【黄金假日】系列的主界面场景和主界面涂装",
+        "WorldDesc": "浮雕在光影里沁出琥珀光泽，铸铁街灯住旧韵的尾音。长椅驮着垂坠的芬芳，店铺拱窗漫溢出悠闲的香气，在砖缝与流光的褶皱间，时光被酿成了黄金色的记忆。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage013.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage013.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000012,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69876
+        ]
+    },
+    {
+        "Id": 95514,
+        "Name": "[慈悲至观]组合包",
+        "Description": "使用后可获得【慈悲至观】系列的主界面场景和主界面涂装",
+        "WorldDesc": "你的自由太广阔，你的齿轮无法被撼动。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage014.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage014.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000013,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69877
+        ]
+    },
+    {
+        "Id": 95515,
+        "Name": "[寐影帷声]组合包",
+        "Description": "使用后可获得【寐影帷声】系列的主界面场景和主界面涂装",
+        "WorldDesc": "于万众瞩目的视线中，与她携手共谱永恒的篇章。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage015.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage015.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000014,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69878
+        ]
+    },
+    {
+        "Id": 95516,
+        "Name": "[澄愿眷旅]组合包",
+        "Description": "使用后可获得【澄愿眷旅】系列的主界面场景和主界面涂装",
+        "WorldDesc": "冬雪繁花随愿而动，万象盛景为你。",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage016.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage016.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000015,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69879
+        ]
+    },
+    {
+        "Id": 95517,
+        "Name": "[霓虹快闪]组合包",
+        "Description": "使用后可获得【霓虹快闪】系列的主界面场景和主界面涂装",
+        "WorldDesc": "晴朗夏日，热浪和音波一同在街头释放~热情，摇摆！",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000016,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69880
+        ]
+    },
+    {
+        "Id": 95518,
+        "Name": "占位",
+        "Description": "占位",
+        "WorldDesc": "占位",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000017,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            70007
+        ]
+    },
+    {
+        "Id": 95519,
+        "Name": "占位",
+        "Description": "占位",
+        "WorldDesc": "占位",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000017,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            70438
         ]
     },
     {
@@ -49089,6 +49881,7 @@
         "Priority": 10,
         "MaxCount": 9999999,
         "GridCount": 9999999,
+        "TimelinessType": 1,
         "StartTime": "2025/9/25 7:00",
         "Duration": 3967200
     },
@@ -49134,9 +49927,7 @@
         "Quality": 5,
         "Priority": 10,
         "MaxCount": 999999,
-        "GridCount": 999999,
-        "StartTime": "2026/2/3 5:00",
-        "Duration": 2332800
+        "GridCount": 999999
     },
     {
         "Id": 97072,
@@ -49149,9 +49940,7 @@
         "Quality": 5,
         "Priority": 10,
         "MaxCount": 999999,
-        "GridCount": 999999,
-        "StartTime": "2026/2/3 5:00",
-        "Duration": 2332800
+        "GridCount": 999999
     },
     {
         "Id": 97073,
@@ -49196,6 +49985,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2025/12/23 5:00",
         "Duration": 3542400
     },
@@ -49362,6 +50152,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2026/6/23 10:00",
         "Duration": 1969200
     },
@@ -49377,6 +50168,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2026/6/2 5:00",
         "Duration": 3801600
     },
@@ -49430,6 +50222,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2026/7/17 5:00",
         "Duration": 5875200
     },
@@ -49466,54 +50259,40 @@
         "Duration": 3024000
     },
     {
-        "Id": 97093,
-        "Name": "筑梦资金",
-        "Description": "用于【筑梦大亨】玩法中提升库洛洛大楼等级。",
-        "WorldDesc": "扩张商业版图，满满都是梦想成真的味道。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/UiTheatre6Icon07.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/UiTheatre6Icon07Sp.png",
-        "ItemType": 2097156,
-        "Quality": 5,
-        "Priority": 10
+        "Id": 97097,
+        "Name": "S级泛用机体自选礼包",
+        "Description": "使用后可在41个S级泛用机体中，任选获得其中1个。",
+        "WorldDesc": "可选S级泛用机体范围截止至神威·不落日",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItZixuanS019.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItZixuanS019Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 99999,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            1496,
+            1
+        ]
     },
     {
-        "Id": 97094,
-        "Name": "晋级绩效",
-        "Description": "用于【筑梦大亨】玩法中提升员工等级，每获得100个筑梦资金后自动获得1个晋级绩效。",
-        "WorldDesc": "随着营收增长而产生的激励，加油加柴加薪水！",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/UiTheatre6Icon02.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/UiTheatre6Icon02Sp.png",
-        "ItemType": 2097156,
-        "Quality": 5,
-        "Priority": 10
-    },
-    {
-        "Id": 97095,
-        "Name": "调度指令",
-        "Description": "可在【筑梦大亨】玩法中对工位进行加速。",
-        "WorldDesc": "项目管理部特批的提速许可，总之加速就对了。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/UiTheatre6Icon05.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/UiTheatre6Icon05Sp.png",
-        "ItemType": 2097156,
-        "Quality": 5,
-        "Priority": 10,
-        "MaxCount": 999999,
-        "GridCount": 999999
-    },
-    {
-        "Id": 97096,
-        "Name": "外勤凭证",
-        "Description": "可以在【筑梦大亨】玩法内兑换奖励。",
-        "WorldDesc": "出外勤与在室内享受空调同等重要。",
-        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconGameCollection01.png",
-        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconGameCollection01Sp.png",
-        "ItemType": 2097156,
-        "Quality": 5,
-        "Priority": 10,
-        "MaxCount": 999999,
-        "GridCount": 999999,
-        "StartTime": "2026/6/23 10:00",
-        "Duration": 1969200
+        "Id": 97098,
+        "Name": "占位",
+        "Description": "占位",
+        "WorldDesc": "占位",
+        "BigIcon": "Assets/Product/Texture/Image/Iconcurrency/IconService.png",
+        "Icon": "Assets/Product/Texture/Image/IconcurrencySp/IconServiceSp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 100008,
+        "MaxCount": 9999,
+        "GridCount": 999,
+        "SubTypeParams": [
+            3,
+            70013,
+            1
+        ]
     },
     {
         "Id": 99901,
@@ -49616,13 +50395,5 @@
             5,
             99906
         ]
-    },
-    {
-        "Id": 38000001,
-        "ItemType": 1
-    },
-    {
-        "Id": 38000003,
-        "ItemType": 1
     }
 ]

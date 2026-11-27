@@ -1,6 +1,11 @@
 
 local XUiGridWeeklyManager = require("XUi/XUiFuben/Main/XUiGridWeeklyManager")
 local XUiPanelActivity = require("XUi/XUiFuben/Main/XUiPanelActivity")
+local XActivityCenterEnum = require("XModule/XActivityCenter/XActivityCenterEnum")
+---@class XUiPanelMain : XSignalData
+---@field CurrentChapter XChapterViewModel|nil 当前推荐章节
+---@field CurrentChapterManager XExFubenBaseManager|XFubenBaseAgency|nil 当前推荐章节所属管理器
+---@field RImgChapterIcon UnityEngine.UI.RawImage 推荐章节封面
 local XUiPanelMain = XClass(XSignalData, "XUiPanelMain")
 
 --######################## 静态方法 BEGIN ########################
@@ -29,7 +34,7 @@ function XUiPanelMain:Ctor(ui, rootUi)
     ---@type XUiGridWeeklyManager[]
     self.GridWeeklyDic = {}
     self.FirstTagIndex = nil
-    self.ActivityManagerIndex = nil
+    self.AutoOpenActivityCenter = nil
     self.RefreshTimeId = XFubenConfigs.GetMainPanelTimeId()
     self.VersionName = XFubenConfigs.GetMainPanelName()
     self.VersionItemId = XFubenConfigs.GetMainPanelItemId()
@@ -38,11 +43,11 @@ function XUiPanelMain:Ctor(ui, rootUi)
     self.BtnShopRedPointId=XRedPointManager.AddRedPointEvent(self.BtnShop,self.BtnShopReddot,self,{XRedPointConditions.Types.CONDITION_REPEAT_CHALLENGE_COIN},nil,false)
 end
 
-function XUiPanelMain:SetData(firstIndex, activityManagerIndex)
+function XUiPanelMain:SetData(firstIndex, autoOpenActivityCenter)
     self.FirstTagIndex = firstIndex
-    self.ActivityManagerIndex = activityManagerIndex
+    self.AutoOpenActivityCenter = autoOpenActivityCenter
     self:Refresh()
-    if activityManagerIndex and activityManagerIndex > 0 then
+    if autoOpenActivityCenter and autoOpenActivityCenter > 0 then
         self:OnBtnActivityClicked()
     end
     -- self:RefreshBg() 移到外层去了
@@ -106,7 +111,8 @@ function XUiPanelMain:OnBtnChapterClicked()
         return
     end
     --增加分包判断，界面打开，放到这个判断之后
-    if not XMVCA.XSubPackage:CheckSubpackage(self.EntryType, self.CurrentChapter:GetId()) then
+    local param = self.CurrentChapter:GetChapterConfigId() or self.CurrentChapter:GetId()
+    if not XMVCA.XSubPackage:CheckSubpackage(self.EntryType, param) then
         return
     end
     XMVCA.XMainLine2:RecordEnterChapterWay(XEnumConst.MAINLINE2.ENTER_CHAPTER_WAY_TYPE.FIGHT)
@@ -190,6 +196,7 @@ function XUiPanelMain:GetMainTimeTip()
         , XTime.TimestampToGameDateTimeString(endTime, "MM.dd"))
 end
 
+--- 刷新当前推荐章节，MainLineBW主线沿用主线封面尺寸，外篇沿用支线尺寸。
 function XUiPanelMain:RefreshCurrentChapter()
     local currentChapter, currentChapterManager = self.FubenManagerEx.GetCurrentRecordChapterAndManager()
     self.EntryType = (currentChapterManager and currentChapterManager.ExGetFunctionNameType) and currentChapterManager:ExGetFunctionNameType() or nil
@@ -203,11 +210,15 @@ function XUiPanelMain:RefreshCurrentChapter()
         return
     end
     
-    self.RImgChapterIcon:SetRawImage(currentChapter:GetIcon())
-    if currentChapterManager == self.FubenManagerEx.GetMainLineManager() then   -- 主线
-        self.RImgChapterIcon.gameObject:GetComponent(typeof(CS.UnityEngine.RectTransform)).sizeDelta = Vector2(460, 228) --ui规定的主线、支线尺寸
+    local chapterIcon = currentChapter:GetIcon()
+    self.RImgChapterIcon:SetRawImage(chapterIcon)
+    local mainLineManager = self.FubenManagerEx.GetMainLineManager()
+    local isMainLine = currentChapterManager == mainLineManager or (currentChapterManager == XMVCA.XMainLineBW and currentChapter:IsMainLine())
+    local chapterIconTransform = self.RImgChapterIcon.gameObject:GetComponent(typeof(CS.UnityEngine.RectTransform))
+    if isMainLine then   -- 主线
+        chapterIconTransform.sizeDelta = Vector2(460, 228) --ui规定的主线、支线尺寸
     else    -- 支线
-        self.RImgChapterIcon.gameObject:GetComponent(typeof(CS.UnityEngine.RectTransform)).sizeDelta = Vector2(511, 224)
+        chapterIconTransform.sizeDelta = Vector2(511, 224)
     end
     self:RefreshLock(currentChapter:GetIsLocked())
     self.TxtChapterName.text = currentChapter:GetName()
@@ -238,10 +249,9 @@ function XUiPanelMain:RefreshCurrentChapter()
 end
 
 function XUiPanelMain:OpenActivityUi()
-    if not XMVCA.XSubPackage:CheckSubpackage() then
-        return
-    end
-    XLuaUiManager.Open("UiActivityChapter", self.ActivityManagerIndex)
+    -- 7.0 活动界面整合：聚合章节页的限时活动入口统一跳活动中心「推荐(限时)」页签，
+    -- 不再打开旧 UiActivityChapter 章节界面（原 UI 由活动中心承接；子包校验也随之不需要）
+    XMVCA.XActivityCenter:ExOpenActivityByTab(XActivityCenterEnum.TabType.TimeLimit)
 end
 
 -- v1.31 战斗面板材料关货币显示优化
@@ -252,12 +262,6 @@ function XUiPanelMain:OpenActivityShop()
     XDataCenter.FubenRepeatChallengeManager.OpenShopByCB(function ()
         self.RootUi:PlayAnimationWithMask("AnimStart")
     end, nil, true)
-end
-
-function XUiPanelMain:CloseActivityUi()
-    self.RootUi.Bg.gameObject:SetActiveEx(true)
-    self.GameObject:SetActiveEx(true)
-    self.RootUi:SetOperationActive(true)
 end
 
 function XUiPanelMain:RefreshLock(isLock)

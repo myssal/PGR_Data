@@ -110,6 +110,11 @@ function XUiPurchaseYK:OnBtnYkBuy()
         return
     end
 
+    -- 埋点：点月卡开详情计时（B），单卡序固定 1
+    -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.UiRoot.TrackHelper then
+        self.UiRoot.TrackHelper:StartDetailTimer(self.Data.Name, 1)
+    end
     XLuaUiManager.Open("UiPurchaseBuyTips", self.Data, self.CheckBuyFun, self.UpdateCb)
 end
 

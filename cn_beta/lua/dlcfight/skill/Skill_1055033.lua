@@ -12,9 +12,9 @@ function XSkill_1055033:ScriptInit(isGainControl)
     -- Offset branch: offset buff -> attack2 phase2.
     self._attack1ToAttack2OffsetBuff = 105501117
     self._buffStackEqualOne = 1
+    self._npcId1055 = 1055
+    self._dodgeKeepAtkComboTalentBuff = 105501701
     -- Ground only.
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
     -- Timing for attack branch.
     self._requiredActionTimingType = 14
 end
@@ -29,11 +29,7 @@ function XSkill_1055033:IsBuffStackEqual(buffId, stackCount)
 end
 
 function XSkill_1055033:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055033:IsActionTimingMatched()
@@ -42,6 +38,29 @@ end
 
 function XSkill_1055033:HasAttackOffsetBuff()
     return self:IsBuffStackEqual(self._attack1ToAttack2OffsetBuff, self._buffStackEqualOne)
+end
+
+-- 对应天赋105501701：仅1055未解锁时禁止使用 offset Buff 续接二阶段普攻2。
+function XSkill_1055033:IsCasterNpc1055()
+    if self.Template and self.Template.NpcId == self._npcId1055 then
+        return true
+    end
+
+    if not self._proxy.GetNpcTemplate then
+        return false
+    end
+
+    local npcTemplate = self._proxy:GetNpcTemplate(self._uuid)
+    if not npcTemplate then
+        return false
+    end
+
+    local npcId = npcTemplate.Id or npcTemplate.NpcId or npcTemplate.TemplateId
+    return npcId == self._npcId1055
+end
+
+function XSkill_1055033:HasDodgeKeepAtkComboTalent()
+    return self._proxy:CheckBuffByKind(self._uuid, self._dodgeKeepAtkComboTalentBuff)
 end
 
 function XSkill_1055033:CheckCastCondition(actionId)
@@ -61,12 +80,17 @@ function XSkill_1055033:CheckCastCondition(actionId)
         return self:IsActionTimingMatched()
     end
 
-    -- Step 4: offset marker buff must exist.
+    -- Step 4: 1055 needs talent 105501701 before the offset branch can continue the combo.
+    if self:IsCasterNpc1055() and not self:HasDodgeKeepAtkComboTalent() then
+        return false
+    end
+
+    -- Step 5: offset marker buff must exist.
     if not self:HasAttackOffsetBuff() then
         return false
     end
 
-    -- Step 5: offset buff passed.
+    -- Step 6: offset buff passed.
     return true
 end
 

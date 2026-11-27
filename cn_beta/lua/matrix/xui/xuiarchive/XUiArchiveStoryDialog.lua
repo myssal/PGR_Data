@@ -1,3 +1,5 @@
+---@class XUiArchiveStoryDialog : XLuaUi
+---@field TxtStoryDec UnityEngine.UI.Text 剧情描述文本
 local XUiArchiveStoryDialog = XLuaUiManager.Register(XLuaUi, "UiArchiveStoryDialog")
 local CSTextManagerGetText = CS.XTextManager.GetText
 local OneStory = 1
@@ -13,6 +15,7 @@ function XUiArchiveStoryDialog:OnStart(data)
     self:SetButtonCallBack()
 end
 
+---初始化剧情详情，转换描述换行标记并设置播放按钮状态。
 function XUiArchiveStoryDialog:Init()
     local title = self.Data:GetName()
     if self.Data:GetSubName() then
@@ -24,7 +27,9 @@ function XUiArchiveStoryDialog:Init()
         end
     end
     self.TxtStoryName.text = title
-    self.TxtStoryDec.text = self.Data:GetDesc()
+    local storyDescription = self.Data:GetDesc()
+    local description = XUiHelper.ConvertLineBreakSymbol(storyDescription)
+    self.TxtStoryDec.text = description
     self.PlayType = #self.Data:GetStoryId()
     if self.PlayType == TwoStory then
         self.BtnEnterStoryBefore.gameObject:SetActiveEx(true)

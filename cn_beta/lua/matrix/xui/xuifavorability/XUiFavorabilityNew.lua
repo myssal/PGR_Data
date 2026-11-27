@@ -1,6 +1,8 @@
 local XUiBattery = require("XUi/XUiBuyAsset/XUiBattery")
 ---@class XUiFavorabilityNew:XLuaUi
 local XUiFavorabilityNew = XLuaUiManager.Register(XLuaUi, "UiFavorabilityNew")
+-- 看板宿主身份：配表 IsUseSelfUiAnims 列与场景动画 prefab Animation 节点名均以本界面名为键
+XUiFavorabilityNew.SignBoardUiName = XEnumConst.Favorability.XSignBoardUiName.UiFavorabilityNew
 local XUiPanelSignBoard = require("XUi/XUiMain/XUiChildView/XUiPanelSignBoard")
 local XUiPanelFavorabilityMain =require("XUi/XUiFavorability/XUiPanelFavorabilityMain")
 local XUiPanelFavorabilityExchangeRole=require("XUi/XUiFavorability/XUiPanelFavorabilityExchangeRole")
@@ -34,9 +36,9 @@ function XUiFavorabilityNew:OnAwake()
     local curSceneUrl, _ = XSceneModelConfigs.GetSceneAndModelPathById(curSceneTemplate.SceneModelId)
     local modelUrl = self:GetDefaultUiModelUrl()
     ---@type XUiPanelSwitchableSceneAnim
-    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New()
-    ---@type XUiPanelMusicScene
-    self.MusicScene = require("XUi/XUiMusicScene/XUiPanelMusicScene").New(self)
+    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New(self)
+    -- 好感度界面只展示平静/风云场景的当前状态，不响应陀螺仪。
+    self.SwitchableScene:SetCalmStormOptions({ DisableGyro = true })
     self:LoadUiScene(curSceneUrl, modelUrl, function() self:OnUiSceneLoaded() end, false)
     self.ThemeCtrl=XUiMainPanelBase.New(self.PanelTheme,self)
     self.ThemeCtrl:InitTheme(self.PanelTheme.transform)
@@ -78,7 +80,6 @@ function XUiFavorabilityNew:OnEnable()
     --刷新主题
     self:UpdateTheme()
     self.SwitchableScene:Resume()
-    self.MusicScene:Resume()
 end
 
 function XUiFavorabilityNew:OnDisable()
@@ -93,7 +94,6 @@ function XUiFavorabilityNew:OnDisable()
         self.ClockTimer = nil
     end
     self.SwitchableScene:Stop()
-    self.MusicScene:Stop()
 end
 
 function XUiFavorabilityNew:OnDestroy()
@@ -102,7 +102,6 @@ function XUiFavorabilityNew:OnDestroy()
     end
 
     self.SwitchableScene:OnDestory()
-    self.MusicScene:OnDestroy()
     self.FavorabilityMain:OnClose()
     self.CurrentCharacterId = nil
 end
@@ -428,9 +427,8 @@ function XUiFavorabilityNew:OnUiSceneLoaded()
     self:InitUiAfterAuto()
     self:UpdateCamera(false)
     self:UpdateBatteryMode()
+    self.SwitchableScene:SetMusicOptions({ ForbidSwitch = true })
     self.SwitchableScene:Play(XDataCenter.PhotographManager.GetCurSceneId(), self.UiSceneInfo.Transform)
-    self.MusicScene:SetForbidSwitch()
-    self.MusicScene:Play(XDataCenter.PhotographManager.GetCurSceneId(), self.UiSceneInfo.Transform)
 end
 
 function XUiFavorabilityNew:UpdateBatteryMode() -- editor模式下 BatteryComponent.BatteryLevel 默认值为-1
@@ -482,25 +480,109 @@ end
 
 -- v1.32 播放角色特殊动作Ui动画
 -- ===================================================
-
-function XUiFavorabilityNew:PlayRoleActionUiDisableAnim(signBoardid, stopTime)
+-- IsShowHideUi=True的看板动作正式开始播放时，通过事件调用的（主界面的交互也是监听了这个事件）
+function XUiFavorabilityNew:PlayRoleActionUiDisableAnim(signBoardId, stopTime)
     XMVCA.XFavorability:StartBreakTimer(stopTime)
+
+    -- SpecialTips中选择喝酒/念诗时，界面已经处于隐藏状态，不重复播放隐藏动画
+    if self._IsPlayingSpecialActionOption then
+        return
+    end
+
+    local specialActionConfig = XMVCA.XFavorability:GetSignBoardSpecialActionConfig(signBoardId)
+    if specialActionConfig then
+        self._SpecialActionConfig = specialActionConfig
+        self._SpecialActionSignBoardId = signBoardId
+        self._IsPlayingSpecialActionOption = false
+    end
+
+    self:_PlayRoleActionUiDisableAnim(signBoardId)
+end
+
+function XUiFavorabilityNew:_PlayRoleActionUiDisableAnim(signBoardId)
     if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
         self:PlayAnimation("UiDisableLamiya")
-    elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardid, self.Name) then
+    elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardId, self.Name) then
         self:PlayAnimation("UiDisable")
     end
 end
 
-function XUiFavorabilityNew:PlayRoleActionUiEnableAnim(signBoardid)
+function XUiFavorabilityNew:PlayRoleActionUiEnableAnim(signBoardId)
+    if self._SpecialActionConfig then
+        self:_PlaySpecialRoleActionUiEnableAnim(signBoardId)
+        return
+    end
+
+    self:_RestoreRoleActionUi(signBoardId)
+end
+
+function XUiFavorabilityNew:_PlaySpecialRoleActionUiEnableAnim(signBoardId)
+    -- 第一阶段休怠结束后保持界面隐藏，只显示SpecialTip
+    if not self._IsPlayingSpecialActionOption then
+        XLuaUiManager.Open(
+            "UiFullScreenSpecialActionTip",
+            self._SpecialActionConfig,
+            handler(self, self.PlaySpecialActionOption),
+            true
+        )
+        return
+    end
+
+    -- 第二阶段喝酒/念诗结束后恢复界面
+    self:_ClearSpecialActionState()
+    self:_RestoreRoleActionUi(signBoardId)
+end
+
+function XUiFavorabilityNew:_RestoreRoleActionUi(signBoardId)
     if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
         self:PlayAnimation("UiEnableLamiya")
-    elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardid, self.Name) then
+    elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardId, self.Name) then
         self:PlayAnimationWithMask("UiEnable")
     end
 end
 
+---@param actionId number
+function XUiFavorabilityNew:PlaySpecialActionOption(actionId)
+    if not self._SpecialActionConfig or not XTool.IsNumberValid(actionId) then
+        return
+    end
+
+    local actionConfig = XMVCA.XFavorability:GetSignBoardConfigById(actionId)
+    if not actionConfig then
+        return
+    end
+
+    if not XMVCA.XFavorability:CheckCharacterActionUnlockBySignBoardActionId(actionId) then
+        return
+    end
+
+    self._IsPlayingSpecialActionOption = true
+    self.SignBoard:PlaySpecialAction(actionId)
+end
+
+function XUiFavorabilityNew:_ClearSpecialActionState()
+    self._SpecialActionConfig = nil
+    self._SpecialActionSignBoardId = nil
+    self._IsPlayingSpecialActionOption = false
+end
+
+function XUiFavorabilityNew:_ResetRoleToDefaultStand()
+    local roleModel = self:GetRoleModel()
+    if roleModel then
+        roleModel:PlayDefaultStandAnima()
+    end
+end
+
 function XUiFavorabilityNew:PlayRoleActionUiBreakAnim()
+    if self._SpecialActionConfig then
+        self:_PlaySpecialRoleActionUiBreakAnim()
+        return
+    end
+
+    self:_PlayNormalRoleActionUiBreakAnim()
+end
+
+function XUiFavorabilityNew:_PlayNormalRoleActionUiBreakAnim()
     if self.FavorabilityCG:IsCGExist() then
         self.SignBoard:OnStop(self.SignBoard.SignBoardPlayer.PlayerData.PlayingElement, true)
         self.FavorabilityCG:StopCG(true, function()
@@ -517,6 +599,45 @@ function XUiFavorabilityNew:PlayRoleActionUiBreakAnim()
     end
     self:PlayAnimationWithMask(darkEnable, function ()
         self.SignBoard:Stop(true)
+        self:PlayAnimationWithMask(darkDisable)
+    end)
+end
+
+function XUiFavorabilityNew:_PlaySpecialRoleActionUiBreakAnim()
+    -- SpecialTip阶段休怠已经自然结束，SignBoard:Stop()不会再触发Ui恢复，需要在本流程手动恢复
+    local needRestoreUi = XLuaUiManager.IsUiLoad("UiFullScreenSpecialActionTip")
+    local signBoardId = self._SpecialActionSignBoardId
+    self:_ClearSpecialActionState()
+    if needRestoreUi then
+        XLuaUiManager.Close("UiFullScreenSpecialActionTip")
+    end
+
+    local completeBreak = function()
+        if needRestoreUi then
+            XMVCA.XFavorability:SceneAnimStop()
+        end
+        self.SignBoard:Stop(true)
+        self:_ResetRoleToDefaultStand()
+        if needRestoreUi and XTool.IsNumberValid(signBoardId) then
+            -- Normal模式通过好感界面自己的UiEnable恢复
+            self:_RestoreRoleActionUi(signBoardId)
+        end
+    end
+
+    if self.FavorabilityCG:IsCGExist() then
+        self.SignBoard:OnStop(self.SignBoard.SignBoardPlayer.PlayerData.PlayingElement, true)
+        self.FavorabilityCG:StopCG(true, completeBreak)
+        return
+    end
+
+    local darkEnable = "DarkEnable"
+    local darkDisable = "DarkDisable"
+    if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
+        darkEnable = "DarkEnableLamiya"
+        darkDisable = "DarkDisableLamiya"
+    end
+    self:PlayAnimationWithMask(darkEnable, function()
+        completeBreak()
         self:PlayAnimationWithMask(darkDisable)
     end)
 end

@@ -4,6 +4,7 @@ local DlcCharacter = {}
 local DlcFuben = {}
 local DlcCondition = {}
 local BigWorld = {}
+local MainLineBW = {}
 local Player = {}
 local SetConfigs = {}
 local LoginManager = {}
@@ -218,6 +219,11 @@ function BigWorld.GetCurrentGender()
         return XEnumConst.PlayerFashion.Gender.Male
     end
     return XMVCA.XBigWorldCommanderDIY:GetCurrentGender()
+end
+
+--- C# 主线大世界重开桥接，复用当前关卡的存档确认与重开流程。
+function MainLineBW.RequestRestartStage()
+    XMVCA.XMainLineBW:GetBigWorldGamePlayAgency():RequestRestartCurrentStage()
 end
 
 function DlcFuben.GetBigWorldText(key)
@@ -600,8 +606,8 @@ function Theatre5.GetDlcPortraitByCharacterIdAndFashionId(templateId, fashionId)
 end
 --endregion
 
-function ConditionManager.CheckCondition(conditionId)
-    return XConditionManager.CheckCondition(conditionId)
+function ConditionManager.CheckCondition(conditionId, ...)
+    return XConditionManager.CheckCondition(conditionId, ...)
 end
 
 function BigWorld.OpenBigWorldUi(uiName, args)
@@ -727,6 +733,18 @@ function FashionManager.GetRoleDefaultNpcResModelId(characterId)
     return XMVCA.XCharacter:GetCharResModel(resId)
 end
 
+--- C#查询本地玩家涂装附件特效；当前取该涂装的第一条附件配置
+---@param fashionId number
+---@return table 包含ModelEffectRootName、EffectPaths和ModelEffectPosition，无可显示特效时返回空路径列表
+function FashionManager.GetFashionAccessoryEffectInfo(fashionId)
+    local rootName, effectPaths, effectPosition = XDataCenter.FashionManager.GetFashionAccessoryEffectInfo(fashionId)
+    return {
+        ModelEffectRootName = rootName or "",
+        EffectPaths = effectPaths,
+        ModelEffectPosition = XDataCenter.FashionManager.GetFashionAccessoryEffectLocalPosition(effectPaths, effectPosition) or CS.UnityEngine.Vector3.zero,
+    }
+end
+
 --- 播放外部背景音乐(CommonSystemBgm)，从Model记录的独立播放索引开始
 function MusicPlayer.PlayCommonSystemBgm()
     XMVCA.XMusicPlayer:PlayCommonSystemBgm()
@@ -743,6 +761,7 @@ CsCallLua.Character = Character
 CsCallLua.DlcFuben = DlcFuben
 CsCallLua.DlcCondition = DlcCondition
 CsCallLua.BigWorld = BigWorld
+CsCallLua.MainLineBW = MainLineBW
 CsCallLua.Player = Player
 CsCallLua.SetConfigs = SetConfigs
 CsCallLua.LoginManager = LoginManager

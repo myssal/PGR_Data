@@ -8,16 +8,10 @@ function XSkill_1055032:ScriptInit(isGainControl)
     self._baseTimingId = 0
 
     -- Ground only.
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
 end
 
 function XSkill_1055032:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055032:CheckCastCondition(actionId)

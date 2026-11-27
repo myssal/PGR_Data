@@ -203,5 +203,369 @@
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
         "Text": "敌对目标反应……确认完全消失！本次熵流运算模拟数据已全部采集，辛苦各位了！",
         "Duration": 10.0
+    },
+    {
+        "Id": 9021101,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "欢迎指挥官来到【<color=#FF4444>超链协阵</color>】，先从适应基础操作方式开始吧。",
+        "Duration": 6.0
+    },
+    {
+        "Id": 9021102,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "请指挥官先尝试击败前方的敌人。",
+        "Duration": 5.0
+    },
+    {
+        "Id": 9021103,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "干得好！接下来试试挑战更强大的敌人吧。",
+        "Duration": 4.0
+    },
+    {
+        "Id": 9021104,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "下面请让我为指挥官介绍【<color=#FF4444>锁定</color>】与【<color=#FF4444>部位破坏</color>】系统。",
+        "Duration": 6.0
+    },
+    {
+        "Id": 9021105,
+        "CompleteEvent": 1,
+        "DisableBtnPass": 1,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "长按锁定按钮可以打开【<color=#FF4444>锁定轮盘</color>】。",
+        "Duration": 10.0,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonFocusLunpan",
+        "MaskTargetUi": 1
+    },
+    {
+        "Id": 9021106,
+        "CompleteEvent": 1,
+        "DisableBtnPass": 1,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "滑动锁定按钮可以打开【<color=#FF4444>锁定轮盘</color>】。",
+        "Duration": 10.0,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonFocusLunpan",
+        "MaskTargetUi": 1
+    },
+    {
+        "Id": 9021107,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "对怪物任意部位累计造成一定伤害后便可将其破坏。",
+        "Duration": 6.0
+    },
+    {
+        "Id": 9021108,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "请指挥官尝试锁定并破坏敌人的任意部位。",
+        "Duration": 5.0
+    },
+    {
+        "Id": 9021109,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "破坏部位后可对敌人造成大量韧性削减，趁现在可以发动【<color=#FF4444>追击技</color>】！",
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcRelinkExtraControl/SafeAreaContentPane/UiDlcRelinkControlPanel(Clone)/PanelQTE1",
+        "MaskTargetUi": 1,
+        "ClickKey": 90
+    },
+    {
+        "Id": 9021110,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "干得好指挥官！小心！敌人的【<color=#FF4444>狂怒值</color>】即将到达临界状态！",
+        "Duration": 8.0,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonTargetPanel/SafeAreaContentPane/UiDlcRelinkTargetPanel(Clone)/PanelZs/UiRelinkPanelEnemyInfo/BarOD",
+        "MaskTargetUi": 1
+    },
+    {
+        "Id": 9021111,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "敌人进入了【<color=#FF4444>暴怒状态</color>】！敌人的攻势将更加猛烈，且会释放非常危险的【<color=#FF4444>过载技</color>】。",
+        "Duration": 6.0
+    },
+    {
+        "Id": 9021112,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "敌人释放【<color=#FF4444>过载技</color>】了！趁<color=#FF4444>现在释放</color>七实的【<color=#FF4444>极限技</color>】，可以保护队友免受伤害！",
+        "OffsetY": -100.0,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonTeamInfo/SafeAreaContentPane/UiDlcRelinkTeamInfo(Clone)/Player1",
+        "MaskTargetUi": 1,
+        "ClickKey": 78
+    },
+    {
+        "Id": 9021113,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "做得好指挥官！小队全员充能完毕，【<color=#FF4444>超链合击</color>】准备就绪！下达总攻命令吧！",
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonExSkill",
+        "MaskTargetUi": 1,
+        "ClickKey": 4
+    },
+    {
+        "Id": 9021114,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "训练辛苦了！不愧是指挥官阁下！",
+        "Duration": 6.0
+    },
+    {
+        "Id": 9021115,
+        "DescriptionType": 1,
+        "Name": "丽芙",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu2.png",
+        "Text": "就由我来守护大家。",
+        "Duration": 3.0
+    },
+    {
+        "Id": 9045101,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "欢迎指挥官来到【<color=#FF4444>攻击警戒</color>】教学，接下来我将为指挥官逐一介绍敌人的【<color=#FF4444>攻击警戒</color>】类型。",
+        "Duration": 8.0
+    },
+    {
+        "Id": 9045102,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "当敌人发出红光警戒时代表本次攻击无法弹刀，请指挥官尽可能避开。",
+        "Duration": 7.0
+    },
+    {
+        "Id": 9045103,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "当敌人发出黄光警戒时代表本次攻击可以弹刀，且不同应对方式将对敌人产生不同效果。",
+        "Duration": 7.0
+    },
+    {
+        "Id": 9045104,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "使用普攻触发【<color=#FF4444>瞬击格挡</color>】可减少收到的伤害，但无法中断敌人攻击。",
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonAttack",
+        "MaskTargetUi": 1,
+        "ClickKey": 1
+    },
+    {
+        "Id": 9045105,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "使用技能触发【<color=#FF4444>瞬击格挡</color>】，则可以免疫伤害并直接中断敌人攻击。",
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/PanelSkillType1/BtnSkill1",
+        "MaskTargetUi": 1,
+        "ClickKey": 14
+    },
+    {
+        "Id": 9045106,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "接下来为指挥官切换到【<color=#FF4444>七实</color>】，介绍另外两种【<color=#FF4444>攻击警戒</color>】类型。",
+        "Duration": 6.0
+    },
+    {
+        "Id": 9045107,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "当敌人发出紫光警戒时，代表即将释放极高伤害技能。",
+        "Duration": 5.0
+    },
+    {
+        "Id": 9045108,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "此类攻击无法闪避，请指挥官发动【<color=#FF4444>格挡</color>】技能进行招架。",
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonDodge",
+        "MaskTargetUi": 1,
+        "ClickKey": 2
+    },
+    {
+        "Id": 9045109,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "当敌人发出蓝光警戒时，【<color=#FF4444>七实</color>】这类【<color=#FF4444>装甲型</color>】角色可利用【<color=#FF4444>瞬击格挡</color>】进入【<color=#FF4444>对决</color>】状态。",
+        "Duration": 8.0
+    },
+    {
+        "Id": 9045110,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "快速点击QTE按钮，战胜敌人！",
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcRelinkExtraControl/SafeAreaContentPane/UiDlcRelinkControlPanel(Clone)/Wrestle2Qte/BtnWrestle2Clash",
+        "MaskTargetUi": 1,
+        "ClickKey": 108
+    },
+    {
+        "Id": 9045111,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "干得好指挥官！",
+        "Duration": 3.0
+    },
+    {
+        "Id": 9045112,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "别气馁指挥官，下次一定能做得更好！",
+        "Duration": 4.0
+    },
+    {
+        "Id": 9045113,
+        "IsTimeStop": true,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonDodge",
+        "MaskTargetUi": 1,
+        "ClickKey": 2
+    },
+    {
+        "Id": 9045114,
+        "IsTimeStop": true,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonDodge",
+        "MaskTargetUi": 1,
+        "ClickKey": 2
+    },
+    {
+        "Id": 7010101,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "敌人来袭！已装备单手剑，击破敌人的攻势！",
+        "Duration": 5.0,
+        "ClickKey": 1
+    },
+    {
+        "Id": 7010102,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "敌人的架势已经被击破，抓住机会解决敌人",
+        "IsMask": true,
+        "MaskTargetWidget": "UiHaru2FightPTPanel/SafeAreaContentPane/UiHaru2PTPanel(Clone)/PanelPR",
+        "MaskTargetUi": 1,
+        "ClickKey": 105
+    },
+    {
+        "Id": 7010103,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "敌人的格挡架势难以破开，使用红球技能可以快速破开格挡",
+        "IsMask": true,
+        "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/PanelSkillType2/BtnSkill1",
+        "MaskTargetUi": 1,
+        "ClickKey": 14
+    },
+    {
+        "Id": 7010104,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "使用红球技能破除红球格挡状态或者使用普攻都可以回复红球能量",
+        "Duration": 5.0
+    },
+    {
+        "Id": 7010105,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "您已被攻击锁定，点击闪避按钮可格挡/闪避敌人的攻击",
+        "IsMask": true,
+        "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/UiHaru2ButtonDodge",
+        "MaskTargetUi": 1,
+        "ClickKey": 2
+    },
+    {
+        "Id": 7010106,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "好机会趁着现在对敌人发起反击",
+        "Duration": 5.0
+    },
+    {
+        "Id": 7010107,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "敌人进入闪避状态，使用蓝球技能破除敌人闪避状态",
+        "IsMask": true,
+        "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/PanelSkillType2/BtnSkill2",
+        "MaskTargetUi": 1,
+        "ClickKey": 15
+    },
+    {
+        "Id": 7010108,
+        "DescriptionType": 1,
+        "Name": "引导AI",
+        "IsTimeStop": true,
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "远处有怪物牵制，使用长按蓝球切换远程武器攻击",
+        "IsMask": true,
+        "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/PanelSkillType2/BtnSkill2",
+        "MaskTargetUi": 1,
+        "ClickKey": 15
     }
 ]

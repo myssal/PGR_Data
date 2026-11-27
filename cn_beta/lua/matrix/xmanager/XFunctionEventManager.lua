@@ -71,7 +71,7 @@ XFunctionEventManagerCreator = function()
         XDataCenter.CommunicationManager.SetCommunication()
         XDataCenter.CommunicationManager.SetFestivalCommunication()
         -- 当前是否在主界面(同时在最上层，避免像三周年签到自动弹窗界面 场景预览 双开UiMain)
-        InMainUi = XLuaUiManager.IsUiShow("UiMain") and XLuaUiManager.GetTopUiName() == "UiMain"
+        InMainUi = XLuaUiManager.IsTopUiShow("UiMain")
         if InMainUi and XMVCA.XSubPackage:CheckFashionDownloadPrompt() then  -- 涂装下载提示
             FunctionState = FunctionEvenState.PLAYING
         elseif XDeeplinkManager.InvokeDeeplink() and not XOverseaManager.IsOverSeaRegion() then

@@ -135,6 +135,15 @@ function XSkyTowerControl:ReleaseSkill()
     self:ClearSkillShareIndex()
 end
 
+--- 本地生产换批不改变技能覆盖关系；未标记的工位变化仍按原逻辑清理。
+---@param isProductionOnly boolean|nil 是否仅本地生产状态或预扣变化
+function XSkyTowerControl:OnWorkPosChangeForSkillCache(floorId, index, isProductionOnly)
+    if isProductionOnly then
+        return
+    end
+    self:ClearSkillShareIndex()
+end
+
 --- 清掉工位相关缓存，工位布局或技能激活态一变就要重建
 function XSkyTowerControl:ClearSkillShareIndex()
     self._AllWorkPosLocations = nil
@@ -176,7 +185,7 @@ function XSkyTowerControl:_BuildSkillShareIndex(override, previewRatios)
             local ratios = previewRatios and (previewRatios[characterId] or table.empty) or self._Model:GetCharacterActiveSkillRatios(characterId)
             for skillId, ratio in pairs(ratios) do
                 -- 条件未满足的技能系数为0，不产生任何加成，也就不必建索引
-                if XTool.IsNumberValid(ratio) then
+                if ratio > 0 then
                     for _, target in ipairs(self:GetSkillTargetWorkPosList(skillId, location.FloorId, location.Index)) do
                         local key = self._Model:MakeWorkPosKey(target.FloorId, target.Index)
                         index[key] = index[key] or {}
@@ -190,29 +199,33 @@ function XSkyTowerControl:_BuildSkillShareIndex(override, previewRatios)
     return index
 end
 
---- 工位实际吃到的技能加成，含他人光环覆盖过来的技能
+--- 工位实际吃到的技能加成，含他人光环覆盖；
 ---@param override table 布局override，为空表示按当前实际布局算
 ---@param previewRatios table<number, table<number, number>> 假设布局下的条件系数，override为空时不传
----@return number, number, number 生产周期缩短秒数、产出数量提升万分比、售卖单价金币增量
+---@return number, number, number, number, number, table[] 周期缩短、普通增产、单价、额外增产、售卖数量、额外配方
 function XSkyTowerControl:GetWorkPosSkillAdditions(floorId, index, override, previewRatios)
     local workPosInfo = self:_GetWorkPosView(override, floorId, index)
     if not workPosInfo or not XTool.IsNumberValid(workPosInfo.ProductId) then
-        return 0, 0, 0
+        return 0, 0, 0, 0, 0, table.empty
     end
     local sharedSkills = self:_GetSkillShareIndex(override, previewRatios)[self._Model:MakeWorkPosKey(floorId, index)]
     if XTool.IsTableEmpty(sharedSkills) then
-        return 0, 0, 0
+        return 0, 0, 0, 0, 0, table.empty
     end
-    local reduceTime, upProduceRatio, upPriceCount = 0, 0, 0
+    local reduceTime, upProduceRatio, upPriceCount, extraProduceRatio, upSaleCount = 0, 0, 0, 0, 0
+    local extraInputs = table.empty
     for _, shared in ipairs(sharedSkills) do
         -- 用发出方技能的SectionType比对目标工位的工作类型
         if self:GetCharacterSkillSectionType(shared.SkillId) == workPosInfo.WorkType then
-            local multiplier = shared.Ratio / XMVCA.XSkyTower.TenThousandRate
-            local reduce, produce, price = self:_GetSkillProductAddition(shared.SkillId, multiplier, workPosInfo.ProductId)
-            reduceTime, upProduceRatio, upPriceCount = reduceTime + reduce, upProduceRatio + produce, upPriceCount + price
+            local reduce, produce, price, extraRatio, saleCount, inputs = self:_GetSkillProductAddition(shared.SkillId, shared.Ratio, workPosInfo.ProductId)
+            reduceTime, upProduceRatio, upPriceCount, upSaleCount = reduceTime + reduce, upProduceRatio + produce, upPriceCount + price, upSaleCount + saleCount
+            -- 单工位最多命中一条；不累加，也不按库存换选另一条。
+            if extraProduceRatio == 0 and workPosInfo.WorkType == XMVCA.XSkyTower.WorkType.Food then
+                extraProduceRatio, extraInputs = extraRatio, inputs
+            end
         end
     end
-    return reduceTime, upProduceRatio, upPriceCount
+    return reduceTime, upProduceRatio, upPriceCount, extraProduceRatio, upSaleCount, extraInputs
 end
 --endregion
 
@@ -265,7 +278,7 @@ end
 
 --region 技能条件重算（搬迁服务端算法，仅用于假设态预览）
 --- 角色到工位坐标的反查表
---- 通用角色可同时占多个工位、无法用单一坐标表达，故不建索引；查不到坐标的角色只有无条件技能能激活
+--- 未上岗或通用角色不建位置索引，无法确定技能作用范围，技能不激活
 ---@param override table 布局override，可空
 ---@return table<number, table> characterId -> { FloorId, Index }
 function XSkyTowerControl:_GetCharacterLocationMap(override)
@@ -448,21 +461,26 @@ end
 ---@param location { FloorId:number, Index:number } 未上工位或通用角色传nil
 ---@return table<number, number> skillId -> 万分比条件系数，未激活的技能不入表
 ---@return number[] dependentSkillIds
----@return boolean hasActiveConditionSkill 是否有已激活的非None独立技能（含零、负系数）
+---@return boolean hasActiveConditionSkill 是否有目标匹配且系数为正的非None独立技能
 function XSkyTowerControl:_CollectIndependentSkillRatios(characterId, location, override)
     local ratios = {}
     local dependentSkillIds = {}
     local hasActiveConditionSkill = false
+    if not location then
+        return ratios, dependentSkillIds, hasActiveConditionSkill
+    end
     for _, skillId in ipairs(self:GetCurCharacterSkillIds(characterId)) do
-        if XTool.IsNumberValid(skillId) and ratios[skillId] == nil then
+        if XTool.IsNumberValid(skillId) and ratios[skillId] == nil and self:_HasMatchingSkillTarget(skillId, location.FloorId, location.Index, override) then
             local conditionType = self:GetCharacterSkillConditionType(skillId)
             if conditionType == XMVCA.XSkyTower.SkillConditionType.OtherActiveCharacter then
                 dependentSkillIds[#dependentSkillIds + 1] = skillId
             else
                 local ratio = self:_GetIndependentSkillRatio(skillId, conditionType, location, override)
-                ratios[skillId] = ratio
-                if ratio ~= nil and conditionType ~= XMVCA.XSkyTower.SkillConditionType.None then
-                    hasActiveConditionSkill = true
+                if ratio and ratio > 0 then
+                    ratios[skillId] = ratio
+                    if conditionType ~= XMVCA.XSkyTower.SkillConditionType.None then
+                        hasActiveConditionSkill = true
+                    end
                 end
             end
         end
@@ -494,30 +512,25 @@ end
 ---@return boolean
 function XSkyTowerControl:_IsWorkPosMatchSkill(skillId, floorId, index, override)
     local workPosInfo = self:_GetWorkPosView(override, floorId, index)
-    if not workPosInfo then
+    if not workPosInfo or (workPosInfo.CharacterId or 0) <= 0 then
         return false
     end
     if workPosInfo.WorkType ~= self:GetCharacterSkillSectionType(skillId) then
         return false
     end
     local productIds = self:GetCharacterSkillProductIds(skillId)
-    -- 未配产品的技能不限定具体物品，工作类型对得上就算命中
-    if XTool.IsTableEmpty(productIds) then
-        return true
-    end
     for _, id in ipairs(productIds) do
-        if id == workPosInfo.ProductId then
+        if id == workPosInfo.ProductId or workPosInfo.ProductId == -1 then
             return true
         end
     end
     return false
 end
 
---- 技能在指定布局下是否生效：条件系数为正，且生效范围内至少有一个工位的工作对得上
----@param ratios table<number, number> 当前态取服务端结果，假设态取BuildPreviewSkillRatios结果里该角色那一份
+--- 自身技能检查自身，光环技能检查实际覆盖的员工
 ---@return boolean
-function XSkyTowerControl:_IsSkillEffectiveByRatios(skillId, floorId, index, override, ratios)
-    if not ratios or not XTool.IsNumberValid(ratios[skillId]) then
+function XSkyTowerControl:_HasMatchingSkillTarget(skillId, floorId, index, override)
+    if not floorId or not index then
         return false
     end
     for _, pos in ipairs(self:GetSkillTargetWorkPosList(skillId, floorId, index)) do
@@ -526,6 +539,14 @@ function XSkyTowerControl:_IsSkillEffectiveByRatios(skillId, floorId, index, ove
         end
     end
     return false
+end
+
+--- 技能在指定布局下是否生效：条件系数为正，且至少有一个实际目标匹配
+---@param ratios table<number, number> 当前态取服务端结果，假设态取BuildPreviewSkillRatios结果里该角色那一份
+---@return boolean
+function XSkyTowerControl:_IsSkillEffectiveByRatios(skillId, floorId, index, override, ratios)
+    local ratio = ratios and ratios[skillId]
+    return ratio ~= nil and ratio > 0 and self:_HasMatchingSkillTarget(skillId, floorId, index, override)
 end
 
 --endregion
@@ -606,11 +627,11 @@ end
 ---@param currentIndex number 换位前所在工位
 ---@param override table 换位后的布局override，为空表示只看当前状态
 ---@param previewRatios table<number, table<number, number>> 换位后的条件系数，override为空时可不传
----@return XSkyTowerSkillEffectItem[]
-function XSkyTowerControl:_GetStaffSkillEffectList(characterId, currentFloorId, currentIndex, nextFloorId, nextIndex, override, previewRatios)
-    local list = {}
+---@param list XSkyTowerSkillEffectItem[] 调用者持有的输出列表，只追加有效结果
+---@param onlyChanged boolean 第三方员工只在前后状态变化时追加
+function XSkyTowerControl:_AppendStaffSkillEffect(list, characterId, currentFloorId, currentIndex, nextFloorId, nextIndex, override, previewRatios, onlyChanged)
     if not XTool.IsNumberValid(characterId) then
-        return list
+        return
     end
     local currentRatios = self._Model:GetCharacterActiveSkillRatios(characterId)
     local displayFloorId, displayIndex = currentFloorId, currentIndex
@@ -623,19 +644,21 @@ function XSkyTowerControl:_GetStaffSkillEffectList(characterId, currentFloorId, 
     local workPos = self:_GetWorkPosView(override, displayFloorId, displayIndex)
     local skillId, isNextEffective = self:_PickWorkPosDisplaySkill(characterId, workPos.WorkType, displayFloorId, displayIndex, override, displayRatios)
     if not XTool.IsNumberValid(skillId) or not (self:IsCharacterSkillWish(skillId) or self:IsCharacterSkillAura(skillId)) then
-        return list
+        return
     end
     -- 比较同一条技能的前后状态；无预览时两者相同，当前态始终读取服务端条件系数
     local isCurEffective = isNextEffective
     if override then
         isCurEffective = self:_IsSkillEffectiveByRatios(skillId, currentFloorId, currentIndex, nil, currentRatios)
     end
-    table.insert(list, {
+    if onlyChanged and isCurEffective == isNextEffective then
+        return
+    end
+    list[#list + 1] = {
         CharacterId = characterId,
         SkillId = skillId,
         State = self:_MakeSkillEffectState(isCurEffective, isNextEffective),
-    })
-    return list
+    }
 end
 
 --- 拖动预览的假设布局与其条件系数，两种预览共用
@@ -663,22 +686,21 @@ end
 function XSkyTowerControl:GetDragSkillEffectPreview(fromFloorId, fromIndex, toFloorId, toIndex)
     local fromCharacterId = self:GetCharacterId(fromFloorId, fromIndex)
     local floorGroupId = self:GetFloorGroupIdByFloorId(fromFloorId)
+    -- 最终列表及条目归调用者所有
+    local list = {}
     -- 拖动不能跨分区，跨区目标按无效落点处理，不构造不会发生的换位预览
     if XTool.IsNumberValid(toFloorId) and self:GetFloorGroupIdByFloorId(toFloorId) ~= floorGroupId then
-        return self:_GetStaffSkillEffectList(fromCharacterId, fromFloorId, fromIndex, nil, nil, nil, nil)
+        self:_AppendStaffSkillEffect(list, fromCharacterId, fromFloorId, fromIndex, nil, nil, nil, nil, false)
+        return list
     end
     local override, previewRatios = self:_MakeDragPreviewContext(fromFloorId, fromIndex, toFloorId, toIndex)
-    local hasTarget = override ~= nil
-    local list = self:_GetStaffSkillEffectList(fromCharacterId, fromFloorId, fromIndex, toFloorId, toIndex, override, previewRatios)
-    if not hasTarget then
+    self:_AppendStaffSkillEffect(list, fromCharacterId, fromFloorId, fromIndex, toFloorId, toIndex, override, previewRatios, false)
+    if not override then
         return list
     end
     local toCharacterId = self:GetCharacterId(toFloorId, toIndex)
     if XTool.IsNumberValid(toCharacterId) and toCharacterId ~= fromCharacterId then
-        local otherList = self:_GetStaffSkillEffectList(toCharacterId, toFloorId, toIndex, fromFloorId, fromIndex, override, previewRatios)
-        for _, item in ipairs(otherList) do
-            table.insert(list, item)
-        end
+        self:_AppendStaffSkillEffect(list, toCharacterId, toFloorId, toIndex, fromFloorId, fromIndex, override, previewRatios, false)
     end
     self:_AppendAffectedStaffSkillEffect(list, override, previewRatios, fromCharacterId, toCharacterId, floorGroupId)
     return list
@@ -698,11 +720,7 @@ function XSkyTowerControl:_AppendAffectedStaffSkillEffect(list, override, previe
             if XTool.IsNumberValid(characterId) and not marked[characterId] then
                 -- 先过滤分区再去重，通用角色只按本分区内遇到的第一个位置算一次
                 marked[characterId] = true
-                for _, item in ipairs(self:_GetStaffSkillEffectList(characterId, location.FloorId, location.Index, location.FloorId, location.Index, override, previewRatios)) do
-                    if item.State == XMVCA.XSkyTower.SkillEffectState.WillActive or item.State == XMVCA.XSkyTower.SkillEffectState.WillDeactivate then
-                        table.insert(list, item)
-                    end
-                end
+                self:_AppendStaffSkillEffect(list, characterId, location.FloorId, location.Index, location.FloorId, location.Index, override, previewRatios, true)
             end
         end
     end
@@ -711,8 +729,9 @@ end
 --- 技能生效状态的富文本（技能描述 + 带色状态文案）
 ---@param skillId number|nil
 ---@param state number XMVCA.XSkyTower.SkillEffectState
+---@param isMain boolean 是否为主界面拖动提示，true使用配置3/4，false使用配置1/2
 ---@return string
-function XSkyTowerControl:GetSkillEffectStateDesc(skillId, state)
+function XSkyTowerControl:GetSkillEffectStateDesc(skillId, state, isMain)
     if not XTool.IsNumberValid(skillId) then
         return ""
     end
@@ -723,7 +742,9 @@ function XSkyTowerControl:GetSkillEffectStateDesc(skillId, state)
     if string.IsNilOrEmpty(stateText) then
         return desc or ""
     end
-    return self:GetClientConfigText("SkillEffectStateDesc", isActive and 1 or 2, desc, stateText)
+    local activeIndex = isMain and 3 or 1
+    local descIndex = isActive and activeIndex or activeIndex + 1
+    return self:GetClientConfigText("SkillEffectStateDesc", descIndex, desc, stateText)
 end
 --endregion
 

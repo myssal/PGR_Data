@@ -86,7 +86,16 @@ function XGridCharacterV2P6:CheckShowBaseInfo()
     self.RImgQuality.gameObject:SetActiveEx(not isFragment)
     self.ImgLock.gameObject:SetActiveEx(isFragment)
     self.PanelFragment.gameObject:SetActiveEx(isFragment)
-    self.RImgHeadIcon:SetRawImage(self.CharacterAgency:GetCharSmallHeadIcon(self.Character.Id))
+
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, self.Character.Id)
+
+        if self.RImgHeadIcon then
+            self.RImgHeadIcon.gameObject:SetActiveEx(false)
+        end
+    else
+        self.RImgHeadIcon:SetRawImage(self.CharacterAgency:GetCharSmallHeadIcon(self.Character.Id))
+    end
 
     -- 生命树
     if self.ImgTreeIcon then

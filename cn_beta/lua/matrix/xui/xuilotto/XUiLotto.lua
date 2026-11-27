@@ -14,7 +14,7 @@ function XUiLotto:OnStart(groupData, closeCb, backGround)
     XDataCenter.ItemManager.AddCountUpdateListener(XDataCenter.ItemManager.ItemId.PaidGem,function ()
         self.AssetPanel:Refresh({ XDataCenter.ItemManager.ItemId.FreeGem, XDataCenter.ItemManager.ItemId.HongKa })
     end, self.AssetPanel)
-    
+
     self.PanelLottoPreview = XUiPanelLottoPreview.New(self.PanelPreview, self, groupData)
     self:SetBtnCallBack()
     self:InitDrawBackGround(self.BackGroundPath)
@@ -169,7 +169,6 @@ function XUiLotto:OnDraw()
     local curItemCount = XDataCenter.ItemManager.GetItem(drawData:GetConsumeId()).Count
     local needItemCount = drawData:GetConsumeCount()
     if needItemCount > curItemCount then
-        XUiManager.TipMsg(CSTextManagerGetText("DrawNotEnoughSkipText"))
         XLuaUiManager.Open("UiLottoTanchuang", drawData)
         return
     end

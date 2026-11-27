@@ -2,16 +2,31 @@
 ---@field Parent   XUiFashionSuitDetail
 ---@field _Control XFashionSuitControl
 local XUiPanelFashionDetail = XClass(XUiNode, "XUiPanelFashionDetail")
+local XUiPanelFashionCardList = require("XUi/XUiFashion/Panel/XUiPanelFashionCardList")
 
-function XUiPanelFashionDetail:OnStart(fashionSuitId)
-    self._ItemPools = {}
+local SkipType = XEnumConst.FashionSuit.SkipType
+local PanelStoryTipsBottom = {
+    Long = 394,
+    Short = 334,
+}
 
+function XUiPanelFashionDetail:OnStart(fashionSuitId, skipType, fashionCardListData)
     self._ButtonGroup = require("XUi/XUiFashionSuit/Panel/XUiPanelFashionSuitButtonGroup").New(self.PanelBtnGroup, self)
     self._Helper = self.Parent:GetHelper()
     self._Context = self.Parent:GetContextUi()
+    self._FashionCardListData = fashionCardListData
     self._SuitConfig = self._Control:GetFashionSuitById(fashionSuitId)
     self._SuitId = fashionSuitId
+    self._SkipType = skipType
     self._UiConfig = self._Control:GetFashionSuitUiConfigById(self._SuitId)
+    self._JumptoPointer = self.RImgLogoBg:GetComponent(typeof(CS.XUiPointer))
+    self._JumptoPointer:AddPointerClickListener(handler(self, self.OnJumptoPointerClick))
+    if fashionCardListData then
+        self.PanelFashionCardList = XUiPanelFashionCardList.New(self.PanelFashionList, self, fashionCardListData,
+                self._Context.SourceId)  -- 海报列表实例化
+    else
+        self.PanelFashionList.gameObject:SetActiveEx(false)
+    end
     self:InitComponent()
 end
 
@@ -27,18 +42,20 @@ function XUiPanelFashionDetail:OnNotify(evt, ...)
 end
 
 function XUiPanelFashionDetail:InitComponent()
-    self.Grid256New.gameObject:SetActiveEx(false)
     self._ButtonGroup:InitContext(self._Context, self._Helper)
 end
 
 function XUiPanelFashionDetail:UpdateGroupSales(id)
     local isVisible = XMVCA.XFashionSuit:IsAllowGroupSales(id)
+    local offsetMin = self.PanelStoryTips.transform.offsetMin
+    offsetMin.y = isVisible and PanelStoryTipsBottom.Long or PanelStoryTipsBottom.Short
+    self.PanelStoryTips.transform.offsetMin = offsetMin
     local skipUpdateView = true
     if self._RecordId then
         skipUpdateView = self._RecordId == id
     end
     self._RecordId = id
-    self._ButtonGroup:SetBtnBuySuitVisible(isVisible, skipUpdateView)
+    self._ButtonGroup:SetBtnBuySuitVisible(isVisible, skipUpdateView, self._FashionCardListData)
 end
 
 function XUiPanelFashionDetail:UpdateFashionDetail()
@@ -50,26 +67,31 @@ function XUiPanelFashionDetail:UpdateFashionDetail()
     self.TxtStoryTips.text = self._Helper:GetDesc()
 end
 
-function XUiPanelFashionDetail:ShowGift()
-    local goodIdList = self._Helper:GetRewards()
-    if XTool.IsTableEmpty(goodIdList) then
-        self.PanelGift.gameObject:SetActiveEx(false)
-    else
-        self.PanelGift.gameObject:SetActiveEx(true)
-        local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
-        XUiHelper.CreateTemplates(
-            self,
-            self._ItemPools,
-            goodIdList,
-            XUiGridCommon.New,
-            self.Grid256New,
-            self.Grid256New.parent,
-            function (grid, data)
-                local params = { ShowReceived = data.ShowReceived, Disable = data.Disable }
-                grid:Refresh(data, params)
-            end
-        )
+function XUiPanelFashionDetail:SelectFashionCard(fashionId)
+    if self.PanelFashionCardList then
+        self.PanelFashionCardList:SelectFashionCard(fashionId)
     end
+end
+
+function XUiPanelFashionDetail:UpdateJumptoBtn()
+    self.BtnJumpto.gameObject:SetActiveEx(self._SkipType ~= SkipType.SuitMain)
+end
+
+function XUiPanelFashionDetail:OnJumptoPointerClick()
+    if self._SkipType == SkipType.SuitMain then
+        return
+    end
+    local fashionId = self._Context.FashionId or self._Context.FashionGroup.FashionId
+    local suitId = self._SuitId
+    XScheduleManager.ScheduleNextFrame(function()
+        XLuaUiManager.PopThenOpen("UiFashionSuitMain", suitId, fashionId)
+    end)
+end
+
+-- 因为PanelGift在界面的布局发生调整（锚点位于左下），ShowGift具体逻辑移到外面写
+function XUiPanelFashionDetail:ShowGift()
+    -- 购买回调沿用此入口，由外层界面刷新赠品。
+    self.Parent:ShowGift()
 end
 
 function XUiPanelFashionDetail:ApplyGroupSalesState(isVisible, isEnable)
@@ -81,6 +103,9 @@ function XUiPanelFashionDetail:ApplyGroupSalesState(isVisible, isEnable)
     end
     self._Helper:SetGroupSales(isOpen)
     self:UpdateBuyBtn()
+    if self.PanelFashionCardList then
+        self.PanelFashionCardList:RefreshGroupSalesState(isEnable)
+    end
 end
 
 function XUiPanelFashionDetail:SetGroupSales(isVisible, isEnable)

@@ -14,6 +14,7 @@ function XUiBountyChallengeChapterDetail:OnAwake()
     self.BtnLianyu:AddEventListener(handler(self, self._OnClickFight))
     self.BtnTask:AddEventListener(handler(self, self._OnClickTask))
     self.BtnCloseTask:AddEventListener(handler(self, self._OnClickCloseTask))
+    self.BtnTanchuangCloseBig:AddEventListener(handler(self, self._OnClickCloseTanchuang))
 
     ---@type XUiBountyChallengeChapterDetailCharacter[]
     self._GridCharacters = {}
@@ -50,6 +51,7 @@ function XUiBountyChallengeChapterDetail:OnEnable()
     --end)
     self:SetLine(level)
     self:Update()
+    self:CheckHideUnlockTip()
 end
 
 function XUiBountyChallengeChapterDetail:OnDisable()
@@ -175,25 +177,43 @@ function XUiBountyChallengeChapterDetail:_OnClickCloseTask()
     self.PanelTaskBg.gameObject:SetActiveEx(false)
 end
 
-function XUiBountyChallengeChapterDetail:SetLine(index)
-    index = index - 1
+---@param level number 难度档位值（不是列表位置）
+function XUiBountyChallengeChapterDetail:SetLine(level)
     local panelLine = self.PanelLine
-    if panelLine then
-        for i = 0, panelLine.childCount - 1 do
-            local child = panelLine:GetChild(i)
-            child.gameObject:SetActive(i == index)
-        end
+    if not panelLine then
+        return
+    end
+    --指示线按位置排，要先换算成可见列表里的位置
+    local index = self._Control:GetVisibleDifficultyIndex(level) - 1
+    for i = 0, panelLine.childCount - 1 do
+        local child = panelLine:GetChild(i)
+        child.gameObject:SetActiveEx(i == index)
     end
 end
 
 function XUiBountyChallengeChapterDetail:UpdateDifficultyUI()
-    local currentLevel = self._Control._DifficultyLevel
-    local maxLevel = self._Control:GetBossMaxDifficultyLevel(self._Control._SelectedBossId)
-    local isLianyuDifficulty = (currentLevel == maxLevel)
+    local control = self._Control
+    local currentLevel = control._DifficultyLevel
+    -- 特殊底图跟着配置里的最高难度走，与解锁状态无关
+    local maxLevel = control:GetSpecialBgDifficultyLevel()
+    local isMaxDifficulty = (currentLevel == maxLevel)
 
-    self.PanelLianyu.gameObject:SetActiveEx(isLianyuDifficulty)
-    self.BtnLianyu.gameObject:SetActiveEx(isLianyuDifficulty)
-    self.BtnTongBlack.gameObject:SetActiveEx(not isLianyuDifficulty)
+    self.PanelLianyu.gameObject:SetActiveEx(isMaxDifficulty)
+    self.BtnLianyu.gameObject:SetActiveEx(isMaxDifficulty)
+    self.BtnTongBlack.gameObject:SetActiveEx(not isMaxDifficulty)
+end
+
+--隐藏难度解锁后首次进入该 boss 的详情页时弹一次
+function XUiBountyChallengeChapterDetail:CheckHideUnlockTip()
+    if not self._Control:CheckHideUnlockTip() then
+        return
+    end
+    self._Control:MarkHideUnlockTipShown()
+    self.PanelTanchuang.gameObject:SetActiveEx(true)
+end
+
+function XUiBountyChallengeChapterDetail:_OnClickCloseTanchuang()
+    self.PanelTanchuang.gameObject:SetActiveEx(false)
 end
 
 function XUiBountyChallengeChapterDetail:_PlayGridTaskEnableAnim()

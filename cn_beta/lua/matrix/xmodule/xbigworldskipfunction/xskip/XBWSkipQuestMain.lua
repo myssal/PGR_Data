@@ -17,8 +17,8 @@ function XBWSkipQuestMain:Skip()
         if not questId or questId <= 0 then
             break
         end
-        local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
-        if questData and questData:IsInProgress() then
+        local state = XMVCA.XBigWorldQuest:GetQuestState(questId)
+        if state == XMVCA.XBigWorldQuest.QuestState.InProgress then
             break
         end
         index = index + 1

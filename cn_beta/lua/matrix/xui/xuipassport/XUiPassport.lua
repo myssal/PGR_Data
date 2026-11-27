@@ -399,7 +399,8 @@ function XUiPassport:OnBtnOpenClick()
                             self:OnBtnBuyPassportClick()
                         end)
                 end)
-            XLuaUiManager.Open("UiPassportFashionDetail", fashionId, fashionType, buyData)
+            XLuaUiManager.Open("UiPassportFashionDetail", fashionId, fashionType, buyData,
+                nil, nil, nil, nil, nil, nil, nil, true)
             return
         end
     end

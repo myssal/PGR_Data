@@ -13,10 +13,10 @@ function XLevelScript9020:Init() -- 初始化逻辑
     self._proxy:RegisterEvent(EWorldEvent.NpcDie) -- 事件注册：NPC死亡
     self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff) -- 事件注册：BUFF移除
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff) -- 事件注册：BUFF添加
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel) -- 事件注册：进入关卡
 
     self._spawnPoint = {}       -- 获取点位序号，初始化中获取
     self._isFinishFight = false -- 完成战斗的flag
-    self._localNpc = self._proxy:GetLocalPlayerNpcId()
     self._levelTime = 0
     self._finalDamageTime = 0
     self._isReadyToEnd = false   -- 关卡时间初始化
@@ -28,7 +28,6 @@ function XLevelScript9020:Init() -- 初始化逻辑
     self.LimitTime = 1170
     self.maxDamage = 99999999 -- 最大伤害数值
     -- 拿到玩家列表和关卡编辑器中的所有点位
-    self._playerNpcList = self._proxy:GetPlayerNpcList() -- 获取玩家列表
     for i = 1, 5 do
         self._spawnPoint[i] = self._proxy:GetSpot(i) -- 获取关卡编辑器中配置好的点，1为BOSS出生点，2为场地中心，3~5是玩家出生点
     end
@@ -54,8 +53,8 @@ function XLevelScript9020:Init() -- 初始化逻辑
     self._proxy:SetNpcFaceToPosition(self.monster_UUID, self._spawnPoint[3]) -- BOSS看向玩家1的位置
     self._proxy:ApplyMagic(self.monster_UUID, self.monster_UUID, 1000446, 1) -- 锁血不死
     -----------------创建队友---------------------------------------------------------------------------------------------
-    self.NpcNanami = self._proxy:GenerateNpc(1602, ENpcCampType.Camp1, self._spawnPoint[4], { x = 0, y = 0, z = 0 }) -- 偷偷召唤个70
-    self.NpcLiv = self._proxy:GenerateNpc(1603, ENpcCampType.Camp1, self._spawnPoint[5], { x = 0, y = 0, z = 0 }) -- 偷偷召唤个丽芙
+    -- self.NpcNanami = self._proxy:GenerateNpc(1602, ENpcCampType.Camp1, self._spawnPoint[4], { x = 0, y = 0, z = 0 }) -- 偷偷召唤个70
+    -- self.NpcLiv = self._proxy:GenerateNpc(1603, ENpcCampType.Camp1, self._spawnPoint[5], { x = 0, y = 0, z = 0 }) -- 偷偷召唤个丽芙
     -----------------创建公共NPC--------------------------------------------------------------------------------------------
     self.commonNpc_UUID = self._proxy:GenerateNpc(commonNpcId, commonNpcCamp, commonNpcBornPos, commonNpcBornRota)
     self._proxy:SetTeamWorkSkillActive(true, 300, 5)
@@ -135,14 +134,6 @@ end
 function XLevelScript9020:OnUpdatePhase(dt)
     -- 当前关卡阶段需要一直执行的逻辑在这里实现（一般在这里跳转关卡阶段
     if self._currentPhase == Phase.Start then
-        -----------------传送玩家位置--------------------------------------------------------------------------------------------
-        for i = 1, 3 do
-            if self._proxy:CheckNpc(self._playerNpcList[i]) then
-                self._proxy:SetNpcPosition(self._playerNpcList[i], self._spawnPoint[i + 2]) -- 传送玩家1位置
-                self._proxy:SetNpcFaceToPosition(self._playerNpcList[i], self._spawnPoint[1]) -- 设置看向BOSS的位置
-                self._proxy:StopNpcPerformAnim(self._playerNpcList[i])
-            end
-        end
         self:SetPhase(Phase.Show)
     elseif self._currentPhase == Phase.Show then
         self:SetPhase(Phase.Battle) -- 跳转到战斗阶段
@@ -174,7 +165,10 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript9020:HandleEvent(eventType, eventArgs) -- 事件响应逻辑
-    if eventType == EWorldEvent.NpcAddBuff then
+    if eventType == EWorldEvent.EnterLevel then
+        self._playerNpcList = self._proxy:GetPlayerNpcList() -- 获取玩家列表
+        self._localNpc = self._proxy:GetLocalPlayerNpcId()
+    elseif eventType == EWorldEvent.NpcAddBuff then
         if eventArgs.BuffTableId == 9012001 then -- 开启怪物AI
             XLog.Debug("开启怪物AI")
             self._proxy:DispatchLuaEvent(ELuaEventTarget.Npc, EFightLuaEvent.RelinkSetAIActivate, {

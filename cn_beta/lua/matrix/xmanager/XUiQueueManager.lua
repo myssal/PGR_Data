@@ -47,7 +47,6 @@ XUiQueueManagerCreator = function()
             return
         end
 
-        ---@class XUiQueueElement
         local element = {
             UiName = uiName,
             PackData = table.pack(...),

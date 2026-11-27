@@ -9,9 +9,7 @@ function XSkill_1055020:ScriptInit(isGainControl)
     -- 属性 49 当前值必须大于等于 100
     self._attribType49 = 49
     self._attribTarget100 = 100
-    -- 只能在地面释放，2 表示地面
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
+    -- 只能在地面释放
 end
 
 function XSkill_1055020:IsAttribMatched()
@@ -20,11 +18,7 @@ function XSkill_1055020:IsAttribMatched()
 end
 
 function XSkill_1055020:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055020:CheckCastCondition(actionId)

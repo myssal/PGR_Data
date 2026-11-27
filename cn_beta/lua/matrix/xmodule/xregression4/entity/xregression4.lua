@@ -11,8 +11,8 @@ local default = {
     _SignViewModel = {},    --签到视图数据
     _PassportViewModel = {}, --战令视图数据
     _TaskVideModel = {},    --任务视图数据
-    _TriggerRewardSent = false, --本次回归触发回流奖励是否已发放
     _TriggerRewardList = {},    --服务端下发的触发回流奖励
+    _ClientSeeReward = false,   --客户端是否已看过打脸图奖励
     _DoubleUsedTimes = {},      --双倍已使用次数，key为XRegression4EnumConst.DoubleType
 }
 
@@ -36,7 +36,7 @@ end
 function XRegression4:UpdateData(notifyData)
     self:SetProperty("_State", notifyData.State)
     self:SetProperty("_BeginTime", notifyData.BeginTime)
-    self:SetProperty("_TriggerRewardSent", notifyData.TriggerRewardSent)
+    self:SetProperty("_ClientSeeReward", notifyData.ClientSeeReward == true)
     self:SetEndTimeStamp()
 end
 
@@ -61,9 +61,12 @@ function XRegression4:GetActivityOverViewList()
     return XMVCA.XRegression4:GetActivityOverViewList(self._Id)
 end
 
---- 触发回流奖励是否已发放，决定打脸图的奖励领取态
-function XRegression4:IsTriggerRewardSent()
-    return self._TriggerRewardSent
+function XRegression4:IsClientSeeReward()
+    return self._ClientSeeReward
+end
+
+function XRegression4:SetClientSeeReward(value)
+    self:SetProperty("_ClientSeeReward", value)
 end
 
 function XRegression4:GetTriggerRewardList()
@@ -75,7 +78,6 @@ end
 
 function XRegression4:SetTriggerRewardList(rewardList)
     self:SetProperty("_TriggerRewardList", rewardList)
-    self:SetProperty("_TriggerRewardSent", true)
 end
 
 function XRegression4:GetDoubleUsedTimes(doubleType)

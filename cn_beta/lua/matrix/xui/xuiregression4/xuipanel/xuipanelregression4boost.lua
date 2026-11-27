@@ -8,12 +8,6 @@ local XUiPanelRegression4Boost = XClass(XUiNode, "XUiPanelRegression4Boost")
 --- MainTaskTabControl 表中勤务页签的 TagType
 local CanLiverTabTagType = 6
 
---- 与主界面 XUiGridSubMenuItem 的跳转方式保持一致
-local SubMenuJumpType = {
-    Web = 1,
-    Game = 2,
-}
-
 --region   ------------------生命周期 start-------------------
 function XUiPanelRegression4Boost:OnStart()
     self.RootUi = self.Parent
@@ -23,6 +17,7 @@ function XUiPanelRegression4Boost:OnStart()
 end
 
 function XUiPanelRegression4Boost:OnEnable()
+    self._Control:MarkBoostEntered()
     self:RefreshView()
 end
 
@@ -71,38 +66,37 @@ function XUiPanelRegression4Boost:RefreshDoubleItem()
         maxTimes = math.max(maxTimes, cfg.DoubleTimes)
     end
     local usedTimes = self.ViewModel:GetDoubleUsedTimes(XRegression4EnumConst.DoubleType.RepeatChallengeMultiReward)
-    local leftTimes = math.max(0, maxTimes - usedTimes)
+    local leftTimes = math.max(maxTimes - usedTimes, 0)
 
     self.Item1.TxtName.text = self._Control:GetClientConfigValue("BoostDoubleTitle", 1) or ""
-    self.Item1.TxtNum.text = leftTimes .. "/" .. maxTimes
-    self:RefreshGoButton(self.Item1.BtnGo, leftTimes <= 0, "BoostDoubleEndText")
+    self.Item1.TxtNum.text = XUiHelper.GetText("Regression4BoostDoubleNumPrefix", leftTimes, maxTimes)
+    self:RefreshGoButton(self.Item1.BtnGo, usedTimes >= maxTimes, "BoostDoubleEndText")
+    self.Item1.BtnGo:ShowReddot(leftTimes > 0)
 end
 
 function XUiPanelRegression4Boost:RefreshCanLiverItem()
     local finishCount, totalCount = self:GetCanLiverTaskCount()
-    
+
     self.Item2.TxtName.text = self._Control:GetClientConfigValue("BoostCanLiverTitle", 1) or ""
-    self.Item2.TxtNum.text = finishCount .. "/" .. totalCount
+    self.Item2.TxtNum.text = XUiHelper.GetText("Regression4BoostCanLiverNumPrefix", finishCount, totalCount)
     self:RefreshGoButton(self.Item2.BtnGo, finishCount >= totalCount, "BoostCanLiverEndText")
+    local isItemReachMax = XMVCA.XItemRestrict:IsAllItemsReachMax(XEnumConst.ItemRestrict.Type.DrawCanLiver)
+    self.Item2.BtnGo:ShowReddot(finishCount < totalCount and not isItemReachMax)
 end
 
 ---@return number, number 已完成数, 总数
 function XUiPanelRegression4Boost:GetCanLiverTaskCount()
-    local finishCount, totalCount = 0, 0
-    local taskGroupIds = XMVCA.XItemRestrict:GetTaskGroupIdList(XEnumConst.ItemRestrict.Type.DrawCanLiver) or {}
+    local tasks = self._Control:GetCanLiverTaskList()
+
+    local finishCount = 0
     local finishState = XDataCenter.TaskManager.TaskState.Finish
-    for _, groupId in ipairs(taskGroupIds) do
-        if XTool.IsNumberValid(groupId) then
-            local tasks = XDataCenter.TaskManager.GetTimeLimitTaskListByGroupId(groupId, false) or {}
-            for _, task in pairs(tasks) do
-                totalCount = totalCount + 1
-                if task.State == finishState then
-                    finishCount = finishCount + 1
-                end
-            end
+    for _, task in ipairs(tasks) do
+        if task.State == finishState then
+            finishCount = finishCount + 1
         end
     end
-    return finishCount, totalCount
+
+    return finishCount, #tasks
 end
 
 function XUiPanelRegression4Boost:RefreshGoButton(btn, isDisable, endTextKey)
@@ -112,34 +106,37 @@ function XUiPanelRegression4Boost:RefreshGoButton(btn, isDisable, endTextKey)
 end
 
 function XUiPanelRegression4Boost:RefreshStrategyTeam()
-    local isShow = self:IsOfficialChannel()
-
-    local subMenuList = XDataCenter.NoticeManager.GetMainUiSubMenu() or {}
-    self.StrategyData = self:FindSubMenuData(subMenuList, "StrategyMenuId")
-    self.TeamData = self:FindSubMenuData(subMenuList, "TeamMenuId")
-
-    -- 未下发对应菜单数据时隐藏入口
-    self.BtnStrategy.gameObject:SetActiveEx(isShow and self.StrategyData ~= nil)
-    self.BtnTeam.gameObject:SetActiveEx(isShow and self.TeamData ~= nil)
+    self.StrategySkipId = self:GetEntrySkipId("StrategySkipId")
+    self.TeamSkipId = self:GetEntrySkipId("TeamSkipId")
+    local showStrategy = XTool.IsNumberValid(self.StrategySkipId)
+    local showTeam = XTool.IsNumberValid(self.TeamSkipId)
+    self.PanelQuestionnai.gameObject:SetActiveEx(showStrategy and showTeam)
+    self.BtnStrategy.gameObject:SetActiveEx(showStrategy)
+    self.BtnTeam.gameObject:SetActiveEx(showTeam)
+    -- 两个入口都隐藏时仅剩问卷，标题去掉“与攻略”
+    self.TxtTitle.text = (showStrategy or showTeam)
+            and XUiHelper.GetText("Regression4BoostSurveyTitle")
+            or XUiHelper.GetText("Regression4BoostSurveyOnlyText")
 end
 
+--- 入口跳转 Id：仅官服配置生效，渠道服与海外服一律不展示
+---@return number|nil
+function XUiPanelRegression4Boost:GetEntrySkipId(configKey)
+    if not self:IsOfficialChannel() then
+        return nil
+    end
+    return tonumber(self._Control:GetClientConfigValue(configKey, 1))
+end
+
+-- 官服渠道：Android(18) / iOS(56) / PC(19)，其余渠道与海外均不展示
 function XUiPanelRegression4Boost:IsOfficialChannel()
+    if XOverseaManager.IsOverSeaRegion() then
+        return false
+    end
     local channelId = CS.XHeroSdkAgent.GetChannelId()
     return channelId == XDataCenter.UiPcManager.Channel.Android
         or channelId == XDataCenter.UiPcManager.Channel.IOS
         or channelId == XDataCenter.UiPcManager.Channel.Pc
-end
-
-function XUiPanelRegression4Boost:FindSubMenuData(subMenuList, menuIdKey)
-    local menuId = tonumber(self._Control:GetClientConfigValue(menuIdKey, 1))
-    if not XTool.IsNumberValid(menuId) then
-        return
-    end
-    for _, data in ipairs(subMenuList) do
-        if data.Id == menuId then
-            return data
-        end
-    end
 end
 --endregion------------------数据刷新 finish-------------------
 
@@ -169,24 +166,15 @@ function XUiPanelRegression4Boost:GetCanLiverTabIndex()
 end
 
 function XUiPanelRegression4Boost:OnBtnStrategyClick()
-    self:SkipBySubMenuData(self.StrategyData)
+    if XTool.IsNumberValid(self.StrategySkipId) then
+        XFunctionManager.SkipInterface(self.StrategySkipId)
+    end
 end
 
 function XUiPanelRegression4Boost:OnBtnTeamClick()
-    self:SkipBySubMenuData(self.TeamData)
-end
-
-function XUiPanelRegression4Boost:SkipBySubMenuData(data)
-    if not data or not data.JumpAddr then
-        return
+    if XTool.IsNumberValid(self.TeamSkipId) then
+        XFunctionManager.SkipInterface(self.TeamSkipId)
     end
-    local jumpType = tonumber(data.JumpType)
-    if jumpType == SubMenuJumpType.Web then
-        CS.UnityEngine.Application.OpenURL(data.JumpAddr)
-    elseif jumpType == SubMenuJumpType.Game then
-        XFunctionManager.SkipInterface(tonumber(data.JumpAddr))
-    end
-    XDataCenter.NoticeManager.ChangeSubMenuReadStatus(data.Id)
 end
 --endregion------------------事件回调 finish-------------------
 

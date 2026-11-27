@@ -10,11 +10,6 @@ function XSkillComboAction:Init() --初始化
     self.ScriptName = "XSkillComboAction"
 end
 
-
-function XSkillComboAction:Update(dt)
-    Base.Update(self, dt)
-end
-
 ---@desc 获取下一连段ActionId和TimingId
 function XSkillComboAction:GetComboActionId()
     local ListLength = #self.Template.ActionList1

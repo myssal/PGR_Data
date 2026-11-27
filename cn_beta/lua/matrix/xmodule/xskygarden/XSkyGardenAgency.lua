@@ -9,12 +9,20 @@ local X3C_CMD = CS.X3CCommand
 
 function XSkyGardenAgency:OnInit()
     XBigWorldAgency.OnInit(self)
-    self._ModuleList = {
-        ModuleId.XSkyGardenCafe,
-        ModuleId.XSkyGardenShoppingStreet,
-        ModuleId.XSkyGardenDorm,
-        ModuleId.XSkyGardenDroneGame,
-    }
+
+    self:RegisterModule(ModuleId.XBigWorldAlbum)
+    self:RegisterModule(ModuleId.XCommanderCollege)
+    self:RegisterModule(ModuleId.XBigWorldBackpack)
+    self:RegisterModule(ModuleId.XBigWorldMessage)
+    self:RegisterModule(ModuleId.XBigWorldTeach)
+    self:RegisterModule(ModuleId.XBigWorldSet)
+    self:RegisterModule(ModuleId.XBigWorldLoading)
+    self:RegisterModule(ModuleId.XBigWorldMap)
+
+    self:RegisterModule(ModuleId.XSkyGardenCafe)
+    self:RegisterModule(ModuleId.XSkyGardenShoppingStreet)
+    self:RegisterModule(ModuleId.XSkyGardenDorm)
+    self:RegisterModule(ModuleId.XSkyGardenDroneGame)
 end
 
 function XSkyGardenAgency:OnEnterFight()
@@ -55,31 +63,22 @@ end
 function XSkyGardenAgency:OnExit()
 end
 
-function XSkyGardenAgency:OnRegisterMVCA()
-    local newlyRegistered = {}
-    for _, moduleId in ipairs(self._ModuleList) do
-        if not XMVCA:IsRegisterAgency(moduleId) then
-            XMVCA:RegisterAgency(moduleId)
-            newlyRegistered[#newlyRegistered + 1] = moduleId
-        end
-    end
-
-    -- 只对本次新建的子 Agency 调用 InitDynamicRegister，避免对已注册 Agency 重复 hook RPC/Event
-    for _, moduleId in ipairs(newlyRegistered) do
-        local agency = XMVCA:GetAgency(moduleId)
-        if agency then
-            agency:InitDynamicRegister()
-        end
-    end
-end
-
-function XSkyGardenAgency:OnUnRegisterMVCA()
-    for i = #self._ModuleList, 1, -1 do
-        local moduleId = self._ModuleList[i]    
-        if XMVCA:IsRegisterAgency(moduleId) then
-            XMVCA:ReleaseModule(moduleId)
-        end
-    end
+function XSkyGardenAgency:OnUpdatePlayerData(res)
+    self:InitPerspective(res.FovData)
+    XMVCA.XBigWorldInstance:InitLevelPlayData(res.LevelPlayDatas)
+    XMVCA.XBigWorldCommanderDIY:UpdateData(res)
+    XMVCA.XBigWorldCharacter:UpdateTeam(res.CurrentTeamId, res.TeamDict)
+    XMVCA.XBigWorldCharacter:UpdateCharacter(res.CharacterWearFashionDict)
+    XMVCA.XBigWorldQuest:UpdateData(res.TraceQuestIds, res.TraceQuestData ,res.InviteQuestInfo)
+    XMVCA.XBigWorldQuest:UpdateEnvironmentOnDuty(res.EnvironmentQuestData)
+    XMVCA.XBigWorldMessage:UpdateAllMessageData(res.BigWorldMessageDict)
+    XMVCA.XBigWorldMap:UpdateTrackMapPin(res.MapTrackPinData)
+    XMVCA.XBigWorldMap:UpdateTrackReadyQuestMapPin(res.TraceQuestData)
+    XMVCA.XBigWorldMap:UpdateAllActivateTeleporter(res.TeleporterData)
+    XMVCA.XBigWorldMap:UpdateUnlockLevelMap(res.EnteredLevelIds)
+    XMVCA.XBigWorldTeach:UpdateTeachUnlockServerData(res.BigWorldHelpCourseList)
+    XMVCA.XBigWorldNews:InitPopupNews(res.NewsPopupData)
+    XMVCA.XBigWorldAlbum:UpdateBigWorldPhotographData(res.BigWorldPhotographData, true)
 end
 
 function XSkyGardenAgency:LoadGuide()

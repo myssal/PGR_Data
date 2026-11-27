@@ -10,20 +10,17 @@ function XBWSkipFocusQuest:Skip()
         XLog.Error("跳转失败, 参数异常!")
         return false
     end
-    
+
     local questId = params[1] or 0
 
     if XTool.IsNumberValid(questId) then
-        local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
+        local state = XMVCA.XBigWorldQuest:GetQuestState(questId)
+        if state == XMVCA.XBigWorldQuest.QuestState.Ready then
+            return XMVCA.XBigWorldMap:OpenBigWorldMapUiAnchorQuest(questId, false, true)
+        elseif state == XMVCA.XBigWorldQuest.QuestState.InProgress then
+            XMVCA.XBigWorldQuest:OpenQuestMain(1, questId)
 
-        if questData then
-            if questData:GetState() == XMVCA.XBigWorldQuest.QuestState.Ready then
-                return XMVCA.XBigWorldMap:OpenBigWorldMapUiAnchorQuest(questId, false, true)
-            elseif questData:GetState() == XMVCA.XBigWorldQuest.QuestState.InProgress then
-                XMVCA.XBigWorldQuest:OpenQuestMain(1, questId)
-
-                return true
-            end
+            return true
         end
     end
 

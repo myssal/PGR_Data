@@ -102,6 +102,10 @@ function XUiPanelDynamic:SortSubpackage(subpackageIds)
             return subConfigA.Type < subConfigB.Type
         end
 
+        if subConfigA.Index ~= subConfigB.Index then
+            return subConfigA.Index < subConfigB.Index
+        end
+
         return idA < idB
     end)
 

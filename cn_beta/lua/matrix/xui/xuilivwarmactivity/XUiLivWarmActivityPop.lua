@@ -11,10 +11,14 @@ local tableInsert = table.insert
 
 local CanClearHeadMinCount = 3      --同一行或同一列中，相同颜色的格子消除的最小数量
 local HelpKey = "LivWarmActivityHelp"
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 --超丽芙预热主界面（消消乐）
 function XUiLivWarmActivityPop:OnAwake()
     self:RegisterButtonEvent()
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
     self.CurSelectTabIndex = 0
     self.MaxRewardProgress = 0      --当前选择的关卡最大消除进度奖励
     self.PhasesRewardGrids = {}
@@ -35,6 +39,9 @@ function XUiLivWarmActivityPop:OnStart()
 end
 
 function XUiLivWarmActivityPop:OnEnable()
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XLivWarmActivityConfigs.GetDefaultActivityId(), XEnumConst.PreHeatingTask.GameType.LivWarm)
+    end
     self:StartActivityTimer()
     self:Refresh()
     self:UpdatePhasesRewardGrid()

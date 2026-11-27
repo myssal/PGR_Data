@@ -37,7 +37,7 @@ function XBigWorldCharacterAgency:InitEvent()
 end
 
 function XBigWorldCharacterAgency:OnTrialNpcJoinTeam(data)
-    self._Model:UpdateTrialCharacterIds(data.TrialNpcConfigs, data.Cover, data.CurCharacterId)
+    self._Model:UpdateTrialCharacterIds(data.TrialNpcConfigs, data.Cover, data.CurCharacterId, data.IsDisplayPopup)
 end
 
 function XBigWorldCharacterAgency:OnTrialNpcLeaveTeam()
@@ -99,8 +99,8 @@ function XBigWorldCharacterAgency:GetCharacterLogName(characterId)
 end
 
 function XBigWorldCharacterAgency:GetCharacterNpcId(characterId)
-    local t = self._Model:GetDlcCharacterTemplate(characterId)
-    return t and t.NpcId or 0
+    local universeType = XMVCA.XBigWorldGamePlay:GetCurrentUniverseType()
+    return self._Model:GetNpcIdByUniverseType(universeType, characterId)
 end
 
 function XBigWorldCharacterAgency:GetCharacterPriority(characterId)
@@ -131,6 +131,10 @@ function XBigWorldCharacterAgency:GetSquareHeadIcon(characterId)
         return XDataCenter.FashionManager.GetFashionSmallHeadIcon(headInfo.HeadFashionId, headInfo.HeadFashionType)
     end
     return XDataCenter.FashionManager.GetFashionSmallHeadIconFashion(fashionId)
+end
+
+function XBigWorldCharacterAgency:GetHeadInfo(characterId)
+    return self._Model:GetHeadInfo(characterId)
 end
 
 function XBigWorldCharacterAgency:GetHalfBodyImage(characterId)
@@ -479,7 +483,7 @@ function XBigWorldCharacterAgency:CheckFashionUnlock(characterId, fashionId)
     if t.DefaultFashionId == fashionId then
         return true
     end
-    return XDataCenter.FashionManager.IsFashionInTime
+    return XDataCenter.FashionManager.IsFashionInTime(fashionId)
         and XDataCenter.FashionManager.CheckHasFashion(fashionId)
 end
 
@@ -502,6 +506,9 @@ function XBigWorldCharacterAgency:CheckHeadUnlock(characterId, headFashionId, he
             return false
         end
         return XDataCenter.ExhibitionManager.IsAchieveLiberation(characterId, XEnumConst.CHARACTER.GrowUpLevel.Higher)
+    elseif headFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
+        -- 与主线 XFashionManager.IsFashionHeadUnLock 同口径：角色品质达 SSS+ 自动解锁
+        return XMVCA.XHeadPortrait:GetIsCharacterUnlockEvolutionDynamicHead(characterId)
     end
 
     return true

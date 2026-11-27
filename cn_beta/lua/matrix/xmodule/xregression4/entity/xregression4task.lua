@@ -151,11 +151,28 @@ function XRegression4Task:_GetTaskList(list, needSort)
     local taskList = {}
     for _, taskId in ipairs(list or {}) do
         local taskData = XDataCenter.TaskManager.GetTaskDataById(taskId)
-        if taskData then
+        if taskData and self:_CheckShowAfterTaskId(taskId) then
             table.insert(taskList, taskData)
         end
     end
     return needSort and self:_SortTaskList(taskList) or taskList
+end
+
+---前置任务检查
+---@param taskId number
+---@return boolean
+function XRegression4Task:_CheckShowAfterTaskId(taskId)
+    local preId = XTaskConfig.GetTaskShowAfterTaskId(taskId)
+    if not XTool.IsNumberValid(preId) then
+        return true
+    end
+    local preTask = XDataCenter.TaskManager.GetTaskDataById(preId)
+    if not preTask then
+        return false
+    end
+    local state = preTask.State
+    return state == XDataCenter.TaskManager.TaskState.Finish
+        or state == XDataCenter.TaskManager.TaskState.Invalid
 end
 
 function XRegression4Task:_SortTaskList(taskList)

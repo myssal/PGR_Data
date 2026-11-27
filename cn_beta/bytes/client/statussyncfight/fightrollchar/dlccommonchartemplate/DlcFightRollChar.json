@@ -500,5 +500,40 @@
         "RollCharStayDuration": 1.0,
         "RollCharStayTime": 0.1,
         "TextScale": 4.0
+    },
+    {
+        "Id": 27,
+        "Key": "BuffRoll3",
+        "UiTemplate": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkRollBuff.prefab",
+        "UiCotainer": "NormalContainer",
+        "RollCharRandomRangeHorizontal": 50.0,
+        "RollCharRandomRangeVertical": 50.0,
+        "RollCharMinDir": -20.0,
+        "RollCharMaxDir": -25.0,
+        "RollCharSpeed": -150.0,
+        "RollCharLifeTime": 1.5,
+        "RollCharBeginOpacity": 0.2,
+        "RollCharEndOpacity": 1.0,
+        "RollCharChangeOpacityTime": 0.1,
+        "RollCharStayDuration": 2.0,
+        "RollCharStayTime": 2.0,
+        "TextScale": 8.0
+    },
+    {
+        "Id": 28,
+        "Key": "BuffRoll4",
+        "UiTemplate": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkRollBuff.prefab",
+        "UiCotainer": "NormalContainer",
+        "RollCharRandomRangeHorizontal": 25.0,
+        "RollCharMinDir": -50.0,
+        "RollCharMaxDir": 50.0,
+        "RollCharSpeed": 100.0,
+        "RollCharLifeTime": 0.6999,
+        "RollCharBeginOpacity": 0.2,
+        "RollCharEndOpacity": 1.0,
+        "RollCharChangeOpacityTime": 0.1,
+        "RollCharStayDuration": 2.0,
+        "RollCharStayTime": 1.0,
+        "TextScale": 3.0
     }
 ]

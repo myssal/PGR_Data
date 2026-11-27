@@ -1,4 +1,7 @@
 local XUiGridFubenChapter = require("XUi/XUiFuben/UiDynamicList/XUiGridFubenChapter")
+---@class XUiGridMainLineChapter : XUiGridFubenChapter
+---@field PanelActivityTag UnityEngine.RectTransform 旧活动标签节点，刷新时保持隐藏
+---@field ChapterViewModel XChapterViewModel 当前章节展示数据
 local XUiGridMainLineChapter = XClass(XUiGridFubenChapter, "XUiGridMainLineChapter")
 
 function XUiGridMainLineChapter:Ctor(ui, clickFunc)
@@ -9,9 +12,13 @@ function XUiGridMainLineChapter:Ctor(ui, clickFunc)
     XUiHelper.RegisterClickEvent(self, self.BtnSelf, self.OnBtnSelfClicked)
 end
 
+--- 刷新章节卡片，显式更新标签状态，避免动态列表复用残留。
+---@param index number 动态列表中的章节序号
+---@param viewModel XChapterViewModel 章节展示数据
 function XUiGridMainLineChapter:SetData(index, viewModel)
     XUiGridMainLineChapter.Super.SetData(self, index, viewModel)
     self.PanelTag.gameObject:SetActiveEx(false)
+    self.PanelActivityTag.gameObject:SetActiveEx(false)
     self.PanelEffect.gameObject:SetActiveEx(false)
 
     self.ChapterViewModel = viewModel

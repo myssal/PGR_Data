@@ -56,7 +56,7 @@ function XBigWorldNewsAgency:CheckAutoPopup(targetNewsId)
     if XMVCA.XBigWorldGamePlay:IsInstLevel() then
         return false
     end
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews, true, true) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews), true, true) then
         return false
     end
 
@@ -64,22 +64,14 @@ function XBigWorldNewsAgency:CheckAutoPopup(targetNewsId)
     local popupIds = { targetNewsId }
 
     for _, newsId in pairs(newsIds) do
-        if newsId ~= targetNewsId and self:CheckNewsPopup(newsId) then
+        if self:CheckNewsPopup(newsId) then
             table.insert(popupIds, newsId)
         end
     end
 
     if not XTool.IsTableEmpty(popupIds) then
-        if XTool.IsNumberValid(targetNewsId) and #popupIds == 1 then
-            if self:CheckNewsPopup(targetNewsId) then
-                self:RequestMarkNewsPopped(popupIds)
-                self._Model:SetMultipleNewsPopup(popupIds)
-            end
-        else
-            self:RequestMarkNewsPopped(popupIds)
-            self._Model:SetMultipleNewsPopup(popupIds)
-        end
-
+        self:RequestMarkNewsPopped(popupIds)
+        self._Model:SetMultipleNewsPopup(popupIds)
         self:OpenNewsUi(popupIds[1])
         return true
     end
@@ -88,7 +80,7 @@ function XBigWorldNewsAgency:CheckAutoPopup(targetNewsId)
 end
 
 function XBigWorldNewsAgency:OpenNewsUi(newsId, isActiveClick)
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews, true) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews), true) then
         return
     end
     XMVCA.XBigWorldUI:Open("UiBigWorldPopupNews", newsId)
@@ -112,18 +104,12 @@ function XBigWorldNewsAgency:CheckNewsPopup(newsId)
     return true
 end
 
-function XBigWorldNewsAgency:TryOpenNewsUiAndMarkPopped(customParams)
-    -- customParams 是 CustomParams[4..] 的数组，遍历找到第一个有效的 newsId
-    for _, newsId in ipairs(customParams) do
-        if XTool.IsNumberValid(newsId) and self:CheckNewsInTime(newsId) then
-            self:CheckAutoPopup(newsId)
-            return
-        end
-    end
+function XBigWorldNewsAgency:TryOpenNewsUiAndMarkPopped(newsId)
+    self:CheckAutoPopup(newsId)
 end
 
 function XBigWorldNewsAgency:RequestMarkNewsPopped(newsIds, func)
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews, true, true) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews), true, true) then
         return
     end
 
@@ -324,7 +310,7 @@ end
 function XBigWorldNewsAgency:GetNewsEarlyAccessSkipIds(id)
     local t = self._Model:GetNewsTemplate(id)
 
-    return t.EarlyAccessSkipIds or 0
+    return t.EarlyAccessSkipIds or table.empty
 end
 
 function XBigWorldNewsAgency:GetNewsDialogId(id)

@@ -17,6 +17,8 @@ function XUiWheelchairManualDrawShowNew:OnStart(drawInfo, rewardList, resultCb, 
     self.ResultCb = resultCb
     self.CloseCb = closeCb
     self.CurrIndex = 0
+    self._HasStartedFlow = false
+    self._IsPlayingPerformance = false
     self.CurrState = state or DrawState.Show
     self.ShowExtra = showExtra
     self:InitUi()
@@ -25,18 +27,18 @@ function XUiWheelchairManualDrawShowNew:OnStart(drawInfo, rewardList, resultCb, 
     self.TxtTips.gameObject:SetActiveEx(false)
     if #self.RewardList == 1 then
         self.BtnSkip.gameObject:SetActiveEx(false)
-        -- 只有单抽才显示额外内容
-        self:TryShowExtra()
     end
+    self:HideExtra()
 
     self.MaxEffectGroupId = 0
 end
 
 function XUiWheelchairManualDrawShowNew:OnEnable()
-    if self._JumpRefresh then
-        self._JumpRefresh = false
+    if self._HasStartedFlow then
         return
     end
+
+    self._HasStartedFlow = true
     self:RefreshByState()
 end
 
@@ -54,17 +56,28 @@ end
 
 function XUiWheelchairManualDrawShowNew:RegisterButton()
     self.BtnSkip.CallBack = function()
+        if self._IsPlayingPerformance then
+            return
+        end
+
         if self.CurrState == DrawState.Result then
             self:OnClose()
-        else
-            self.CurrState = DrawState.Result
-            if self.LastReward then
-                self.LastReward:OnShowEnd()
-            end
-            self:RefreshByState()
+            return
         end
+
+        if self.LastReward then
+            self.LastReward:OnShowEnd()
+            self.LastReward = nil
+        end
+        self:HideExtra()
+
+        self.CurrState = DrawState.Result
+        self:RefreshByState()
     end
     self:RegisterClickEvent(self.BtnClick, function()
+        if self._IsPlayingPerformance then
+            return
+        end
         if self.CurrState == DrawState.Result then
             self:OnClose()
         else
@@ -122,29 +135,40 @@ function XUiWheelchairManualDrawShowNew:InitUi()
 end
 
 function XUiWheelchairManualDrawShowNew:PlayNext()
+    if self._IsPlayingPerformance then
+        return
+    end
+
     if self.LastReward then
         self.LastReward:OnShowEnd()
+        self.LastReward = nil
     end
-    
+    self:HideExtra()
+
     self.CurrIndex = self.CurrIndex + 1
-    
+
     if self.CurrIndex > #self.RewardList then
         self.CurrState = DrawState.Result
         self:ShowResult()
         return
     end
-    self.LastReward = self.GridRewardList[self.CurrIndex]
-    if not self.LastReward then
-        local modelObj = CS.UnityEngine.GameObject.Instantiate(self.GridModelTemplate, self.ModelPanelList[self.CurrIndex])
-        modelObj.gameObject:SetActiveEx(true)
-        local uiObj = CS.UnityEngine.GameObject.Instantiate(self.GridUiTemplate, self.UiPanelList[self.CurrIndex])
-        uiObj.gameObject:SetActiveEx(true)
-        self.GridRewardList[self.CurrIndex] = XUiGridDrawShowReward.New(self, self.ModelPanelList[self.CurrIndex], self.UiPanelList[self.CurrIndex], self.FarCameraList[self.CurrIndex], self.NearCameraList[self.CurrIndex], self.UiCameraList[self.CurrIndex])
-        self.LastReward = self.GridRewardList[self.CurrIndex]
+
+    local index = self.CurrIndex
+    local rewardInfo = self.RewardList[index]
+
+    if XDataCenter.DrawManager.CheckHasPerformance(rewardInfo) then
+        self._IsPlayingPerformance = true
+        XLuaUiManager.Open("UiNewDrawMainV4P5Performance", rewardInfo, function()
+                if XTool.UObjIsNil(self.GameObject) then
+                    return
+                end
+                self._IsPlayingPerformance = false
+                self:ShowReward(index)
+            end
+        )
+        return
     end
-    self.LastReward:OnShow(self.RewardList[self.CurrIndex])
-    self:TryShowExtra(self.CurrIndex)
-    
+    self:ShowReward(index)
 end
 
 function XUiWheelchairManualDrawShowNew:ShowResult()
@@ -196,10 +220,20 @@ function XUiWheelchairManualDrawShowNew:ShowResult()
 end
 
 function XUiWheelchairManualDrawShowNew:RefreshByState()
+    if self._IsPlayingPerformance then
+        return
+    end
+
     if self.CurrState == DrawState.Show then
         self:PlayNext()
+
     elseif self.CurrState == DrawState.Result then
-        self:ShowResult()
+        self._IsPlayingPerformance = true
+
+        self:PlayRemainingPerformances(self.CurrIndex + 1, function()
+            self._IsPlayingPerformance = false
+            self:ShowResult()
+        end)
     end
 end
 
@@ -228,6 +262,24 @@ function XUiWheelchairManualDrawShowNew:OnClose()
     if self.CloseCb then
         self.CloseCb()
     end
+end
+
+function XUiWheelchairManualDrawShowNew:ShowReward(index)
+    self.LastReward = self.GridRewardList[index]
+
+    if not self.LastReward then
+        local modelObj = CS.UnityEngine.GameObject.Instantiate(self.GridModelTemplate, self.ModelPanelList[index])
+        modelObj.gameObject:SetActiveEx(true)
+
+        local uiObj = CS.UnityEngine.GameObject.Instantiate(self.GridUiTemplate, self.UiPanelList[index])
+        uiObj.gameObject:SetActiveEx(true)
+
+        self.GridRewardList[index] = XUiGridDrawShowReward.New(self, self.ModelPanelList[index], self.UiPanelList[index], self.FarCameraList[index], self.NearCameraList[index], self.UiCameraList[index])
+        self.LastReward = self.GridRewardList[index]
+    end
+
+    self.LastReward:OnShow(self.RewardList[index])
+    self:TryShowExtra(index)
 end
 
 function XUiWheelchairManualDrawShowNew:TryShowExtra(index)
@@ -300,11 +352,34 @@ function XUiWheelchairManualDrawShowNew:OnCheckBtnClickEvent()
     
     if isCharacter then
         XLuaUiManager.Open('UiCharacterDetail', characterId)
-        self._JumpRefresh = true
     elseif reward.RewardType == XRewardManager.XRewardType.Equip then
         XLuaUiManager.Open('UiEquipPreviewV2P6', reward.TemplateId)
-        self._JumpRefresh = true
     end
+end
+
+function XUiWheelchairManualDrawShowNew:PlayRemainingPerformances(startIndex, doneCb)
+    if XTool.UObjIsNil(self.GameObject) then
+        return
+    end
+
+    local nextIndex
+    for index = startIndex, #self.RewardList do
+        if XDataCenter.DrawManager.CheckHasPerformance(self.RewardList[index]) then
+            nextIndex = index
+            break
+        end
+    end
+
+    if not nextIndex then
+        doneCb()
+        return
+    end
+
+    XLuaUiManager.Open("UiNewDrawMainV4P5Performance", self.RewardList[nextIndex],
+        function()
+            self:PlayRemainingPerformances(nextIndex + 1, doneCb)
+        end
+    )
 end
 
 return XUiWheelchairManualDrawShowNew

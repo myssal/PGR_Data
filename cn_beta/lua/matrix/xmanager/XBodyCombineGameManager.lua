@@ -104,6 +104,10 @@ XBodyCombineGameManagerCreator = function()
 
     --region 外部接口
 
+    function XBodyCombineGameManager.GetActivityId()
+        return XTool.IsNumberValid(_ActivityId) and _ActivityId or 0
+    end
+
     --===========================================================================
     ---@desc 活动是否开放
     --===========================================================================
@@ -166,6 +170,20 @@ XBodyCombineGameManagerCreator = function()
             end
         end
         return finish, total
+    end
+
+    ---指定活动的通关进度。
+    function XBodyCombineGameManager.GetActivityStageProgress(activityId)
+        if XBodyCombineGameManager.GetActivityId() ~= activityId then
+            return 0, 0
+        end
+        local current = 0
+        for _, stageId in ipairs(_CurActivityStageIds) do
+            if XBodyCombineGameManager.GetStageState(stageId) == XBodyCombineGameManager.StageState.Pass then
+                current = current + 1
+            end
+        end
+        return current, #_CurActivityStageIds
     end
 
     --===========================================================================

@@ -50,9 +50,6 @@ function XUiEquipDetailV2P6:OnStart(equipId, isPreview, characterId, forceShowBi
         self.SelectAwarenessIndex = XMVCA.XEquip:GetEquipSiteByEquipId(equipId)
     end
 
-    if not XDataCenter.VoteManager.IsInit() then
-        XDataCenter.VoteManager.GetVoteGroupListRequest()
-    end
 end
 
 function XUiEquipDetailV2P6:OnEnable()

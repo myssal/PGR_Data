@@ -13,6 +13,7 @@ XHeadPortraitConfigs.HeadType = {
     Medal = 3,
     Nameplate = 4,
     ChatBoard = 5,
+    PredictionNameplate = 6,
 }
 
 XHeadPortraitConfigs.BtnState = {
@@ -28,5 +29,16 @@ end
 
 function XHeadPortraitConfigs.GetHeadPortraitsCfg()
     return HeadPortraitsCfg
+end
+
+---@return XTableHeadPortrait
+function XHeadPortraitConfigs.GetHeadPortraitsCfgById(id)
+    local cfg = HeadPortraitsCfg[id]
+
+    if not cfg then
+        XLog.ErrorTableDataNotFound("XHeadPortraitConfigs.GetHeadPortraitsCfgById", "HeadPortrait", TABLE_HEADPORTRAITS, "id", tostring(id))
+    end
+    
+    return cfg
 end
 

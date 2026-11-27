@@ -1,8 +1,10 @@
----@class XBigWorldGamePlayAgency : XAgency
+---@class (partial) XBigWorldGamePlayAgency : XAgency
 ---@field private _Model XBigWorldGamePlayModel
 ---@field private _Camera UnityEngine.Camera
 ---@field private _ActivityAgency table<number, XBigWorldActivityAgency> 活动Id -> 活动Agency
 ---@field private _Level2Agency table<number, XBigWorldActivityAgency> LevelId -> 活动Agency
+---@field private _CurrentStageId number 当前成功进入的大世界StageId
+---@field private _ExitWorldCallback function|nil 完成大世界退出清理后的回调
 local XBigWorldGamePlayAgency = XClass(XAgency, "XBigWorldGamePlayAgency", true)
 
 -- 法奥斯关卡 LevelId
@@ -26,6 +28,8 @@ function XBigWorldGamePlayAgency:OnInit()
     -- 初始化一些变量
     self._ClientArgs = false
     self._CurrentModuleId = false
+    self._CurrentStageId = 0
+    self._ExitWorldCallback = nil
     -- 场景相机
     self._Camera = false
 
@@ -49,17 +53,20 @@ function XBigWorldGamePlayAgency:OnInit()
 end
 
 function XBigWorldGamePlayAgency:ResetAll()
+    self._ExitWorldCallback = nil
     self._GamePlayState = self.BigWorldGamePlayState.None
+    self._CurrentStageId = 0
 end
 
 function XBigWorldGamePlayAgency:InitRpc()
     self:AddRpc("NotifyBigWorldMainRedPoint", handler(self, self.NotifyBigWorldMainRedPoint))
     self:AddRpc("NotifyExternalRequiredBigWorldPlayerData", handler(self, self.NotifyExternalRequiredBigWorldPlayerData))
     self:AddRpc("NotifyNewEnteredBigWorldId", handler(self, self.NotifyNewEnteredBigWorldId))
+    self:AddRpc("NotifyBigWorldStageData", handler(self, self.NotifyBigWorldStageData))
+    self:AddRpc("NotifyBigWorldStageFinish", handler(self, self.NotifyBigWorldStageFinish))
 end
 
 function XBigWorldGamePlayAgency:InitEvent()
-    self._OnEnterWorldResponse = handler(self, self.OnEnterWorldResponse)
     self._OnModuleLoadComplete = handler(self, self.OnModuleLoadComplete)
     self._OnEnterWorldFailure = handler(self, self.DoEnterWorldFailure)
     self._OnReceivedWorldSaveData = handler(self, self.OnReceivedWorldSaveData)
@@ -113,7 +120,12 @@ function XBigWorldGamePlayAgency:GetCurrentAgency()
     if not XMVCA:IsRegisterAgency(moduleId) then
         return nil
     end
-    return XMVCA:GetAgency(moduleId)
+
+    local agency = XMVCA:GetAgency(moduleId)
+    if agency.GetBigWorldGamePlayAgency then
+        return agency:GetBigWorldGamePlayAgency()
+    end
+    return agency
 end
 
 function XBigWorldGamePlayAgency:GetCurrentWorldId()
@@ -142,6 +154,11 @@ function XBigWorldGamePlayAgency:GetCurrentLevelId()
     XLog.Error("当前不在进入大世界玩法中!")
 
     return 0
+end
+
+---@return number
+function XBigWorldGamePlayAgency:GetCurrentStageId()
+    return self._CurrentStageId
 end
 
 function XBigWorldGamePlayAgency:IsInGame()
@@ -177,6 +194,34 @@ end
 
 function XBigWorldGamePlayAgency:TryActiveGuide()
     XDataCenter.GuideManager.CheckGuideOpen()
+end
+
+function XBigWorldGamePlayAgency:QuitLevelOrExit()
+    local EExplorationAbilityType = XMVCA.XBigWorldInstance.EExplorationAbilityType
+    local isEExplorationAbilityEnable = XMVCA.X3CProxy:Send(CS.X3CCommand.CMD_CHECK_EXPLORATION_ABILITY_ENABLE, {
+        ExplorationAbilityEnum = EExplorationAbilityType.ScanPlus
+    })
+    if isEExplorationAbilityEnable.Enabled then
+        XMVCA.X3CProxy:Send(CS.X3CCommand.CMD_ENABLE_EXPLORATION_ABILITY, {
+            ExplorationAbilityEnum = EExplorationAbilityType.ScanPlus,
+            Enable = false
+        })
+    elseif self:IsInstLevel() then
+        XMVCA.XBigWorldInstance:ShowExitLevelPopup()
+    else
+        local data = XMVCA.XBigWorldCommon:GetPopupConfirmData()
+        -- local toggleTip = XMVCA.XBigWorldService:GetText("NoTipToday")
+        local tip = XMVCA.XBigWorldService:GetText("WordTipExit")
+        local exitCb = function ()
+            self:ExitWorld()
+        end
+        -- local toggleCb = handler(self, self.UpdateConfirm)
+        data:InitInfo(nil, tip):InitSureClick(nil, exitCb):InitToggleActive(false) -- InitToggle(toggleTip, toggleCb)
+        -- 打开界面失败，直接退出空花
+        if not XMVCA.XBigWorldUI:OpenConfirmPopup(data) then
+            self:ExitWorld()
+        end
+    end
 end
 
 function XBigWorldGamePlayAgency:CmdRequestEnterInstLevel(data)
@@ -231,11 +276,18 @@ function XBigWorldGamePlayAgency:UpdatePlayerData(res)
         return
     end
 
+    local playerData = res.SkyGardenPlayerData
+
+    self._CurrentUniverseType = res.UniverseType
+    if self._CurrentUniverseType == XEnumConst.DlcWorld.UniverseType.Mainline then
+        playerData = res.MainlinePlayerData
+    end
+
     local gameAgency = self:GetCurrentAgency()
     if not gameAgency then
         return
     end
-    gameAgency:UpdatePlayerData(res)
+    gameAgency:UpdatePlayerData(playerData)
 end
 
 --- 更新世界数据
@@ -252,6 +304,10 @@ function XBigWorldGamePlayAgency:UpdateWorldData(res)
 end
 
 --endregion
+
+function XBigWorldGamePlayAgency:GetCurrentUniverseType()
+    return self._CurrentUniverseType or XEnumConst.DlcWorld.UniverseType.None
+end
 
 --region 关卡切换事件
 
@@ -331,9 +387,9 @@ end
 --- DLC战斗进入关卡 (C# => Lua)
 function XBigWorldGamePlayAgency:OnEnterLevel(data)
     local levelId = data.LevelId
-    local agency = self:GetActivityAgencyByLevelId(levelId, true)
-    if agency and agency:CheckFunctionOpen() then
-        agency:OnEnterLevel()
+    local activityAgency = self:GetActivityAgencyByLevelId(levelId, true)
+    if activityAgency and activityAgency:CheckFunctionOpen() then
+        activityAgency:OnEnterLevel()
     end
     self._Model:SetCurrentLevelId(levelId)
     local gameAgency = self:GetCurrentAgency()
@@ -363,16 +419,15 @@ end
 --- DLC战斗开始更新关卡 (C# => Lua)
 function XBigWorldGamePlayAgency:OnLevelBeginUpdate()
     local levelId = self._Model:GetCurrentLevelId()
-    local agency = self:GetActivityAgencyByLevelId(levelId, true)
-    if agency then
-        agency:OnLevelBeginUpdate()
+    local activityAgency = self:GetActivityAgencyByLevelId(levelId, true)
+    if activityAgency then
+        activityAgency:OnLevelBeginUpdate()
     end
     local gameAgency = self:GetCurrentAgency()
     if gameAgency then
         gameAgency:LevelBeginUpdate(levelId)
-        self:SetFightPerspective(gameAgency:GetPerspective(self:GetCurrentLevelId()), false)
+        self:SetFightPerspective(gameAgency:GetPerspective(levelId), false)
     end
-    XMVCA.XBigWorldQuest:DoLevelChangeComplete()
     XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_FIGHT_LEVEL_BEGIN_UPDATE, levelId)
 end
 
@@ -514,31 +569,22 @@ function XBigWorldGamePlayAgency:GetFightPerspectiveState()
 end
 
 function XBigWorldGamePlayAgency:OnFightGetPerspectiveState(data)
-    local first = XMVCA.XBigWorldGamePlay.PerspectiveType.FirstPerson
-    local levelId
-    local gameAgency = self:GetCurrentAgency()
-    if not gameAgency then
+    local levelId = data and data.LevelId or self:GetCurrentLevelId()
+    if not data then
+        XLog.Error("OnFightGetPerspectiveState data is nil")
+    end
+    local currentAgency = self:GetCurrentAgency()
+    if not currentAgency then
         return {
             IsFirstPersonMode = false,
             HasData = false,
         }
     end
-    if not data then
-        XLog.Error("OnFightGetPerspectiveState data is nil")
-        levelId = self:GetCurrentLevelId()
-        return {
-            IsFirstPersonMode = gameAgency:GetPerspective(levelId)
-                == XMVCA.XBigWorldGamePlay.PerspectiveType.FirstPerson,
-            HasData = gameAgency:IsSavePerspective(levelId),
-        }
-    else
-        levelId = data.LevelId
-    end
-    local isFirstPersonMode = gameAgency:GetPerspective(levelId) == first
+    local isFirstPersonMode = currentAgency:GetPerspective(levelId) == self.PerspectiveType.FirstPerson
 
     return {
         IsFirstPersonMode = isFirstPersonMode,
-        HasData = gameAgency:IsSavePerspective(levelId),
+        HasData = currentAgency:IsSavePerspective(levelId),
     }
 end
 
@@ -583,12 +629,15 @@ function XBigWorldGamePlayAgency:RequestEnterInstLevel(worldId, levelId, team, t
     end)
 end
 
-function XBigWorldGamePlayAgency:RequestLeaveInstLevel(saveOption, callback)
+function XBigWorldGamePlayAgency:RequestLeaveInstLevel(saveOption, callback, errorCallback)
     XNetwork.Call("LeaveInstLevelRequest", {
         InstSaveOption = saveOption or XMVCA.XBigWorldInstance.LevelSaveOption.None,
     }, function(res)
         if res.Code ~= XCode.Success then
             XMVCA.XBigWorldUI:TipCode(res.Code)
+            if errorCallback then
+                errorCallback()
+            end
             return
         end
 
@@ -629,8 +678,8 @@ function XBigWorldGamePlayAgency:SavePerspectiveRequest(levelId, perspectiveId, 
         return
     end
 
+    LastRequestSavePerspectiveTime = now
     XNetwork.Call("BigWorldSaveFovDataRequest", req, function(res)
-        LastRequestSavePerspectiveTime = now
         if res.Code ~= XCode.Success then
             XUiManager.TipCode(res.Code)
             return
@@ -714,11 +763,19 @@ function XBigWorldGamePlayAgency:NotifyExternalRequiredBigWorldPlayerData(data)
     end
     self._Model:UpdateEntranceWorldMark(worldIds)
 
-    if data.Gender then
-        XMVCA.XBigWorldCommanderDIY:SetCurrentGender(data.Gender)
+    if not data then
+        return
     end
-    if data.CommanderFashionBags then
+
+    XMVCA.XBigWorldCommanderDIY:SetCurrentGender(data.Gender or XEnumConst.PlayerFashion.Gender.Unknown)
+    XMVCA.XBigWorldCommanderDIY:UpdateCharacterInitialized(data.CharacterInitialized or false)
+
+    if data.CharacterInitialized then
         XMVCA.XBigWorldCommanderDIY:UpdateUnlockParts(data.CommanderFashionBags)
+        XMVCA.XBigWorldCommanderDIY:UpdateFashionOutfitsData(data.CommanderFashionOutfits, data.CurCommanderOutfitType)
+    else
+        XMVCA.XBigWorldCommanderDIY:UpdateLocalFashionOutfitsData(data.CurCommanderOutfitType)
+        XMVCA.XBigWorldCommanderDIY:UpdateLocalUnlockParts()
     end
 end
 
@@ -729,6 +786,140 @@ function XBigWorldGamePlayAgency:NotifyNewEnteredBigWorldId(data)
     self._Model:AddEntranceWorldMark(data.WorldId)
 end
 
+---同步大世界通用关卡数据。
+---@param data { StageList: XBigWorldStageData[] }
+function XBigWorldGamePlayAgency:NotifyBigWorldStageData(data)
+    self._Model:UpdateStageData(data.StageList)
+    XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_STAGE_DATA_UPDATE)
+end
+
+---接收登录下发的大世界关卡全量数据。
+---@param stageList XBigWorldStageData[]|nil
+function XBigWorldGamePlayAgency:OnLoginStageData(stageList)
+    self._Model:ResetStageData(stageList)
+end
+
+---查询大世界关卡是否已经通关。
+---@param stageId number
+---@return boolean
+function XBigWorldGamePlayAgency:IsStagePassed(stageId)
+    return self._Model:IsStagePassed(stageId)
+end
+
+---查询大世界关卡成就是否已经完成。
+---@param stageId number
+---@param achievementId number
+---@param includePending boolean|nil 战中传true，默认只查询历史成就
+---@return boolean
+function XBigWorldGamePlayAgency:IsStageAchievementCompleted(stageId, achievementId, includePending)
+    return self._Model:IsStageAchievementCompleted(stageId, achievementId, includePending)
+end
+
+---追加服务端通知的待完成成就。
+---@param stageId number
+---@param achievementId number
+function XBigWorldGamePlayAgency:AddStagePendingCompletedAchievement(stageId, achievementId)
+    self._Model:AddStagePendingCompletedAchievement(stageId, achievementId)
+end
+
+---清空指定关卡的待完成成就，不改变历史完成状态。
+---@param stageId number
+function XBigWorldGamePlayAgency:ClearStagePendingCompletedAchievements(stageId)
+    self._Model:ClearStagePendingCompletedAchievements(stageId)
+end
+
+---查询大世界关卡的前置关卡是否已经通关。
+---@param stageId number
+---@return boolean
+function XBigWorldGamePlayAgency:IsStagePrePassed(stageId)
+    return self._Model:IsStagePrePassed(stageId)
+end
+
+---查询大世界关卡是否已经解锁。
+---@param stageId number
+---@return boolean isUnlocked
+---@return string tips
+function XBigWorldGamePlayAgency:IsStageUnlocked(stageId)
+    return self._Model:IsStageUnlocked(stageId)
+end
+
+---@param stageId number
+---@param noTips boolean|nil
+---@return XTableBigWorldStage|nil
+function XBigWorldGamePlayAgency:GetStageCfg(stageId, noTips)
+    return self._Model:GetStageCfg(stageId, noTips)
+end
+
+---@return table<number, XTableBigWorldStage>
+function XBigWorldGamePlayAgency:GetStageConfigs()
+    return self._Model:GetStageConfigs()
+end
+
+---@param stageId number
+---@return number|nil
+function XBigWorldGamePlayAgency:GetStageType(stageId)
+    return self._Model:GetStageType(stageId)
+end
+
+---@param stageId number
+---@return boolean
+function XBigWorldGamePlayAgency:IsKeepPlayingStory(stageId)
+    return self._Model:IsKeepPlayingStory(stageId)
+end
+
+---@param worldId number
+---@return number
+function XBigWorldGamePlayAgency:GetModuleIdByWorldId(worldId)
+    return self._Model:GetModuleIdByWorldId(worldId)
+end
+
+---@param stageId number
+---@param noTips boolean|nil
+---@return XTableBigWorldStageLevel|nil
+function XBigWorldGamePlayAgency:GetStageLevelConfig(stageId, noTips)
+    return self._Model:GetStageLevelConfig(stageId, noTips)
+end
+
+---@param stageId number
+---@return string|nil
+function XBigWorldGamePlayAgency:GetBeginStoryId(stageId)
+    return self._Model:GetBeginStoryId(stageId)
+end
+
+---@param stageId number
+---@return string|nil
+function XBigWorldGamePlayAgency:GetEndStoryId(stageId)
+    return self._Model:GetEndStoryId(stageId)
+end
+
+---@param stageId number
+---@param storyId string
+---@return boolean
+function XBigWorldGamePlayAgency:IsStageBeginStory(stageId, storyId)
+    return self._Model:IsStageBeginStory(stageId, storyId)
+end
+
+---@param stageId number
+---@return XBigWorldStageData|nil
+function XBigWorldGamePlayAgency:GetStageData(stageId)
+    return self._Model:GetStageData(stageId)
+end
+
+---收到大世界关卡完成通知，转发给当前大世界玩法。
+---@param data { Code: number, StageId: number } 通用完成通知，剧情关和挑战关均会发送，不包含IsWin
+function XBigWorldGamePlayAgency:NotifyBigWorldStageFinish(data)
+    if not data then
+        XLog.Error("收到大世界关卡完成通知时，协议数据为空")
+        return
+    end
+    if not self:IsInGame() then
+        XLog.Error("收到大世界关卡完成通知时，当前未处于大世界玩法中，StageId=" .. tostring(data.StageId))
+        return
+    end
+
+    self:GetCurrentAgency():OnBigWorldStageFinish(data)
+end
+
 function XBigWorldGamePlayAgency:RequestRefreshBigWorldMainRedPoint()
     if not XLoginManager.IsLogin() then
         return
@@ -737,12 +928,12 @@ function XBigWorldGamePlayAgency:RequestRefreshBigWorldMainRedPoint()
     if not worldId or worldId <= 0 then
         return
     end
-    local sysModuleId = self._Model:GetSystemModuleId(worldId)
-    if not sysModuleId or sysModuleId <= 0 then
+    local universeType = self._Model:GetUniverseType(worldId)
+    if not universeType or universeType <= 0 then
         XLog.Error("红点更新失败!!!")
         return
     end
-    XNetwork.Call("BigWorldCheckIsShowMainRedPointRequest", { SysModuleId = sysModuleId }, function(res)
+    XNetwork.Call("BigWorldCheckIsShowMainRedPointRequest", { UniverseType = universeType }, function(res)
         if res.Code ~= XCode.Success then
             XUiManager.TipCode(res.Code)
             return
@@ -767,6 +958,24 @@ function XBigWorldGamePlayAgency:CheckEntryWorld(worldId)
     return self._Model:CheckEntryWorld(worldId)
 end
 
+function XBigWorldGamePlayAgency:CheckEnteredStage(stageId)
+    return self._Model:CheckEnteredStage(stageId)
+end
+
+function XBigWorldGamePlayAgency:CheckEnteredStageList(stageIds)
+    if XTool.IsTableEmpty(stageIds) then
+        return false
+    end
+
+    for _, stageId in pairs(stageIds) do
+        if self:CheckEnteredStage(stageId) then
+            return true
+        end
+    end
+
+    return false
+end
+
 --endregion
 
 --region 开场引导
@@ -776,10 +985,41 @@ end
 
 --endregion
 
+--- C# 正式进入大世界桥接，保持实例方法的 self 调用语义
+---@param worldId number 世界Id
+---@param levelId number 关卡Id
+function XBigWorldGamePlayAgency.EnterWorldFromCs(worldId, levelId)
+    XMVCA.XBigWorldGamePlay:EnterWorld(worldId, levelId)
+end
+
+--- C# CE 战斗退出桥接，保持公共退出流程的 Lua 所有权。
+function XBigWorldGamePlayAgency.ExitWorldFromCs()
+    XMVCA.XBigWorldGamePlay:ExitWorld()
+end
+
+--- C# CE 战斗退出桥接：退出当前副本（服务端按副本类型清档），响应成功后回调。
+function XBigWorldGamePlayAgency.LeaveInstLevelFromCs(callback)
+    XMVCA.XBigWorldGamePlay:RequestLeaveInstLevel(nil, callback)
+end
+
+--- C# CE 正式关卡完整重开桥接：退出副本成功后由 C# 继续退出世界，失败时解除重开锁。
+function XBigWorldGamePlayAgency.RestartOfficialLevelFromCs(callback, errorCallback)
+    XMVCA.XBigWorldGamePlay:RequestLeaveInstLevel(nil, callback, errorCallback)
+end
+
+--- C# CE 正式关卡重新挑战桥接，使用服务端权威重挑战流程。
+function XBigWorldGamePlayAgency.RequestAgainChallengeInstFromCs()
+    XMVCA.XBigWorldGamePlay:RequestAgainChallengeInst()
+end
+
 --region Debug/黑幕进战斗
 
 function XBigWorldGamePlayAgency:IsInDebugGame()
     return self._IsInDebugGame
+end
+
+function XBigWorldGamePlayAgency:IsReplaying()
+    return self._IsReplaying
 end
 
 function XBigWorldGamePlayAgency:GetDebugWorldId()
@@ -792,15 +1032,24 @@ end
 
 function XBigWorldGamePlayAgency:LaunchWorldDebug()
     self._IsInDebugGame = true
+    XEventManager.DispatchEvent(XEventId.EVENT_BIG_WORLD_GAME_PLAY_CHANGED, ModuleId.XBigWorld)
+    self:_InitMVCA()
+    self:_LoadGuide()
+
+    self:_InitX3C()
+    self:_InitConfig()
     self:_InitWorld()
+
+    self:GetCurrentAgency():BeforeEnterGame()
+    XMVCA.XDlcWorld:OnEnterFight(nil)
+    self:GetCurrentAgency():AfterEnterGame()
 end
 
 function XBigWorldGamePlayAgency:EnterDebugGame(worldId, levelId)
     self._IsInDebugGame = true
     self._DebugWorldId = worldId
     self._DebugLevelId = levelId
-    self._CurrentModuleId = ModuleId.XBigWorld
-    XEventManager.DispatchEvent(XEventId.EVENT_BIG_WORLD_GAME_PLAY_CHANGED, ModuleId.XBigWorld)
+    self:SetCurrentGameAgency(worldId)
     self:_InitMVCA()
     self:_LoadGuide()
 
@@ -817,10 +1066,17 @@ function XBigWorldGamePlayAgency:EnterDebugGame(worldId, levelId)
     end
 end
 
+--- 回放入场复用调试链路（本地流送 + InDebugGame 标记），仅额外置回放态以便与调试副本区分。
+function XBigWorldGamePlayAgency:EnterReplayGame(worldId, levelId)
+    self._IsReplaying = true
+    self:EnterDebugGame(worldId, levelId)
+end
+
 function XBigWorldGamePlayAgency:ClearDebugState()
     self._DebugLevelId = nil
     self._DebugWorldId = nil
     self._IsInDebugGame = nil
+    self._IsReplaying = nil
 end
 
 function XBigWorldGamePlayAgency.DebugEnter(worldId, levelId)
@@ -829,6 +1085,10 @@ end
 
 function XBigWorldGamePlayAgency.DebugLaunchWorld()
     XMVCA.XBigWorldGamePlay:LaunchWorldDebug()
+end
+
+function XBigWorldGamePlayAgency.ReplayLaunchWorld(worldId, levelId)
+    XMVCA.XBigWorldGamePlay:EnterReplayGame(worldId, levelId)
 end
 
 function XBigWorldGamePlayAgency.InDebugGame()

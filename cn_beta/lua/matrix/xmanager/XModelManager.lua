@@ -378,6 +378,9 @@ function XModelManager.GetControllerPath(modelId, level)
     return config.ControllerPath
 end
 ------战斗C#调用 end --------
+
+---Ui 模型配表键归一：UiModelCamera/UiModelTransform/UiSpecialModel 系列配表的 UiName 键沿用旧 UiMain，
+---主界面改版（UiMain）不新增配表键，查表前统一归一回 UiMain 身份（模型摆位/相机 FOV/特殊模型走同一套主界面配表）
 function XModelManager.GetRoleModelConfig(uiName, modelName)
     if not uiName or not modelName then
         XLog.Error("XModelManager.GetRoleModelConfig 函数错误: 参数uiName和modelName都不能为空")
@@ -544,7 +547,7 @@ local restoreCamera = function(target, position, rotation, fov, eulerAngles)
     target.transform.position = position
     target.transform.rotation = rotation
     target.transform.rotation.eulerAngles = eulerAngles
-    local virtualCamera = target.gameObject:GetComponent("CinemachineVirtualCamera")
+    local virtualCamera = target.gameObject:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     if XTool.UObjIsNil(virtualCamera) then
         return
     end
@@ -563,7 +566,7 @@ local getVirtualCameraFov = function(target)
         return
     end
 
-    local virtualCamera = target.gameObject:GetComponent("CinemachineVirtualCamera")
+    local virtualCamera = target.gameObject:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     if XTool.UObjIsNil(virtualCamera) then
         return
     end
@@ -648,7 +651,7 @@ function XModelManager.SetRoleCamera(name, cameraRoot, uiName, characterId)
             local fov = config.FieldOfView[i]
             if fov and fov > 0 then
                 ---@type Cinemachine.CinemachineVirtualCamera
-                local virtualCamera = camera.gameObject:GetComponent("CinemachineVirtualCamera")
+                local virtualCamera = camera.gameObject:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
                 if XTool.UObjIsNil(virtualCamera) then
                     XLog.Error(string.format("未能找到虚拟相机组件, 相机名：%s 模型名：%s", camera.gameObject.name, config.ModelName))
                 else
@@ -820,9 +823,6 @@ function XModelManager.LoadDisplayWeaponEffect(modelId, model, param, uiName)
             end, delay)
             XModelManager.AddEffectTimer(timer, uiName, filename, XEnumConst.ModelDisplayDelay.Weapon)
         else
-            -- 重新激活一下节点
-            effectRoot.gameObject:SetActiveEx(false)
-            effectRoot.gameObject:SetActiveEx(true)
             effectRoot:LoadPrefab(effectPath, false)
         end
 
@@ -901,16 +901,13 @@ function XModelManager.PlayWeaponShowing(target, modelId, uiName, go, param)
                 end
             end
             if hasUiParam then
-                local isImmediateTransition = XMVCA.XEquip:GetEquipAnimIsImmediateTransition(roleModelId)
                 local animDelay = XMVCA.XEquip:GetEquipUiAnimDelay(modelId, usage)
                 if animDelay and animDelay > 0 then
                     playSound = false
                     XScheduleManager.ScheduleOnce(function()
                         if not XTool.UObjIsNil(animator) then
                             animator:SetBool("UiActionBegin", true)
-                            if isImmediateTransition then
-                                animator:Update(0)
-                            end
+                            animator:Update(0)
                             if not noSound then
                                 XModelManager.PlayWeaponSound(modelId, go, usage)
                             end
@@ -918,9 +915,7 @@ function XModelManager.PlayWeaponShowing(target, modelId, uiName, go, param)
                     end, animDelay)
                 else
                     animator:SetBool("UiActionBegin", true)
-                    if isImmediateTransition then
-                        animator:Update(0)
-                    end
+                    animator:Update(0)
                 end
             end
         else

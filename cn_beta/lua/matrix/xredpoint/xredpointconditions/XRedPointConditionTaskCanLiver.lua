@@ -19,6 +19,13 @@ function XRedPointConditionTaskCanLiver.Check()
         return false
     end
 
+    -- 额外勤务任务
+    for _, task in ipairs(XMVCA.XRegression4:GetCanLiverTaskList()) do
+        if task.State == XDataCenter.TaskManager.TaskState.Achieved then
+            return true
+        end
+    end
+
     -- 多 group 支持
     local taskGroupIds = XMVCA.XItemRestrict:GetTaskGroupIdList(itemRestrictType)
     if not taskGroupIds or #taskGroupIds == 0 then

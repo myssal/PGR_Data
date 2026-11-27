@@ -114,3 +114,5 @@ function XUiTipReward:Refresh(rewardGoodsList)
     end
     XUiHelper.CreateTemplates(self, self.Items, rewardGoodsList, XUiGridCommon.New, self.GridBagItemRecycle, self.PanelRecycle, onCreate)
 end
+
+return XUiTipReward

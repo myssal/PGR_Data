@@ -156,6 +156,12 @@ function XAgency:GetSubAgency(cls)
 end
 --endregion
 
+---热重载回调, 提供给子类重写
+---用于初始化新增成员变量, 不应重置已有状态
+---示例: self._NewVar = self._NewVar or {}
+function XAgency:OnHotReload()
+end
+
 ---保留函数, 热重载model
 ---@param model XModel
 function XAgency:_HotReloadModel(model)

@@ -3,13 +3,833 @@
         "Id": 1,
         "NpcId": 8227,
         "FromHitType": 3,
-        "IsOnAir": 1,
-        "ToHitType": 5
+        "IsOnAir": true,
+        "ToHitTypes": [
+            5
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
     },
     {
         "Id": 2,
         "NpcId": 8227,
         "FromHitType": 3,
-        "ToHitType": 5
+        "ToHitTypes": [
+            5
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 3,
+        "NpcId": 8039,
+        "FromHitType": 1,
+        "NewHitConfigId": 8039000
+    },
+    {
+        "Id": 4,
+        "NpcId": 8039,
+        "FromHitType": 2,
+        "NewHitConfigId": 8039000
+    },
+    {
+        "Id": 5,
+        "NpcId": 8039,
+        "FromHitType": 3,
+        "NewHitConfigId": 8039001
+    },
+    {
+        "Id": 6,
+        "NpcId": 8039,
+        "FromHitType": 4,
+        "NewHitConfigId": 8039001
+    },
+    {
+        "Id": 7,
+        "NpcId": 8039,
+        "FromHitType": 5,
+        "NewHitConfigId": 8039001
+    },
+    {
+        "Id": 8,
+        "NpcId": 8039,
+        "FromHitType": 6,
+        "NewHitConfigId": 8039001
+    },
+    {
+        "Id": 9,
+        "NpcId": 8031,
+        "FromHitType": 3,
+        "NewHitConfigId": 8031015,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 10,
+        "NpcId": 8032,
+        "FromHitType": 3,
+        "NewHitConfigId": 8031015,
+        "ToHitTypes": [
+            4
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 11,
+        "NpcId": 8025,
+        "FromHitType": 3,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 12,
+        "NpcId": 8025,
+        "FromHitType": 4,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 13,
+        "NpcId": 8025,
+        "FromHitType": 3,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 14,
+        "NpcId": 8025,
+        "FromHitType": 4,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 15,
+        "NpcId": 8025,
+        "FromHitType": 1,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 16,
+        "NpcId": 8025,
+        "FromHitType": 1,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 17,
+        "NpcId": 8025,
+        "FromHitType": 2,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 18,
+        "NpcId": 8025,
+        "FromHitType": 2,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 19,
+        "NpcId": 8025,
+        "FromHitType": 5,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 20,
+        "NpcId": 8025,
+        "FromHitType": 5,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 21,
+        "NpcId": 8025,
+        "FromHitType": 6,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 22,
+        "NpcId": 8025,
+        "FromHitType": 6,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 23,
+        "NpcId": 80250,
+        "FromHitType": 3,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 24,
+        "NpcId": 80250,
+        "FromHitType": 4,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 25,
+        "NpcId": 80250,
+        "FromHitType": 3,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 26,
+        "NpcId": 80250,
+        "FromHitType": 4,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 27,
+        "NpcId": 80250,
+        "FromHitType": 1,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 28,
+        "NpcId": 80250,
+        "FromHitType": 1,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 29,
+        "NpcId": 80250,
+        "FromHitType": 2,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 30,
+        "NpcId": 80250,
+        "FromHitType": 2,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 31,
+        "NpcId": 80250,
+        "FromHitType": 5,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 32,
+        "NpcId": 80250,
+        "FromHitType": 5,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 33,
+        "NpcId": 80250,
+        "FromHitType": 6,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 34,
+        "NpcId": 80250,
+        "FromHitType": 6,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 35,
+        "NpcId": 80251,
+        "FromHitType": 3,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 36,
+        "NpcId": 80251,
+        "FromHitType": 4,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 37,
+        "NpcId": 80251,
+        "FromHitType": 3,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 38,
+        "NpcId": 80251,
+        "FromHitType": 4,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 39,
+        "NpcId": 80251,
+        "FromHitType": 1,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 40,
+        "NpcId": 80251,
+        "FromHitType": 1,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 41,
+        "NpcId": 80251,
+        "FromHitType": 2,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 42,
+        "NpcId": 80251,
+        "FromHitType": 2,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 43,
+        "NpcId": 80251,
+        "FromHitType": 5,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 44,
+        "NpcId": 80251,
+        "FromHitType": 5,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 45,
+        "NpcId": 80251,
+        "FromHitType": 6,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 46,
+        "NpcId": 80251,
+        "FromHitType": 6,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 47,
+        "NpcId": 80252,
+        "FromHitType": 3,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 48,
+        "NpcId": 80252,
+        "FromHitType": 4,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 49,
+        "NpcId": 80252,
+        "FromHitType": 3,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 50,
+        "NpcId": 80252,
+        "FromHitType": 4,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 51,
+        "NpcId": 80252,
+        "FromHitType": 1,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 52,
+        "NpcId": 80252,
+        "FromHitType": 1,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 53,
+        "NpcId": 80252,
+        "FromHitType": 2,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 54,
+        "NpcId": 80252,
+        "FromHitType": 2,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 55,
+        "NpcId": 80252,
+        "FromHitType": 5,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 56,
+        "NpcId": 80252,
+        "FromHitType": 5,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 57,
+        "NpcId": 80252,
+        "FromHitType": 6,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 58,
+        "NpcId": 80252,
+        "FromHitType": 6,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 59,
+        "NpcId": 80253,
+        "FromHitType": 3,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 60,
+        "NpcId": 80253,
+        "FromHitType": 4,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 61,
+        "NpcId": 80253,
+        "FromHitType": 3,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 62,
+        "NpcId": 80253,
+        "FromHitType": 4,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 63,
+        "NpcId": 80253,
+        "FromHitType": 1,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 64,
+        "NpcId": 80253,
+        "FromHitType": 1,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 65,
+        "NpcId": 80253,
+        "FromHitType": 2,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 66,
+        "NpcId": 80253,
+        "FromHitType": 2,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 67,
+        "NpcId": 80253,
+        "FromHitType": 5,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 68,
+        "NpcId": 80253,
+        "FromHitType": 5,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 69,
+        "NpcId": 80253,
+        "FromHitType": 6,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            1
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
+    },
+    {
+        "Id": 70,
+        "NpcId": 80253,
+        "FromHitType": 6,
+        "IsOnAir": true,
+        "NewHitConfigId": 8025270,
+        "ToHitTypes": [
+            2
+        ],
+        "ToHitWeights": [
+            100.0
+        ]
     }
 ]

@@ -177,7 +177,7 @@ function XDlcTeam:GetMember(pos)
     return self._Members[pos]
 end
 
----@param member XDlcMember
+---@param otherMember XDlcMember
 function XDlcTeam:FindMember(otherMember)
     local amount = self:GetMemberNumber()
 
@@ -212,6 +212,16 @@ end
 
 function XDlcTeam:IsPlayerInTeam(playerId)
     return self:FindMemberByPlayerId(playerId) ~= nil
+end
+
+function XDlcTeam:HasInGameMember()
+    for pos = 1, self:GetMemberNumber() do
+        local member = self:GetMember(pos)
+        if not member:IsEmpty() and member:IsInGame() then
+            return true
+        end
+    end
+    return false
 end
 
 function XDlcTeam:IsAllReady()

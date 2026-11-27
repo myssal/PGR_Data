@@ -4,7 +4,10 @@ local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
 ---@field RImgItem UnityEngine.UI.RawImage
 ---@field PanelReward UnityEngine.RectTransform
 ---@field GridReward UnityEngine.RectTransform
----@field _Control XAccumulateExpendControl
+---数据源二选一：旧面板传 XAccumulateExpendControl，活动中心 Entry 传 XAccumulateExpendAgency。
+---鸭子类型契约：只需实现 GetItemIcon()。
+---@field _Control XAccumulateExpendControl|nil 框架绑定字段，勿覆盖
+---@field _DataSource XAccumulateExpendControl|XAccumulateExpendAgency|nil 外部注入的数据源
 local XUiAccumulateDrawRewardGrid = XClass(XUiNode, "XUiAccumulateDrawRewardGrid")
 
 function XUiAccumulateDrawRewardGrid:OnStart(rootUi)
@@ -16,8 +19,9 @@ end
 
 ---@param reward XAccumulateExpendReward
 function XUiAccumulateDrawRewardGrid:Refresh(reward)
+    local dataSource = self._DataSource or self._Control
     self.TxtNum.text = reward:GetItemCount()
-    self.RImgItem:SetRawImage(self._Control:GetItemIcon())
+    self.RImgItem:SetRawImage(dataSource:GetItemIcon())
     self:_RefreshRewardList(reward:GetRewardList())
 end
 

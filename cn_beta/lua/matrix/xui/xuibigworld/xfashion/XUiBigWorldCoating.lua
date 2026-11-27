@@ -198,6 +198,8 @@ function XUiBigWorldCoating:UpdateFashionStatus()
     elseif self._TabTypeIndex == TabType.Head then
         if self._HeadInfo.HeadFashionType == XFashionConfigs.HeadPortraitType.Liberation then
             str = CS.XTextManager.GetText("FashionHeadLiberation")
+        elseif self._HeadInfo.HeadFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
+            str = CS.XTextManager.GetText("FashionHeadEvolutionDynamic")
         else
             local template = XDataCenter.FashionManager.GetFashionTemplate(self._HeadInfo.HeadFashionId)
             str = template.Name
@@ -318,9 +320,39 @@ function XUiBigWorldCoating:OnBtnUseClick()
         XMVCA.XBigWorldCharacter:RequestSetFashion(charId, self._FashionId, self._FashionColorId, cb)
     elseif self._TabTypeIndex == TabType.Head then
         if self._HeadInfo then
-            XMVCA.XBigWorldCharacter:RequestSetHeadInfo(charId, self._HeadInfo.HeadFashionId, self._HeadInfo.HeadFashionType, cb)
+            -- 动态头像且未开启动态显示时，弹窗引导(确认=仅穿戴，关闭/取消=穿戴并跳转设置)
+            if XFashionConfigs.CheckFashionHeadIsDynamic(self._HeadInfo.HeadFashionId, self._HeadInfo.HeadFashionType)
+            and not XMVCA.XHeadPortrait:GetSkyGardenDynamicEnableLocal() then
+                XUiManager.DialogTip(
+                        CS.XTextManager.GetText("TipTitle"),
+                        CS.XTextManager.GetText("DynamicPortraitOffTips"),
+                        XUiManager.DialogType.NormalAndNoBtnTanchuangClose,
+                        nil,
+                        function()
+                            self:_UseHead()
+                        end,
+                        {
+                            sureText = CS.XTextManager.GetText("DynamicPortraitOffBtnEquip"),
+                            closeText = CS.XTextManager.GetText("DynamicPortraitOffBtnSetting"),
+                        },
+                        function()
+                            self:_UseHead()
+                            XDataCenter.SetManager.OpenOtherSetUi()
+                        end)
+            else
+                self:_UseHead()
+            end
         end
     end
+end
+
+--- 穿戴当前选中的头像
+function XUiBigWorldCoating:_UseHead()
+    local charId = self._CharacterId
+    XMVCA.XBigWorldCharacter:RequestSetHeadInfo(charId, self._HeadInfo.HeadFashionId, self._HeadInfo.HeadFashionType, function()
+        XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("ChangeSuccessTip"))
+        self:OnSelectCharacter(charId)
+    end)
 end
 
 function XUiBigWorldCoating:OnBtnCharacterFilterClick()

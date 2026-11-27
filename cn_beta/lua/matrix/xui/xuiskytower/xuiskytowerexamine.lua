@@ -1,4 +1,5 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
+local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
 
 ---@class XUiSkyTowerExamine : XLuaUi
 ---@field PanelGroup XUiButtonGroup
@@ -6,6 +7,7 @@ local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTable
 local XUiSkyTowerExamine = XLuaUiManager.Register(XLuaUi, "UiSkyTowerExamine")
 
 local ProductType = XMVCA.XSkyTower.ProductType
+local GridEnableInterval = 50 -- 毫秒
 
 function XUiSkyTowerExamine:OnAwake()
     self.IsShowBubble = false
@@ -14,6 +16,8 @@ function XUiSkyTowerExamine:OnAwake()
     self.Index2ProductType = {}
     self.Index2ListData = {}
     self.DefaultIndex = 1
+    ---@type XUiStaggerInvoker
+    self.ExamineStaggerInvoker = XUiStaggerInvoker.New(self, GridEnableInterval, handler(self, self.OnGridEnable))
     self:InitProfit()
 
     self.BtnClose:AddEventListener(handler(self, self.Close))
@@ -21,6 +25,7 @@ function XUiSkyTowerExamine:OnAwake()
     self.BtnHelp:AddEventListener(handler(self, self.OnBtnHelpClick))
     self.BtnRewardInfo:AddEventListener(handler(self, self.OnBtnRewardInfoClick))
     self.BtnDetailClose:AddEventListener(handler(self, self.OnBtnRewardInfoClick))
+    self.BtnFormulaClose:AddEventListener(handler(self, self.OnBtnHelpClick))
 end
 
 function XUiSkyTowerExamine:OnStart(workType, firstProductId, floorGroupId)
@@ -34,23 +39,32 @@ function XUiSkyTowerExamine:OnStart(workType, firstProductId, floorGroupId)
     self.BubbleFormula.gameObject:SetActiveEx(false)
     self:RefreshProfitData()
     self:InitProfitView()
-    self:InitTab(workType, floorGroupId)
+    self:InitTab(workType, floorGroupId or self._Control:GetCurFloorGroupId())
 end
 
 function XUiSkyTowerExamine:OnEnable()
     self._ProfitRefreshEnabled = true
+    if not self.TabIndex then
+        self.PanelGroup:SelectIndex(self.DefaultIndex)
+        return
+    end
     self:RefreshProfitData()
+    self:RefreshView(true)
     self:RefreshProfitView()
 end
 
 function XUiSkyTowerExamine:OnDisable()
+    self._PlayGridEnable = nil
     self._ProfitRefreshEnabled = false
     self:CancelProfitRefresh()
+    self:ResetExamineGridEnable()
 end
 
 function XUiSkyTowerExamine:OnDestroy()
+    self._PlayGridEnable = nil
     self._ProfitRefreshEnabled = false
     self:CancelProfitRefresh()
+    self.ExamineStaggerInvoker:Reset()
 end
 
 function XUiSkyTowerExamine:OnGetLuaEvents()
@@ -122,7 +136,7 @@ function XUiSkyTowerExamine:InitProfitView()
 end
 
 function XUiSkyTowerExamine:InitTab(workType, floorGroupId)
-    local productType = workType and self._Control:GetProductTypeByWorkType(workType)
+    local productType = workType and self._Control:GetProductTypeByWorkType(workType) or ProductType.Food
     local btnIndex = 0
     local groupId = self._Control:GetMaxFloorGroupId()
     for i = 1, groupId do
@@ -162,7 +176,6 @@ function XUiSkyTowerExamine:InitTab(workType, floorGroupId)
     self.PanelGroup:Init(self.TabBtns, function(index)
         self:OnSelect(index)
     end)
-    self.PanelGroup:SelectIndex(self.DefaultIndex)
 end
 
 function XUiSkyTowerExamine:OnSelect(index)
@@ -176,17 +189,19 @@ function XUiSkyTowerExamine:OnSelect(index)
     self:RefreshProfitData()
     self:PlayAnimation("QieHuan")
     self:RefreshTip()
-    self:RefreshView()
+    self:RefreshView(true)
     self:RefreshProfitView()
 end
 
-function XUiSkyTowerExamine:RefreshView()
-    self.DataList = self.Index2ListData[self.TabIndex]
-    if not self.DataList then
+function XUiSkyTowerExamine:RefreshView(isPlayGridEnable)
+    self:ResetExamineGridEnable()
+    self._PlayGridEnable = isPlayGridEnable
+    local productIds = self.Index2ListData[self.TabIndex]
+    if not productIds then
         local isFood = self.WorkType == ProductType.Food
         local cfg = self._Control:GetFloorGroupConfig(self.FloorGroupId)
-        self.DataList = isFood and XTool.Clone(cfg.FoodIds) or XTool.Clone(cfg.IngredientIds)
-        table.sort(self.DataList, function(a, b)
+        productIds = isFood and XTool.Clone(cfg.FoodIds) or XTool.Clone(cfg.IngredientIds)
+        table.sort(productIds, function(a, b)
             local aPriority = isFood and self._Control:GetFoodPriority(a) or self._Control:GetIngredientPriority(a)
             local bPriority = isFood and self._Control:GetFoodPriority(b) or self._Control:GetIngredientPriority(b)
             if aPriority ~= bPriority then
@@ -194,7 +209,17 @@ function XUiSkyTowerExamine:RefreshView()
             end
             return a < b
         end)
-        self.Index2ListData[self.TabIndex] = self.DataList
+        self.Index2ListData[self.TabIndex] = productIds
+    end
+    -- 仅缓存配置排序，每次刷新按当前解锁状态筛选，避免解锁后仍沿用旧列表
+    self.DataList = {}
+    for _, productId in ipairs(productIds) do
+        if self._Control:IsProductUnlock(self.WorkType, productId) then
+            table.insert(self.DataList, productId)
+        end
+    end
+    if XTool.IsTableEmpty(self.DataList) then
+        self._PlayGridEnable = nil
     end
 
     --从物品统计入口进入时，按原有排序定位到目标物品
@@ -208,7 +233,7 @@ function XUiSkyTowerExamine:RefreshView()
         end
     end
     self.DynamicTable:SetDataSource(self.DataList)
-    self.DynamicTable:ReloadDataASync(self.FirstProductIndex)
+    self.DynamicTable:ReloadDataSync(self.FirstProductIndex)
     self.ImgEmpty.gameObject:SetActiveEx(XTool.IsTableEmpty(self.DataList))
 end
 
@@ -219,19 +244,43 @@ function XUiSkyTowerExamine:OnDynamicTableEvent(evt, index, grid)
         local title = self.StatisticsTitles[self.WorkType]
         grid:Refresh(self.DataList[index], self.WorkType, data, title, self.StatisticsUnit)
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
-        if self.FirstProductIndex and not self.ShowHighlight then
-            ---@type XUiGridSkyTowerStatistics
-            local dynamicGrid = self.DynamicTable:GetGridByIndex(self.FirstProductIndex)
-            if dynamicGrid and dynamicGrid.ProductId == self.FirstProductId and dynamicGrid.WorkType == self.WorkType then
-                self.ShowHighlight = true
-                dynamicGrid:ShowEffect()
-            end
+        if self._PlayGridEnable then
+            self._PlayGridEnable = nil
+            self:PlayExamineGridEnable()
         end
     end
 end
 
+function XUiSkyTowerExamine:PlayExamineGridEnable()
+    local grids = {}
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grids[#grids + 1] = grid
+    end
+    table.sort(grids, function(a, b)
+        return a.Index < b.Index
+    end)
+    self.ExamineStaggerInvoker:Play(grids)
+end
+
+---@param grid XUiGridSkyTowerStatistics
+function XUiSkyTowerExamine:OnGridEnable(grid)
+    grid:PlayAnimation("GridEnable")
+    -- 首次打开时，按原有排序定位到目标物品并高亮
+    if self.FirstProductIndex == grid.Index and not self.ShowHighlight and grid.ProductId == self.FirstProductId and grid.WorkType == self.WorkType then
+        self.ShowHighlight = true
+        grid:ShowEffect()
+    end
+end
+
+function XUiSkyTowerExamine:ResetExamineGridEnable()
+    self.ExamineStaggerInvoker:Reset()
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grid:ResetGridEnableAnimation()
+    end
+end
+
 function XUiSkyTowerExamine:RefreshProfitData()
-    --与主界面仓库共用统计缓存，收益读取实际速率，产销读取理论速率；库存变化不重新计算工位速率
+    --与主界面仓库共用统计缓存，收益读取正常工位满批速率，产销读取理论速率；库存变化不重新计算工位速率
     self.ProfitData = self._Control:GetProductionStatistics()
 end
 
@@ -249,13 +298,13 @@ function XUiSkyTowerExamine:RefreshProfitView()
     if self._GoldSpeed ~= goldSpeed then
         self._GoldSpeed = goldSpeed
         if self.TxtReward1 then
-            self.TxtReward1.text = goldSpeed .. "/h"
+            self.TxtReward1.text = self._Control:GetLargeNumber(goldSpeed) .. "/h"
         end
     end
     if self._CharacterSpeed ~= characterSpeed then
         self._CharacterSpeed = characterSpeed
         if self.TxtReward2 then
-            self.TxtReward2.text = characterSpeed .. "/h"
+            self.TxtReward2.text = self._Control:GetLargeNumber(characterSpeed) .. "/h"
         end
     end
 

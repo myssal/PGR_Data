@@ -5,8 +5,7 @@ local XBuffScript1052257 = XDlcScriptManager.RegBuffScript(1052257, "XBuffScript
 --效果说明：添加时给予七实核心值*ShieldCoe*最大生命值的全伤害护盾，在buff移除时移除
 function XBuffScript1052257:ScriptInit(isGainControl)--初始化
     Base.ScriptInit(self, isGainControl)
-    self.ShieldBasicValue = 2850
-    self.ShieldCoe = 0.000625
+    self.ShieldCoe = 0.001
     -----------------------------配置------------------------
     --XLog.Warning("剑盾切换盾斧buff添加")
     if not isGainControl then
@@ -36,7 +35,7 @@ end
 function XBuffScript1052257:ShieldCal()
     self.CustomPower1 = self._proxy:GetNpcAttribValue(self._uuid,ENpcAttrib.CustomEnergyGroup1)
     self.MaxLife = self._proxy:GetNpcAttribMaxValue(self._uuid,ENpcAttrib.Life)
-    self.ShieldVal = self.ShieldBasicValue+math.floor(self.CustomPower1 * self.ShieldCoe * self.MaxLife)
+    self.ShieldVal = math.floor(self.CustomPower1 * self.ShieldCoe * self.MaxLife)
     self._proxy:AddProtector(self.ShieldVal,EDamageType.None,0)
     local CurProtect = self._proxy:GetNpcProtector(self._uuid)
     --XLog.Warning("打印盾值"..CurProtect)

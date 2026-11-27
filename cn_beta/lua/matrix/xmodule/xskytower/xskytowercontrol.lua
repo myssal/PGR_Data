@@ -2,6 +2,8 @@
 ---@field private _Model XSkyTowerModel
 local XSkyTowerControl = XClass(XEntityControl, "XSkyTowerControl", true)
 
+local LargeNumberUnitDivisors = { 1000, 1000000, 1000000000 }
+
 --region 部分类初始化
 XClassPartialRequire("XModule/XSkyTower/XControlPartial/XSkyTowerControlConfig", "XSkyTowerControl")
 XClassPartialRequire("XModule/XSkyTower/XControlPartial/XSkyTowerControlNetwork", "XSkyTowerControl")
@@ -19,19 +21,22 @@ XClassPartialRequire("XModule/XSkyTower/XControlPartial/XSkyTowerControlTask", "
 --endregion
 
 function XSkyTowerControl:OnInit()
+    self:AddUiBlock(XEnumConst.UiBlockType.ItemTipGet)
+    self:AddUiBlock(XEnumConst.UiBlockType.ItemTipLinkClick)
     self._UiCommonSortingOrder = 0
     XMVCA.XSkyTower:SetInActivity(true)
     self:InitScene()
     self:InitStaff()
     self:InitTask()
     self:InitBusiness()
+    self:InitPerform()
 end
 
 function XSkyTowerControl:AddAgencyEvent()
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_ENTER_ROOM, self.EnterRoom, self)
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_DATA_CHANGE, self.OnBusinessDataChange, self)
     -- 工位布局与技能激活态都会改变光环覆盖关系，索引须重建
-    XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, self.ClearSkillShareIndex, self)
+    XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, self.OnWorkPosChangeForSkillCache, self)
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_FLOOR_CHANGE, self.ClearSkillShareIndex, self)
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_SKILL_ACTIVE_CHANGE, self.ClearSkillShareIndex, self)
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_STAFF_CHANGE, self.ClearSkillShareIndex, self)
@@ -46,12 +51,14 @@ function XSkyTowerControl:AddAgencyEvent()
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_TASK_SCHEDULE_REBUILD, self.UpdateTaskSchedule, self)
     XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_TASK_ADD_COMMAND, self.AddTaskCommand, self)
     XEventManager.AddEventListener(XEventId.EVENT_TASK_SYNC, self.UpdateTaskSchedule, self)
+    XEventManager.AddEventListener(XEventId.EVENT_SKY_TOWER_PERFORM_STATE_CHANGE, self.UpdateAllPerformTime, self)
+    self:AddAccelerateHintEvents()
 end
 
 function XSkyTowerControl:RemoveAgencyEvent()
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_ENTER_ROOM, self.EnterRoom, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_DATA_CHANGE, self.OnBusinessDataChange, self)
-    XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, self.ClearSkillShareIndex, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_WORK_POS_CHANGE, self.OnWorkPosChangeForSkillCache, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_FLOOR_CHANGE, self.ClearSkillShareIndex, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_SKILL_ACTIVE_CHANGE, self.ClearSkillShareIndex, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_STAFF_CHANGE, self.ClearSkillShareIndex, self)
@@ -65,6 +72,8 @@ function XSkyTowerControl:RemoveAgencyEvent()
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_TASK_SCHEDULE_REBUILD, self.UpdateTaskSchedule, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_TASK_ADD_COMMAND, self.AddTaskCommand, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_TASK_SYNC, self.UpdateTaskSchedule, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_PERFORM_STATE_CHANGE, self.UpdateAllPerformTime, self)
+    self:RemoveAccelerateHintEvents()
 end
 
 function XSkyTowerControl:OnRelease()
@@ -75,6 +84,7 @@ function XSkyTowerControl:OnRelease()
     self:ReleaseStaff()
     self:ReleaseScene()
     self:ReleaseBusiness()
+    self:StopPerformSoundTimer()
     XMVCA.XSkyTower:SetInActivity(false)
 end
 
@@ -138,12 +148,33 @@ function XSkyTowerControl:OpenStatistics(workType, firstProductId, floorGroupId)
     XLuaUiManager.Open(uiName, workType, firstProductId, floorGroupId)
 end
 
-function XSkyTowerControl:OpenPopup(title, content, itemData, cancelCb, confirmCb, isHideBtnCancel)
+function XSkyTowerControl:GetCommonTipNoRemind(tipsKey)
+    return self._Model.CommonTipNoRemindMap[tipsKey]
+end
+
+function XSkyTowerControl:SetCommonTipNoRemind(tipsKey, isNoRemind)
+    self._Model.CommonTipNoRemindMap[tipsKey] = isNoRemind
+end
+
+---@param tipsKey string 可选，传入时显示“本次登录不再提醒”
+function XSkyTowerControl:OpenPopup(title, content, itemData, cancelCb, confirmCb, isHideBtnCancel, tipsKey)
+    local noRemindCallback
+    if not string.IsNilOrEmpty(tipsKey) then
+        if self:GetCommonTipNoRemind(tipsKey) then
+            if confirmCb then
+                confirmCb()
+            end
+            return
+        end
+        noRemindCallback = function(isNoRemind)
+            self:SetCommonTipNoRemind(tipsKey, isNoRemind)
+        end
+    end
     local uiName = "UiSkyTowerPopup"
     if XLuaUiManager.IsUiLoad(uiName) then
         XLuaUiManager.Remove(uiName)
     end
-    XLuaUiManager.Open(uiName, title, content, itemData, cancelCb, confirmCb, isHideBtnCancel)
+    XLuaUiManager.Open(uiName, title, content, itemData, cancelCb, confirmCb, isHideBtnCancel, noRemindCallback)
 end
 
 --通天塔通用奖励弹窗
@@ -206,6 +237,61 @@ function XSkyTowerControl:NewPanelActivityAsset(itemIds, panelGo, parent)
     end
     assetActivityPanel:Refresh(itemIds)
     return assetActivityPanel
+end
+
+---按客户端配置缩写大数字，最多保留两位小数并向下取整，去掉小数末尾的0
+---@param count number
+---@return number|string 未命中有效配置时返回原数值
+function XSkyTowerControl:GetLargeNumber(count)
+    local config = self._Model:GetClientConfig("LargeNumberShow")
+    local values = config.Values
+    if XTool.IsTableEmpty(values) then
+        return count
+    end
+    
+    local absCount = math.abs(count)
+    local threshold, divisor, unit = 0, nil, nil
+    --Values按单位、显示门槛成对配置，取已达到的最大门槛；换算倍率由单位固定
+    local idx = 1
+    for i = 1, #values - 1, 2 do
+        local configUnit = values[i]
+        local configThreshold = tonumber(values[i + 1])
+        local unitDivisor = LargeNumberUnitDivisors[idx]
+        if configThreshold > threshold and absCount >= configThreshold then
+            threshold, divisor, unit = configThreshold, unitDivisor, configUnit
+        end
+        idx = idx + 1
+    end
+    if not unit then
+        return count
+    end
+
+    local value = math.floor(count / (divisor / 100)) / 100
+    local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
+    return text .. unit
+end
+
+function XSkyTowerControl:PlayPerformSound()
+    if not self._AppearPerformCueId then
+        self._AppearPerformCueId = self:GetIntClientConfigValue("AppearPerformCueId")
+    end
+    if not XTool.IsNumberValid(self._AppearPerformCueId) then
+        return
+    end
+    if self._PerformSoundTimer then
+        return
+    end
+    self._PerformSoundTimer = XScheduleManager.ScheduleNextFrame(function()
+        XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, self._AppearPerformCueId)
+        self:StopPerformSoundTimer()
+    end)
+end
+
+function XSkyTowerControl:StopPerformSoundTimer()
+    if self._PerformSoundTimer then
+        XScheduleManager.UnSchedule(self._PerformSoundTimer)
+        self._PerformSoundTimer = nil
+    end
 end
 
 return XSkyTowerControl

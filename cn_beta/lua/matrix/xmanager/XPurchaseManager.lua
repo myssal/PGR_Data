@@ -1,4 +1,5 @@
 local ClientConfig = CS.XGame.ClientConfig
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
 local XPurchaseWeekCardData = require("XEntity/XPurchase/XPurchaseWeekCardData")
 
@@ -384,6 +385,7 @@ XPurchaseManagerCreator = function()
                 Desc = comboData.Desc,
                 Icon = comboData.Icon,
                 Tag = comboData.Tag,
+                Conditions = comboData.Conditions,
                 BuyTimes = comboData.BuyTimes,
                 BuyLimitParam = comboData.BuyLimitParam,
                 BuyLimitTimes = comboData.BuyLimitParam,
@@ -397,6 +399,7 @@ XPurchaseManagerCreator = function()
                 IsSelected = false,
                 IsSoldOut = false,
                 Id = comboData.Id,
+                BaseMapAssetKey = comboData.BaseMapAssetKey,
             }
             uiData[#uiData + 1] = uiDataCombo
 
@@ -441,6 +444,7 @@ XPurchaseManagerCreator = function()
                         IsSelected = false,
                         IsSoldOut = false,
                         Id = id,
+                        BaseMapAssetKey = purchaseInfo.BaseMapAssetKey,
                     }
                     uiDataSub.IsSoldOut = purchaseInfo.BuyLimitTimes and purchaseInfo.BuyLimitTimes > 0 and purchaseInfo.BuyTimes >= purchaseInfo.BuyLimitTimes
                     uiDataCombo.SubDatas[#uiDataCombo.SubDatas + 1] = uiDataSub
@@ -460,6 +464,17 @@ XPurchaseManagerCreator = function()
             end
         end
         return uiData
+    end
+
+    --- 按组合包 ID 获取与商城一致的展示数据。
+    function XPurchaseManager.GetComboPurchaseDataById(id)
+        for uiType, comboDatas in pairs(_PurchaseComboInfosData) do
+            for index, comboData in ipairs(comboDatas) do
+                if comboData.Id == id then
+                    return XPurchaseManager.GetComboPurchaseData(uiType)[index]
+                end
+            end
+        end
     end
 
     -- 普通采购请求
@@ -950,6 +965,7 @@ XPurchaseManagerCreator = function()
         data.ClientResetInfo = purchaseInfo.ClientResetInfo
         data.IsUseMail = purchaseInfo.IsUseMail or false
         data.BuyLimitRemainDay = purchaseInfo.BuyLimitRemainDay
+        data.BaseMapAssetKey = purchaseInfo.BaseMapAssetKey
     end
 
     -- 领奖(月卡, 周卡)
@@ -1190,8 +1206,8 @@ XPurchaseManagerCreator = function()
             end
 
             local key = string.format("%s_%s", tostring(XPlayer.Id), LBExpireIdKey)
-            CS.UnityEngine.PlayerPrefs.SetString(key, idsstr)
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.SetString(key, idsstr)
+            PlayerPrefs.Save()
             LBExpireIdDic = nil
         end
     end
@@ -1204,8 +1220,8 @@ XPurchaseManagerCreator = function()
         if XPlayer.Id then
             LBExpireIdDic = {}
             local key = string.format("%s_%s", tostring(XPlayer.Id), LBExpireIdKey)
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local str = CS.UnityEngine.PlayerPrefs.GetString(key) or ""
+            if PlayerPrefs.HasKey(key) then
+                local str = PlayerPrefs.GetString(key) or ""
                 for id in string.gmatch(str, "%d+") do
                     local v = tonumber(id)
                     LBExpireIdDic[v] = v
@@ -1258,6 +1274,22 @@ XPurchaseManagerCreator = function()
             end
         end
         return false
+    end
+
+    --- 普通礼包沿用拥有判断；组合包检查所有尚未售罄的子礼包。
+    function XPurchaseManager.IsPurchaseHave(data)
+        if not data.IsComboData then
+            return XPurchaseManager.IsLBHave(data)
+        end
+        if XTool.IsTableEmpty(data.SubDatas) then
+            return false
+        end
+        for _, subData in ipairs(data.SubDatas) do
+            if not subData.IsSoldOut and not XPurchaseManager.IsLBHave(subData) then
+                return false
+            end
+        end
+        return true
     end
 
     --- 礼包是否锁定：prepurchaseId未购买完或condition不通过
@@ -1335,11 +1367,13 @@ XPurchaseManagerCreator = function()
                 return
             end
 
-            local extraRewardId = res.ExtraPayRewardId or 0
+            local extraRewardIds = res.ExtraPayRewardIds or {}
             local rewardGoodsList = res.RewardGoodsList
 
             AccumulatedData.PayRewardIds[rewardId] = rewardId
-            AccumulatedData.ExtraRewardIds[extraRewardId] = extraRewardId
+            for _, extraRewardId in pairs(extraRewardIds) do
+                AccumulatedData.ExtraRewardIds[extraRewardId] = extraRewardId
+            end
             if rewardGoodsList and Next(rewardGoodsList) then
                 XUiManager.OpenUiObtain(rewardGoodsList)
                 if cb then
@@ -1368,6 +1402,23 @@ XPurchaseManagerCreator = function()
         end
 
         return AccumulatedData.ExtraRewardIds[id] ~= nil
+    end
+
+    -- 该档位的额外奖励是否已全部领取(未配置额外奖励视为已全部领取，否则无额外奖励的档位永远出不了可领取状态)
+    ---@param itemData XTableAccumulatedPayReward
+    ---@return boolean
+    function XPurchaseManager.IsAccumulateExtraRewardAllGeted(itemData)
+        if not itemData then
+            return false
+        end
+
+        for _, extraRewardId in pairs(itemData.ExtraPayRewardIds or {}) do
+            if not XPurchaseManager.AccumulateExtraRewardGeted(extraRewardId) then
+                return false
+            end
+        end
+
+        return true
     end
 
     -- 取当前累计充值id
@@ -1401,6 +1452,7 @@ XPurchaseManagerCreator = function()
     end
 
     -- 累计充值奖励红点
+    ---@return boolean
     function XPurchaseManager.AccumulatePayRedPoint()
         if not XHeroSdkManager.IsPayEnable() then
             return false
@@ -1417,12 +1469,11 @@ XPurchaseManagerCreator = function()
             if rewardsId or Next(rewardsId) then
                 for _, tmpId in pairs(rewardsId) do
                     local payRewardConfig = XPurchaseConfigs.GetAccumulateRewardConfigById(tmpId)
-                    local extraRewardId = payRewardConfig.ExtraPayRewardId
                     local count = AccumulatedData.PayMoney
                     if payRewardConfig and payRewardConfig.Money then
                         if payRewardConfig.Money <= count then
                             if not XPurchaseManager.AccumulateRewardGeted(tmpId)
-                                    or not XPurchaseManager.AccumulateExtraRewardGeted(extraRewardId) then
+                                    or not XPurchaseManager.IsAccumulateExtraRewardAllGeted(payRewardConfig) then
                                 return true
                             end
                         end
@@ -1464,6 +1515,8 @@ XPurchaseManagerCreator = function()
         end
     end
 
+    ---@param id number
+    ---@return number|nil
     function XPurchaseManager.PurchaseAddExtraRewardState(id)
         if not id then
             return
@@ -1475,12 +1528,12 @@ XPurchaseManagerCreator = function()
             return
         end
 
-        local extraId = itemData.ExtraPayRewardId
         local money = itemData.Money
         local count = XPurchaseManager.GetAccumulatedPayCount()
+        local isAllGeted = XPurchaseManager.IsAccumulateExtraRewardAllGeted(itemData)
 
         if count >= money then
-            if not XPurchaseManager.AccumulateExtraRewardGeted(extraId) then
+            if not isAllGeted then
                 --能领，没有领。
                 return XPurchaseConfigs.PurchaseRewardAddState.CanGet
             else
@@ -1489,7 +1542,7 @@ XPurchaseManagerCreator = function()
             end
         else
             --退款
-            if XPurchaseManager.AccumulateExtraRewardGeted(extraId) then
+            if isAllGeted then
                 --已经领
                 return XPurchaseConfigs.PurchaseRewardAddState.Geted
             end
@@ -1507,17 +1560,17 @@ XPurchaseManagerCreator = function()
 
         local key = XPrefs.YKLocalCache .. tostring(XPlayer.Id)
         local count = 0
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            count = CS.UnityEngine.PlayerPrefs.GetInt(key)
+        if PlayerPrefs.HasKey(key) then
+            count = PlayerPrefs.GetInt(key)
         else
-            CS.UnityEngine.PlayerPrefs.SetInt(key, count)
+            PlayerPrefs.SetInt(key, count)
         end
 
         --if data.DailyRewardRemainDay and count ~= data.DailyRewardRemainDay then
         if XTool.IsNumberValid(data.DailyRewardRemainDay) then
             local continueBuyDays = XPurchaseConfigs.PurYKContinueBuyDays
             --if data.DailyRewardRemainDay > continueBuyDays then
-            CS.UnityEngine.PlayerPrefs.SetInt(key, data.DailyRewardRemainDay)
+            PlayerPrefs.SetInt(key, data.DailyRewardRemainDay)
             --end
 
             if count > 0 and data.DailyRewardRemainDay <= continueBuyDays then
@@ -1535,8 +1588,8 @@ XPurchaseManagerCreator = function()
         end
 
         local key = XPrefs.YKContinueBuy .. tostring(XPlayer.Id)
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            local time = CS.UnityEngine.PlayerPrefs.GetString(key)
+        if PlayerPrefs.HasKey(key) then
+            local time = PlayerPrefs.GetString(key)
             local now = XTime.GetServerNowTimestamp()
             local todayFreshTime = XTime.GetSeverTodayFreshTime()
             local yesterdayFreshTime = XTime.GetSeverYesterdayFreshTime()
@@ -1554,7 +1607,7 @@ XPurchaseManagerCreator = function()
         local todayFreshTime = XTime.GetSeverTodayFreshTime()
         local yesterdayFreshTime = XTime.GetSeverYesterdayFreshTime()
         local tempTime = now >= todayFreshTime and todayFreshTime or yesterdayFreshTime
-        CS.UnityEngine.PlayerPrefs.SetString(key, tostring(tempTime))
+        PlayerPrefs.SetString(key, tostring(tempTime))
 
         local data = XPurchaseManager.GetYKInfoData()
         if not data then
@@ -1563,7 +1616,7 @@ XPurchaseManagerCreator = function()
 
         local cacheKey = XPrefs.YKLocalCache .. tostring(XPlayer.Id)
         if data.DailyRewardRemainDay <= 0 then
-            CS.UnityEngine.PlayerPrefs.SetInt(cacheKey, data.DailyRewardRemainDay)
+            PlayerPrefs.SetInt(cacheKey, data.DailyRewardRemainDay)
         end
     end
 
@@ -1883,8 +1936,9 @@ XPurchaseManagerCreator = function()
         XPurchaseManager.RequestUpdateDataByTabType(XPurchaseConfigs.TabsConfig.YK, callback)
     end
 
+    -- v7.0添加fashionCardListData用于显示涂装详情里的海报列表
     ---@param data XPurchasePackage
-    function XPurchaseManager.OpenPurchaseBuyUiByPurchasePackage(data, notEnoughCb, beforeBuyCb, buyFinishedCb)
+    function XPurchaseManager.OpenPurchaseBuyUiByPurchasePackage(data, notEnoughCb, beforeBuyCb, buyFinishedCb, fashionCardListData)
         local templateId, isWeaponFashion = data:CheckIsSingleFashion()
 
         local isSingleScene, sceneId = data:CheckIsSingleScene()
@@ -1898,7 +1952,8 @@ XPurchaseManagerCreator = function()
             XMVCA.XShop:OpenFashionDetailUi(templateId,buyData,{
                 isWeaponFashion = isWeaponFashion,
                 isNeedCD = true,
-                customAssetsItemIds = { XDataCenter.ItemManager.ItemId.PaidGem, XDataCenter.ItemManager.ItemId.HongKa } -- 自定义显示黑卡和虹卡
+                customAssetsItemIds = { XDataCenter.ItemManager.ItemId.HongKa }, -- 自定义显示虹卡
+                fashionCardListData = fashionCardListData,
             })
         else
             local mergeBeforeBuyCb = function(successCb)
@@ -1935,13 +1990,21 @@ XPurchaseManagerCreator = function()
     ---@param data @服务端下发的XPurchaseClientInfo数据
     function XPurchaseManager.OpenPurchaseBuyUiByClientInfo(data, checkCb, finishCb, beforeBuyCb, uiTypes)
         local uiType = data.UiType
-        local isSingleGoods = XTool.GetTableCount(data.RewardGoodsList) == 1
 
-        -- 场景礼包单物品特殊界面
-        if uiType == XPurchaseConfigs.UiType.Scene then
-            if isSingleGoods then
-                local templateId = data.RewardGoodsList[1].TemplateId
-                XLuaUiManager.Open('UiPurchaseSceneTip', templateId, nil, data, checkCb, finishCb, beforeBuyCb, uiTypes)
+        -- 场景礼包允许附带其他奖励，但不能同时包含多个场景
+        if uiType == XPurchaseConfigs.UiType.Scene and not XTool.IsTableEmpty(data.RewardGoodsList) then
+            local sceneId
+            for _, good in ipairs(data.RewardGoodsList) do
+                if good.RewardType == XRewardManager.XRewardType.Background then
+                    if sceneId then
+                        sceneId = nil
+                        break
+                    end
+                    sceneId = good.TemplateId
+                end
+            end
+            if sceneId then
+                XLuaUiManager.Open("UiPurchaseSceneTip", sceneId, nil, data, checkCb, finishCb, beforeBuyCb, uiTypes)
                 return
             end
         end

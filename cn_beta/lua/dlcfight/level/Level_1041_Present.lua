@@ -26,13 +26,31 @@ function XLevelScript1041:Init()
         end
     end
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
-    self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
+    -- self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
     self._proxy:SetUiWidgetActive(EUiIndex.FightControl, EUiFightWidgetKey.BtnFocus, false) -- 锁定
     self._proxy:SetUiWidgetActive(EUiIndex.FightControl, EUiFightWidgetKey.BtnSpear, false) -- 猎矛
     -- self._proxy:SetUiWidgetActive(EUiIndex.CasualGames, EUiFightDlcCasualWidgetKey.BtnSkillBlue, false)
     -- self._proxy:SetUiWidgetActive(EUiIndex.CasualGames, EUiFightDlcCasualWidgetKey.BtnSkillGreen, false)
     -- self._proxy:SetUiWidgetActive(EUiIndex.CasualGames, EUiFightDlcCasualWidgetKey.BtnSkillYellow, false)
-    if self._proxy:CheckBuffByKind(self._localPlayerNpc, 200023) then
+    -- if self._proxy:CheckBuffByKind(self._localPlayerNpc, 200023) then
+    --     local phase = self._proxy:CheckLevelMemoryInt(4000) and self._proxy:GetLevelMemoryInt(4000) or 0
+    --     local time = self._proxy:CheckLevelMemoryInt(4001) and self._proxy:GetLevelMemoryInt(4001) or 0
+    --     local timeAddBuff = self._proxy:CheckLevelMemoryFloat(4003) and self._proxy:GetLevelMemoryFloat(4003) or 0
+    --     time = math.floor(time - (self._proxy:GetFightTime() - timeAddBuff))
+    --     if time > 0 then
+    --         self:ShowTip(phase, time) --调用显示
+    --     end
+    -- end
+end
+
+-- 事件
+---@param eventType number
+---@param eventArgs userdata
+function XLevelScript1041:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.EnterLevel then
+        self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
+        if self._proxy:CheckBuffByKind(self._localPlayerNpc, 200023) then
         local phase = self._proxy:CheckLevelMemoryInt(4000) and self._proxy:GetLevelMemoryInt(4000) or 0
         local time = self._proxy:CheckLevelMemoryInt(4001) and self._proxy:GetLevelMemoryInt(4001) or 0
         local timeAddBuff = self._proxy:CheckLevelMemoryFloat(4003) and self._proxy:GetLevelMemoryFloat(4003) or 0
@@ -41,12 +59,7 @@ function XLevelScript1041:Init()
             self:ShowTip(phase, time) --调用显示
         end
     end
-end
-
--- 事件
----@param eventType number
----@param eventArgs userdata
-function XLevelScript1041:HandleEvent(eventType, eventArgs)
+    end
     if eventType == EWorldEvent.NpcAddBuff then
         if eventArgs.BuffTableId == 200023 and eventArgs.NpcUUID == self._localPlayerNpc then --UI显示的指令buff
             local phase = self._proxy:CheckLevelMemoryInt(4000) and self._proxy:GetLevelMemoryInt(4000) or 0

@@ -151,6 +151,64 @@ local IOS_TABLE = {
     -- --iphone 15
 }
 
+local IOS_LOW_MEMORY_THRESHOLD_MB = 4 * 1024
+local IOS_MEMORY_TIER = XRenderQuality.Middle
+
+--"iPhone18,6" -> "iPhone", 18
+local function ParseIOSModel(name)
+    local family, major = string.match(name, "^(iPhone)(%d+),%d+$")
+    if not family then
+        family, major = string.match(name, "^(iPad)(%d+),%d+$")
+    end
+    if not family then
+        return nil
+    end
+    return family, tonumber(major)
+end
+
+-- 不在配置表中的机型判档
+function XHardwareManager.GetUnlistedIOSQuality(iosName)
+    local family, major = ParseIOSModel(iosName)
+    if not family then
+        return nil
+    end
+
+    local maxMajor
+    local minMajor
+    local minTierByMajor = {}
+    for name, q in pairs(IOS_TABLE) do
+        local f, m = ParseIOSModel(name)
+        if f == family then
+            if not maxMajor or m > maxMajor then
+                maxMajor = m
+            end
+            if not minMajor or m < minMajor then
+                minMajor = m
+            end
+            if not minTierByMajor[m] or q < minTierByMajor[m] then
+                minTierByMajor[m] = q
+            end
+        end
+    end
+    if not maxMajor or not minMajor then
+        return nil
+    end
+
+    if major > maxMajor then
+        return XRenderQuality.Highest
+    end
+    if major < minMajor then
+        return XRenderQuality.Low
+    end
+    --取同型号档位最低的作为目标档
+    for m = major, minMajor, -1 do
+        if minTierByMajor[m] then
+            return minTierByMajor[m]
+        end
+    end
+    return nil
+end
+
 function XHardwareManager.CheckIOS()
     XHardwareManager.InitIOSTable()
     local iosName = CS.UnityEngine.SystemInfo.deviceModel
@@ -163,7 +221,21 @@ function XHardwareManager.CheckIOS()
     local quality = IOS_TABLE[iosName]
 
     if not quality then
-        return XRenderQuality.High
+        quality = XHardwareManager.GetUnlistedIOSQuality(iosName)
+        XLog.Debug("XHardwareManager.CheckIOS: model not in table, unlisted quality=" .. tostring(quality))
+    end
+
+    if not quality then
+        quality = XRenderQuality.High
+    end
+
+    -- 内存降档
+    local memoryMB = CS.UnityEngine.SystemInfo.systemMemorySize
+    if memoryMB and memoryMB > 0 and memoryMB <= IOS_LOW_MEMORY_THRESHOLD_MB then
+        if quality > IOS_MEMORY_TIER then
+            XLog.Debug("XHardwareManager.CheckIOS: low memory downgrade, memoryMB=" .. tostring(memoryMB))
+            return IOS_MEMORY_TIER
+        end
     end
 
     return quality
@@ -208,250 +280,211 @@ function XHardwareManager.SetHardwareResolution()
 end
 
 
-function XHardwareManager.CheckAndroid()
-    return XHardwareManager.CheckGpuAndroid(CS.UnityEngine.SystemInfo.graphicsDeviceName)
-end
+local ANDROID_LOW_MEMORY_THRESHOLD_MB = 6 * 1024
+local ANDROID_MEMORY_TIER = XRenderQuality.Middle
 
-function XHardwareManager.CheckGpuAdreno(tokens)
-    local seriesNum
-    for i = 1, #tokens do
-        seriesNum = tonumber(tokens[i])
-        if seriesNum then
-            if seriesNum >= 680 then
-                return XRenderQuality.Highest;
-            elseif 640 <= seriesNum and seriesNum < 680 or seriesNum == 620 or seriesNum == 618 then
-                return XRenderQuality.High;
-            elseif 616 <= seriesNum and seriesNum < 618 or 530 <= seriesNum and seriesNum < 640  then
-                return XRenderQuality.Middle;
-            elseif 509 < seriesNum and seriesNum <= 510 then
-                return XRenderQuality.Low;
-            else
-                return XRenderQuality.Middle;
-            end
+function XHardwareManager.CheckAndroid()
+    local quality = XHardwareManager.CheckGpuAndroid(CS.UnityEngine.SystemInfo.graphicsDeviceName)
+
+    -- 模拟器不做内存降档
+    if XQualityManager.IsSimulator then
+        return quality
+    end
+
+    -- 内存降档
+    local memoryMB = CS.UnityEngine.SystemInfo.systemMemorySize
+    if memoryMB and memoryMB > 0 and memoryMB <= ANDROID_LOW_MEMORY_THRESHOLD_MB then
+        if quality > ANDROID_MEMORY_TIER then
+            XLog.Debug("XHardwareManager.CheckAndroid: low memory downgrade, memoryMB=" .. tostring(memoryMB))
+            return ANDROID_MEMORY_TIER
         end
     end
-    XLog.Warning("XHardwareManager.CheckGpuAdreno: Getting quality fail, unknow device.")
-    return XRenderQuality.Middle
+
+    return quality
+end
+
+--- "642l" -> 642
+local function FindLeadingNumber(tokens, startIndex)
+    for i = startIndex or 1, #tokens do
+        local num = string.match(tokens[i], "^(%d+)")
+        if num then
+            return tonumber(num)
+        end
+    end
+    return nil
+end
+function XHardwareManager.CheckGpuAdreno(tokens)
+    local num = FindLeadingNumber(tokens, 2)
+    if not num then
+        XLog.Warning("XHardwareManager.CheckGpuAdreno: Getting quality fail, unknow device.")
+        return XRenderQuality.High
+    end
+
+    if num >= 820 then
+        return XRenderQuality.Highest
+    elseif num >= 800 then
+        return XRenderQuality.Middle
+    elseif num >= 750 then
+        return XRenderQuality.Highest
+    elseif num >= 722 then
+        return XRenderQuality.High
+    elseif num >= 640 then
+        return XRenderQuality.Middle
+    else
+        return XRenderQuality.Low
+    end
 end
 
 function XHardwareManager.CheckGpuPowerVR(tokens)
-    -- local tag = "XHardwareManager.CheckGpuPowerVR "
-    -- -- XLog.Debug(tag .. "Begin")
     for i = 1, #tokens do
-        local quality = XHardwareManager.GetQualityByPowerVRSeriesNum(tokens[i]);
+        if string.match(tokens[i], "^dxt") or string.match(tokens[i], "^cxt") then
+            return XRenderQuality.High
+        end
     end
-    XLog.Warning("XHardwareManager.CheckGpuAdreno: Getting quality fail, unknow device.")
-    return XRenderQuality.Lowest
+    return XRenderQuality.Low
 end
 
-function XHardwareManager.GetQualityByPowerVRSeriesNum(token)
-    -- local tag = "XHardwareManager.GetQualityByPowerVRSeriesNum "
-    -- XLog.Debug(tag .. "token = " .. token)
-    -- Precheck
-    local char1 = string.byte(token, 1)
-    local gByte = string.byte('g', 1)
-    local isGSeries = char1 == gByte
-    if not isGSeries then
-        -- XLog.Debug(tag .. "isGSeries = false or nil, continue")
-        return XRenderQuality.Low
-    end
-
-    -- Getting series number
-    local seriesNum
-    local char2 = string.byte(token, 2)
-    local isNumberStartAt2 = char2 >= string.byte('0', 1) and char2 <= string.byte('9', 1)
-    if isNumberStartAt2 then
-        seriesNum = tonumber(string.sub(token, 2))
-    else
-        seriesNum = tonumber(string.sub(token, 1))
-    end
-
-    if not seriesNum then
-        -- XLog.Debug(tag .. "series number = nil")
-        return XRenderQuality.Low
-    end
-    -- XLog.Debug(tag .. "series number = " .. seriesNum)
-    -- Return by series number
-    if seriesNum > 0 then
-        if seriesNum >= 8320 then
-            return XRenderQuality.High;
-        end
-        if 6200 <= seriesNum and seriesNum < 8320 then
-            return XRenderQuality.Middle;
-        end
-        if 9446 <= seriesNum then
-            return XRenderQuality.Middle;
-        end
-        if seriesNum >= 8300 then
-            return XRenderQuality.Low;
-        end
-    end
-end
-
-function XHardwareManager.GetMaliSeriesNumByToken(token, flag)
-    -- local tag = "XHardwareManager.GetMaliSeriesNumByToken"
-    -- XLog.Debug(tag .. "token = " .. token .. ", flag = " .. tostring(flag))
-    local mpIndex = string.LastIndexOf(token, "mp")
-    if mpIndex > 1 then
-        -- XLog.Debug(tag .. "mpIndex > 1")
-        -- 't/g' + number + mp
-        local startIndex
-        if flag then
-            startIndex = 2
-        else
-            startIndex = 1
-        end
-        token = string.sub(token, startIndex, mpIndex - startIndex)
-        -- XLog.Debug(tag .. "token = " .. token)
-    else
-        -- 't/g' + number
-        if flag then
-            token = string.sub(token, 2)
-        end
-        -- XLog.Debug(tag .. "token = " .. token)
-    end
-
-    local result = tonumber(token)
-    -- if result then
-    --     XLog.Debug(tag .. "tonumber(token) = " .. result)
-    -- else
-    --     XLog.Debug(tag .. "tonumber(token) = nil")
-    -- end
-    return result
-end
-
-function XHardwareManager.GetQualityByMaliSeriesNum(seriesNum, gFlag, tFlag)
-
-    -- local tag = "XHardwareManager.GetQualityByMaliSeriesNum : "
-    -- XLog.Debug("mali series number = " .. seriesNum)
-    if seriesNum <= 0 then
-        return XRenderQuality.Middle
-    end
-
-    -- G series
-    if gFlag then
-        -- new
-        if seriesNum >= 619 then
-            return XRenderQuality.Highest;
-        end
-        if seriesNum >= 610 then
-            return XRenderQuality.Highest;
-        end
-        if seriesNum >= 77 then
-            return XRenderQuality.Highest;
-        end
-        if 57 <= seriesNum and seriesNum < 71 or 76 <= seriesNum and seriesNum < 77 then
-            return XRenderQuality.High;
-        end
-        if 71 <= seriesNum and seriesNum < 76 then
-            return XRenderQuality.Middle;
-        end
-        if seriesNum < 52 then
-            return XRenderQuality.Middle;
-        end
-    end
-
-    -- T series Opengl ES 3.1
-    if tFlag then
-        if seriesNum >= 780 then
-            return XRenderQuality.Middle;
-        end
-        if seriesNum < 780 then
-            return XRenderQuality.Low;
-        end
-    end
-
-    if seriesNum < 200 or seriesNum >= 600 then
-        return XRenderQuality.Middle;
-    end
-
-    if 200 <= seriesNum and seriesNum < 600 then
-        return XRenderQuality.Low;
-    end
-
-    return XRenderQuality.Middle;
-end
-
-function XHardwareManager.CheckGpuMali(tokens)
-    -- local tag = "XHardwareManager.CheckGpuMali "
-    -- XLog.Debug("check gpu mali " .. tag .. " #tokens = " .. #tokens)
-    -- Format : arm mali 'g/t'number
-    for i = 2, #tokens do
+--- 解析 Mali / Immortalis：返回 型号数字、核数（无则 nil）、是否 Immortalis、是否 Ultra、是否 T 系列
+--- 如"mali g1 ultra mc12" -> 1, 12, false, true
+function XHardwareManager.ParseMali(tokens)
+    local model, cores, isTSeries
+    local immortalis, ultra = false, false
+    for i = 1, #tokens do
         local token = tokens[i]
-
-        -- Getting flags
-        local firstCharByte = string.byte(token, 1)
-        local tByte = string.byte('t', 1)
-        local gByte = string.byte('g', 1)
-        local tFlag = firstCharByte == tByte
-        local gFlag = firstCharByte == gByte
-        local flag = tFlag or gFlag
-
-        -- Getting series number
-        local seriesNum = XHardwareManager.GetMaliSeriesNumByToken(token, flag)
-        if not seriesNum then
-            goto continue
+        if token == "immortalis" then
+            immortalis = true
+        elseif token == "ultra" then
+            ultra = true
+        else
+            local c = string.match(token, "^m[cp](%d+)$")
+            if c then
+                cores = tonumber(c)
+            elseif not model then
+                local series, num = string.match(token, "^([gt])(%d+)%a?$")
+                if num then
+                    model = tonumber(num)
+                    isTSeries = series == "t"
+                end
+            end
         end
-        -- XLog.Debug(tag .. "seriesNum = " .. seriesNum)
-        -- Getting quality
-        local quality = XHardwareManager.GetQualityByMaliSeriesNum(seriesNum, gFlag, tFlag)
-        if quality then
-            -- XLog.Debug(tag .. "quality = " .. quality)
-            return quality
-        end
+    end
+    return model, cores, immortalis, ultra, isTSeries
+end
 
-        ::continue::
+--- Mali
+function XHardwareManager.CheckGpuMali(tokens)
+    local model, cores, immortalis, ultra, isTSeries = XHardwareManager.ParseMali(tokens)
+    if not model then
+        XLog.Warning("XHardwareManager.CheckGpuMali: Getting quality fail, unknow device.")
+        return XRenderQuality.High
+    end
+    if ultra then
+        return XRenderQuality.Highest
+    end
+    if isTSeries then
+        return XRenderQuality.Low
+    end
+    if immortalis then
+        if model >= 720 then
+            return XRenderQuality.Highest
+        end
+        return XRenderQuality.High
     end
 
-    XLog.Error("XHardwareManager.CheckGpuMali: Getting quality fail, unknow device.")
-    return XRenderQuality.Middle
+    cores = cores or 0
+    if model >= 900 then
+        return XRenderQuality.Highest
+    elseif model >= 715 then
+        return XRenderQuality.High
+    elseif model >= 700 then
+        if cores >= 10 then
+            return XRenderQuality.High
+        end
+        return XRenderQuality.Middle
+    elseif model >= 615 then
+        if cores >= 5 then
+            return XRenderQuality.High
+        end
+        return XRenderQuality.Middle
+    elseif model >= 600 then
+        return XRenderQuality.Middle
+    elseif model == 68 or model == 77 or model == 78 then
+        return XRenderQuality.Middle
+    elseif model == 76 then
+        if cores >= 10 then
+            return XRenderQuality.Middle
+        end
+        return XRenderQuality.Low
+    elseif model == 57 then
+        if cores >= 5 then
+            return XRenderQuality.Middle
+        end
+        return XRenderQuality.Low
+    end
+    return XRenderQuality.Low
 end
 
 function XHardwareManager.CheckGpuTegra(tokens)
-    -- local tag = "XHardwareManager.CheckGpuTegra "
     for i = 1, #tokens do
         local text = tokens[i]
         if text == "k1" then
-            -- XLog.Debug(tag .. "text == \"k1\"")
             return XRenderQuality.Lowest
         end
         if text == "x1" then
-            -- XLog.Debug(tag .. "text == \"x1\"")
             return XRenderQuality.Low
         end
     end
-    -- XLog.Debug(tag .. "else")
     XLog.Error("XHardwareManager.CheckGpuTegra: Getting quality fail, unknow device.")
+    return XRenderQuality.High
+end
+
+--- Maleoon（麒麟）
+function XHardwareManager.CheckGpuMaleoon(tokens)
+    local num = FindLeadingNumber(tokens, 2)
+    if not num then
+        return XRenderQuality.High
+    end
+    if num >= 930 then
+        return XRenderQuality.High
+    end
     return XRenderQuality.Middle
 end
 
-function XHardwareManager.CheckGpuMaleoon(tokens)
-    local seriesNum = tokens[2]
-    -- 暂无其他数据 华为第一款自研GPU 可以直接判定为高
-    return XRenderQuality.Highest
+--- Xclipse（三星 Exynos）
+function XHardwareManager.CheckGpuXclipse(gpuName)
+    local num = tonumber(string.match(gpuName, "xclipse%s*(%d+)"))
+    if not num then
+        return XRenderQuality.High
+    end
+    if num >= 950 then
+        return XRenderQuality.Highest
+    elseif num >= 900 then
+        return XRenderQuality.High
+    end
+    return XRenderQuality.Middle
 end
 
+--- 按 GPU 判档
 function XHardwareManager.CheckGpuAndroid(gpuName)
-    
+
     XQualityManager.IsSimulator = false
 
     if not gpuName or gpuName == "" then
         XLog.Error("XHardwareManager.CheckGpuAndroid: Getting quality fail, gpuName is nil.")
-        return XRenderQuality.Middle
+        return XRenderQuality.High
     end
 
-    -- XLog.Debug("XHardwareManager.CheckGpuAndroid : " .. gpuName)
     -- Pretreatment
     gpuName = string.lower(gpuName)
-    local separators = { '\t', '\r', '\n', '+', '-', ':' }
+    local separators = { '\t', '\r', '\n', '+', '-', ':', '_', '(', ')' }
     for i = 1, #separators do
-        gpuName = string.gsub(gpuName, separators[i], ' ')
+        gpuName = string.gsub(gpuName, "%" .. separators[i], ' ')
     end
-    local tokens = string.Split(gpuName, ' ')
+    local tokens = string.Split(gpuName, ' ', true)
     local tokenLength = #tokens
     if not tokens or tokenLength == 0 then
         XLog.Error("XHardwareManager.CheckGpuAndroid: Split gpu name fail.")
-        return XRenderQuality.Middle
+        return XRenderQuality.High
     end
 
     local token1 = tokens[1]
@@ -462,11 +495,12 @@ function XHardwareManager.CheckGpuAndroid(gpuName)
 
     local cpuName = string.lower(CS.UnityEngine.SystemInfo.processorType or "")
 
-    -- XLog.Debug("XHardwareManager.CheckGpuAndroid : " .. cpuName)
     local deviceModel = CS.UnityEngine.SystemInfo.deviceModel
 
     if deviceModel and deviceModel ~= "" then
         deviceModel = string.lower(deviceModel)
+    else
+        deviceModel = ""
     end
 
     --检查模拟器
@@ -479,13 +513,15 @@ function XHardwareManager.CheckGpuAndroid(gpuName)
     end
 
     --检查手机
-    if string.match(token1, "vivante") then
-        return XRenderQuality.Middle
+    if string.find(gpuName, "xclipse", 1, true) then
+        return XHardwareManager.CheckGpuXclipse(gpuName)
+    elseif string.match(token1, "vivante") then
+        return XRenderQuality.High
     elseif token1 == "adreno" then
         return XHardwareManager.CheckGpuAdreno(tokens)
-    elseif token1 == "powervr" or token1 == "imagination" or token1 == "sgx" or token1 == "rogue" then
+    elseif token1 == "powervr" or token1 == "imagination" or token1 == "img" or token1 == "sgx" or token1 == "rogue" then
         return XHardwareManager.CheckGpuPowerVR(tokens)
-    elseif token1 == "arm" or token1 == "mali" or (tokenLength > 1 and token2 and token2 == "mali") then
+    elseif token1 == "arm" or token1 == "mali" or token1 == "immortalis" or (tokenLength > 1 and token2 and token2 == "mali") then
         return XHardwareManager.CheckGpuMali(tokens)
     elseif token1 == "tegra" then
         return XHardwareManager.CheckGpuTegra(tokens)
@@ -495,7 +531,7 @@ function XHardwareManager.CheckGpuAndroid(gpuName)
 
     XLog.Error("XHardwareManager.CheckGpuAndroid: Getting quality fail, unknow device, gpu name = \"" .. gpuName .. "\"." .. " cpuName=" .. cpuName)
 
-    return XRenderQuality.Middle
+    return XRenderQuality.High
 end
 
 function XHardwareManager.GetIsLowMemoryDevice()

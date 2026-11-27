@@ -22,16 +22,16 @@ end
 function XUiPanelBWDelivery:InitView()
 end
 
-function XUiPanelBWDelivery:Refresh(objectiveId, itemList)
-    local templete = XMVCA.XBigWorldQuest:GetQuestStepObjectiveTemplate(objectiveId)
+function XUiPanelBWDelivery:Refresh(questId, objectiveId, itemList)
+    local template = XMVCA.XBigWorldQuest:GetObjectiveNodeConfig(XMVCA.XBigWorldQuest.BTreeClassification.Quest, questId, objectiveId)
 
-    local subTitle = templete.DeliverSubTitle
-    local itemTitle = templete.DeliverBehaviorDesc
-    local background = templete.DeliverBgPath
-    local btnText = templete.DeliverBtnText
+    local subTitle = template.DeliverSubTitle
+    local itemTitle = template.DeliverBehaviorDesc
+    local background = template.DeliverBgPath
+    local btnText = template.DeliverBtnText
 
-    self.TxtTitle.text = templete.DeliverTitle
-    self.TxtDesc.text = templete.DeliverDesc
+    self.TxtTitle.text = template.DeliverTitle
+    self.TxtDesc.text = template.DeliverDesc
 
     if not string.IsNilOrEmpty(subTitle) then
         self.TxtName.text = subTitle

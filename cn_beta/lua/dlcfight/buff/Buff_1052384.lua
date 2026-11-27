@@ -1,7 +1,12 @@
+--------------------------------------------------------------------require文件--------------------------------------------------------------------
+---@type XBuffBase
 local Base = require("Buff/BuffBase/XBuffBase")
----@class XBuffScript1052384 : XFightBase
+
+--------------------------------------------------------------------注册实例--------------------------------------------------------------------
+---@class XBuffScript1052384 : XBuffBase
 local XBuffScript1052384 = XDlcScriptManager.RegBuffScript(1052384, "XBuffScript1052384", Base)
 
+--------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
 --效果说明：七实防御状态，防御禁止恢复buff，有可能异常残留
 function XBuffScript1052384:Init()--初始化
     Base.Init(self)
@@ -27,11 +32,12 @@ function XBuffScript1052384:Terminate()
 
 end
 
+--------------------------------------------------------------------自定义函数--------------------------------------------------------------------
 function XBuffScript1052384:CheckCurAction()
-    if not (self._proxy:CheckNpcCurrentAction(self._uuid,105220) or  self._proxy:CheckNpcCurrentAction(self._uuid,105224)
-            or self._proxy:CheckNpcCurrentAction(self._uuid,105234) or self._proxy:CheckNpcCurrentAction(self._uuid,105236)
-            or self._proxy:CheckNpcCurrentAction(self._uuid,105238) or self._proxy:CheckNpcCurrentAction(self._uuid,105239)
-            or self._proxy:CheckNpcCurrentAction(self._uuid,105240) or self._proxy:CheckNpcCurrentAction(self._uuid,105243))then
+    local _, actionId = self._proxy:TryGetCurrentAction(self._uuid)
+    -- 举盾起手也禁止自然回能，避免新配置的Buff在起手期间被提前移除。
+    if not (actionId == 1052006 or actionId == 1052035 or actionId == 1052020 or actionId == 1052024
+            or actionId == 1052034 or actionId == 1052036 or actionId == 1052038 or actionId == 1052039 or actionId == 1052040 or actionId == 1052043) then
         --XLog.Warning("防御异常退出")
         self._proxy:RemoveBuffByKindAndCount(self._uuid,1052384,0)
     end

@@ -44,7 +44,7 @@ local TableKey = {
     -- 聊天剧情
     SkyTowerStory = {},
     -- 聊天演出
-    SkyTowerPerform = {},
+    SkyTowerPerform = { CacheType = XConfigUtil.CacheType.Normal },
     -- 演员信息
     SkyTowerPerformer = { DirPath = XConfigUtil.DirectoryType.Client },
     -- 楼层（floorId->GroupId映射等）
@@ -55,6 +55,10 @@ local TableKey = {
     SkyTowerDance = {},
     -- 道具
     SkyTowerItem = {},
+    -- 镜头动画节点
+    SkyTowerCameraNodePos = { DirPath = XConfigUtil.DirectoryType.Client },
+    -- 楼层拥有的所有演出（源表工具自动生成）
+    SkyTowerPerformAuto = { DirPath = XConfigUtil.DirectoryType.Client },
 }
 
 local GuideGroupIds = {}
@@ -357,6 +361,14 @@ end
 function XSkyTowerModel:GetFoodBaseSellSpeed(productId)
     local template = self:GetFoodConfig(productId)
     return template and template.SaleNeedTime or 0
+end
+
+--- 食物基础单次最大出售数量
+---@param productId number 食物id
+---@return number
+function XSkyTowerModel:GetFoodBaseSellCount(productId)
+    local template = self:GetFoodConfig(productId)
+    return template and template.OnceSellNum or 0
 end
 
 --- 食物基础出售价格
@@ -777,6 +789,17 @@ end
 ---@return XTableSkyTowerItem
 function XSkyTowerModel:GetItemConfig(id)
     return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.SkyTowerItem, id)
+end
+
+---@return XTableSkyTowerCameraNodePos
+function XSkyTowerModel:GetSkyTowerCameraNodePos(id)
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.SkyTowerCameraNodePos, id)
+end
+
+---@return number[]
+function XSkyTowerModel:GetPerformIdsByFloorId(id)
+    local cfg = self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.SkyTowerPerformAuto, id, true)
+    return cfg and cfg.PerformIds
 end
 
 return XSkyTowerModel

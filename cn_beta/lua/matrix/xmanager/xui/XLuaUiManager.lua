@@ -191,6 +191,12 @@ function XLuaUiManager.IsStackUiOpen(uiName)
     return CsXUiManager.Instance:IsStackUiOpen(uiName)
 end
 
+-- 某个UI是否真正停留于全局最顶层：已显示且IsEnable，并为showList栈顶
+-- 与 XUiManager.CheckTopUi(type, name) 的区别：CheckTopUi 只比较指定类型栈(如Normal)的栈顶，不校验显示使能
+function XLuaUiManager.IsTopUiShow(uiName)
+    return XLuaUiManager.IsUiShow(uiName) and XLuaUiManager.GetTopUiName() == uiName
+end
+
 local _MaskCount = {}
 -- 设置mask，visible=true时不能操作
 function XLuaUiManager.SetMask(visible, key)

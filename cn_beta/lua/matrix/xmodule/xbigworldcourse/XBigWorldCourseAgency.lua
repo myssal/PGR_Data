@@ -39,7 +39,7 @@ function XBigWorldCourseAgency:OnNotifyBigWorldCourseExploreProgress(data)
 end
 
 function XBigWorldCourseAgency:OpenMainUi(contentId, ignorePipeline, versionId)
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldCourse) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldCourse)) then
         return false
     end
 

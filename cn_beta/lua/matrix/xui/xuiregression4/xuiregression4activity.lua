@@ -1,6 +1,8 @@
 
 local XRegression4EnumConst = require("XModule/XRegression4/XRegression4EnumConst")
 local XUiGridRegression4Tab = require("XUi/XUiRegression4/XUiGrid/XUiGridRegression4Tab")
+---@class XUiRegression4Activity:XLuaUi
+---@field _Control XRegression4Control
 local XUiRegression4Activity = XLuaUiManager.Register(XLuaUi, "UiRegression4Activity")
 
 local Type2ModulePath = {
@@ -11,9 +13,10 @@ local Type2ModulePath = {
     [XRegression4EnumConst.ActivityType.Boost]      = "XUi/XUiRegression4/XUiPanel/XUiPanelRegression4Boost"
 }
 
-local ScheduleMinute = XScheduleManager.SECOND * 60
-
 local DefaultSelectIndex = 1
+
+local SecondsPerHour = 3600
+local HoursPerDay = 24
 
 function XUiRegression4Activity:OnAwake()
     self.ViewModel = self._Control:GetMainViewModel()
@@ -22,33 +25,62 @@ function XUiRegression4Activity:OnAwake()
     self:InitCb()
 end
 
-function XUiRegression4Activity:OnStart()
-    self.AssetPanel = XUiHelper.NewPanelActivityAssetSafe(
-        {
-            XRegression4EnumConst.Regression4CoinId,
-            XDataCenter.ItemManager.ItemId.HongKa
-        },
-        self.PanelSpecialTool,
-        self)
+---@param activityType number|nil
+function XUiRegression4Activity:OnStart(activityType)
+    self._InitialActivityType = activityType
+    self:InitAssetPanel()
 
-    -- 更多活动入口：7.0 及之后版本才启用
-    self.BtnMoreActivity.gameObject:SetActiveEx(false)
+    self.MoreActivitySkipId = tonumber(self._Control:GetClientConfigValue("MoreActivitySkipId", 1))
+    self.BtnMoreActivity.gameObject:SetActiveEx(XTool.IsNumberValid(self.MoreActivitySkipId))
 
     self:InitView()
 end
 
+function XUiRegression4Activity:InitAssetPanel()
+    local XUiPanelActivityAsset = require("XUi/XUiShop/XUiPanelActivityAsset")
+    self.AssetPanel = XUiPanelActivityAsset.New(self.PanelSpecialTool, self)
+    XDataCenter.ItemManager.AddCountUpdateListener(
+        {
+            XRegression4EnumConst.Regression4CoinId,
+            XDataCenter.ItemManager.ItemId.FreeGem,
+            XDataCenter.ItemManager.ItemId.HongKa,
+        },
+        handler(self, self.RefreshAssetPanel),
+        self.AssetPanel)
+    self:RefreshAssetPanel()
+end
+
+--- GiftShop 页签展示红卡，其余页签展示回归信笺 + 黑卡
+function XUiRegression4Activity:RefreshAssetPanel()
+    local viewData = self.TabData[self.TabIndex]
+    if viewData and viewData.ActivityType == XRegression4EnumConst.ActivityType.GiftShop then
+        self.AssetPanel:Refresh({ XDataCenter.ItemManager.ItemId.HongKa })
+        return
+    end
+    self.AssetPanel:Refresh({
+        XRegression4EnumConst.Regression4CoinId,
+        XDataCenter.ItemManager.ItemId.FreeGem,
+    })
+end
+
 function XUiRegression4Activity:OnEnable()
     self.Super.OnEnable(self)
-    if XTool.IsNumberValid(self.TabIndex) then
-        self:RefreshView()
-    else
-        self.PanelBtnTab:SelectIndex(DefaultSelectIndex)
+    local activityType = self._InitialActivityType
+    -- 只消费首次入场目标，避免从弹窗返回时覆盖玩家后来选择的页签。
+    self._InitialActivityType = nil
+    local selected = activityType and self:SelectTabByActivityType(activityType)
+    if not selected then
+        if XTool.IsNumberValid(self.TabIndex) then
+            self:RefreshView()
+        else
+            self.PanelBtnTab:SelectIndex(DefaultSelectIndex)
+        end
     end
     self:UpdateTime()
     if not self.Timer then
         self.Timer = XScheduleManager.ScheduleForever(function()
             self:UpdateTime()
-        end, ScheduleMinute)
+        end, XScheduleManager.SECOND)
     end
 end
 
@@ -67,6 +99,7 @@ function XUiRegression4Activity:InitCb()
     self:BindExitBtns(self.BtnBack, self.BtnMainUi)
     local helpKey = self.ViewModel:GetHelpKey()
     self:BindHelpBtn(self.BtnHelp, helpKey)
+    self.BtnMoreActivity:AddEventListener(handler(self, self.OnBtnMoreActivityClick))
 end
 
 function XUiRegression4Activity:InitTab()
@@ -133,6 +166,7 @@ end
 
 function XUiRegression4Activity:RefreshView()
     self:HideAllPanel()
+    self:RefreshAssetPanel()
     local panel = self:GetSubPanel()
     if not panel then
         return
@@ -151,8 +185,23 @@ function XUiRegression4Activity:HideAllPanel()
     end
 end
 
+---剩余时间：≥1天显示「x天x小时」(小时为0也保留)，<1天显示「xx小时」，<1小时显示「不足1小时」
+---@param leftSeconds number
+---@return string
+function XUiRegression4Activity:FormatLeftTime(leftSeconds)
+    local totalHours = math.floor(math.max(0, leftSeconds) / SecondsPerHour)
+    if totalHours >= HoursPerDay then
+        return string.format("%d%s%d%s", math.floor(totalHours / HoursPerDay), XUiHelper.GetText("Day"),
+                totalHours % HoursPerDay, XUiHelper.GetText("Hour"))
+    end
+    if totalHours >= 1 then
+        return string.format("%d%s", totalHours, XUiHelper.GetText("Hour"))
+    end
+    return XUiHelper.GetText("LessThanOneHour")
+end
+
 function XUiRegression4Activity:UpdateTime()
-    self.TxtTime.text = XUiHelper.GetTime(self.ViewModel:GetLeftTime(), XUiHelper.TimeFormatType.ACTIVITY)
+    self.TxtTime.text = self:FormatLeftTime(self.ViewModel:GetLeftTime())
 
     local panel = self:GetSubPanel()
     if not panel then
@@ -188,5 +237,12 @@ end
 function XUiRegression4Activity:RefreshRedPoint()
     for _, grid in ipairs(self.TabGrids) do
         grid:RefreshRedPoint()
+    end
+end
+
+--- 更多活动入口跳转
+function XUiRegression4Activity:OnBtnMoreActivityClick()
+    if XTool.IsNumberValid(self.MoreActivitySkipId) then
+        XFunctionManager.SkipInterface(self.MoreActivitySkipId)
     end
 end

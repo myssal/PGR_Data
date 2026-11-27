@@ -160,8 +160,8 @@ function XUiGridContactItem:Refresh(data, isDelete, selectDelete)
         self.TxtRecentLoginTime.text = CS.XTextManager.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTimeEx(data.LastLoginTime)
     end
 
-    XUiPlayerHead.InitPortrait(data.Icon, data.HeadFrameId, self.PanelRoleOnLine)
-    XUiPlayerHead.InitPortrait(data.Icon, data.HeadFrameId, self.PanelRoleOffLine)
+    self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, data.Icon, data.HeadFrameId, true)
+    self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
     
     self:ShowDeleteState(isDelete, selectDelete)
 end

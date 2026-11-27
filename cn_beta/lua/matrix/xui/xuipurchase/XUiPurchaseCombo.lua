@@ -7,6 +7,13 @@ local XUiPurchaseCombo = XClass(XUiNode, "XUiPurchaseCombo")
 
 function XUiPurchaseCombo:OnStart(purchaseLBCb)
     self.PurchaseLBCb = purchaseLBCb
+    self._Grids = {}
+end
+
+--- 埋点：注入详情计时回调（来自根界面 helper，下行分发给格子链）
+---@param trackReportFunc function
+function XUiPurchaseCombo:SetTrackReportFunc(trackReportFunc)
+    self._TrackReportFunc = trackReportFunc
 end
 
 function XUiPurchaseCombo:OnEnable()
@@ -24,13 +31,23 @@ function XUiPurchaseCombo:OnRefresh(uiType)
     if uiType then
         self.CurUiType = uiType
     end
-    
-    if not self.DynamicTableNormal then
-        self.DynamicTableNormal = XUiHelper.DynamicTableNormal(self, self.DynamicTable, XUiPurchaseComboGrid, self.PurchaseLBCb)
+
+    self._DataSource = XDataCenter.PurchaseManager.GetComboPurchaseData(uiType) or {}
+    for index, gridData in ipairs(self._DataSource) do
+        local grid = self._Grids[index]
+        if not grid then
+            local gridObject = CS.UnityEngine.Object.Instantiate(self.GridBundleLb, self.Content)
+            grid = XUiPurchaseComboGrid.New(gridObject, self, self.PurchaseLBCb)
+            self._Grids[index] = grid
+        end
+        grid:Open()
+        grid:SetTrackInfo(self._TrackReportFunc, index)
+        grid:Update(gridData)
     end
-    local dataSource = XDataCenter.PurchaseManager.GetComboPurchaseData(uiType)
-    self.DynamicTableNormal:SetDataSource(dataSource)
-    self.DynamicTableNormal:ReloadDataSync()
+
+    for index = #self._DataSource + 1, #self._Grids do
+        self._Grids[index]:Close()
+    end
 end
 
 -- 因为原本的panel不继承自XUiNode
@@ -40,12 +57,6 @@ end
 
 function XUiPurchaseCombo:HidePanel()
     self:Close()
-end
-
-function XUiPurchaseCombo:OnDynamicTableEvent(event, index, grid)
-    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        grid:Update(self.DynamicTableNormal:GetData(index))
-    end
 end
 
 return XUiPurchaseCombo

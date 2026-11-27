@@ -1,5 +1,5 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
-local XUiPanelMusicScene = require("XUi/XUiMusicScene/XUiPanelMusicScene")
+local XUiPanelSwitchableSceneAnim = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim")
 local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
 
 local CameraIndex = {
@@ -53,8 +53,8 @@ function XUiPaintingExperiencePassV4P2:OnResume(data)
 end
 
 function XUiPaintingExperiencePassV4P2:OnDestroy()
-    if self.MusicScene then
-        self.MusicScene:OnDestroy()
+    if self.SwitchableScene then
+        self.SwitchableScene:OnDestory()
     end
 end
 
@@ -222,8 +222,8 @@ function XUiPaintingExperiencePassV4P2:UpdateSwitchScene()
         if self.UiSceneInfo then
             self.UiSceneInfo:SetActive(false)
         end
-        if self.CurBackgroundId ~= backgroundId and self.MusicScene then
-            self.MusicScene:Stop()
+        if self.CurBackgroundId ~= backgroundId and self.SwitchableScene then
+            self.SwitchableScene:Stop()
         end
         return
     end
@@ -344,13 +344,16 @@ end
 
 ---执行音乐场景相关逻辑
 function XUiPaintingExperiencePassV4P2:PlayMusicScene(backgroundId)
-    if not self.MusicScene then
-        ---@type XUiPanelMusicScene
-        self.MusicScene = XUiPanelMusicScene.New(self)
-        self.MusicScene:SetForceFullMusic()
-        self.MusicScene:SetPlayExclusiveMusic()
+    if not self.SwitchableScene then
+        ---@type XUiPanelSwitchableSceneAnim
+        self.SwitchableScene = XUiPanelSwitchableSceneAnim.New(self)
+        self.SwitchableScene:SetMusicOptions({ ForceFullMusic = true, PlayExclusiveMusic = true })
     end
-    self.MusicScene:Play(backgroundId, self.UiSceneInfo.Transform)
+    if XMVCA.XMusicScene:IsMusicScene(backgroundId) then
+        self.SwitchableScene:Play(backgroundId, self.UiSceneInfo.Transform)
+    else
+        self.SwitchableScene:Stop()
+    end
 end
 
 ---加载角色和武器模型

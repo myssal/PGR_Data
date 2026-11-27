@@ -2,6 +2,7 @@
 ---@class XUiReformEnterTips : XLuaUi
 ---@field private _Control XReformControl
 ---@field GoLock UnityEngine.RectTransform
+---@field PanelTipLaiya UnityEngine.RectTransform
 ---@field TxtTip UnityEngine.UI.Text
 ---@field TxtWeight UnityEngine.UI.Text
 -- ======== AUTO FIELDS END ========
@@ -13,7 +14,10 @@ local AUTO_CLOSE_DELAY = XScheduleManagerPro.SECOND * 2
 -- 4.9 天平质点：进入关卡配平环节的横条提示
 function XUiReformEnterTips:OnStart(onClosed)
     self._OnClosed = onClosed
-    self.TxtWeight.text = self._Control:GetBalanceControl():GetMinQuality()
+
+    local balanceControl = self._Control:GetBalanceControl()
+    self.TxtWeight.text = balanceControl:GetMinQuality()
+    self.PanelTipLaiya.gameObject:SetActiveEx(balanceControl:ConsumeMassUpgradeTip())
 end
 
 function XUiReformEnterTips:OnEnable()
@@ -57,6 +61,9 @@ UiReformEnterTips
       └─ GoLock (被UiObject引用: GoLock)
       └─ TxtTip (被UiObject引用: TxtTip)
       └─ TxtWeight (被UiObject引用: TxtWeight)
+    └─ PanelTipLaiya (被UiObject引用: PanelTipLaiya)
+      └─ TxtTip
+      └─ GoLock
 ```
 
 ## UiObject 引用
@@ -65,5 +72,6 @@ UiReformEnterTips
 | `GoLock` | RectTransform | `SafeAreaContentPane/PanelWeightTip/PanelTipLayout/GoLock` |
 | `TxtTip` | Text | `SafeAreaContentPane/PanelWeightTip/PanelTipLayout/TxtTip` |
 | `TxtWeight` | Text | `SafeAreaContentPane/PanelWeightTip/PanelTipLayout/TxtWeight` |
+| `PanelTipLaiya` | RectTransform | `SafeAreaContentPane/PanelWeightTip/PanelTipLaiya` |
 ]]
 -- ======== UI INFO END ========

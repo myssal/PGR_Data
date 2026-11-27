@@ -1,4 +1,5 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
+local XUiPurchaseGridEnable = require("XUi/XUiPurchase/XUiPurchaseGridEnable")
 ---@class XUiPurchaseCoatingLB
 local XUiPurchaseCoatingLB = XClass(nil, "XUiPurchaseCoatingLB")
 local Next = _G.next
@@ -143,6 +144,7 @@ function XUiPurchaseCoatingLB:OnRefresh(uiType)
         return
     end
 
+    self._GridEnable:PrepareReload()
     self.CurUiType = uiType
     self.GameObject:SetActive(true)
     if Next(data) ~= nil then
@@ -151,7 +153,7 @@ function XUiPurchaseCoatingLB:OnRefresh(uiType)
     self.TimeFuns = {}
     self.TimeSaveFuns = {}
     self.DynamicTable:SetDataSource(self.ListData)
-    self.DynamicTable:ReloadDataASync(1)
+    self.DynamicTable:ReloadDataSync(1)
     self:StartLBTimer()
 end
 
@@ -172,6 +174,7 @@ function XUiPurchaseCoatingLB:OnUpdate(rewardList)
 end
 
 function XUiPurchaseCoatingLB:HidePanel()
+    self._GridEnable:Stop()
     self:DestroyTimer()
     self.GameObject:SetActive(false)
 end
@@ -181,6 +184,8 @@ function XUiPurchaseCoatingLB:ShowPanel()
     if self._NeedRefreshOnShow and self.CurUiType then
         self._NeedRefreshOnShow = false
         self:OnRefresh(self.CurUiType)
+    else
+        self._GridEnable:Replay()
     end
 end
 
@@ -200,6 +205,7 @@ function XUiPurchaseCoatingLB:InitList()
     self.DynamicTable = XDynamicTableNormal.New(self.Transform)
     self.DynamicTable:SetProxy(XUiPurchaseCoatingLBListItem)
     self.DynamicTable:SetDelegate(self)
+    self._GridEnable = XUiPurchaseGridEnable.New(self.DynamicTable)
 end
 
 -- [监听动态列表事件]
@@ -209,6 +215,10 @@ function XUiPurchaseCoatingLB:OnDynamicTableEvent(event, index, grid)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         local data = self.ListData[index]
         grid:OnRefresh(data)
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self._GridEnable:OnReloadCompleted()
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
+        self._GridEnable:OnRecycle()
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
         local data = self.ListData[index]
         if not data then
@@ -223,43 +233,87 @@ function XUiPurchaseCoatingLB:OnDynamicTableEvent(event, index, grid)
 end
 
 function XUiPurchaseCoatingLB:OpenUiView(data)
+    -- 埋点：点涂装开详情计时（B），两分支（单涂装直达/多选通用）统一在此处计；序=点击时刻 ListData 实时序
+    local giftOrder = 0
+    for index, listData in ipairs(self.ListData) do
+        if listData == data then
+            giftOrder = index
+            break
+        end
+    end
+    -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.UiRoot.TrackHelper then
+        self.UiRoot.TrackHelper:StartDetailTimer(data.Name, giftOrder)
+    end
     local templateId, isWeaponFashion = self:CheckSingleFashion(data)
 	if templateId then
-	    local disCountValue = XDataCenter.PurchaseManager.GetLBDiscountValue(data)
-
-	    ---@type XPurchaseBuyData
-	    local buyData = {}
-        buyData.PurchasePackageId = data.Id
-        buyData.IsHave = XDataCenter.PurchaseManager.IsLBHave(data)
-	    buyData.ItemIcon = XDataCenter.ItemManager.GetItemIcon(data.ConsumeId)
-	    buyData.ConsumeId = data.ConsumeId
-	    buyData.ItemCount = math.modf(data.ConvertSwitch * disCountValue) --折扣价格
-        buyData.InitItemCount = data.ConvertSwitch --初始价格
-	    buyData.BuyCallBack = function() self:FashionDetailBuyCB() end
-        buyData.FashionLabel = data.FashionLabel
-        -- v1.28-采购优化-赠品队列过滤涂装
-        local graftRewartdIds = {}
-        for index, item in ipairs(data.RewardGoodsList) do
-            if index ~= 1 then
-                table.insert(graftRewartdIds, item)
-            end
-        end
-        buyData.GiftRewardId = #graftRewartdIds > 0 and graftRewartdIds or nil
-        -- v1.31折价礼包拥有一部分之后，ConvertSwitch会小于ConsumeCount
-        buyData.IsConvert = data.ConvertSwitch < data.ConsumeCount
-        -- v3.1兼容跳转其他界面完成购买后，返回此界面时的刷新
-        buyData.PurchaseLBUpdateCb = self.UpdateCb
-        if disCountValue ~= 1 then
-            buyData.OriginCount = data.ConvertSwitch
-        end
-        buyData.EndTime = XDataCenter.PurchaseManager.GetPurchaseBuyDataEndTime(data)
+	    local buyData = self:_CreateFashionBuyData(data)
         XMVCA.XShop:OpenFashionDetailUi(templateId, buyData, {
             isWeaponFashion = isWeaponFashion,
-            customAssetsItemIds = { XDataCenter.ItemManager.ItemId.PaidGem, XDataCenter.ItemManager.ItemId.HongKa } -- 自定义显示黑卡和虹卡
+            updateCb = self.UpdateCb,
+            customAssetsItemIds = {XDataCenter.ItemManager.ItemId.HongKa}, -- 自定义显示虹卡
+            fashionCardListData = self:CreateFashionCardListData(),
         })
 	else
         XLuaUiManager.Open("UiPurchaseBuyTips", data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())
 	end
+end
+
+function XUiPurchaseCoatingLB:CreateFashionCardListData()
+    local data = XDataCenter.PurchaseManager.GetDatasByUiType(XPurchaseConfigs.UiType.CoatingLB)
+    self:OnSortFun(data)
+    local cardList = {}
+    for _, purchaseData in ipairs(self.ListData) do
+        local fashionId, isWeaponFashion = self:CheckSingleFashion(purchaseData)
+        if fashionId then
+            table.insert(cardList, {
+                FashionId = fashionId,
+                IsWeaponFashion = isWeaponFashion,
+                PurchaseData = purchaseData,
+                BuyData = self:_CreateFashionBuyData(purchaseData),
+            })
+        end
+    end
+    return {
+        SourceType = XEnumConst.FashionSuit.CardListSourceType.Purchase,
+        CardList = cardList,
+        IsEnableGroupSales = false,
+    }
+end
+
+function XUiPurchaseCoatingLB:_CreateFashionBuyData(data)
+	local disCountValue = XDataCenter.PurchaseManager.GetLBDiscountValue(data)
+
+	---@type XPurchaseBuyData
+	local buyData = {}
+    buyData.PurchasePackageId = data.Id
+    buyData.IsHave = XDataCenter.PurchaseManager.IsLBHave(data)
+	buyData.ItemIcon = XDataCenter.ItemManager.GetItemIcon(data.ConsumeId)
+	buyData.ConsumeId = data.ConsumeId
+	buyData.ItemCount = math.modf(data.ConvertSwitch * disCountValue) --折扣价格
+    buyData.InitItemCount = data.ConvertSwitch --初始价格
+	buyData.BuyCallBack = function()
+        self.CurData = data
+        self:FashionDetailBuyCB()
+    end
+    buyData.FashionLabel = data.FashionLabel
+    -- v1.28-采购优化-赠品队列过滤涂装
+    local graftRewartdIds = {}
+    for index, item in ipairs(data.RewardGoodsList) do
+        if index ~= 1 then
+            table.insert(graftRewartdIds, item)
+        end
+    end
+    buyData.GiftRewardId = #graftRewartdIds > 0 and graftRewartdIds or nil
+    -- v1.31折价礼包拥有一部分之后，ConvertSwitch会小于ConsumeCount
+    buyData.IsConvert = data.ConvertSwitch < data.ConsumeCount
+    -- v3.1兼容跳转其他界面完成购买后，返回此界面时的刷新
+    buyData.PurchaseLBUpdateCb = self.UpdateCb
+    if disCountValue ~= 1 then
+        buyData.OriginCount = data.ConvertSwitch
+    end
+    buyData.EndTime = XDataCenter.PurchaseManager.GetPurchaseBuyDataEndTime(data)
+    return buyData
 end
 
 -- v1.28-采购优化-检测是否礼包内是否第一件物品为时装

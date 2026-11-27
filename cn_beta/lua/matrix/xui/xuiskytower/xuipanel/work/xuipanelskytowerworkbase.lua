@@ -59,6 +59,7 @@ function XUiPanelSkyTowerWorkBase:RefreshChoose()
     if not isEmpty then
         self:RefreshChooseInfo(self._SelectProductId)
     end
+    self.Parent:RefreshProductBonus()
 end
 
 function XUiPanelSkyTowerWorkBase:RefreshChooseInfo(productId)

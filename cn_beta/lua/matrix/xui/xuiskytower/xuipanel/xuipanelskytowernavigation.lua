@@ -25,6 +25,7 @@ end
 
 function XUiPanelSkyTowerNavigation:OnDestroy()
     self:StopTipTimer()
+    self:StopEnvMusic()
 end
 --endregion
 
@@ -57,10 +58,15 @@ end
 -- 不能触发OnNavigationClick，否则会反过来驱动镜头定位
 ---@param groupId number
 function XUiPanelSkyTowerNavigation:OnCurFloorGroupChanged(groupId)
-    if not XTool.IsNumberValid(groupId) or groupId == self:GetSelectedGroupId() then
+    if not XTool.IsNumberValid(groupId) then
         return
     end
     if XTool.UObjIsNil(self.ButtonList and self.ButtonList[groupId]) then
+        return
+    end
+    -- 点击时按钮已提前选中，环境音仍须等镜头实际切换分区后同步
+    self:PlayEnvMusic(groupId)
+    if groupId == self:GetSelectedGroupId() then
         return
     end
     self.SelectedGroupId = groupId
@@ -113,11 +119,33 @@ function XUiPanelSkyTowerNavigation:OnNavigationClick(index)
     end
 end
 
+function XUiPanelSkyTowerNavigation:PlayEnvMusic(index)
+    local cueId = self._Control:GetIntClientConfigValue("FloorGroupEnvCueId", index)
+    if not XTool.IsNumberValid(cueId) then
+        self:StopEnvMusic()
+        return
+    end
+    if self._EnvCueId == cueId then
+        return
+    end
+    self:StopEnvMusic()
+    self._EnvCueId = cueId
+    XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, cueId)
+end
+
+function XUiPanelSkyTowerNavigation:StopEnvMusic()
+    if XTool.IsNumberValid(self._EnvCueId) then
+        XLuaAudioManager.StopAudioByCueId(self._EnvCueId)
+    end
+    self._EnvCueId = nil
+end
+
 -- 刷新分区按钮与蓝点，不移动镜头
 function XUiPanelSkyTowerNavigation:RefreshView()
     local maxGroupId = math.min(self._Control:GetMaxFloorGroupId(), XMVCA.XSkyTower.NavigationMaxButtonCount)
     if maxGroupId <= 0 then
         self.SelectedGroupId = 0
+        self:StopEnvMusic()
         self:Close()
         self:NotifyGroupSelected(0)
         return
@@ -135,6 +163,7 @@ function XUiPanelSkyTowerNavigation:RefreshView()
     end
     self.PanelBtnGroup:SelectIndex(selectIndex, false)
     self.SelectedGroupId = selectIndex
+    self:PlayEnvMusic(selectIndex)
     self:RefreshRedPoint()
     self:RefreshTip(selectIndex, false)
     self:NotifyGroupSelected(selectIndex)

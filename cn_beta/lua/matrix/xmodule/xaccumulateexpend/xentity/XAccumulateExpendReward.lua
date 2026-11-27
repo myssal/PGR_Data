@@ -6,26 +6,31 @@ function XAccumulateExpendReward:Ctor(taskId, isSpecialShow, isMain)
 end
 
 function XAccumulateExpendReward:SetData(taskId, isSpecialShow, isMain)
-    if taskId then
-        local taskData = XDataCenter.TaskManager.GetTaskDataById(taskId)
-        
-        if taskData then
-            local rewardId = XTaskConfig.GetTaskRewardId(taskId)
-            local progress = 0
+    self._TaskId = taskId
+    self._IsSpecialShow = isSpecialShow or false
+    self._IsMain = isMain or false
+    self._Progress = 0
+    self._State = nil
+    self._ItemCount = 0
 
-            if taskData.Schedule and taskData.Schedule[1] then
-                progress = taskData.Schedule[1].Value
-            end
+    if not taskId then
+        self._RewardGoods = table.empty
+        return
+    end
 
-            self._TaskId = taskId
-            self._IsSpecialShow = isSpecialShow or false
-            self._IsMain = isMain or false
-            self._ItemCount = XTaskConfig.GetProgress(taskId)
-            self._RewardGoods = XRewardManager.GetRewardList(rewardId) or {}
-            self._State = taskData.State
-            self._Progress = progress
+    self._ItemCount = XTaskConfig.GetProgress(taskId)
+    self._RewardGoods = XRewardManager.GetRewardList(XTaskConfig.GetTaskRewardId(taskId)) or table.empty
+    local taskData = XDataCenter.TaskManager.GetTaskDataById(taskId)
+    if taskData then
+        self._State = taskData.State
+        if taskData.Schedule and taskData.Schedule[1] then
+            self._Progress = taskData.Schedule[1].Value
         end
     end
+end
+
+function XAccumulateExpendReward:IsDataReady()
+    return self._State ~= nil
 end
 
 function XAccumulateExpendReward:GetTaskId()

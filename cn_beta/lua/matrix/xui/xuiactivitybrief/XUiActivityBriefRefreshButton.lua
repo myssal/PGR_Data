@@ -22,6 +22,16 @@ function XUiActivityBriefRefreshButton:Ctor(rootUi, panelType)
 end
 
 function XUiActivityBriefRefreshButton:OnDisable()
+    self:ReleaseButtons()
+end
+
+-- 销毁兜底：面板走 Destroy 路径不一定经过 OnDisable，红点事件的 GO 在此已失效，须在此注销
+function XUiActivityBriefRefreshButton:OnDestroy()
+    self:ReleaseButtons()
+end
+
+---注销全部按钮持有的红点/tag 事件与定时器（Disable 与 Destroy 共用，可重复调用）
+function XUiActivityBriefRefreshButton:ReleaseButtons()
     if XTool.IsTableEmpty(self.TlActivityBrieButton) then
         return
     end
@@ -88,7 +98,7 @@ function XUiActivityBriefRefreshButton:InitActivityBriefButton(index, groupId)
     end
 
     if self.TlActivityBrieButton[groupId] == nil then
-        self.TlActivityBrieButton[groupId] = XActivityBrieButton.New(btn, self, groupId)
+        self.TlActivityBrieButton[groupId] = XActivityBrieButton.New(btn, self, groupId, self.RootUi)
     end
 end
 

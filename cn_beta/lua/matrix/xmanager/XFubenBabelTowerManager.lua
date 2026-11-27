@@ -163,15 +163,15 @@ XFubenBabelTowerManagerCreator = function()
     -- 保存红点 babelenvironment_playerId_activityId_stageId = (1代表打开过、0或者nil代表没有打开过)
     function XFubenBabelTowerManager.UpdateBabalPrefsByKey(key, value)
         if key then
-            CS.UnityEngine.PlayerPrefs.SetInt(key, value)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.SetInt(key, value)
+            HaruPlayerPrefs.Save()
         end
     end
 
     function XFubenBabelTowerManager.GetBabelPrefsByKey(key, defaultValue)
         if key then
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local babelTowerPref = CS.UnityEngine.PlayerPrefs.GetInt(key)
+            if HaruPlayerPrefs.HasKey(key) then
+                local babelTowerPref = HaruPlayerPrefs.GetInt(key)
                 return (babelTowerPref == nil) and defaultValue or babelTowerPref
             end
         end
@@ -182,16 +182,16 @@ XFubenBabelTowerManagerCreator = function()
     function XFubenBabelTowerManager.SaveBabelTowerPrefs(key, value)
         if XPlayer.Id and CurrentActivityNo then
             key = string.format("%s_%s_%s", key, tostring(XPlayer.Id), tostring(CurrentActivityNo))
-            CS.UnityEngine.PlayerPrefs.SetInt(key, value)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.SetInt(key, value)
+            HaruPlayerPrefs.Save()
         end
     end
 
     function XFubenBabelTowerManager.GetBabelTowerPrefs(key, defaultValue)
         if XPlayer.Id and CurrentActivityNo then
             key = string.format("%s_%s_%s", key, tostring(XPlayer.Id), tostring(CurrentActivityNo))
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local babelTowerPref = CS.UnityEngine.PlayerPrefs.GetInt(key)
+            if HaruPlayerPrefs.HasKey(key) then
+                local babelTowerPref = HaruPlayerPrefs.GetInt(key)
                 return (babelTowerPref == nil or babelTowerPref == 0) and defaultValue or babelTowerPref
             end
         end

@@ -21,6 +21,7 @@ function XUiSkyTowerEntrance:OnStart()
         self:RefreshTime()
     end)
 
+    self:InitTaskRewardPreview()
     self._Control:UpdateOfflineRecord()
     XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.SkyTower)
 end
@@ -35,7 +36,50 @@ end
 
 function XUiSkyTowerEntrance:OnRelease()
     XMVCA.XFunction:ExitFunction(XFunctionManager.FunctionName.SkyTower)
+    self._Control:UpdateEntranceTime()
     self._Control:ExitRoom()
+end
+--endregion
+
+--region 初始化
+function XUiSkyTowerEntrance:GetTaskRewardPreview()
+    local itemIds = self._Control:GetClientConfigValues("TaskRewardPreviewItemIds")
+    local itemCounts = self._Control:GetClientConfigValues("TaskRewardPreviewItemCounts")
+    local rewardGoods = {}
+    if XTool.IsTableEmpty(itemIds) or XTool.IsTableEmpty(itemCounts) then
+        return rewardGoods
+    end
+    for i = 1, math.min(#itemIds, #itemCounts) do
+        local itemId = tonumber(itemIds[i])
+        local itemCount = tonumber(itemCounts[i])
+        rewardGoods[i] = XRewardManager.CreateRewardGoods(itemId, itemCount)
+    end
+    return rewardGoods
+end
+
+function XUiSkyTowerEntrance:InitTaskRewardPreview()
+    local rewardList = self:GetTaskRewardPreview()
+    local rewardCount = #rewardList
+    self.PanelItem.gameObject:SetActiveEx(rewardCount > 0)
+    if rewardCount == 0 then
+        return
+    end
+
+    ---@type XUiGridCommon[]
+    self.TaskRewardGrids = self.TaskRewardGrids or {}
+    for index, reward in ipairs(rewardList) do
+        local grid = self.TaskRewardGrids[index]
+        if not grid then
+            local go = index == 1 and self.Grid256New or XUiHelper.Instantiate(self.Grid256New, self.PanelItem)
+            grid = XUiGridCommon.New(self, go)
+            self.TaskRewardGrids[index] = grid
+        end
+        grid.GameObject:SetActiveEx(true)
+        grid:Refresh(reward)
+    end
+    for index = rewardCount + 1, #self.TaskRewardGrids do
+        self.TaskRewardGrids[index].GameObject:SetActiveEx(false)
+    end
 end
 --endregion
 
@@ -85,7 +129,7 @@ function XUiSkyTowerEntrance:RefreshTime()
         timeLeft = 0
     end
     self.TxtTime.text = XUiHelper.GetTime(timeLeft, XUiHelper.TimeFormatType.DAY_HOUR_MINUTE)
-    self.BtnRight:ShowReddot(XMVCA.XSkyTower:CheckEnterBtnRedPoint())
+    self.BtnRight:ShowReddot(XMVCA.XSkyTower:CheckEnterBtnRedPoint() or XMVCA.XSkyTower:CheckLevelUpRedPoint())
 end
 
 function XUiSkyTowerEntrance:RefreshBusinessState()
@@ -144,6 +188,7 @@ function XUiSkyTowerEntrance:RefreshSkyTowerInfo()
     self.BtnLv:ActiveTextByGroup(1, not isMax)
     self.BtnLv:SetRawImageVisible(false)
     if isMax then
+        self.BtnLv:ShowReddot(false)
         return
     end
     local targetLv = level + 1
@@ -152,11 +197,12 @@ function XUiSkyTowerEntrance:RefreshSkyTowerInfo()
     local isUpgrade, desc = self._Control:GetFloorUnlockCondition(targetLv)
     if not isUpgrade then
         self.BtnLv:SetNameByGroup(1, desc)
+        self.BtnLv:ShowReddot(false)
         return
     end
     local needCount = self._Control:GetLvNeedGoldCount(targetLv)
     self.BtnLv:SetRawImageVisible(true)
-    self.BtnLv:SetNameByGroup(1, needCount) --升级所需金币
+    self.BtnLv:SetNameByGroup(1, self._Control:GetLargeNumber(needCount)) --升级所需金币
     self.BtnLv:ShowReddot(XMVCA.XSkyTower:CheckLevelUpRedPoint())
 end
 --endregion
@@ -185,6 +231,7 @@ function XUiSkyTowerEntrance:OnBtnRightClick()
 end
 
 function XUiSkyTowerEntrance:OnBtnTaskClick()
+    self._Control:RequestSettleToNow()
     self._Control:OpenTask()
 end
 

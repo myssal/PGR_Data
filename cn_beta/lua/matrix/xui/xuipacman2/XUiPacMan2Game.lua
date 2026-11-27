@@ -117,6 +117,10 @@ function XUiPacMan2Game:OnAwake()
     }
     self._IsCountDown = false
 
+    -- 倒计时说明统一读取多语言配置，并将配置中的 \n 转换为实际换行。
+    local countdownDescription = XUiHelper.GetText("PacMan2CountdownDescription")
+    self.TxtShuoMing.text = XUiHelper.ReplaceTextNewLine(countdownDescription)
+    
     self._GameUiController = XUiPacMan2GameUiController.New(self)
     
     -- 旧提示节点保留，但不再显示
@@ -332,8 +336,9 @@ function XUiPacMan2Game:StartGame()
     -- 必须在加载Prefab之前初始化事件系统。
     -- 避免C#的Start发送StageLoaded时，Context还没开始本关。
     self._EventRuntime:BeginStage(self._StageId)
-    
+
     self._StagePrefab = self.UiSceneInfo.Transform:LoadPrefab(prefab, true, true)
+    self:_EnableTurnIntoFoodAutoPlay()
     self._GameManager = self._StagePrefab:FindGameObject("PacManGameManager"):GetComponent("XPacMan2GameManager")
     self._PlayerMovement = self._GameManager.Player:GetComponent("XPacMan2Movement")
     self._InputManager:BindMovement(self._PlayerMovement)
@@ -1569,6 +1574,27 @@ function XUiPacMan2Game:ReportRoundLeave(leaveType,roundScore)
     local operateType = self._IsTouch and 1 or 2
     local orbCount = self._GameManager:GetOrbs()
     self._Statistics:ReportRoundLeave(leaveType,operateType,starCount, orbCount)
+end
+
+---关卡首次激活完成后，允许反杀道具后续自动播放禁用动画。
+---Prefab 中 Disable 的 Play On Awake 必须关闭，避免初始化时闪亮。
+---C#不给提交了所以现在这里改
+function XUiPacMan2Game:_EnableTurnIntoFoodAutoPlay()
+    local turnIntoFoods = self._StagePrefab:GetComponentsInChildren(typeof(CS.XPacMan2.XPacMan2TurnGhostIntoFood), false)
+
+    local directorType = typeof(CS.UnityEngine.Playables.PlayableDirector)
+
+    for i = 0, turnIntoFoods.Length - 1 do
+        local turnIntoFood = turnIntoFoods[i]
+        local disableAnimation = turnIntoFood.DisableAnimation
+
+        if disableAnimation then
+            local director = disableAnimation:GetComponent(directorType)
+            if director then
+                director.playOnAwake = true
+            end
+        end
+    end
 end
 
 return XUiPacMan2Game

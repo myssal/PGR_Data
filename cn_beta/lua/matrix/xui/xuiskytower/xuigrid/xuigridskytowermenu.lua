@@ -3,13 +3,36 @@
 local XUiGridSkyTowerMenu = XClass(XUiNode, "XUiGridSkyTowerMenu")
 
 function XUiGridSkyTowerMenu:OnStart()
+    self._CanvasGroup = self.Transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
     self.TipAnimation = self.Transform:Find("Animation/TipsEnable")
     if self.TipAnimation then
         self.TipAnimation.gameObject:SetActiveEx(false)
     end
 end
 
+function XUiGridSkyTowerMenu:OnDisable()
+    self:ResetGridEnableAnimation()
+end
+
+function XUiGridSkyTowerMenu:DoBeforeGridEnableAnimPlay()
+    if not self._IsGridEnableReset then
+        self:StopAnimation("GridEnable", true, false)
+    end
+    self._IsGridEnableReset = false
+    self._CanvasGroup.alpha = 0
+end
+
+function XUiGridSkyTowerMenu:ResetGridEnableAnimation()
+    if self._IsGridEnableReset then
+        return
+    end
+    self:StopAnimation("GridEnable", true, false)
+    self:ForceSkipToEndAnimation("GridEnable")
+    self._IsGridEnableReset = self.GameObject.activeInHierarchy
+end
+
 function XUiGridSkyTowerMenu:RefreshFood(foodId)
+    self:ResetGridEnableAnimation()
     self.Id = foodId
     local workType = XMVCA.XSkyTower.WorkType.Food
     local unlock = self._Control:IsProductUnlock(workType, foodId)
@@ -25,6 +48,7 @@ function XUiGridSkyTowerMenu:RefreshFood(foodId)
 end
 
 function XUiGridSkyTowerMenu:RefreshIndent(indentId)
+    self:ResetGridEnableAnimation()
     self.Id = indentId
     local isFinish, isOnGoing, isLock = self._Control:IsFinish(indentId), false, false
     if not isFinish then

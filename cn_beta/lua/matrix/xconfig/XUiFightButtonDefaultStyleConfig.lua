@@ -26,7 +26,7 @@ function XUiFightButtonDefaultStyleConfig.SaveDefaultStyleById(id)
 end
 
 function XUiFightButtonDefaultStyleConfig.GetDefaultStyle()
-    return CS.UnityEngine.PlayerPrefs.GetString("CustomUI");
+    return HaruPlayerPrefs.GetString("CustomUI");
 end
 
 function XUiFightButtonDefaultStyleConfig.GetCurSchemeStyle()
@@ -34,5 +34,5 @@ function XUiFightButtonDefaultStyleConfig.GetCurSchemeStyle()
 end
 
 function XUiFightButtonDefaultStyleConfig.IsHaveCurSchemeStyle()
-    return CS.UnityEngine.PlayerPrefs.HasKey("CustomUI")
+    return HaruPlayerPrefs.HasKey("CustomUI")
 end

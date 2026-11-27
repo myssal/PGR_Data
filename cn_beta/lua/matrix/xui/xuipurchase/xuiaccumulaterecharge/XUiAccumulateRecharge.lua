@@ -1,6 +1,7 @@
 local XUiPanelAsset = require("XUi/XUiCommon/XUiPanelAsset")
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
-local XUiAccumulateRechargeGrid = require("XUi/XUiPurchase/XUiAccumulateRecharge/XUiAccumulateRechargeGrid")
+local XUiAccumulateRechargeRewardRow = require("XUi/XUiPurchase/XUiAccumulateRecharge/XUiAccumulateRechargeRewardRow")
+local XDynamicTableIrregular = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableIrregular")
 
 ---@class XUiAccumulateRecharge : XLuaUi
 ---@field BtnBack XUiComponent.XUiButton
@@ -14,16 +15,28 @@ local XUiAccumulateRechargeGrid = require("XUi/XUiPurchase/XUiAccumulateRecharge
 ---@field ImgLook UnityEngine.UI.Image
 ---@field ImgUnlook UnityEngine.UI.Image
 ---@field PanelRewardGroup UnityEngine.RectTransform
+---@field Reward UnityEngine.RectTransform 行预制：列表克隆一行的模板，本身不显示
 ---@field PanelAccumulate UnityEngine.RectTransform
 local XUiAccumulateRecharge = XLuaUiManager.Register(XLuaUi, "UiAccumulateRecharge")
 
 local TableInsert = table.insert
 local Pairs = pairs
 
+---动态列表的代理类型名：SetProxy 注册的名字与 GetProxyType 回报的名字必须一致
+local RewardRowProxyName = "XUiAccumulateRechargeRewardRow"
+
+---累充奖励列表的一行(列表项)数据
+---@class XUiAccumulateRechargeRewardData
+---@field Id number 累充档位配置 Id
+---@field State number 旧奖励领取状态，见 XPurchaseConfigs.PurchaseRewardAddState
+---@field ExtraState number 新奖励领取状态，见 XPurchaseConfigs.PurchaseRewardAddState
+
 function XUiAccumulateRecharge:Ctor()
     self._CurrentLookState = nil
-    ---@type XDynamicTableNormal
+    ---@type XDynamicTableNormal|XDynamicTableIrregular 按预制挂没挂不规则表组件二选一
     self._DynamicTable = nil
+    ---@type XUiAccumulateRechargeRewardData[]|nil 列表当前数据源(代理回调按下标取行数据，两种表通用)
+    self._RewardDataList = nil
     self._PayRewardIds = nil
     self._PayRewardExtraIds = nil
 end
@@ -35,9 +48,8 @@ function XUiAccumulateRecharge:OnAwake()
 
     self._CurrentLookState = XSaveTool.GetData(XPurchaseConfigs.LjczLookStateKey) or
         CS.XGame.ClientConfig:GetInt(XPurchaseConfigs.PurchaseLJCZDefaultLookStateKey)
-    self._DynamicTable = XDynamicTableNormal.New(self.PanelRewardGroup)
-    self._DynamicTable:SetProxy(XUiAccumulateRechargeGrid, self)
-    self._DynamicTable:SetDelegate(self)
+    
+    self:_InitDynamicTable()
     self:_RegisterButtonClicks()
 end
 
@@ -71,9 +83,40 @@ function XUiAccumulateRecharge:OnAccumulatedGeted()
     self:_RefreshDynamicTable()
 end
 
+--endregion
+
+--region 动态列表接口
+---列表节点挂好了不规则表组件就用不规则表(每行宽度可以不同)，没挂好就退回原来的固定表(格子尺寸固定)
+---两个表对外只当"能设数据源、能重载"的列表用，其余入口一样，所以少挂组件也只是行宽不同步，不会出错
+function XUiAccumulateRecharge:_InitDynamicTable()
+    --self.Reward 不能在这里 SetActiveEx(false)：行实例是挂在它下面的(报错路径 .../Content/Reward/Reward(Clone))，
+    --一关整行都 activeInHierarchy=false。显示与否由行内那三个规格子节点各自开关，父节点保持激活
+
+    if self:_HasIrregularTable() then
+        self._DynamicTable = XDynamicTableIrregular.New(self.PanelRewardGroup)
+        self._DynamicTable:SetProxy(RewardRowProxyName, XUiAccumulateRechargeRewardRow, self.Reward.gameObject, self)
+    else
+        self._DynamicTable = XDynamicTableNormal.New(self.PanelRewardGroup)
+        self._DynamicTable:SetProxy(XUiAccumulateRechargeRewardRow, self)
+    end
+
+    self._DynamicTable:SetDelegate(self)
+end
+
+---列表节点上有没有挂不规则表组件。不走 XDynamicTableIrregular.New 探测：它取不到组件时会报错刷日志
+function XUiAccumulateRecharge:_HasIrregularTable()
+    return self.PanelRewardGroup:GetComponent(typeof(CS.XDynamicTableIrregular)) ~= nil
+end
+
+---不规则表要求：回报下标对应的代理类型(本列表只有一种行，不看下标)
+function XUiAccumulateRecharge:GetProxyType()
+    return RewardRowProxyName
+end
+
+---两种表的事件名字和参数一致：按下标把行数据交给代理(行)去刷新
 function XUiAccumulateRecharge:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        local data = self._DynamicTable:GetData(index)
+        local data = self._RewardDataList and self._RewardDataList[index]
 
         grid:Refresh(data)
     end
@@ -116,14 +159,16 @@ function XUiAccumulateRecharge:_Refresh()
 end
 
 function XUiAccumulateRecharge:_RefreshDynamicTable()
+    ---@type XUiAccumulateRechargeRewardData[]
     local purchaseList = {}
     local purchaseCanGet = {}
     local purchaseGeted = {}
     local purchaseCanotGet = {}
 
-    for i, id in Pairs(self._PayRewardIds) do
+    for index, id in Pairs(self._PayRewardIds) do
         local state = XDataCenter.PurchaseManager.PurchaseAddRewardState(id)
         local extraState = XDataCenter.PurchaseManager.PurchaseAddExtraRewardState(id)
+        ---@type XUiAccumulateRechargeRewardData
         local rewardData = { Id = id, State = state, ExtraState = extraState }
 
         if state == XPurchaseConfigs.PurchaseRewardAddState.CanGet or
@@ -150,6 +195,7 @@ function XUiAccumulateRecharge:_RefreshDynamicTable()
         TableInsert(purchaseList, data)
     end
 
+    self._RewardDataList = purchaseList
     self._DynamicTable:SetDataSource(purchaseList)
     self._DynamicTable:ReloadDataASync(1)
 end

@@ -129,12 +129,19 @@ function XUiPanelAsset:BuyJump(index)
     --    return
     -- end
 
+    -- 加号下标必须有对应 item，缺行即配置错误（会让主界面黑卡/血清/螺母埋点静默不报），在此暴露不静默
+    local itemId = self.ItemIds[index]
+    if not itemId then
+        XLog.Error("[XUiPanelAsset] BuyJump 缺少 itemId，index=" .. tostring(index) .. " ItemIds 数量=" .. tostring(#self.ItemIds))
+        return
+    end
+
     if XLuaUiManager.IsUiShow("UiMain") then
-        if self.ItemIds[index] == XDataCenter.ItemManager.ItemId.FreeGem then
+        if itemId == XDataCenter.ItemManager.ItemId.FreeGem then
             XUiHelper.RecordBuriedSpotTypeLevelOne(XGlobalVar.BtnBuriedSpotTypeLevelOne.BtnUiMainBtnAddFreeGem)
-        elseif self.ItemIds[index] == XDataCenter.ItemManager.ItemId.ActionPoint then
+        elseif itemId == XDataCenter.ItemManager.ItemId.ActionPoint then
             XUiHelper.RecordBuriedSpotTypeLevelOne(XGlobalVar.BtnBuriedSpotTypeLevelOne.BtnUiMainBtnAddActionPoint)
-        elseif self.ItemIds[index] == XDataCenter.ItemManager.ItemId.Coin then
+        elseif itemId == XDataCenter.ItemManager.ItemId.Coin then
             XUiHelper.RecordBuriedSpotTypeLevelOne(XGlobalVar.BtnBuriedSpotTypeLevelOne.BtnUiMainBtnAddCoin)
         end
     end
@@ -144,37 +151,35 @@ function XUiPanelAsset:BuyJump(index)
         return
     end
 
-    if self.ItemIds[index] == XDataCenter.ItemManager.ItemId.FreeGem then
+    if itemId == XDataCenter.ItemManager.ItemId.FreeGem then
         XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.HK)
-    elseif self.ItemIds[index] == XDataCenter.ItemManager.ItemId.HongKa then
+    elseif itemId == XDataCenter.ItemManager.ItemId.HongKa then
         if XLuaUiManager.IsUiShow("UiMain") then
             XUiHelper.RecordBuriedSpotTypeLevelOne(XGlobalVar.BtnBuriedSpotTypeLevelOne.BtnUiMainBtnAddFreeGem)
         end
         XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.Pay)
-    elseif self.ItemIds[index] == XDataCenter.ItemManager.ItemId.DoubleTower then
+    elseif itemId == XDataCenter.ItemManager.ItemId.DoubleTower then
         -- 展示物品详情
-        local item = XDataCenter.ItemManager.GetItem(self.ItemIds[index])
+        local item = XDataCenter.ItemManager.GetItem(itemId)
         local data = {
-            Id = self.ItemIds[index],
+            Id = itemId,
             Count = item ~= nil and tostring(item.Count) or "0"
         }
         if self.QueryFunc then
             data = XTool.Clone(XGoodsCommonManager.GetGoodsShowParamsByTemplateId(itemId))
             data.IsTempItemData = true
             data.Count = self.QueryFunc(item) or data.Count
-            data.Description = XGoodsCommonManager.GetGoodsDescription(self.ItemIds[index])
-            data.WorldDesc = XGoodsCommonManager.GetGoodsWorldDesc(self.ItemIds[index])
+            data.Description = XGoodsCommonManager.GetGoodsDescription(itemId)
+            data.WorldDesc = XGoodsCommonManager.GetGoodsWorldDesc(itemId)
         end
         XLuaUiManager.Open("UiTip", data, self.HideSkipBtn)
-    elseif self.ItemIds[index] == XDataCenter.PivotCombatManager.GetActivityCoinId() or self.ItemIds[index] ==
-        XDataCenter.ItemManager.ItemId.SkillPoint or self.ItemIds[index] == XMazeConfig.GetTicketItemId() then
-        local id = self.ItemIds[index]
-        XLuaUiManager.Open("UiTip", id)
-    elseif not XDataCenter.ItemManager.GetBuyAssetTemplate(self.ItemIds[index], 1, true) then -- 没有购买数据的话就打开详情
-        local id = self.ItemIds[index]
-        XLuaUiManager.Open("UiTip", id)
+    elseif itemId == XDataCenter.PivotCombatManager.GetActivityCoinId() or itemId ==
+        XDataCenter.ItemManager.ItemId.SkillPoint or itemId == XMazeConfig.GetTicketItemId() then
+        XLuaUiManager.Open("UiTip", itemId)
+    elseif not XDataCenter.ItemManager.GetBuyAssetTemplate(itemId, 1, true) then -- 没有购买数据的话就打开详情
+        XLuaUiManager.Open("UiTip", itemId)
     else
-        XUiManager.OpenBuyAssetPanel(self.ItemIds[index])
+        XUiManager.OpenBuyAssetPanel(itemId)
     end
 end
 

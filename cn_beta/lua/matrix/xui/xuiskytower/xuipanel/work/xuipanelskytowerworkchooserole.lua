@@ -98,4 +98,8 @@ function XUiPanelSkyTowerWorkChooseRole:OnBtnConfirmClick()
 end
 --endregion
 
+function XUiPanelSkyTowerWorkChooseRole:SelectCharacterId()
+    return self._SelectCharacterId
+end
+
 return XUiPanelSkyTowerWorkChooseRole

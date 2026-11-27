@@ -348,6 +348,12 @@ function XPlotExhibitionAgency:GetProgressByStoryConfig(storyConfig)
         return XMVCA.XMainLine2:GetMainProgress(chapterId)
     end
 
+    --大世界主线
+    if chapterType == XEnumConst.FuBen.ChapterType.MainLineBW then
+        local mainId = chapterId
+        return XMVCA.XMainLineBW:GetMainProgress(mainId)
+    end
+
     --肉鸽玩法（不参与计算，返回0）
     if chapterType == XEnumConst.FuBen.ChapterType.Theatre then
         return 0, 0

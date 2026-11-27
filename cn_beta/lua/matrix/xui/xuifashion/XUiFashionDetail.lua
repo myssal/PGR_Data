@@ -5,6 +5,7 @@ local CSXTextManagerGetText = CS.XTextManager.GetText
 local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
 local XUiPanelLackResources = require("XUi/XUiSubPackage/XUiPanel/XUiPanelLackResources")
 local XUiFashionColor = require("XUi/XUiFashion/Panel/XUiFashionColor")
+local XUiPanelFashionCardList = require("XUi/XUiFashion/Panel/XUiPanelFashionCardList")
 local XFashionControl = require("XModule/XFashion/XFashionControl")
 local CameraIndex = {
     Normal = 1,
@@ -19,12 +20,12 @@ local ViewType = {
     Weapon = 2,
 }
 
+local panelInfoListHeight = {
+    Short = 255,
+    Long = 320,
+}
+
 local TitleName = {
-    Title = {
-        [ViewType.FashionGroup] = CSXTextManagerGetText("FashionDetailGroupSalesTitle1"),
-        [ViewType.Character] = CSXTextManagerGetText("UiFashionDetailTitleCharacter"),
-        [ViewType.Weapon] = CSXTextManagerGetText("UiFashionDetailTitleWeapon"),
-    },
     TipTitle = {
         [ViewType.FashionGroup] = CSXTextManagerGetText("FashionDetailGroupSalesTitle2"),
         [ViewType.Character] = CSXTextManagerGetText("UiFashionDetailTipTitleCharacter"),
@@ -59,6 +60,7 @@ function XUiFashionDetail:OnAwake()
 end
 
 ---@param buyData XPurchaseBuyData 礼包购买数据契约，定义见 XPurchaseConfigs
+---@param isSpecialDetail boolean 是否从特殊入口打开，目前为通行证和涂装墙
 function XUiFashionDetail:OnStart(
     fashionId,
     fashionType,
@@ -67,7 +69,10 @@ function XUiFashionDetail:OnStart(
     isNeedCD,
     customWeaponFashionId,
     customDesc,
-    customAssetItemIds)
+    customAssetItemIds,
+    fashionCardListData,
+    isReplaceCurrentUi,
+    isSpecialDetail)
 
     -- 初始化资源栏
     self._ShowAssetsItemIds = customAssetItemIds or { XDataCenter.ItemManager.ItemId.FreeGem, XDataCenter.ItemManager.ItemId.ActionPoint, XDataCenter.ItemManager.ItemId.Coin }
@@ -88,6 +93,16 @@ function XUiFashionDetail:OnStart(
     end
     self.IsWeaponFashion = self.FashionType == FashionType.Weapon
     self.BuyData = buyData
+    self._IsReplaceCurrentUi = isReplaceCurrentUi
+    self.IsSpecialDetail = isSpecialDetail or false
+    self.SpecialGrid.gameObject:SetActiveEx(self.IsSpecialDetail)
+    self.PanelGrid.gameObject:SetActiveEx(not self.IsSpecialDetail)
+    self._FashionCardListData = fashionCardListData
+    if fashionCardListData and not self.IsSpecialDetail then  -- 海报列表实例化
+        self.PanelFashionCardList = XUiPanelFashionCardList.New(self.PanelFashionList, self, fashionCardListData, fashionId)
+    else
+        self.PanelFashionList.gameObject:SetActiveEx(false)
+    end
     self.IsShowFashionIconWithoutGift = isShowFashionIconWithoutGift
     
     self.CustomDesc = customDesc
@@ -130,22 +145,12 @@ function XUiFashionDetail:OnStart(
     --else
     --    self.FashionColorPanel:Refresh(fashionId)
     --end
-    self:RefreshFashionDot(fashionId)
+    self:_PlayEnterAnimation()
 end
 
-function XUiFashionDetail:RefreshFashionDot(fashionId)
-    --if self.IsWeaponFashion or self.FashionType == FashionType.Color then
-        self.FashionDot.gameObject:SetActiveEx(false)
-    --    return
-    --end
-    --local fashionTemplate = XFashionConfigs.GetFashionTemplate(fashionId)
-    --local colorHex = fashionTemplate and fashionTemplate.FashionColorHex
-    --if string.IsNilOrEmpty(colorHex) then
-    --    self.FashionDot.gameObject:SetActiveEx(false)
-    --    return
-    --end
-    --self.FashionDot.gameObject:SetActiveEx(true)
-    --self.ImgColour.color = XUiHelper.Hexcolor2Color(string.sub(colorHex, 2, #colorHex))
+function XUiFashionDetail:_PlayEnterAnimation()
+    local animName = self._IsReplaceCurrentUi and "Qiehuan" or "AnimEnable1"
+    self:PlayAnimation(animName)
 end
 
 function XUiFashionDetail:OnEnable()
@@ -194,6 +199,11 @@ function XUiFashionDetail:OnDisable()
     CS.XGraphicManager.UseUiLightDir = false
 end
 
+function XUiFashionDetail:OnRelease()
+    XUIEventBind.RemoveEventListener(XEventId.EVENT_LB_UPDATE, self.OnNotify, self)
+    XUIEventBind.RemoveEventListener(XEventId.EVENT_SHOP_BUY_SUCCESS, self.OnNotify, self)
+end
+
 function XUiFashionDetail:OnGetLuaEvents()
     return {
         XEventId.EVENT_LB_UPDATE,
@@ -228,6 +238,7 @@ end
 
 function XUiFashionDetail:InitBuyData()
     self.BtnBuy.gameObject:SetActiveEx(false)
+    self.BtnBuy2.gameObject:SetActiveEx(false)
     self.BtnWear.gameObject:SetActiveEx(false)
     self.BtnRandomWear.gameObject:SetActiveEx(false)
     -- HideBuyBtn为外界自定义追加字段
@@ -241,10 +252,17 @@ function XUiFashionDetail:InitBuyData()
     self:ShowBuyButton()
     self:UpdatePanelInformation()
     
-    local itemIcon = self.BuyData.ItemIcon
+    -- 设置购买按钮文本及Icon
+    local itemIcon = self:_GetBuyDataByIndex(1)
     self.RawImageConsume.gameObject:SetActiveEx(not string.IsNilOrEmpty(itemIcon))
     if not string.IsNilOrEmpty(itemIcon) then
         self.RawImageConsume:SetRawImage(itemIcon)
+    end
+    local hasSecondPurchaseOption = self:_GetPurchaseOptionCount() > 1
+    local itemIcon2 = hasSecondPurchaseOption and self:_GetBuyDataByIndex(2) or nil
+    self.RawImageConsume2.gameObject:SetActiveEx(hasSecondPurchaseOption and not string.IsNilOrEmpty(itemIcon2))
+    if hasSecondPurchaseOption and not string.IsNilOrEmpty(itemIcon2) then
+        self.RawImageConsume2:SetRawImage(itemIcon2)
     end
     self.TxtLimitBuy.text = self.BuyData.LimitText or ""
     self:ShowBuyPrice()
@@ -293,8 +311,6 @@ function XUiFashionDetail:InitPriceHandler()
 end
 
 function XUiFashionDetail:ShowBuyPrice()
-    local isMoneyEnough = self:_CheckBuyEnough()
-    
     if self.IsEnableGroupSales then
         local dataDict = {}
         local gainType = self.FashionGroup.GainType
@@ -314,19 +330,38 @@ function XUiFashionDetail:ShowBuyPrice()
         end
         local totalPrice = self._PriceHandlers.TotalPrice[gainType](datas)
         local realPrice = self._PriceHandlers.RealPrice[gainType](datas)
+        local consumeId
+        if gainType == XEnumConst.FashionSuit.GainType.Shop then
+            local goodsData = next(datas)
+            consumeId = goodsData.ConsumeList[1].Id
+        else
+            consumeId = datas[1].ConsumeId
+        end
+        local isMoneyEnough = not XTool.IsNumberValidEx(realPrice)
+                or not XTool.IsNumberValidEx(consumeId)
+                or XDataCenter.ItemManager.GetCount(consumeId) >= realPrice
 
         local readCountStr = isMoneyEnough and tostring(realPrice) or XUiHelper.GetText("PurchaseFashionDetailCoinNotEnough", realPrice)
 
         self.BtnBuy:SetNameByGroup(0, readCountStr)
         self.BtnBuy:SetNameByGroup(1, totalPrice)
-        self.BtnBuy:ActiveTextByGroup(1, XTool.IsNumberValid(totalPrice))
+        self.BtnBuy:ActiveTextByGroup(1, XTool.IsNumberValid(totalPrice) and realPrice < totalPrice)
     else
-        local readCountStr = isMoneyEnough and tostring(self.BuyData.ItemCount) or XUiHelper.GetText("PurchaseFashionDetailCoinNotEnough", self.BuyData.ItemCount)
-        
-        self.BtnBuy:SetNameByGroup(0, readCountStr)
-        self.BtnBuy:SetNameByGroup(1, self.BuyData.OriginCount or "")
-        self.BtnBuy:ActiveTextByGroup(1, self.BuyData.OriginCount)
+        self:_RefreshBuyPrice(1, self.BtnBuy)
+        if self:_GetPurchaseOptionCount() > 1 then
+            self:_RefreshBuyPrice(2, self.BtnBuy2)
+        end
     end
+end
+
+function XUiFashionDetail:_RefreshBuyPrice(index, button)
+    local _, itemCount, _, originCount = self:_GetBuyDataByIndex(index)
+    local isMoneyEnough = self:_CheckBuyEnough(index)
+    local readCountStr = isMoneyEnough and tostring(itemCount) or XUiHelper.GetText("PurchaseFashionDetailCoinNotEnough", itemCount)
+
+    button:SetNameByGroup(0, readCountStr)
+    button:SetNameByGroup(1, originCount or "")
+    button:ActiveTextByGroup(1, originCount)
 end
 
 --- 购买货币数量变化时，仅刷新购买价格的充足性显示（轻量，不重载模型/不重建界面）
@@ -343,7 +378,11 @@ end
 function XUiFashionDetail:_AddConsumeCountListener()
     self:_RemoveConsumeCountListener()   -- 先移除防重复叠加
     local consumeId = self.BuyData and self.BuyData.ConsumeId
-    if not XTool.IsNumberValidEx(consumeId) then return end
+    if self:_IsMultipleType() then
+        if XTool.IsTableEmpty(consumeId) then return end
+    elseif not XTool.IsNumberValidEx(consumeId) then
+        return
+    end
     XDataCenter.ItemManager.AddCountUpdateListener(consumeId, handler(self, self._OnConsumeCountChanged), self.BtnBuy)
 end
 
@@ -400,6 +439,7 @@ function XUiFashionDetail:ShowBuyButton()
                     self.FashionId)
 
                 self.BtnBuy.gameObject:SetActiveEx(not hasThisFashionColor)
+                self.BtnBuy2.gameObject:SetActiveEx(not hasThisFashionColor and self:_GetPurchaseOptionCount() > 1)
                 return
             else
                 isWear = XMVCA.XFashionSuit:IsDressed(self.FashionId, nil, self.CharacterId)
@@ -423,13 +463,18 @@ function XUiFashionDetail:ShowBuyButton()
             self.BtnRandomWear.gameObject:SetActiveEx(true)
             self.BtnRandomWear:SetDisable(isRandom, not isRandom)
         else
+            local wearTextKey = self.IsEnableGroupSales and "FashionDetailSuitWear" or "FashionDetailWear"
+            self.BtnWear:SetName(XUiHelper.GetText(wearTextKey))
             self.BtnWear.gameObject:SetActiveEx(true)
             self.BtnWear:SetDisable(isWear, not isWear)
         end
 
         self.BtnBuy.gameObject:SetActiveEx(false)
+        self.BtnBuy2.gameObject:SetActiveEx(false)
     else
         self.BtnBuy.gameObject:SetActiveEx(true)
+        -- 如果勾上了套装购买，屏蔽buy2按钮，套装一定是虹卡购买（暂时），不可能存在设计图购买的途径
+        self.BtnBuy2.gameObject:SetActiveEx(not self.IsEnableGroupSales and self:_GetPurchaseOptionCount() > 1)
     end
 end
 
@@ -479,7 +524,8 @@ function XUiFashionDetail:OnBtnLensIn()
 end
 
 function XUiFashionDetail:AutoAddListener()
-    self.BtnBuy:AddEventListener(handler(self, self.OnBtnBuyClick))
+    self.BtnBuy:AddEventListener(function() self:OnBtnBuyClick(1) end)
+    self.BtnBuy2:AddEventListener(function() self:OnBtnBuyClick(2) end)
     self.BtnBack:AddEventListener(handler(self, self.OnBtnBackClick))
     self.BtnMainUi:AddEventListener(handler(self, self.OnBtnMainUiClick))
     self.BtnGouxuan:AddEventListener(handler(self, self.OnBtnShowWeaponFashion))
@@ -495,6 +541,10 @@ end
 
 function XUiFashionDetail:SetDetailData()
     local goodIdList = self:_GetRewardDataList()
+    local gridItem = self.IsSpecialDetail and self.SpecialGridItem or self.GridItem
+    local rewardGoodList = self.IsSpecialDetail and self.SpecialRewardGoodList or self.RewordGoodList
+    local gridGoodItem = self.IsSpecialDetail and self.SpecialGridGoodItem or self.GridGoodItem
+    local title = self.IsSpecialDetail and self.SpecialTitle or self.Title
 
     local id = self.FashionId
 
@@ -504,10 +554,10 @@ function XUiFashionDetail:SetDetailData()
         local icon = XMVCA.XFashion:GetFashionColorIcon(id)
         local originalFashionId = XMVCA.XFashion:GetFashionColorOriginalFashionId(id)
         local isHave = XTool.IsNumberValid(originalFashionId) and XMVCA.XFashion:IsFashionColorHas(originalFashionId, id)
-        self.GridItem.gameObject:SetActiveEx(true)
-        self.RewordGoodList.gameObject:SetActiveEx(false)
+        gridItem.gameObject:SetActiveEx(true)
+        rewardGoodList.gameObject:SetActiveEx(false)
         if not self.GridItemObj then
-            self.GridItemObj = XUiGridCommon.New(self, self.GridItem)
+            self.GridItemObj = XUiGridCommon.New(self, gridItem)
         end
         self.GridItemObj:ResetUi()
         self.GridItemObj:ShowIcon(icon)
@@ -515,22 +565,22 @@ function XUiFashionDetail:SetDetailData()
         self.GridItemObj:SetUiActive(self.GridItemObj.TxtIsHave, isHave)
         self.GridItemObj:SetUiActive(self.GridItemObj.ImgIsHave, isHave)
     elseif not XTool.IsTableEmpty(goodIdList) and not self.IsShowFashionIconWithoutGift then
-        self.GridItem.gameObject:SetActiveEx(false)
-        self.RewordGoodList.gameObject:SetActiveEx(true)
-        self.GridGoodItem.gameObject:SetActiveEx(false)
-        self.DynamicTable = XDynamicTableNormal.New(self.RewordGoodList)
+        gridItem.gameObject:SetActiveEx(false)
+        rewardGoodList.gameObject:SetActiveEx(true)
+        gridGoodItem.gameObject:SetActiveEx(false)
+        self.DynamicTable = XDynamicTableNormal.New(rewardGoodList)
         self.DynamicTable:SetProxy(XUiGridCommon)
         self.DynamicTable:SetDelegate(self)
         self.DynamicTable:SetDataSource(goodIdList)
         self.DynamicTable:ReloadDataASync(1)
-        self.Title.text = CS.XTextManager.GetText("SpecialFashionShopGiftTitle")
+        title.text = CS.XTextManager.GetText("SpecialFashionShopGiftTitle")
         self.BtnClick.gameObject:SetActiveEx(true)
     else
-        self.GridItem.gameObject:SetActiveEx(true)
-        self.RewordGoodList.gameObject:SetActiveEx(false)
+        gridItem.gameObject:SetActiveEx(true)
+        rewardGoodList.gameObject:SetActiveEx(false)
         if not self.GridItemObj then
             ---@type XUiGridCommon
-            self.GridItemObj = XUiGridCommon.New(self, self.GridItem)
+            self.GridItemObj = XUiGridCommon.New(self, gridItem)
         end
         self.GridItemObj:Refresh(goodIdList, { Disable = true })
         self.GridItemObj:SetUiActive(self.GridItemObj.ImgIsHave, self.GridItemObj.TxtHave.gameObject.activeSelf)
@@ -569,7 +619,8 @@ function XUiFashionDetail:OnDynamicTableEvent(event, index, grid)
         end
         -- 已拥有图标显示
         -- 涂装子道具随绑定涂装的拥有而显示已拥有状态
-        if (gridData.IsSubItem and self.IsHaveFashion) or (self.BuyData and self.BuyData.ItemCount == 0) then
+        local _, itemCount = self:_GetBuyDataByIndex(self.BuyData and self.BuyData.CurrencyIndex or 1)
+        if (gridData.IsSubItem and self.IsHaveFashion) or itemCount == 0 then
             grid:SetUiActive(grid.TxtHave, true)
         end
         grid:SetUiActive(grid.ImgIsHave, grid.TxtHave.gameObject.activeSelf)
@@ -596,19 +647,14 @@ function XUiFashionDetail:UpdateCharacterModel()
     elseif self.IsEnableGroupSales then
         weaponFashionId = self.FashionGroup.WeaponFashionId
     end
-
-    self.TxtTitle.text = TitleName.Title[self.IsEnableGroupSales and ViewType.FashionGroup or ViewType.Character]
+    
     self.TxtTipTitle.text = TitleName.TipTitle[self.IsEnableGroupSales and ViewType.FashionGroup or ViewType.Character]
     self.TxtFashionName.text = template.Name
     self.PanelWeapon.gameObject:SetActiveEx(false)
     self.RoleModelPanel.GameObject:SetActiveEx(true)
     self.PanelBtnLens.gameObject:SetActiveEx(true)
     self.RoleModelPanel:UpdateCharacterResModel(template.ResourcesId, template.CharacterId, XModelManager.MODEL_UINAME.XUiFashionDetail, self.OnDragModel, nil, weaponFashionId)
-
-    if XTool.DebugIsShowItemIdOnUi() then
-        self.TxtTitle.text = self.TxtTitle.text .. string.format("(Id:%s)", template.Id)
-        self.TxtTitle.transform:SetSizeWithCurrentAnchors(CS.UnityEngine.RectTransform.Axis.Horizontal, 800)
-    end
+    
 end
 
 function XUiFashionDetail:UpdateWeaponModel()
@@ -616,8 +662,7 @@ function XUiFashionDetail:UpdateWeaponModel()
     local uiName = XModelManager.MODEL_UINAME.XUiFashionDetail
     local modelConfig = XDataCenter.WeaponFashionManager.GetWeaponModelCfg(weaponFashionId, nil, uiName)
     local fashionName = XDataCenter.WeaponFashionManager.GetWeaponFashionName(weaponFashionId)
-
-    self.TxtTitle.text = TitleName.Title[self.IsEnableGroupSales and ViewType.FashionGroup or ViewType.Weapon]
+    
     self.TxtTipTitle.text = TitleName.TipTitle[self.IsEnableGroupSales and ViewType.FashionGroup or ViewType.Weapon]
     self.TxtFashionName.text = fashionName
     self.RoleModelPanel.GameObject:SetActiveEx(false)
@@ -634,27 +679,13 @@ function XUiFashionDetail:UpdateWeaponModel()
     else
         XModelManager.LoadWeaponModel(modelConfig.ModelId, self.PanelWeapon, modelConfig.TransformConfig, uiName, nil, { gameObject = self.GameObject, IsDragRotation = true }, self.PanelDrag)
     end
-
-    if XTool.DebugIsShowItemIdOnUi() then
-        local itemId
-        if self.BuyData and self.BuyData.CurRewardGoods then
-            itemId = self.BuyData.CurRewardGoods.TemplateId
-        end
-        if itemId then
-            self.TxtTitle.text = self.TxtTitle.text .. string.format("(Id:%s, Item:%s)", self.FashionId, itemId)
-            self.TxtTitle.transform:SetSizeWithCurrentAnchors(CS.UnityEngine.RectTransform.Axis.Horizontal, 1500)
-        else
-            self.TxtTitle.text = self.TxtTitle.text .. string.format("(Id:%s)", self.FashionId)
-            self.TxtTitle.transform:SetSizeWithCurrentAnchors(CS.UnityEngine.RectTransform.Axis.Horizontal, 800)
-        end
-    end
+    
 end
 
 function XUiFashionDetail:UpdateFashionColorModel()
     local colorName = XUiHelper.ConvertLineBreakSymbol(XMVCA.XFashion:GetFashionColorNameVertical(self.FashionId))
     local resId = XMVCA.XFashion:GetFashionColorResourcesId(self.FashionId)
-
-    self.TxtTitle.text = TitleName.Title[ViewType.Character]
+    
     self.TxtTipTitle.text = TitleName.TipTitle[ViewType.Character]
     self.TxtFashionName.text = colorName
     self.PanelWeapon.gameObject:SetActiveEx(false)
@@ -702,15 +733,12 @@ function XUiFashionDetail:OnBeforeBtnBuyClick(cb)
     end
 
     -- 构建viewmodel
-
     ---@type CoatingBuyTipsViewModel
     local viewModel
     if self.IsEnableGroupSales and self.FashionGroup.GainType == XEnumConst.FashionSuit.GainType.Purchase then
         -- 套装分支（Purchase gainType）：对齐套装购买界面 XUiPanelFashionSuitPurchase:GetPrice / OnBuyBefore。
         -- 价格/原价/货币/EndTime 全部取套装口径（首件礼包），不再用单件 BuyData。
         -- 首件取法与 XFashionSuitAgency:PurchaseBuyFashionGroup 一致：packageItems[1]。
-        -- Shop gainType 套装暂未接入套装数据（回退单件 viewModel，保留原双弹窗行为），
-        -- 待确认 shop 组合经本界面可达性后单独补齐。
         local dict = XMVCA.XFashionSuit:GetGroupNeedToBuyInfo(self.FashionGroup.Id)
         local packageItems = {}
         for _, params in pairs(dict) do
@@ -739,15 +767,45 @@ function XUiFashionDetail:OnBeforeBtnBuyClick(cb)
             IsTimeLimit = XTool.IsNumberValid(endTime),
             IsHideWorldDesc = isHideWorldDesc,
         }
+    elseif self.IsEnableGroupSales and self.FashionGroup.GainType == XEnumConst.FashionSuit.GainType.Shop then
+        local dict = XMVCA.XFashionSuit:GetGroupNeedToBuyInfo(self.FashionGroup.Id)
+        local goodsDataDict = {}
+        for _, params in pairs(dict) do
+            local goodsData = XShopManager.GetShopGoodsInfo(params[1], params[2])
+            if goodsData then
+                goodsDataDict[goodsData] = params[1]
+            end
+        end
+        if XTool.IsTableEmpty(goodsDataDict) then
+            XLog.Error(string.format("套装购买数据不存在或已全部拥有：%s", self.FashionGroup.Id))
+            return
+        end
+        local goodsData = next(goodsDataDict)
+        local originCost = XMVCA.XFashionSuit:GoodsConsumeCount(goodsDataDict)
+        local realCost = XMVCA.XFashionSuit:GetRealGoodsPriceWithDiscount(goodsDataDict)
+        viewModel = {
+            Title = self.TxtFashionName.text,
+            SubTitle = self.Desc.text,
+            DetailDesc = self.WorldDesc.text,
+            RewardDataList = self.RewardDataList,
+            RealCost = realCost,
+            OriginCost = realCost < originCost and originCost or nil,
+            ItemId = goodsData.ConsumeList[1].Id,
+            AssetsItemIds = self._ShowAssetsItemIds,
+            EndTime = goodsData.SelloutTime,
+            IsTimeLimit = XTool.IsNumberValid(goodsData.SelloutTime),
+            IsHideWorldDesc = isHideWorldDesc,
+        }
     else
+        local _, itemCount, consumeId, originCount = self:_GetBuyDataByIndex(self.BuyData.CurrencyIndex)
         viewModel = {
             Title = self.TxtFashionName.text, -- 和UI文本一致即可
             SubTitle = self.Desc.text, -- 和UI文本一致即可
             DetailDesc = self.WorldDesc.text, -- 和UI文本一致即可
             RewardDataList = self.RewardDataList,
-            RealCost = self.BuyData.ItemCount,
-            OriginCost = self.BuyData.OriginCount,
-            ItemId = self.BuyData.ConsumeId,
+            RealCost = itemCount,
+            OriginCost = originCount,
+            ItemId = consumeId,
             AssetsItemIds = self._ShowAssetsItemIds,
             EndTime = self.BuyData.EndTime,
             IsTimeLimit = XTool.IsNumberValid(self.BuyData.EndTime),
@@ -805,9 +863,8 @@ function XUiFashionDetail:GetSceneUrl(isDefault)
 end
 
 --- 判断当前是否足够资源购买，参数依赖外部传参
-function XUiFashionDetail:_CheckBuyEnough()
-    local consumeId = self.BuyData.ConsumeId
-    local consumeNeedCount = self.BuyData.ItemCount
+function XUiFashionDetail:_CheckBuyEnough(index)
+    local _, consumeNeedCount, consumeId = self:_GetBuyDataByIndex(index or self.BuyData.CurrencyIndex)
 
     if not XTool.IsNumberValidEx(consumeNeedCount) or not XTool.IsNumberValidEx(consumeId) then
         -- 参数不充分默认足够
@@ -838,7 +895,11 @@ function XUiFashionDetail:OnBtnShowWeaponFashion()
     self:UpdateCharacterModel()
 end
 
-function XUiFashionDetail:OnBtnBuyClick()
+function XUiFashionDetail:OnBtnBuyClick(currencyIndex)
+    if self:_IsMultipleType() then
+        self.BuyData.CurrencyIndex = currencyIndex
+    end
+
     -- v1.28 采购优化 记录时间, 判断是否拦截
     if self.IsNeedCD then
         if self.LastBuyTime and CS.UnityEngine.Time.realtimeSinceStartup - self.LastBuyTime > PurchaseBuyPayCD then
@@ -848,6 +909,33 @@ function XUiFashionDetail:OnBtnBuyClick()
     else
         self:OnBeforeBtnBuyClick(handler(self, self.ShowBuyPopup))
     end
+end
+
+function XUiFashionDetail:_IsMultipleType()  -- 通过商店打开的detail
+    return self.BuyData and self.BuyData.IsMultipleType
+end
+
+function XUiFashionDetail:_GetPurchaseOptionCount()
+    if self:_IsMultipleType() then
+        return #self.BuyData.GoodsIds
+    end
+
+    return 1
+end
+
+function XUiFashionDetail:_GetBuyDataByIndex(index)
+    if self:_IsMultipleType() then
+        index = index or 1
+        return self.BuyData.ItemIcon[index],
+                self.BuyData.ItemCount[index],
+                self.BuyData.ConsumeId[index],
+                self.BuyData.OriginCount[index]
+    end
+
+    return self.BuyData and self.BuyData.ItemIcon,
+            self.BuyData and self.BuyData.ItemCount,
+            self.BuyData and self.BuyData.ConsumeId,
+            self.BuyData and self.BuyData.OriginCount
 end
 
 --endregion
@@ -860,9 +948,13 @@ end
 --endregion
 
 --region 成套购买（武器涂装+角色涂装）
-
+-- 成套购买会去读FashionGroup表，Detail的显示套装购买按钮会依赖此表
 function XUiFashionDetail:InitGroupSales()
     local isVisible = XMVCA.XFashionSuit:IsAllowGroupSales(self.FashionId) and not self._HideGroupSales
+    -- 如果海报列表中勾上了套装购买，那么滑动到其他的套装涂装，套装购买依然勾上
+    if self._FashionCardListData then
+        self.IsEnableGroupSales = isVisible and self._FashionCardListData.IsEnableGroupSales == true
+    end
     if isVisible then
         self.FashionGroup = XMVCA.XFashionSuit:GetFashionGroupByFashionId(self.FashionId)
         if not self.FashionGroup then
@@ -873,7 +965,14 @@ function XUiFashionDetail:InitGroupSales()
         end
     end
     self.BtnBuySuit.gameObject:SetActiveEx(isVisible)
+    self.PanelInfoList.transform:SetSizeWithCurrentAnchors(
+            CS.UnityEngine.RectTransform.Axis.Vertical,
+            isVisible and panelInfoListHeight.Short or panelInfoListHeight.Long)
     self.BtnBuySuit:SetButtonState(self.IsEnableGroupSales and XUiButtonState.Select or XUiButtonState.Normal)
+    -- 刷新海报列表每一个Card的套装标签，勾上套装购买后侧边会显示套装标签
+    if self.PanelFashionCardList and self.PanelFashionCardList.RefreshGroupSalesState then
+        self.PanelFashionCardList:RefreshGroupSalesState(self._FashionCardListData.IsEnableGroupSales)
+    end
 end
 
 ---角色涂装Id、武器涂装Id
@@ -893,6 +992,9 @@ end
 
 function XUiFashionDetail:OnBtnBuySuitClick()
     self.IsEnableGroupSales = self.BtnBuySuit.ButtonState == CS.UiButtonState.Select
+    if self.PanelFashionCardList and self.PanelFashionCardList.RefreshGroupSalesState then
+        self.PanelFashionCardList:RefreshGroupSalesState(self.IsEnableGroupSales)  -- 刷新海报列表的套装标签
+    end
     self:InitBuyData()
     -- 注意：货币监听在 OnEnable 时按当时的 BuyData.ConsumeId 注册，此处切换成套/单件后未重注册。
     -- 若成套购买与单件购买使用不同 ConsumeId，切换后停留期间该币种变动不会实时刷新购买按钮

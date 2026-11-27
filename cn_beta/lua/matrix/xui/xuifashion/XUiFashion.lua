@@ -41,6 +41,7 @@ local XUiFashion = XLuaUiManager.Register(XLuaUi, "UiFashion")
 function XUiFashion:OnAwake()
     self.ExpiredRefreshNameList = {}
     self.OpenPreviewDict = {}
+    self._Widget = nil
     self:InitBaseView()
     self:InitFashionPanels()
     self:InitTagGroup()
@@ -220,6 +221,10 @@ function XUiFashion:OnDisable()
     XEventManager.RemoveEventListener(XEventId.EVENT_RES_COMPLETE, self.OnFashionDownloadComplete, self)
 end
 
+function XUiFashion:OnDestroy()
+    self:ReleaseWidget()
+end
+
 function XUiFashion:OnGetEvents()
     return { XEventId.EVENT_FASHION_WEAPON_EXPIRED_REFRESH }
 end
@@ -273,7 +278,10 @@ end
 
 function XUiFashion:OnClickTabCallBack(tabIndex)
     LastSelectedTabIndex = tabIndex
+    self:HideWidget()
     if tabIndex ~= BtnTabIndex.Character and self.LeftBottomPanel then
+        self.PanelBtnHulu.gameObject:SetActiveEx(false)
+        self.PanelHuluSkillNumTips.gameObject:SetActiveEx(false)
         self.LeftBottomPanel:OnSelectCharacterFashion(nil)
     end
     self:OnSelectCharacter(self.CharacterId or self.DefaultCharacterId)
@@ -498,6 +506,7 @@ function XUiFashion:UpdateHeadPortraitList(refresh)
 end
 
 function XUiFashion:OnSelectCharacterFashion(fashionId, grid)
+    self:HideWidget()
     self.CurFashionId = fashionId
     self.CurSelectFashionId = fashionId
     self.LeftBottomPanel:OnSelectCharacterFashion(fashionId)
@@ -508,6 +517,7 @@ function XUiFashion:OnSelectCharacterFashion(fashionId, grid)
         self:UpdateCamera(CameraIndex.Normal)
         self:UpdateButtonState()
         self:CheckAndUpdateLackResourcesPanel()
+        self:UpdateWidgetPanel()
         return
     end
 
@@ -523,6 +533,7 @@ function XUiFashion:OnSelectCharacterFashion(fashionId, grid)
     end
 
     self:CheckAndUpdateLackResourcesPanel()
+    self:UpdateWidgetPanel()
 end
 
 function XUiFashion:UpdateSceneAndModel()
@@ -832,7 +843,10 @@ function XUiFashion:UpdateHeadPortraitButtonState()
     local str = template.Name
     if self.HeadInfo.HeadFashionType == XFashionConfigs.HeadPortraitType.Liberation then
         str = CS.XTextManager.GetText("FashionHeadLiberation")
+    elseif self.HeadInfo.HeadFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
+        str = CS.XTextManager.GetText("FashionHeadEvolutionDynamic")
     end
+    
     self.TxtFashionName.text = str
     self:UpdateBlackName()
     self.LeftBottomPanel:UpdateHeadPortraitButtonState()
@@ -855,6 +869,9 @@ function XUiFashion:AutoAddListener()
     end
     self.BtnSwitch.CallBack = function()
         self:OnSwitchWeaponViewType()
+    end
+    self.BtnHulu.CallBack = function()
+        self:OnBtnWidgetClick()
     end
     XUiHelper.RegisterSliderChangeEvent(self, self.SliderCharacter, self.OnSliderCharacterChanged)
     self.BtnPreviewSuit:AddEventListener(handler(self, self.OnBtnPreviewSuitClick))
@@ -1063,6 +1080,163 @@ function XUiFashion:InitSceneRoot()
     self:OnSliderCharacterChanged()
 end
 
+function XUiFashion:UpdateWidgetPanel()
+    local accessoryConfigs = XDataCenter.FashionManager.GetFashionAccessoryConfigsByFashionId(self.CurFashionId)
+    local accessoryConfig = accessoryConfigs[1]
+    self._CurrentFashionAccessoryConfig = accessoryConfig -- 目前只有冰毛黑卡涂装有这个配置
+
+    local isShow = accessoryConfig ~= nil
+    self.PanelBtnHulu.gameObject:SetActiveEx(isShow)
+    self.PanelHuluSkillNumTips.gameObject:SetActiveEx(false)
+    if not isShow then
+        return
+    end
+
+    local shortName = accessoryConfig.ShortName
+    if string.IsNilOrEmpty(shortName) then
+        shortName = accessoryConfig.Name
+    end
+    self.BtnHulu:SetNameByGroup(0, shortName or "")
+
+    local skillTimes = XDataCenter.FashionManager.GetSkillTimes(self.CurFashionId)
+    local isOwned = XDataCenter.FashionManager.CheckHasFashion(self.CurFashionId)
+    local tipKey = isOwned and "UiFashionHuluOwnedTip" or "UiFashionHuluUnownedTip"
+    self.TxtGetTip.text = CSXTextManagerGetText(tipKey)
+    self.TxtSkillNumTip.gameObject:SetActiveEx(isOwned)
+    if isOwned then
+        self.TxtSkillNumTip.text = CSXTextManagerGetText("UiFashionHuluUltimateUseCount", math.min(skillTimes, 100000))
+    end
+end
+
+function XUiFashion:OnBtnWidgetClick()
+    -- 从葫芦状态切回角色
+    if not XTool.UObjIsNil(self._Widget) and self._Widget.activeInHierarchy then
+        self:ShowCharacterModelFromWidget()
+        return
+    end
+
+    local accessoryConfig = self._CurrentFashionAccessoryConfig
+    if not accessoryConfig or string.IsNilOrEmpty(accessoryConfig.WidgetPath) then
+        return
+    end
+
+    local widgetRoot = self.UiModelGo.transform:FindTransform(accessoryConfig.WidgetRootName)
+    if XTool.UObjIsNil(widgetRoot) then
+        return
+    end
+
+    if XTool.UObjIsNil(self._Widget) then
+        local loader = self._Control:GetLoader()
+        self._Widget = self:LoadWidget(accessoryConfig, widgetRoot, loader)
+        if XTool.UObjIsNil(self._Widget) then
+            return
+        end
+        self:LoadWidgetEffect(accessoryConfig, self._Widget)
+    end
+
+    -- 缓存模型再次显示时，先恢复配表的初始变换，再进行自动旋转
+    if not string.IsNilOrEmpty(accessoryConfig.WidgetPosition) then
+        self._Widget.transform.localPosition = XTool.ConvertStringToVector3(accessoryConfig.WidgetPosition)
+    end
+    if not string.IsNilOrEmpty(accessoryConfig.WidgetRotation) then
+        self._Widget.transform.localEulerAngles = XTool.ConvertStringToVector3(accessoryConfig.WidgetRotation)
+    end
+    if not string.IsNilOrEmpty(accessoryConfig.WidgetScale) then
+        self._Widget.transform.localScale = XTool.ConvertStringToVector3(accessoryConfig.WidgetScale)
+    end
+
+    self:OnBtnLensIn()
+    widgetRoot.gameObject:SetActiveEx(true)
+    self._Widget:SetActiveEx(true)
+    self.PanelWeapon.gameObject:SetActiveEx(false)
+    self.RoleModelPanel.GameObject:SetActiveEx(false)
+    self.PanelBtnLens.gameObject:SetActiveEx(false)
+    self.PanelHuluSkillNumTips.gameObject:SetActiveEx(true)
+    self.BtnPreviewSuit.gameObject:SetActiveEx(false)
+
+    self.BtnHulu:SetNameByGroup(0, CSXTextManagerGetText("UiFashionBtnNameCharacter"))
+    local widgetName = accessoryConfig.Name
+    if string.IsNilOrEmpty(widgetName) then
+        widgetName = accessoryConfig.ShortName
+    end
+    self.TxtFashionName.text = widgetName or ""
+    self.PanelDrag.gameObject:GetComponent(typeof(CS.XDrag)).Target = nil
+    XModelManager.DragRotateWeapon(self.PanelDrag, self._Widget, nil, self.GameObject, true)
+end
+
+function XUiFashion:ShowCharacterModelFromWidget()
+    self:HideWidget()
+    self:UpdatePreviewGroup()
+    self:UpdateCharacterModel()
+    self:UpdateButtonState()
+    self.BtnHulu:SetNameByGroup(0, self._CurrentFashionAccessoryConfig.ShortName)
+end
+
+function XUiFashion:LoadWidget(accessoryConfig, widgetRoot, loader)
+    local widgetPath = accessoryConfig.WidgetPath
+    if string.IsNilOrEmpty(widgetPath) then
+        return
+    end
+
+    local asset = loader:Load(widgetPath)
+    if not asset then
+        return
+    end
+
+    local widget = XUiHelper.Instantiate(asset, widgetRoot)
+    widget:SetLayerRecursively(widgetRoot.gameObject.layer)
+    widget:SetActiveEx(true)
+    return widget
+end
+
+function XUiFashion:LoadWidgetEffect(accessoryConfig, widget)
+    local skillTimes = XDataCenter.FashionManager.GetSkillTimes(self.CurFashionId)
+    local effectPaths = XDataCenter.FashionManager.GetFashionAccessoryEffectPath(accessoryConfig.WidgetEffectPath, skillTimes)
+    if XTool.IsTableEmpty(effectPaths) then
+        return
+    end
+
+    local effectRoot = widget.transform
+    if not string.IsNilOrEmpty(accessoryConfig.WidgetEffectRootName) then
+        effectRoot = effectRoot:FindTransform(accessoryConfig.WidgetEffectRootName)
+        if XTool.UObjIsNil(effectRoot) then
+            return
+        end
+    end
+
+    local localPosition = XDataCenter.FashionManager.GetFashionAccessoryEffectLocalPosition(effectPaths, accessoryConfig.WidgetEffectPosition)
+    local loader = self._Control:GetLoader()
+    for _, effectPath in ipairs(effectPaths) do
+        local effectAsset = loader:Load(effectPath)
+        if effectAsset then
+            local effect = XUiHelper.Instantiate(effectAsset, effectRoot)
+            if localPosition then
+                effect.transform.localPosition = localPosition
+            end
+            effect:SetLayerRecursively(widget.layer)
+            effect:SetActiveEx(true)
+        end
+    end
+end
+
+function XUiFashion:HideWidget()
+    self.PanelHuluSkillNumTips.gameObject:SetActiveEx(false)
+    self.PanelDrag.gameObject:GetComponent(typeof(CS.XDrag)).Target = nil
+
+    if not XTool.UObjIsNil(self._Widget) then
+        local widgetRoot = self._Widget.transform.parent
+        widgetRoot.gameObject:SetActiveEx(false)
+    end
+end
+
+function XUiFashion:ReleaseWidget()
+    self:HideWidget()
+    if not XTool.UObjIsNil(self._Widget) then
+        XUiHelper.Destroy(self._Widget)
+    end
+    self._Widget = nil
+end
+
 function XUiFashion:UpdateCamera(index)
     self.ModelCamera[CameraIndex.Normal].gameObject:SetActiveEx(CameraIndex.Normal == index)
     self.ModelCamera[CameraIndex.FarNormal].gameObject:SetActiveEx(CameraIndex.Normal == index)
@@ -1132,6 +1306,7 @@ end
 function XUiFashion:OnBtnPreviewSuitClick()
     self.OpenPreviewDict[LastSelectedTabIndex] = self.BtnPreviewSuit.ButtonState == CS.UiButtonState.Select
     if LastSelectedTabIndex == BtnTabIndex.Character then
+        self:HideWidget()
         self:UpdateCharacterModel()
         self:OnBtnLensIn()
         -- 套装预览会影响 BtnUse/BtnUsed 的含义，切换勾选后要立即刷新按钮状态。
@@ -1263,6 +1438,7 @@ function XUiFashion:OnFashionDownloadComplete()
        and XMVCA.XSubPackage:CheckFashionDownloaded(fashionId) then
         local tabIndex = self:GetLastSelectedTabIndex()
         if tabIndex == BtnTabIndex.Character then
+            self:HideWidget()
             self:UpdateCharacterModel()
         elseif tabIndex == BtnTabIndex.Weapon then
             self:UpdateWeaponModel()

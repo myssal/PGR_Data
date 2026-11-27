@@ -1,3 +1,4 @@
+--v1
 local Base = require("Character/Char_8005")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
@@ -5,10 +6,14 @@ local RelinkStateMachine = require("Tools/StateMachine/RelinkStateMachine")
 
 ---白龙（难度4）
 ---@class XChar8010 : XFightBase
+---@field _wrestle2Id number
 local XChar8010 = XDlcScriptManager.RegCharScript(8010, "XChar8010", Base)
 
 --region 函数: 脚本生命周期
+---@param isGainControl boolean
+---@return nil
 function XChar8010:ScriptInit(isGainControl)
+    self._wrestle2Id = 800502
     Base.ScriptInit(self, isGainControl)
 
     -- 启用白龙软狂暴机制

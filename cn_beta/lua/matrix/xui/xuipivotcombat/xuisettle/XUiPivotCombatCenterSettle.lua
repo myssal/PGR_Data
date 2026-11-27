@@ -175,7 +175,7 @@ function XUiPivotCombatCenterSettle:InitCB()
         
         local stageCfg = XDataCenter.FubenManager.GetStageCfg(stageId)
         local teamId = team:GetId()
-        local isAssist = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
+        local isAssist = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
         
         XDataCenter.FubenManager.EnterFight(stageCfg, teamId, isAssist)
     end

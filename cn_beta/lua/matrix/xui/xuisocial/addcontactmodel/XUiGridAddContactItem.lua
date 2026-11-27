@@ -134,8 +134,9 @@ function XUiGridAddContactItem:Refresh(info)
         self.TxtTime.text = CS.XTextManager.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTime(info.LastLoginTime)
     end
     
-    XUiPlayerHead.InitPortrait(info.Icon, info.HeadFrameId, self.PanelRoleOnLine)
-    XUiPlayerHead.InitPortrait(info.Icon, info.HeadFrameId, self.PanelRoleOffLine)
+    self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, info.Icon, info.HeadFrameId, true)
+    self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, info.Icon, info.HeadFrameId, true)
+    
     
     self:Show()
 end

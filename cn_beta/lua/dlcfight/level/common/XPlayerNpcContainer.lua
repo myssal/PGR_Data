@@ -11,8 +11,8 @@ function XPlayerNpcContainer:Ctor(proxy)
 end
 
 ---初始化玩家Npc容器，通过传入回调来获取创建/销毁的指定玩家Npc及其在容器中的索引(index)
----@param createCallBack @新玩家Npc创建时触发的回调
----@param destroyCallback @已有玩家Npc销毁时触发的回调
+---@param createCallBack fun(npc:number)|nil @新玩家Npc创建时触发的回调
+---@param destroyCallback fun(npc:number)|nil @已有玩家Npc销毁时触发的回调
 function XPlayerNpcContainer:Init(createCallBack, destroyCallback)
     self._localPlayerNpcId = self._proxy:GetLocalPlayerNpcId()
     self._playerNpcList = self._proxy:GetPlayerNpcList()

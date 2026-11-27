@@ -176,7 +176,7 @@ function XUiDownLoadMain:OnBtnInfoClick()
 end
 
 function XUiDownLoadMain:OnBtnAllClick()
-    if XMVCA.XSubPackage:IsPreparePause() then
+    if XMVCA.XSubPackage:IsSubpackagePausing() then
         return
     end
     XMVCA.XSubPackage:DownloadAllByGroup(self.GroupIds[self.TabIndex])

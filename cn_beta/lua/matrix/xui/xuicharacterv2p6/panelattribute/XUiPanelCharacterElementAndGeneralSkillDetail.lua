@@ -59,8 +59,10 @@ function XUiPanelCharacterElementAndGeneralSkillDetail:OnDestroy()
     self.DefaultSelectGridData = nil
 end
 
-function XUiPanelCharacterElementAndGeneralSkillDetail:Refresh(characterId)
+---@param characterId number 角色查询Id，可能是RobotId或CharacterId，需传给支持机器人分支的角色接口
+function XUiPanelCharacterElementAndGeneralSkillDetail:Refresh(characterId, transformElement)
     self.CharacterId = characterId
+    self.TransformElement = transformElement or 0
     self:RefreshElement()
     self:RefreshGeneralSkill()
     self:RefreshSpecialGeneralSkill()
@@ -127,6 +129,46 @@ function XUiPanelCharacterElementAndGeneralSkillDetail:ConfigureGrid(button, nam
     button:SetDisable(false)
 end
 
+-- 初始化元素Grid新增的表现节点
+---@param grid { Btn: XUiComponent.XUiButton, Id: number, Type: number }
+function XUiPanelCharacterElementAndGeneralSkillDetail:InitElementGrid(grid)
+    grid.UiObject = XTool.InitUiObjectByUi({}, grid.Btn)
+    grid.StateUiObjectList = {
+        XTool.InitUiObjectByUi({}, grid.UiObject.Normal),
+        XTool.InitUiObjectByUi({}, grid.UiObject.Press),
+        XTool.InitUiObjectByUi({}, grid.UiObject.Select),
+    }
+    grid.TransformEffectUiObject = XTool.InitUiObjectByUi({}, grid.UiObject.TransformEffectRoot)
+end
+
+-- 刷新元素Grid的普通态和转换态
+---@param grid { Btn: XUiComponent.XUiButton, Id: number, Type: number }
+function XUiPanelCharacterElementAndGeneralSkillDetail:ConfigureElementGrid(grid, elementId, isCurrent, isOriginal, isTransformTarget)
+    grid.IsTransformTarget = isTransformTarget
+
+    local elementConfig = XMVCA.XCharacter:GetCharElement(elementId)
+    local name = elementConfig and elementConfig.ElementName or self.CachedDefaultElementName
+    local icon = elementConfig and elementConfig.Icon or self.CachedDefaultElementIcon
+    for _, stateUiObject in ipairs(grid.StateUiObjectList) do
+        stateUiObject.TxtName.text = name
+        stateUiObject.RImgIcon.gameObject:SetActiveEx(not isTransformTarget)
+        stateUiObject.RImgIconAffected.gameObject:SetActiveEx(isTransformTarget)
+        stateUiObject.RImgIcon:SetRawImage(icon)
+        if isTransformTarget then
+            stateUiObject.RImgIconAffected:SetRawImage(elementConfig.IconTrans)
+        end
+    end
+
+    grid.UiObject.TagNow.gameObject:SetActiveEx(isCurrent)
+    grid.UiObject.TagOriginal.gameObject:SetActiveEx(isOriginal)
+    grid.UiObject.TransformEffectRoot.gameObject:SetActiveEx(isTransformTarget)
+    local effectNameMap = XEnumConst.CHARACTER.TransformEffectName.Element
+    for targetElementId, effectName in pairs(effectNameMap) do
+        grid.TransformEffectUiObject[effectName].gameObject:SetActiveEx(isTransformTarget and targetElementId == elementId)
+    end
+    grid.Btn:SetDisable(false)
+end
+
 -- 根据类型获取对应的GridList
 ---@param gridType number Grid类型
 ---@return { Btn: XUiComponent.XUiButton, Id: number, Type: number }[]
@@ -169,11 +211,15 @@ function XUiPanelCharacterElementAndGeneralSkillDetail:SetDefaultSelectedGrid()
         end
     end
 
+    if XTool.IsNumberValid(self.TransformElement) and self:SelectGridById(self.GridElementList, self.TransformElement) then
+        return
+    end
+
     -- 选中角色的第一个元素
     if XTool.IsNumberValid(self.CharacterId) then
-        local obtainElementList = XMVCA.XCharacter:GetCharDetailObtainElementList(self.CharacterId)
-        if not XTool.IsTableEmpty(obtainElementList) then
-            local firstObtainElementId = obtainElementList[1]
+        local elementList = XMVCA.XCharacter:GetCharacterAllElement(self.CharacterId, true)
+        if not XTool.IsTableEmpty(elementList) then
+            local firstObtainElementId = elementList[1]
             if self:SelectGridById(self.GridElementList, firstObtainElementId) then
                 return
             end
@@ -188,22 +234,29 @@ end
 
 function XUiPanelCharacterElementAndGeneralSkillDetail:RefreshElement()
     local elementIdList = XMVCA.XCharacter:GetClientConfigIntParams("ElementIdList")
+    -- 当前元素来自“出生元素 + 效应元素”，转换只替换其中一份出生元素
+    local activeElementCount = {}
+    local activeElementList = XTool.IsNumberValid(self.CharacterId) and XMVCA.XCharacter:GetCharacterAllElement(self.CharacterId, true) or {}
+    for _, elementId in ipairs(activeElementList) do
+        activeElementCount[elementId] = (activeElementCount[elementId] or 0) + 1
+    end
+
+    local sourceElement = XTool.IsNumberValid(self.CharacterId) and XMVCA.XCharacter:GetCharacterElement(self.CharacterId) or 0
+    local isTransformActive = XTool.IsNumberValid(self.TransformElement) and self.TransformElement ~= sourceElement
+    if isTransformActive then
+        activeElementCount[sourceElement] = math.max((activeElementCount[sourceElement] or 0) - 1, 0)
+        activeElementCount[self.TransformElement] = (activeElementCount[self.TransformElement] or 0) + 1
+    end
 
     for index, elementId in ipairs(elementIdList) do
         local grid = self:GetOrCreateGrid(self.GridElementList, index, self.Grid01, self.List01, GridType.Element, elementId)
-        grid.Btn.gameObject:SetActiveEx(true)
-
-        if elementId <= 0 then
-            self:SetDefaultGridDisplay(grid.Btn)
-        else
-            local elementConfig = XMVCA.XCharacter:GetCharElement(elementId)
-            if elementConfig then
-                local isActive = XTool.IsNumberValid(self.CharacterId) and XMVCA.XCharacter:IsElementActive(self.CharacterId, elementId) or false
-                self:ConfigureGrid(grid.Btn, elementConfig.ElementName, elementConfig.Icon2, isActive)
-            else
-                self:SetDefaultGridDisplay(grid.Btn)
-            end
+        if not grid.StateUiObjectList then
+            self:InitElementGrid(grid)
         end
+
+        local isTransformTarget = isTransformActive and elementId == self.TransformElement
+        grid.Btn.gameObject:SetActiveEx(true)
+        self:ConfigureElementGrid(grid, elementId, (activeElementCount[elementId] or 0) > 0, isTransformActive and elementId == sourceElement, isTransformTarget)
     end
 
     self:HideExtraGrids(self.GridElementList, #elementIdList + 1)
@@ -273,7 +326,7 @@ function XUiPanelCharacterElementAndGeneralSkillDetail:OnElementGridClick(gridDa
 
     -- 根据类型显示不同的内容
     if gridData.Type == GridType.Element then
-        self:ShowElementDetail(gridData.Id)
+        self:ShowElementDetail(gridData.Id, gridData.IsTransformTarget)
     elseif gridData.Type == GridType.GeneralSkill or gridData.Type == GridType.SpecialGeneralSkill then
         self:ShowSkillDetail(gridData.Id)
     end
@@ -281,10 +334,15 @@ end
 
 -- 显示元素详情
 ---@param elementId number
-function XUiPanelCharacterElementAndGeneralSkillDetail:ShowElementDetail(elementId)
+---@param isTransformTarget boolean
+function XUiPanelCharacterElementAndGeneralSkillDetail:ShowElementDetail(elementId, isTransformTarget)
     local elementConfig = XMVCA.XCharacter:GetCharElement(elementId)
     if elementConfig then
-        self.TxtContent.text = elementConfig.Description
+        if isTransformTarget then
+            self.TxtContent.text = elementConfig.Description .. "\n" .. XUiHelper.GetText("CharacterElementTransformDescription", elementConfig.ElementName)
+        else
+            self.TxtContent.text = elementConfig.Description
+        end
     end
     self.BtnTeach.gameObject:SetActiveEx(false)
 end

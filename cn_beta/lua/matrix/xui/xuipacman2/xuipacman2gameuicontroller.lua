@@ -65,6 +65,8 @@ function XUiPacMan2GameUiController:Ctor(rootUi)
     -- 血量显示是否已经完成过首次同步。
     -- 这是表现层状态，不保存游戏血量，也不参与字段变化判断。
     self._HasRefreshedHp = false
+    
+    rootUi.FxLowHp.gameObject:SetActiveEx(false)
 
     -- 进度条上的撤离点标记是否已经隐藏。
     -- 对应原Game中的_IsShowKey，只记录表现，不代表场景撤离点状态。
@@ -326,6 +328,12 @@ function XUiPacMan2GameUiController:_RefreshProgressBar()
     end
 
     local rootUi = self._RootUi
+    
+    -- 头像旁显示双方当前持有的豆子数量。
+    -- 与进度条使用相同数据，包括击杀敌人后夺回豆子造成的变化。
+    rootUi.TxtPlayerOrbCount.text = tostring(playerScore)
+    rootUi.TxtEnemyOrbCount.text = tostring(enemyScore)
+    
     local startProgressPosition = rootUi.StartProgress.position
     local endProgressPosition = rootUi.EndProgress.position
 
@@ -407,6 +415,7 @@ end
 ---读取最终血量刷新血格。
 ---首次有效同步不播放动画，后续刷新允许播放变化动画。
 ---血格自身会跳过未变化的显示状态，因此完整刷新不会重复播放动画。
+---血量为2及以下时开启特效，3及以上时关闭。
 function XUiPacMan2GameUiController:_RefreshHp()
     local hp = self._Values[UiField.PlayerHp]
     if hp == nil then
@@ -415,6 +424,7 @@ function XUiPacMan2GameUiController:_RefreshHp()
 
     self:_UpdateHp(hp, self._HasRefreshedHp)
 
+    self._RootUi.FxLowHp.gameObject:SetActiveEx(hp <= 2)
     -- 完成有效同步后才标记，缺少血量数据的调用不算首次显示。
     self._HasRefreshedHp = true
 end

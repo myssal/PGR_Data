@@ -11,7 +11,7 @@ function XBigWorldCommanderDIYModel:OnInit()
     self._UnlockPartMap = {}
     self._CacheIncompatibleTypeMap = {}
     self._CacheOutfitDefaultPartIds = {}
-    self._Gender = XEnumConst.PlayerFashion.Gender.Male
+    self._Gender = XEnumConst.PlayerFashion.Gender.Unknown
     self._IsInitDIY = false
     self._CommanderFashionOutfits = {}
     self._CurCommanderOutfitType = 0
@@ -39,7 +39,7 @@ function XBigWorldCommanderDIYModel:ResetAll()
     self._CacheIncompatibleTypeMap = {}
     self._CommanderFashionOutfits = {}
     self._OutfitMap = {}
-    self._Gender = XEnumConst.PlayerFashion.Gender.Male
+    self._Gender = XEnumConst.PlayerFashion.Gender.Unknown
     self._DelayRewardGoodsList = {}
 end
 
@@ -545,7 +545,7 @@ end
 ---@param commanderFashionOutfits table 设置指挥官时装数据
 ---@param curCommanderOutfitType number 当前指挥官套装类型
 function XBigWorldCommanderDIYModel:SetCommanderFashionOutfitsData(commanderFashionOutfits, curCommanderOutfitType)
-    self._CurCommanderOutfitType = curCommanderOutfitType or 0
+    self._CurCommanderOutfitType = curCommanderOutfitType or 1
     if commanderFashionOutfits and not XTool.IsTableEmpty(commanderFashionOutfits) then
         self._CommanderFashionOutfits = commanderFashionOutfits
         local fashionList = self._CommanderFashionOutfits[self._CurCommanderOutfitType].WearFashionDict
@@ -557,6 +557,39 @@ function XBigWorldCommanderDIYModel:SetCommanderFashionOutfitsData(commanderFash
     end
 end
 
+function XBigWorldCommanderDIYModel:SetUnlockPartMap(map)
+    self._UnlockPartMap = map
+end
+
+---按套装规则过滤上传数据：移除互斥部位及套装已包含的部位，保留套装本体。
+---@param fashionList table<number, BigWorldCommanderFashionProtocol>
+---@return table<number, BigWorldCommanderFashionProtocol>
+function XBigWorldCommanderDIYModel:FilterFashionListBySuit(fashionList)
+    local suitType = XEnumConst.PlayerFashion.PartType.Suit
+    local suitData = fashionList[suitType]
+    if not suitData or not XTool.IsNumberValid(suitData.PartId) then
+        return fashionList
+    end
+
+    local partId = suitData.PartId
+    local incompatibleTypes = self:GetIncompatibleTypeMap(partId)
+    for typeId in pairs(incompatibleTypes) do
+        fashionList[typeId] = nil
+    end
+
+    local partIds = self:GetDlcPlayerFashionPartPartsById(partId)
+    for _, suitPartId in ipairs(partIds or table.empty) do
+        local typeId = self:GetDlcPlayerFashionPartTypeIdById(suitPartId)
+        local fashion = fashionList[typeId]
+        if fashion and fashion.PartId == suitPartId then
+            fashionList[typeId] = nil
+        end
+    end
+
+    fashionList[suitType] = suitData
+    return fashionList
+end
+
 function XBigWorldCommanderDIYModel:DoSetCommanderFashionOutfitsData(fashionList, targetOutfitType)
     if not XTool.IsTableEmpty(fashionList) then
         -- 不可同时穿戴套装和其他部件
@@ -564,6 +597,7 @@ function XBigWorldCommanderDIYModel:DoSetCommanderFashionOutfitsData(fashionList
         for typeId, fashion in pairs(fashionList) do
             if self:GetDlcPlayerFashionTypeIsSuitByTypeId(typeId) then
                 self:_WearSuit(typeId, fashion.PartId, targetOutfitType)
+                self:SetUsePartColor(fashion.PartId, fashion.ColourId, targetOutfitType)
             end
         end
         -- 再穿戴其他部件

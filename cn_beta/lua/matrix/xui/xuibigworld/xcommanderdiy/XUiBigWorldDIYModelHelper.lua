@@ -41,6 +41,27 @@ function XUiBigWorldDIYModelHelper:LoadModel(gender, entitys)
     self:RefreshModel(gender, entitys)
 end
 
+---加载CommanderDefaultFashion配置的默认形象，供主线首次男女模型预览使用
+---@param gender number 性别
+function XUiBigWorldDIYModelHelper:LoadMainLineDefaultModel(gender)
+    if self:IsGenderModelLoaded(gender) then
+        return
+    end
+
+    local fashionId = XMVCA.XCommander:GetDefaultFashionIdByGenderIdFromCommanderDefaultFashion(gender)
+    local partIds = XMVCA.XCommander:GetPartsByGenderIdFromCommanderDefaultFashion(gender)
+    local parent = self:_ExtractingModelRoot(gender)
+    local modelId = XMVCA.XBigWorldCommanderDIY:LoadTargetModel(fashionId, partIds, gender,
+        self._ModelContorller, self._NearCamera, parent, nil)
+
+    if string.IsNilOrEmpty(modelId) then
+        return
+    end
+
+    self._CurrentModelId[gender] = modelId
+    self:_BindModelDragTarget(gender)
+end
+
 function XUiBigWorldDIYModelHelper:RefreshModel(gender, entitys)
     if not XTool.IsTableEmpty(entitys) then
         local fashionEntity = self:_ExtractingFashionEntity(entitys)

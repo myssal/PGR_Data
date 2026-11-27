@@ -98,17 +98,26 @@ function XSkyTowerControl:GetCurCharacterSkillIds(characterId)
     return self:GetCharacterLvSkillIds(characterId, self:GetCurCharacterLevel(characterId))
 end
 
---- 单个技能对指定产品的三类加成
+--- 按服务端口径逐项折算加成；整数先乘后整除，避免先转浮点倍率后少算一件
+---@param addition number 配表整数加成
+---@param conditionRatio number 条件系数万分比整数，无条件技能为TenThousandRate
+---@return number 非负整数加成，非正项不结算
+function XSkyTowerControl:GetSkillAdditionValue(addition, conditionRatio)
+    return math.max(0, math.floor((addition or 0) * conditionRatio / XMVCA.XSkyTower.TenThousandRate))
+end
+
+--- 单个技能对指定产品的五类加成
 ---@param skillId number
----@param multiplier number 条件系数倍率，无条件技能为1
+---@param conditionRatio number 条件系数万分比整数，无条件技能为TenThousandRate
 ---@param productId number 产品Id
----@return number, number, number 生产周期缩短秒数、产出数量提升万分比、售卖单价金币增量
-function XSkyTowerControl:_GetSkillProductAddition(skillId, multiplier, productId)
-    local reduceTime, upProduceRatio, upPriceCount = 0, 0, 0
+---@return number, number, number, number, number, table[] 周期缩短、普通增产、单价、额外增产、售卖数量、额外配方
+function XSkyTowerControl:_GetSkillProductAddition(skillId, conditionRatio, productId)
+    local reduceTime, upProduceRatio, upPriceCount, extraProduceRatio, upSaleCount = 0, 0, 0, 0, 0
+    local extraInputs = table.empty
     -- ProductId与SkillAddition按下标并行配对，同一产品配多项时按类型分别累加
     for _, item in ipairs(self:GetCharacterSkillAdditionList(skillId)) do
         if item.Id == productId then
-            local addition = math.floor((item.Addition or 0) * multiplier)
+            local addition = self:GetSkillAdditionValue(item.Addition, conditionRatio)
             -- 服务端对非正加成直接跳过，配成负数也不会变成减益
             if addition > 0 then
                 if item.AdditionType == XMVCA.XSkyTower.SkillAdditionType.ReduceTime then
@@ -117,11 +126,17 @@ function XSkyTowerControl:_GetSkillProductAddition(skillId, multiplier, productI
                     upProduceRatio = upProduceRatio + addition
                 elseif item.AdditionType == XMVCA.XSkyTower.SkillAdditionType.UpProductPrice then
                     upPriceCount = upPriceCount + addition
+                elseif item.AdditionType == XMVCA.XSkyTower.SkillAdditionType.UpSaleCount then
+                    upSaleCount = upSaleCount + addition
+                elseif item.AdditionType == XMVCA.XSkyTower.SkillAdditionType.ExtraProduce
+                    and item.WorkType == XMVCA.XSkyTower.WorkType.Food and extraProduceRatio == 0
+                    and not XTool.IsTableEmpty(item.ExtraRecipeInputs) then
+                    extraProduceRatio, extraInputs = addition, item.ExtraRecipeInputs
                 end
             end
         end
     end
-    return reduceTime, upProduceRatio, upPriceCount
+    return reduceTime, upProduceRatio, upPriceCount, extraProduceRatio, upSaleCount, extraInputs
 end
 
 --- 技能的图标类型
@@ -210,15 +225,15 @@ end
 ---@param list XSkyTowerStaffAddition[] 输出列表
 ---@param shared XSkyTowerSharedSkill 覆盖过来的技能，Ratio为0表示条件未满足
 function XSkyTowerControl:_AppendSkillAdditionDescItems(list, shared, workType, productId)
-    local multiplier = shared.Ratio / XMVCA.XSkyTower.TenThousandRate
-    if multiplier <= 0 then
+    local conditionRatio = shared.Ratio
+    if conditionRatio <= 0 then
         return
     end
     local name = self:GetCharacterName(shared.FromCharacterId)
     local iconType = self:GetSkillIconType(shared.FromCharacterId, shared.SkillId)
     for _, item in ipairs(self:GetCharacterSkillAdditionList(shared.SkillId)) do
         if item.Id == productId then
-            local addition = math.floor((item.Addition or 0) * multiplier)
+            local addition = self:GetSkillAdditionValue(item.Addition, conditionRatio)
             -- 非正加成服务端不结算，展示出来会与实际产量对不上
             if addition > 0 then
                 list[#list + 1] = {
@@ -260,15 +275,31 @@ end
 --endregion
 
 --region 排序
+--- 候选安排到目标工位后的自身技能系数，仅供选人排序与描述共用
+---@param override table 由MakeStaffPreviewOverride构造，目标工位须已解锁
+---@return table<number, number> skillId -> 万分比条件系数
+function XSkyTowerControl:_BuildStaffPreviewSkillRatios(characterId, floorId, index, override)
+    local location
+    if not self:GetCharacterIsUniversal(characterId) then
+        location = { FloorId = floorId, Index = index }
+    end
+    local ratios, dependentSkillIds = self:_CollectIndependentSkillRatios(characterId, location, override)
+    if not XTool.IsTableEmpty(dependentSkillIds) then
+        -- 条件4需要候选布局下其他角色的激活状态，保留完整两阶段计算
+        return self:BuildPreviewSkillRatios(override)[characterId] or table.empty
+    end
+    return ratios
+end
+
 --- 候选角色在目标布局下对自身工位的加成，以及是否持有光环技能
 ---@param override table 该候选安排到目标工位后的布局
----@param previewRatios table<number, table<number, number>> 与override同源的完整条件系数
----@return number, number, number, boolean 周期缩短秒数、增产万分比、单价增量、是否持有光环
-function XSkyTowerControl:_GetStaffPreviewWorkAdditions(characterId, floorId, index, override, previewRatios)
+---@param ratios table<number, number> 与override同源的候选自身技能条件系数
+---@return number, number, number, boolean, number 周期缩短秒数、增产万分比、单价增量、是否持有光环、单次售卖数量增量
+function XSkyTowerControl:_GetStaffPreviewWorkAdditions(characterId, floorId, index, override, ratios)
     local workPos = self:_GetWorkPosView(override, floorId, index)
-    local ratios = previewRatios[characterId] or table.empty
-    local reduceTime, upProduceRatio, upPriceCount = 0, 0, 0
+    local reduceTime, upProduceRatio, upPriceCount, upSaleCount = 0, 0, 0, 0
     local hasAura = false
+    local extraProduceRatio = 0
     for _, skillId in ipairs(self:GetCurCharacterSkillIds(characterId)) do
         -- 有光环沿用技能标签定义，不要求当前条件已满足或对本工位生效
         hasAura = hasAura or self:IsCharacterSkillAura(skillId)
@@ -276,15 +307,17 @@ function XSkyTowerControl:_GetStaffPreviewWorkAdditions(characterId, floorId, in
         if XTool.IsNumberValid(ratio) and self:GetCharacterSkillSectionType(skillId) == workPos.WorkType then
             for _, target in ipairs(self:GetSkillTargetWorkPosList(skillId, floorId, index)) do
                 if target.FloorId == floorId and target.Index == index then
-                    local multiplier = ratio / XMVCA.XSkyTower.TenThousandRate
-                    local reduce, produce, price = self:_GetSkillProductAddition(skillId, multiplier, workPos.ProductId)
-                    reduceTime, upProduceRatio, upPriceCount = reduceTime + reduce, upProduceRatio + produce, upPriceCount + price
+                    local reduce, produce, price, extraRatio, saleCount = self:_GetSkillProductAddition(skillId, ratio, workPos.ProductId)
+                    reduceTime, upProduceRatio, upPriceCount, upSaleCount = reduceTime + reduce, upProduceRatio + produce, upPriceCount + price, upSaleCount + saleCount
+                    if extraProduceRatio == 0 and workPos.WorkType == XMVCA.XSkyTower.WorkType.Food then
+                        extraProduceRatio = extraRatio
+                    end
                     break
                 end
             end
         end
     end
-    return reduceTime, upProduceRatio, upPriceCount, hasAura
+    return reduceTime, upProduceRatio + extraProduceRatio, upPriceCount, hasAura, upSaleCount
 end
 
 --- 根据目标工位预览加成计算候选自身效率，不读取当前激活态
@@ -293,8 +326,9 @@ end
 ---@param reduceTime number 周期缩短秒数
 ---@param upProduceRatio number 增产万分比
 ---@param upPriceCount number 单价金币增量
+---@param upSaleCount number 单次售卖数量增量
 ---@return number 非售卖区为件/秒，售卖区为金币/秒
-function XSkyTowerControl:GetStaffWorkEfficiency(workType, productId, reduceTime, upProduceRatio, upPriceCount)
+function XSkyTowerControl:GetStaffWorkEfficiency(workType, productId, reduceTime, upProduceRatio, upPriceCount, upSaleCount)
     if not XTool.IsNumberValid(productId) then
         return 0
     end
@@ -302,11 +336,11 @@ function XSkyTowerControl:GetStaffWorkEfficiency(workType, productId, reduceTime
     if baseSpeed <= 0 then
         return 0
     end
-    local singleTime = math.max(baseSpeed - reduceTime, XMVCA.XSkyTower.MinCycleDuration)
+    local singleTime = self:GetSkillReducedCycleDuration(baseSpeed, reduceTime)
     if self:IsSaleArea(workType) then
         -- 基础售价仅叠加售卖单价金币增量
         local price = self:GetFoodBaseSellPrice(productId) + upPriceCount
-        return price / singleTime
+        return (self:GetFoodBaseSellCount(productId) + upSaleCount) * price / singleTime
     end
     local outputCount = math.max((XMVCA.XSkyTower.TenThousandRate + upProduceRatio) / XMVCA.XSkyTower.TenThousandRate, XMVCA.XSkyTower.MinOutputCount)
     return outputCount / singleTime
@@ -314,7 +348,7 @@ end
 
 --- 从预览加成中取对当前工种有效的最小枚举，售卖增产与生产提价不计入
 ---@return number 取值见XMVCA.XSkyTower.SkillAdditionType，无加成返回None
-function XSkyTowerControl:GetStaffAdditionType(workType, productId, reduceTime, upProduceRatio, upPriceCount)
+function XSkyTowerControl:GetStaffAdditionType(workType, productId, reduceTime, upProduceRatio, upPriceCount, upSaleCount)
     if not XTool.IsNumberValid(productId) then
         return XMVCA.XSkyTower.SkillAdditionType.None
     end
@@ -322,7 +356,10 @@ function XSkyTowerControl:GetStaffAdditionType(workType, productId, reduceTime, 
         return XMVCA.XSkyTower.SkillAdditionType.ReduceTime
     end
     if self:IsSaleArea(workType) then
-        return upPriceCount > 0 and XMVCA.XSkyTower.SkillAdditionType.UpProductPrice or XMVCA.XSkyTower.SkillAdditionType.None
+        if upPriceCount > 0 then
+            return XMVCA.XSkyTower.SkillAdditionType.UpProductPrice
+        end
+        return upSaleCount > 0 and XMVCA.XSkyTower.SkillAdditionType.UpSaleCount or XMVCA.XSkyTower.SkillAdditionType.None
     end
     return upProduceRatio > 0 and XMVCA.XSkyTower.SkillAdditionType.UpProduce or XMVCA.XSkyTower.SkillAdditionType.None
 end
@@ -359,7 +396,7 @@ function XSkyTowerControl:GetWorkStaffIdsWithSort(floorId, index, workType, prod
     if XTool.IsTableEmpty(characterInfos) then
         return list, skillDescMap
     end
-    -- 每个候选只构建一次完整预览，排序与技能展示共用，不跨刷新缓存
+    -- 每个候选的自身预览由排序与技能展示共用，不跨刷新缓存
     local noneType = XMVCA.XSkyTower.SkillAdditionType.None
     local busySet = self:GetWorkingCharacterIdSet()
     local keys = {}
@@ -367,14 +404,14 @@ function XSkyTowerControl:GetWorkStaffIdsWithSort(floorId, index, workType, prod
         if self:IsCharacterInFloorGroup(characterId, groupId) then
             list[#list + 1] = characterId
             local override = self:MakeStaffPreviewOverride(characterId, floorId, index, workType, productId)
-            local previewRatios = self:BuildPreviewSkillRatios(override)
-            local reduceTime, upProduceRatio, upPriceCount, hasAura = self:_GetStaffPreviewWorkAdditions(characterId, floorId, index, override, previewRatios)
-            local additionType = self:GetStaffAdditionType(workType, productId, reduceTime, upProduceRatio, upPriceCount)
-            skillDescMap[characterId] = self:_GetStaffSkillDescList(characterId, floorId, index, workType, override, previewRatios[characterId] or table.empty)
+            local ratios = self:_BuildStaffPreviewSkillRatios(characterId, floorId, index, override)
+            local reduceTime, upProduceRatio, upPriceCount, hasAura, upSaleCount = self:_GetStaffPreviewWorkAdditions(characterId, floorId, index, override, ratios)
+            local additionType = self:GetStaffAdditionType(workType, productId, reduceTime, upProduceRatio, upPriceCount, upSaleCount)
+            skillDescMap[characterId] = self:_GetStaffSkillDescList(characterId, floorId, index, workType, override, ratios)
             keys[characterId] = {
                 Group = self:GetStaffSortGroup(characterId, busySet, additionType ~= noneType, hasAura),
                 AdditionType = additionType == noneType and math.huge or additionType,
-                Efficiency = self:GetStaffWorkEfficiency(workType, productId, reduceTime, upProduceRatio, upPriceCount),
+                Efficiency = self:GetStaffWorkEfficiency(workType, productId, reduceTime, upProduceRatio, upPriceCount, upSaleCount),
                 Level = self:GetCurCharacterLevel(characterId),
             }
         end

@@ -24,7 +24,7 @@ end
 
 function XUiDlcRelinkLoadingNew:OnStart()
     local fightBeginData = XMVCA.XDlcRoom:GetFightBeginData()
-    self.WorldData = (not fightBeginData:IsWorldClear()) and fightBeginData:GetWorldData() or nil
+    self.WorldData = not fightBeginData:IsWorldClear() and fightBeginData:GetWorldData() or nil
     if not self.WorldData then
         XLog.Error("XUiDlcRelinkLoadingNew:OnStart error: worldData is nil")
         return
@@ -54,6 +54,11 @@ function XUiDlcRelinkLoadingNew:OnNotify(event, ...)
     self:OnRefreshProcess(args[1], args[2])
 end
 
+function XUiDlcRelinkLoadingNew:OnDestroy()
+    -- Loading界面销毁时，清理单局运行时数据
+    XMVCA.XDlcRelink:ClearPrepRoomData()
+end
+
 function XUiDlcRelinkLoadingNew:OnRefreshProcess(playerId, progress)
     local grid = self.CharacterGridList[playerId]
     if grid then
@@ -73,21 +78,27 @@ function XUiDlcRelinkLoadingNew:InitProgress()
 end
 
 function XUiDlcRelinkLoadingNew:RefreshInfo()
-    local levelId = self.WorldData:GetLevelId()
-    local chapterId = self._Control:GetLevelChapterId(levelId)
-    local chapterName = self._Control:GetChapterName(chapterId)
-    local levelName = self._Control:GetLevelName(levelId)
-    -- 关卡名称
-    self.TxtName.text = string.format("%s-%s", levelName, chapterName)
-    -- 关卡提示
-    local tips = self._Control:GetLevelLoadingTips(levelId)
-    local hasTips = not XTool.IsTableEmpty(tips)
-    if self.PanelTips then
-        self.PanelTips.gameObject:SetActiveEx(hasTips)
+    local levelId
+    if self.WorldData:IsFinalRanking() then
+        -- 排位连战
+        local nodeOrder = self.WorldData:GetFinalRankingNodeOrder()
+        levelId = nodeOrder and nodeOrder[1] and nodeOrder[1].LevelId or self.WorldData:GetLevelId()
+        self.TxtName.text = self._Control:GetClientConfig("RoomBossFightModeLevelName")
+    else
+        -- 普通关卡
+        levelId = self.WorldData:GetLevelId()
+        local chapterId = self._Control:GetLevelChapterId(levelId)
+        local chapterName = self._Control:GetChapterName(chapterId)
+        local levelName = self._Control:GetLevelName(levelId)
+        self.TxtName.text = string.format("%s-%s", levelName, chapterName)
     end
-    if hasTips then
-        local tipIndex = math.random(1, #tips)
-        self.TxtTips.text = tips[tipIndex] or ""
+    -- 关卡提示
+    local tipsGroup = self._Control:GetLevelLoadingTipsGroup(levelId)
+    if self.PanelTips then
+        self.PanelTips.gameObject:SetActiveEx(tipsGroup > 0)
+    end
+    if tipsGroup > 0 then
+        self.TxtTips.text = self._Control:GetRandomLoadingTips(tipsGroup)
     end
     -- 缓存关卡数据结算时使用
     self._Control:SetSettlementCacheLevelData(levelId)

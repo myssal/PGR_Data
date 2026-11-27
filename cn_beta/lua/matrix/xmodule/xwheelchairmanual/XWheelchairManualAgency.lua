@@ -3,6 +3,29 @@
 local XWheelchairManualAgency = XClass(XAgency, "XWheelchairManualAgency")
 local ReddotIdMartix = XMath.ToMinInt(math.pow(2, 32)) -- 红点Id的位数计算（与服务端对应，long，前四位记录类型，后四位则是任意类型配置的Id）
 
+-- 阶段奖励类型
+local PlanRewardType = {
+    NormalRewardId = 1, -- 原奖励
+    ExtReward = 2,      -- 旧附赠奖励
+    AdditionReward = 3, -- 附加奖励
+}
+
+-- 奖励展示排序优先级，数值越小越靠前
+local PlanRewardPriority = {
+    Limited = 1,
+    Addition = 2,
+    Normal = 3,
+    Ext = 4,
+}
+
+local CoreRewardType = {
+    StepReward = 1,
+    LimitedStepReward = 2,
+    BPReward = 3,
+    BPAdditionReward = 4,
+    Lotto = 5,
+}
+
 -- 页签类型-红点映射表
 local TabTypeToRedPointMap = {
     [XEnumConst.WheelchairManual.TabType.StepReward] = XRedPointConditions.Types.CONDITION_WHEELCHAIRMANUAL_PLANREWARD,
@@ -45,9 +68,7 @@ function XWheelchairManualAgency:GetIsOpen(activityId, noTips)
             -- 判断是否倒计时结束
             local hasLeftTime, leftTime = self._Model:GetLeftTime()
             if not hasLeftTime or leftTime > 0 then
-                if not self:CheckIsCurActivityAllRewardGot() then
-                    return true
-                end
+                return true
             end
         end
         return false, XUiHelper.GetText('CommonActivityNotStart')
@@ -116,32 +137,62 @@ function XWheelchairManualAgency:GetPlanAnyTaskCanFinish(planId)
 end
 
 function XWheelchairManualAgency:CheckManualAnyRewardCanGet()
-    local curLevel = self._Model:GetBpLevel()
-    -- 先检查普通手册有没可领取的
-    local commonRewardIds = self._Model:GetCurActivityCommanManualRewardCfgIds()
-    for i, v in ipairs(commonRewardIds) do
-        local rewardCfg = self._Model:GetWheelchairManualBattlePassRewardCfg(v)
-
-        if rewardCfg and rewardCfg.Level <= curLevel then
-            if not self._Model:CheckManualRewardIsGet(v) then
-                return true
-            end
-        end
-    end
-    -- 再检查高级手册
-    if self._Model:GetIsSeniorManualUnLock() then
-        local seniorRewardIds = self._Model:GetCurActivitySeniorManualRewardCfgIds()
-        for i, v in ipairs(seniorRewardIds) do
-            local rewardCfg = self._Model:GetWheelchairManualBattlePassRewardCfg(v)
-
-            if rewardCfg and rewardCfg.Level <= curLevel then
-                if not self._Model:CheckManualRewardIsGet(v) then
-                    return true
-                end
-            end
-        end
+    local commonManualId = self._Model:GetCurActivityCommanManualId()
+    if self:CheckManualHasRewardCanGet(commonManualId) then
+        return true
     end
 
+    for _, manualId in ipairs(self._Model:GetSeniorManualIds()) do
+        if self:CheckManualHasRewardCanGet(manualId) then
+            return true
+        end
+    end
+    return false
+end
+
+--- 检查一行 BP 奖励是否存在可领取内容
+--- 手册购买状态由调用方检查
+---@param rewardConfigId number BP 奖励配置行 ID
+---@return boolean
+function XWheelchairManualAgency:CheckManualRewardCanGet(rewardConfigId)
+    local cfg = self._Model:GetWheelchairManualBattlePassRewardCfg(rewardConfigId)
+    if not cfg or cfg.Level > self._Model:GetBpLevel() then
+        return false
+    end
+
+    -- 原奖励：独立检查时间和领取记录
+    if XTool.IsNumberValid(cfg.RewardId) and self:CheckInTime(cfg.RewardTimeId) and not self._Model:CheckManualRewardIsGet(rewardConfigId) then
+        return true
+    end
+
+    -- 附加奖励：逐个奖励包检查
+    local timeIds = cfg.AdditionRewardTimeIds or table.empty
+    for index, rewardId in ipairs(cfg.AdditionRewardIds or table.empty) do
+        if XTool.IsNumberValid(rewardId) and self:CheckInTime(timeIds[index]) and not self._Model:CheckManualAdditionRewardIsGot(rewardConfigId, rewardId) then
+            return true
+        end
+    end
+    return false
+end
+
+function XWheelchairManualAgency:CheckManualHasRewardCanGet(manualId)
+    if not self._Model:CheckManualIsUnlocked(manualId) then
+        return false
+    end
+    
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg then
+        return false
+    end
+    
+    local beginId = cfg.BpRewardConfig[1]
+    local endId = cfg.BpRewardConfig[2]
+
+    for rewardConfigId = beginId, endId do
+        if self:CheckManualRewardCanGet(rewardConfigId) then
+            return true
+        end
+    end
     return false
 end
 
@@ -170,33 +221,329 @@ function XWheelchairManualAgency:CheckManualGuideHasAnyActivity()
     return hasAnyActivityOpen
 end
 
--- 判断当前活动引导入口位置是否已经从主界面左上角转移到版本活动公告内
+--- 手册入口保留在主界面，不再迁入活动面板
 function XWheelchairManualAgency:CheckCurActivityEntranceChanged()
-    -- 倒计时需未结束
-    local hasLeftTime, leftTime = self._Model:GetLeftTime()
-    if hasLeftTime and leftTime <= 0 then
-        return false
-    end
-    
-    -- 阶段奖励和普通手册奖励领取完毕
-    if self:CheckAllPlanRewardIsGot() and self:CheckCommonPassportAllGet() then
-        return true
-    end
-    
     return false
 end
 
-function XWheelchairManualAgency:CheckAllPlanRewardIsGot()
-    local planIds = self._Model:GetCurActivityPlanIds()
+--- 当前付费 BP 是否已过购买截止时间
+function XWheelchairManualAgency:CheckSeniorManualSaleEnded(manualId)
+    if not XTool.IsNumberValid(manualId) then
+        return false
+    end
 
-    if not XTool.IsTableEmpty(planIds) then
-        for i, v in pairs(planIds) do
-            if not self._Model:CheckPlanIsGetReward(v) then
-                return false
-            end
-        end        
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg or not XTool.IsNumberValid(cfg.BuyTimeId) then
+        return false
+    end
+
+    local endTime = XFunctionManager.GetEndTimeByTimeId(cfg.BuyTimeId)
+    if not XTool.IsNumberValid(endTime) then
+        return false
+    end
+
+    return XTime.GetServerNowTimestamp() >= endTime
+end
+
+--- 当前付费 BP 是否允许购买
+function XWheelchairManualAgency:CheckSeniorManualCanBuy(manualId)
+    if not XTool.IsNumberValid(manualId) then
+        return false
+    end
+    if not table.contains(self._Model:GetSeniorManualIds(), manualId) then
+        return false
+    end
+    if not self:GetIsOpen(nil, true) then
+        return false
+    end
+
+    if self._Model:CheckManualIsUnlocked(manualId) then
+        return false
+    end
+
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg then
+        return false
+    end
+
+    -- 没配置购买时间：沿用原有常驻购买规则
+    if not XTool.IsNumberValid(cfg.BuyTimeId) then
+        return true
+    end
+
+    -- 配置了购买时间：必须处于售卖时间内
+    return XFunctionManager.CheckInTimeByTimeId(cfg.BuyTimeId)
+end
+
+--- 当前付费 BP 的奖励是否需要显示
+function XWheelchairManualAgency:CheckSeniorManualRewardVisible(manualId)
+    if not XTool.IsNumberValid(manualId) then 
+        return false
+    end
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg then
+        return false
     end
     
+    --已购买的协议始终显示
+    if self._Model:CheckManualIsUnlocked(manualId) then
+        return true
+    end
+    
+    --未配置购买时间，当常驻
+    if not XTool.IsNumberValid(cfg.BuyTimeId) then
+        return true
+    end
+    
+    --未购买的协议，仅在售卖期间显示
+    return XFunctionManager.CheckInTimeByTimeId(cfg.BuyTimeId,false)
+end
+
+function XWheelchairManualAgency:GetVisibleSeniorManualConfigs()
+    local configs = {}
+    for _, manualId in ipairs(self._Model:GetSeniorManualIds()) do
+        if self:CheckSeniorManualRewardVisible(manualId) then
+            configs[#configs + 1] = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+        end
+    end
+    table.sort(configs, function(a,b)
+        local priorityA = a.Priority or 0
+        local priorityB = b.Priority or 0
+        if priorityA ~= priorityB then
+            return priorityA > priorityB
+        end
+        return a.Id < b.Id
+    end)
+    return configs
+end
+
+--是否显示购买倒计时，以及剩余秒数
+function XWheelchairManualAgency:GetSeniorManualBuyCountdown(manualId)
+    if not self:CheckSeniorManualCanBuy(manualId) then
+        return false,0
+    end
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not cfg or not XTool.IsNumberValid(cfg.BuyTimeId) then
+        return false,0
+    end
+    
+    local endTime = XFunctionManager.GetEndTimeByTimeId(cfg.BuyTimeId)
+    if not XTool.IsNumberValid(endTime) then
+        return false,0
+    end
+    local leftTime = endTime - XTime.GetServerNowTimestamp()
+    if leftTime <= 0 then
+        return false,0
+    end
+    return true, leftTime
+end
+
+function XWheelchairManualAgency:CheckPassportCompletedForEntrance()
+    local commonManualId = self._Model:GetCurActivityCommanManualId()
+    return self:CheckManualRewardsCompletedForEntrance(commonManualId)
+end
+
+--- 入口专用：检查指定BP的所有未过期奖励是否已领取
+--- 包含原奖励和附加奖励
+function XWheelchairManualAgency:CheckManualRewardsCompletedForEntrance(manualId)
+    if not XTool.IsNumberValid(manualId) then
+        return false
+    end
+
+    local manualCfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not manualCfg then
+        return false
+    end
+
+    local rewardRange = manualCfg.BpRewardConfig or table.empty
+    local beginId = rewardRange[1]
+    local endId = rewardRange[2]
+
+    if not XTool.IsNumberValid(beginId) or not XTool.IsNumberValid(endId) or beginId > endId then
+        return false
+    end
+
+    local now = XTime.GetServerNowTimestamp()
+
+    -- 没有奖励：不用检查
+    -- 有奖励且未过期：必须领取
+    -- 未到开放时间的奖励仍属于未完成，避免提前隐藏入口。
+    local function needReceive(rewardId, timeId)
+        if not XTool.IsNumberValid(rewardId) then
+            return false
+        end
+
+        if not XTool.IsNumberValid(timeId) then
+            return true
+        end
+
+        local endTime = XFunctionManager.GetEndTimeByTimeId(timeId)
+        if not XTool.IsNumberValid(endTime) then
+            -- 时间配置无效时，不把奖励误判为已经过期
+            return true
+        end
+
+        return now < endTime
+    end
+
+    for rewardConfigId = beginId, endId do
+        local rewardCfg = self._Model:GetWheelchairManualBattlePassRewardCfg(rewardConfigId)
+        if not rewardCfg then
+            return false
+        end
+        -- 原奖励
+        if needReceive(rewardCfg.RewardId, rewardCfg.RewardTimeId) and not self._Model:CheckManualRewardIsGet(rewardConfigId) then
+            return false
+        end
+
+        -- 附加奖励
+        local additionTimeIds = rewardCfg.AdditionRewardTimeIds or table.empty
+        for index, rewardId in ipairs(rewardCfg.AdditionRewardIds or table.empty) do
+            if needReceive(rewardId, additionTimeIds[index]) and not self._Model:CheckManualAdditionRewardIsGot(rewardConfigId, rewardId) then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+--- 当前手册范围内的免费礼包是否都已领取完
+function XWheelchairManualAgency:CheckCurActivityFreeGiftPackAllGot()
+    local uiType = self._Model:GetCurActivityPurchaseUiType()
+    if not XTool.IsNumberValid(uiType) then
+        return false
+    end
+
+    local datas = XDataCenter.PurchaseManager.GetDatasByUiType(uiType)
+    if datas == nil then
+        -- 礼包数据尚未获取，不能当作全部完成
+        return false
+    end
+
+    local showPackageIds = self._Model:GetCurActivityShowPurchaseIds()
+    local hasPackageFilter = not XTool.IsTableEmpty(showPackageIds)
+    local nowTime = XTime.GetServerNowTimestamp()
+
+    for _, data in pairs(datas) do
+        local inManual = not hasPackageFilter
+            or table.contains(showPackageIds, data.Id)
+
+        if inManual and (data.ConsumeCount or 0) == 0 then
+            local endTime = data.TimeToUnShelve or 0
+            local isExpired = endTime > 0 and nowTime >= endTime
+            local buyLimit = data.BuyLimitTimes or 0
+            local buyTimes = data.BuyTimes or 0
+            local isAllGot = buyLimit > 0 and buyTimes >= buyLimit
+
+            if not data.IsSelloutHide and not isExpired and not isAllGot then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+--- 对当前玩家而言，付费 BP 是否已下架
+function XWheelchairManualAgency:CheckSeniorManualDelistedForPlayer(manualId)
+    return not self._Model:CheckManualIsUnlocked(manualId) and self:CheckSeniorManualSaleEnded(manualId)    
+end
+
+--- 获取进阶协议购买倒计时文案，使用通用活动时间格式
+function XWheelchairManualAgency:GetSeniorManualBuyCountdownText(manualId)
+    local show, leftTime = self:GetSeniorManualBuyCountdown(manualId)
+    if not show then
+        return false, ""
+    end
+
+    local timeText = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+    local format = self:GetWheelchairManualConfigString("BpBuyCountdownFormat")
+    return true, XUiHelper.FormatText(format, timeText)
+end
+
+function XWheelchairManualAgency:CheckLottoTabRedPoint(tabId)
+    local tabCfg = self._Model:GetWheelchairManualTabsCfg(tabId)
+    if not tabCfg or tabCfg.Type ~= XEnumConst.WheelchairManual.TabType.Lotto then
+        return false
+    end
+
+    local params = tabCfg.Params or table.empty
+    local lottoId = tonumber(params[1]) or 0
+    local functionShowId = tonumber(params[2]) or 0
+
+    if not XTool.IsNumberValid(lottoId) or not XTool.IsNumberValid(functionShowId) then
+        return false
+    end
+
+    local lottoCfg = XLottoConfigs.GetLottoCfgById(lottoId)
+    if not lottoCfg or not self:CheckInTime(lottoCfg.TimeId) then
+        return false
+    end
+
+    local showCfg = XFunctionConfig.GetFunctionalShowCfg(functionShowId)
+    if not showCfg then
+        return false
+    end
+
+    if not XFunctionManager.CheckRedNodeIsCanShowByFunctionShowId(functionShowId) then
+        return false
+    end
+
+    return XRedPointManager.CheckConditions(showCfg.RedPointConditions, showCfg.RedPointArgs)
+end
+
+function XWheelchairManualAgency:CheckLottoMainRedPoint()
+    local tabIds = self:GetCurActivityTabs() or table.empty
+
+    for _, tabId in ipairs(tabIds) do
+        if self:CheckLottoTabRedPoint(tabId) then
+            return true
+        end
+    end
+
+    return false
+end
+
+---玩家点击购买时检查是否可以购买并弹提示
+function XWheelchairManualAgency:CheckSeniorManualCanBuyWithTips(manualId)
+    if self._Model:CheckManualIsUnlocked(manualId) then
+        return false
+    end
+
+    if self:CheckSeniorManualSaleEnded(manualId) then
+        XUiManager.TipMsg(self:GetWheelchairManualConfigString("BpSaleEndedTip"))
+        return false
+    end
+
+    if not self:CheckSeniorManualCanBuy(manualId) then
+        XUiManager.TipMsg(self:GetWheelchairManualConfigString("BpBuyUnavailableTip"))
+        return false
+    end
+    return true
+end
+
+function XWheelchairManualAgency:CheckAllPlanRewardsReceived()
+    local planIds = self._Model:GetCurActivityPlanIds()
+    if XTool.IsTableEmpty(planIds) then
+        return false
+    end
+    
+    local now = XTime.GetServerNowTimestamp()
+    for _, planId in ipairs(planIds) do
+        local entries = self:GetPlanRewardEntries(planId)
+        if XTool.IsTableEmpty(entries) then
+            return false
+        end
+
+        for _,entry in ipairs(entries) do
+            local endTime = entry.IsLimited and XFunctionManager.GetEndTimeByTimeId(entry.TimeId) or 0
+            local isExpired = endTime > 0 and now >= endTime
+            if not isExpired and not entry.IsReceived then
+                return false
+            end
+        end
+    end
     return true
 end
 
@@ -349,15 +696,27 @@ function XWheelchairManualAgency:CheckCurActivityAnyFreeGiftPackCanGet()
     return false
 end
 
-
 function XWheelchairManualAgency:CheckLottoAllDrawGot()
-    local lottoGroupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(self._Model:GetCurActivityLottoId())
+    local lottoIds = self._Model:GetCurActivityLottoIds()
 
-    if not XTool.IsTableEmpty(lottoGroupData) then
-        local drawData = lottoGroupData:GetDrawData()
-        return drawData:IsLottoCountFinish()
+    for _, lottoId in ipairs(lottoIds) do
+        local lottoCfg = XLottoConfigs.GetLottoCfgById(lottoId)
+
+        if lottoCfg and self:CheckInTime(lottoCfg.TimeId) then
+            local groupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(lottoCfg.LottoGroupId)
+
+            -- 有效期内但尚未取得数据，不能当作已抽完
+            if not groupData then
+                return false
+            end
+
+            local drawData = groupData.DrawDataDic[lottoId]
+            if not drawData or not drawData:IsLottoCountFinish() then
+                return false
+            end
+        end
     end
-    
+
     return true
 end
 
@@ -367,17 +726,12 @@ function XWheelchairManualAgency:GetLeftTime()
 end
 
 function XWheelchairManualAgency:CheckIsCurActivityAllRewardGot()
-    -- 所有阶段奖励领取
-    if self:CheckAllPlanRewardIsGot() then
-        -- 所有BP奖励领取
-        if self:CheckCommonPassportAllGet() and self:CheckSeniorPassportAllGet() then
-            -- 所有教学任务奖励、礼包、卡池领取
-            if self:CheckCurActivityTeachingAllTaskRewardGot() and self:CheckCurActivityGiftPackAllSellOut() and self:CheckLottoAllDrawGot() then
-                return true
-            end
-        end
+    if not XTool.IsNumberValid(self._Model:GetActivityId()) then
+        return false
     end
-    return false
+
+    return self:CheckAllPlanRewardsReceived()
+        and self:CheckPassportCompletedForEntrance()
 end
 --endregion
 
@@ -485,10 +839,19 @@ end
 
 --region Network
 function XWheelchairManualAgency:RequestWheelchairManualPurchase(manualId, cb)
-    if not XTool.IsNumberValid(manualId) then
+    if not XTool.IsNumberValid(manualId)then
+        if cb then
+            cb(false)
+        end
         return
     end
-    
+
+    if not self:CheckSeniorManualCanBuyWithTips(manualId) then
+        if cb then
+            cb(false)
+        end
+        return
+    end
     XNetwork.Call("WheelchairManualPurchaseRequest", { ManualId = manualId }, function(res)
         local success = res.Code == XCode.Success
 
@@ -518,15 +881,31 @@ function XWheelchairManualAgency:RequestWheelchairManualGetPlanReward(cb)
 end
 
 function XWheelchairManualAgency:RequestWheelchairManualGetManualReward(manualId, cb)
-    XNetwork.Call("WheelchairManualGetManualRewardRequest", {ManualId = manualId}, function(res) 
+    XNetwork.Call("WheelchairManualGetManualRewardRequest", {ManualId = manualId}, function(res)
         local success = res.Code == XCode.Success
-
         if not success then
             XUiManager.TipCode(res.Code)
         end
 
         if cb then
-            cb(success, res.RewardList)
+            local rewardList = {}
+            -- 当期奖励
+            for _, reward in ipairs(res.RewardList or table.empty) do
+                rewardList[#rewardList + 1] = reward
+            end
+            -- 每个往期 BP 先独立合并奖励
+            for pastManualId, pastRewards in pairs(res.PastRewardList or table.empty) do
+                local mergedRewards = XRewardManager.MergeAndSortRewardGoodsList(pastRewards or table.empty)
+
+                -- 合并后添加标记，防止进入公共弹窗时跨 BP 再次合并
+                for _, reward in ipairs(mergedRewards) do
+                    reward.ExtraData = reward.ExtraData or {}
+                    reward.ExtraData.IsPastManualReward = true
+                    reward.ExtraData.WheelchairManualId = pastManualId
+                    rewardList[#rewardList + 1] = reward
+                end
+            end
+            cb(success, rewardList)
         end
     end)
 end
@@ -565,7 +944,27 @@ end
 
 --region RPC
 function XWheelchairManualAgency:OnNotifyWheelchairManualActivity(data)
+    local wasLegacyUnlocked = self._Model:IsLegacySeniorManualUnlocked()
+    local oldUnlockedIds = self._Model:GetUnlockedSeniorManualIds()
+    
     self._Model:UpdateManualData(data)
+    
+    local unlockedIds = self._Model:GetUnlockedSeniorManualIds()
+    local purchaseChanged = wasLegacyUnlocked ~= self._Model:IsLegacySeniorManualUnlocked() or #oldUnlockedIds ~= #unlockedIds
+
+    if not purchaseChanged then
+        for _, manualId in ipairs(unlockedIds) do
+            if not table.contains(oldUnlockedIds, manualId) then
+                purchaseChanged = true
+                break
+            end
+        end
+    end
+
+    if purchaseChanged then
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_PASSPORTLIST)
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+    end
 
     if not XTool.IsTableEmpty(data) then
         --lotto数据要提前请求
@@ -620,19 +1019,112 @@ function XWheelchairManualAgency:SetNewUnlockReddotIsOld(key)
     return false
 end
 
-function XWheelchairManualAgency:CheckPlanCanGetReward(planId)
-    -- 进度显示
-    local passCount, allCount = self:GetPlanProcess(planId)
-    local isProcessValid = XTool.IsNumberValid(allCount)
-    -- 奖励领取情况
-    local isFinish = true
-    local isAchieved = false
-    if isProcessValid then
-        isFinish = passCount == allCount
-        isAchieved = self._Model:CheckPlanIsGetReward(planId)
+function XWheelchairManualAgency:CheckPlanTasksFinished(planId)
+    local taskIds = self._Model:GetManualPlanRewardTaskIds(planId)
+    if XTool.IsTableEmpty(taskIds) then
+        return false
     end
 
-    return isFinish and not isAchieved
+    for _, taskId in ipairs(taskIds) do
+        if not XDataCenter.TaskManager.CheckTaskFinished(taskId) then
+            return false
+        end
+    end
+    return true
+end
+
+function XWheelchairManualAgency:CheckInTime(timeId)
+    if not XTool.IsNumberValid(timeId) then
+        return true
+    end
+    return XFunctionManager.CheckInTimeByTimeId(timeId,false)
+end
+
+function XWheelchairManualAgency:GetPlanRewardEntries(planId)
+    local cfg = self._Model:GetWheelchairManualPlanCfg(planId)
+    if not cfg then
+        return table.empty
+    end
+    
+    local entries = {}
+    local isTaskFinished = self:CheckPlanTasksFinished(planId)
+    local isNormalReceived = self._Model:CheckPlanIsGetReward(planId)
+
+    local function appendReward(rewardType, rewardId, timeId, isReceived)
+        if not XTool.IsNumberValid(rewardId) then
+            return
+        end
+        
+        timeId = timeId or 0
+        local isLimited = XTool.IsNumberValid(timeId)
+        local isInTime = self:CheckInTime(timeId)
+        local priority
+        if isLimited and isInTime then
+            priority = PlanRewardPriority.Limited
+        elseif rewardType == PlanRewardType.AdditionReward then
+            priority = PlanRewardPriority.Addition
+        elseif rewardType == PlanRewardType.NormalRewardId then
+            priority = PlanRewardPriority.Normal
+        else
+            priority = PlanRewardPriority.Ext
+        end
+        
+        entries[#entries + 1] = {
+            RewardType = rewardType,
+            RewardId = rewardId,
+            TimeId = timeId,
+            IsLimited = isLimited,
+            IsInTime = isInTime,
+            IsReceived = isReceived,
+            CanReceive = isTaskFinished and isInTime and not isReceived,
+            Priority = priority,
+            Order = #entries + 1
+        }
+    end
+    
+    local additionTimeIds = cfg.AdditionRewardTimeIds or {}
+    -- 附加奖励：逐个奖励包查询领取记录
+    for index, rewardId in ipairs(cfg.AdditionRewardIds or {}) do
+        local isReceived = self._Model:CheckPlanAdditionRewardIsGot(planId, rewardId)
+        appendReward(PlanRewardType.AdditionReward, rewardId, additionTimeIds[index], isReceived)
+    end
+    -- 原奖励：沿用原阶段领取记录，增加时间控制
+    appendReward(PlanRewardType.NormalRewardId, cfg.RewardId, cfg.RewardTimeId, isNormalReceived)
+    -- 旧 ExtReward
+    local isExtReceived = self._Model:CheckPlanExtRewardIsGot(planId)
+    appendReward(PlanRewardType.ExtReward, cfg.ExtRewardId, 0, isExtReceived)
+    table.sort(entries, function(a,b)
+        if a.CanReceive ~= b.CanReceive then
+            return a.CanReceive
+        end
+
+        if a.Priority ~= b.Priority then
+            return a.Priority < b.Priority
+        end
+
+        return a.Order < b.Order
+    end)
+    return entries
+end
+
+-- 这个阶段只要有一个奖励包可领取，就返回 true
+function XWheelchairManualAgency:CheckPlanCanGetReward(planId)
+    for _, entry in ipairs(self:GetPlanRewardEntries(planId)) do
+        if entry.CanReceive then
+            return true
+        end
+    end
+    return false
+end
+
+-- 用于点击某个奖励图标时，重新检查该奖励包是否可领取
+function XWheelchairManualAgency:CheckPlanRewardEntryCanReceive(planId, rewardType,rewardId)
+    for _,entry in ipairs(self:GetPlanRewardEntries(planId)) do
+        if entry.RewardType == rewardType and entry.RewardId == rewardId then
+            return entry.CanReceive
+        end
+    end
+    return false
 end
 
 function XWheelchairManualAgency:CheckCurActivityAnyPlanCanGetReward()
@@ -687,6 +1179,160 @@ function XWheelchairManualAgency:CheckCurActivityTeachingAnyTaskCanReward()
     end
     
     return false
+end
+
+function XWheelchairManualAgency:CheckCoreRewardIsReceived(rewardType, completeParam)
+    if not XTool.IsNumberValid(completeParam) then
+        return false
+    end
+
+    if rewardType == CoreRewardType.StepReward then
+        local cfg = self._Model:GetWheelchairManualPlanCfg(completeParam)
+        if not cfg or XTool.IsTableEmpty(cfg.AdditionRewardIds) then
+            return false
+        end
+
+        for _, additionRewardId in ipairs(cfg.AdditionRewardIds) do
+            if not self._Model:CheckPlanAdditionRewardIsGot(completeParam, additionRewardId) then
+                return false
+            end
+        end
+        return true
+
+    elseif rewardType == CoreRewardType.LimitedStepReward then
+        return self._Model:CheckPlanIsGetReward(completeParam)
+
+    elseif rewardType == CoreRewardType.BPReward or rewardType == CoreRewardType.BPAdditionReward then
+
+        local beginId, endId = self._Model:GetCurActivityCommanManualRewardIdRange()
+        if not beginId or not endId then
+            return false
+        end
+
+        for rewardConfigId = beginId, endId do
+            local cfg = self._Model:GetWheelchairManualBattlePassRewardCfg(rewardConfigId)
+
+            if cfg and cfg.Level == completeParam then
+                if rewardType == CoreRewardType.BPReward then
+                    return self._Model:CheckManualRewardIsGet(rewardConfigId)
+                end
+
+                if XTool.IsTableEmpty(cfg.AdditionRewardIds) then
+                    return false
+                end
+
+                for _, additionRewardId in ipairs(cfg.AdditionRewardIds) do
+                    if not self._Model:CheckManualAdditionRewardIsGot(rewardConfigId, additionRewardId) then
+                        return false
+                    end
+                end
+                return true
+            end
+        end
+
+    elseif rewardType == CoreRewardType.Lotto then
+        local lottoCfg = XLottoConfigs.GetLottoCfgById(completeParam)
+        if not lottoCfg then
+            return false
+        end
+
+        local groupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(lottoCfg.LottoGroupId)
+        local drawData = groupData and groupData.DrawDataDic[completeParam]
+        if not drawData then
+            return false
+        end
+        
+        local hasCoreReward = false
+        for _,rewardData in ipairs(drawData:GetRewardDataList()) do
+            if rewardData:GetRareLevel() == XLottoConfigs.RareLevel.One then
+                hasCoreReward = true
+                if not rewardData:GetIsGeted() then
+                    return false
+                end
+            end
+        end
+        return hasCoreReward
+    end
+
+    return false
+end
+
+-- 当前有效的核心奖励卡片是否包含这个研发卡池
+function XWheelchairManualAgency:CheckCoreRewardContainsLottoId(lottoId)
+    if not XTool.IsNumberValid(lottoId) then
+        return false
+    end
+
+    local configs = self._Model:GetWheelchairManualCoreRewardCfgs()
+
+    for _, cfg in pairs(configs) do
+        if cfg.Type == CoreRewardType.Lotto and self:CheckInTime(cfg.TimeId) and table.contains(cfg.CompleteParams or table.empty, lottoId) then
+            return true
+        end
+    end
+
+    return false
+end
+
+-- 返回这张卡的：已领取奖励数、奖励总数
+-- 约定每个 RewardIds[i] 只展示一个物品
+function XWheelchairManualAgency:GetCoreRewardProgress(cfg)
+    if not self:CheckInTime(cfg.TimeId) then
+        return 0, 0
+    end
+
+    local rewardIds = cfg.RewardIds or table.empty
+    local completeParams = cfg.CompleteParams or table.empty
+    local receivedCount = 0
+    local totalCount = 0
+
+    for index, rewardId in ipairs(rewardIds) do
+        if XTool.IsNumberValid(rewardId) then
+            totalCount = totalCount + 1
+            if self:CheckCoreRewardIsReceived(cfg.Type, completeParams[index]) then
+                receivedCount = receivedCount + 1
+            end
+        end
+    end
+
+    return receivedCount, totalCount
+end
+
+function XWheelchairManualAgency:GetCoreRewardSummary()
+    local configs = self._Model:GetWheelchairManualCoreRewardCfgs()
+    local now = XTime.GetServerNowTimestamp()
+    
+    local receivedCount = 0
+    local totalCount = 0
+    local nearestTimeId = 0
+    local nearestEndTime = 0
+    local nextChangeTime = 0
+
+    for _, cfg in pairs(configs) do
+        local received, total = self:GetCoreRewardProgress(cfg)
+        receivedCount = receivedCount + received
+        totalCount = totalCount + total
+
+        if XTool.IsNumberValid(cfg.TimeId) then
+            local startTime = XFunctionManager.GetStartTimeByTimeId(cfg.TimeId)
+            local endTime = XFunctionManager.GetEndTimeByTimeId(cfg.TimeId)
+
+            if total > 0 and received < total and endTime > now then
+                if nearestEndTime == 0 or endTime < nearestEndTime then
+                    nearestEndTime = endTime
+                    nearestTimeId = cfg.TimeId
+                end
+            end
+
+            if startTime > now and (nextChangeTime == 0 or startTime < nextChangeTime) then
+                nextChangeTime = startTime
+            end
+            if endTime > now and (nextChangeTime == 0 or endTime < nextChangeTime) then
+                nextChangeTime = endTime
+            end
+        end
+    end
+    return receivedCount, totalCount, nearestTimeId, nextChangeTime
 end
 
 --- 检查是否有关卡有新解锁蓝点

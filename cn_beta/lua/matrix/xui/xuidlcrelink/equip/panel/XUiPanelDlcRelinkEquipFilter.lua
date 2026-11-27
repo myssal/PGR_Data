@@ -1,86 +1,86 @@
 local XUiGridDlcRelinkPopupFilterTab = require("XUi/XUiDlcRelink/Equip/Grid/XUiGridDlcRelinkPopupFilterTab")
 ---@class XUiPanelDlcRelinkEquipFilter : XUiNode
 ---@field private _Control XDlcRelinkControl
----@field TypeReform XUiButtonGroup
 local XUiPanelDlcRelinkEquipFilter = XClass(XUiNode, "XUiPanelDlcRelinkEquipFilter")
+
+-- 单选按钮组筛选维度描述：{ 控件字段名, 缓存key }
+local FILTER_GROUPS = {
+    { Field = "TypeReform", CacheKey = "ReformedType" },
+    { Field = "TypeQuality", CacheKey = "EquipQuality" },
+    { Field = "TypeDiscard", CacheKey = "EquipDiscard" },
+}
 
 function XUiPanelDlcRelinkEquipFilter:OnStart(callback)
     self.GridCharacteristic.gameObject:SetActiveEx(false)
     self.Callback = callback
 
-    self:InitBtnGroup(self.TypeReform, "ReformedType")
-    self:InitBtnGroup(self.TypePosition, "EquipType")
-    self:InitBtnGroup(self.TypeQuality, "EquipQuality")
-    self:InitBtnGroup(self.TypeDiscard, "EquipDiscard")
-
     ---@type XUiGridDlcRelinkPopupFilterTab[]
     self.CharacteristicGridList = {}
     self.CurSelectGrid = nil
+
+    for _, group in ipairs(FILTER_GROUPS) do
+        self:InitBtnGroup(self[group.Field], group.CacheKey)
+    end
 end
 
----@field btnGroup XUiButtonGroup
+--region 按钮组筛选（单选）
+-- 初始化单选按钮组：再次点击已选项则取消选择（置 0）
+---@param btnGroup XUiButtonGroup
 function XUiPanelDlcRelinkEquipFilter:InitBtnGroup(btnGroup, cacheKey)
-    if btnGroup and btnGroup.TabBtnList then
-        btnGroup:InitBtns(btnGroup.TabBtnList:ToArray(), function(index)
-            if self.EquipFilterCache[cacheKey] == index then
-                self.EquipFilterCache[cacheKey] = 0
-            else
-                self.EquipFilterCache[cacheKey] = index
-            end
-            self:InvokeCallback()
-        end)
+    if not btnGroup or not btnGroup.TabBtnList then
+        return
     end
+    btnGroup:InitBtns(btnGroup.TabBtnList:ToArray(), function(index)
+        if self.EquipFilterCache[cacheKey] == index then
+            self.EquipFilterCache[cacheKey] = 0
+        else
+            self.EquipFilterCache[cacheKey] = index
+        end
+        self:InvokeCallback()
+    end)
 end
 
-function XUiPanelDlcRelinkEquipFilter:InvokeCallback()
-    if self.Callback then
-        self.Callback()
+-- 按缓存值同步按钮组选中态：>0 选中对应项，否则取消选中
+---@param btnGroup XUiButtonGroup
+function XUiPanelDlcRelinkEquipFilter:SyncBtnGroup(btnGroup, value)
+    if not btnGroup then
+        return
+    end
+    if XTool.IsNumberValid(value) then
+        if btnGroup.CurSelectId ~= value then
+            btnGroup:SelectIndex(value, false)
+        end
+    else
+        btnGroup:CancelSelect()
     end
 end
+--endregion
 
+--region 刷新
 ---@param equipMainFactorIds table<number> 装备主属性Id列表
 ---@param equipFilterCache XDlcRelinkEquipFilterCache 装备筛选缓存
 function XUiPanelDlcRelinkEquipFilter:Refresh(equipMainFactorIds, equipFilterCache)
     self.EquipMainFactorIds = equipMainFactorIds
     self.EquipFilterCache = equipFilterCache or {}
+    self:EnsureCacheDefaults()
 
-    self.EquipFilterCache.FactorIds = self.EquipFilterCache.FactorIds or {}
-    self.EquipFilterCache.ReformedType = self.EquipFilterCache.ReformedType or 0
-    self.EquipFilterCache.EquipType = self.EquipFilterCache.EquipType or 0
-    self.EquipFilterCache.EquipQuality = self.EquipFilterCache.EquipQuality or 0
-    self.EquipFilterCache.EquipDiscard = self.EquipFilterCache.EquipDiscard or 0
-
-    if self.TypeReform then
-        if XTool.IsNumberValid(self.EquipFilterCache.ReformedType) then
-            self.TypeReform:SelectIndex(self.EquipFilterCache.ReformedType)
-        else
-            self.TypeReform:CancelSelect()
-        end
-    end
-    if self.TypePosition then
-        if XTool.IsNumberValid(self.EquipFilterCache.EquipType) then
-            self.TypePosition:SelectIndex(self.EquipFilterCache.EquipType)
-        else
-            self.TypePosition:CancelSelect()
-        end
-    end
-    if self.TypeQuality then
-        if XTool.IsNumberValid(self.EquipFilterCache.EquipQuality) then
-            self.TypeQuality:SelectIndex(self.EquipFilterCache.EquipQuality)
-        else
-            self.TypeQuality:CancelSelect()
-        end
-    end
-    if self.TypeDiscard then
-        if XTool.IsNumberValid(self.EquipFilterCache.EquipDiscard) then
-            self.TypeDiscard:SelectIndex(self.EquipFilterCache.EquipDiscard)
-        else
-            self.TypeDiscard:CancelSelect()
-        end
+    for _, group in ipairs(FILTER_GROUPS) do
+        self:SyncBtnGroup(self[group.Field], self.EquipFilterCache[group.CacheKey])
     end
     self:RefreshCharacteristic()
 end
 
+-- 统一初始化筛选缓存的默认值
+function XUiPanelDlcRelinkEquipFilter:EnsureCacheDefaults()
+    local cache = self.EquipFilterCache
+    cache.FactorIds = cache.FactorIds or {}
+    for _, group in ipairs(FILTER_GROUPS) do
+        cache[group.CacheKey] = cache[group.CacheKey] or 0
+    end
+end
+--endregion
+
+--region 词条筛选（多选区，当前单选语义）
 function XUiPanelDlcRelinkEquipFilter:RefreshCharacteristic()
     local isEmpty = XTool.IsTableEmpty(self.EquipMainFactorIds)
     if isEmpty then
@@ -103,7 +103,7 @@ function XUiPanelDlcRelinkEquipFilter:RefreshCharacteristic()
         grid:Refresh(factorId)
         local isSelected = table.contains(self.EquipFilterCache.FactorIds, factorId)
         grid:SetSelect(isSelected)
-        if isSelected and not self.CurSelectGrid then
+        if isSelected then
             self.CurSelectGrid = grid
         end
     end
@@ -116,9 +116,9 @@ function XUiPanelDlcRelinkEquipFilter:RefreshCharacteristic()
     end
 end
 
+-- 词条单选：点击已选项取消，点击新项切换
 ---@param grid XUiGridDlcRelinkPopupFilterTab
 function XUiPanelDlcRelinkEquipFilter:OnBtnCharacteristicClick(grid)
-    --单选
     local factorId = grid.FactorId
     local curFactorId = self.EquipFilterCache.FactorIds[1] or 0
     local isSelected = curFactorId == factorId
@@ -134,8 +134,14 @@ function XUiPanelDlcRelinkEquipFilter:OnBtnCharacteristicClick(grid)
         grid:SetSelect(true)
         self.CurSelectGrid = grid
     end
-
     self:InvokeCallback()
+end
+--endregion
+
+function XUiPanelDlcRelinkEquipFilter:InvokeCallback()
+    if self.Callback then
+        self.Callback()
+    end
 end
 
 return XUiPanelDlcRelinkEquipFilter

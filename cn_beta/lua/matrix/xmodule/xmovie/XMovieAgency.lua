@@ -1,10 +1,30 @@
+---@class XMovieBookmarkStageInfo
+---@field StageId number 原始关卡Id，用于章节和关卡定位
+---@field MainId number 所属模块的主章节Id
+---@field StageType number XEnumConst.FuBen.StageType，标识所属模块
+---@field FunctionType number XFunctionManager.FunctionName，供分包检查使用
+---@field ChapterId number|nil 旧浮点纪实、外篇解析时取得的子章节Id
+
+---@class XMovieBookmarkStageHandler
+---@field GetMainId? fun(stageId: number): number|nil, number|nil 查询主章节和可选子章节Id；BW在入口优先查询
+---@field FunctionType number|nil 固定分包类型
+---@field RequireChapterId? boolean 旧浮点纪实、外篇需要有效的子章节Id
+---@field GetFunctionType? fun(mainId: number): number|nil 仅MainLine2使用的动态分包类型查询
+---@field OpenChapter fun(stageId: number) 调用所属模块的原始章节打开入口
+---@field GetName fun(stageInfo: XMovieBookmarkStageInfo): string 生成原格式的书签名称
+
+local XLuaUiDramaNavigator = require("XCommon/XLuaUiDramaNavigator")
+
 ---@class XMovieAgency : XAgency
 ---@field _Model XMovieModel
+---@field _BookmarkStageHandlers table<number, XMovieBookmarkStageHandler> 书签支持模块的统一路由
+
 local XMovieAgency = XClass(XAgency, "XMovieAgency")
 
+---初始化模块枚举及书签支持模块的统一路由。
 function XMovieAgency:OnInit()
-    --初始化一些变量
     self.EnumConst = require("XModule/XMovie/XMovieEnumConst")
+    self:_InitBookmarkStageHandlers()
 end
 
 function XMovieAgency:InitRpc()
@@ -140,7 +160,7 @@ function XMovieAgency:SplitParam(param, splitStr, isNumber)
     if not param or param == "" then
         return {}
     end
-
+    
     local result = string.Split(param, splitStr)
     if isNumber then
         local cnt = #result
@@ -312,66 +332,182 @@ function XMovieAgency:GetBookmarkData()
     return self._Model:GetBookmarkData()
 end
 
--- 获取书签名称
+---统一维护书签目标解析、章节打开和名称生成，避免支持范围分别扩展。
+function XMovieAgency:_InitBookmarkStageHandlers()
+    self._BookmarkStageHandlers = {
+        [XEnumConst.FuBen.StageType.MainLineBW] = {
+            FunctionType = XFunctionManager.FunctionName.MainLine,
+            OpenChapter = function(stageId)
+                XMVCA.XMainLineBW:OpenChapterUiByStageId(stageId)
+            end,
+            GetName = function(stageInfo)
+                return XMVCA.XMainLineBW:GetMovieBookmarkName(stageInfo.StageId)
+            end,
+        },
+        [XEnumConst.FuBen.StageType.Mainline] = {
+            GetMainId = function(stageId)
+                return XFubenMainLineConfigs.GetStageMainId(stageId)
+            end,
+            FunctionType = XFunctionManager.FunctionName.MainLine,
+            OpenChapter = function(stageId)
+                XDataCenter.FubenMainLineManager.OpenMainLineChapterOrStage(stageId)
+            end,
+            GetName = function(stageInfo)
+                local stageConfig = XMVCA.XFuben:GetStageCfg(stageInfo.StageId)
+                local chapterOrderId = XDataCenter.FubenMainLineManager.GetChapterOrderIdByStageId(stageInfo.StageId)
+                return string.format("%s %s-%s", stageConfig.Name, chapterOrderId, stageConfig.OrderId)
+            end,
+        },
+        [XEnumConst.FuBen.StageType.Mainline2] = {
+            GetMainId = function(stageId)
+                return XMVCA.XMainLine2:GetStageMainId(stageId)
+            end,
+            GetFunctionType = function(mainId)
+                local main = XMVCA.XMainLine2:GetMain(mainId)
+                if main then
+                    return main:GetSubPackageFunctionType()
+                end
+            end,
+            OpenChapter = function(stageId)
+                XMVCA.XMainLine2:OpenChapterUiByStageId(stageId)
+            end,
+            GetName = function(stageInfo)
+                local stageConfig = XMVCA.XFuben:GetStageCfg(stageInfo.StageId)
+                local title = XMVCA.XMainLine2:GetMainTitle(stageInfo.MainId)
+                local specialOrder = XMVCA.XMainLine2:GetStageSpecialorder(stageInfo.StageId)
+                return string.format("%s%s %s-%s", specialOrder or "", stageConfig.Name, title, stageConfig.OrderId)
+            end,
+        },
+        [XEnumConst.FuBen.StageType.ShortStory] = {
+            GetMainId = function(stageId)
+                return XFubenShortStoryChapterConfigs.GetStageMainId(stageId)
+            end,
+            FunctionType = XFunctionManager.FunctionName.ShortStory,
+            RequireChapterId = true,
+            OpenChapter = function(stageId)
+                XDataCenter.ShortStoryChapterManager:ExOpenChapterUiByStageId(stageId)
+            end,
+            GetName = function(stageInfo)
+                local stageConfig = XMVCA.XFuben:GetStageCfg(stageInfo.StageId)
+                local title = XFubenShortStoryChapterConfigs.GetStageTitleByChapterId(stageInfo.ChapterId)
+                return string.format("%s %s-%s", stageConfig.Name, title, stageConfig.OrderId)
+            end,
+        },
+        [XEnumConst.FuBen.StageType.ExtraChapter] = {
+            GetMainId = function(stageId)
+                return XFubenExtraChapterConfigs.GetStageMainId(stageId)
+            end,
+            FunctionType = XFunctionManager.FunctionName.ExtralChapter,
+            RequireChapterId = true,
+            OpenChapter = function(stageId)
+                XDataCenter.ExtraChapterManager:ExOpenChapterUiByStageId(stageId)
+            end,
+            GetName = function(stageInfo)
+                local stageConfig = XMVCA.XFuben:GetStageCfg(stageInfo.StageId)
+                local title = XDataCenter.ExtraChapterManager.GetChapterDetailsStageTitle(stageInfo.ChapterId)
+                return string.format("%s %s-%s", stageConfig.Name, title, stageConfig.OrderId)
+            end,
+        },
+    }
+end
+
+---解析书签支持模块的目标信息，仅查询配置，不消费书签或触发界面、下载。
+---@param stageId number 关卡Id
+---@return XMovieBookmarkStageInfo|nil stageInfo 不支持的模块或缺少有效章节归属时返回nil
+function XMovieAgency:GetBookmarkStageInfo(stageId)
+    if not XTool.IsNumberValidEx(stageId) then
+        return nil
+    end
+
+    -- MainLineBW优先识别，与原书签入口一致；直接取MainId，避免重复查询。
+    local mainId = XMVCA.XMainLineBW:GetStageMainId(stageId)
+    local stageType = XEnumConst.FuBen.StageType.MainLineBW
+    if not XTool.IsNumberValidEx(mainId) then
+        stageType = XMVCA.XFuben:GetStageType(stageId)
+    end
+
+    local handler = self._BookmarkStageHandlers[stageType]
+    if not handler then
+        return nil
+    end
+
+    local chapterId
+    if handler.GetMainId then
+        mainId, chapterId = handler.GetMainId(stageId)
+    end
+    if not XTool.IsNumberValidEx(mainId) then
+        local errorMessage = string.format("书签关卡缺少主章节归属，StageId=%s, StageType=%s", tostring(stageId), tostring(stageType))
+        XLog.Error(errorMessage)
+        return nil
+    end
+    if handler.RequireChapterId and not XTool.IsNumberValidEx(chapterId) then
+        local errorMessage = string.format("书签关卡缺少子章节归属，StageId=%s, MainId=%s", tostring(stageId), tostring(mainId))
+        XLog.Error(errorMessage)
+        return nil
+    end
+
+    local functionType = handler.FunctionType
+    if handler.GetFunctionType then
+        functionType = handler.GetFunctionType(mainId)
+    end
+    if not XTool.IsNumberValidEx(functionType) then
+        local errorMessage = string.format("书签关卡缺少分包功能类型，StageId=%s, MainId=%s", tostring(stageId), tostring(mainId))
+        XLog.Error(errorMessage)
+        return nil
+    end
+
+    return {
+        StageId = stageId,
+        MainId = mainId,
+        StageType = stageType,
+        FunctionType = functionType,
+        ChapterId = chapterId,
+    }
+end
+
+---打开已解析书签目标的章节，保留各模块原始StageId定位和打开条件。
+---@param stageInfo XMovieBookmarkStageInfo GetBookmarkStageInfo返回的有效目标信息
+function XMovieAgency:OpenBookmarkChapter(stageInfo)
+    local handler = self._BookmarkStageHandlers[stageInfo.StageType]
+    handler.OpenChapter(stageInfo.StageId)
+end
+
+---通过统一目标信息生成原格式书签名称。
+---@return string name 没有书签或缺少有效目标信息时返回空字符串
 function XMovieAgency:GetBookmarkName()
     local bookmarkData = self:GetBookmarkData()
     if not bookmarkData then return "" end
-    
-    local stageId = bookmarkData.StageId
-    local stageCfg = XMVCA.XFuben:GetStageCfg(stageId)
-    if stageCfg.Type == XEnumConst.FuBen.StageType.Mainline then
-        local chapterOrderId = XDataCenter.FubenMainLineManager.GetChapterOrderIdByStageId(stageId)
-        return string.format("%s %s-%s", stageCfg.Name, chapterOrderId, stageCfg.OrderId)
 
-    elseif stageCfg.Type == XEnumConst.FuBen.StageType.Mainline2 then
-        local mainId = XMVCA.XMainLine2:GetStageMainId(stageId)
-        local title = XMVCA.XMainLine2:GetMainTitle(mainId)
-        local specialOrder = XMVCA.XMainLine2:GetStageSpecialorder(stageId)
-        return string.format("%s%s %s-%s", specialOrder or "", stageCfg.Name, title, stageCfg.OrderId)
+    local stageInfo = self:GetBookmarkStageInfo(bookmarkData.StageId)
+    if not stageInfo then return "" end
 
-    -- 浮点纪实
-    elseif stageCfg.Type == XEnumConst.FuBen.StageType.ShortStory then
-        local mainId, chapterId = XFubenShortStoryChapterConfigs.GetStageMainId(stageId)
-        local extralName = XFubenShortStoryChapterConfigs.GetStageTitleByChapterId(chapterId)
-        return string.format("%s %s-%s", stageCfg.Name, extralName, stageCfg.OrderId)
-        
-    -- 外篇
-    elseif stageCfg.Type == XEnumConst.FuBen.StageType.ExtraChapter then
-        local mainId, chapterId = XFubenExtraChapterConfigs.GetStageMainId(stageId)
-        local name  =XDataCenter.ExtraChapterManager.GetChapterDetailsStageTitle(chapterId)
-        return string.format("%s %s-%s", stageCfg.Name, name, stageCfg.OrderId)
-        
-    end
-    return ""
+    local handler = self._BookmarkStageHandlers[stageInfo.StageType]
+    return handler.GetName(stageInfo)
 end
 
--- 播放书签剧情
+---播放书签剧情，前置分包策略检查放行后才消费书签并打开章节。
 function XMovieAgency:PlayBookmarkMovie()
     local bookmarkData = self:GetBookmarkData()
     if not bookmarkData then return end
 
-    -- 请求删除书签
+    local stageInfo = self:GetBookmarkStageInfo(bookmarkData.StageId)
+    if not stageInfo then return end
+
+    local canEnter = XMVCA.XSubPackage:CheckSubpackage(stageInfo.FunctionType, stageInfo.MainId)
+    if not canEnter then return end
+
     self:RequestDeleteStageBookmark()
+    self:OpenBookmarkChapter(stageInfo)
 
-    local stageId = bookmarkData.StageId
-    local stageType = XMVCA.XFuben:GetStageType(stageId)
-    -- 旧主线章节界面
-    if stageType == XEnumConst.FuBen.StageType.Mainline then
-        XDataCenter.FubenMainLineManager.OpenMainLineChapterOrStage(stageId)
-
-    -- 新主线章节界面
-    elseif stageType == XEnumConst.FuBen.StageType.Mainline2 then
-        XMVCA.XMainLine2:OpenChapterUiByStageId(stageId)
-        
-    -- 旧浮点纪实
-    elseif stageType == XEnumConst.FuBen.StageType.ShortStory then
-        XDataCenter.ShortStoryChapterManager:ExOpenChapterUiByStageId(stageId)
-        
-    -- 外篇
-    elseif stageType == XEnumConst.FuBen.StageType.ExtraChapter then
-        XDataCenter.ExtraChapterManager:ExOpenChapterUiByStageId(stageId)
+    local stageId = stageInfo.StageId
+    if stageInfo.StageType == XEnumConst.FuBen.StageType.MainLineBW then
+        local storyId = bookmarkData.MovieId
+        XLuaUiDramaNavigator.Open(storyId, function()
+            XMVCA.XMainLineBW:OnMovieBookmarkEnd(stageId, storyId)
+        end, bookmarkData.ActionId or 0, stageId)
+        return
     end
-    
+
     XDataCenter.MovieManager.PlayMovie(bookmarkData.MovieId, function()
         self:OnBookmarkMovieEnd(bookmarkData)
     end, nil, nil, nil, bookmarkData.ActionId, bookmarkData.OptionInfos, stageId)
@@ -383,8 +519,19 @@ function XMovieAgency:OnBookmarkMovieEnd(bookmarkData)
     if not XTool.IsNumberValidEx(stageId) then return end
 
     local movieId = bookmarkData.MovieId
-    local isBeginStory = XMVCA.XFuben:IsStageBeginStory(stageId, movieId)
+    local isMainLineBWStage = XMVCA.XMainLineBW:IsStageExit(stageId)
+    local isBeginStory
+    if isMainLineBWStage then
+        isBeginStory = XMVCA.XMainLineBW:IsStageBeginStory(stageId, movieId)
+    else
+        isBeginStory = XMVCA.XFuben:IsStageBeginStory(stageId, movieId)
+    end
     if not isBeginStory then return end
+
+    if isMainLineBWStage then
+        XMVCA.XMainLineBW:OnMovieBookmarkEnd(stageId, movieId)
+        return
+    end
 
     -- 新主线纯剧情关卡，不需要进战斗
     if XMVCA.XMainLine2:IsStageExit(stageId) then

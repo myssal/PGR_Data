@@ -1,6 +1,5 @@
 XPuzzleActivityManagerCreator = function()
     local ParseToTimestamp = XTime.ParseToTimestamp
-    local CSUnityEnginePlayerPrefs = CS.UnityEngine.PlayerPrefs
     local CSGameEventManager = CS.XGameEventManager.Instance
     local XPuzzleActivityData = require("XEntity/XPuzzleActivityData")
     local PuzzleActivityGroupInfos = nil

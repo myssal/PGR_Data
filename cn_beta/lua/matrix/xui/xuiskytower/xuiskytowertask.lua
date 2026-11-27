@@ -1,11 +1,13 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 local XUiGridSkyTowerTask = require("XUi/XUiSkyTower/XUiGrid/XUiGridSkyTowerTask")
+local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
 
 ---@class XUiSkyTowerTask : XLuaUi
 ---@field _Control XSkyTowerControl
 local XUiSkyTowerTask = XLuaUiManager.Register(XLuaUi, "UiSkyTowerTask")
 
 local DefaultTabIndex = 1
+local GridEnableInterval = 50 -- 毫秒
 
 function XUiSkyTowerTask:OnAwake()
     self:AddBtnListener()
@@ -13,32 +15,35 @@ function XUiSkyTowerTask:OnAwake()
     self:InitDynamicTable()
 end
 
-function XUiSkyTowerTask:OnStart()
-    self.PanelType:SelectIndex(DefaultTabIndex)
-end
-
 function XUiSkyTowerTask:OnEnable()
     if self.SelectIndex then
         self.PanelType:SelectIndex(self.SelectIndex)
+        self:Refresh(true)
+    else
+        self.PanelType:SelectIndex(DefaultTabIndex)
     end
-    self:Refresh()
 end
 
 function XUiSkyTowerTask:OnDisable()
+    self._PlayGridEnable = nil
+    self:ResetTaskGridEnable()
     self:StopTimer()
 end
 
 -- Ui刷新相关
 --------------------------------------------------------------------------------
 
-function XUiSkyTowerTask:Refresh()
-    self:RefreshTaskTable()
+function XUiSkyTowerTask:Refresh(isPlayGridEnable)
+    self:RefreshTaskTable(isPlayGridEnable)
     self:RefreshRedPoint()
 end
 
-function XUiSkyTowerTask:RefreshTaskTable()
+function XUiSkyTowerTask:RefreshTaskTable(isPlayGridEnable)
+    self:ResetTaskGridEnable()
+    self._PlayGridEnable = isPlayGridEnable
     self.ShowDataList = self:GetTaskShowDataList()
     if XTool.IsTableEmpty(self.ShowDataList) then
+        self._PlayGridEnable = nil
         self.PanelTaskDailyList.gameObject:SetActiveEx(false)
         self.PanelNoneDailyTask.gameObject:SetActiveEx(true)
         if self.TxtNone then
@@ -60,7 +65,7 @@ end
 
 function XUiSkyTowerTask:OnNotify(evt, ...)
     if evt == XEventId.EVENT_FINISH_TASK or evt == XEventId.EVENT_TASK_SYNC then
-        self:Refresh()
+        self:Refresh(false)
     end
 end
 
@@ -88,10 +93,12 @@ function XUiSkyTowerTask:OnSelectedTab(selectIndex)
     if self.SelectIndex == selectIndex then
         return
     end
+    if self.SelectIndex then
+        self:PlayAnimation("QieHuan")
+    end
     self.SelectIndex = selectIndex
     self.TaskType = self.TaskTypeList[selectIndex]
-    self:PlayAnimation("QieHuan")
-    self:Refresh()
+    self:Refresh(true)
     if self.HintText then
         self.HintText.gameObject:SetActiveEx(self.SelectIndex == XMVCA.XSkyTower.TaskType.Daily)
     end
@@ -103,6 +110,8 @@ end
 --------------------------------------------------------------------------------
 
 function XUiSkyTowerTask:InitDynamicTable()
+    ---@type XUiStaggerInvoker
+    self.TaskStaggerInvoker = XUiStaggerInvoker.New(self, GridEnableInterval)
     self.DynamicTable = XDynamicTableNormal.New(self.PanelTaskDailyList)
     self.DynamicTable:SetProxy(XUiGridSkyTowerTask, self)
     self.DynamicTable:SetDelegate(self)
@@ -122,7 +131,30 @@ function XUiSkyTowerTask:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         local taskData = self.ShowDataList[index]
         grid:ResetData(taskData, self.TaskType)
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        if self._PlayGridEnable then
+            self._PlayGridEnable = nil
+            self:PlayTaskGridEnable()
+        end
     end
+end
+
+function XUiSkyTowerTask:ResetTaskGridEnable()
+    self.TaskStaggerInvoker:Reset()
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grid:ResetGridEnableAnimation()
+    end
+end
+
+function XUiSkyTowerTask:PlayTaskGridEnable()
+    local grids = {}
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grids[#grids + 1] = grid
+    end
+    table.sort(grids, function(a, b)
+        return a.Index < b.Index
+    end)
+    self.TaskStaggerInvoker:Play(grids)
 end
 
 -- 刷新任务数据
@@ -138,7 +170,7 @@ function XUiSkyTowerTask:GetTaskShowDataList()
         showRecipeTaskIds,
         showNormalTaskIds
     }
-    
+
     --local taskCfg = XTaskConfig.GetTimeLimitTaskCfg(recipeId)
     --
     --for _, taskId in ipairs(taskCfg.TaskId) do
@@ -184,7 +216,7 @@ function XUiSkyTowerTask:StartTimer()
 end
 
 function XUiSkyTowerTask:StopTimer()
-        XScheduleManagerPro.UnSchedule(self._OnUpdateTimeScheduleCb, self)
+    XScheduleManagerPro.UnSchedule(self._OnUpdateTimeScheduleCb, self)
 end
 
 --------------------------------------------------------------------------------
@@ -193,7 +225,7 @@ end
 --------------------------------------------------------------------------------
 
 function XUiSkyTowerTask:AddBtnListener()
-    self.BtnClose.CallBack = function ()
+    self.BtnClose.CallBack = function()
         self:Close()
     end
     self.ImgBg = XUiHelper.TryGetComponent(self.Transform, "FullScreenBackground/ImgBg")

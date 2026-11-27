@@ -111,12 +111,18 @@ function XBigWorldFunctionAgency:RemoveFunctionControllerByMethod(functionType, 
     self._Model:RemoveFunctionControllerByMethod(functionType, target, method)
 end
 
+-- 仅用于显示分支；跳转、快捷键和玩法操作继续使用 CheckFunctionShield。
+function XBigWorldFunctionAgency:CheckFunctionUiShield(functionType)
+    return self._Model:CheckFunctionUiHidden(functionType) or self:CheckFunctionShield(functionType)
+end
+
 function XBigWorldFunctionAgency:SuggestFunctionShield()
     XMVCA.XBigWorldUI:TipText("FunctionShieldTips")
 end
 
 function XBigWorldFunctionAgency:OnFunctionsShieldChanged(data)
     local shieldTypes = data.DisabledFunctionTypes
+    self._Model:SetHiddenFunctionUiTypes(data.HiddenUiTypes)
 
     self._Model:ClearCurrentShield()
     if not XTool.IsTableEmpty(shieldTypes) then
@@ -141,6 +147,8 @@ end
 function XBigWorldFunctionAgency:GetSystemFunctionState()
     local data = XMVCA.X3CProxy:Send(CS.X3CCommand.CMD_GET_SYSTEM_FUNCTION_DISABLED_TYPES)
     local dict = data and data.DisabledFunctionTypesDic or nil
+    -- UI 完整快照替换旧值，原功能缓存保持既有处理方式。
+    self._Model:SetHiddenFunctionUiTypes(data and data.HiddenUiTypes)
     if not XTool.IsTableEmpty(dict) then
         for functionType, _ in pairs(dict) do
             self._Model:AddCurrentShield(functionType)
@@ -272,9 +280,12 @@ function XBigWorldFunctionAgency:CheckFunctionCondition(id)
 end
 
 --- 判断功能是否已经开启
----@param id number 
+---@param id number|nil nil 表示当前玩法无此功能（归属路由未给出功能Id），直接判未开启
 ---@return boolean
 function XBigWorldFunctionAgency:CheckFunctionOpen(id)
+    if id == nil then
+        return false
+    end
     if self:CheckFunctionFitter(id) then
         return false
     end
@@ -305,11 +316,14 @@ function XBigWorldFunctionAgency:CheckFunctionOpenWithCmd(data)
 end
 
 --- 检测并标记功能状态
----@param id number functionId
+---@param id number|nil functionId；nil 表示当前玩法无此功能（归属路由未给出功能Id），直接判未开启
 ---@param needMark boolean 是否需要通知后端标记功能开放
 ---@param noTips:是否要弹出错误提示
 ---@return boolean
 function XBigWorldFunctionAgency:DetectionFunction(id, needMark, noTips)
+    if id == nil then
+        return false
+    end
     if self:CheckFunctionFitter(id) then
         if not noTips then
             XUiManager.TipMsg(CS.XTextManager.GetText("FunctionalMaintain"))
@@ -520,7 +534,11 @@ function XBigWorldFunctionAgency:TryDoAfterEnterOp()
 end
 
 function XBigWorldFunctionAgency:IsShowHud()
-    return XMVCA.XBigWorldUI:IsShow(self._UiHud)
+    --HUD 名称按当前玩法归属路由（主线 HUD 为 UiMainLineBWHud），不在大世界内时回退空花 HUD 名
+    if not XMVCA.XBigWorldGamePlay:IsInGame() then
+        return XMVCA.XBigWorldUI:IsShow(self._UiHud)
+    end
+    return XMVCA.XBigWorldUI:IsShow(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetHudName())
 end
 
 function XBigWorldFunctionAgency:GetShieldOfMainBusiness()

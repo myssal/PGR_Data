@@ -61,6 +61,8 @@ function XUiPanelHeadPortraitSetting:OnStart(headProtraitInfo)
     self._PanelHeadProtraitInfo = XUiPanelHeadPortraitInfo.New(headProtraitInfo, self)
     self._PanelHeadProtraitInfo:SetRootUi(self.Parent)
     self:InitHeadPortraitDynamicTable()
+    -- 当前二级页签取向(SetupHeadPortraitDynamicTable 时更新), 默认静态
+    self._WantDynamic = false
 end
 
 function XUiPanelHeadPortraitSetting:OnDisable()
@@ -88,7 +90,13 @@ function XUiPanelHeadPortraitSetting:ShowPreviewHeadPortraitInPreviewPanelOnly()
     self.Parent.CurrHeadPortraitId = XPlayer.CurrHeadPortraitId or 0
     self.Parent.OldPortraitSelectGrig = nil
     local info = XPlayerManager.GetHeadPortraitInfoById(self.Parent.CurrHeadPortraitId)
-    XUiPlayerHead.InitPortrait(self.Parent.CurrHeadPortraitId, nil, self.Parent.Head)
+
+    if self.Parent.HeadV2P0 then
+        self.Parent.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.Parent.HeadV2P0, self, self.Parent.CommonPlayerHead, self.Parent.CurrHeadPortraitId, self.Parent.CurrHeadFrameId)
+    else
+        XUiPlayerHead.InitPortrait(self.Parent.CurrHeadPortraitId, nil, self.Parent.Head)
+    end
+    
     if (info ~= nil) then
         self.Parent.TempHeadPortraitId = self.Parent.CurrHeadPortraitId
     end
@@ -100,6 +108,8 @@ function XUiPanelHeadPortraitSetting:ShowHeadPortraitPanel()
 
     if not isTrueHeadPortrait then
         self.Parent._PanelNoSelectInfo:Open()
+        -- Info 可能残留打开(如子页签切换后临时选中已不在本页签), 对齐头像框面板未选择分支的显隐闭环
+        self._PanelHeadProtraitInfo:Close()
         self.Parent._PanelNoSelectInfo:RefreshData(CS.XTextManager.GetText("HeadFrameNoSelectTitle"), CS.XTextManager.GetText("HeadPortraitNoSelectHint"))
     else
         self.Parent._PanelNoSelectInfo:Close()
@@ -107,10 +117,107 @@ function XUiPanelHeadPortraitSetting:ShowHeadPortraitPanel()
     end
 end
 
-function XUiPanelHeadPortraitSetting:SetupHeadPortraitDynamicTable(index)
-    self.PageDatas = XDataCenter.HeadPortraitManager.GetUnlockedHeadPortraitIds(XHeadPortraitConfigs.HeadType.HeadPortrait)
+--- 构建头像列表(按二级页签取向取缓存源)并定位当前选中
+--- 数据源在 _BuildSubTabDataSources 分类缓存中, 子页签切换/页签重入只换源不重算
+---@param wantDynamic boolean|nil true=仅动态头像, false/nil=仅静态头像(默认)
+function XUiPanelHeadPortraitSetting:SetupHeadPortraitDynamicTable(wantDynamic)
+    self._WantDynamic = wantDynamic == true
+    if self._StaticPageDatas == nil then
+        self:_BuildSubTabDataSources()
+    end
+    self.PageDatas = self._WantDynamic and self._DynamicPageDatas or self._StaticPageDatas
+    self:_ResolveTempSelect()
     self._HeadPortraitDynamicTable:SetDataSource(self.PageDatas)
-    self._HeadPortraitDynamicTable:ReloadDataSync(index and index or 1)
+    self._HeadPortraitDynamicTable:ReloadDataSync(self:_GetCurHeadPortraitIndex())
+end
+
+--- 二级页签(静态/动态)切换: 面板内换数据源刷新, 禁走 Close/Open
+--- (面板 OnDisable 会重置临时选中并回写预览, 二级切换须规避该副作用链)
+--- Setup 先行确立页签取向, Show 再按取向判定详情展示
+function XUiPanelHeadPortraitSetting:SwitchSubTab(wantDynamic)
+    self:SetupHeadPortraitDynamicTable(wantDynamic)
+    self:ShowHeadPortraitPanel()
+end
+
+--- 分类缓存: 头像动态性由配置决定(界面会话内不变), 首次 Setup 一趟遍历分类出静态/动态两份数据源,
+--- 之后子页签切换/页签重入只取缓存, 不再遍历(界面销毁重建即随面板重置)
+--- 动态判定收口 Config 接口(CheckHeadPortraitIsDynamic), 外部不感知内部实现
+function XUiPanelHeadPortraitSetting:_BuildSubTabDataSources()
+    local staticPageDatas = {}
+    local dynamicPageDatas = {}
+    local unlockedList = XDataCenter.HeadPortraitManager.GetUnlockedHeadPortraitIds(XHeadPortraitConfigs.HeadType.HeadPortrait)
+    for _, headPortraitCfg in ipairs(unlockedList) do
+        if XMVCA.XHeadPortrait:CheckHeadPortraitIsDynamic(headPortraitCfg.Id) then
+            table.insert(dynamicPageDatas, headPortraitCfg)
+        else
+            table.insert(staticPageDatas, headPortraitCfg)
+        end
+    end
+    self._StaticPageDatas = staticPageDatas
+    self._DynamicPageDatas = dynamicPageDatas
+end
+
+--- 指定头像是否在当前页签数据源内
+---@param headId number
+---@return boolean
+function XUiPanelHeadPortraitSetting:_IsInPageDatas(headId)
+    for _, headPortraitCfg in ipairs(self.PageDatas) do
+        if headPortraitCfg.Id == headId then
+            return true
+        end
+    end
+    return false
+end
+
+--- 进入页签时解析默认选中: 临时选中属于本页签则保留, 否则回落当前穿戴(仍不属于则清空)
+--- 须在 ReloadDataSync 前完成: Setup→Show 顺序下, Show 回写 Temp 晚于格子刷新, 否则列表拿不到选中态
+function XUiPanelHeadPortraitSetting:_ResolveTempSelect()
+    if self:_IsInPageDatas(self.Parent.TempHeadPortraitId) then
+        return
+    end
+
+    local currHeadId = XPlayer.CurrHeadPortraitId or 0
+    self.Parent.TempHeadPortraitId = self:_IsInPageDatas(currHeadId) and currHeadId or 0
+end
+
+--- 定位当前选中(临时选中优先)在列表中的位置, 未命中回退第一项
+function XUiPanelHeadPortraitSetting:_GetCurHeadPortraitIndex()
+    local headId = self.Parent.TempHeadPortraitId ~= 0 and self.Parent.TempHeadPortraitId or self.Parent.CurrHeadPortraitId
+    for index, headPortraitCfg in ipairs(self.PageDatas) do
+        if headPortraitCfg.Id == headId then
+            return index
+        end
+    end
+    return 1
+end
+
+--- 头像是否属于当前二级页签(动态/静态取向), 详情展示判定与列表过滤同口径
+function XUiPanelHeadPortraitSetting:_IsMatchCurSubTab(headId)
+    return XMVCA.XHeadPortrait:CheckHeadPortraitIsDynamic(headId) == self._WantDynamic
+end
+
+--- 查询指定头像在二级页签分类中的归属, 供外部按 Id 预选选项
+---@param headId number 头像 Id
+---@return boolean isExist 是否在可用列表内(不存在/不可见均为 false)
+---@return boolean wantDynamic 所属二级页签是否为动态
+function XUiPanelHeadPortraitSetting:GetOptionSubTabInfo(headId)
+    if self._StaticPageDatas == nil then
+        self:_BuildSubTabDataSources()
+    end
+
+    for _, headPortraitCfg in ipairs(self._StaticPageDatas) do
+        if headPortraitCfg.Id == headId then
+            return true, false
+        end
+    end
+
+    for _, headPortraitCfg in ipairs(self._DynamicPageDatas) do
+        if headPortraitCfg.Id == headId then
+            return true, true
+        end
+    end
+
+    return false, false
 end
 
 function XUiPanelHeadPortraitSetting:RefreshHeadPortraitDynamicTable()
@@ -119,7 +226,9 @@ function XUiPanelHeadPortraitSetting:RefreshHeadPortraitDynamicTable()
 end
 
 function XUiPanelHeadPortraitSetting:OnDynamicTableEvent(event, index, grid)
-    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
+    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_INIT then
+        grid:SetHeadFrontSpineRootEnable(false)
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         grid:UpdateGrid(self.PageDatas[index], self)
         self:SetHeadPortraitRedPoint(grid)
     end
@@ -131,14 +240,23 @@ end
 
 function XUiPanelHeadPortraitSetting:SetHeadPortraitImgRole(headId)
     local info = XPlayerManager.GetHeadPortraitInfoById(headId)
-    XUiPlayerHead.InitPortrait(headId, nil, self.Parent.Head)
+
+    if self.Parent.HeadV2P0 then
+        self.Parent.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.Parent.HeadV2P0, self, self.Parent.CommonPlayerHead, headId, self.Parent.CurrHeadFrameId)
+    else
+        XUiPlayerHead.InitPortrait(headId, nil, self.Parent.Head)
+    end
+    
     if (info ~= nil) then
         self.Parent.TempHeadPortraitId = headId
-        if self.Parent.CurType == XHeadPortraitConfigs.HeadType.HeadPortrait then
+        -- 详情仅展示属于当前二级页签的头像: 当前穿戴/临时选中不在本页签列表(如静态页签穿戴动态头像)时,
+        -- 不刷 Info, 返回 false 由调用方走未选择提示(_PanelNoSelectInfo)
+        local isMatchSubTab = self:_IsMatchCurSubTab(headId)
+        if isMatchSubTab and self.Parent.CurType == XHeadPortraitConfigs.HeadType.HeadPortrait then
             self.Parent:SetHeadTime(info, self._PanelHeadProtraitInfo, headId)
             self._PanelHeadProtraitInfo:SetHeadPortraitDesc(info, headId, self.Parent.CurrHeadPortraitId)
         end
-        return true
+        return isMatchSubTab
     else
         return false
     end

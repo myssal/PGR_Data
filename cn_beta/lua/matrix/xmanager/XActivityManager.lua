@@ -7,7 +7,7 @@ XActivityManagerCreator = function()
     local tableInsert = table.insert
     local stringSplit = string.Split
     local ParseToTimestamp = XTime.ParseToTimestamp
-    local CSUnityEnginePlayerPrefs = CS.UnityEngine.PlayerPrefs
+    local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
     local CSXTextManagerGetText = CS.XTextManager.GetText
 
     local SortedActivityGroupInfos = {}
@@ -317,11 +317,11 @@ XActivityManagerCreator = function()
     end
 
     function XActivityManager.ReadCookie()
-        if not CSUnityEnginePlayerPrefs.HasKey(XActivityManager.GetCookieKeyStr()) then
+        if not PlayerPrefs.HasKey(XActivityManager.GetCookieKeyStr()) then
             return
         end
 
-        local dataStr = CSUnityEnginePlayerPrefs.GetString(XActivityManager.GetCookieKeyStr())
+        local dataStr = PlayerPrefs.GetString(XActivityManager.GetCookieKeyStr())
         local msgTab = stringSplit(dataStr, '\t')
         if not msgTab or #msgTab <= 0 then
             return
@@ -342,11 +342,11 @@ XActivityManagerCreator = function()
 
     --读取注册表保存的内容
     function XActivityManager.ReadTime()
-        if not CSUnityEnginePlayerPrefs.HasKey(XActivityManager.GetTodayTimeKeyStr()) then
+        if not PlayerPrefs.HasKey(XActivityManager.GetTodayTimeKeyStr()) then
             return
         end
         
-        local dataStr = CSUnityEnginePlayerPrefs.GetString(XActivityManager.GetTodayTimeKeyStr())
+        local dataStr = PlayerPrefs.GetString(XActivityManager.GetTodayTimeKeyStr())
         local msgTab = stringSplit(dataStr, '\t')
         if not msgTab or #msgTab <= 0 then
             return
@@ -385,8 +385,8 @@ XActivityManagerCreator = function()
             saveContent = saveContent .. id .. '\t'
         end
 
-        CSUnityEnginePlayerPrefs.SetString(XActivityManager.GetCookieKeyStr(), saveContent)
-        CSUnityEnginePlayerPrefs.Save()
+        PlayerPrefs.SetString(XActivityManager.GetCookieKeyStr(), saveContent)
+        PlayerPrefs.Save()
 
         XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_ACTIVITIES_READ_CHANGE)
     end
@@ -434,8 +434,8 @@ XActivityManagerCreator = function()
                 saveContent = saveContent .. id .. '\t'
             end
 
-            CSUnityEnginePlayerPrefs.SetString(XActivityManager.GetCookieKeyStr(), saveContent)
-            CSUnityEnginePlayerPrefs.Save()
+            PlayerPrefs.SetString(XActivityManager.GetCookieKeyStr(), saveContent)
+            PlayerPrefs.Save()
             XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_ACTIVITIES_READ_CHANGE)
         end
         --每天都显示一次的类型，保存每天5点的时间戳，然后用这个做比较
@@ -446,8 +446,8 @@ XActivityManagerCreator = function()
             for id, time in pairs(SavedTimeDataDic) do
                 saveContent = string.format("%s%d%s%d%s", saveContent, id, '|', time, '\t')
             end
-            CSUnityEnginePlayerPrefs.SetString(XActivityManager.GetTodayTimeKeyStr(), saveContent)
-            CSUnityEnginePlayerPrefs.Save()
+            PlayerPrefs.SetString(XActivityManager.GetTodayTimeKeyStr(), saveContent)
+            PlayerPrefs.Save()
             XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_ACTIVITIES_READ_CHANGE)
         end
     end

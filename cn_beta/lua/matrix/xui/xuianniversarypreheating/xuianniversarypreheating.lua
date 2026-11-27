@@ -2,6 +2,11 @@ local XUiPanelAnniversaryPreHeatingContent =
     require("XUi/XUiAnniversaryPreHeating/XUiPanelAnniversaryPreHeatingContent")
 local XAnniversaryPreHeatingEnumConst =
     require("XModule/XAnniversaryPreHeating/XAnniversaryPreHeatingEnumConst")
+local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
+
+local TabAnimationInterval = 20 -- 毫秒
+local TabAnimationDelay = 1700 -- 毫秒
+local TabSwitchAnimationDelay = 0 -- 毫秒
 
 ---@class XUiAnniversaryPreHeating : XLuaUi
 ---@field _Control XAnniversaryPreHeatingControl
@@ -14,6 +19,7 @@ end
 
 function XUiAnniversaryPreHeating:OnStart()
     self:_Refresh()
+    self._IsStarted = true
 end
 
 function XUiAnniversaryPreHeating:OnEnable()
@@ -23,14 +29,23 @@ end
 
 function XUiAnniversaryPreHeating:OnDisable()
     self:_StopTimer()
+    self._GroupStaggerInvoker:Stop()
+    self._ContentStaggerInvoker:Stop()
 end
 
 function XUiAnniversaryPreHeating:_RegisterButtonEvents()
     self:RegisterClickEvent(self.BtnBack, self.OnBtnBackClick)
     self:RegisterClickEvent(self.BtnMainUi, self.OnBtnMainUiClick)
+    self:BindHelpBtn(self.BtnHelp, "AnniversaryPreHeatingHelp")
 end
 
 function XUiAnniversaryPreHeating:_InitComponents()
+    self._GroupAnimationGrids = {}
+    self._ContentAnimationGrids = {}
+    self._GroupStaggerInvoker = XUiStaggerInvoker.New(self, TabAnimationInterval,
+        handler(self, self._PlayTabAnimation), handler(self, self._ResetTabAnimation), nil, "AnniversaryPreHeatingGroupTabs")
+    self._ContentStaggerInvoker = XUiStaggerInvoker.New(self, TabAnimationInterval,
+        handler(self, self._PlayTabAnimation), handler(self, self._ResetTabAnimation), nil, "AnniversaryPreHeatingContentTabs")
     self._PanelContent = XUiPanelAnniversaryPreHeatingContent.New(self.PanelContent, self)
     self._PanelContent:Close()
 
@@ -89,7 +104,19 @@ end
 
 --region GroupTab
 
+function XUiAnniversaryPreHeating:_PlayTabAnimation(grid)
+    grid.Director:Play()
+end
+
+function XUiAnniversaryPreHeating:_ResetTabAnimation(grid)
+    grid.Director:Stop()
+    grid.Director.time = 0
+    grid.Director:Evaluate()
+end
+
 function XUiAnniversaryPreHeating:_RefreshGroupTabs()
+    self._GroupStaggerInvoker:Reset()
+    table.clear(self._GroupAnimationGrids)
     self._GroupButtons = {}
     self._LockedGroupButtons = {}
     -- RefreshCustomizedList 一个可以批量实例化子控件的工具，handleFunc用于对实例化后的控件reset
@@ -101,6 +128,10 @@ function XUiAnniversaryPreHeating:_RefreshGroupTabs()
         function(index, grid)
             local groupConfig = self._GroupConfigs[index]
             local button = grid:GetComponent(typeof(CS.XUiComponent.XUiButton))
+            self._GroupAnimationGrids[index] = {
+                GameObject = grid,
+                Director = grid:GetComponentInChildren(typeof(CS.UnityEngine.Playables.PlayableDirector), true),
+            }
             local isOpen = self._Control:IsGroupInTime(groupConfig.Id)
 
             button:SetNameByGroup(0, groupConfig.Name or "")
@@ -117,6 +148,7 @@ function XUiAnniversaryPreHeating:_RefreshGroupTabs()
     )
 
     self.GroupTab:Init(self._GroupButtons, handler(self, self.OnGroupTabClick))
+    self._GroupStaggerInvoker:Play(self._GroupAnimationGrids, nil, TabAnimationDelay)
     self:_RefreshGroupRedPoints()
     local selectIndex = self:_GetDefaultGroupIndex()
     if not XTool.IsNumberValid(selectIndex) then
@@ -183,6 +215,8 @@ end
 --region ContentTab
 
 function XUiAnniversaryPreHeating:_RefreshContentTabs(groupId)
+    self._ContentStaggerInvoker:Reset()
+    table.clear(self._ContentAnimationGrids)
     self._ContentConfigs = self._Control:GetContentConfigsByGroupId(groupId)
     self._TopButtons = {}
 
@@ -193,24 +227,31 @@ function XUiAnniversaryPreHeating:_RefreshContentTabs(groupId)
         function(index, grid)
             local contentConfig = self._ContentConfigs[index]
             local button = grid:GetComponent(typeof(CS.XUiComponent.XUiButton))
+            self._ContentAnimationGrids[index] = {
+                GameObject = grid,
+                Director = grid:GetComponentInChildren(typeof(CS.UnityEngine.Playables.PlayableDirector), true),
+            }
 
             button:SetNameByGroup(0, contentConfig.Name or "")
             button:SetButtonState(CS.UiButtonState.Normal)
-            button:SetSpriteVisible(XTool.IsNumberValid(contentConfig.Tag))
-            if not string.IsNilOrEmpty(contentConfig.NameBg) then
-                button:SetRawImage(contentConfig.NameBg)
-            end
+            button:SetRawImageVisible(XTool.IsNumberValid(contentConfig.Tag))
 
             self._TopButtons[index] = button
         end
     )
 
     self.ContentTab:Init(self._TopButtons, handler(self, self.OnTopTabClick))
+    local scrollRect = self.ContentTab:GetComponentInParent(typeof(CS.UnityEngine.UI.ScrollRect))
+    scrollRect:StopMovement()
+    scrollRect.horizontalNormalizedPosition = 0
     self:_RefreshContentRedPoints()
     if not XTool.IsTableEmpty(self._ContentConfigs) then
         self.ContentTab:SelectIndex(1)
     else
         self._PanelContent:Close()
+    end
+    if self._IsStarted then
+        self._ContentStaggerInvoker:Play(self._ContentAnimationGrids, nil, TabSwitchAnimationDelay)
     end
 end
 

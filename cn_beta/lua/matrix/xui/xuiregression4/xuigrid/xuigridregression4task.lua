@@ -2,6 +2,7 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
 
 local AnimInterval = 30
+local OneDaySeconds = 24 * 60 * 60
 
 ---@class XUiGridRegression4Task: XUiNode
 local XUiGridRegression4Task = XClass(XUiNode, "XUiGridRegression4Task")
@@ -40,6 +41,14 @@ function XUiGridRegression4Task:RefreshTask(taskData, index)
 
     local finish = taskData.State == XDataCenter.TaskManager.TaskState.Finish
     local achieved = taskData.State == XDataCenter.TaskManager.TaskState.Achieved
+
+    local isDaily = taskViewModel:GetTaskType(taskData.Id) == XRegression4EnumConst.TaskType.Daily
+    local mainViewModel = self._Control:GetMainViewModel()
+    if isDaily and mainViewModel:GetLeftTime() > OneDaySeconds then
+        self.Txt1.text = XUiHelper.GetText("Regression4TaskDailyRefreshText")
+    else
+        self.Txt1.text = XUiHelper.GetText("Regression4TaskFinishedText")
+    end
 
     local template = XDataCenter.TaskManager.GetTaskTemplate(taskData.Id)
     self.TxtTaskName.text = template.Title
@@ -140,13 +149,24 @@ function XUiGridRegression4Task:RefreshButton(finish, achieved, disableBtnSkip)
     self.BtnSkip:SetDisable(disableBtnSkip, not disableBtnSkip)
 end
 
---- 领取任务奖励
+--- 领取：点任一格的领取按钮，批量领取当前显示的全部已完成任务
 function XUiGridRegression4Task:OnBtnFinishClick()
     if not self:OnBeforeFinishCheck() then
         return
     end
-    local data = self.Data
-    XDataCenter.TaskManager.FinishTask(data.Id, function(rewardGoodsList)
+
+    local taskList = self.Parent.TaskList or table.empty
+    local achievedIds = {}
+    for _, taskData in ipairs(taskList) do
+        if taskData.State == XDataCenter.TaskManager.TaskState.Achieved then
+            achievedIds[#achievedIds + 1] = taskData.Id
+        end
+    end
+    if #achievedIds <= 0 then
+        return
+    end
+
+    XDataCenter.TaskManager.FinishMultiTaskRequest(achievedIds, function(rewardGoodsList)
         XUiManager.OpenUiObtain(rewardGoodsList)
         self:GetTaskViewModel():UpdateFinishCount()
         XEventManager.DispatchEvent(XEventId.EVENT_REGRESSION4_TASK_STATUS_CHANGE)

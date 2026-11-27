@@ -33,6 +33,19 @@ local WeightType = {
 local SCROLL_CLEAR_MIN_OFFSET = 5
 local SCROLL_TO_TWEEN_TIME = 0.3
 
+--- 锚定项进/退场动效名
+local ANCHOR_ENABLE_ANIM = "Enable"
+local ANCHOR_DISABLE_ANIM = "Disable"
+
+--- 退场动效播完才 Close
+---@param anchor XUiNode
+---@param isFinished boolean
+local function OnAnchorHideAnimFinished(anchor, isFinished)
+    if isFinished then
+        anchor:Close()
+    end
+end
+
 ---@param side number XReformBalanceControl.Side
 function XUiReformBalancePanelSide:OnStart(side)
     self._Side = side
@@ -50,6 +63,7 @@ function XUiReformBalancePanelSide:OnStart(side)
     self._WorldCorners = CS.System.Array.CreateInstance(typeof(CS.UnityEngine.Vector3), 4)
     self._RoleAnchor:Close()
     self._AffixAnchor:Close()
+    self._AnchorShown = {}
     self.ArrowUp.gameObject:SetActiveEx(false)
     self.ArrowDown.gameObject:SetActiveEx(false)
 
@@ -110,6 +124,10 @@ function XUiReformBalancePanelSide:RefreshCellState(balanceControl)
         cell:RefreshSelectState()
         cell:SetSpecial(balanceControl:IsWeightBondEnhanced(cell:GetMassId()))
     end
+    local firstAffixCell = self._AffixCells[1]
+    if firstAffixCell then
+        self._AffixAnchor:SetSpecial(balanceControl:IsWeightBondEnhanced(firstAffixCell:GetMassId()))
+    end
     self:RefreshAffixGlow(balanceControl)
     self:RefreshRolePerfect(balanceControl)
 end
@@ -147,6 +165,7 @@ function XUiReformBalancePanelSide:RefreshRolePerfect(balanceControl)
             cell:PlayHightGlow()
         end
     end
+    self._RoleAnchor:SetEnhanced(isPerfect)
 end
 
 --region 锚定项
@@ -201,24 +220,35 @@ end
 
 ---@param isVisible boolean
 function XUiReformBalancePanelSide:SetRoleAnchorVisible(isVisible)
-    if isVisible then
-        self._RoleAnchor:Update(self._RoleCells[1]:GetMassId())
-        self._RoleAnchor:Open()
-    else
-        self._RoleAnchor:Close()
-    end
-    self.ArrowUp.gameObject:SetActiveEx(isVisible)
+    self:_SetAnchorVisible(self._RoleAnchor, self._RoleCells, isVisible, self.ArrowUp)
 end
 
 ---@param isVisible boolean
 function XUiReformBalancePanelSide:SetAffixAnchorVisible(isVisible)
-    if isVisible then
-        self._AffixAnchor:Update(self._AffixCells[1]:GetMassId())
-        self._AffixAnchor:Open()
-    else
-        self._AffixAnchor:Close()
+    self:_SetAnchorVisible(self._AffixAnchor, self._AffixCells, isVisible, self.ArrowDown)
+end
+
+--- 显隐锚定项：进场播 Enable，退场播完 Disable 再关
+---@param anchor XUiNode
+---@param cells XUiNode[] 锚定项展示的列表
+---@param isVisible boolean
+---@param arrowNode UnityEngine.RectTransform
+function XUiReformBalancePanelSide:_SetAnchorVisible(anchor, cells, isVisible, arrowNode)
+    if isVisible == self._AnchorShown[anchor] then
+        return
     end
-    self.ArrowDown.gameObject:SetActiveEx(isVisible)
+    self._AnchorShown[anchor] = isVisible
+    arrowNode.gameObject:SetActiveEx(isVisible)
+
+    if isVisible then
+        anchor:Update(cells[1]:GetMassId())
+        anchor:Open()
+        anchor:StopAnimation(ANCHOR_DISABLE_ANIM, true, false)
+        anchor:PlayAnimation(ANCHOR_ENABLE_ANIM)
+        return
+    end
+    anchor:StopAnimation(ANCHOR_ENABLE_ANIM, true, false)
+    anchor:PlayAnimation(ANCHOR_DISABLE_ANIM, handler(anchor, OnAnchorHideAnimFinished))
 end
 
 function XUiReformBalancePanelSide:ScrollToRoleListStart()

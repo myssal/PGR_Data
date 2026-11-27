@@ -2,6 +2,7 @@ local XLifeTreeConfigModel = require("XModule/XLifeTree/XLifeTreeConfigModel")
 local tableInsert = table.insert
 
 ---@class XLifeTreeModel : XLifeTreeConfigModel
+---@field LifeTreeData table|nil 服务端生命树数据，引导字段为 nil 时尚未取得明确状态
 local XLifeTreeModel = XClass(XLifeTreeConfigModel, "XLifeTreeModel")
 function XLifeTreeModel:OnInit()
     self:_InitTableKey()
@@ -31,11 +32,12 @@ function XLifeTreeModel:RefreshLifeTreeData(data)
     self.FinishChapterIdDic = nil
 end
 
--- 完成操作相关刷新数据
+---成功回包包含引导和 PV 的完成状态，保留 false 表示尚未完成。
+---@param data table 完成流程成功回包，包含完成状态和已完成章节
 function XLifeTreeModel:RefreshProcessData(data)
     self.LifeTreeData = self.LifeTreeData or {}
-    self.LifeTreeData.IsFinishGuide = data.IsFinishGuide or {}
-    self.LifeTreeData.IsFinishLifeTreePv = data.IsFinishLifeTreePv or {}
+    self.LifeTreeData.IsFinishGuide = data.IsFinishGuide
+    self.LifeTreeData.IsFinishLifeTreePv = data.IsFinishLifeTreePv
     self.LifeTreeData.FinishedChapters = data.FinishedChapters or {}
     self.FinishChapterIdDic = nil
 end
@@ -48,6 +50,13 @@ function XLifeTreeModel:RefreshUnlockCharacterData(characterData)
         self.LifeTreeData.UnlockCharacterData = {}
     end
     self.LifeTreeData.UnlockCharacterData[characterData.Id] = characterData
+end
+
+---完整通知或成功流程回包提供引导字段后，才能判断是否已经完成。
+---@return boolean 是否已取得引导数据
+function XLifeTreeModel:HasGuideData()
+    local data = self.LifeTreeData
+    return data ~= nil and data.IsFinishGuide ~= nil
 end
 
 ---@return boolean 是否完成引导

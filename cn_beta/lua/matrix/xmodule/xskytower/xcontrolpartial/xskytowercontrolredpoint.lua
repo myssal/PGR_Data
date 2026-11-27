@@ -107,17 +107,6 @@ function XSkyTowerControl:MarkPerformListRedPoint(performIds)
     end
 end
 
---- 工位红点：有空闲员工且存在空工位
----@param index number 工位下标，不传则检查该区域全部工位
----@param floorId number 不传取当前楼层
----@return boolean
-function XSkyTowerControl:CheckWorkBenchRedPoint(index, floorId)
-    if not self:IsWorkPosFree(floorId, index) then
-        return false
-    end
-    return self:HasFreeCharacter()
-end
-
 function XSkyTowerControl:CheckAchievementTaskRedPoint()
     return XMVCA.XSkyTower:CheckAchievementTaskRedPoint()
 end
@@ -127,10 +116,6 @@ function XSkyTowerControl:CheckDailyTaskRedPoint()
 end
 
 --endregion
-
-function XSkyTowerControl:GetEntranceTime()
-    return self._Model:GetEntranceTime()
-end
 
 function XSkyTowerControl:UpdateEntranceTime()
     self._Model:UpdateEntranceTime()

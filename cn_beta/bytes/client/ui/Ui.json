@@ -115,22 +115,6 @@
         "CacheTime": 5000
     },
     {
-        "UiName": "UiPanelEquipInfo",
-        "ParentUiName": "UiCharacterDetail",
-        "LoadWithParent": true,
-        "UiResType": "SetGameObject",
-        "PrefabUrl": "UiPanelEquipInfo",
-        "CacheTime": 5000
-    },
-    {
-        "UiName": "UiPanelTeamInfo",
-        "ParentUiName": "UiCharacterDetail",
-        "LoadWithParent": true,
-        "UiResType": "SetGameObject",
-        "PrefabUrl": "UiPanelTeamInfo",
-        "CacheTime": 5000
-    },
-    {
         "UiName": "UiClickClearReward",
         "ParentUiName": "UiClickClearGame",
         "UiResType": "Bundle",
@@ -624,7 +608,7 @@
         "ParentUiName": "UiFightDLC",
         "UiType": "Normal",
         "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiBigWorldFight/UiBigWorldVideoPlayer.prefab",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiFightCommon/UiDlcVideoPlayer.prefab",
         "CacheTime": 5000
     },
     {
@@ -1261,7 +1245,7 @@
         "UiName": "UiArenaTeamRank",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiArenaTeamRank.prefab",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiArena/UiArenaTeamRank.prefab",
         "CacheTime": 5000
     },
     {
@@ -2272,6 +2256,13 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiLoginRepair",
+        "UiType": "Popup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiLoginRepair.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiMail",
         "UiType": "Normal",
         "UiResType": "Bundle",
@@ -2289,8 +2280,15 @@
         "UiName": "UiMain",
         "UiType": "Normal",
         "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMain.prefab",
-        "ModelUrl": "Assets/Product/Ui/UiModel/UiMain/UiMain.prefab",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMain/UiMainV7P0.prefab",
+        "CacheTime": 5000,
+        "PcBackAction": null
+    },
+    {
+        "UiName": "UiSkinPreviewV7P0",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMain/UiMainV7P0.prefab",
         "CacheTime": 5000,
         "PcBackAction": null
     },
@@ -2299,6 +2297,16 @@
         "UiType": "Popup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiMovie.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Ui3DMovie.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Ui3DMovie/Ui3DMovie.prefab",
+        "CacheTime": 5000,
+        "PcBackAction": null
+    },
+    {
+        "UiName": "UiDrama",
+        "UiType": "Popup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDrama.prefab",
         "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Ui3DMovie.prefab",
         "ModelUrl": "Assets/Product/Ui/UiModel/Ui3DMovie/Ui3DMovie.prefab",
         "CacheTime": 5000,
@@ -2515,6 +2523,13 @@
     },
     {
         "UiName": "UiSettleWin",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiSettleWin.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWFavorStorySettle",
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiSettleWin.prefab",
@@ -3380,6 +3395,13 @@
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiShop/UiShopItem.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiShopPopupExchange",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiShop/UiShopPopupExchange.prefab",
         "CacheTime": 5000
     },
     {
@@ -8275,6 +8297,13 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiSceneUiTip",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiSceneUiTip.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiSceneMainPreview",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
@@ -10506,7 +10535,7 @@
     },
     {
         "UiName": "UiSceneSettingMain",
-        "UiType": "Normal",
+        "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiSceneSettingMain.prefab",
         "CacheTime": 5000
@@ -11658,6 +11687,14 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiFightHackerGameV449",
+        "ParentUiName": "UiFight",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFight/UiFightHackerGameV449.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiPreloadMain",
         "UiType": "Normal",
         "UiResType": "Bundle",
@@ -12275,6 +12312,98 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiMainLineBWChapter",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFubenMainLineNew/UiMainLineBWChapter.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWDetailStory",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMainLine2DetailStory.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWDetailBattle",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMainLine2DetailBattle.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWDetailBattleChallenge",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFubenMainLineNew/UiMainLineBWDetailBattleChallenge.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWChallengeBackpackPopup",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFubenMainLineNew/UiMainLineBWChallengeBackpackPopup.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSettlement",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/MainLine/UiHaru2MainLineSettlement.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2MainLineCompleteTips",
+        "UiType": "Top",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/MainLine/UiHaru2MainLineCompleteTips.prefab",
+        "CacheTime": 5000,
+        "PcBackAction": null
+    },
+    {
+        "UiName": "UiMainLineBWChallengeDefeatTips",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/MainLine/UiMainLineBWChallengeDefeatTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWChallengeSuccessTips",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/MainLine/UiMainLineBWChallengeSuccessTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWDetailAchievement",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFubenMainLineNew/UiMainLine2DetailAchievement.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWEggsTreasureTips",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/MainLine2EggsTreasureTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWEggsTreasureMail",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/MainLine2EggsTreasureMail.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWTask",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMainLineExhibition/UiMainLineExhibitionMission.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiMainLineExhibitionPopupChapter",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
@@ -12814,6 +12943,13 @@
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiFullScreenCharacterActionBreakTip.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiFullScreenSpecialActionTip",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFullScreenCharacterAction/UiFullScreenSpecialActionTip.prefab",
         "CacheTime": 5000
     },
     {
@@ -13946,6 +14082,15 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiMainLineBWDIY",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2DIY/UiHaru2DIY.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Haru2/Common/UiHaru2DIY/UiHaru2DIY3D.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Haru2/Common/UiHaru2DIY/UiHaru2DIYCamera.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiGame2048Main",
         "UiType": "Normal",
         "UiResType": "Bundle",
@@ -14001,6 +14146,13 @@
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiCommon/UiBigWorldPopupConfirm.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPopupConfirm",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiCommon/UiHaru2PopupConfirm.prefab",
         "CacheTime": 5000
     },
     {
@@ -14104,10 +14256,26 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiMainLineBWMessage",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Message/UiHaru2Message.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Haru2/Common/UiHaru2Bg/UiHaru2UiBg.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Haru2/Common/UiHaru2UiBg/UiHaru2SGUiBgCamera.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiBigWorldPopupMessage",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiBigWorldMessage/UiBigWorldPopupMessage.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPopupMessage",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Message/UiHaru2PopupMessage.prefab",
         "CacheTime": 5000
     },
     {
@@ -14246,6 +14414,13 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiMainLineBWMessageTips",
+        "UiType": "Popup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Message/UiHaru2MessageTips.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiPacMan",
         "UiType": "Normal",
         "UiResType": "Bundle",
@@ -14263,9 +14438,16 @@
     },
     {
         "UiName": "UiBigWorldPopupMessageSingle",
-        "UiType": "Normal",
+        "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiBigWorldMessage/UiBigWorldPopupMessageSingle.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPopupMessageSingle",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Message/UiHaru2PopupMessageSingle.prefab",
         "CacheTime": 5000
     },
     {
@@ -14976,6 +15158,13 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiHaru2DramaPopupSkipDialogue",
+        "UiType": "Dialog",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/MainLine/UiHaru2DramaPopupSkipDialogue.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiMovieSummary",
         "UiType": "Dialog",
         "UiResType": "Bundle",
@@ -15022,6 +15211,13 @@
         "UiType": "Hud",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiCommon/UiBigWorldHud.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWHud",
+        "UiType": "Hud",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiCommon/UiHaru2Hud.prefab",
         "CacheTime": 5000
     },
     {
@@ -16164,19 +16360,12 @@
         "CacheTime": 5000
     },
     {
-        "UiName": "UiDlcRelinkMain",
-        "UiType": "Normal",
-        "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkMain.prefab",
-        "CacheTime": 5000
-    },
-    {
         "UiName": "UiDlcRelinkRoom",
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkRoom.prefab",
-        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiDlcRelink3D/UiDlcRelinkRoom3d.prefab",
-        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoom.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/BigWorld/DlcRelink/UiDlcRelink3DRoomV70.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoomV70.prefab",
         "CacheTime": 5000
     },
     {
@@ -16187,19 +16376,12 @@
         "CacheTime": 5000
     },
     {
-        "UiName": "UiDlcRelinkChooseBoss",
-        "UiType": "Normal",
-        "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkChooseBoss.prefab",
-        "CacheTime": 5000
-    },
-    {
         "UiName": "UiDlcRelinkCharacter",
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkCharacter.prefab",
-        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiDlcRelink3D/UiDlcRelinkRoom3d.prefab",
-        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoom.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/BigWorld/DlcRelink/UiDlcRelink3DRoomV70.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoomV70.prefab",
         "CacheTime": 5000
     },
     {
@@ -16207,22 +16389,8 @@
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkCharacterOther.prefab",
-        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiDlcRelink3D/UiDlcRelinkRoom3d.prefab",
-        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoom.prefab",
-        "CacheTime": 5000
-    },
-    {
-        "UiName": "UiDlcRelinkEquipBag",
-        "UiType": "Normal",
-        "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkEquipBag.prefab",
-        "CacheTime": 5000
-    },
-    {
-        "UiName": "UiDlcRelinkEquipReform",
-        "UiType": "Normal",
-        "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkEquipReform.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/BigWorld/DlcRelink/UiDlcRelink3DRoomV70.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoomV70.prefab",
         "CacheTime": 5000
     },
     {
@@ -16230,6 +16398,29 @@
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkEquipDecompose.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkChangeEquipment",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkChangeEquipment.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/BigWorld/DlcRelink/UiDlcRelink3DRoomV70.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiDlcRelink3DCam/UiDlcRelink3DCamRoomV70.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkEnhanceEquipment",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkEnhanceEquipment.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkEquipCompose",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkEquipCompose.prefab",
         "CacheTime": 5000
     },
     {
@@ -16244,13 +16435,6 @@
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkPopupFilter.prefab",
-        "CacheTime": 5000
-    },
-    {
-        "UiName": "UiDlcRelinkPopupEquipCompose",
-        "UiType": "Normal",
-        "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkPopupEquipCompose.prefab",
         "CacheTime": 5000
     },
     {
@@ -16300,6 +16484,13 @@
         "UiType": "Dialog",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkMatching.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkFightCd",
+        "UiType": "Dialog",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkFightCd.prefab",
         "CacheTime": 5000
     },
     {
@@ -16359,17 +16550,10 @@
         "CacheTime": 5000
     },
     {
-        "UiName": "UiDlcRelinkPopupResearch",
-        "UiType": "NormalPopup",
+        "UiName": "UiDlcRelinkRankLoading",
+        "UiType": "Dialog",
         "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkPopupResearch.prefab",
-        "CacheTime": 5000
-    },
-    {
-        "UiName": "UiDlcRelinkToastResearchUp",
-        "UiType": "NormalPopup",
-        "UiResType": "Bundle",
-        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkToastResearchUp.prefab",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkRankLoading.prefab",
         "CacheTime": 5000
     },
     {
@@ -16450,6 +16634,48 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiDlcRelinkLevelUpTips",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkLevelUpTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkLvScoreTips",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkLvScoreTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkChooseMode",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkChooseMode.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkPopupDropBag",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkPopupDropBag.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkRankPopup",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkRankPopup.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDlcRelinkPopupRewardDetail",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkPopupRewardDetail.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiFightDlcCommonJoystick",
         "ParentUiName": "UiFightDLC",
         "UiType": "Normal",
@@ -16495,6 +16721,14 @@
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiFightCommon/UiDlcTargetPanel.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiFightDlcFlyCombatAim",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/FlyCombat/UiFightDlcFlyCombatAim.prefab",
         "CacheTime": 5000
     },
     {
@@ -16617,6 +16851,14 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiFightWrestle2PowerClash",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiFightCommon/UiDlcPowerClash.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiMainLineExhibitionPopupComic",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
@@ -16635,6 +16877,13 @@
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiLoginVideoV4P5.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiLoginVideoV7P0",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiLoginVideoV7P0.prefab",
         "CacheTime": 5000
     },
     {
@@ -17787,6 +18036,13 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiMainLineBWPopupExplore",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMainLinePopupExplore/UiMainLinePopupExplore.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiPBRMainFightTips",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
@@ -17805,6 +18061,13 @@
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiMain/UiMainActivityToastHall.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPopupSkyGardenDetail",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiMainLine41PopupSkyGardenDetail.prefab",
         "CacheTime": 5000
     },
     {
@@ -17912,6 +18175,13 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiActivityCenter",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiActivityCenter/UiActivityCenter.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiDyeMergeMain",
         "UiType": "Normal",
         "UiResType": "Bundle",
@@ -17923,6 +18193,30 @@
         "UiType": "Normal",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiDyeMerge/UiDyeMergeGame.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineEquipCostPopup",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/MainLine/UiMainLineEquipCostPopup.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBackpack",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/MainLine/UiMainLineBackpack.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Haru2/Common/UiHaru2RoleRoom/UiHaru2RoleRoom3D.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Haru2/Common/UiHaru2UiBg/UiHaru2SGUiBgCamera.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiFightDlcCameraTimeline",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiBigWorldFight/UiBigWorldCameraTimeline.prefab",
         "CacheTime": 5000
     },
     {
@@ -18047,6 +18341,13 @@
         "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiCharacter3d.prefab",
         "ModelUrl": "Assets/Product/Ui/UiModel/UiCharacter3d/UiPartnerPreview.prefab",
         "CacheTime": 30000
+    },
+    {
+        "UiName": "UiDemoEventTest",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDemo/UiDemoEventTest.prefab",
+        "CacheTime": 5000
     },
     {
         "UiName": "UiPBRCalibration",
@@ -18580,6 +18881,355 @@
         "CacheTime": 5000
     },
     {
+        "UiName": "UiBigWorldCharacterCultureMain",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiCommon/UiBigWorldCharacterCultureMain.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiBigWorldSkillEnhanceMain",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiCommon/UiBigWorldSkillEnhanceMain.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiBigWorldSkillDetailMain",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiCommon/UiBigWorldSkillDetailMain.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiBigWorldPtAssign",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/Common/UiCommon/UiBigWorldPtAssign.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2CommanderCultureMain",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/UiHaru2Commander/UiHaru2CommanderCultureMain.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Haru2/Common/UiHaru2RoleRoom/UiHaru2RoleRoom3D.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Haru2/UiHaru2Commander/UiHaru2CommanderCamera.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2CommanderSkillEnhanceMain",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/UiHaru2Commander/UiHaru2CommanderSkillEnhanceMain.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2CommanderSkillDetailMain",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/UiHaru2Commander/UiHaru2CommanderSkillDetailMain.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2CommanderPtAssign",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/UiHaru2Commander/UiHaru2CommanderPtAssign.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiFightDlcSkipVote",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDlcRelink/UiDlcRelinkBattleSkip.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiShopPopupItemDetail",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiShop/UiShopPopupItemDetail.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiFightChoicePanelAbility",
+        "ParentUiName": "UiFightDLC",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiFightCommon/UiFightChoicePanelAbility.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2CommanderEnhanceTip",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/UiHaru2Commander/UiHaru2CommanderEnhanceTip.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2CommanderLevelUp",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/UiHaru2Commander/UiHaru2CommanderLevelUp.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2Set.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Haru2/Common/UiHaru2RoleRoom/UiHaru2RoleRoom3D.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Haru2/Common/UiHaru2UiBg/UiHaru2SGUiBgCamera.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelStageInfo",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/MainLine/UiMainLineSet/UiMainLineBWSetPanelStageInfo.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetControllerTips",
+        "UiType": "Guide",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetControllerTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelGraphics",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetPanelGraphics.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelGraphicsPC",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetPanelGraphicsPC.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelOther",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetPanelOther.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelOtherPC",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetPanelOtherPC.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelVoice",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetPanelVoice.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWSetPanelFightPC",
+        "ParentUiName": "UiMainLineBWSet",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Set/UiHaru2SetPanelFightPC.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPhotographControl",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Photograph/UiHaru2PhotographControl.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPhotographPopupAlbum",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Photograph/UiHaru2PhotographPopupAlbum.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPhotographPopupAlbumDetail",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Photograph/UiHaru2PhotographPopupAlbumDetail.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPhotographPopupPhoto",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Photograph/UiHaru2PhotographPopupPhoto.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPhotographPopupPhotoReName",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Photograph/UiHaru2PhotographPopupPhotoReName.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWTeachMain",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Teach/UiHaru2TeachMain.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/Haru2/Common/UiHaru2RoleRoom/UiHaru2RoleRoom3D.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/Haru2/Common/UiHaru2UiBg/UiHaru2SGUiBgCamera.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWTeachTips",
+        "UiType": "Tips",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Teach/UiHaru2TeachTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiMainLineBWPopupTeach",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Teach/UiHaru2PopupTeach.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiAnniversaryPreHeating",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiAnniversaryPreHeating/UiAnniversaryPreHeating.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRaceFightDanmaku",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiRace/UiRaceFightDanmaku.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2TargetPanel",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightTargetPanel.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightJoystick",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightJoystick.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightLockTarget",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightLockTarget.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightControlPanel",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightControlPanel.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightMainLineControlPanel",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/MainLine/UiMainLineFightControlPanel.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightPortrait",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightPortrait.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightPTPanel",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightPTPanel.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightComboRate",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightComboRate.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightEnergy",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightEnergy.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightHpBar",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiHaru2/UiHaru2FightHpBar.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2FightDialog",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiFightCommon/UiDlcDialogue.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiBigWorldFightAchievementNotice",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/BigWorld/MainLine/UiBigWorldFightAchievementNotice.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiCeMain",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiCe/UiCeMain.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiCePause",
+        "ParentUiName": "UiFightDLC",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFightDlc/UiCe/UiCePause.prefab",
+        "CacheTime": 5000
+    },
+    {
         "UiName": "UiPacMan2EventOverlay",
         "UiType": "NormalPopup",
         "UiResType": "Bundle",
@@ -18591,6 +19241,171 @@
         "UiType": "Popup",
         "UiResType": "Bundle",
         "PrefabUrl": "Assets/Product/Ui/Prefab/UiReform/UiReformEnterTips.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRegression4TipReward",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiRegression4TipReward.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiWheelChairManualPopupCoreReward",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiWheelChairManual/UiWheelChairManualPopupCoreReward.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiDownloadChapter",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiDownload/UiDownloadChapter.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiCommonQuickWear",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiCommonQuickWear.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRacePopupEventRecord",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiRace/UiRacePopupEventRecord.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRacePopupEventRecordToday",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiRace/UiRacePopupEventRecordToday.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRacePopupMember",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiRace/UiRacePopupMember.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRolePerformanceShow",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiNewRoleMain/UiNewRoleMainV70Performance.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiMain3dQishi_02.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiNewDrawMain/UiNewDrawShow3.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiGachaAlpha700Main",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiGachaAlpha700/UiGachaAlpha700Main.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiMain3dAlpha01.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiGachaAlpha01/UiGachaAlpha01.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiGachaAlpha700StageLine",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiGachaAlpha700/UiGachaAlpha700StageLine.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiMain3dAlpha01.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiGachaAlpha01/UiGachaAlpha01.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiGachaAlpha700DetailPreview",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiGachaAlpha700/UiGachaAlpha700DetailPreview.prefab",
+        "SceneUrl": "Assets/Product/Ui/Scene3DPrefab/UiMain3dAlpha01.prefab",
+        "ModelUrl": "Assets/Product/Ui/UiModel/UiGachaAlpha01/UiGachaAlpha01.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiTutorial",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiTutorial.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiHaru2ExplorationControl",
+        "ParentUiName": "UiFightDLC",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Fight/UiHaru2ExplorationControl.prefab"
+    },
+    {
+        "UiName": "UiHaru2Navigation",
+        "ParentUiName": "UiFightDLC",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Fight/UiHaru2Navigation.prefab"
+    },
+    {
+        "UiName": "UiHaru2Drama",
+        "ParentUiName": "UiFightDLC",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Fight/UiHaru2Drama.prefab"
+    },
+    {
+        "UiName": "UiHaru2ReviewDialogue",
+        "ParentUiName": "UiFightDLC",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/Haru2/Common/UiHaru2Fight/UiHaru2ReviewDialogue.prefab"
+    },
+    {
+        "UiName": "UiActivityCenterDialog",
+        "UiType": "Tips",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiActivityCenter/UiActivityCenterDialog.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiActivityCenterComPreviewPopup",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiActivityCenter/UiActivityCenterComPreviewPopup.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiFubenBossSinglePanelScoreInfo",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiFubenBossSinglePanelScoreInfo.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiRaceNameplateDetail",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiRace/UiRaceNameplateDetail.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiGachaAlpha700StageDetail",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiGachaAlpha700/UiGachaAlpha700StageDetail.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiGachaAlpha700Log",
+        "UiType": "NormalPopup",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiGachaAlpha700/UiGachaAlpha700Log.prefab",
+        "CacheTime": 5000
+    },
+    {
+        "UiName": "UiActivityRepeatchallengeTask",
+        "UiType": "Normal",
+        "UiResType": "Bundle",
+        "PrefabUrl": "Assets/Product/Ui/Prefab/UiActivityRepeatchallengeTask.prefab",
         "CacheTime": 5000
     }
 ]

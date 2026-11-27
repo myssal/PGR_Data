@@ -25,6 +25,9 @@ function XUiPanelSkyTowerCommonEvent:OnUpdateLoopFloor(floorId)
     end
 
     local room = self._Control:GetRoom(floorId)
+    if not room then
+        return
+    end
     local grid = self._Grids[floorId]
     if grid then
         grid:Show(performId)

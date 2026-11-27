@@ -3,7 +3,7 @@
 ---@class XBWFunctionId
 local functionId = {
     
-    --region 大世界 200000-299999
+    --region 空花大世界 2000xx
 
     SgStreet = 200001, --空花商店街
 
@@ -24,7 +24,25 @@ local functionId = {
     BigWorldInviteQuest = 200009, --大世界邀约任务
     
     BigWorldNews = 200010, --大世界新闻
-    
+
+    BigWorldTeam = 200011, --大世界编队
+
+    BigWorldMap = 200012, --大世界地图
+
+    BigWorldQuest = 200013, --大世界任务
+
+    --endregion
+
+    --region 主线大世界 2100xx
+
+    MainlineMessage = 210002, --主线短信
+
+    MainlineTeach = 210003, --主线教学
+
+    MainlineSet = 210004, --主线设置
+
+    MainlinePhotograph = 210001, --主线相册
+
     --endregion
 }
 

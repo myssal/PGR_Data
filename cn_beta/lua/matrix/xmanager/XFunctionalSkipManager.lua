@@ -782,7 +782,7 @@ XFunctionalSkipManagerCreator = function()
             XUiManager.TipMsg(CS.XTextManager.GetText("FubenMainLineNoneOpen"))
             return
         end
-        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, stageInfo.ChapterId) then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XFubenMainLineConfigs.GetStageMainId(stageId)) then
             return
         end
         if openStageDetail then
@@ -831,6 +831,9 @@ XFunctionalSkipManagerCreator = function()
                     stageIndex = j
                 end
             end
+        end
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XDataCenter.FubenMainLineManager.MainLine3DId) then
+            return false
         end
         XLuaUiManager.Open("UiFubenMainLine3D", chapterIndex, stageIndex, stageId)
     end
@@ -1165,6 +1168,9 @@ XFunctionalSkipManagerCreator = function()
     end
 
     function XFunctionalSkipManager.SkipTRPGMain()
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XDataCenter.FubenMainLineManager.TRPGChapterId) then
+            return false
+        end
         XDataCenter.TRPGManager.SkipTRPGMain()
     end
 
@@ -1965,7 +1971,69 @@ XFunctionalSkipManagerCreator = function()
     end
     
     function XFunctionalSkipManager.SkipToCloudGame()
+        if not XMVCA.XSubPackage:CheckSubpackage() then
+            return
+        end
         XLuaUiManager.Open("UiCloudGamingPopupMain")
+    end
+
+    --- CustomParams[1] 为卡池组 groupId（DrawGroupInfo.Id），跳转到组内首个有效 draw。
+    function XFunctionalSkipManager.SkipToNewDrawGroup(list)
+        local groupId = list and list.CustomParams and list.CustomParams[1]
+        local function tipUnavailable()
+            XUiManager.TipText("NewDrawSkipNotInTime")
+        end
+        if type(groupId) ~= "number" or groupId <= 0 or groupId % 1 ~= 0 then
+            tipUnavailable()
+            return
+        end
+
+        local function openDrawUi()
+            -- 等组和卡池数据就绪后，按现有排序取首个有效 draw，避免使用未加载的数据。
+            XDataCenter.DrawManager.GetDrawGroupList(function()
+                local groupInfo = XDataCenter.DrawManager.GetDrawGroupInfoByGroupId(groupId)
+                local endTime = groupInfo and groupInfo.EndTime or 0
+                if not groupInfo or (endTime > 0 and endTime <= XTime.GetServerNowTimestamp()) then
+                    tipUnavailable()
+                    return
+                end
+                if XTool.IsNumberValid(groupInfo.ConditionId) and not XConditionManager.CheckCondition(groupInfo.ConditionId) then
+                    tipUnavailable()
+                    return
+                end
+
+                XDataCenter.DrawManager.GetDrawInfoList(groupId, function()
+                    local optionalDrawIds = {}
+                    for _, drawId in pairs(groupInfo.OptionalDrawIdList or {}) do
+                        optionalDrawIds[drawId] = true
+                    end
+                    for _, drawInfo in ipairs(XDataCenter.DrawManager.GetDrawInfoListByGroupId(groupId)) do
+                        if type(drawInfo.Id) == "number" and drawInfo.Id > 0
+                            and drawInfo.GroupId == groupId and optionalDrawIds[drawInfo.Id]
+                            and not XDataCenter.DrawManager.CheckDrawIsTimeOver(drawInfo.Id) then
+                            local optionKey = XDataCenter.DrawManager._MakeOptionKey(groupId, drawInfo.GroupSubType or 0)
+                            if XDataCenter.DrawManager.GetDisplayOptionByKey(optionKey) then
+                                -- 复用原入口，保留选目标确认和切换次数等既有行为。
+                                XDataCenter.DrawManager.OpenDrawUi(drawInfo.Id)
+                                return
+                            end
+                        end
+                    end
+                    tipUnavailable()
+                end)
+            end)
+        end
+
+        if XHomeDormManager.InDormScene() then
+            local title = XUiHelper.GetText("TipTitle")
+            local content = XUiHelper.GetText("DormSkipToNewDrawMainContent")
+            XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, function()
+                XDataCenter.DormManager.ExitDormitoryBackToMain()
+                XScheduleManager.ScheduleOnce(openDrawUi, XScheduleManager.SECOND)
+            end)
+            return
+        end
+        openDrawUi()
     end
 
     function XFunctionalSkipManager.SkipToNewDrawMain(list)

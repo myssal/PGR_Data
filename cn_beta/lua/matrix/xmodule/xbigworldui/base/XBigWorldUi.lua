@@ -10,9 +10,11 @@ function XBigWorldUi:OnAwakeUi()
     self._IsHideFightUi = XMVCA.XBigWorldUI:IsHideFightUi(self.Name)
     self._IsCloseCameraControl = XMVCA.XBigWorldUI:IsCloseCameraControl(self.Name)
 
+    --[[
     if self._IsPauseFight then
         XMVCA.XBigWorldGamePlay:PauseFight()
     end
+    ]]
 
     if self._IsHideFightUi then
         XMVCA.XBigWorldGamePlay:SetFightUiActive(false)
@@ -24,9 +26,11 @@ function XBigWorldUi:OnAwakeUi()
 end
 
 function XBigWorldUi:OnDestroyUi()
+    --[[
     if self._IsPauseFight then
         XMVCA.XBigWorldGamePlay:ResumeFight()
     end
+    ]]
 
     if self._IsHideFightUi then
         XMVCA.XBigWorldGamePlay:SetFightUiActive(true)

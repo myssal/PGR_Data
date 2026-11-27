@@ -48,6 +48,7 @@ function XUiGridDownload:InitCb()
         [DOWNLOAD_STATE.DOWNLOADING]      = { BtnDownLoading = true },
         [DOWNLOAD_STATE.COMPLETE]         = { BtnComplete = true, BtnDelete = function(id) return XMVCA.XSubPackage:CheckSubpackageCanUninstall(id) and XMVCA.XSubPackage:GetSubpackageTemplate(id).AllowDelete and not XMVCA.XSubPackage:IsSubOrResDownloading(id) end },
         [DOWNLOAD_STATE.PREPARE_DOWNLOAD] = { BtnPrepare = true },
+        [DOWNLOAD_STATE.PAUSING]          = { BtnPrepare = true },
         [DOWNLOAD_STATE.UNINSTALLED]      = { BtnDownLoad = true },
     }
 end
@@ -61,6 +62,8 @@ function XUiGridDownload:RefreshButtons(state, subpackageId)
     self.BtnDownLoading.gameObject:SetActiveEx(config.BtnDownLoading or false)
     self.BtnComplete.gameObject:SetActiveEx(config.BtnComplete or false)
     self.BtnPrepare.gameObject:SetActiveEx(config.BtnPrepare or false)
+    local isPausing = state == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSING
+    self.BtnPrepare:SetButtonState(isPausing and CS.UiButtonState.Disable or CS.UiButtonState.Normal)
 
     self:_RefreshDeleteButton(state, subpackageId)
 end
@@ -80,12 +83,13 @@ end
 function XUiGridDownload:Refresh(subpackageId)
     self.Id = subpackageId
     local index = self._Control:GetSubpackageIndex(subpackageId)
+    self.RImgNumber:SetRawImage(self._Control:GetClientConfigValue("DownloadNumberImages", index))
     if self.Parent.IsShortVersion then
         local subConfig = XMVCA.XSubPackage:GetSubpackageTemplate(subpackageId)
         local typeName = self._Control:GetGroupNameShort(subConfig.Type)
         self.TxtName.text = string.format("%s - %02d %s", typeName, index, self._Control:GetSubPackageName(subpackageId))
     else
-        self.TxtName.text = string.format("%02d %s", index, self._Control:GetSubPackageName(subpackageId))
+        self.TxtName.text = self._Control:GetSubPackageName(subpackageId)
     end
     self.TxtDescribe.text = self._Control:GetSubPackageDesc(subpackageId)
 
@@ -197,7 +201,8 @@ function XUiGridDownload:RefreshProgressOnly(progress)
         end
     end
 
-    local progressPercent = math.floor(progress * 100) .. "%"
+    local maxPercent = item and item:IsComplete() and 100 or 99.99
+    local progressPercent = string.format("%.2f%%", math.min(progress * 100, maxPercent))
     self.ImgProgress.fillAmount = progress
 
     local isInCheck = item and item:IsProgressLess() or false
@@ -206,19 +211,19 @@ function XUiGridDownload:RefreshProgressOnly(progress)
 end
 
 function XUiGridDownload:OnBtnDownLoadClick()
-    XMVCA.XSubPackage:AddToDownload(self.Id, true)
+    XMVCA.XSubPackage:StartSubpackageDownloadByUser(self.Id)
 end
 
 function XUiGridDownload:OnBtnPauseClick()
-    XMVCA.XSubPackage:AddToDownload(self.Id, true)
+    XMVCA.XSubPackage:StartSubpackageDownloadByUser(self.Id)
 end
 
 function XUiGridDownload:OnBtnDownLoadingClick()
-    XMVCA.XSubPackage:PauseDownload(self.Id)
+    XMVCA.XSubPackage:PauseSubpackageDownload(self.Id)
 end
 
 function XUiGridDownload:OnBtnPrepareClick()
-    XMVCA.XSubPackage:ProcessPrepare(self.Id)
+    XMVCA.XSubPackage:ProcessSubpackagePrepare(self.Id)
 end
 
 --- 刷新 BtnCustom 内部节点显隐（Desc 对与 Downloading 对互斥切换）
@@ -237,8 +242,7 @@ function XUiGridDownload:_IsCustomDownloading(subpackageId)
     local DOWNLOAD_STATE = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE
     -- Sub 级状态
     local item = self._Control:GetSubpackageItem(subpackageId)
-    local subState = item:GetState()
-    if subState == DOWNLOAD_STATE.DOWNLOADING or subState == DOWNLOAD_STATE.PREPARE_DOWNLOAD then
+    if item:HasDownloadTask() then
         return true
     end
     -- Res 级状态：遍历子资源，任一处于下载中/等待队列即判定为下载中
@@ -269,16 +273,17 @@ end
 
 function XUiGridDownload:OnBtnDeleteClick()
     -- 全局有下载任务时不允许卸载（与 Agency 层 UninstallSubpackageById 守卫一致）
-    if XMVCA.XSubPackage:IsDownloading() then
+    if XMVCA.XSubPackage:HasDownloadTask() then
         XUiManager.TipText("SubpackageUninstallRejectDownloading")
         return
     end
 
     local sureCb = function()
         self.Parent.Parent.DeleteMask.gameObject:SetActiveEx(true)
-        XMVCA.XSubPackage:UninstallSubpackageById(self.Id, function ()
+        local accepted = XMVCA.XSubPackage:UninstallSubpackageById(self.Id, function ()
             self.Parent.Parent.DeleteMask.gameObject:SetActiveEx(false)
         end)
+        if accepted == false then self.Parent.Parent.DeleteMask.gameObject:SetActiveEx(false) end
     end
     XUiManager.DialogTip(XUiHelper.GetText("TipTitle"), XUiHelper.GetText("SubPackageDeleteConfirm", self._Control:GetSubPackageName(self.Id)), nil, nil, sureCb)
 end

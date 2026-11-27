@@ -35,18 +35,17 @@ end
 
 function XUiGridDlcRelinkEquipPresets:RefreshEquipment()
     -- 装备槽位
-    local equipSlotIndexMap = self._Control:GetEquipSlotIndexMap()
-    for index, slotIndex in ipairs(equipSlotIndexMap) do
-        local grid = self.EquipmentGridList[index]
+    for slotIndex = 1, XEnumConst.DlcRelink.MaxEquipSlotIndex do
+        local grid = self.EquipmentGridList[slotIndex]
         if not grid then
-            local parent = self[string.format("GridEquipment0%d", index)]
+            local parent = self[string.format("GridEquipment0%d", slotIndex)]
             if not parent then
-                XLog.Error("XUiGridDlcRelinkEquipPresets:RefreshEquipment parent is nil, index: " .. index)
+                XLog.Error("XUiGridDlcRelinkEquipPresets:RefreshEquipment parent is nil, index: " .. slotIndex)
                 return
             end
             local go = XUiHelper.Instantiate(self.GridEquipment, parent)
             grid = XUiGridDlcRelinkEquipment.New(go, self, handler(self, self.OnEquipSlotCallBack))
-            self.EquipmentGridList[index] = grid
+            self.EquipmentGridList[slotIndex] = grid
         end
         grid:Open()
         local equipUid = self._Control:GetEquipPresetSetEquipUidByIndexAndSlot(self.Index, slotIndex)
@@ -173,8 +172,7 @@ function XUiGridDlcRelinkEquipPresets:CheckCurrentCharacterEquipIsSameAsPreset()
     local currentEquipUids = self._Control:GetWearEquipUidsByCharacterId(self.Parent.CharacterId)
     local presetEquipUids = self._Control:GetEquipPresetSetEquipUidsByIndex(self.Index)
 
-    local equipSlotIndexMap = self._Control:GetEquipSlotIndexMap()
-    for _, slotIndex in ipairs(equipSlotIndexMap) do
+    for slotIndex = 1, XEnumConst.DlcRelink.MaxEquipSlotIndex do
         local currentUid = currentEquipUids[slotIndex] or 0
         local presetUid = presetEquipUids[slotIndex] or 0
         if currentUid ~= presetUid then

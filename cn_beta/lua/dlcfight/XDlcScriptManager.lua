@@ -39,6 +39,8 @@ local SkillCommonScriptDict = {
     "Skill/Common/XSkillLimit",
     "Skill/Common/XSkillLoopAction",
     "Skill/Common/XSkillAutoCombo",
+    "Skill/Common/XSkillPoiseBreakStart",
+    "Skill/Common/XSkillExecutionStart",
 }
 
 ---根据id找到脚本文件，通过require脚本执行其内部的RegXXXScript来注册脚本类table。

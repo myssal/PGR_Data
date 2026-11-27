@@ -97,12 +97,8 @@ function XNewActivityCalendarControl:GetTimeLimitRewardItemData(activityId)
 end
 
 function XNewActivityCalendarControl:GetCalenderRemainingTime(activityId)
-    local now = XTime.GetServerNowTimestamp()
-    local remainingTime = self._Model:GetCalenderEndTime(activityId) - now
-    if remainingTime < 0 then
-        remainingTime = 0
-    end
-    local timeText = XUiHelper.GetTime(remainingTime, XUiHelper.TimeFormatType.NEW_CALENDAR)
+    local leftTime = XTimeUtil.GetLeftTime(self._Model:GetCalenderEndTime(activityId))
+    local timeText = XTimeUtil.FormatDuration(leftTime, XTimeUtil.DurationStyle.Countdown)
     return XUiHelper.GetText("UiNewActivityCalendarEndCountDown", timeText)
 end
 

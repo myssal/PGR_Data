@@ -65,6 +65,10 @@ function XUrlAgency:OnRelease()
     XEventManager.RemoveEventListener(XEventId.EVENT_WEBVIEW_CLOSE, self.OnWebViewCloseEvent, self)
 end
 
+function XUrlAgency:InitRpc()
+    XRpc.NotifyUrlConfig = handler(self, self.OnNotifyUrlConfig)
+end
+
 function XUrlAgency:SkipByUrlId(id)
     local cfg = self._Model:GetUrlConfigById(id)
     
@@ -243,6 +247,10 @@ function XUrlAgency:_SetAllBaseSourceMute(isMute)
     XLuaAudioManager.MuteAisacByPlayType(XLuaAudioManager.SoundType.Music, isMute)
     XLuaAudioManager.MuteAisacByPlayType(XLuaAudioManager.SoundType.SFX, isMute)
     XLuaAudioManager.MuteAisacByPlayType(XLuaAudioManager.SoundType.Voice, isMute)
+end
+
+function XUrlAgency:OnNotifyUrlConfig(data)
+    self._Model:OnUpdateServerCfgs(data.UrlContigDictionary)
 end
 
 return XUrlAgency

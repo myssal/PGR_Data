@@ -5,11 +5,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole04.png",
         "NormalSkill": 1,
         "UltraSkill": 2,
-        "LineSpeed": 43650,
-        "CurveSpeed": 47300,
-        "LineAcc": 42000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 52380,
+        "CurveSpeed": 56760,
+        "LineAcc": 50400,
         "LineDec": 25000,
-        "CurveAcc": 24000,
+        "CurveAcc": 48000,
         "CurveDec": 10000,
         "DriftGasRate": 75,
         "DriftGasMax": 15000,
@@ -20,12 +24,15 @@
         "ShowLuck": 49,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4LiangMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
-        "Priority": 1,
+        "Priority": 16,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4LiangMd010011RaceCar.prefab",
-        "GroupId": 1,
-        "ExtraIds": [
-            1000,
-            1001
+        "GroupId": 3,
+        "TitleId": 101,
+        "Desc": "排除所有不合理选项之后，我选择这个队伍。",
+        "OutCharID": [
+            1011002,
+            1011003,
+            1011004
         ]
     },
     {
@@ -34,11 +41,11 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole08.png",
         "NormalSkill": 3,
         "UltraSkill": 4,
-        "LineSpeed": 35700,
-        "CurveSpeed": 54700,
-        "LineAcc": 21000,
+        "LineSpeed": 42840,
+        "CurveSpeed": 65640,
+        "LineAcc": 25200,
         "LineDec": 22000,
-        "CurveAcc": 36000,
+        "CurveAcc": 43200,
         "CurveDec": 10000,
         "DriftGasRate": 125,
         "DriftGasMax": 20000,
@@ -49,9 +56,17 @@
         "ShowLuck": 82,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR6LuxiyaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 2,
+        "Priority": 28,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR6LuxiyaMd010011RaceCar.prefab",
-        "GroupId": 2
+        "GroupId": 3,
+        "TitleId": 102,
+        "Desc": "我会尽自己的全力，来回应大家的信任。",
+        "OutCharID": [
+            1021001,
+            1021002,
+            1021004,
+            1021006
+        ]
     },
     {
         "Id": 3,
@@ -59,24 +74,33 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole14.png",
         "NormalSkill": 5,
         "UltraSkill": 6,
-        "LineSpeed": 43680,
-        "CurveSpeed": 31200,
-        "LineAcc": 54000,
+        "LineSpeed": 56016,
+        "CurveSpeed": 41040,
+        "LineAcc": 64800,
         "LineDec": 28000,
-        "CurveAcc": 42000,
+        "CurveAcc": 50400,
         "CurveDec": 15000,
         "DriftGasRate": 125,
         "DriftGasMax": 20000,
         "LuckWeight": 200,
-        "ShowSpeed": 82,
-        "ShowDrift": 71,
-        "ShowAcc": 93,
-        "ShowLuck": 62,
+        "ShowSpeed": 83,
+        "ShowDrift": 77,
+        "ShowAcc": 92,
+        "ShowLuck": 60,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR5LifuMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 3,
+        "Priority": 9,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR5LifuMd010011RaceCar.prefab",
-        "GroupId": 3
+        "GroupId": 1,
+        "TitleId": 103,
+        "Desc": "我想要和大家一起努力，如果有我能够做到的事，就请放心交给我就好。",
+        "OutCharID": [
+            1031001,
+            1031002,
+            1031003,
+            1031004,
+            1031005
+        ]
     },
     {
         "Id": 4,
@@ -84,11 +108,17 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole03.png",
         "NormalSkill": 7,
         "UltraSkill": 8,
-        "LineSpeed": 45300,
-        "CurveSpeed": 37600,
-        "LineAcc": 30000,
+        "ExtraIds": [
+            1000,
+            1001,
+            1002,
+            1003
+        ],
+        "LineSpeed": 54360,
+        "CurveSpeed": 45120,
+        "LineAcc": 36000,
         "LineDec": 12000,
-        "CurveAcc": 55000,
+        "CurveAcc": 66000,
         "CurveDec": 6000,
         "DriftGasRate": 120,
         "DriftGasMax": 20000,
@@ -99,14 +129,16 @@
         "ShowLuck": 60,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR5BiankaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 4,
+        "Priority": 26,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR5BiankaMd010011RaceCar.prefab",
-        "GroupId": 4,
-        "ExtraIds": [
-            1000,
-            1001,
-            1002,
-            1003
+        "GroupId": 2,
+        "TitleId": 104,
+        "Desc": "既然目标是夺冠，就不能把一切交给运气，那么，就从准时参加训练开始吧。",
+        "OutCharID": [
+            1041002,
+            1041003,
+            1041004,
+            1041005
         ]
     },
     {
@@ -115,11 +147,14 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole12.png",
         "NormalSkill": 9,
         "UltraSkill": 10,
-        "LineSpeed": 55555,
-        "CurveSpeed": 31300,
-        "LineAcc": 22000,
+        "ExtraIds": [
+            1004
+        ],
+        "LineSpeed": 66666,
+        "CurveSpeed": 37560,
+        "LineAcc": 26400,
         "LineDec": 30000,
-        "CurveAcc": 48000,
+        "CurveAcc": 57600,
         "CurveDec": 20000,
         "DriftGasRate": 95,
         "DriftGasMax": 20000,
@@ -132,22 +167,27 @@
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
         "Priority": 5,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR5YongyechaoMd010011RaceCar.prefab",
-        "GroupId": 1,
-        "ExtraIds": [
-            1004
+        "GroupId": 2,
+        "TitleId": 105,
+        "Desc": "这队里正好缺七实！因为漫画里最厉害的角色都是最后登场的！",
+        "OutCharID": [
+            1051001,
+            1051003,
+            1051004,
+            1051005
         ]
     },
     {
         "Id": 6,
         "Name": "神威",
-        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole15.png",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole28.png",
         "NormalSkill": 11,
         "UltraSkill": 12,
-        "LineSpeed": 35000,
-        "CurveSpeed": 43000,
-        "LineAcc": 24000,
+        "LineSpeed": 42000,
+        "CurveSpeed": 51600,
+        "LineAcc": 28800,
         "LineDec": 27000,
-        "CurveAcc": 30000,
+        "CurveAcc": 36000,
         "CurveDec": 10000,
         "DriftGasRate": 60,
         "DriftGasMax": 20000,
@@ -156,23 +196,35 @@
         "ShowDrift": 62,
         "ShowAcc": 49,
         "ShowLuck": 80,
-        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR2ShenweiMd010011.prefab",
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4ShenweiMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
-        "Priority": 6,
-        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3ShenweiMd010011RaceCar.prefab",
-        "GroupId": 2
+        "Priority": 19,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4ShenweiMd010011RaceCar.prefab",
+        "GroupId": 2,
+        "TitleId": 106,
+        "Desc": "选队当然要认真！我认真想了一下，这队有我肯定很合适！",
+        "OutCharID": [
+            1061002,
+            1061003,
+            1061004
+        ]
     },
     {
         "Id": 7,
         "Name": "卡列尼娜",
-        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole09.png",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole31.png",
         "NormalSkill": 13,
         "UltraSkill": 14,
-        "LineSpeed": 41200,
-        "CurveSpeed": 35300,
-        "LineAcc": 30000,
+        "ExtraIds": [
+            1005,
+            1000,
+            1001
+        ],
+        "LineSpeed": 49440,
+        "CurveSpeed": 42360,
+        "LineAcc": 36000,
         "LineDec": 14000,
-        "CurveAcc": 36000,
+        "CurveAcc": 43200,
         "CurveDec": 8000,
         "DriftGasRate": 125,
         "DriftGasMax": 20000,
@@ -181,15 +233,18 @@
         "ShowDrift": 82,
         "ShowAcc": 60,
         "ShowLuck": 67,
-        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4KalieninaMd010011.prefab",
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR5KalieninaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
         "Priority": 7,
-        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4KalieninaMd010011RaceCar.prefab",
-        "GroupId": 3,
-        "ExtraIds": [
-            1005,
-            1000,
-            1001
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR5KalieninaMd010011RaceCar.prefab",
+        "GroupId": 2,
+        "TitleId": 107,
+        "Desc": "既然要参加，那就冲着第一去，“重在参与”这种话，我才说不出口！",
+        "OutCharID": [
+            1071002,
+            1071003,
+            1071004,
+            1071005
         ]
     },
     {
@@ -198,11 +253,17 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole20.png",
         "NormalSkill": 41,
         "UltraSkill": 42,
-        "LineSpeed": 43500,
-        "CurveSpeed": 43500,
-        "LineAcc": 48000,
+        "ExtraIds": [
+            1000,
+            1001,
+            1009,
+            1010
+        ],
+        "LineSpeed": 52200,
+        "CurveSpeed": 52200,
+        "LineAcc": 57600,
         "LineDec": 11000,
-        "CurveAcc": 30000,
+        "CurveAcc": 36000,
         "CurveDec": 10000,
         "DriftGasRate": 95,
         "DriftGasMax": 20000,
@@ -213,27 +274,26 @@
         "ShowLuck": 84,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3LamiyaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 8,
+        "Priority": 3,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3LamiyaMd010011RaceCar.prefab",
-        "GroupId": 4,
-        "ExtraIds": [
-            1000,
-            1001,
-            1009,
-            1010
+        "GroupId": 1,
+        "TitleId": 108,
+        "Desc": "真、真的要让我加入这支队伍吗？我可没说自己一定能赢……",
+        "OutCharID": [
+            1271003
         ]
     },
     {
         "Id": 9,
         "Name": "阿尔法",
-        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole17.png",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole29.png",
         "NormalSkill": 17,
         "UltraSkill": 18,
-        "LineSpeed": 49350,
-        "CurveSpeed": 35000,
-        "LineAcc": 45000,
+        "LineSpeed": 59220,
+        "CurveSpeed": 42000,
+        "LineAcc": 54000,
         "LineDec": 8000,
-        "CurveAcc": 24000,
+        "CurveAcc": 28800,
         "CurveDec": 5000,
         "DriftGasRate": 75,
         "DriftGasMax": 15000,
@@ -242,11 +302,18 @@
         "ShowDrift": 45,
         "ShowAcc": 67,
         "ShowLuck": 47,
-        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR5LuxiyaMd010011.prefab",
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR7LuxiyaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 9,
-        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR5LuxiyaMd010011RaceCar.prefab",
-        "GroupId": 1
+        "Priority": 21,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR7LuxiyaMd010011RaceCar.prefab",
+        "GroupId": 4,
+        "TitleId": 109,
+        "Desc": "对面似乎很期待和我交手，那么，满足他们一次就好。",
+        "OutCharID": [
+            1021003,
+            1021005,
+            1021007
+        ]
     },
     {
         "Id": 10,
@@ -254,11 +321,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole02.png",
         "NormalSkill": 19,
         "UltraSkill": 20,
-        "LineSpeed": 40800,
-        "CurveSpeed": 48800,
-        "LineAcc": 42000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 48960,
+        "CurveSpeed": 58560,
+        "LineAcc": 50400,
         "LineDec": 26000,
-        "CurveAcc": 39000,
+        "CurveAcc": 46800,
         "CurveDec": 4000,
         "DriftGasRate": 115,
         "DriftGasMax": 20000,
@@ -269,12 +340,14 @@
         "ShowLuck": 78,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3AilaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 10,
+        "Priority": 8,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3AilaMd010011RaceCar.prefab",
-        "GroupId": 2,
-        "ExtraIds": [
-            1000,
-            1001
+        "GroupId": 3,
+        "TitleId": 110,
+        "Desc": "选队和找灵感一样，心动了的话，当然就要先抓住啦！",
+        "OutCharID": [
+            1091002,
+            1091003
         ]
     },
     {
@@ -283,29 +356,35 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole10.png",
         "NormalSkill": 21,
         "UltraSkill": 22,
-        "LineSpeed": 37600,
-        "CurveSpeed": 38850,
-        "LineAcc": 21000,
-        "LineDec": 20000,
-        "CurveAcc": 48000,
-        "CurveDec": 10000,
-        "DriftGasRate": 110,
-        "DriftGasMax": 20000,
-        "LuckWeight": 800,
-        "ShowSpeed": 58,
-        "ShowDrift": 69,
-        "ShowAcc": 65,
-        "ShowLuck": 100,
-        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3KuluomuMd010011.prefab",
-        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
-        "Priority": 11,
-        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3KuluomuMd010011RaceCar.prefab",
-        "GroupId": 3,
         "ExtraIds": [
             1007,
             1008,
             1000,
             1001
+        ],
+        "LineSpeed": 47520,
+        "CurveSpeed": 52320,
+        "LineAcc": 25200,
+        "LineDec": 20000,
+        "CurveAcc": 57600,
+        "CurveDec": 10000,
+        "DriftGasRate": 110,
+        "DriftGasMax": 20000,
+        "LuckWeight": 800,
+        "ShowSpeed": 60,
+        "ShowDrift": 85,
+        "ShowAcc": 63,
+        "ShowLuck": 95,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3KuluomuMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 23,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3KuluomuMd010011RaceCar.prefab",
+        "GroupId": 1,
+        "TitleId": 111,
+        "Desc": "这支队伍最后能否取得胜利……我会和大家一起给出振奋人心的答案。",
+        "OutCharID": [
+            1121002,
+            1121003
         ]
     },
     {
@@ -314,11 +393,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole16.png",
         "NormalSkill": 23,
         "UltraSkill": 24,
-        "LineSpeed": 34726,
-        "CurveSpeed": 63050,
-        "LineAcc": 27000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 41671,
+        "CurveSpeed": 75660,
+        "LineAcc": 32400,
         "LineDec": 12000,
-        "CurveAcc": 48000,
+        "CurveAcc": 57600,
         "CurveDec": 10000,
         "DriftGasRate": 120,
         "DriftGasMax": 20000,
@@ -329,12 +412,15 @@
         "ShowLuck": 56,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4WeilaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 12,
+        "Priority": 29,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4WeilaMd010011RaceCar.prefab",
-        "GroupId": 4,
-        "ExtraIds": [
-            1000,
-            1001
+        "GroupId": 2,
+        "TitleId": 112,
+        "Desc": "奖杯还没拿到，就开始讨论摆哪儿了？呵，倒是挺对我的胃口……行，我陪这队玩玩。",
+        "OutCharID": [
+            1131002,
+            1131003,
+            1131004
         ]
     },
     {
@@ -343,11 +429,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole18.png",
         "NormalSkill": 25,
         "UltraSkill": 26,
-        "LineSpeed": 43000,
-        "CurveSpeed": 43000,
-        "LineAcc": 49000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 51600,
+        "CurveSpeed": 51600,
+        "LineAcc": 58800,
         "LineDec": 7000,
-        "CurveAcc": 49000,
+        "CurveAcc": 58800,
         "CurveDec": 6000,
         "DriftGasRate": 95,
         "DriftGasMax": 20000,
@@ -358,25 +448,27 @@
         "ShowLuck": 91,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4LunaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 13,
+        "Priority": 14,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4LunaMd010011RaceCar.prefab",
         "GroupId": 1,
-        "ExtraIds": [
-            1000,
-            1001
+        "TitleId": 113,
+        "Desc": "我愿意把时间花在这里，至于能不能留得更久，看你们……也看我的心情。",
+        "OutCharID": [
+            1171003,
+            1171004
         ]
     },
     {
         "Id": 14,
         "Name": "罗塞塔",
-        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole22.png",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole26.png",
         "NormalSkill": 27,
         "UltraSkill": 28,
-        "LineSpeed": 37000,
-        "CurveSpeed": 48800,
-        "LineAcc": 35000,
+        "LineSpeed": 44400,
+        "CurveSpeed": 58560,
+        "LineAcc": 42000,
         "LineDec": 14500,
-        "CurveAcc": 28000,
+        "CurveAcc": 33600,
         "CurveDec": 10000,
         "DriftGasRate": 60,
         "DriftGasMax": 13000,
@@ -385,11 +477,17 @@
         "ShowDrift": 67,
         "ShowAcc": 58,
         "ShowLuck": 75,
-        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3LuosaitaMd010011.prefab",
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4LuosaitaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 14,
-        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3LuosaitaMd010011RaceCar.prefab",
-        "GroupId": 2
+        "Priority": 1,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4LuosaitaMd010011RaceCar.prefab",
+        "GroupId": 3,
+        "TitleId": 114,
+        "Desc": "我不太了解选择队伍的技巧，但只要这里的大家需要我，我就会站在这一边。",
+        "OutCharID": [
+            1141003,
+            1141004
+        ]
     },
     {
         "Id": 15,
@@ -397,11 +495,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole24.png",
         "NormalSkill": 29,
         "UltraSkill": 30,
-        "LineSpeed": 43400,
-        "CurveSpeed": 31300,
-        "LineAcc": 21000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 52080,
+        "CurveSpeed": 37560,
+        "LineAcc": 25200,
         "LineDec": 6000,
-        "CurveAcc": 51000,
+        "CurveAcc": 61200,
         "CurveDec": 5000,
         "DriftGasRate": 100,
         "DriftGasMax": 20000,
@@ -412,12 +514,14 @@
         "ShowLuck": 73,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3QuMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 15,
+        "Priority": 25,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3QuMd010011RaceCar.prefab",
-        "GroupId": 3,
-        "ExtraIds": [
-            1000,
-            1001
+        "GroupId": 1,
+        "TitleId": 115,
+        "Desc": "既有争胜之志，就不该止步于参与。",
+        "OutCharID": [
+            1521003,
+            1521004
         ]
     },
     {
@@ -426,11 +530,11 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole19.png",
         "NormalSkill": 31,
         "UltraSkill": 32,
-        "LineSpeed": 41100,
-        "CurveSpeed": 59850,
-        "LineAcc": 27000,
+        "LineSpeed": 49320,
+        "CurveSpeed": 71820,
+        "LineAcc": 32400,
         "LineDec": 16000,
-        "CurveAcc": 21000,
+        "CurveAcc": 25200,
         "CurveDec": 10000,
         "DriftGasRate": 125,
         "DriftGasMax": 20000,
@@ -441,9 +545,15 @@
         "ShowLuck": 54,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3WanshiMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
-        "Priority": 16,
+        "Priority": 18,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3WanshiMd010011RaceCar.prefab",
-        "GroupId": 4
+        "GroupId": 4,
+        "TitleId": 116,
+        "Desc": "睡醒以后，发现只剩最后一个名额了……呼啊……",
+        "OutCharID": [
+            1211002,
+            1211003
+        ]
     },
     {
         "Id": 17,
@@ -451,11 +561,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole13.png",
         "NormalSkill": 33,
         "UltraSkill": 34,
-        "LineSpeed": 52000,
-        "CurveSpeed": 39000,
-        "LineAcc": 30000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 62400,
+        "CurveSpeed": 46800,
+        "LineAcc": 36000,
         "LineDec": 21000,
-        "CurveAcc": 20000,
+        "CurveAcc": 24000,
         "CurveDec": 15000,
         "DriftGasRate": 75,
         "DriftGasMax": 20000,
@@ -466,12 +580,15 @@
         "ShowLuck": 45,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR5SailinnaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 17,
+        "Priority": 6,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR5SailinnaMd010011RaceCar.prefab",
-        "GroupId": 1,
-        "ExtraIds": [
-            1000,
-            1001
+        "GroupId": 3,
+        "TitleId": 117,
+        "Desc": "大家替我留好了位置……被人期待，果然很容易从内心感到温暖。",
+        "OutCharID": [
+            1531003,
+            1531004,
+            1531005
         ]
     },
     {
@@ -480,11 +597,11 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole01.png",
         "NormalSkill": 35,
         "UltraSkill": 36,
-        "LineSpeed": 49500,
-        "CurveSpeed": 39700,
-        "LineAcc": 36000,
+        "LineSpeed": 59400,
+        "CurveSpeed": 47640,
+        "LineAcc": 43200,
         "LineDec": 23000,
-        "CurveAcc": 25000,
+        "CurveAcc": 30000,
         "CurveDec": 15000,
         "DriftGasRate": 95,
         "DriftGasMax": 20000,
@@ -495,9 +612,15 @@
         "ShowLuck": 71,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3TwentyoneMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 18,
+        "Priority": 2,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3TwentyoneMd010011RaceCar.prefab",
-        "GroupId": 2
+        "GroupId": 1,
+        "TitleId": 118,
+        "Desc": "小家伙说，这个队的队服毛绒绒的，21号摸了一下……确实。",
+        "OutCharID": [
+            1221002,
+            1221003
+        ]
     },
     {
         "Id": 19,
@@ -505,11 +628,11 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole07.png",
         "NormalSkill": 37,
         "UltraSkill": 38,
-        "LineSpeed": 33600,
-        "CurveSpeed": 33150,
-        "LineAcc": 36000,
+        "LineSpeed": 40320,
+        "CurveSpeed": 39780,
+        "LineAcc": 43200,
         "LineDec": 21000,
-        "CurveAcc": 57000,
+        "CurveAcc": 68400,
         "CurveDec": 10000,
         "DriftGasRate": 115,
         "DriftGasMax": 20000,
@@ -520,9 +643,15 @@
         "ShowLuck": 88,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3HanyingMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 19,
+        "Priority": 20,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3HanyingMd010011RaceCar.prefab",
-        "GroupId": 3
+        "GroupId": 2,
+        "TitleId": 119,
+        "Desc": "古书里说“高山流水，知音难觅”，所以，就这样决定留下来了。",
+        "OutCharID": [
+            1241002,
+            1241003
+        ]
     },
     {
         "Id": 20,
@@ -530,11 +659,11 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole21.png",
         "NormalSkill": 39,
         "UltraSkill": 40,
-        "LineSpeed": 42700,
-        "CurveSpeed": 39800,
-        "LineAcc": 39000,
+        "LineSpeed": 51240,
+        "CurveSpeed": 47760,
+        "LineAcc": 46800,
         "LineDec": 28000,
-        "CurveAcc": 42000,
+        "CurveAcc": 50400,
         "CurveDec": 10000,
         "DriftGasRate": 120,
         "DriftGasMax": 20000,
@@ -545,9 +674,14 @@
         "ShowLuck": 86,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3YalishaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 20,
+        "Priority": 30,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3YalishaMd010011RaceCar.prefab",
-        "GroupId": 4
+        "GroupId": 4,
+        "TitleId": 120,
+        "Desc": "关于提醒队友按时休息这件事……我会好好按规则做到。",
+        "OutCharID": [
+            1261003
+        ]
     },
     {
         "Id": 21,
@@ -555,11 +689,14 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole06.png",
         "NormalSkill": 15,
         "UltraSkill": 16,
-        "LineSpeed": 38200,
-        "CurveSpeed": 47500,
-        "LineAcc": 54000,
+        "ExtraIds": [
+            1006
+        ],
+        "LineSpeed": 45840,
+        "CurveSpeed": 57000,
+        "LineAcc": 64800,
         "LineDec": 18000,
-        "CurveAcc": 30000,
+        "CurveAcc": 36000,
         "CurveDec": 10000,
         "DriftGasRate": 125,
         "DriftGasMax": 20000,
@@ -570,11 +707,15 @@
         "ShowLuck": 58,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR4DubianMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
-        "Priority": 21,
+        "Priority": 15,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR4DubianMd010011RaceCar.prefab",
         "GroupId": 1,
-        "ExtraIds": [
-            1006
+        "TitleId": 121,
+        "Desc": "选这支队伍的理由……我考虑过了，还是不放心你们。",
+        "OutCharID": [
+            1081002,
+            1081003,
+            1081004
         ]
     },
     {
@@ -583,11 +724,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole05.png",
         "NormalSkill": 43,
         "UltraSkill": 44,
-        "LineSpeed": 48500,
-        "CurveSpeed": 42250,
-        "LineAcc": 54000,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
+        "LineSpeed": 58200,
+        "CurveSpeed": 50700,
+        "LineAcc": 64800,
         "LineDec": 20000,
-        "CurveAcc": 30000,
+        "CurveAcc": 36000,
         "CurveDec": 10000,
         "DriftGasRate": 60,
         "DriftGasMax": 20000,
@@ -598,12 +743,13 @@
         "ShowLuck": 69,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3CibeizheMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 22,
+        "Priority": 27,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3CibeizheMd010011RaceCar.prefab",
-        "GroupId": 2,
-        "ExtraIds": [
-            1000,
-            1001
+        "GroupId": 3,
+        "TitleId": 122,
+        "Desc": "只是想替这支队伍的比赛结局，增添一点小小的变数而已。",
+        "OutCharID": [
+            1321003
         ]
     },
     {
@@ -612,11 +758,11 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole11.png",
         "NormalSkill": 45,
         "UltraSkill": 46,
-        "LineSpeed": 40700,
-        "CurveSpeed": 36150,
-        "LineAcc": 45000,
+        "LineSpeed": 48840,
+        "CurveSpeed": 43380,
+        "LineAcc": 54000,
         "LineDec": 20000,
-        "CurveAcc": 42000,
+        "CurveAcc": 50400,
         "CurveDec": 15000,
         "DriftGasRate": 85,
         "DriftGasMax": 20000,
@@ -627,9 +773,14 @@
         "ShowLuck": 65,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3LilithMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 23,
+        "Priority": 17,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3LilithMd010011RaceCar.prefab",
-        "GroupId": 3
+        "GroupId": 3,
+        "TitleId": 123,
+        "Desc": "听说最难对付的人在对面的队伍，那我的位置，不就很明确了吗？",
+        "OutCharID": [
+            1331003
+        ]
     },
     {
         "Id": 24,
@@ -637,11 +788,15 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole23.png",
         "NormalSkill": 47,
         "UltraSkill": 48,
-        "LineSpeed": 35190,
-        "CurveSpeed": 35190,
-        "LineAcc": 30000,
+        "ExtraIds": [
+            1011,
+            1012
+        ],
+        "LineSpeed": 42228,
+        "CurveSpeed": 42228,
+        "LineAcc": 36000,
         "LineDec": 10000,
-        "CurveAcc": 30000,
+        "CurveAcc": 36000,
         "CurveDec": 10000,
         "DriftGasRate": 100,
         "DriftGasMax": 20000,
@@ -652,12 +807,13 @@
         "ShowLuck": 52,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3WeiluonikaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 24,
+        "Priority": 10,
         "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3WeiluonikaMd010011RaceCar.prefab",
-        "GroupId": 4,
-        "ExtraIds": [
-            1011,
-            1012
+        "GroupId": 2,
+        "TitleId": 124,
+        "Desc": "合作不一定需要彼此有着足够的了解，只要方向一致，就足够了。",
+        "OutCharID": [
+            1381003
         ]
     },
     {
@@ -666,6 +822,10 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole01.png",
         "NormalSkill": 2000,
         "UltraSkill": 2001,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
         "LineSpeed": 49000,
         "CurveSpeed": 53000,
         "LineAcc": 42000,
@@ -681,13 +841,10 @@
         "ShowLuck": 22,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR1AolajiangMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 25,
+        "Priority": 31,
         "CarModel": "Assets/Product/Scene/GamePlay/DirectFile/Prefab/Race/Prefabs/Racing_RaceCarAni.prefab",
         "GroupId": 5,
-        "ExtraIds": [
-            1000,
-            1001
-        ]
+        "Desc": "比赛随机分配测试员。"
     },
     {
         "Id": 26,
@@ -710,9 +867,10 @@
         "ShowLuck": 71,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR1GongjianMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 20,
+        "Priority": 32,
         "CarModel": "Assets/Product/Scene/GamePlay/DirectFile/Prefab/Race/Prefabs/Racing_RaceCarAni.prefab",
-        "GroupId": 5
+        "GroupId": 5,
+        "Desc": "比赛随机分配测试员。"
     },
     {
         "Id": 27,
@@ -735,9 +893,10 @@
         "ShowLuck": 67,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR1ChangmaoMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 21,
+        "Priority": 33,
         "CarModel": "Assets/Product/Scene/GamePlay/DirectFile/Prefab/Race/Prefabs/Racing_RaceCarAni.prefab",
-        "GroupId": 5
+        "GroupId": 5,
+        "Desc": "比赛随机分配测试员。"
     },
     {
         "Id": 28,
@@ -745,6 +904,9 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole06.png",
         "NormalSkill": 2006,
         "UltraSkill": 2007,
+        "ExtraIds": [
+            1006
+        ],
         "LineSpeed": 46500,
         "CurveSpeed": 54000,
         "LineAcc": 54000,
@@ -760,12 +922,10 @@
         "ShowLuck": 36,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR1GuanjiaMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 22,
+        "Priority": 34,
         "CarModel": "Assets/Product/Scene/GamePlay/DirectFile/Prefab/Race/Prefabs/Racing_RaceCarAni.prefab",
         "GroupId": 5,
-        "ExtraIds": [
-            1006
-        ]
+        "Desc": "比赛随机分配测试员。"
     },
     {
         "Id": 29,
@@ -773,8 +933,12 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole05.png",
         "NormalSkill": 2008,
         "UltraSkill": 2009,
+        "ExtraIds": [
+            1000,
+            1001
+        ],
         "LineSpeed": 52500,
-        "CurveSpeed": 37500,
+        "CurveSpeed": 54000,
         "LineAcc": 21000,
         "LineDec": 6000,
         "CurveAcc": 51000,
@@ -788,13 +952,10 @@
         "ShowLuck": 60,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR1PentujixieMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 23,
+        "Priority": 35,
         "CarModel": "Assets/Product/Scene/GamePlay/DirectFile/Prefab/Race/Prefabs/Racing_RaceCarAni.prefab",
         "GroupId": 5,
-        "ExtraIds": [
-            1000,
-            1001
-        ]
+        "Desc": "比赛随机分配测试员。"
     },
     {
         "Id": 30,
@@ -802,8 +963,8 @@
         "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole02.png",
         "NormalSkill": 2010,
         "UltraSkill": 2011,
-        "LineSpeed": 48500,
-        "CurveSpeed": 45000,
+        "LineSpeed": 50000,
+        "CurveSpeed": 54000,
         "LineAcc": 54000,
         "LineDec": 20000,
         "CurveAcc": 42000,
@@ -817,8 +978,200 @@
         "ShowLuck": 46,
         "CharacterModel": "Assets/Product/Role/Room/Prefab/QR1XiulijigongMd010011.prefab",
         "AnimPath": "Assets/Product/Role/Room/Animation/QRFemaleMdCommon/QRFemaleMdCommon/QRFemaleRaceCommon.controller",
-        "Priority": 24,
+        "Priority": 36,
         "CarModel": "Assets/Product/Scene/GamePlay/DirectFile/Prefab/Race/Prefabs/Racing_RaceCarAni.prefab",
-        "GroupId": 5
+        "GroupId": 5,
+        "Desc": "比赛随机分配测试员。"
+    },
+    {
+        "Id": 31,
+        "Name": "涅缇娅",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole27.png",
+        "NormalSkill": 49,
+        "UltraSkill": 50,
+        "ExtraIds": [
+            1000,
+            1001,
+            1013
+        ],
+        "LineSpeed": 48000,
+        "CurveSpeed": 43800,
+        "LineAcc": 33600,
+        "LineDec": 14000,
+        "CurveAcc": 48000,
+        "CurveDec": 8000,
+        "DriftGasRate": 110,
+        "DriftGasMax": 20000,
+        "LuckWeight": 400,
+        "ShowSpeed": 62,
+        "ShowDrift": 67,
+        "ShowAcc": 63,
+        "ShowLuck": 65,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3NietiyaMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 12,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3NietiyaMd010011RaceCar.prefab",
+        "GroupId": 1,
+        "TitleId": 125,
+        "Desc": "实力、配合、成绩……该考虑的都考虑过了，但最后，我还是对这支队伍偏心了一点。",
+        "OutCharID": [
+            1391003
+        ]
+    },
+    {
+        "Id": 32,
+        "Name": "海伦汀",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole30.png",
+        "NormalSkill": 51,
+        "UltraSkill": 52,
+        "LineSpeed": 51000,
+        "CurveSpeed": 48000,
+        "LineAcc": 48000,
+        "LineDec": 25000,
+        "CurveAcc": 48000,
+        "CurveDec": 10000,
+        "DriftGasRate": 120,
+        "DriftGasMax": 20000,
+        "LuckWeight": 500,
+        "ShowSpeed": 72,
+        "ShowDrift": 83,
+        "ShowAcc": 77,
+        "ShowLuck": 68,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3HelentineMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 11,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3HelentineMd010011RaceCar.prefab",
+        "GroupId": 4,
+        "TitleId": 126,
+        "Desc": "我认真考虑过了，至于具体考虑了什么……报名的时候忘记了。",
+        "OutCharID": [
+            1401003
+        ]
+    },
+    {
+        "Id": 33,
+        "Name": "阿德莱德",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole32.png",
+        "NormalSkill": 53,
+        "UltraSkill": 54,
+        "LineSpeed": 62400,
+        "CurveSpeed": 37560,
+        "LineAcc": 31200,
+        "LineDec": 30000,
+        "CurveAcc": 57600,
+        "CurveDec": 20000,
+        "DriftGasRate": 100,
+        "DriftGasMax": 20000,
+        "LuckWeight": 700,
+        "ShowSpeed": 92,
+        "ShowDrift": 48,
+        "ShowAcc": 72,
+        "ShowLuck": 85,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3AdelaideMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 24,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3AdelaideMd010011RaceCar.prefab",
+        "GroupId": 4,
+        "TitleId": 127,
+        "Desc": "选这支队伍只用了三秒，但解释理由的话倒要三分钟……没这个必要吧？",
+        "OutCharID": [
+            1421003
+        ]
+    },
+    {
+        "Id": 34,
+        "Name": "莱亚",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole33.png",
+        "NormalSkill": 55,
+        "UltraSkill": 56,
+        "LineSpeed": 50400,
+        "CurveSpeed": 55200,
+        "LineAcc": 48000,
+        "LineDec": 10000,
+        "CurveAcc": 58800,
+        "CurveDec": 6000,
+        "DriftGasRate": 100,
+        "DriftGasMax": 20000,
+        "LuckWeight": 700,
+        "ShowSpeed": 70,
+        "ShowDrift": 75,
+        "ShowAcc": 88,
+        "ShowLuck": 83,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3LaiyaMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 13,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3LaiyaMd010011RaceCar.prefab",
+        "GroupId": 4,
+        "TitleId": 128,
+        "Desc": "一个人开心当然不错，但和这支队伍的大家一起的话，快乐肯定会翻很多倍吧！",
+        "OutCharID": [
+            1431003
+        ]
+    },
+    {
+        "Id": 35,
+        "Name": "卡俄斯",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole34.png",
+        "NormalSkill": 57,
+        "UltraSkill": 58,
+        "LineSpeed": 53900,
+        "CurveSpeed": 53900,
+        "LineAcc": 53900,
+        "LineDec": 7000,
+        "CurveAcc": 53900,
+        "CurveDec": 6000,
+        "DriftGasRate": 110,
+        "DriftGasMax": 20000,
+        "LuckWeight": 700,
+        "ShowSpeed": 87,
+        "ShowDrift": 87,
+        "ShowAcc": 93,
+        "ShowLuck": 82,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3ChaosMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 4,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3ChaosMd010021RaceCar.prefab",
+        "GroupId": 3,
+        "TitleId": 129,
+        "Desc": "想要多留下一些，和大家相处的记忆。",
+        "OutCharID": [
+            1441003
+        ]
+    },
+    {
+        "Id": 36,
+        "Name": "布偶熊",
+        "Icon": "Assets/Product/Texture/Image/UiRace/UiRaceRole25.png",
+        "NormalSkill": 59,
+        "UltraSkill": 60,
+        "ExtraIds": [
+            1015,
+            1016,
+            1017
+        ],
+        "LineSpeed": 49200,
+        "CurveSpeed": 58800,
+        "LineAcc": 40800,
+        "LineDec": 15000,
+        "CurveAcc": 33600,
+        "CurveDec": 10000,
+        "DriftGasRate": 75,
+        "DriftGasMax": 15000,
+        "LuckWeight": 500,
+        "ShowSpeed": 55,
+        "ShowDrift": 73,
+        "ShowAcc": 57,
+        "ShowLuck": 67,
+        "CharacterModel": "Assets/Product/Role/Room/Prefab/QR3BuouxiongMd010011.prefab",
+        "AnimPath": "Assets/Product/Role/Room/Animation/QRMaleMdCommon/QRMaleMdCommon/QRMaleRaceCommon.controller",
+        "Priority": 22,
+        "CarModel": "Assets/Product/Role/Race/RaceCar/Prefab/QR3BuouxiongMd010011RaceCar.prefab",
+        "GroupId": 2,
+        "TitleId": 130,
+        "Desc": "这队缺技术支持，准确点说的话，是缺一个不靠拍设备就能完美解决问题的人。",
+        "OutCharID": [
+            1291002,
+            1291003
+        ]
     }
 ]

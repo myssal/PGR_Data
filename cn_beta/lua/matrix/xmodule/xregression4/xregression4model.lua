@@ -59,6 +59,15 @@ function XRegression4Model:SetTriggerRewardList(rewardList)
     end
 end
 
+--- 客户端已看过打脸图奖励
+---@param value boolean
+function XRegression4Model:SetClientSeeReward(value)
+    local vm = self._MainViewModel
+    if vm then
+        vm:SetClientSeeReward(value)
+    end
+end
+
 --- 双倍次数增量落地
 function XRegression4Model:SetDoubleUsedTimes(doubleType, usedTimes)
     local vm = self._MainViewModel

@@ -1337,7 +1337,7 @@
     },
     {
         "Key": "OnlineInviteFriend",
-        "Text": "{0}正在挑战{1},请求您的支援,<color=#0F70BC>{2}</color>"
+        "Text": "\"{0}正在挑战{1},请求您的支援,<color=#0F70BC>{2}</color>\""
     },
     {
         "Key": "OnlineInviteLink",
@@ -3376,7 +3376,7 @@
     },
     {
         "Key": "ActivityBossOnlineOver",
-        "Text": "活动期间：每天中午11:00-14:00,晚上20:00-23:00开启"
+        "Text": "\"活动期间：每天中午11:00-14:00,晚上20:00-23:00开启\""
     },
     {
         "Key": "BossOnlineOver",
@@ -3508,7 +3508,7 @@
     },
     {
         "Key": "PurchaseFirstPayTips",
-        "Text": "首次购买另赠{0}{1}"
+        "Text": "首次购买\\n另赠{0}{1}"
     },
     {
         "Key": "PurchaseYKDes",
@@ -3808,7 +3808,7 @@
     },
     {
         "Key": "PurchasePayGetText",
-        "Text": "购买额外赠送{0}{1}"
+        "Text": "购买额外赠送\\n{0}{1}"
     },
     {
         "Key": "BossSingleAutoSuccess",
@@ -4748,7 +4748,7 @@
     },
     {
         "Key": "ActivityRepeatChallengeMultiRewardDesc",
-        "Text": "预热活动期间每日最多{0}次{1}倍奖励，活动时间内最多{2}次{1}倍奖励，目前剩余{3}次{1}倍奖励\\n若回归{1}倍奖励活动同时开启，会优先消耗每天奖励次数"
+        "Text": "预热活动期间每日最多{0}次{1}倍奖励，活动时间内最多{2}次{1}倍奖励，目前剩余{3}次{1}倍奖励。\\n优先消耗[预热活动]每日奖励次数。"
     },
     {
         "Key": "ActivityRepeatChallengeMultiRewardDesc1",
@@ -4756,7 +4756,11 @@
     },
     {
         "Key": "ActivityRepeatChallengeMultiRewardDesc2",
-        "Text": "回归剩余次数:{0}\\n预热活动剩余次数:{1}"
+        "Text": "回归剩余次数:{0}"
+    },
+    {
+        "Key": "ActivityRepeatChallengeMultiRewardDesc3",
+        "Text": "预热活动剩余次数:{0}"
     },
     {
         "Key": "ActivityRepeatChallengeMultiRewardTimes",
@@ -4793,6 +4797,14 @@
     {
         "Key": "MaxCanBuyText",
         "Text": "仓库位置有限，还可购买"
+    },
+    {
+        "Key": "CanShopBuyText",
+        "Text": "还可兑换"
+    },
+    {
+        "Key": "MaxCanShopBuyText",
+        "Text": "仓库位置有限，还可兑换"
     },
     {
         "Key": "GuildGiftBtnDes",
@@ -5655,6 +5667,18 @@
         "Text": "角色"
     },
     {
+        "Key": "UiFashionHuluOwnedTip",
+        "Text": "墨字为当前必杀技释放次数"
+    },
+    {
+        "Key": "UiFashionHuluUnownedTip",
+        "Text": "获取涂装，解锁配件显示必杀技使用次数功能"
+    },
+    {
+        "Key": "UiFashionHuluUltimateUseCount",
+        "Text": "当前次数为<color=#0365AB>{0}</color>"
+    },
+    {
         "Key": "GuildNameMinNameLengthTips",
         "Text": "指挥局名字最低{0}个字。"
     },
@@ -5828,7 +5852,7 @@
     },
     {
         "Key": "UnionTipsFightBorrow",
-        "Text": "我借用了你的<color=#25c4ec>{0}</color>,万分感谢~"
+        "Text": "\"我借用了你的<color=#25c4ec>{0}</color>,万分感谢~\""
     },
     {
         "Key": "UnionTipsBorrowOthers",
@@ -10843,7 +10867,7 @@
     },
     {
         "Key": "ReformLockDifficulty",
-        "Text": "通关所有普通关卡后解锁困难模式"
+        "Text": "通关上一关卡解锁"
     },
     {
         "Key": "ReformSelectFull",
@@ -11844,6 +11868,10 @@
     {
         "Key": "UiFashionHeadPortraitConditionFashion",
         "Text": "获取涂装<{0}>后解锁"
+    },
+    {
+        "Key": "UiFashionHeadPortraitCondition3SMax",
+        "Text": "占位"
     },
     {
         "Key": "PartnerLongPressLevelUpSkillMax",
@@ -17262,8 +17290,16 @@
         "Text": "能量详情"
     },
     {
+        "Key": "CharacterElementTransformDescription",
+        "Text": "<color=#298BDA>（受元素转换影响，当前能量已变为{0}属性）</color>"
+    },
+    {
         "Key": "FashionHeadLiberation",
         "Text": "泛用式·终阶"
+    },
+    {
+        "Key": "FashionHeadEvolutionDynamic",
+        "Text": "占位"
     },
     {
         "Key": "FilterAwarenessEmpty",
@@ -19003,7 +19039,7 @@
     },
     {
         "Key": "Theatre4ItemExpire",
-        "Text": "{0}图纸,已过期销毁"
+        "Text": "\"{0}图纸,已过期销毁\""
     },
     {
         "Key": "Theatre4ItemTimeLeft",
@@ -19967,7 +20003,7 @@
     },
     {
         "Key": "PacMan2StarTarget",
-        "Text": "抢救代码块{0}个"
+        "Text": "回收像素豆{0}个"
     },
     {
         "Key": "PacMan2NoNextStage",
@@ -19976,10 +20012,6 @@
     {
         "Key": "PacMan2PreStage",
         "Text": "通关前置关卡"
-    },
-    {
-        "Key": "PacMan2Unlock",
-        "Text": "解锁"
     },
     {
         "Key": "BossInshotMaxLevel",
@@ -20151,7 +20183,7 @@
     },
     {
         "Key": "RaceMainCountDown",
-        "Text": "剩余时间：<color=#FFE800>{0}</color>"
+        "Text": "剩余时间：{0}"
     },
     {
         "Key": "RaceRoundTimeTip1",
@@ -20187,7 +20219,7 @@
     },
     {
         "Key": "RaceOneGuessState1",
-        "Text": "预测本场"
+        "Text": "赛事预测"
     },
     {
         "Key": "RaceOneGuessState2",
@@ -20215,7 +20247,7 @@
     },
     {
         "Key": "RaceGuessSuccessTip",
-        "Text": "成功预测"
+        "Text": "已成功选择Ta"
     },
     {
         "Key": "RaceGuessFailTip",
@@ -20515,7 +20547,7 @@
     },
     {
         "Key": "PurchaseComboContent",
-        "Text": "1、规则说明:捆绑包内含多个补给包,购买时,将以对应显示价格获得多个补给包的内容。\\n2、已单独购买的补给包不参与捆绑包的付费计算。\\n3、购买后,捆绑包内包含的补给包将会全部售罄,不可再次购买。"
+        "Text": "\"1、规则说明:捆绑包内含多个补给包,购买时,将以对应显示价格获得多个补给包的内容。\\n2、已单独购买的补给包不参与捆绑包的付费计算。\\n3、购买后,捆绑包内包含的补给包将会全部售罄,不可再次购买。\""
     },
     {
         "Key": "PurchaseFirstRechargeTipTitle",
@@ -20579,7 +20611,7 @@
     },
     {
         "Key": "NecessaryResourcesNotDownloaded",
-        "Text": "未下载必要资源"
+        "Text": "未下载体验所需资源包"
     },
     {
         "Key": "MainLineEventBoardInferredAllSuccess",
@@ -21575,11 +21607,11 @@
     },
     {
         "Key": "MusicPlayerErrorTipIndex2TopFaild",
-        "Text": "已经是第一首,无法再置顶"
+        "Text": "\"已经是第一首,无法再置顶\""
     },
     {
         "Key": "MusicPlayerErrorTipIndex2NextFaild",
-        "Text": "已经是最后一首,无法再下移"
+        "Text": "\"已经是最后一首,无法再下移\""
     },
     {
         "Key": "MusicPlayerErrorTipLikeAddBgmNoNeed",
@@ -22307,7 +22339,7 @@
     },
     {
         "Key": "Regression4TaskOwnNum",
-        "Text": "拥有：<color=#0F70BC>{0}</color>"
+        "Text": "拥有：<color=#efff94>{0}</color>"
     },
     {
         "Key": "TransfiniteTowerRankCloseTip",
@@ -22324,6 +22356,81 @@
     {
         "Key": "TransfiniteTowerRankNoTime",
         "Text": "完成峰值演算全部关卡才可计入峰值排行"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanConfirm",
+        "Text": "扫描和修复提示"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanning",
+        "Text": "扫描检查进度"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanResult",
+        "Text": "扫描检测结果"
+    },
+    {
+        "Key": "UiLoginRepairTitleRepairing",
+        "Text": "修复客户端"
+    },
+    {
+        "Key": "UiLoginRepairTitleRepairDone",
+        "Text": "修复完成"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanConfirm",
+        "Text": "将扫描并修复游戏文件，耗时取决于文件大小与硬件性能，请耐心等待。"
+    },
+    {
+        "Key": "UiLoginRepairInfoNoTraffic"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanning",
+        "Text": "扫描中...（%s/%s）"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanClean",
+        "Text": "所有文件均完整，无需修复"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanDirty",
+        "Text": "检测到文件存在问题"
+    },
+    {
+        "Key": "UiLoginRepairInfoFileCount",
+        "Text": "需修复文件：%s个文件"
+    },
+    {
+        "Key": "UiLoginRepairInfoDownloadSize",
+        "Text": "需下载大小：%s"
+    },
+    {
+        "Key": "UiLoginRepairInfoRepairing",
+        "Text": "正在下载并修复文件，请耐心等待..."
+    },
+    {
+        "Key": "UiLoginRepairInfoRepairDone",
+        "Text": "所有文件已成功修复"
+    },
+    {
+        "Key": "UiLoginRepairInfoDownloadingSize",
+        "Text": "下载：%s"
+    },
+    {
+        "Key": "UiLoginRepairInfoMerging",
+        "Text": "文件整理中...（%s/%s）"
+    },
+    {
+        "Key": "UiLoginRepairInfoRemainTime",
+        "Text": "预计剩余时间：%s"
+    },
+    {
+        "Key": "UiLoginRepairBtnGiveUp",
+        "Text": "暂不修复"
+    },
+    {
+        "Key": "UiLoginRepairBtnRepair",
+        "Text": "确认修复"
     },
     {
         "Key": "ItemChoose",
@@ -22395,7 +22502,7 @@
     },
     {
         "Key": "ReformSettlePerfectBalanceTip",
-        "Text": "完美配平额外活动+{0}"
+        "Text": "完美配平 +{0}"
     },
     {
         "Key": "ReformBalanceWishMass",
@@ -22435,15 +22542,15 @@
     },
     {
         "Key": "ReformBalanceBubblePerfect",
-        "Text": "完美配平"
+        "Text": "完美配平，我方角色额外强化"
     },
     {
         "Key": "ReformBalanceBubbleNormal",
-        "Text": "基本配平"
+        "Text": "基本配平，无额外效果"
     },
     {
         "Key": "ReformBalanceBubbleUnbalanced",
-        "Text": "未配平"
+        "Text": "未配平，敌方怪物大幅强化"
     },
     {
         "Key": "ReformBalanceBubbleCostExceed",
@@ -22451,15 +22558,15 @@
     },
     {
         "Key": "ReformBalanceRecommendSameTip",
-        "Text": "当前选择已经是我的建议了哦"
+        "Text": "莱亚已经帮指挥官选好了哦~"
     },
     {
         "Key": "ReformBalanceRecommendAppliedTip",
-        "Text": "交给我吧，这样就能基本配平了"
+        "Text": "交给莱亚吧！"
     },
     {
         "Key": "ReformBalanceRecommendResetConfirm",
-        "Text": "使用【莱亚的直觉】会重置当前所有选择，直接达到基本配平，确定要继续吗？"
+        "Text": "使用【莱亚的直觉】会重置当前所有选择，并重新配平，确定要继续吗？"
     },
     {
         "Key": "ReformBalanceWishMassTitle",
@@ -22471,22 +22578,490 @@
     },
     {
         "Key": "ReformBalanceFixedWeightCannotRemove",
-        "Text": "当前怪物不可卸下"
+        "Text": "必须选择此砝码"
+    },
+    {
+        "Key": "ActivityPermanent",
+        "Text": "常驻"
+    },
+    {
+        "Key": "ActivityWeeklyReward",
+        "Text": "本周奖励"
+    },
+    {
+        "Key": "MainPendingMailText",
+        "Text": "当前有邮件待处理"
+    },
+    {
+        "Key": "MainPendingNoticeText",
+        "Text": "当前有新的通知"
+    },
+    {
+        "Key": "CommanderPtNextProgress",
+        "Text": "下一战术配额：{0}/{1}"
+    },
+    {
+        "Key": "CommanderPtDetailDesc",
+        "Text": "提升战术特化等级可获得战术配额，配额可用于强化战备模块"
+    },
+    {
+        "Key": "CommanderSupplyDetailDesc",
+        "Text": "溢出的战术实绩会按比例转化为额外补给，每满一定数量的额外补给即可领取物品奖励"
+    },
+    {
+        "Key": "CommanderBonusSkillActivateSuccess",
+        "Text": "激活成功"
+    },
+    {
+        "Key": "CommanderBonusSkillStage",
+        "Text": "{0}阶"
+    },
+    {
+        "Key": "CommanderBonusSkillActivated",
+        "Text": "<color=#0F70BC>已激活</color>"
+    },
+    {
+        "Key": "CommanderBonusSkillPendingActivation",
+        "Text": "待激活"
+    },
+    {
+        "Key": "CommanderBonusSkillUnlockLevel",
+        "Text": "指挥终端Lv.{0}后激活"
+    },
+    {
+        "Key": "CommanderPtAssignExitUnsaved",
+        "Text": "当前有未保存的点数调整，确定要离开吗？"
+    },
+    {
+        "Key": "CommanderPtAssignSaveSuccess",
+        "Text": "保存成功"
+    },
+    {
+        "Key": "CommanderPtMax",
+        "Text": "MAX"
+    },
+    {
+        "Key": "MainUiSkinApplySuccess",
+        "Text": "应用成功"
+    },
+    {
+        "Key": "MainUiSkinThemeApplySuccess",
+        "Text": "界面应用成功"
+    },
+    {
+        "Key": "SceneThemeApplySuccess",
+        "Text": "场景应用成功"
+    },
+    {
+        "Key": "SceneSettingSkinObtain",
+        "Text": "获得{0}界面皮肤"
+    },
+    {
+        "Key": "SkinSettingApply",
+        "Text": "应用"
+    },
+    {
+        "Key": "SkinSettingUsing",
+        "Text": "使用中"
+    },
+    {
+        "Key": "SkinSettingLock",
+        "Text": "未解锁"
+    },
+    {
+        "Key": "SkinSettingGet",
+        "Text": "获取"
+    },
+    {
+        "Key": "RemainReviveCount",
+        "Text": "剩余复活次数:{0}"
     },
     {
         "Key": "TransfiniteTowerBattleCoreNotFit",
         "Text": "超频核心不满足使用条件"
     },
     {
+        "Key": "FashionShopFilterAll",
+        "Text": "全部涂装"
+    },
+    {
+        "Key": "FashionShopFilterBlueprint",
+        "Text": "设计图购买"
+    },
+    {
+        "Key": "FashionShopFilterRainbowCard",
+        "Text": "虹卡购买"
+    },
+    {
+        "Key": "BWRewardSidebarMax",
+        "Text": "(MAX)"
+    },
+    {
+        "Key": "FashionDetailWear",
+        "Text": "立即穿戴"
+    },
+    {
+        "Key": "FashionDetailSuitWear",
+        "Text": "套装穿戴"
+    },
+    {
+        "Key": "PurchaseHKExchangeConfirmTips",
+        "Text": "是否花费<color=#6283E0>{0}</color>购买<color=#6283E0>【{1}】</color>？"
+    },
+    {
+        "Key": "TaskNewbieEXP",
+        "Text": "EXP+{0}"
+    },
+    {
         "Key": "ReformBalanceBubbleHigh",
-        "Text": "当前代价质量大于{0}，难度较高"
+        "Text": "当前代价质量大于等于{0}，难度较高"
+    },
+    {
+        "Key": "CommanderAttrIncreaseFormat",
+        "Text": "<color=#72B772>+{0}</color>"
+    },
+    {
+        "Key": "CommanderAttrDecreaseFormat",
+        "Text": "<color=#F61010>-{0}</color>"
+    },
+    {
+        "Key": "CommanderPtActiveCount",
+        "Text": "已激活{0}点战术配额"
+    },
+    {
+        "Key": "CommanderSupplyIssuedCount",
+        "Text": "当前已发放数量：{0}"
+    },
+    {
+        "Key": "CommanderBaseAttrRuleDesc",
+        "Text": "基础属性随等级自动提升"
+    },
+    {
+        "Key": "CommanderBaseLevelFormat",
+        "Text": "Lv.{0}"
+    },
+    {
+        "Key": "CommanderTotalPointsFormat",
+        "Text": "强化：{0}"
+    },
+    {
+        "Key": "SelectChapterToUninstall",
+        "Text": "请选择要卸载的章节资源"
+    },
+    {
+        "Key": "SelectChapterToDownload",
+        "Text": "请选择要下载的章节资源"
+    },
+    {
+        "Key": "ChapterAlreadyDownloaded",
+        "Text": "选择的章节资源已下载完成"
+    },
+    {
+        "Key": "UninstallChapterConfirm",
+        "Text": "确定要卸载选中的章节资源吗？"
     },
     {
         "Key": "ReformLockHardDifficulty",
         "Text": "通关普通模式解锁"
     },
     {
+        "Key": "ChapterDownloadTitle",
+        "Text": "剧情资源包-{0}"
+    },
+    {
         "Key": "LessThanOneHour",
         "Text": "不足1小时"
+    },
+    {
+        "Key": "DynamicPortraitOffTips",
+        "Text": "占位"
+    },
+    {
+        "Key": "EvolutionHeadPortraitRewardTitle",
+        "Text": "占位"
+    },
+    {
+        "Key": "EvolutionHeadPortraitRewardWearName",
+        "Text": "立即更换"
+    },
+    {
+        "Key": "EvolutionRewardUnlocked",
+        "Text": "占位"
+    },
+    {
+        "Key": "EvolutionRewardLocked",
+        "Text": "占位"
+    },
+    {
+        "Key": "DynamicPortraitOffBtnEquip",
+        "Text": "直接使用"
+    },
+    {
+        "Key": "DynamicPortraitOffBtnSetting",
+        "Text": "前往设置"
+    },
+    {
+        "Key": "UseDynamicPortraitSuccess",
+        "Text": "装备成功"
+    },
+    {
+        "Key": "Regression4BoostDoubleNumPrefix",
+        "Text": "剩余次数：{0}/{1}"
+    },
+    {
+        "Key": "Regression4BoostCanLiverNumPrefix",
+        "Text": "已完成：{0}/{1}"
+    },
+    {
+        "Key": "Regression4TaskDailyRefreshText",
+        "Text": "明日刷新"
+    },
+    {
+        "Key": "Regression4TaskFinishedText",
+        "Text": "已完成"
+    },
+    {
+        "Key": "Regression4BoostSurveyTitle",
+        "Text": "问卷与攻略"
+    },
+    {
+        "Key": "Regression4BoostSurveyOnlyText",
+        "Text": "问卷"
+    },
+    {
+        "Key": "PacMan2UnlockCountdownFormat",
+        "Text": "{0} 解锁"
+    },
+    {
+        "Key": "PacMan2UnlockDateFormat",
+        "Text": "{0} 解锁"
+    },
+    {
+        "Key": "PacMan2CountdownDescription",
+        "Text": "1.指挥官可以选择<color=#5968fd>滑动屏幕或点击按钮控制方向，PC端可以通过操作WASD控制方向。</color>\\n2.回收足够多的像素豆后，再通过回路信标离开吧！"
+    },
+    {
+        "Key": "DynamicPortraitEnableSetText1",
+        "Text": "占位"
+    },
+    {
+        "Key": "DynamicPortraitEnableSetText2",
+        "Text": "占位"
+    },
+    {
+        "Key": "ActivityCenterTimeLimitTask",
+        "Text": "限时任务"
+    },
+    {
+        "Key": "MainLineBWCurrentStage",
+        "Text": "当前关卡: %s-%s"
+    },
+    {
+        "Key": "QualityMaxHeadPreview",
+        "Text": "前往预览"
+    },
+    {
+        "Key": "QualityMaxHeadUsing",
+        "Text": "使用中"
+    },
+    {
+        "Key": "QualityMaxHeadToUse",
+        "Text": "前往使用"
+    },
+    {
+        "Key": "Alpha700PreviewStateOne",
+        "Text": "状态预览·一／零"
+    },
+    {
+        "Key": "Alpha700PreviewStateTwo",
+        "Text": "状态预览·二／壹佰"
+    },
+    {
+        "Key": "Alpha700PreviewStateThree",
+        "Text": "状态预览·三／拾万"
+    },
+    {
+        "Key": "RaceChatTabName",
+        "Text": "赛事"
+    },
+    {
+        "Key": "PlayerInfoChallengeRecentPeriods3",
+        "Text": "最近三期"
+    },
+    {
+        "Key": "ActivityCenterSeasonMissions",
+        "Text": "本期任务"
+    },
+    {
+        "Key": "ActivityCenterSpecialShop1",
+        "Text": "战区商店"
+    },
+    {
+        "Key": "ActivityCenterSpecialShop2",
+        "Text": "囚笼商店"
+    },
+    {
+        "Key": "ActivityCenterNormalMissions",
+        "Text": "活动任务"
+    },
+    {
+        "Key": "ActivityCenterPreHeatingStageProgress",
+        "Text": "关卡进度："
+    },
+    {
+        "Key": "ActivityCenterPreHeatingScoreProgress",
+        "Text": "积分进度："
+    },
+    {
+        "Key": "ActivityCenterPreHeatingViewedProgress",
+        "Text": "已查看："
+    },
+    {
+        "Key": "ActivityCenterNormalShop",
+        "Text": "活动商店"
+    },
+    {
+        "Key": "PlayerInfoUse",
+        "Text": "使用"
+    },
+    {
+        "Key": "PlayerInfoGoToGain",
+        "Text": "前往获取"
+    },
+    {
+        "Key": "PlayerInfoNoGainWay",
+        "Text": "暂无获取途径"
+    },
+    {
+        "Key": "PlayerInfoSaveLockedTip",
+        "Text": "存在预览未解锁内容，无法保存"
+    },
+    {
+        "Key": "PlayerInfoSaveAutoRemoveTip",
+        "Text": "保存成功，已自动卸下未拥有的物品"
+    },
+    {
+        "Key": "CanReceiveCheckInAward",
+        "Text": "签到奖励可领"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipTitle",
+        "Text": "指挥官形象提示"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipContent",
+        "Text": "本节剧情涉及指挥官战斗、演出内容\\n即将前往设置指挥官形象"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipGoSetting",
+        "Text": "前往设置"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipNotUse",
+        "Text": "取消"
+    },
+    {
+        "Key": "ChatActivityMsg",
+        "Text": "活动频道"
+    },
+    {
+        "Key": "PlayerInfoStickerLimitTip",
+        "Text": "贴纸数量已达上限"
+    },
+    {
+        "Key": "PlayerInfoStickerCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoChallengeAtLeastOneTip",
+        "Text": "至少展示一个记录"
+    },
+    {
+        "Key": "ActivityEntryExperimentLevelShopName",
+        "Text": "商店"
+    },
+    {
+        "Key": "PurchaseSeasonCardDesc",
+        "Text": "占位"
+    },
+    {
+        "Key": "SeasonCardBuyDesc1",
+        "Text": "占位"
+    },
+    {
+        "Key": "SeasonCardBuyDesc2",
+        "Text": "占位"
+    },
+    {
+        "Key": "PlayerInfoMemberShowLimitTip",
+        "Text": "最多展示3个成员"
+    },
+    {
+        "Key": "PlayerInfoMemberEditShow",
+        "Text": "编辑展示 {0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoMemberChooseCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoFashionShowLimitTip",
+        "Text": "最多展示3个涂装"
+    },
+    {
+        "Key": "PlayerInfoFashionEditShow",
+        "Text": "编辑展示 {0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoFashionMemberTitle",
+        "Text": "成员涂装数："
+    },
+    {
+        "Key": "PlayerInfoFashionWeaponTitle",
+        "Text": "武器涂装数："
+    },
+    {
+        "Key": "PlayerInfoFashionChooseCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "ActivityCenterMainLineProgress",
+        "Text": "剧情模式：{0}/{1}"
+    },
+    {
+        "Key": "ActivityCenterMainLineChallengeProgress",
+        "Text": "挑战模式：{0}/{1}"
+    },
+    {
+        "Key": "CommanderExpGain",
+        "Text": "EXP+{0}"
+    },
+    {
+        "Key": "CommanderExpConvertToEnhance",
+        "Text": "转化为战术实绩+{0}"
+    },
+    {
+        "Key": "CommanderEnhanceExpGain",
+        "Text": "战术实绩+{0}"
+    },
+    {
+        "Key": "MainLineCommanderDiyTipContent",
+        "Text": "默认形象适合剧情演出体验"
+    },
+    {
+        "Key": "CommanderAttrResultIncreaseFormat",
+        "Text": "<color=#72B772>{0}</color>"
+    },
+    {
+        "Key": "CommanderAttrResultDecreaseFormat",
+        "Text": "<color=#F61010>{0}</color>"
+    },
+    {
+        "Key": "CommanderTrainingInCombatTip",
+        "Text": "战斗中无法打开指挥终端"
+    },
+    {
+        "Key": "SubpackageDownloadBusyConfirm",
+        "Text": "有其他资源包正在下载，现在增加会进下载队列，不会立即开始下载，是否继续？"
     }
 ]

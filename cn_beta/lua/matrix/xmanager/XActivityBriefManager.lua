@@ -13,7 +13,7 @@ XActivityBriefManagerCreator = function()
     local SpecialActivityMaxEndTime = 0
     local pairs = pairs
     local ParseToTimestamp = XTime.ParseToTimestamp
-    local CSUnityEnginePlayerPrefs = CS.UnityEngine.PlayerPrefs
+    local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
     local ActivityConfig = XActivityBriefConfigs.GetActivityConfig()
     local FirstOpenUi = nil
@@ -276,12 +276,13 @@ XActivityBriefManagerCreator = function()
         return false
     end
 
+    ---旧简报表 ActivityBrief 第 1 行 TimeId 是否在期内：只服务旧简报面板（XUiActivityBrief 系列）自身，
+    ---主界面活动中心入口不看这里（入口常驻，见 XActivityCenterAgency:ExCheckEntryShow）
     function XActivityBriefManager.CheckActivityBriefOpen()
         if not XFunctionManager.JudgeCanOpen(XFunctionManager.FunctionName.ActivityBrief) then
             return false
         end
 
-        local nowTime = XTime.GetServerNowTimestamp()
         return XFunctionManager.CheckInTimeByTimeId(ActivityConfig.TimeId)
     end
 
@@ -327,8 +328,8 @@ XActivityBriefManagerCreator = function()
 
     function XActivityBriefManager.SetNotFirstOpen(panelType)
         FirstOpenUi = false
-        CSUnityEnginePlayerPrefs.SetInt(XActivityBriefManager.GetCookieKeyStr(COOKIE_FIRSTOPENUI_KEY .. panelType), 1)
-        CSUnityEnginePlayerPrefs.Save()
+        PlayerPrefs.SetInt(XActivityBriefManager.GetCookieKeyStr(COOKIE_FIRSTOPENUI_KEY .. panelType), 1)
+        PlayerPrefs.Save()
     end
 
     function XActivityBriefManager.GetEveryDayFirstOpenCookieKey(panelType)
@@ -343,8 +344,8 @@ XActivityBriefManagerCreator = function()
 
     function XActivityBriefManager.SetNotTodayFirstOpen(panelType)
         local cookieKey = XActivityBriefManager.GetCookieKeyStr(XActivityBriefManager.GetEveryDayFirstOpenCookieKey(panelType))
-        CSUnityEnginePlayerPrefs.SetInt(cookieKey, 1)
-        CSUnityEnginePlayerPrefs.Save()
+        PlayerPrefs.SetInt(cookieKey, 1)
+        PlayerPrefs.Save()
     end
 
     local LoginFirstOpen = {}
@@ -475,8 +476,8 @@ XActivityBriefManagerCreator = function()
 
     function XActivityBriefManager.SetNotFirstConditionalOpen()
         FirstConditionalOpenUi = false
-        CSUnityEnginePlayerPrefs.SetInt(XActivityBriefManager.GetCookieKeyStr(COOKIE_FIRSTCONDITIONALOPENUI_KEY), 1)
-        CSUnityEnginePlayerPrefs.Save()
+        PlayerPrefs.SetInt(XActivityBriefManager.GetCookieKeyStr(COOKIE_FIRSTCONDITIONALOPENUI_KEY), 1)
+        PlayerPrefs.Save()
     end
 
     function XActivityBriefManager.GetCookieKeyStr(key)
@@ -484,7 +485,7 @@ XActivityBriefManagerCreator = function()
     end
 
     function XActivityBriefManager.ReadCookie(key)
-        return CSUnityEnginePlayerPrefs.HasKey(XActivityBriefManager.GetCookieKeyStr(key))
+        return PlayerPrefs.HasKey(XActivityBriefManager.GetCookieKeyStr(key))
     end
 
 

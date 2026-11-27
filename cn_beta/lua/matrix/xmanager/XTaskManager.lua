@@ -2144,6 +2144,22 @@ XTaskManagerCreator = function()
         return taskDatas
     end
     
+    ---@param groupId number 任务组Id
+    ---@param taskDatas table|nil 复用表
+    ---@return table
+    function XTaskManager.GetTaskListByGroupId(groupId, taskDatas)
+        taskDatas = taskDatas or {}
+
+        for _, taskId in ipairs(XTaskConfig.GetTaskIdsByGroupId(groupId)) do
+            local taskData = XTaskManager.GetTaskDataById(taskId)
+            if CheckTask(taskData) then
+                tableInsert(taskDatas, taskData)
+            end
+        end
+
+        return taskDatas
+    end
+
     function XTaskManager.CheckTimeLimitTaskAnyCanFinishByGroupId(groupId)
         local timeLimitTaskCfg = groupId ~= 0 and XTaskConfig.GetTimeLimitTaskCfg(groupId)
         if not timeLimitTaskCfg then
@@ -3298,16 +3314,16 @@ XTaskManagerCreator = function()
     function XTaskManager.SaveNewPlayerHint(key, value)
         if XPlayer.Id then
             key = string.format("%s_%s", tostring(XPlayer.Id), key)
-            CS.UnityEngine.PlayerPrefs.SetInt(key, value)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.SetInt(key, value)
+            HaruPlayerPrefs.Save()
         end
     end
 
     function XTaskManager.GetNewPlayerHint(key, defaultValue)
         if XPlayer.Id then
             key = string.format("%s_%s", tostring(XPlayer.Id), key)
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local newPlayerHint = CS.UnityEngine.PlayerPrefs.GetInt(key)
+            if HaruPlayerPrefs.HasKey(key) then
+                local newPlayerHint = HaruPlayerPrefs.GetInt(key)
                 return (newPlayerHint == nil or newPlayerHint == 0) and defaultValue or newPlayerHint
             end
         end

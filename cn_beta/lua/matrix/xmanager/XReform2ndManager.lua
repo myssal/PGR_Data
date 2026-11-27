@@ -466,6 +466,11 @@ XReform2ndManagerCreator = function()
                 stage:SetExtraStar(extraStar > 0)
             end
 
+            -- 4.9 天平：仅首次通关置位（封存时删本段）
+            if not stage:GetIsPassed() then
+                XMVCA.XReform:MarkBalanceMassUpgradeTip(winData.StageId)
+            end
+
             stage:SetIsPassed(true)
 
             --_IsFirstUnlockedHard = isUnlockDiff ~= XMVCA.XReform:GetIsUnlockedDifficulty(stage)

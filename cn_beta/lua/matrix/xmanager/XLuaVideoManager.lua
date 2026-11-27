@@ -95,3 +95,39 @@ end
 
 
 --endregion
+
+-- 拓展：alpha 半透明视频（applyTargetAlpha + RawImage.color.a，P4V5 Img.color 路）
+-- parentTransform 必填：调用方提供 UI 容器（GM 用 XDebuggerGm.AddPanel，业务用自身容器如 PanelSpine）
+-- 不走 PlayUiVideo 异步面板，直接 AddComponent（时机可控，绕开 VideoPlayerUguiPrefabUrl 依赖）
+
+-- 建 XVideoPlayerUGUI（RequireComponent 自动加 RawImage 等）+ SetInfoByVideoId + Prepare，返回 player
+function XLuaVideoManager.CreateAlphaVideoPlayer(videoId, parentTransform)
+    local UnityEngine = CS.UnityEngine
+    local go = UnityEngine.GameObject("AlphaVideo" .. videoId)
+    go.transform:SetParent(parentTransform, false)
+    go.transform.localPosition = UnityEngine.Vector3.zero
+    go.transform:SetAsFirstSibling()   -- 渲染到最底，让上层 UI 盖住
+    local videoPlayer = go:AddComponent(typeof(CS.XVideoPlayerUGUI))
+    local rectTransform = go:GetComponent(typeof(UnityEngine.RectTransform))
+    rectTransform.anchorMin = UnityEngine.Vector2.zero
+    rectTransform.anchorMax = UnityEngine.Vector2.one
+    rectTransform.offsetMin = UnityEngine.Vector2.zero
+    rectTransform.offsetMax = UnityEngine.Vector2.zero
+    videoPlayer:SetInfoByVideoId(videoId)
+    videoPlayer:Prepare()
+    return videoPlayer
+end
+
+-- 播 alpha 半透明视频：applyTargetAlpha=true + color.a=targetAlpha + DestroyOnPlayEnd + Play
+function XLuaVideoManager.PlayAlphaVideo(videoId, targetAlpha, parentTransform)
+    local videoPlayer = XLuaVideoManager.CreateAlphaVideoPlayer(videoId, parentTransform)
+    videoPlayer.VideoPlayerInst.player.applyTargetAlpha = true
+    local rawImage = videoPlayer.RawImageInst
+    local color = rawImage.color
+    color.a = targetAlpha
+    rawImage.color = color
+    videoPlayer.DestroyOnPlayEnd = true
+    videoPlayer:Play()
+    XLog.Debug("[AlphaVideo] videoId=" .. tostring(videoId) .. " alpha=" .. tostring(targetAlpha))
+    return videoPlayer
+end

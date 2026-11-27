@@ -96,7 +96,7 @@ function XAnniversaryPreHeatingControl:GetRemainTimeText()
 end
 
 function XAnniversaryPreHeatingControl:GetWatchTimesText(readCount, totalCount)
-    return XUiHelper.FormatText(self:_GetClientConfigText(ClientConfigKey.WatchTimes), "<color=#60AAFF>"..readCount.."</color>", totalCount)
+    return XUiHelper.FormatText(self:_GetClientConfigText(ClientConfigKey.WatchTimes), readCount, totalCount)
 end
 
 function XAnniversaryPreHeatingControl:GetBannerInterval()

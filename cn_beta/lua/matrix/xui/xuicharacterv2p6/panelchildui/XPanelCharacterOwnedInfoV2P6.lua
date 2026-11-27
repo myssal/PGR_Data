@@ -1,4 +1,14 @@
+---@class XPanelCharacterOwnedInfoV2P6
+---@field BtnEvolution XUiComponent.XUiButton
+---@field FullEvolutionFlashEffect UnityEngine.Component 满进化(3S+)闪光节点
 local XPanelCharacterOwnedInfoV2P6 = XClass(XUiNode, "XPanelCharacterOwnedInfoV2P6")
+
+-- 进化按钮背景图对应的 ClientConfig Key
+local EVOLUTION_BG_CONFIG_KEY = {
+    Normal = "EvolutionNormalBg",
+    ThreeS = "Evolution3SBg",
+    ThreeSPlus = "Evolution3SPlusBg",
+}
 
 function XPanelCharacterOwnedInfoV2P6:OnStart()
     self:InitButton()
@@ -73,6 +83,11 @@ function XPanelCharacterOwnedInfoV2P6:InitPanelEquip()
 end
 
 function XPanelCharacterOwnedInfoV2P6:OnDisable()
+    -- 隶属节点隐藏时无条件收起满进化闪光, 免得上层重新显示时残留旧的激活状态
+    if self.FullEvolutionFlashEffect then
+        self.FullEvolutionFlashEffect.gameObject:SetActiveEx(false)
+    end
+
     --[[
     if self.RedBtnFree then
         XRedPointManager.RemoveRedPointEvent(self.RedBtnFree)
@@ -146,6 +161,13 @@ function XPanelCharacterOwnedInfoV2P6:RefreshUiShow()
     local initColor = XMVCA.XCharacter:GetModelCharacterQualityIconInitColor(initQuality)
     self.QualityRail.color = XUiHelper.Hexcolor2Color(initColor)
 
+    --[[ 先锋屏蔽
+    -- 进化按钮背景
+    self:_RefreshBtnEvolutionBg(characterId)
+    -- 满进化闪光
+    self:_RefreshFullEvolutionFlashEffect(characterId)
+    --]]
+    
     -- 元素
     local elementList = XMVCA.XCharacter:GetCharacterAllElement(characterId, true)
     for i = 1, 3 do
@@ -215,6 +237,51 @@ function XPanelCharacterOwnedInfoV2P6:RefreshUiShow()
     self._FuncBtnTrain:RefreshReddot()
     self._FuncBtnEvolution:RefreshReddot()
 
+end
+
+-- 进化按钮背景：仅初始S且非独域、非联动的机体按当前品质档位切换，其余角色统一普通背景
+---@param characterId number
+function XPanelCharacterOwnedInfoV2P6:_RefreshBtnEvolutionBg(characterId)
+    local currentQuality = XMVCA.XCharacter:GetCharacterQuality(characterId)
+    local isApplicableCharacter = self:_IsEvolutionApplicable(characterId)
+
+    local bgConfigKey = EVOLUTION_BG_CONFIG_KEY.Normal
+    if isApplicableCharacter then
+        if currentQuality >= XEnumConst.CHARACTER.MAX_QUALITY then
+            bgConfigKey = EVOLUTION_BG_CONFIG_KEY.ThreeSPlus
+        elseif currentQuality >= XEnumConst.CHARACTER.MAX_QUALITY - 1 then -- 3S 为最高品质前一档
+            bgConfigKey = EVOLUTION_BG_CONFIG_KEY.ThreeS
+        end
+    end
+
+    self.BtnEvolution:SetRawImage(CS.XGame.ClientConfig:GetString(bgConfigKey))
+end
+
+-- 进化底板与满进化闪光共用的适用性: 仅初始S、非独域、非联动机体
+---@param characterId number
+---@return boolean
+function XPanelCharacterOwnedInfoV2P6:_IsEvolutionApplicable(characterId)
+    local initialQuality = XMVCA.XCharacter:GetCharacterInitialQuality(characterId)
+    local linkageType = XMVCA.XCharacter:GetCharacterLinkageType(characterId)
+    return initialQuality == XEnumConst.QUALITY.S
+        and not XMVCA.XCharacter:GetIsIsomer(characterId)
+        and not XTool.IsNumberValid(linkageType)
+end
+
+-- 满进化闪光: 适用机体且3S+品质时激活, 其余无条件隐藏
+---@param characterId number
+function XPanelCharacterOwnedInfoV2P6:_RefreshFullEvolutionFlashEffect(characterId)
+    local isFullEvolution = self:_IsEvolutionApplicable(characterId)
+        and XMVCA.XCharacter:GetCharacterQuality(characterId) >= XEnumConst.CHARACTER.MAX_QUALITY
+
+    if self.FullEvolutionFlashEffect then
+        -- 无条件隐藏一次
+        self.FullEvolutionFlashEffect.gameObject:SetActiveEx(false)
+
+        if isFullEvolution then
+            self.FullEvolutionFlashEffect.gameObject:SetActiveEx(true)
+        end
+    end
 end
 
 -- 2024愚人节显示处理

@@ -52,8 +52,16 @@ function XUiPurchaseBuyTips:OnStart(data, checkBuyFun, updateCb, beforeBuyReqFun
     self.PurchaseSignTipDic = {}    -- 签到礼包的奖励预览脚本实例，key:PrefabPath，value:PurchaseSignTip
     self.OpenBuyTipsList = {}
 
-    -- 检查是否是签到礼包
-    if self:CheckSignLBAndOpen(self.Data.SignInId, XUiPurchaseSignTip, false) then
+    -- 检查特殊礼包预览：季卡、签到礼包、月卡 Plus。
+    if self.Data.Id == XPurchaseConfigs.SeasonCardID
+        and self:CheckSignLBAndOpen(nil, require("XUi/XUiSignIn/XUiSignSeasonCard"), false,
+            CS.XGame.ClientConfig:GetString("SeasonCardBuyPrefab")) then
+        return
+    elseif XPurchaseConfigs.CheckSeasonCardCID(self.Data.Id) --英文服季卡C
+            and self:CheckSignLBAndOpen(nil, require("XUi/XUiSignIn/XUiSignSeasonCard"), false,
+            CS.XGame.ClientConfig:GetString("SeasonCardCBuyPrefab")) then
+        return
+    elseif self:CheckSignLBAndOpen(self.Data.SignInId, XUiPurchaseSignTip, false) then
         return
     elseif self.Data.PurchaseSignInInfo then
         local rewardCount = #self.Data.PurchaseSignInInfo.PurchaseSignInRewardInfos
@@ -310,7 +318,7 @@ function XUiPurchaseBuyTips:InitAndRegisterTimer(textComponent)
             self:RegisterTimerFun(self.Data.Id, function()
                 self:UpdateTimerFun(textComponent)
             end)
-            textComponent.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+            textComponent.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
         else
             textComponent.gameObject:SetActiveEx(false)
 
@@ -337,7 +345,7 @@ function XUiPurchaseBuyTips:InitAndRegisterTimer(textComponent)
             if self.Data.TimeToUnShelve > 0 then
                 self.RemainTime = self.Data.TimeToUnShelve - self.NowTime
                 self.UpdateTimerType = UpdateTimerTypeEnum.SettOff
-                textComponent.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                textComponent.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
                 self.RemainTime = self.Data.TimeToShelve - self.NowTime
                 self.UpdateTimerType = UpdateTimerTypeEnum.SettOn
@@ -688,7 +696,7 @@ function XUiPurchaseBuyTips:UpdateTimerFun(textComponent)
     end
 
     if self.UpdateTimerType == UpdateTimerTypeEnum.SettOff then
-        textComponent.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+        textComponent.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
         return
     end
 

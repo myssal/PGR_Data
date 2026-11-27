@@ -113,6 +113,7 @@ XExhibitionManagerCreator = function()
 
     function XExhibitionManager.CheckNewCharacterReward(characterId)
         if characterId then
+            if not XFunctionManager.JudgeCanOpen(XFunctionManager.FunctionName.CharacterLiberate, true) then return false end
             return XExhibitionManager.CheckNewRewardByCharacterId(characterId)
         end
     

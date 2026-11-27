@@ -11,7 +11,7 @@ function XExFubenExtralChapterManager:ExOpenChapterUi(viewModel, difficulty)
     local isUnlock = XDataCenter.ExtraChapterManager.GetChapterUnlock(chapterId)
     if isUnlock then
         local id = chapterCfg and chapterCfg.ChapterId or nil
-        if id and not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ExtralChapter, id)then
+        if id and not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ExtralChapter, chapterInfo.ChapterMainId)then
             return
         end
         XLuaUiManager.Open("UiFubenMainLineChapterFw", chapterCfg, nil, false)
@@ -33,7 +33,7 @@ end
 
 function XExFubenExtralChapterManager:ExOpenChapterUiByStageId(stageId)
     local mainId, chapterId = XFubenExtraChapterConfigs.GetStageMainId(stageId)
-    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ExtralChapter, chapterId)then
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ExtralChapter, mainId)then
         return
     end
 
@@ -134,7 +134,7 @@ function XExFubenExtralChapterManager:ExGetChapterViewModelById(id, difficulty)
                 return XDataCenter.FubenZhouMuManager.GetZhouMuNumber(config.ZhouMuId)
             end,
             GetIsLocked = function(proxy)
-                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetId()) then
+                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetChapterConfigId()) then
                     return true
                 end
 
@@ -156,7 +156,7 @@ function XExFubenExtralChapterManager:ExGetChapterViewModelById(id, difficulty)
                 end
             end,
             GetLockTip = function(proxy)
-                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetId()) then
+                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetChapterConfigId()) then
                     return XUiHelper.GetText("NecessaryResourcesNotDownloaded")
                 end
 
@@ -188,12 +188,25 @@ function XExFubenExtralChapterManager:ExGetChapterViewModelById(id, difficulty)
             ExtralName = XDataCenter.ExtraChapterManager.GetChapterDetailsStageTitle(subChapterId),
             Name = config.ChapterEn,
             Icon = config.Icon,
+            ExtralData = {
+                MainId = chapterMainId,
+            },
             FirstStage = XDataCenter.ExtraChapterManager.GetChapterInfo(subChapterId).FirstStage,
             ActivityCondition = XDataCenter.ExtraChapterManager.GetChapterDetailsCfg(subChapterId).ActivityCondition
         })
     end
     self.__ChapterViewModelIdDic[subChapterId] = result
     return result
+end
+
+function XExFubenExtralChapterManager:ExGetChapterViewModelByMainId(chapterMainId, difficulty)
+    difficulty = difficulty or XDataCenter.FubenManager.DifficultNormal
+    local config = XDataCenter.ExtraChapterManager.GetChapterCfg(chapterMainId)
+    local chapterId = config and config.ChapterId[difficulty]
+    if not XTool.IsNumberValid(chapterId) then
+        return nil
+    end
+    return self:ExGetChapterViewModelById(chapterId, difficulty)
 end
 
 function XExFubenExtralChapterManager:ExCheckHasOtherDifficulty()

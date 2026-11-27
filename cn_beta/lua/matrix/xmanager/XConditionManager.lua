@@ -77,14 +77,15 @@ PlayerCondition = {
         return XPlayer.Level <= condition.Params[1], condition.Desc
     end,
     [10108] = function(condition)
-        -- 查询玩家是否通过指定得关卡
+        -- 查询玩家是否未通过指定关卡
         local stageId = condition.Params[1]
-        local stageInfo = XDataCenter.FubenManager.GetStageInfo(stageId)
-        if stageInfo then
-            return (not stageInfo.Passed), condition.Desc
-        else
+        local stageConfig = XMVCA.XFuben:GetStageCfg(stageId)
+        if not stageConfig then
             return false, condition.Desc
         end
+
+        local isPassed = XDataCenter.FubenManager.CheckStageIsPass(stageId)
+        return not isPassed, condition.Desc
     end,
     [10109] = function(condition)
         --查询玩家是否拥有战力X的角色数量
@@ -536,7 +537,22 @@ PlayerCondition = {
         end
         return false, condition.Desc
     end,
-    
+
+    -- 限时任务组内全部任务已领奖（Finish）；组为空视为未完成
+    [10195] = function(condition)
+        local taskGroupId = condition.Params[1]
+        local taskList = XDataCenter.TaskManager.GetTimeLimitTaskListByGroupId(taskGroupId, false)
+        if XTool.IsTableEmpty(taskList) then
+            return false, condition.Desc
+        end
+        for _, taskData in ipairs(taskList) do
+            if taskData.State ~= XDataCenter.TaskManager.TaskState.Finish then
+                return false, condition.Desc
+            end
+        end
+        return true, condition.Desc
+    end,
+
     [10200] = function(condition)
         -- 三头犬玩法关卡是否达到星级目标
         if not condition.Params then
@@ -1339,13 +1355,17 @@ PlayerCondition = {
             return true, condition.Desc 
         end
         --开启时，判断必要资源是否下载完毕
-        return XMVCA.XSubPackage:CheckResDownloadComplete(resId), condition.Desc
+        return XMVCA.XSubPackage:CheckResDownloadSatisfied(resId), condition.Desc
     end,
     -- 任意角色达到指定等级
     [20115] = function(condition)
         local aimLevel = condition.Params[1]
         
         return XMVCA.XCharacter:CheckOwnCharacterLevelSatisfyAim(aimLevel, true), condition.Desc
+    end,
+    -- 视频资源：由播放入口传入 VideoId，任一所属 Res 满足下载要求即通过。
+    [20116] = function(condition, videoId)
+        return XMVCA.XSubPackage:CheckVideoDownloadComplete(videoId), condition.Desc
     end,
     -- 战双餐厅相关
     [10179] = function(condition)
@@ -1785,6 +1805,10 @@ PlayerCondition = {
             return isInTime, condition.Desc
         end
     end,
+    -- 手册主界面入口：指定手册奖励尚未全部领取
+    [17438] = function(condition)
+        return not XMVCA.XWheelchairManual:CheckIsCurActivityAllRewardGot(), condition.Desc
+    end,
     
     --region 2048玩法 Game2048
     [10256] = function(condition)
@@ -2049,6 +2073,10 @@ PlayerCondition = {
     [23601] = function(condition)
         -- 回归4活动开启（注意：23401 已被超限启航占用，勿混用）
         return XMVCA.XRegression4:IsOpen()
+    end,
+    [10344] = function(condition)
+        -- 回归4战令：最后一档奖励是否已领取（免费轨）
+        return XMVCA.XRegression4:IsPassportLastRewardReceived(), condition.Desc
     end,
     [10225] = function(condition)
         -- 生日活动开启
@@ -2342,6 +2370,31 @@ PlayerCondition = {
         -- 其他 judgeType → 默认失败
         -----------------------------------------------------------------------
         return false, condition.Desc
+    end,
+
+    -- 指定可肝卡池是否全部完成（可关闭），Params: [1]=可肝Id（GachaCanLiver.tab），[2]=取反
+    [10342] = function(condition)
+        local canLiverId = condition.Params[1]
+
+        if not XTool.IsNumberValid(canLiverId) then
+            XLog.Error('检查可肝卡池是否全部完成时，指定的可肝Id无效：'..tostring(canLiverId)..' ConditionType: 10342, 请检查配置')
+            return false, condition.Desc
+        end
+
+        local isNot = XTool.IsNumberValid(condition.Params[2])
+        local result = XMVCA.XGachaCanLiver:CheckCanLiverIsComplete(canLiverId)
+
+        if isNot then
+            result = not result
+        end
+
+        return result, condition.Desc
+    end,
+
+    -- 周年精选：指定期全部奖励已领取
+    [10343] = function(condition)
+        local activityId = condition.Params[1]
+        return XMVCA.XStageMemory:CheckActivityComplete(activityId), condition.Desc
     end,
 
     -- 肉鸽4-本局内【持有/未持有】指定天赋
@@ -2828,6 +2881,20 @@ PlayerCondition = {
     end,
     --endregion
     
+    --指挥官基础等级达到指定等级
+    [23801] = function(condition)
+        local baseLevel = XMVCA.XCommander:GetCultivateInfo()
+        return baseLevel >= (condition.Params[1] or 0), condition.Desc
+    end,
+    --主线指定Quest的ObjectiveId任一完成(临时处理，因为空花主线condition不互通)
+    [10101003] = function(condition)
+        -- 非主线场景未注册任务模块，节点运行态不可用，按条件未满足处理
+        if not XMVCA:IsRegisterAgency(ModuleId.XBigWorldQuest) then
+            return true, condition.Desc
+        end
+
+        return XMVCA.XBigWorldQuest:ConditionCheckObjectiveFinish(condition)
+    end,
     --判断是否进入过DlcWorld
     [23101] = function(condition) 
         local worldId = condition.Params[1]
@@ -2837,6 +2904,28 @@ PlayerCondition = {
     --判断是否获得某个指挥官DIY部位
     [23102] = function(condition)
         return XMVCA.XBigWorldCommanderDIY:CheckPartUnlockCondition(condition)
+    end,
+    --是否进入过指定的DLC主线Stage之一（不要求通关）
+    [23103] = function(condition)
+        return XMVCA.XBigWorldGamePlay:CheckEnteredStageList(condition.Params), condition.Desc
+    end,
+    ---MainLineBW：指定关卡的指定挑战任务是否累计完成。
+    ---@param condition XTableCondition
+    ---@return boolean isCompleted
+    ---@return string desc
+    [23104] = function(condition)
+        local stageId = condition.Params[1]
+        local questId = condition.Params[2]
+        local objectiveId = condition.Params[3]
+        return XMVCA.XMainLineBW:CheckStageChallengeTaskCompleted(stageId, questId, objectiveId), condition.Desc
+    end,
+    ---MainLineBW：指定关卡配置的全部挑战任务是否累计完成。
+    ---@param condition XTableCondition
+    ---@return boolean isCompleted
+    ---@return string desc
+    [23105] = function(condition)
+        local stageId = condition.Params[1]
+        return XMVCA.XMainLineBW:CheckStageAllChallengeTasksCompleted(stageId), condition.Desc
     end,
     --region 累消商店
     --累计代币总数大于配置
@@ -2855,10 +2944,11 @@ PlayerCondition = {
         local count = condition.Params[3]
         return XMVCA.XDlcRelink:CheckChapterPassCount(chapterId, levelId, count), condition.Desc
     end,
-    -- Relink-角色研发等级
+    -- Relink-角色等级
     [23003] = function(condition)
-        local level = condition.Params[1]
-        return XMVCA.XDlcRelink:CheckCharacterResearchLevel(level), condition.Desc
+        local characterId = condition.Params[1]
+        local needLevel = condition.Params[2]
+        return XMVCA.XDlcRelink:CheckCharacterLevel(characterId, needLevel), condition.Desc
     end,
     -- Relink-使用指定的角色ID通过关卡X次
     [23004] = function(condition)
@@ -2871,8 +2961,8 @@ PlayerCondition = {
     end,
     -- Relink-背包界面引导条件
     [23005] = function(condition)
-        local level = condition.Params[1]
-        return XMVCA.XDlcRelink:CheckBagUiGuideCondition(level), condition.Desc
+        -- TODO 待删除：研发已废弃，背包引导条件恒通过
+        return true, condition.Desc
     end,
     -- Relink-玩家是否在房间中
     [23006] = function(condition)
@@ -2884,6 +2974,24 @@ PlayerCondition = {
     [23007] = function(condition)
         local isShow = condition.Params[1] == 1
         return XMVCA.XDlcRelink:IsShowNetworkSwitchTip(isShow), condition.Desc
+    end,
+    -- Relink-历史最高段位达到X
+    [23009] = function(condition)
+        local rankId = condition.Params[1]
+        return XMVCA.XDlcRelink:IsFinalRankingHistoryMaxReach(rankId), condition.Desc
+    end,
+    -- Relink-指定章节首通关卡数是否达到要求
+    [23010] = function(condition)
+        local chapterId = condition.Params[1]
+        local needCount = condition.Params[2]
+        return XMVCA.XDlcRelink:CheckChapterFirstPassLevelCount(chapterId, needCount), condition.Desc
+    end,
+    -- Relink-当前玩家是否为房主（参数1：1 房主，0 非房主）
+    [23011] = function(condition)
+        local paramFlag = condition.Params[1]
+        local team = XMVCA.XDlcRoom:GetTeam()
+        local leaderFlag = team and team:IsSelfLeader() and 1 or 0
+        return paramFlag == leaderFlag, condition.Desc
     end,
     --endregion
 

@@ -19,55 +19,32 @@ function XUiGridMainWheelchairEntranceEx:OnEnable()
     self:RefreshBubbleShow()
 end
 
+function XUiGridMainWheelchairEntranceEx:OnGetLuaEvents()
+    return {
+        XEventId.EVENT_WHEELCHAIRMANUAL_ACTIVITY_UPDATE,
+    }
+end
+
+function XUiGridMainWheelchairEntranceEx:OnNotify(event)
+    if event == XEventId.EVENT_WHEELCHAIRMANUAL_ACTIVITY_UPDATE then
+        self:RefreshBubbleShow()
+    end
+end
+
 function XUiGridMainWheelchairEntranceEx:RefreshBubbleShow()
-    local cfgs = self._Control:GetWheelchairManualCoreRewardPreviewCfgs()
-
-    local showList = nil
-    
-    if cfgs then
-        showList = {}
-        
-        for i, v in pairs(cfgs) do
-            if XTool.IsNumberValidEx(v.RewardId) then
-                if not self._Control:CheckManualRewardIsGet(v.RewardId) then
-                    local rewardId = self._Control:GetBPRewardIdById(v.RewardId)
-                    local reward = XRewardManager.GetRewardInListNoCount(rewardId)
-
-                    if reward then
-                        table.insert(showList, reward)
-                    end
-                end
-            elseif XTool.IsNumberValidEx(v.PlanId) then
-                if not self._Control:CheckPlanIsGetReward(v.PlanId) then
-                    local rewardId = self._Control:GetManualPlanRewardId(v.PlanId)
-
-                    if XTool.IsNumberValidEx(rewardId) then
-                        local reward = XRewardManager.GetRewardInListNoCount(rewardId)
-
-                        if reward then
-                            table.insert(showList, reward)
-                        end
-                    end
-                end    
-            end    
-                
-        end
+    if not self.BubbleShow then
+        return
     end
-    
-    local hasRewardShow = not XTool.IsTableEmpty(showList)
 
-    if self.BubbleShow then
-        if hasRewardShow then
-            self.BubbleShow:Open()
-        else
-            self.BubbleShow:Close()
-        end
+    local showList = self._Control:GetMainEntranceRewardPreviewList()
 
-        if hasRewardShow then
-            self.BubbleShow:RefreshBubbleShow(showList)
-        end
+    if XTool.IsTableEmpty(showList) then
+        self.BubbleShow:Close()
+        return
     end
-    
+
+    self.BubbleShow:Open()
+    self.BubbleShow:RefreshBubbleShow(showList)
 end
 
 

@@ -245,6 +245,11 @@ local function CheckTrustLevel3(characterId, trustLv)
 end
 
 -- 6件20级意识（增量类型，意识达到20级时increment+1，PGS累计达到6自动解锁）
+-- 统计复用此条件，成就自身的有界去重缓存仍保持独立。
+function XPgsAchievementManager.IsAwarenessLv20(equip, level)
+    return equip ~= nil and equip:IsAwareness() and (level or equip.Level) >= 20
+end
+
 local function CheckSixAwarenessLv20(equipId)
     if not equipId then
         return
@@ -262,7 +267,7 @@ local function CheckSixAwarenessLv20(equipId)
     local equipAgency = XMVCA.XEquip
     local equipDic = equipAgency:GetEquipDic()
     local equip = equipDic[equipId]
-    if equip and equip:IsAwareness() and equip.Level >= 20 then
+    if XPgsAchievementManager.IsAwarenessLv20(equip) then
         reported[equipId] = true
         IncrementReportedCache[PgsAchievementEnum.SixAwarenessLv20] = reported
         SaveReportedCache(PgsAchievementEnum.SixAwarenessLv20)
@@ -380,6 +385,13 @@ local function RegisterEventListeners()
 end
 
 function XPgsAchievementManager.InitEventListeners()
+    -- 统计模块独立容错；旧包缺少新 SDK 接口时仍保留原成就流程。
+    local ok = pcall(function()
+        XPgsGameStats.Init()
+    end)
+    if not ok then
+        pcall(function() XLog.Warning("[PGS Stats] init failed") end)
+    end
     RegisterEventListeners()
 end
 

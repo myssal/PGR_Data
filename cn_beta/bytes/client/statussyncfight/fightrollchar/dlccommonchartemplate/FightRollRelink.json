@@ -6,11 +6,13 @@
         "UiCotainer": "NormalContainer",
         "ConfirmPointMaxNpcDistance": 2.5,
         "ConfirmPointMaxNpcOffset": 1.0,
-        "RandomBornPosX": 220.0,
-        "RandomBornPosY": 150.0,
+        "RandomBornPosX": 10.0,
+        "RandomBornPosY": 10.0,
+        "BornOffsetY": 40.0,
         "Lifetime": 0.5,
-        "ScaleOrigin": 0.8999,
-        "ScaleEnd": 0.6999,
+        "Animation": "SpriteTextImageEnable",
+        "ScaleOrigin": 0.8,
+        "ScaleEnd": 0.8,
         "ScaleTime": 0.1,
         "ColorOrigin": "FFFFFF",
         "ColorEnd": "FFFFFF",
@@ -18,9 +20,15 @@
         "OpacityOrigin": 1.0,
         "OpacityEnd": 1.0,
         "FadeTime": 0.3,
+        "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
-        "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "FadeOpacity": 0.2,
+        "FadeOpacityTime": 0.2,
+        "IntervalTime": 0.05,
+        "BornRuleType": 1,
+        "DigitWidth": 19.0,
+        "SideGap": 8.0,
+        "TextHeight": 36.0
     },
     {
         "Id": 2,
@@ -29,12 +37,13 @@
         "UiCotainer": "NormalContainer",
         "ConfirmPointMaxNpcDistance": 2.5,
         "ConfirmPointMaxNpcOffset": 1.0,
-        "RandomBornPosX": 220.0,
-        "RandomBornPosY": 150.0,
+        "RandomBornPosX": 10.0,
+        "RandomBornPosY": 10.0,
+        "BornOffsetY": 40.0,
         "Lifetime": 0.8999,
         "Animation": "SpriteTextImageEnable",
-        "ScaleOrigin": 1.2999,
-        "ScaleEnd": 0.8,
+        "ScaleOrigin": 0.8999,
+        "ScaleEnd": 0.6,
         "ScaleTime": 0.15,
         "ColorOrigin": "FFFFFF",
         "ColorEnd": "FFFFFF",
@@ -45,7 +54,11 @@
         "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.3,
-        "IntervalTime": 0.0299
+        "IntervalTime": 0.0299,
+        "BornRuleType": 1,
+        "DigitWidth": 20.0,
+        "SideGap": 8.0,
+        "TextHeight": 38.0
     },
     {
         "Id": 3,
@@ -68,7 +81,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 4,
@@ -91,7 +105,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 5,
@@ -114,7 +129,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 6,
@@ -137,7 +153,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 7,
@@ -163,7 +180,8 @@
         "OpacityEnd": 1.0,
         "FadeTime": 0.3,
         "FadeOpacityTime": 0.3499,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 8,
@@ -187,7 +205,11 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "BornRuleType": 1,
+        "DigitWidth": 40.0,
+        "SideGap": 10.0,
+        "TextHeight": 50.0
     },
     {
         "Id": 9,
@@ -211,7 +233,11 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "BornRuleType": 1,
+        "DigitWidth": 54.0,
+        "SideGap": 10.0,
+        "TextHeight": 70.0
     },
     {
         "Id": 10,
@@ -235,7 +261,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 11,
@@ -259,7 +286,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 12,
@@ -283,7 +311,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 13,
@@ -307,7 +336,8 @@
         "FadeTime": 0.3,
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.25,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 14,
@@ -334,7 +364,8 @@
         "OpacityTime": 1.0,
         "FadeTime": 0.3,
         "FadeOpacityTime": 0.3499,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 15,
@@ -358,7 +389,8 @@
         "FadeDir": 180.0,
         "FadeSpeed": 1.0,
         "FadeOpacityTime": 0.55,
-        "IntervalTime": 0.05
+        "IntervalTime": 0.05,
+        "TextHeight": 30.0
     },
     {
         "Id": 16,
@@ -383,7 +415,8 @@
         "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.3,
-        "IntervalTime": 0.0299
+        "IntervalTime": 0.0299,
+        "TextHeight": 30.0
     },
     {
         "Id": 17,
@@ -408,7 +441,8 @@
         "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.3,
-        "IntervalTime": 0.0299
+        "IntervalTime": 0.0299,
+        "TextHeight": 30.0
     },
     {
         "Id": 18,
@@ -433,7 +467,8 @@
         "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.3,
-        "IntervalTime": 0.0299
+        "IntervalTime": 0.0299,
+        "TextHeight": 30.0
     },
     {
         "Id": 19,
@@ -458,7 +493,8 @@
         "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.3,
-        "IntervalTime": 0.0299
+        "IntervalTime": 0.0299,
+        "TextHeight": 30.0
     },
     {
         "Id": 20,
@@ -483,6 +519,36 @@
         "FadeAnimation": "SpriteTextImageDisable",
         "FadeSpeed": 5.0,
         "FadeOpacityTime": 0.3,
-        "IntervalTime": 0.0299
+        "IntervalTime": 0.0299,
+        "TextHeight": 30.0
+    },
+    {
+        "Id": 21,
+        "Describe": "部位破坏生命伤害",
+        "UiTemplate": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/RelinkNumber/UiDlcFightPartDestroyTemplate.prefab",
+        "UiCotainer": "NormalContainer",
+        "ConfirmPointMaxNpcDistance": 2.5,
+        "ConfirmPointMaxNpcOffset": 1.0,
+        "RandomBornPosX": 10.0,
+        "RandomBornPosY": 10.0,
+        "BornOffsetY": 100.0,
+        "Lifetime": 1.5,
+        "Animation": "SpriteTextImageEnable",
+        "ScaleOrigin": 1.0,
+        "ScaleEnd": 1.0,
+        "ScaleTime": 0.1,
+        "ColorOrigin": "FFFFFF",
+        "ColorEnd": "FFFFFF",
+        "ColorTime": 1.0,
+        "OpacityOrigin": 1.0,
+        "OpacityEnd": 1.0,
+        "FadeTime": 0.3,
+        "FadeAnimation": "SpriteTextImageDisable",
+        "FadeOpacityTime": 0.1,
+        "IntervalTime": 0.05,
+        "BornRuleType": 1,
+        "DigitWidth": 35.0,
+        "SideGap": 220.0,
+        "TextHeight": 200.0
     }
 ]

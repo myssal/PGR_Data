@@ -55,7 +55,12 @@ end
 ---@return XSkyTowerRoom
 function XSkyTowerControl:GetRoom(floorId)
     floorId = floorId or self:GetCurFloorId()
-    local room = self._Rooms[floorId]
+    return self._Rooms[floorId]
+end
+
+---@return XSkyTowerRoom
+function XSkyTowerControl:CreateRoom(floorId)
+    local room = self:GetRoom(floorId)
     if not room then
         room = self:AddEntity(require("XModule/XSkyTower/XGameObject/XSkyTowerRoom"), floorId)
         self._Rooms[floorId] = room
@@ -79,12 +84,15 @@ function XSkyTowerControl:EnterRoom()
     XLuaBehaviorManager.LoadBehaviorTree(CS.BehaviorTree.XGamePlayType.SkyTower)
     --添加场景相机
     self._Camera = self:AddEntity(require("XModule/XSkyTower/XGameObject/XSkyTowerCamera"))
+    ---@type XSkyTowerNpcLoader 添加角色加载器
+    self._NpcLoader = self:AddEntity(require("XModule/XSkyTower/XGameObject/XSkyTowerNpcLoader"))
     -- 场景类型和相机就绪后统一应用光照，所有楼层共用主场景配置。
     XMVCA.XSkyTower:InitSceneSetting()
     --进入场景
     for floorId, floorGo in pairs(XMVCA.XSkyTower:GetFloorObjHash()) do
-        self:GetRoom(floorId):SetGameObject(floorGo)
+        self:CreateRoom(floorId):SetGameObject(floorGo)
     end
+    self._NpcLoader:StartInitialLoad()
     self:StartSimulation()
 end
 
@@ -106,6 +114,7 @@ function XSkyTowerControl:ExitRoomClearRes()
         room:Release()
     end
     self._Rooms = {}
+    self._NpcLoader = nil
     --资源释放
     XMVCA.XSkyTower:ResetSceneObj()
     --卸载行为树
@@ -142,6 +151,11 @@ end
 ---@return XSkyTowerCamera
 function XSkyTowerControl:GetCameraModel()
     return self._Camera
+end
+
+---@return XSkyTowerNpcLoader
+function XSkyTowerControl:GetNpcLoader()
+    return self._NpcLoader
 end
 
 ---摄像机定位到指定楼层，并把该楼层记为当前所在楼层

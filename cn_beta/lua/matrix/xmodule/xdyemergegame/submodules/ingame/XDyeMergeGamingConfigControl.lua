@@ -102,11 +102,15 @@ function XDyeMergeGamingControl:GetMixedColorByFromColors(fromColors, targetColo
         if #fromColors == 1 then
             return fromColors[1]
         end
-        -- 多色：遍历所有 ColorMapper 条目，查找任意可合成的颜色
+        local brownColorId = XMVCA.XDyeMergeGame.EnumConst.ColorId.Brown
+        if #fromColors > 2 then
+            return brownColorId
+        end
+
         local allMappers = self:GetAllConfigByTabKey(TableKey.DyeMergeColorMapper)
         if allMappers then
             for outputColorId, _ in pairs(allMappers) do
-                if outputColorId ~= 0 then
+                if outputColorId ~= 0 and outputColorId ~= brownColorId then
                     local result = self:GetMixedColorByFromColors(fromColors, outputColorId)
                     if result then
                         return result
@@ -114,7 +118,7 @@ function XDyeMergeGamingControl:GetMixedColorByFromColors(fromColors, targetColo
                 end
             end
         end
-        return nil
+        return brownColorId
     end
 
     if not XTool.IsNumberValidEx(targetColor) then

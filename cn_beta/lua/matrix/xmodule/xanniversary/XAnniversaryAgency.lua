@@ -43,6 +43,10 @@ function XAnniversaryAgency:GetAnniversaryMainSkipId()
     return AnniversaryMainSkipId
 end
 
+function XAnniversaryAgency:GetActivityConfig(activityId)
+    return self._Model:GetAnniversaryActivity()[activityId]
+end
+
 function XAnniversaryAgency:GetHadInDrawkey()
     return 'Anniversary4_had_into_draw_'..tostring(self._Model:GetActivityId())..'_'.. XPlayer.Id
 end

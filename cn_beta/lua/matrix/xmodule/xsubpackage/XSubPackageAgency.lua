@@ -1,19 +1,19 @@
 ---@class XSubPackageAgency : XAgency
 ---@field private _Model XSubPackageModel
----@field private _SubpackageWaitDnLdQueue number[] 分包下载Id列表
+---@field private _SubpackageDownloadQueue number[] 分包下载Id列表
 ---@field private _LaunchDlcManager XLaunchDlcManager 下载管理器
----@field private _DownloadCenter XMTDownloadCenter 多线程下载器
+---@field private _DownloadCenter CS.XHaruDownloader.XDownloadManager 多线程下载器
 ---@field private _RegisteredResTaskGroups table<number, boolean> 已注册下载任务组的ResId
 local XSubPackageAgency = XClass(XAgency, "XSubPackageAgency")
 
 local MIN_SIZE = 1024
-local BATCH_DELETE_COUNT = 10
+local ORDERED_DELETE_BATCH_PARTS = 4
 local MUSIC_SUBPACKAGE_ID = 3000
 
 local CheckStageId = 10030304
 
 local SingleThreadCount = 3 --单线程线程数
-local MultiThreadCount = 15 --多线程线程数
+local MultiThreadCount = 10 --多线程线程数
 
 local pairs = pairs
 local ipairs = ipairs
@@ -22,7 +22,6 @@ local stringFormat = string.format
 local DebugForceOpenSubpackage = false
 local IsDebugBuild = CS.XApplication.Debug
 local IsSkipGMTest = false
-local CsLog = CS.XLog
 local CSDownloadTaskGroupState = XTool.GetDownloadStateEnum()
 
 --分包下载源
@@ -30,20 +29,21 @@ local CsXApplication = CS.XApplication
 
 function XSubPackageAgency:OnInit()
     self.DefaultSkipVideoPreloadDownloadTip = false
-    self._SubpackageWaitDnLdQueue = {}
-    self._ResWaitDnLdQueue = {}
-    self._FileToResIds = {}
+    self._SubpackageDownloadQueue = {}
+    self._ResDownloadQueue = {}
+    self._UserDownloadResIds = {} -- 按分包保留选中的 Res，失败重试不扩大到整包
     -- SubpackageId -> 物理文件名 -> 文件大小，避免跨 Res 共享文件重复累计
     self._SubpackageFileSizeMap = {}
+    self._SubpackageDownloadBuriedSpot = {}
 
     self._IsUninstalling = false
     self._UninstallVersion = 0
-    self._IsDownloading = false
-    self._DownloadPackageId = 0
+    self._IsSubpackageDownloading = false
+    self._DownloadingSubpackageId = 0
     self._DownloadingResId = 0
     self._IsDownloadGroup = false --是否为一组同时下载
-    self._PreparePauseSubpackageId = 0 --准备暂停的Id
-    self._PreparePauseResId = nil -- Res级异步暂停中的resId（对标Sub级的_PreparePauseSubpackageId）
+    self._PausingSubpackageId = 0 --准备暂停的Id
+    self._PausingResId = nil -- Res级异步暂停中的resId（对标Sub级的_PausingSubpackageId）
     self._PendingResumeResId = nil -- 暂停窗口期内缓存的恢复请求resId
     self._IsPause = false
 
@@ -62,7 +62,7 @@ function XSubPackageAgency:OnInit()
 
     self._LaunchDlcManager = require("XLaunchDlcManager")
 
-    self._SubIndexInfo = self._LaunchDlcManager.GetIndexInfo()
+    self._ResIndexInfo = self._LaunchDlcManager.GetIndexInfo()
 
     self._TipDialog = false
 
@@ -80,12 +80,15 @@ function XSubPackageAgency:OnInit()
 
     self._DownloadCenter = nil
     self._RegisteredResTaskGroups = nil
+    self._CanRegisterResTaskGroups = false
+    self._IsNotifyingResState = false
+    self._HasPendingResDownload = false
 
     self:ResolveResIndex()
 end
 
-function XSubPackageAgency:GetSubIndexInfo()
-    return self._SubIndexInfo
+function XSubPackageAgency:GetResIndexInfo()
+    return self._ResIndexInfo
 end
 
 --- 获取涂装下载提示缓存Key
@@ -127,8 +130,9 @@ function XSubPackageAgency:CheckFashionDownloadPrompt()
     -- 2. 统计玩家拥有的涂装数量（仅计入 FashionDownloadConfig 中的涂装，剔除默认皮肤）
     local allConfigs = self._Model:GetAllFashionDownloadConfigs()
     local fashionCount = 0
-    for fashionId, config in pairs(allConfigs) do
-        if not config.NotShow and XDataCenter.FashionManager.CheckHasFashion(fashionId) then
+    for fashionId, _ in pairs(allConfigs) do
+        local control = self._Model:GetFashionDownloadDetailControl(fashionId)
+        if not (control and control.NotShow) and XDataCenter.FashionManager.CheckHasFashion(fashionId) then
             fashionCount = fashionCount + 1
         end
     end
@@ -160,8 +164,9 @@ function XSubPackageAgency:ClearFashionDownloadPrompt()
     end
 end
 
+---@return table<string, number[]>
 function XSubPackageAgency:GetFileToResIds()
-    return self._FileToResIds
+    return self._LaunchDlcManager.GetFileToResIds()
 end
 
 function XSubPackageAgency:InitRpc()
@@ -224,30 +229,30 @@ end
 
 --- 检查当前是否有下载任务正在进行
 function XSubPackageAgency:IsDownloading()
-    return self._IsDownloading or XTool.IsNumberValid(self._DownloadingResId)
+    return self._IsSubpackageDownloading or XTool.IsNumberValid(self._DownloadingResId)
 end
 
---- 同步分包下载状态：将不在下载队列中但状态为DOWNLOADING/PREPARE_DOWNLOAD的分包重置
+--- 下载确认同时检查等待队列；暂停且未排队的任务不算正在下载。
+function XSubPackageAgency:HasDownloadTask()
+    return self:IsDownloading() or not XTool.IsTableEmpty(self._ResDownloadQueue) or not XTool.IsTableEmpty(self._SubpackageDownloadQueue)
+end
+
+--- UI打开时清理已不在调度器中的整包任务，资源完整性由子Res重新计算。
 --- 用于UI打开时修正脏状态（如上次关闭UI后下载完成但实体状态未回退）
 function XSubPackageAgency:SyncSubpackageStates()
-    local allItems = self._Model:GetSubpackageDict()
-    if XTool.IsTableEmpty(allItems) then return end
-
-    for subId, item in pairs(allItems) do
-        local state = item:GetState()
-        if state == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING
-                or state == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD then
-            -- 检查是否确实在下载中
-            local isActive = (self._DownloadPackageId == subId)
-            if not isActive then
-                for _, queueId in ipairs(self._SubpackageWaitDnLdQueue) do
+    for subId, item in pairs(self._Model:GetSubpackageDict()) do
+        if item:HasDownloadTask() then
+            local isScheduled = self._DownloadingSubpackageId == subId or self._PausingSubpackageId == subId
+            if not isScheduled then
+                for _, queueId in ipairs(self._SubpackageDownloadQueue) do
                     if queueId == subId then
-                        isActive = true
+                        isScheduled = true
                         break
                     end
                 end
             end
-            if not isActive then
+            if not isScheduled then
+                item:Pause()
                 item:UpdateAggregateState()
             end
         end
@@ -327,7 +332,7 @@ function XSubPackageAgency:GetResTotalSize(resId)
         end
     end
 
-    local indexInfo = self._SubIndexInfo[resId]
+    local indexInfo = self._ResIndexInfo[resId]
     if indexInfo then
         for _, info in pairs(indexInfo) do
             local fileName = info[1]
@@ -356,7 +361,7 @@ function XSubPackageAgency:GetResListTotalSize(resIdTable)
     end
 
     for resId, _ in pairs(resIdTable) do
-        local indexInfo = self._SubIndexInfo[resId]
+        local indexInfo = self._ResIndexInfo[resId]
         if indexInfo then
             for _, info in pairs(indexInfo) do
                 local fileName = info[1]
@@ -375,7 +380,7 @@ function XSubPackageAgency:CreateResListSizeInfo(resIds)
     local fileSizeMap = {}
     local totalSize = 0
     for _, resId in ipairs(resIds) do
-        local indexInfo = self._SubIndexInfo[resId]
+        local indexInfo = self._ResIndexInfo[resId]
         if indexInfo then
             for _, info in pairs(indexInfo) do
                 local fileName = info[1]
@@ -408,64 +413,109 @@ end
 
 --- Res粒度开始下载
 --------------------------
-function XSubPackageAgency:AddResToDownload(resId)
-    -- XLog.Warning("SP/DN AddResToDownload", resId, self._ResWaitDnLdQueue)
+function XSubPackageAgency:AddResToDownload(resId, deferStart)
+    if not self._IsResolve or not XTool.IsNumberValid(resId) then
+        XLog.Error("XSubPackageAgency:AddResToDownload MissingIndex, id = " .. tostring(resId))
+        return
+    end
+    local resItem = self._Model:GetResourceItem(resId)
+    if resItem:IsStateEmpty() then return end
+    if not self._ResIndexInfo[resId] then
+        XLog.Error("XSubPackageAgency:AddResToDownload MissingIndex, id = " .. resId)
+        return
+    end
+    if resItem:GetState() == nil or resItem:GetTotalSize() < 0 then
+        XLog.Error("XSubPackageAgency:AddResToDownload InvalidResource, id = " .. resId)
+        return
+    end
+    if self._UninstallDownloadRequests then
+        table.insert(self._UninstallDownloadRequests, function() self:AddResToDownload(resId, deferStart) end)
+        return
+    end
+    self._LaunchDlcManager.SetResDownloadRequest(resId)
+    self._LaunchDlcManager.RemoveUninstalledResId(resId)
+    if resItem:IsDownloadSatisfied() then return end
+    -- XLog.Warning("SP/DN AddResToDownload", resId, self._ResDownloadQueue)
     if self._DownloadingResId == resId then
         -- [修复] 如果该res正在异步暂停中，缓存恢复请求而不是丢弃
-        if self._PreparePauseResId == resId then
+        if self._PausingResId == resId then
             self._PendingResumeResId = resId
         end
         return
     end
     -- 队列去重：检查resId是否已在等待队列中
-    for _, id in ipairs(self._ResWaitDnLdQueue) do
+    for _, id in ipairs(self._ResDownloadQueue) do
         if id == resId then
             return
         end
     end
-    local resItem = self._Model:GetResourceItem(resId)
+    self:InitSubpackageDownloadBuriedSpot(resId)
     resItem:PrepareDownload()
-    table.insert(self._ResWaitDnLdQueue, resId)
-    self:DoResDownload()
+    table.insert(self._ResDownloadQueue, resId)
+    if not deferStart then
+        self:DoResDownload()
+    end
 end
 
 function XSubPackageAgency:DoResDownload()
-    -- XLog.Warning("SP/DN DoResDownload", self._DownloadingResId, self._ResWaitDnLdQueue)
+    -- XLog.Warning("SP/DN DoResDownload", self._DownloadingResId, self._ResDownloadQueue)
+    if self._IsNotifyingResState then
+        self._HasPendingResDownload = true
+        return
+    end
     if XTool.IsNumberValid(self._DownloadingResId) then
         return
     end
 
     -- [安全网] 清理残留的Res级暂停标记（回调可能被Sub级接管跳过）
-    if self._PreparePauseResId then
-        self._PreparePauseResId = nil
+    if self._PausingResId then
+        self._PausingResId = nil
         self._PendingResumeResId = nil
     end
 
     -- 跳过已完成的res，用限次循环防止意外无限
-    local maxLoop = #self._ResWaitDnLdQueue
+    local maxLoop = #self._ResDownloadQueue
     for _ = 1, maxLoop do
-        if XTool.IsTableEmpty(self._ResWaitDnLdQueue) then
+        if XTool.IsTableEmpty(self._ResDownloadQueue) then
             break
         end
         -- [安全网] 完成通知的递归回调可能已启动下一个Res，避免重复启动
         if XTool.IsNumberValid(self._DownloadingResId) then
             return
         end
-        local targetResId = self._ResWaitDnLdQueue[1]
-        table.remove(self._ResWaitDnLdQueue, 1)
+        local targetResId = self._ResDownloadQueue[1]
+        table.remove(self._ResDownloadQueue, 1)
 
         local resItem = self._Model:GetResourceItem(targetResId)
-        if resItem and resItem:GetState() ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE then
-            -- 确保下载中心存在并已批量注册任务组（首次下载时构建全部待下载Res的任务，之后按需StartById）
-            self:InitDownloader()
+        if resItem and not resItem:IsDownloadSatisfied() then
+            if resItem:GetState() == nil or resItem:GetTotalSize() < 0 then
+                XLog.Error("XSubPackageAgency:DoResDownload InvalidResource, id = " .. targetResId)
+                return
+            end
+            if not self:InitDownloader(targetResId) then
+                XLog.Error("XSubPackageAgency:DoResDownload task group not registered, resId:", targetResId)
+                resItem:Pause()
+                return
+            end
+            local taskGroup, addedCount = resItem:EnsureTaskGroupBuilt(self._ResIndexInfo[targetResId])
             if not resItem:HasDownloadTasks() then
                 -- 所有文件均已落盘（可能已被其他分包/资源先下载），无需真实下载，直接完成收尾
                 resItem:Complete()
                 self._LaunchDlcManager.SetLaunchDownloadRecord(targetResId)
-                CS.UnityEngine.PlayerPrefs.Save()
+                HaruPlayerPrefs.Save()
                 self:_NotifySubpackageResComplete(targetResId)
                 -- 不return，继续循环处理队列中的下一个Res
             else
+                if addedCount > 0 then
+                    taskGroup.NotifyProgressChanged = handler(self, self.OnProgressUpdate)
+                    local subpackageIds = self._Model:GetSubpackageIdByResId(targetResId)
+                    for _, subpackageId in ipairs(subpackageIds or {}) do
+                        local subpackageItem = self._Model._SubpackageDict[subpackageId]
+                        if subpackageItem then
+                            subpackageItem:InvalidateTaskGroupsCache()
+                        end
+                    end
+                end
                 resItem:StartDownload()
                 self._DownloadingResId = targetResId
                 self._DownloadCenter:StartById(targetResId)
@@ -475,11 +525,11 @@ function XSubPackageAgency:DoResDownload()
     end
 
     -- 队列已空或全部已完成，尝试启动下一个Sub
-    self:StartDownload()
+    self:StartSubpackageDownload()
 end
 
 function XSubPackageAgency:OnResDownloadRelease(callbackResId)
-    -- XLog.Warning("SP/DN OnResDownloadRelease", callbackResId, self._ResWaitDnLdQueue, self._PreparePauseSubpackageId, self._DownloadingResId)
+    -- XLog.Warning("SP/DN OnResDownloadRelease", callbackResId, self._ResDownloadQueue, self._PausingSubpackageId, self._DownloadingResId)
 
     if self._DownloadCenter then
         self._DownloadCenter:SetFailedTaskGroupMethod(2)
@@ -491,14 +541,14 @@ function XSubPackageAgency:OnResDownloadRelease(callbackResId)
         local resItem = self._Model:GetResourceItem(self._DownloadingResId)
         if resItem:IsComplete() then
             self._LaunchDlcManager.SetLaunchDownloadRecord(self._DownloadingResId)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.Save()
         end
         self._DownloadingResId = nil
     end
 
-    -- [修复] Res级暂停收口（对标Sub级的_PreparePauseSubpackageId逻辑）
-    if self._PreparePauseResId and self._PreparePauseResId == releasedResId then
-        self._PreparePauseResId = nil
+    -- [修复] Res级暂停收口（对标Sub级的_PausingSubpackageId逻辑）
+    if self._PausingResId and self._PausingResId == releasedResId then
+        self._PausingResId = nil
         -- 检查是否有暂停窗口期内缓存的恢复请求
         if self._PendingResumeResId == releasedResId then
             self._PendingResumeResId = nil
@@ -515,14 +565,14 @@ function XSubPackageAgency:OnResDownloadRelease(callbackResId)
         -- 注意：不return，继续走下方队列逻辑（Res级暂停不阻塞其他Res的队列）
     end
 
-    if XTool.IsNumberValid(self._PreparePauseSubpackageId) then
-        local pausedSubpackageId = self._PreparePauseSubpackageId
+    if XTool.IsNumberValid(self._PausingSubpackageId) then
+        local pausedSubpackageId = self._PausingSubpackageId
         -- [修正] Sub pause 完成收口：确保该 sub 下所有非 COMPLETE 的 res 都稳定落成 PAUSE
         -- 防止 PREPARE_DOWNLOAD 残留导致 IsSubOrResDownloading 误判
         local pauseTemplate = self._Model:GetSubpackageTemplate(pausedSubpackageId)
         if pauseTemplate and pauseTemplate.ResIds then
             local resQueueSet = {}
-            for _, qId in ipairs(self._ResWaitDnLdQueue) do
+            for _, qId in ipairs(self._ResDownloadQueue) do
                 resQueueSet[qId] = true
             end
             for _, resId in ipairs(pauseTemplate.ResIds) do
@@ -530,7 +580,7 @@ function XSubPackageAgency:OnResDownloadRelease(callbackResId)
                     local resItem = self._Model:GetResourceItem(resId)
                     if resItem then
                         local resState = resItem:GetState()
-                        if resState ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+                        if not resItem:IsDownloadSatisfied()
                             and resState ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE
                             and resState ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.UNINSTALLED
                             and resState ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.NOT_DOWNLOAD then
@@ -541,67 +591,67 @@ function XSubPackageAgency:OnResDownloadRelease(callbackResId)
             end
         end
 
-        self:FinishSubpackageDownload()
+        self:OnSubpackageDownloadRelease()
         return
     end
 
-    -- 队列优先下载res
-    if not XTool.IsTableEmpty(self._ResWaitDnLdQueue) then
+    -- 等待父分包处理完当前 Res 状态，再切换下一批任务组。
+    if self._IsNotifyingResState then
+        self._HasPendingResDownload = true
+        return
+    end
+    -- 队列优先下载 Res。
+    if not XTool.IsTableEmpty(self._ResDownloadQueue) then
         self:DoResDownload()
     else
-        self:StartDownload()
+        self:StartSubpackageDownload()
     end
 end
 
---- 添加到下载队列
+--- hyx：整包启动或继续时，恢复包内已暂停的资源。
 ---@param subpackageId number 分包Id
----@param forceResumePausedRes boolean|nil [F5] 是否强制恢复该Sub下被Fashion暂停的Res
 --------------------------
-function XSubPackageAgency:AddToDownload(subpackageId, forceResumePausedRes)
-    -- XLog.Warning("SP/DN AddToDownload", subpackageId, self._IsDownloading, self._SubpackageWaitDnLdQueue)
+function XSubPackageAgency:AddSubpackageToDownload(subpackageId)
+    -- XLog.Warning("SP/DN AddSubpackageToDownload", subpackageId, self._IsSubpackageDownloading, self._SubpackageDownloadQueue)
     if not self:IsOpen() then
         return
     end
-    if not self._SubpackageWaitDnLdQueue then
-        self._SubpackageWaitDnLdQueue = {}
-    end
-
-    -- [F5] 记录 forceResume 标记
-    if forceResumePausedRes then
-        self._ForceResumePausedSubpackages = self._ForceResumePausedSubpackages or {}
-        -- 若该Sub已经处于Active态，立刻恢复被PAUSE的Res
-        if self._IsDownloading and self._DownloadPackageId == subpackageId then
-            self:ResumePausedResInSubpackage(subpackageId)
-            return
-        end
-        self._ForceResumePausedSubpackages[subpackageId] = true
-    end
-
-    if self._IsDownloading and self._DownloadPackageId == subpackageId then
+    local item = self._Model:GetSubpackageItem(subpackageId)
+    if not item then return end
+    if self._UninstallDownloadRequests then
+        table.insert(self._UninstallDownloadRequests, function() self:AddSubpackageToDownload(subpackageId) end)
         return
     end
-    local item = self._Model:GetSubpackageItem(subpackageId)
+    self._UserDownloadResIds[subpackageId] = nil
+    if not self._SubpackageDownloadQueue then
+        self._SubpackageDownloadQueue = {}
+    end
 
+    -- 已齐或已入队也属于整包下载请求。
+    self._LaunchDlcManager.SetSubPackageActive(subpackageId, true)
+
+    if self._IsSubpackageDownloading and self._DownloadingSubpackageId == subpackageId then
+        self:ResumePausedResInSubpackage(subpackageId)
+        return
+    end
     if item:IsComplete() then
         return
     end
-    for _, id in ipairs(self._SubpackageWaitDnLdQueue) do
+    for _, id in ipairs(self._SubpackageDownloadQueue) do
         if id == subpackageId then
             return
         end
     end
-    table.insert(self._SubpackageWaitDnLdQueue, subpackageId)
+    table.insert(self._SubpackageDownloadQueue, subpackageId)
     item:PrepareDownload()
 
-    -- 用户点击下载，标记分包为激活状态
-    self._LaunchDlcManager.SetSubPackageActive(subpackageId, true)
     -- [修正] 清除陈旧的 Finished 标记（历史上完整下载过，但后来部分卸载导致不完整）
     if self._LaunchDlcManager.IsSubPackageFinished(subpackageId) then
         self._LaunchDlcManager.SetSubPackageFinished(subpackageId, false)
     end
 
-    if not self._IsDownloading and not self._IsShowingWifiTip and XTool.IsTableEmpty(self._ResWaitDnLdQueue) then
-        self:StartDownload()
+    if not self._IsSubpackageDownloading and not self._IsShowingWifiTip and XTool.IsTableEmpty(self._ResDownloadQueue) then
+        self:StartSubpackageDownload()
     end
     XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_PREPARE, subpackageId)
 end
@@ -621,26 +671,26 @@ function XSubPackageAgency:ResumePausedResInSubpackage(subpackageId)
 end
 
 --- 将必要资源添加到下载队列
-function XSubPackageAgency:AddNecessaryToDownload(forceResumePausedRes)
+function XSubPackageAgency:AddNecessaryToDownload()
     --开始下载必要资源
     local subIds = self._Model:GetNecessarySubIds()
     for _, subId in ipairs(subIds) do
-        self:AddToDownload(subId, forceResumePausedRes)
+        self:AddSubpackageToDownload(subId)
     end
 end
 
 --- Subpackage粒度开始下载
 --------------------------
-function XSubPackageAgency:StartDownload()
-    -- XLog.Warning("SP/DN StartDownload", self._SubpackageWaitDnLdQueue)
+function XSubPackageAgency:StartSubpackageDownload()
+    -- XLog.Warning("SP/DN StartSubpackageDownload", self._SubpackageDownloadQueue)
     --没有需要下载的了
-    if XTool.IsTableEmpty(self._SubpackageWaitDnLdQueue) or XTool.IsNumberValid(self._DownloadingResId) then
+    if XTool.IsTableEmpty(self._SubpackageDownloadQueue) or XTool.IsNumberValid(self._DownloadingResId) then
         return
     end
     local isWifi = CS.XNetworkReachability.IsViaLocalArea()
     --wifi or 已经弹过提示
     if isWifi or self._TipDialog then
-        self:DoDownload()
+        self:DoSubpackageDownload()
         return
     end
 
@@ -654,63 +704,71 @@ function XSubPackageAgency:StartDownload()
     end, function()
         self._IsShowingWifiTip = false
         self._TipDialog = true
-        self:DoDownload()
+        self:DoSubpackageDownload()
     end)
 end
 
 --执行下载逻辑
-function XSubPackageAgency:DoDownload()
-    -- XLog.Warning("SP/DN DoDownload 1 ", self._SubpackageWaitDnLdQueue, self._IsDownloading, self._DownloadPackageId)
+function XSubPackageAgency:DoSubpackageDownload()
+    -- XLog.Warning("SP/DN DoSubpackageDownload 1 ", self._SubpackageDownloadQueue, self._IsSubpackageDownloading, self._DownloadingSubpackageId)
 
     if not self:IsOpen() then
         return
     end
-    if XTool.IsTableEmpty(self._SubpackageWaitDnLdQueue) or self._IsDownloading or XTool.IsNumberValid(self._DownloadPackageId) then
+    if XTool.IsTableEmpty(self._SubpackageDownloadQueue) or self._IsSubpackageDownloading or XTool.IsNumberValid(self._DownloadingSubpackageId) then
         return
     end
-    -- XLog.Warning("SP/DN DoDownload 2 ", self._SubpackageWaitDnLdQueue, self._IsDownloading, self._DownloadPackageId)
+    -- XLog.Warning("SP/DN DoSubpackageDownload 2 ", self._SubpackageDownloadQueue, self._IsSubpackageDownloading, self._DownloadingSubpackageId)
+
+    -- Res级下载可能在等待期间补齐整包，已齐项不再启动空任务。
+    for index = #self._SubpackageDownloadQueue, 1, -1 do
+        local queuedSubpackageId = self._SubpackageDownloadQueue[index]
+        local queuedItem = self._Model:GetSubpackageItem(queuedSubpackageId)
+        queuedItem:UpdateAggregateState()
+        if queuedItem:IsComplete() then
+            table.remove(self._SubpackageDownloadQueue, index)
+        end
+    end
+    if XTool.IsTableEmpty(self._SubpackageDownloadQueue) then
+        self._IsDownloadGroup = false
+        self:ChangeThread(true)
+        return
+    end
 
     local index = 1
-    local subpackageId = self._SubpackageWaitDnLdQueue[index]
-    table.remove(self._SubpackageWaitDnLdQueue, index)
-    self._DownloadPackageId = subpackageId
-    self._IsDownloading = true
+    local subpackageId = self._SubpackageDownloadQueue[index]
+    table.remove(self._SubpackageDownloadQueue, index)
+    self._DownloadingSubpackageId = subpackageId
+    self._IsSubpackageDownloading = true
     self:DoRecordSubpackageDoDownload(subpackageId)
 
     local item = self._Model:GetSubpackageItem(subpackageId)
     --更新状态
-    -- XLog.Warning("SP/DN DoDownload 3 ", subpackageId, item:GetState())
+    -- XLog.Warning("SP/DN DoSubpackageDownload 3 ", subpackageId, item:GetState())
     item:StartDownload()
-    -- XLog.Warning("SP/DN DoDownload 4 ", subpackageId, item:GetState())
-    -- [F5] 读取并消费 forceResumePausedRes 标记
-    local forceResumePausedRes = false
-    if self._ForceResumePausedSubpackages and self._ForceResumePausedSubpackages[subpackageId] then
-        forceResumePausedRes = true
-        self._ForceResumePausedSubpackages[subpackageId] = nil
-    end
+    -- XLog.Warning("SP/DN DoSubpackageDownload 4 ", subpackageId, item:GetState())
     --恢复下载状态
     self._IsPause = false
-    --开始下载
-    item:StartResDownload(forceResumePausedRes)
-    --事件通知
+    --事件通知（无实际下载任务时可能同步完成）
     XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_START, subpackageId)
+    --开始下载
+    item:StartResDownload()
 end
 
 --标记为暂停状态
-function XSubPackageAgency:PauseDownload(subpackageId)
-    -- XLog.Warning("SP/DN PauseDownload", subpackageId, self._SubpackageWaitDnLdQueue)
+function XSubPackageAgency:PauseSubpackageDownload(subpackageId)
+    -- XLog.Warning("SP/DN PauseSubpackageDownload", subpackageId, self._SubpackageDownloadQueue)
     -- [修复] Sub级暂停接管时，清除Res级暂停标记，避免残留
-    self._PreparePauseResId = nil
+    self._PausingResId = nil
     self._PendingResumeResId = nil
     local subpackageItem = self._Model:GetSubpackageItem(subpackageId)
     subpackageItem:PreparePause()
-    subpackageItem._WaitPause = true
     self._IsPause = true
     local resIdList = self._Model:GetSubpackageTemplate(subpackageId).ResIds
     local removeIndices = {}
     local targetPauseResId = nil
     for i, resId in ipairs(resIdList) do
-        for k, resIdInQueue in pairs(self._ResWaitDnLdQueue) do
+        for k, resIdInQueue in pairs(self._ResDownloadQueue) do
             if resId == resIdInQueue then
                 table.insert(removeIndices, k)
             end
@@ -727,20 +785,20 @@ function XSubPackageAgency:PauseDownload(subpackageId)
 
     -- [修正] 被从队列移除的 res，同步设为 PAUSE（不留 PREPARE_DOWNLOAD 脏状态）
     for i = #removeIndices, 1, -1 do
-        local removedResId = self._ResWaitDnLdQueue[removeIndices[i]]
+        local removedResId = self._ResDownloadQueue[removeIndices[i]]
         local removedResItem = self._Model:GetResourceItem(removedResId)
         if removedResItem and removedResItem:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD then
             removedResItem:Pause()
         end
-        table.remove(self._ResWaitDnLdQueue, removeIndices[i])
+        table.remove(self._ResDownloadQueue, removeIndices[i])
     end
     -- 先设置暂停标记，PauseById 可能同步触发状态回调。
-    self._PreparePauseSubpackageId = subpackageId
+    self._PausingSubpackageId = subpackageId
     XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_PREPARE, subpackageId)
     if self._DownloadCenter and targetPauseResId and self._RegisteredResTaskGroups[targetPauseResId] then
         self._DownloadCenter:PauseById(targetPauseResId)
     else
-        self:FinishSubpackageDownload()
+        self:OnSubpackageDownloadRelease()
     end
 end
 
@@ -750,10 +808,10 @@ function XSubPackageAgency:PauseNecessaryDownload()
 
     if not XTool.IsTableEmpty(subIds) then
         for _, subId in ipairs(subIds) do
-            if subId == self._DownloadPackageId then
-                self:PauseDownload(subId)
+            if subId == self._DownloadingSubpackageId then
+                self:PauseSubpackageDownload(subId)
             else
-                self:ProcessPrepare(subId)
+                self:ProcessSubpackagePrepare(subId)
             end
         end
     end
@@ -764,53 +822,61 @@ function XSubPackageAgency:PauseAll()
     if not self:IsOpen() then
         return
     end
-    if self._IsDownloading and XTool.IsNumberValid(self._DownloadPackageId) then
-        self:PauseDownload(self._DownloadPackageId)
+    if self._IsSubpackageDownloading and XTool.IsNumberValid(self._DownloadingSubpackageId) then
+        self:PauseSubpackageDownload(self._DownloadingSubpackageId)
     end
-    for _, subId in pairs(self._SubpackageWaitDnLdQueue or {}) do
+    local subpackageQueue = self._SubpackageDownloadQueue
+    self._SubpackageDownloadQueue = {}
+    for _, subId in pairs(subpackageQueue) do
         local item = self._Model:GetSubpackageItem(subId)
+        item:Pause()
         item:UpdateAggregateState()
     end
-    self._SubpackageWaitDnLdQueue = {}
 
-    for _, resId in pairs(self._ResWaitDnLdQueue) do
+    for _, resId in pairs(self._ResDownloadQueue) do
         local item = self._Model:GetResourceItem(resId)
         item:InitState()
     end
-    self._ResWaitDnLdQueue = {}
+    self._ResDownloadQueue = {}
 
     self:ChangeThread(true)
     XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_COMPLETE)
 end
 
 -- 分包暂停、完成或失败后，清理调度状态并继续下载队列。
-function XSubPackageAgency:FinishSubpackageDownload()
+function XSubPackageAgency:OnSubpackageDownloadRelease()
     if not self:IsOpen() then
         return
     end
 
-    local pausedSubpackageId = self._PreparePauseSubpackageId
+    local releasedSubpackageId = self._DownloadingSubpackageId
+    local pausedSubpackageId = self._PausingSubpackageId
     if XTool.IsNumberValid(pausedSubpackageId) then
-        local item = self._Model:GetSubpackageItem(pausedSubpackageId)
-        item:Pause()
-        item._WaitPause = false
+        releasedSubpackageId = pausedSubpackageId
         self._TipDialog = false
     end
 
-    if XTool.IsTableEmpty(self._SubpackageWaitDnLdQueue) then
+    if XTool.IsTableEmpty(self._SubpackageDownloadQueue) then
         self:ChangeThread(true)
     end
 
-    self._IsDownloading = false
+    self._IsSubpackageDownloading = false
     self._IsDownloadGroup = false
-    self._DownloadPackageId = 0
-    self._PreparePauseSubpackageId = 0
-    self._PreparePauseResId = nil
+    self._DownloadingSubpackageId = 0
+    self._PausingSubpackageId = 0
+    self._PausingResId = nil
     self._PendingResumeResId = nil
     self._IsPause = false
     self._Downloader = nil
 
-    -- UI 刷新前清掉调度标记。
+    -- 暂停或失败释放后，先落定Sub状态，再通知界面及推进其他任务。
+    if XTool.IsNumberValid(releasedSubpackageId) then
+        local item = self._Model:GetSubpackageItem(releasedSubpackageId)
+        if not item:IsComplete() then
+            item:Pause()
+            item:UpdateAggregateState()
+        end
+    end
     if XTool.IsNumberValid(pausedSubpackageId) then
         XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_PAUSE, pausedSubpackageId)
     end
@@ -821,38 +887,39 @@ function XSubPackageAgency:FinishSubpackageDownload()
 end
 
 --处理等待中
-function XSubPackageAgency:ProcessPrepare(subpackageId)
+function XSubPackageAgency:ProcessSubpackagePrepare(subpackageId)
     if not self:IsOpen() then
         return
     end
     --等到暂停结束
-    if self:IsPreparePause() and self._PreparePauseSubpackageId == subpackageId then
+    if self:IsSubpackagePausing() and self._PausingSubpackageId == subpackageId then
         return
     end
     local index
     --从下载队列里移除
-    for idx, subId in pairs(self._SubpackageWaitDnLdQueue) do
+    for idx, subId in pairs(self._SubpackageDownloadQueue) do
         if subId == subpackageId then
             index = idx
             break
         end
     end
-    if index then
-        table.remove(self._SubpackageWaitDnLdQueue, index)
-    end
     local item = self._Model:GetSubpackageItem(subpackageId)
+    if index then
+        table.remove(self._SubpackageDownloadQueue, index)
+        item:Pause()
+    end
     item:UpdateAggregateState()
 
     XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_PREPARE, subpackageId)
 end
 
 --单个分包下载完毕
-function XSubPackageAgency:OnComplete(subpackageId)
-    self._IsDownloading = false
-    -- local id = self._DownloadPackageId
+function XSubPackageAgency:OnSubpackageComplete(subpackageId)
+    self._IsSubpackageDownloading = false
+    -- local id = self._DownloadingSubpackageId
     local id = subpackageId
     self._CompleteIdCache = id
-    self._DownloadPackageId = 0
+    self._DownloadingSubpackageId = 0
 
     -- 如果有相关任务 告诉服务端完成
     local subpackageCfg = self._Model:GetSubpackageTemplate(id)
@@ -860,7 +927,7 @@ function XSubPackageAgency:OnComplete(subpackageId)
         self:RequestTask(subpackageCfg.DownloadTaskId)
     end
 
-    -- XLog.Warning("SP/DN OnComplete", id, self._SubpackageWaitDnLdQueue, self._ResWaitDnLdQueue)
+    -- XLog.Warning("SP/DN OnSubpackageComplete", id, self._SubpackageDownloadQueue, self._ResDownloadQueue)
     XUiManager.PopupLeftTip(XUiHelper.GetText("DlcDownloadCompleteTitle"), self._Model:GetSubPackageName(id))
     local item = self._Model:GetSubpackageItem(id)
     item:Complete()
@@ -873,13 +940,14 @@ function XSubPackageAgency:OnComplete(subpackageId)
 
     --埋点
     self:DoRecordSubpackageComplete(id)
-    self:Print(string.format("[SubPackage] Subpackage(%s) Download Complete!", subpackageId))
+    XLog.Debug(string.format("[SubPackage] Subpackage(%s) Download Complete!", subpackageId))
     self._LaunchDlcManager.SetSubPackageFinished(subpackageId, true)
 end
 
 function XSubPackageAgency:OnProgressUpdate(progress, taskGrpId)
     local resItem = self._Model:GetResourceItem(taskGrpId)
     if resItem then
+        if resItem:IsStateEmpty() then return end
         resItem:UpdateMaxProgress(progress)
         XEventManager.DispatchEvent(XEventId.EVENT_RES_UPDATE, taskGrpId, progress)
     end
@@ -902,14 +970,10 @@ function XSubPackageAgency:IsResUsedByOtherProcessSubpackage(checkResId, exclude
     for _, subId in ipairs(ownerSubIds) do
         -- 排除当前正在卸载的这个分包
         if subId ~= excludeSubpackageId then
-            -- 【判定 1】分包级保护：只要有一个主人是“已完成”状态，必须保护
-            if self:CheckSubpackageComplete(subId) then
-                return true 
-            end
-
-            -- 【判定 2】资源级精细保护：该资源有实际下载进度
-            local resItem = self._Model:GetResourceItem(checkResId)
-            if resItem and resItem:GetDownloadSize() > 0 then
+            -- 同一 Res 的请求不区分父包；只有其他父包需求才阻止整包卸载。
+            if self._LaunchDlcManager.IsBaseAssetByResId(checkResId)
+                or self._LaunchDlcManager.IsSubPackageActive(subId)
+                or self._LaunchDlcManager.HasLegacyResDownloadKeep(checkResId) then
                 return true
             end
         end
@@ -920,6 +984,22 @@ end
 -- 批量资源卸载接口（替代原 UninstallResourceById，复刻 UninstallSubpackageById 的稳定模式）
 -- 单协程串行处理，每个 Res 之间无条件让帧，保证遮罩可见
 function XSubPackageAgency:UninstallResourcesByIds(resIds, cb)
+    if self:HasDownloadTask() then
+        local request, subQueue, resQueue = {pcall(table.concat, resIds or {}, ", ")}, {pcall(table.concat, self._SubpackageDownloadQueue or {}, ", ")}, {pcall(table.concat, self._ResDownloadQueue or {}, ", ")}
+        print(stringFormat("[XSubPackageAgency] 有下载任务，拒绝卸载 | request Res=[%s] | active Sub=%s Res=%s | queued Sub=[%s] Res=[%s]", request[1] and request[2] or "invalid ID list", (self._IsSubpackageDownloading and type(self._DownloadingSubpackageId) == "number") and tostring(self._DownloadingSubpackageId) or "-", (type(self._DownloadingResId) == "number" and self._DownloadingResId ~= 0) and tostring(self._DownloadingResId) or "-", subQueue[1] and subQueue[2] or "invalid ID list", resQueue[1] and resQueue[2] or "invalid ID list"))
+        XUiManager.TipText("SubpackageUninstallRejectDownloading")
+        return false
+    end
+    if resIds then
+        local uninstallResIds = {}
+        for _, resId in ipairs(resIds) do
+            -- EMPTY 不参与卸载，不产生卸载记录。
+            if not self._Model:GetResourceItem(resId):IsStateEmpty() then
+                table.insert(uninstallResIds, resId)
+            end
+        end
+        resIds = uninstallResIds
+    end
     if not resIds or #resIds == 0 then
         if cb then cb() end
         return
@@ -927,32 +1007,28 @@ function XSubPackageAgency:UninstallResourcesByIds(resIds, cb)
 
     if self._IsUninstalling then
         XLog.Warning("正在卸载资源，请稍候...")
-        return
-    end
-
-    if self._IsDownloading or XTool.IsNumberValid(self._DownloadingResId) then
-        XUiManager.TipText("SubpackageUninstallRejectDownloading")
-        return
+        return false
     end
 
     -- 递增版本号，使旧协程失效
     self._UninstallVersion = self._UninstallVersion + 1
     local currentVersion = self._UninstallVersion
 
+    self._IsUninstalling = true
+    local downloadRequests = {}
+    self._UninstallDownloadRequests = downloadRequests
     RunAsyn(function()
-        self._IsUninstalling = true
-
         XLog.Warning(string.format("[XSubPackageAgency] 开始批量卸载 ResIds 数量=%d", #resIds))
 
-        for _, resId in ipairs(resIds) do
+        local plans, orderedBatch = self:_PlanOrderedUninstall(resIds)
+        for ordinal, resId in ipairs(resIds) do
             -- 版本号校验
             if self._UninstallVersion ~= currentVersion then
                 XLog.Warning("[XSubPackageAgency] UninstallResourcesByIds 协程被取消")
                 return
             end
 
-            -- 调用核心逻辑（内含 _IsFileProtected 文件保护判断）
-            local cancelled = self:_UninstallResCore(resId, currentVersion)
+            local cancelled = self:_UninstallResCore(resId, currentVersion, plans[ordinal], orderedBatch)
             if cancelled then return end
 
             -- 无条件让出一帧，保证遮罩可渲染（复刻 UninstallSubpackageById:979）
@@ -987,34 +1063,51 @@ function XSubPackageAgency:UninstallResourcesByIds(resIds, cb)
 
         self._IsUninstalling = false
         XLog.Warning("[XSubPackageAgency] 批量资源卸载完成")
+        self._UninstallDownloadRequests = nil
+        for _, request in ipairs(downloadRequests) do request() end
         if cb then cb() end
     end)
 end
 
 -- [重构] 分包卸载接口
 function XSubPackageAgency:UninstallSubpackageById(subpackageId, cb)
-    if not subpackageId or subpackageId <= 0 then return end
+    if not subpackageId or subpackageId <= 0 then return false end
+    if self:HasDownloadTask() then
+        local subQueue, resQueue = {pcall(table.concat, self._SubpackageDownloadQueue or {}, ", ")}, {pcall(table.concat, self._ResDownloadQueue or {}, ", ")}
+        print(stringFormat("[XSubPackageAgency] 有下载任务，拒绝卸载 | request Sub=[%s] | active Sub=%s Res=%s | queued Sub=[%s] Res=[%s]", type(subpackageId) == "number" and tostring(subpackageId) or "-", (self._IsSubpackageDownloading and type(self._DownloadingSubpackageId) == "number") and tostring(self._DownloadingSubpackageId) or "-", (type(self._DownloadingResId) == "number" and self._DownloadingResId ~= 0) and tostring(self._DownloadingResId) or "-", subQueue[1] and subQueue[2] or "invalid ID list", resQueue[1] and resQueue[2] or "invalid ID list"))
+        XUiManager.TipText("SubpackageUninstallRejectDownloading")
+        return false
+    end
+    local template = self:GetSubpackageTemplate(subpackageId)
+    local resIds = {}
+    if template and template.ResIds then
+        for _, resId in ipairs(template.ResIds) do
+            -- EMPTY 不参与卸载，不产生卸载记录。
+            if not self._Model:GetResourceItem(resId):IsStateEmpty() then
+                table.insert(resIds, resId)
+            end
+        end
+        if #resIds == 0 then
+            if cb then cb() end
+            return
+        end
+    end
 
     if self._IsUninstalling then
         XLog.Warning("正在卸载资源，请稍候...")
-        return
-    end
-
-    -- 正在下载中，不允许卸载（避免下载与卸载并发导致状态异常）
-    if self._IsDownloading or XTool.IsNumberValid(self._DownloadingResId) then
-        XUiManager.TipText("SubpackageUninstallRejectDownloading")
-        return
+        return false
     end
 
     -- 递增版本号，使旧协程失效
     self._UninstallVersion = self._UninstallVersion + 1
     local currentVersion = self._UninstallVersion
 
+    self._IsUninstalling = true
+    local downloadRequests = {}
+    self._UninstallDownloadRequests = downloadRequests
     RunAsyn(function()
-        self._IsUninstalling = true
-
-        local template = self:GetSubpackageTemplate(subpackageId)
         if not template or not template.ResIds then
+            self._UninstallDownloadRequests = nil
             self._IsUninstalling = false
             if cb then cb() end
             return
@@ -1030,6 +1123,7 @@ function XSubPackageAgency:UninstallSubpackageById(subpackageId, cb)
         if subpackageId == MUSIC_SUBPACKAGE_ID and XTool.IsNumberValid(currentCueId) and CS.XAudioManager.CheckCueIsCDMusic(currentCueId) and currentCueId ~= fallbackCueId then
             local oldCueSheetId = currentMusicInfo.CueSheetId
             if not XMVCA.XMusicPlayer:TryEnterFallbackForUninstall() then
+                self._UninstallDownloadRequests = nil
                 self._IsUninstalling = false
                 XLog.Warning("[XSubPackageAgency] CD机分包卸载前切换fallback音乐失败")
                 if cb then cb() end
@@ -1039,24 +1133,25 @@ function XSubPackageAgency:UninstallSubpackageById(subpackageId, cb)
             CS.XAudioManager.RemoveCueSheetById(oldCueSheetId)
             -- RemoveCueSheetById没有句柄释放完成回调，物理删除前让出一帧，为旧AudioInfo和CueSheet提供释放边界
             asynWaitSecond(0)
+            if self._UninstallVersion ~= currentVersion then return end
         end
 
         XLog.Warning(string.format("[XSubPackageAgency] 开始协程卸载 SubpackageId=%d", subpackageId))
 
-        for _, resId in ipairs(template.ResIds) do
+        local plans, orderedBatch = self:_PlanOrderedUninstall(resIds, subpackageId)
+        for ordinal, resId in ipairs(resIds) do
             -- 版本号校验
             if self._UninstallVersion ~= currentVersion then
                 XLog.Warning("[XSubPackageAgency] UninstallSubpackageById 协程被取消")
                 return
             end
 
-            local isLocked = self:IsResUsedByOtherProcessSubpackage(resId, subpackageId)
-
-            if isLocked then
+            local orderedFiles = plans and plans[ordinal]
+            if not orderedFiles then
                 XLog.Warning(string.format("跳过 ResId=%d", resId))
             else
                 -- [关键] 直接调用 Core，因为它已经支持 yield，且当前已经在协程里
-                local cancelled = self:_UninstallResCore(resId, currentVersion)
+                local cancelled = self:_UninstallResCore(resId, currentVersion, orderedFiles, orderedBatch)
                 if cancelled then return end
 
                 -- Res 之间的额外休息（可选）
@@ -1090,15 +1185,83 @@ function XSubPackageAgency:UninstallSubpackageById(subpackageId, cb)
         -- 用户卸载分包，标记为非激活状态
         self._LaunchDlcManager.SetSubPackageActive(subpackageId, false)
         self._LaunchDlcManager.SetSubPackageFinished(subpackageId, false)
+        self._UninstallDownloadRequests = nil
+        for _, request in ipairs(downloadRequests) do request() end
         if cb then cb() end
     end)
 end
 
+-- 按 Res 卸载顺序列出各阶段可删的物理文件。
+function XSubPackageAgency:_PlanOrderedUninstall(resIds, subpackageId)
+    local manager = self._LaunchDlcManager
+    local uninstalled = {}
+    local raw = CS.Haru.Sqlite.Storage.PlayerPrefs.GetString("KEY_UNINSTALLED_RESID_LIST", "")
+    for token in string.gmatch(raw, "[^,]+") do
+        local id = tonumber(token)
+        if id then uninstalled[id] = true end
+    end
+
+    local position, plans = {}, {}
+    for ordinal, resId in ipairs(resIds) do
+        if not subpackageId or not self:IsResUsedByOtherProcessSubpackage(resId, subpackageId) then
+            plans[ordinal] = {}
+            if self._ResIndexInfo[resId] and not position[resId] then
+                position[resId] = ordinal
+            end
+        end
+    end
+
+    local fileOwners = self:GetFileToResIds()
+    local ownerBlockUntil, nameBlockUntil, scheduled = {}, {}, {}
+    local function getOwnerBlockUntil(ownerId)
+        local cached = ownerBlockUntil[ownerId]
+        if cached ~= nil then return cached end
+        local untilOrdinal = 0
+        if not uninstalled[tonumber(ownerId)] then
+            local keeps = manager.IsBaseAssetByResId(ownerId) or manager.HasResDownloadRequest(ownerId)
+                or manager.HasLegacyResDownloadKeep(ownerId)
+            if not keeps then
+                for _, subId in ipairs(self._Model:GetSubpackageIdByResId(ownerId) or {}) do
+                    if manager.IsSubPackageActive(subId) then keeps = true break end
+                end
+            end
+            if keeps then untilOrdinal = position[ownerId] or math.huge end
+        end
+        ownerBlockUntil[ownerId] = untilOrdinal
+        return untilOrdinal
+    end
+
+    local total = 0
+    for ordinal, resId in ipairs(resIds) do
+        local plan = plans[ordinal]
+        if plan then
+            for _, info in pairs(self._ResIndexInfo[resId] or {}) do
+                local name = info[1]
+                local untilOrdinal = nameBlockUntil[name]
+                if untilOrdinal == nil then
+                    untilOrdinal = 0
+                    for _, ownerId in ipairs(fileOwners[name] or {}) do
+                        untilOrdinal = math.max(untilOrdinal, getOwnerBlockUntil(ownerId))
+                    end
+                    nameBlockUntil[name] = untilOrdinal
+                end
+                -- 等最后一个保护它的 Res 释放后再删；本次不卸载的持有者继续保护。
+                if untilOrdinal <= ordinal and not scheduled[name] then
+                    plan[#plan + 1] = info
+                    scheduled[name] = true
+                    total = total + 1
+                end
+            end
+        end
+    end
+    return plans, { total = total, threshold = math.ceil(total / ORDERED_DELETE_BATCH_PARTS), deleted = 0 }
+end
+
 -- [修复] 内部辅助：检查某个物理文件是否被"当前操作目标以外"的活跃资源占用
--- @param physicalFileName 物理文件名（hash名，即 info[1]），与 _FileToResIds 的 key 维度一致
+-- @param physicalFileName 物理文件名（hash名，即 info[1]），与 GetFileToResIds 的 key 维度一致
 -- @param excludeResIds table 需要排除的资源ID列表（通常是当前要卸载的分包包含的所有ResId）
 function XSubPackageAgency:_IsFileProtected(physicalFileName, excludeResIds)
-    local owners = self._FileToResIds[physicalFileName]
+    local owners = self:GetFileToResIds()[physicalFileName]
     if not owners then return false end
 
     for _, ownerResId in ipairs(owners) do
@@ -1111,14 +1274,18 @@ function XSubPackageAgency:_IsFileProtected(physicalFileName, excludeResIds)
             end
         end
 
-        if not isTargetRes then
-            -- 检查这个“外部引用者”是否处于活跃状态（已下载或有进度）
-            local isCompleted = self._LaunchDlcManager.HasDownloadedDlc(ownerResId)
-            local resItem = self._Model:GetResourceItem(ownerResId)
-            local hasProgress = resItem and resItem:GetDownloadSize() > 0
-
-            if isCompleted or hasProgress then
-                return true -- 被外部活跃资源引用，受保护
+        -- 用户已卸载的 Res 不再保护残留共享文件。
+        if not isTargetRes and not self._LaunchDlcManager.HasUninstalledResId(ownerResId) then
+            if self._LaunchDlcManager.IsBaseAssetByResId(ownerResId)
+                or self._LaunchDlcManager.HasResDownloadRequest(ownerResId)
+                or self._LaunchDlcManager.HasLegacyResDownloadKeep(ownerResId) then
+                return true
+            end
+            local ownerSubIds = self._Model:GetSubpackageIdByResId(ownerResId)
+            for _, subId in ipairs(ownerSubIds or {}) do
+                if self._LaunchDlcManager.IsSubPackageActive(subId) then
+                    return true
+                end
             end
         end
     end
@@ -1141,12 +1308,12 @@ function XSubPackageAgency:GetUninstallableFileInfoBySubpackageId(subpackageId)
         local resItem = self._Model:GetResourceItem(resId)
         -- 只有本地确实存在的资源才需要统计
         if resItem and resItem:GetDownloadSize() > 0 then
-            local indexInfo = self._SubIndexInfo[resId]
+            local indexInfo = self._ResIndexInfo[resId]
             if indexInfo then
                 local deletableFiles = {}
                 for assetPath, info in pairs(indexInfo) do
                     local physicalFileName = info[1]
-                    -- 判定逻辑：传入物理文件名（与 _FileToResIds 的 key 维度一致）
+                    -- 判定逻辑：传入物理文件名（与 GetFileToResIds 的 key 维度一致）
                     if not self:_IsFileProtected(physicalFileName, currentSubResIds) and CS.System.IO.File.Exists(self:GetSavePath(physicalFileName)) then
                         -- info[1] 通常是文件的全路径或相对路径名
                         table.insert(deletableFiles, info[1])
@@ -1190,77 +1357,79 @@ end
 
 -- [新增] 核心卸载逻辑（私有，必须在协程中运行）
 --- @param resId number 资源Id
-function XSubPackageAgency:_UninstallResCore(resId, currentVersion)
-    local indexInfo = self._SubIndexInfo[resId]
+function XSubPackageAgency:_UninstallResCore(resId, currentVersion, orderedFiles, orderedBatch)
+    if self._Model:GetResourceItem(resId):IsStateEmpty() then return false end
+    local indexInfo = self._ResIndexInfo[resId]
     if not indexInfo then return false end
 
-    local allRelatedResIds = { resId } -- 至少排除自己
-    -- 这里可以根据业务需求扩展，通常单资源卸载只排除自己，分包卸载则排除整个分包的 ResIds
     print(string.format("[Core] 开始执行物理删除 ResId=%d", resId))
 
     -- 1. 业务数据清理
     self._LaunchDlcManager.ClearDownloadRecord(resId)
+    self._LaunchDlcManager.ClearResDownloadRequest(resId) -- 实际卸载时撤销下载意图。
     self._LaunchDlcManager.AddUninstalledResId(resId)
     local unistallResItem = self._Model:GetResourceItem(resId)
     unistallResItem:Uninstall()
 
-    local deleteCount = 0
-    local batchCounter = 0
+    local affectedResIdSet = { [resId] = true }
+    local fileToResIds = self:GetFileToResIds()
 
-    for assetPath, info in pairs(indexInfo) do
+    for _, info in ipairs(orderedFiles) do
         local physicalFileName = info[1]
         local savePath = self:GetSavePath(physicalFileName)
 
-        -- 2. 依赖检查：传入物理文件名（与 _FileToResIds 的 key 维度一致）
-        if not self:_IsFileProtected(physicalFileName, allRelatedResIds) then
-            -- 3. 物理删除
-            CS.XFileTool.DeleteFile(savePath)
-            deleteCount = deleteCount + 1
-
-            -- [关键] 强制分帧：每删 10 个文件，向当前协程申请休息
-            batchCounter = batchCounter + 1
-            if batchCounter >= BATCH_DELETE_COUNT then
-                batchCounter = 0
-                asynWaitSecond(0) -- 让出控制权给下一帧
-                -- 版本号校验：重连/登出后旧协程应立即退出
-                if currentVersion and self._UninstallVersion ~= currentVersion then
-                    XLog.Warning("[XSubPackageAgency] _UninstallResCore 协程被取消")
-                    return true -- true 表示被取消
+        -- 3. 删除文件后清记录，避免重下时跳过已删除文件
+        CS.XFileTool.DeleteFile(savePath)
+        -- 已有共享文件删除后，其他引用者的大小和待下载清单也要重建。
+        if self._LaunchDlcManager.IsNameDownloaded(physicalFileName) then
+            for _, ownerResId in ipairs(fileToResIds[physicalFileName] or {}) do
+                if self._Model._ResourceDict[ownerResId] then
+                    affectedResIdSet[ownerResId] = true
                 end
             end
         end
+        self._LaunchDlcManager.SetDownloadedFile(physicalFileName, false)
+        orderedBatch.deleted = orderedBatch.deleted + 1
+        if orderedBatch.threshold > 0 and orderedBatch.deleted < orderedBatch.total
+            and orderedBatch.deleted % orderedBatch.threshold == 0 then
+            -- 按整包实际待删文件数分四批，跨 Res 累计；批间让出主线程供 UI 刷新，末批不额外等。
+            asynWaitSecond(0)
+            -- 版本号校验：重连/登出后旧协程应立即退出
+            if currentVersion and self._UninstallVersion ~= currentVersion then
+                XLog.Warning("[XSubPackageAgency] _UninstallResCore 协程被取消")
+                return true -- true 表示被取消
+            end
+        end
     end
 
-    -- 4. 内存刷新
-    self._Model:RemoveResCache(resId)
+    -- 4. 重建当前 Res 和被共享文件删除影响的其他 Res。
+    local affectedSubpackageIdSet = {}
+    for affectedResId in pairs(affectedResIdSet) do
+        self._Model:RemoveResCache(affectedResId)
 
-    -- 通过 Sub 的 InitFileInfo 重建 Res 文件信息（会 lazy-create 新 XResource 并挂入 _ResItemDic）
-    local affectedSubpackageIds = self._Model:GetSubpackageIdByResId(resId)
-    if affectedSubpackageIds then
-        for _, subId in ipairs(affectedSubpackageIds) do
-            local subItem = self._Model:GetSubpackageItem(subId)
-            if subItem then
-                for assetPath, info in pairs(indexInfo) do
-                    subItem:InitFileInfo(assetPath, info, resId)
+        -- 通过父 Sub 重建文件信息，同时恢复其对新 Res 的引用。
+        local subpackageIds = self._Model:GetSubpackageIdByResId(affectedResId)
+        if subpackageIds then
+            for _, subId in ipairs(subpackageIds) do
+                local subItem = self._Model:GetSubpackageItem(subId)
+                if subItem then
+                    affectedSubpackageIdSet[subId] = true
+                    for assetPath, info in pairs(self._ResIndexInfo[affectedResId]) do
+                        subItem:InitFileInfo(assetPath, info, affectedResId)
+                    end
                 end
             end
         end
-    end
 
-    -- 先完成 Res 初始化，确保 Res 状态就绪
-    local newResItem = self._Model:GetResourceItem(resId)
-    if newResItem then
-        newResItem:FileInitComplete()
-    end
-
-    -- 再通知父 Sub 重新聚合（此时 Res 状态已正确）
-    if affectedSubpackageIds then
-        for _, subId in ipairs(affectedSubpackageIds) do
-            local subItem = self._Model:GetSubpackageItem(subId)
-            if subItem then
-                subItem:FileInitComplete()
-            end
+        local newResItem = self._Model:GetResourceItem(affectedResId)
+        if newResItem then
+            newResItem:FileInitComplete()
         end
+    end
+
+    -- 所有受影响 Res 就绪后，再统一刷新父 Sub。
+    for subId in pairs(affectedSubpackageIdSet) do
+        self._Model:GetSubpackageItem(subId):FileInitComplete()
     end
 end
 
@@ -1271,37 +1440,10 @@ function XSubPackageAgency:ResolveResIndex()
     if self._IsResolve then
         return
     end
-    
-    -- 初始化文件反向索引表：Key = FileName, Value = {ResId1, ResId2, ...}
-    -- 用于在卸载时快速判断文件是否被其他 ResId 引用
-    self._FileToResIds = self._FileToResIds or {}
-
     XLog.Warning("XSubPackageAgency:ResolveResIndex Start")
 
-    for resId, indexInfo in pairs(self._SubIndexInfo) do
+    for resId, indexInfo in pairs(self._ResIndexInfo) do
         if resId and resId > 0 then
-            
-            -- 【修复】构建 物理文件名(hash) -> ResIdList 的映射
-            -- key 必须是 info[1]（物理文件名），而非 assetPath（indexInfo 的 key）
-            -- 因为不同 assetPath 可能映射到同一个物理文件，按 assetPath 建索引会遗漏跨 assetPath 的共享
-            for assetPath, info in pairs(indexInfo) do
-                local physicalFileName = info[1]
-                if not self._FileToResIds[physicalFileName] then
-                    self._FileToResIds[physicalFileName] = {}
-                end
-                -- 去重：同一 resId 下多个 assetPath 可能指向同一物理文件
-                local alreadyExists = false
-                for _, existingResId in ipairs(self._FileToResIds[physicalFileName]) do
-                    if existingResId == resId then
-                        alreadyExists = true
-                        break
-                    end
-                end
-                if not alreadyExists then
-                    table.insert(self._FileToResIds[physicalFileName], resId)
-                end
-            end
-
             -- 原有的 Item 初始化逻辑
             local subpackageIds = self._Model:GetSubpackageIdByResId(resId)
             if not XTool.IsTableEmpty(subpackageIds) then
@@ -1325,27 +1467,51 @@ function XSubPackageAgency:ResolveResIndex()
         end
     end
 
-    self._Model:ResolveComplete()
-    self._IsResolve = true
+    self._IsResolve = self._Model:ResolveComplete()
+    if self._IsResolve then
+        local resIds = {}
+        for resId in pairs(self._ResIndexInfo) do
+            if resId > 0 then
+                resIds[resId] = true
+            end
+        end
+        -- 缺失键补无请求初值，不把已有文件进度当作下载意图。
+        self._LaunchDlcManager.InitResDownloadRequests(resIds)
+    end
+    return self._IsResolve
 end
 
--- 首次下载时批量构建任务，全部注册后再启动下载中心。
-function XSubPackageAgency:InitDownloader()
-    if not self._DownloadCenter then
-        self._DownloadCenter = XTool.CreateDownloadManager()
-        self._DownloadCenter:SetThreadNumber(self._ThreadCount)
-        self._RegisteredResTaskGroups = {}
-
-        local resItemDic = self:GetAllResAndSubpackageItemDic()
-        for resId, _ in pairs(resItemDic) do
-            self:_RegisterResTaskGroup(resId)
-        end
+-- 下载中心只能在初始化状态注册任务组；下一批 Res 切换下载中心。
+---@param targetResId number 当前准备下载的 Res
+---@return boolean 是否已注册目标任务组
+function XSubPackageAgency:InitDownloader(targetResId)
+    if self._DownloadCenter and self._RegisteredResTaskGroups
+        and not self._RegisteredResTaskGroups[targetResId]
+        and not self._CanRegisterResTaskGroups then
+        self:_ResetDownloadCenter()
     end
 
-    self._DownloadCenter:Run()
+    if not self._RegisteredResTaskGroups then
+        self._DownloadCenter = self._DownloadCenter or XTool.CreateDownloadManager()
+        self._DownloadCenter:SetThreadNumber(self._ThreadCount)
+        self._RegisteredResTaskGroups = {}
+        self._CanRegisterResTaskGroups = true
+    end
+
+    if self._CanRegisterResTaskGroups then
+        self:_RegisterResTaskGroup(targetResId)
+        for _, resId in ipairs(self._ResDownloadQueue) do
+            self:_RegisterResTaskGroup(resId)
+        end
+        if next(self._RegisteredResTaskGroups) then
+            self._DownloadCenter:Run()
+            self._CanRegisterResTaskGroups = false
+        end
+    end
+    return self._RegisteredResTaskGroups[targetResId] or false
 end
 
---- 注册未完成资源的下载任务，必须在 Run 前调用
+--- 下载中心 Run 后不能注册；先登记任务组用于统计，首次启动时再填充任务
 ---@param resId number
 function XSubPackageAgency:_RegisterResTaskGroup(resId)
     if self._RegisteredResTaskGroups[resId] then
@@ -1354,23 +1520,24 @@ function XSubPackageAgency:_RegisterResTaskGroup(resId)
 
     local resItem = self._Model:GetResourceItem(resId)
     -- 已完成的Res无需下载，跳过注册（其任务组可能已Release）
-    if resItem:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE then
+    if resItem:IsDownloadSatisfied() then
         return
     end
 
-    local taskGroup = resItem:EnsureTaskGroupBuilt()
-    if not resItem:HasDownloadTasks() then
-        -- 所有文件已落盘，不注册空任务组
+    if resItem:GetState() == nil or resItem:GetTotalSize() < 0 then
+        XLog.Error("XSubPackageAgency:_RegisterResTaskGroup InvalidResource, id = " .. resId)
         return
     end
+    local taskGroup = resItem:PrepareTaskGroupRegistration()
 
     taskGroup.NotifyStateChanged = handler(self, self.OnStateChanged)
-    taskGroup.NotifyProgressChanged = handler(self, self.OnProgressUpdate)
     taskGroup.NotifyUrlDownloadFinish = function(url)
         self:OnSingleTaskFinishByUrl(url)
     end
     self._DownloadCenter:RegisterTaskGroup(taskGroup)
-    self._RegisteredResTaskGroups[resId] = true
+    if self._DownloadCenter:GetGroupById(resId) == taskGroup then
+        self._RegisteredResTaskGroups[resId] = true
+    end
 end
 
 --- 无需下载时，通知所属分包更新完成状态
@@ -1387,24 +1554,29 @@ function XSubPackageAgency:_NotifySubpackageResComplete(resId)
     end
 end
 
---- 卸载后重置下载中心
+--- 卸载或切换批次后重置下载中心
 function XSubPackageAgency:_ResetDownloadCenter()
     if self._DownloadCenter then
         self._DownloadCenter:Clear()
         self._DownloadCenter = nil
-        -- Clear 会清空全部任务组，其他资源也必须重新整理任务和进度。
-        local resItems, subpackageItems = self:GetAllResAndSubpackageItemDic()
-        for resId, resItem in pairs(resItems) do
-            local fileInfos = self._SubIndexInfo[resId]
-            if fileInfos then
-                resItem:ResetDownloadTaskGroup(fileInfos)
-            end
+    end
+    for resId in pairs(self._RegisteredResTaskGroups or {}) do
+        local resItem = self._Model._ResourceDict[resId]
+        if resItem then
+            resItem:ResetDownloadTasks(self._ResIndexInfo[resId])
         end
-        for _, subpackageItem in pairs(subpackageItems) do
-            subpackageItem:InvalidateTaskGroupsCache()
+        local subpackageIds = self._Model:GetSubpackageIdByResId(resId)
+        if subpackageIds then
+            for _, subpackageId in ipairs(subpackageIds) do
+                local subpackageItem = self._Model._SubpackageDict[subpackageId]
+                if subpackageItem then
+                    subpackageItem:InvalidateTaskGroupsCache()
+                end
+            end
         end
     end
     self._RegisteredResTaskGroups = nil
+    self._CanRegisterResTaskGroups = false
 end
 
 function XSubPackageAgency:GetSavePath(fileName)
@@ -1448,7 +1620,7 @@ function XSubPackageAgency:ChangeThread(isSingle)
 
     local count = isSingle and SingleThreadCount or MultiThreadCount
 
-    if isSingle and self._IsDownloading and self._ThreadCount == MultiThreadCount then
+    if isSingle and self._IsSubpackageDownloading and self._ThreadCount == MultiThreadCount then
         XUiManager.TipText("QuitFullDownloadTip")
     end
 
@@ -1461,7 +1633,7 @@ function XSubPackageAgency:ChangeThread(isSingle)
 end
 
 function XSubPackageAgency:IsMultiThread()
-    if not self._IsDownloading then
+    if not self._IsSubpackageDownloading then
         return false
     end
     return self._ThreadCount == MultiThreadCount
@@ -1469,7 +1641,7 @@ end
 
 --正在切换线程数量
 function XSubPackageAgency:IsChangingThread()
-    if not self._IsDownloading then
+    if not self._IsSubpackageDownloading then
         return false
     end
 
@@ -1482,7 +1654,17 @@ end
 function XSubPackageAgency:OnStateChanged(taskGpId, state)
     local item = self._Model:GetResourceItem(taskGpId)
     if item then
-        item:OnStateChanged(state)
+        local wasNotifyingResState = self._IsNotifyingResState
+        self._IsNotifyingResState = true
+        local success, err = pcall(item.OnStateChanged, item, state)
+        self._IsNotifyingResState = wasNotifyingResState
+        if not success then
+            error(err, 0)
+        end
+        if not wasNotifyingResState and self._HasPendingResDownload then
+            self._HasPendingResDownload = false
+            self:DoResDownload()
+        end
     end
 end
 
@@ -1540,52 +1722,115 @@ function XSubPackageAgency:GetHasResIdCheckStoryId(storyId)
 end
 
 function XSubPackageAgency:CheckResDownloadComplete(resId)
+    if not self._IsResolve or not XTool.IsNumberValid(resId) or not self._ResIndexInfo[resId] then
+        return false
+    end
     local resItem = self._Model:GetResourceItem(resId)
-    local flag = resItem:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+    resItem:RefreshDownloadedFilesForCompletionCheck()
+    local flag = resItem:IsStateComplete()
     return flag
 end
 
--- 检查多个StageId对应的ResIdList资源是否下载完毕
+function XSubPackageAgency:CheckResDownloadSatisfied(resId)
+    if not self._IsResolve or not XTool.IsNumberValid(resId) then
+        return false
+    end
+    local resItem = self._Model:GetResourceItem(resId)
+    resItem:RefreshDownloadedFilesForCompletionCheck()
+    local flag = resItem:IsDownloadSatisfied()
+    return flag
+end
+
+--- 按当前平台视频地址反查共享文件的包外Res归属。
+---@param videoId number
+---@param logMissingOwners boolean 条件配置预期包外资源时，记录无归属警告
+---@return number[]|nil resIds
+---@return boolean success
+function XSubPackageAgency:GetVideoResIds(videoId, logMissingOwners)
+    -- 1. 按当前平台获取视频播放地址。
+    local config = CS.XVideoManager.GetVideoConfig(videoId)
+    local url = CS.XUiPc.XUiPcManager.IsPcMode() and config.VideoUrlPc or config.VideoUrl
+
+    -- 2. 通过外部资源表取得物理文件名。
+    local hasFile, fileInfo = CS.XResourceManager.ExternalUrlTable:TryGetValue(url)
+    if not hasFile then
+        XLog.Error("XSubPackageAgency:GetVideoResIds MissingFileKey, url = " .. url)
+        return nil, false
+    end
+
+    -- 3. 包内视频没有包外Res归属，关卡批量检查正常跳过。
+    local resIds = self:GetFileToResIds()[fileInfo.ResourceName]
+    if not resIds and logMissingOwners then
+        XLog.Warning("XSubPackageAgency:GetVideoResIds MissingResOwners, videoId = " .. videoId .. ", url = " .. url .. ", file = " .. fileInfo.ResourceName)
+    end
+    return resIds, true
+end
+
+-- 视频任一所属 Res 满足下载要求即可放行。
+---@param skipMissingOwnersLog boolean|nil 关卡包含包内视频，不记无归属警告
+---@return boolean downloaded
+---@return number[]|nil pendingResIds 未下载视频的归属，反查失败时为空
+function XSubPackageAgency:CheckVideoDownloadComplete(videoId, skipMissingOwnersLog)
+    if not self:IsOpen() then
+        return true
+    end
+    if not self._IsResolve then
+        return false
+    end
+    local resIds, success = self:GetVideoResIds(videoId, not skipMissingOwnersLog)
+    if not success then
+        return false
+    end
+    if not resIds then
+        return true
+    end
+    for _, resId in ipairs(resIds) do
+        if self:CheckResDownloadSatisfied(resId) then
+            return true
+        end
+    end
+    return false, resIds
+end
+
+-- 检查关卡关联视频，任一所属Res满足下载要求即可放行。
 function XSubPackageAgency:CheckStageIdListResIdListDownloadComplete(stageIdList, downloadedCb)
     if (not self:IsOpen()) or XMVCA.XSubPackage:GetDefaultSkipVideoPreloadDownloadTip() then
         if downloadedCb then downloadedCb() end
         return true
     end
+    if not self._IsResolve then
+        return false
+    end
 
-    local allDownloaded = true
-    local resIdSet = {}
-
+    -- 1. 关卡表只提供视频Id，按当前平台运行时反查Res。
+    local videoIdSet = {}
     for _, stageId in ipairs(stageIdList) do
-        local config = self:GetModelStageIdToResIdListConfigByStageId(stageId)
+        local config = self._Model:GetStageVideoDependencyConfigByStageId(stageId)
         if config then
-            for _, resId in ipairs(config.ResIdList) do
-                resIdSet[resId] = true -- 去重
+            for _, videoId in ipairs(config.VideoConfigIds) do
+                videoIdSet[videoId] = true
             end
         end
     end
 
-    -- 过滤无实质下载内容的ResId（总大小<=0，即0b），避免在视频拦截弹窗显示条目并阻塞进关
-    for resId, _ in pairs(resIdSet) do
-        if self:GetResTotalSize(resId) <= 0 then
-            resIdSet[resId] = nil
+    -- 2. 已满足的视频直接放行，只把未满足的视频交给弹窗。
+    local pendingVideoIds = {}
+    for videoId, _ in pairs(videoIdSet) do
+        local videoDownloaded, resIds = self:CheckVideoDownloadComplete(videoId, true)
+        if not videoDownloaded then
+            if not resIds then
+                return false
+            end
+            table.insert(pendingVideoIds, videoId)
         end
     end
 
-    for resId, _ in pairs(resIdSet) do
-        if not self:CheckResDownloadComplete(resId) then
-            allDownloaded = false
-            break
-        end
-    end
-
+    -- 3. 弹窗按视频生成下载条目，任一归属满足即可放行。
+    local allDownloaded = #pendingVideoIds == 0
     if allDownloaded then
         if downloadedCb then downloadedCb() end
     else
-        local resIdList = {}
-        for resId, _ in pairs(resIdSet) do
-            table.insert(resIdList, resId)
-        end
-        XLuaUiManager.Open("UiVideoPreloadDownloadTip", resIdList, downloadedCb)
+        XLuaUiManager.Open("UiVideoPreloadDownloadTip", pendingVideoIds, downloadedCb)
     end
 
     return allDownloaded
@@ -1636,7 +1881,7 @@ function XSubPackageAgency:CheckNecessaryIsReadyDownload()
     for _, subpackageId in ipairs(necessaryIds) do
         local item = self._Model:GetSubpackageItem(subpackageId)
         if item then
-            if item:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING or item:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD then
+            if item:HasDownloadTask() then
                 isReady = true
                 break
             end
@@ -1703,6 +1948,12 @@ function XSubPackageAgency:CheckSubpackage(enterType, param, ignorePopUi)
         return true
     end
 
+    local isChapter = enterType == XFunctionManager.FunctionName.MainLine or enterType == XFunctionManager.FunctionName.ShortStory or enterType == XFunctionManager.FunctionName.ExtralChapter
+    -- 章节主页允许浏览，进入具体章节时再检查当前章资源。
+    if isChapter and param == nil then
+        return true
+    end
+
     -- 2. 收集强Sub选项数据
     local subIds = self._Model:GetAllSubpackageIds(enterType, param)
     local hasStrongSub = false
@@ -1727,12 +1978,41 @@ function XSubPackageAgency:CheckSubpackage(enterType, param, ignorePopUi)
         end
     end
 
-    -- 4. 收集散装涂装Res数据（传入Sub的resIdSet用于去重）
+    -- 4. 收集散装涂装和当前章节Res（传入Sub的resIdSet用于去重）
     local subResIdSet = self:_BuildSubResIdSet(subIds, weakSubIds)
-    local fashionResIds, fashionIsWeak = self:CollectFashionResIds(enterType, subResIdSet)
-    local hasExtraRes = not XTool.IsTableEmpty(fashionResIds)
-    -- 散装强Res视为强选项
-    local hasStrongExtraRes = hasExtraRes and not fashionIsWeak
+    local interceptConfig = self._Model:GetSubpackageInterceptConfig(enterType, param)
+    local isWeakRes = interceptConfig and interceptConfig.IsWeakRes or false
+    local fashionResIds, allFashionResIds = self:CollectFashionResIds(enterType, subResIdSet)
+    local chapterResIds, allChapterResIds
+    if isChapter then
+        chapterResIds, allChapterResIds = {}, {}
+        local resIdSet = {}
+        -- 先展开章节组，再判断完成状态；本章齐全也必须检查关联章节。
+        for _, key in ipairs(self._Model:GetChapterDownloadGroupKeys(enterType, param)) do
+            local functionType = math.floor(key / 10000)
+            local chapterConfigId = key % 10000
+            local resId = self._Model:GetChapterDownloadResId(functionType, chapterConfigId)
+            if not XTool.IsNumberValid(resId) then
+                if IsDebugBuild then
+                    XLog.Error(stringFormat("[章节下载配置错误] 找不到章节ResId, FunctionType=%s ChapterConfigId=%s", functionType, chapterConfigId))
+                end
+            elseif not resIdSet[resId] then
+                resIdSet[resId] = true
+                local isSatisfied = self:CheckResDownloadSatisfied(resId)
+                if not subResIdSet[resId] then
+                    allChapterResIds[#allChapterResIds + 1] = resId
+                    if not isSatisfied then
+                        chapterResIds[#chapterResIds + 1] = resId
+                    end
+                end
+            end
+        end
+    end
+    local hasFashionRes = not XTool.IsTableEmpty(fashionResIds)
+    local hasChapterRes = not XTool.IsTableEmpty(chapterResIds)
+    local hasExtraRes = hasFashionRes or hasChapterRes
+    -- 章节和涂装同属散装Res，强弱都由入口IsWeakRes决定。
+    local hasStrongExtraRes = hasExtraRes and not isWeakRes
 
     -- 5. 判断是否全部完成
     local hasAnyContent = hasStrongSub or hasWeakSub or hasExtraRes
@@ -1745,8 +2025,8 @@ function XSubPackageAgency:CheckSubpackage(enterType, param, ignorePopUi)
         local strSubId = XTool.IsTableEmpty(subIds) and "nil" or table.concat(subIds, ", ")
         local strWeakSubId = XTool.IsTableEmpty(weakSubIds) and "nil" or table.concat(weakSubIds, ", ")
         local strFashionRes = XTool.IsTableEmpty(fashionResIds) and "nil" or table.concat(fashionResIds, ", ")
-        local log = stringFormat("[拦截] 类型:%s 参数:%s 强Sub:%s 弱Sub:%s 散装Res:%s(weak=%s)",
-            enterType, param, strSubId, strWeakSubId, strFashionRes, tostring(fashionIsWeak))
+        local strChapterRes = XTool.IsTableEmpty(chapterResIds) and "nil" or table.concat(chapterResIds, ", ")
+        local log = stringFormat("[拦截] 类型:%s 参数:%s 强Sub:%s 弱Sub:%s 涂装Res:%s(weak=%s) ChapterRes:%s", enterType, param, strSubId, strWeakSubId, strFashionRes, tostring(isWeakRes), strChapterRes)
         XLog.Error(log)
     end
 
@@ -1768,12 +2048,22 @@ function XSubPackageAgency:CheckSubpackage(enterType, param, ignorePopUi)
         hasStrong = hasStrong,
     }
 
-    -- 填充散装Res选项
-    if hasExtraRes then
+    -- 散装选项用 allResIds 展示完整容量和进度，resIds 只保留待下载项。
+    if hasFashionRes then
         table.insert(checkResult.extraResOptions, {
             resType = 1,  -- 涂装Res
             resIds = fashionResIds,
-            isWeak = fashionIsWeak,
+            allResIds = allFashionResIds,
+            isWeak = isWeakRes,
+        })
+    end
+
+    if hasChapterRes then
+        table.insert(checkResult.extraResOptions, {
+            resType = 2,
+            resIds = chapterResIds,
+            allResIds = allChapterResIds,
+            isWeak = isWeakRes,
         })
     end
 
@@ -1863,7 +2153,7 @@ function XSubPackageAgency:DownloadAllByGroup(groupId)
     local template = self._Model:GetGroupTemplate(groupId)
     local subIds = template.SubPackageId
     local downloading = {}
-    for _, subId in pairs(self._SubpackageWaitDnLdQueue) do
+    for _, subId in pairs(self._SubpackageDownloadQueue) do
         downloading[subId] = subId
     end
     local need = {}
@@ -1882,7 +2172,7 @@ function XSubPackageAgency:DownloadAllByGroup(groupId)
         return a < b
     end)
     for _, subId in ipairs(need) do
-        self:AddToDownload(subId, true)
+        self:StartSubpackageDownloadByUser(subId)
     end
     self._IsDownloadGroup = true
 end
@@ -1903,12 +2193,12 @@ function XSubPackageAgency:GetDownloadingTip()
     if not self:IsOpen() then
         return
     end
-    if not self._IsDownloading and not XTool.IsNumberValid(self._CompleteIdCache) then
+    if not self._IsSubpackageDownloading and not XTool.IsNumberValid(self._CompleteIdCache) then
         return
     end
     local id
-    if self._IsDownloading then
-        id = self._DownloadPackageId
+    if self._IsSubpackageDownloading then
+        id = self._DownloadingSubpackageId
         return XUiHelper.GetText("DlcDownloadingItemText", self._Model:GetSubPackageName(id))
     else
         id = self._CompleteIdCache
@@ -1942,16 +2232,14 @@ function XSubPackageAgency:OnExitFight()
     if not self._ErrorSubpackageId then
         return
     end
-    self:ErrorDialog("FileManagerInitFileTableInGameDownloadError", nil, function()
-        self:AddToDownload(self._ErrorSubpackageId, true)
-        self._ErrorSubpackageId = nil
-    end, nil, CsXApplication.GetText("Retry"))
+    self:ShowDownloadErrorDialog(self._ErrorSubpackageId)
+    self._ErrorSubpackageId = nil
 
 end
 
 function XSubPackageAgency:MarkErrorDialogOnFight(subpackageId)
-    self:PauseAll()
     self._ErrorSubpackageId = subpackageId
+    self:PauseAll()
 end
 
 function XSubPackageAgency:DoDownloadError(subpackageId)
@@ -1961,8 +2249,17 @@ function XSubPackageAgency:DoDownloadError(subpackageId)
         return
     end
     self:PauseAll()
+    self:ShowDownloadErrorDialog(subpackageId)
+end
+
+function XSubPackageAgency:ShowDownloadErrorDialog(subpackageId)
+    -- 固定弹窗打开时的选章范围；nil 表示整包，空表表示选章已全部取消。
+    local resIds = self._UserDownloadResIds[subpackageId]
     self:ErrorDialog("FileManagerInitFileTableInGameDownloadError", nil, function()
-        self:AddToDownload(subpackageId, true)
+        if resIds and #resIds == 0 then
+            return
+        end
+        self:StartSubpackageDownloadByUser(subpackageId, resIds)
     end, nil, CsXApplication.GetText("Retry"))
 end
 
@@ -1983,18 +2280,38 @@ function XSubPackageAgency:OnNetworkReachabilityChanged()
     end
 
     local notConnected = CS.XNetworkReachability.IsNotReachable()
-    if notConnected and self._IsDownloading then
-        self:DoDownloadError(self._DownloadPackageId)
+    if notConnected and self._IsSubpackageDownloading then
+        self:DoDownloadError(self._DownloadingSubpackageId)
         return
     end
 
     local isWifi = CS.XNetworkReachability.IsViaLocalArea()
 
     if isWifi then
+        if self._IsUninstalling then return end
+        local mainlineResIds = self._LaunchDlcManager.IsSelectWifiAutoDownloadMainline() and self._Model:GetClientConfigValue("WifiAutoDownloadMainlineResIds") or ""
+        local handledResIds = {}
+        -- 原 Wi-Fi 自动下载按已开启的分组排 Sub；必要资源勾选只控制必要组。
         local groupIds = self._Model:GetGroupIdList()
         for _, groupId in ipairs(groupIds) do
             if self:GetWifiAutoState(groupId) then
                 self:DownloadAllByGroup(groupId)
+                if mainlineResIds ~= "" then
+                    -- 整组下载由上面的 DownloadAllByGroup 负责；这里仅记录本组覆盖的 ResId，供主线查重，不逐个发起下载。
+                    for _, subId in ipairs(self._Model:GetGroupTemplate(groupId).SubPackageId) do
+                        for _, resId in ipairs(self._Model:GetSubpackageTemplate(subId).ResIds) do
+                            handledResIds[resId] = true
+                        end
+                    end
+                end
+            end
+        end
+        -- 当期主线独立按配置排 ResId，仅跳过本轮已选 Sub 覆盖项和列表重复项；未选 Sub 不参与去重。
+        for _, value in ipairs(string.Split(mainlineResIds, "|")) do
+            local resId = tonumber(value)
+            if resId and resId > 0 and resId % 1 == 0 and not handledResIds[resId] then
+                handledResIds[resId] = true
+                self:AddResToDownload(resId)
             end
         end
     else
@@ -2007,24 +2324,11 @@ function XSubPackageAgency:OnLoginSuccess()
     if not self:IsOpen() then
         return
     end
-    --self:RequestSelectSubTask()
-    --已经在下载了，就不用处理了
-    if self._IsDownloading then
-        return
-    end
-    --非wifi环境
+    -- 登录时 Wi-Fi 状态可能没有变化，仍需检查各组的自动下载设置
     if not CS.XNetworkReachability.IsViaLocalArea() then
         return
     end
-    --玩家未选中自动下载
-    if not self._LaunchDlcManager.IsSelectWifiAutoDownload() then
-        return
-    end
-    --开始下载必要资源
-    local subIds = self._Model:GetNecessarySubIds()
-    for _, subId in ipairs(subIds) do
-        self:AddToDownload(subId, true)
-    end
+    self:OnNetworkReachabilityChanged()
 end
 
 function XSubPackageAgency:OnLoginOut()
@@ -2034,9 +2338,13 @@ function XSubPackageAgency:OnLoginOut()
 
     -- 递增版本号，使正在运行的卸载协程失效
     self._UninstallVersion = (self._UninstallVersion or 0) + 1
+    self._UninstallDownloadRequests = nil
     self._IsUninstalling = false
     self._FashionModelFallbackMap = nil
+    self._UserDownloadResIds = {}
+    self._ErrorSubpackageId = nil
     self:PauseAll()
+    self._SubpackageDownloadBuriedSpot = {}
 end
 
 function XSubPackageAgency:OnSingleTaskFinishByUrl(url)
@@ -2050,16 +2358,16 @@ function XSubPackageAgency:OnSingleTaskFinish(eventName, args)
     self:OnSingleTaskFinishByUrl(resourceName)
 end
 
-function XSubPackageAgency:IsPreparePause()
-    return XTool.IsNumberValid(self._PreparePauseSubpackageId)
+function XSubPackageAgency:IsSubpackagePausing()
+    return XTool.IsNumberValid(self._PausingSubpackageId)
 end
 
 --- Res级是否正在异步暂停中
 function XSubPackageAgency:IsResPausing(resId)
     if resId then
-        return self._PreparePauseResId == resId
+        return self._PausingResId == resId
     end
-    return self._PreparePauseResId ~= nil
+    return self._PausingResId ~= nil
 end
 
 --是否为可选资源
@@ -2178,14 +2486,6 @@ function XSubPackageAgency:GetAllResAndSubpackageItemDic()
     return self._Model._ResourceDict, self._Model._SubpackageDict
 end
 
-function XSubPackageAgency:GetModelStageIdToResIdList()
-    return self._Model:GetStageIdToResIdList()
-end
-
-function XSubPackageAgency:GetModelStageIdToResIdListConfigByStageId(stageId)
-    return self._Model:GetStageIdToResIdListConfigByStageId(stageId)
-end
-
 function XSubPackageAgency:SetDefaultSkipVideoPreloadDownloadTip(flag)
     self.DefaultSkipVideoPreloadDownloadTip = flag
 end
@@ -2201,14 +2501,14 @@ end
 --   - FileName | Size | Sha1
 ---------------------------------------------------------
 function XSubPackageAgency:PrintAllSubIndexInfo()
-    local indexInfo = self._SubIndexInfo
+    local indexInfo = self._ResIndexInfo
     if XTool.IsTableEmpty(indexInfo) then
         XLog.Warning("[分包Info][SubIndexInfo] EMPTY")
         return
     end
 
     local lines = {}
-    lines[#lines + 1] = "================ [分包Info _SubIndexInfo数据] BEGIN ================"
+    lines[#lines + 1] = "================ [分包Info _ResIndexInfo数据] BEGIN ================"
 
     for resId, fileDict in pairs(indexInfo) do
         lines[#lines + 1] = string.format("ResId: %s", tostring(resId))
@@ -2258,6 +2558,24 @@ function XSubPackageAgency:PrintAllItemInfo()
     XLog.Warning(resItemString .. subPackageItemString)
 end
 
+-- 沿用80012：固定计划文件大小和首次起点；重试不重算，扩选只补新文件。
+function XSubPackageAgency:InitSubpackageDownloadBuriedSpot(resId)
+    for _, subpackageId in ipairs(self._Model:GetSubpackageIdByResId(resId) or {}) do
+        local buriedSpot = self._SubpackageDownloadBuriedSpot[subpackageId]
+        if not buriedSpot then
+            buriedSpot = { StartTime = os.time(), Size = 0, Files = {} }
+            self._SubpackageDownloadBuriedSpot[subpackageId] = buriedSpot
+        end
+        for _, info in pairs(self._ResIndexInfo[resId]) do
+            local fileName = info[1]
+            if not buriedSpot.Files[fileName] and not self._LaunchDlcManager.IsNameDownloaded(fileName) then
+                buriedSpot.Files[fileName] = true
+                buriedSpot.Size = buriedSpot.Size + info[3]
+            end
+        end
+    end
+end
+
 function XSubPackageAgency:DoRecordSubpackageDoDownload(subpackageId)
     local subpackageItem = self:GetSubpackageItem(subpackageId)
     local dict = {}
@@ -2272,9 +2590,15 @@ function XSubPackageAgency:DoRecordSubpackageComplete(subpackageId)
     if not self._LaunchDlcManager then
         return
     end
+    local buriedSpot = self._SubpackageDownloadBuriedSpot[subpackageId]
+    self._SubpackageDownloadBuriedSpot[subpackageId] = nil
+    local cost = buriedSpot and math.max(0, os.time() - buriedSpot.StartTime) or 0
+    local dict = {
+        speed = cost > 0 and math.floor(buriedSpot.Size / cost) or 0,
+        cost = cost,
+    }
     if self:IsOptional(subpackageId) then
         local subpackageItem = self:GetSubpackageItem(subpackageId)
-        local dict = {}
         dict["subpackage_id"] = subpackageId
         dict["subpackage_totalSize"] = subpackageItem:GetTotalSize()
         dict["document_version"] = CS.XRemoteConfig.DocumentVersion
@@ -2287,7 +2611,6 @@ function XSubPackageAgency:DoRecordSubpackageComplete(subpackageId)
         CS.XRecord.Record(dict, "80034", "SubpackageOptional")
     else
         local stageInfo = XDataCenter.FubenManager.GetStageInfo(CheckStageId)
-        local dict = {}
         dict["document_version"] = CS.XRemoteConfig.DocumentVersion
         dict["app_version"] = CS.XRemoteConfig.ApplicationVersion
         dict["role_id"] = XPlayer.Id
@@ -2320,10 +2643,6 @@ function XSubPackageAgency:DoRecordDownloadError(fileName, fileSize)
     dict["type"] = RES_FILE_TYPE.MATRIX_FILE
 
     CS.XRecord.Record(dict, "80007", "XFileManagerDownloadError")
-end
-
-function XSubPackageAgency:Print(info)
-    CsLog.Debug(info)
 end
 
 --region 涂装分包相关接口
@@ -2397,8 +2716,8 @@ function XSubPackageAgency:GetFashionModelFallback(modelId)
         return nil
     end
 
-    -- 已下载则不需要回退
-    if self:CheckResDownloadComplete(entry.ResId) then
+    -- 满足下载要求就不需要回退
+    if self:CheckResDownloadSatisfied(entry.ResId) then
         return nil
     end
 
@@ -2417,9 +2736,9 @@ function XSubPackageAgency:IsBattleFashionTipDismissed()
     return self._BattleFashionTipDismissedThisLogin
 end
 
---- 检查涂装资源是否已下载
+--- 涂装资源是否满足下载要求，无配置或功能关闭时放行。
 ---@param fashionId number 涂装Id
----@return boolean 是否已下载（无配置或分包未开启时返回true）
+---@return boolean 是否满足下载要求（无配置或分包未开启时返回true）
 function XSubPackageAgency:CheckFashionDownloaded(fashionId)
     if not self:IsOpen() then
         return true
@@ -2428,7 +2747,7 @@ function XSubPackageAgency:CheckFashionDownloaded(fashionId)
     if not XTool.IsNumberValid(resId) then
         return true
     end
-    return self:CheckResDownloadComplete(resId)
+    return self:CheckResDownloadSatisfied(resId)
 end
 
 --- 获取涂装资源大小（格式化字符串）
@@ -2459,6 +2778,10 @@ function XSubPackageAgency:GetAllDownloadPreviewControlConfigs()
     return self._Model:GetAllDownloadPreviewControlConfigs()
 end
 
+function XSubPackageAgency:GetFashionDownloadDetailControl(fashionId)
+    return self._Model:GetFashionDownloadDetailControl(fashionId)
+end
+
 function XSubPackageAgency:GetAllFashionDownloadConfigs()
     return self._Model:GetAllFashionDownloadConfigs()
 end
@@ -2477,6 +2800,156 @@ function XSubPackageAgency:IsSubPackageSkipAutoComplete(subId)
     return self._LaunchDlcManager.IsSubPackageSkipAutoComplete(subId)
 end
 
+--region 章节下载相关接口
+
+function XSubPackageAgency:GetChapterDownloadTabList()
+    local chapterFunctionTypes = {
+        XFunctionManager.FunctionName.MainLine,
+        XFunctionManager.FunctionName.ShortStory,
+        XFunctionManager.FunctionName.ExtralChapter,
+    }
+    local result = {}
+    for _, functionType in ipairs(chapterFunctionTypes) do
+        local config = self._Model:GetChapterDownloadConfig(functionType)
+        if config then
+            result[#result + 1] = config
+        end
+    end
+    return result
+end
+
+function XSubPackageAgency:GetChapterDownloadResId(functionType, chapterConfigId)
+    return self._Model:GetChapterDownloadResId(functionType, chapterConfigId)
+end
+
+function XSubPackageAgency:GetChapterDownloadViewModel(functionType, chapterConfigId)
+    if functionType == XFunctionManager.FunctionName.MainLine
+        or functionType == XFunctionManager.FunctionName.ShortStory then
+        return XMVCA.XMainLine2:GetExhibitionViewModel(chapterConfigId)
+    end
+    if functionType == XFunctionManager.FunctionName.ExtralChapter then
+        return XDataCenter.ExtraChapterManager:ExGetChapterViewModelByMainId(chapterConfigId)
+    end
+end
+
+function XSubPackageAgency:GetChapterDownloadItemList(functionType)
+    local config = self._Model:GetChapterDownloadConfig(functionType)
+    if not config then
+        return nil
+    end
+
+    local result = {}
+    local chapterConfigIds = config.ChapterConfigIds
+    local resIds = config.ResIds
+    for index = 1, math.min(#chapterConfigIds, #resIds) do
+        local chapterConfigId = chapterConfigIds[index]
+        local resId = resIds[index]
+        local viewModel = self:GetChapterDownloadViewModel(functionType, chapterConfigId)
+        if viewModel then
+            local control = self._Model:GetChapterDownloadDetailControl(functionType, chapterConfigId)
+            local name = viewModel:GetName()
+            local extraName = viewModel:GetExtralName()
+            local icon = viewModel:GetIcon()
+            if IsDebugBuild and (string.IsNilOrEmpty(name) or string.IsNilOrEmpty(icon)) then
+                XLog.Error(stringFormat("[章节下载配置错误] 章节展示数据为空, FunctionType=%s ChapterConfigId=%s Name=%s Icon=%s",
+                    tostring(functionType), tostring(chapterConfigId), tostring(name), tostring(icon)))
+            end
+            result[#result + 1] = {
+                FunctionType = functionType,
+                ChapterConfigId = chapterConfigId,
+                ResId = resId,
+                Name = name,
+                ExtraName = extraName,
+                Icon = icon,
+                AutoDownload = control and control.AutoDownload or false,
+                NotShow = control and control.NotShow or false,
+            }
+        elseif IsDebugBuild then
+            XLog.Error(stringFormat("[章节下载配置错误] 无法解析章节ViewModel, FunctionType=%s ChapterConfigId=%s",
+                tostring(functionType), tostring(chapterConfigId)))
+        end
+    end
+    return result
+end
+
+--endregion
+
+--- 用户主动开始下载，允许启动热更继续补全该分包
+---@param subpackageId number
+---@param resIds number[]|nil 为空时下载整个分包
+function XSubPackageAgency:StartSubpackageDownloadByUser(subpackageId, resIds)
+    if self._UninstallDownloadRequests then
+        local requestedResIds = resIds and appendArray({}, resIds)
+        table.insert(self._UninstallDownloadRequests, function() self:StartSubpackageDownloadByUser(subpackageId, requestedResIds) end)
+        return
+    end
+    self._LaunchDlcManager.SetSubPackageSkipAutoComplete(subpackageId, false)
+    if XTool.IsTableEmpty(resIds) then
+        self:AddSubpackageToDownload(subpackageId)
+        return
+    end
+
+    -- 合并同一分包尚未完成的选择，重试时保留前后两批。
+    local requestResIds = {}
+    local resIdSet = {}
+    for _, resId in ipairs(self._UserDownloadResIds[subpackageId] or {}) do
+        local resItem = self._Model:GetResourceItem(resId)
+        if not resItem:IsDownloadSatisfied() then
+            table.insert(requestResIds, resId)
+            resIdSet[resId] = true
+        end
+    end
+    for _, resId in ipairs(resIds) do
+        if not resIdSet[resId] then
+            table.insert(requestResIds, resId)
+            resIdSet[resId] = true
+        end
+    end
+    -- 已有整包下载流程时，保留整包重试范围。
+    if not self._Model:GetSubpackageItem(subpackageId):HasDownloadTask() then
+        self._UserDownloadResIds[subpackageId] = requestResIds
+    end
+    for _, resId in ipairs(resIds) do
+        self:AddResToDownload(resId, true)
+    end
+    self:DoResDownload()
+end
+
+--- 用户主动取消下载，阻止启动热更继续补全该分包
+---@param subpackageId number
+---@param resIds number[]|nil
+function XSubPackageAgency:CancelSubpackageDownloadByUser(subpackageId, resIds)
+    if self._UninstallDownloadRequests then
+        local requestedResIds = resIds and appendArray({}, resIds)
+        table.insert(self._UninstallDownloadRequests, function() self:CancelSubpackageDownloadByUser(subpackageId, requestedResIds) end)
+        return
+    end
+    local item = self._Model:GetSubpackageItem(subpackageId)
+    if item:IsPrepare() then
+        self:ProcessSubpackagePrepare(subpackageId)
+    elseif item:HasDownloadTask() then
+        self:PauseSubpackageDownload(subpackageId)
+    end
+
+    self:PauseResListDownload(resIds)
+    -- 从重试范围移除取消项，避免其他章节失败时将它重新入队。
+    local requestResIds = self._UserDownloadResIds[subpackageId]
+    if requestResIds then
+        local remainingResIds = {}
+        local cancelledResIds = {}
+        for _, resId in ipairs(resIds or requestResIds) do
+            cancelledResIds[resId] = true
+        end
+        for _, resId in ipairs(requestResIds) do
+            if not cancelledResIds[resId] then
+                table.insert(remainingResIds, resId)
+            end
+        end
+        self._UserDownloadResIds[subpackageId] = remainingResIds
+    end
+    self._LaunchDlcManager.SetSubPackageSkipAutoComplete(subpackageId, true)
+end
+
 --- 检查指定resId是否在下载队列或正在下载中
 ---@param resId number
 ---@return boolean
@@ -2484,7 +2957,7 @@ function XSubPackageAgency:IsResInDownloadQueue(resId)
     if self._DownloadingResId == resId then
         return true
     end
-    for _, queueResId in ipairs(self._ResWaitDnLdQueue) do
+    for _, queueResId in ipairs(self._ResDownloadQueue) do
         if queueResId == resId then
             return true
         end
@@ -2496,7 +2969,7 @@ end
 ---@param resId number
 ---@return boolean
 function XSubPackageAgency:IsResWaitingInQueue(resId)
-    for _, queueResId in ipairs(self._ResWaitDnLdQueue) do
+    for _, queueResId in ipairs(self._ResDownloadQueue) do
         if queueResId == resId then
             return true
         end
@@ -2510,61 +2983,48 @@ function XSubPackageAgency:GetSortedSubModeConfigs()
     return self._Model:GetSortedSubModeConfigs()
 end
 
---- 收集玩法关联的散装涂装ResIds
---- 会对比subResIdSet去重：如果散装resId已存在于Sub选项的resIds中，跳过并输出warning
+--- 收集玩法关联的散装涂装，排除已归入Sub选项的Res。
 ---@param enterType number 入口类型（对应FunctionIdFashionRelative的FunctionId）
 ---@param subResIdSet table<number, boolean>|nil Sub选项已包含的resId集合，用于去重
----@return table|nil resIds列表
----@return boolean|nil isWeak 是否弱拦截
+---@return number[]|nil resIds 待下载的Res
+---@return number[]|nil allResIds 选项包含的全部Res
 function XSubPackageAgency:CollectFashionResIds(enterType, subResIdSet)
     if not enterType then
-        return nil, nil
+        return nil
     end
-
-    local resIds = {}
-    local resIdDict = {}
-    local hasStrongConfig = false
 
     -- 收集玩法关联配置（FunctionIdFashionRelative）
     local funcConfig = self._Model:GetFunctionIdFashionRelativeConfig(enterType)
-    if funcConfig then
-        self:_AppendFashionResIds(resIds, resIdDict, funcConfig.FashionIds, funcConfig.IsWeakInterput, subResIdSet)
-        if not funcConfig.IsWeakInterput and not XTool.IsTableEmpty(funcConfig.FashionIds) then
-            hasStrongConfig = true
+    if not funcConfig or XTool.IsTableEmpty(funcConfig.FashionIds) then
+        return nil
+    end
+
+    local resIds = {}
+    local allResIds = {}
+    local resIdDict = {}
+    for _, fashionId in ipairs(funcConfig.FashionIds) do
+        local resId = self:GetFashionResId(fashionId)
+        if XTool.IsNumberValid(resId) then
+            local isSatisfied = self:CheckResDownloadSatisfied(resId)
+            -- 散装resId与Sub选项resId去重
+            if subResIdSet and subResIdSet[resId] then
+                if not isSatisfied then
+                    XLog.Warning(stringFormat("[分包配置警告] 散装涂装resId=%d(fashionId=%d)与Sub选项resId重复，已从散装选项中去除", resId, fashionId))
+                end
+            elseif not resIdDict[resId] then
+                resIdDict[resId] = true
+                table.insert(allResIds, resId)
+                if not isSatisfied then
+                    table.insert(resIds, resId)
+                end
+            end
         end
     end
 
     if XTool.IsTableEmpty(resIds) then
-        return nil, nil
+        return nil
     end
-
-    local finalIsWeak = not hasStrongConfig
-    return resIds, finalIsWeak
-end
-
---- 内部方法：将fashionIds对应的resIds追加到结果列表中（自动去重+Sub去重）
----@param outResIds table 输出的resId列表
----@param outResIdDict table<number, boolean> 已收集的resId字典（用于去重）
----@param fashionIds number[]|nil 待处理的fashionId列表
----@param isWeak boolean 是否弱拦截（本参数仅用于外部判断，此方法内不使用）
----@param subResIdSet table<number, boolean>|nil Sub选项已包含的resId集合
-function XSubPackageAgency:_AppendFashionResIds(outResIds, outResIdDict, fashionIds, isWeak, subResIdSet)
-    if XTool.IsTableEmpty(fashionIds) then
-        return
-    end
-
-    for _, fashionId in ipairs(fashionIds) do
-        local resId = self:GetFashionResId(fashionId)
-        if XTool.IsNumberValid(resId) and not self:CheckResDownloadComplete(resId) then
-            -- 散装resId与Sub选项resId去重
-            if subResIdSet and subResIdSet[resId] then
-                XLog.Warning(stringFormat("[分包配置警告] 散装涂装resId=%d(fashionId=%d)与Sub选项resId重复，已从散装选项中去除", resId, fashionId))
-            elseif not outResIdDict[resId] then
-                outResIdDict[resId] = true
-                table.insert(outResIds, resId)
-            end
-        end
-    end
+    return resIds, allResIds
 end
 
 -- 暂停指定的resId列表（从下载队列移除）
@@ -2580,24 +3040,25 @@ function XSubPackageAgency:PauseResListDownload(resIdList)
 
     -- 情况A：resId在等待队列中，每个resId只移除一个匹配项，保留Sub级入队的副本
     local removedSet = {}
-    for i = #self._ResWaitDnLdQueue, 1, -1 do
-        local queueResId = self._ResWaitDnLdQueue[i]
+    for i = #self._ResDownloadQueue, 1, -1 do
+        local queueResId = self._ResDownloadQueue[i]
         if resIdSet[queueResId] and not removedSet[queueResId] then
             local resItem = self._Model:GetResourceItem(queueResId)
             if resItem then
                 resItem:Pause()
             end
-            table.remove(self._ResWaitDnLdQueue, i)
+            table.remove(self._ResDownloadQueue, i)
             removedSet[queueResId] = true
         end
     end
 
     -- 情况B：resId正在被下载（_DownloadingResId），通过PauseById暂停C#下载
-    -- [修复] 不再立即resItem:Pause()，标记为"正在暂停"，等OnResDownloadRelease有序收尾
+    -- 先设置暂停标记；排队任务的 PauseById 会同步回调完成。
     if resIdSet[self._DownloadingResId] and self._DownloadCenter then
-        self._DownloadCenter:PauseById(self._DownloadingResId)
-        self._PreparePauseResId = self._DownloadingResId
+        local resId = self._DownloadingResId
+        self._PausingResId = resId
         self._PendingResumeResId = nil -- 新的暂停请求清除之前的待恢复
+        self._DownloadCenter:PauseById(resId)
     end
 end
 
@@ -2710,24 +3171,6 @@ end
 
 --endregion
 
---- [F5/F6辅助] 获取Sub的运行时流程状态
----@return number XEnumConst.SUBPACKAGE.FLOW_STATE
-function XSubPackageAgency:GetSubpackageFlowState(subpackageId)
-    local FLOW = XEnumConst.SUBPACKAGE.FLOW_STATE
-    if self._DownloadPackageId == subpackageId then
-        return FLOW.ACTIVE
-    end
-    if self._PreparePauseSubpackageId == subpackageId then
-        return FLOW.PAUSING
-    end
-    for _, queueId in ipairs(self._SubpackageWaitDnLdQueue or {}) do
-        if queueId == subpackageId then
-            return FLOW.QUEUED
-        end
-    end
-    return FLOW.NONE
-end
-
 --- [F5/F6辅助] 检查Sub是否曾被用户激活（持久化标记）
 function XSubPackageAgency:IsSubpackageActivated(subpackageId)
     return self._LaunchDlcManager.IsSubPackageActive(subpackageId)
@@ -2742,8 +3185,8 @@ end
 --- 用于 Main 卡片删除按钮的显隐判定（替代全局 IsDownloading）
 function XSubPackageAgency:IsSubOrResDownloading(subpackageId)
     -- Sub级：正在下载 或 在等待队列中
-    if self._DownloadPackageId == subpackageId then return true end
-    for _, queueId in ipairs(self._SubpackageWaitDnLdQueue or {}) do
+    if self._DownloadingSubpackageId == subpackageId then return true end
+    for _, queueId in ipairs(self._SubpackageDownloadQueue or {}) do
         if queueId == subpackageId then return true end
     end
     -- Res级：只检查当前正在下载的 Res 是否属于该 sub（不依赖 Res 实体状态，避免暂停后残留误判）

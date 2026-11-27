@@ -891,6 +891,19 @@ function XReformModel:SetBalanceSelectCache(stageId, massIds)
     self._SaveUtil:SaveData("BalanceSelectStage" .. stageId, massIds)
 end
 
+-- 一次性：展示一次后清零
+local BALANCE_MASS_UPGRADE_TIP_KEY = "BalanceMassUpgradeTip"
+
+---@return boolean
+function XReformModel:IsBalanceMassUpgradeTip()
+    return self._SaveUtil:GetData(BALANCE_MASS_UPGRADE_TIP_KEY) == true
+end
+
+---@param value boolean
+function XReformModel:SetBalanceMassUpgradeTip(value)
+    self._SaveUtil:SaveData(BALANCE_MASS_UPGRADE_TIP_KEY, value and true or false)
+end
+
 function XReformModel:GetUiCurrentStageId()
     local view = self._ViewModelList
     if view then

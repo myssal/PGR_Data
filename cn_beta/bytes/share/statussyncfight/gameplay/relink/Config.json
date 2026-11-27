@@ -1,26 +1,26 @@
 [
     {
-        "Key": "RebootMaxValue",
+        "Key": "ReviveMaxValue",
         "Type": "float",
-        "Value": 2500
+        "Value": 4000
     },
     {
-        "Key": "RebootSpeed",
+        "Key": "ReviveSpeed",
         "Type": "float",
         "Value": 100
     },
     {
-        "Key": "RebootIncreaseSpeed",
+        "Key": "ReviveIncreaseSpeed",
         "Type": "float",
-        "Value": 50
+        "Value": 100
     },
     {
-        "Key": "RebootDistance",
+        "Key": "ReviveDistance",
         "Type": "float",
         "Value": 5
     },
     {
-        "Key": "RebootPerformancTime",
+        "Key": "RevivePerformancTime",
         "Type": "float",
         "Value": 0.2
     },
@@ -28,5 +28,115 @@
         "Key": "TrainingLevelId",
         "Type": "int",
         "Value": 9012
+    },
+    {
+        "Key": "LevelSwitchWaitTimeout",
+        "Type": "float",
+        "Value": 60
+    },
+    {
+        "Key": "MonsterHpInfoMaxShowDistance",
+        "Type": "float",
+        "Value": 20
+    },
+    {
+        "Key": "MonsterHpInfoFadeDuration",
+        "Type": "float",
+        "Value": 0.3
+    },
+    {
+        "Key": "MonsterHpInfoDelayTime",
+        "Type": "float",
+        "Value": 1
+    },
+    {
+        "Key": "MonsterHpInfoDelayBarTransition",
+        "Type": "float",
+        "Value": 0.5
+    },
+    {
+        "Key": "Wrestle2MaxEnterDistance",
+        "Type": "float",
+        "Value": 18
+    },
+    {
+        "Key": "Wrestle2MaxEnterAngleRange",
+        "Type": "float",
+        "Value": 360
+    },
+    {
+        "Key": "Wrestle2ObstacleCapsuleScale",
+        "Type": "float",
+        "Value": 1.2
+    },
+    {
+        "Key": "Wrestle2CounterQteShowTime",
+        "Type": "float",
+        "Value": 6
+    },
+    {
+        "Key": "RollCircleRadius",
+        "Type": "float",
+        "Value": 100
+    },
+    {
+        "Key": "RollCircleLayerCount",
+        "Type": "int",
+        "Value": 6
+    },
+    {
+        "Key": "Wrestle2ClashBlendLerpTime",
+        "Type": "float",
+        "Value": 2
+    },
+    {
+        "Key": "Wrestle2PunishBossAnimeLayer",
+        "Type": "int",
+        "Value": 2
+    },
+    {
+        "Key": "Wrestle2HitCacheTime",
+        "Type": "float",
+        "Value": 0.2
+    },
+    {
+        "Key": "RollPositionGeneratorType",
+        "Type": "int",
+        "Value": 1
+    },
+    {
+        "Key": "RollGridTopWidth",
+        "Type": "float",
+        "Value": 170
+    },
+    {
+        "Key": "RollGridBottomWidth",
+        "Type": "float",
+        "Value": 70
+    },
+    {
+        "Key": "RollGridHeight",
+        "Type": "float",
+        "Value": 120
+    },
+    {
+        "Key": "RollGridCellSize",
+        "Type": "float",
+        "Value": 7.5
+    },
+    {
+        "Key": "RollGridCandidateLayerCount",
+        "Type": "int",
+        "Value": 4
+    },
+    {
+        "Key": "RollMergeMaxDistance",
+        "Type": "float",
+        "Value": 2
+    },
+    {
+        "Key": "BossHpInfoDelayTime",
+        "Type": "float",
+        "Value": 1
     }
 ]

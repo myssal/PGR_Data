@@ -28,13 +28,12 @@ function XUiGridSkyTowerPerformTask:RefreshText(taskIds)
     for index, taskId in ipairs(taskIds) do
         local grid = self.GridDescList[index]
         if not grid then
-            local ui = index == 1 and self.GridDesc or XUiHelper.Instantiate(self.GridDesc, self.Type1)
-            grid = {}
-            XTool.InitUiObjectByUi(grid, ui)
+            local ui = XUiHelper.Instantiate(self.GridDesc, self.Type1)
+            grid = XTool.InitUiObjectByUi({}, ui)
             self.GridDescList[index] = grid
-            ui.gameObject:SetActiveEx(true)
             grid.TxtTask.requestImage = XMVCA.XSkyTower.RichTextImageCallBack
         end
+        grid.GameObject:SetActiveEx(true)
         self:RefreshDescGrid(grid, taskId)
     end
 end
@@ -86,6 +85,7 @@ function XUiGridSkyTowerPerformTask:RefreshDescGrid(grid, taskId)
         return
     end
     grid.TxtTask.text = self._Control:GetTaskDescWithProgress(taskId)
+    grid.TxtTask:ForcePopulateIcons() --修复多次赋值后图标丢失的问题
     grid.ImgComplete.gameObject:SetActiveEx(self._Control:CheckPerformTaskFinish(taskId))
 end
 

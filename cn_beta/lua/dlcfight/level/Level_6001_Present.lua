@@ -116,6 +116,7 @@ function XLevelScript6001:Init()
     end
     self._proxy:RegisterEvent(EWorldEvent.NpcInteractStart)
     self._proxy:RegisterEvent(EWorldEvent.ActorTrigger)
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
 
     -- 1.5秒后提示引导
     self._proxy:AddTimerTask(1.5, function()
@@ -129,9 +130,9 @@ function XLevelScript6001:Init()
             self._proxy:ShowBigWorldTeach(2004)
         end
     end)
-    self._proxy:SetNpcActive(self._proxy:GetNpcUUID(self._settleNpcPlaceId), false)
+    -- self._proxy:SetNpcActive(self._proxy:GetNpcUUID(self._settleNpcPlaceId), false)
     self:SetMoveLimitActive(false)
-    self._proxy:SetPlayerFirstPersonMode(false)
+    -- self._proxy:SetPlayerFirstPersonMode(false)
     self._proxy:SetSceneObjectActive(self.WinTrigger, true)
     self.WinTriggerNum = true
     self._proxy:ControlSystemFunction(ESystemFunctionType.Map, { true })         --地图不能点击
@@ -145,6 +146,10 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript6001:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.EnterLevel then
+        self._proxy:SetNpcActive(self._proxy:GetNpcUUID(self._settleNpcPlaceId), false)
+        self._proxy:SetPlayerFirstPersonMode(false)
+    end
     if eventType == EWorldEvent.ActorTrigger and eventArgs.TriggerState == ETriggerState.Enter then
         if eventArgs.HostSceneObjectPlaceId == self.SaveBoxPlaceId then
             --保存点
@@ -155,7 +160,7 @@ function XLevelScript6001:HandleEvent(eventType, eventArgs)
             self._rot = self._rot2
         elseif eventArgs.HostSceneObjectPlaceId == self.TransformBoxPlaceId then
             --死区传送回出发点
-            self._proxy:TeleportWithBlackUi(self._proxy:GetLocalPlayerNpcId(), self._StartPos, self._rot)
+            self._proxy:TeleportWithBlackUi(self._proxy:GetLocalPlayerNpcId(), self._StartPos, self._rot, nil)
             self:SetMoveLimitActive(true)
             if self.WinTriggerNum == true then
                 self._proxy:AddTimerTask(2.5, function()

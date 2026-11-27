@@ -5,14 +5,13 @@
 --- 封存时随 Balance 夹一并删除
 local XReformBalanceControl = XClassPartial("XReformBalanceControl")
 
--- ReformBalanceMass / ReformBalanceBond 按整表遍历取用（GetAllConfigByTabKey），用 IntAll 读
+-- ReformBalanceMass / ReformBalanceBond 按整表遍历取用（GetAllConfigByTabKey）
 local TableKey = {
     ReformBalanceAffix       = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.Int,    Identifier = "Id" },
     ReformBalanceAffixGroup  = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.Int,    Identifier = "Id" },
     ReformBalanceBond        = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.IntAll, Identifier = "Id" },
     ReformBalanceCharacter   = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.Int,    Identifier = "CharacterId" },
     ReformBalanceConfig      = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.String, Identifier = "Key" },
-    ReformBalanceMass        = { DirPath = XConfigUtil.DirectoryType.Share, ReadFunc = XConfigUtil.ReadType.Int, Identifier = "Id" },
     ReformBalanceRecommend   = { DirPath = XConfigUtil.DirectoryType.Client, ReadFunc = XConfigUtil.ReadType.Int,   Identifier = "StageId" },
     ReformBalanceTargetGroup = { DirPath = XConfigUtil.DirectoryType.Share,  ReadFunc = XConfigUtil.ReadType.Int,   Identifier = "Id" },
 }
@@ -62,7 +61,7 @@ end
 
 ---@return XTableReformBalanceMass
 function XReformBalanceControl:GetBalanceMass(id, notips)
-    return self:GetConfigByTabKeyAndIdKey(TableKey.ReformBalanceMass, id, notips)
+    return self:GetAgency():GetBalanceMassCfg(id, notips)
 end
 
 ---@param stageId number

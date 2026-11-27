@@ -1,5 +1,6 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 local XUiGridSkyTowerMenu = require("XUi/XUiSkyTower/XUiGrid/XUiGridSkyTowerMenu")
+local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
 
 ---@class XUiSkyTowerMenu : XLuaUi 图鉴
 ---@field PanelGroup XUiButtonGroup
@@ -8,6 +9,7 @@ local XUiSkyTowerMenu = XLuaUiManager.Register(XLuaUi, "UiSkyTowerMenu")
 
 local DefaultTabId = 1 --默认选中页签
 local MenuTabType = XMVCA.XSkyTower.MenuTabType
+local GridEnableInterval = 50 -- 毫秒
 
 local XUiPanelSkyTowerBubbleIngredient = require("XUi/XUiSkyTower/XUiPanel/XUiPanelSkyTowerBubbleIngredient")
 
@@ -19,12 +21,16 @@ end
 function XUiSkyTowerMenu:OnStart(tabId, defaultParam)
     self.DefaultTabId = tabId or DefaultTabId
     self.DefaultParam = defaultParam
-    self.PanelGroup:SelectIndex(self.DefaultTabId)
 end
 
 function XUiSkyTowerMenu:OnEnable()
     self.Super.OnEnable(self)
-    self:UpdateView()
+    self:UpdateView(true)
+end
+
+function XUiSkyTowerMenu:OnDisable()
+    self._PlayGridEnable = nil
+    self:ResetMenuGridEnable()
 end
 
 function XUiSkyTowerMenu:Close()
@@ -32,8 +38,13 @@ function XUiSkyTowerMenu:Close()
     self.Super.Close(self)
 end
 
-function XUiSkyTowerMenu:UpdateView()
+function XUiSkyTowerMenu:UpdateView(isPlayGridEnable)
     self:UpdateTab()
+    if self.TabIndex then
+        self:SetupDynamicTab(isPlayGridEnable)
+    else
+        self:InitView()
+    end
 end
 
 --红点
@@ -46,6 +57,8 @@ function XUiSkyTowerMenu:UpdateTab()
 end
 
 function XUiSkyTowerMenu:InitUi()
+    ---@type XUiStaggerInvoker
+    self.MenuStaggerInvoker = XUiStaggerInvoker.New(self, GridEnableInterval)
     ---@type table<number,XUiComponent.XUiButton>
     self.TabList = {
         [MenuTabType.Perform] = self.BtnStory,
@@ -114,17 +127,19 @@ function XUiSkyTowerMenu:OnSelectTab(tabIndex)
         self:CloseIngredientBubble()
     end
     self:PlayAnimation("QieHuan")
-    self:SetupDynamicTab()
+    self:SetupDynamicTab(true)
 end
 
-function XUiSkyTowerMenu:SetupDynamicTab()
+function XUiSkyTowerMenu:SetupDynamicTab(isPlayGridEnable)
+    self:ResetMenuGridEnable()
+    self._PlayGridEnable = isPlayGridEnable
     local isPerform = self.TabIndex == MenuTabType.Perform
     local isIndent = self.TabIndex == MenuTabType.Indent
     local isMenu = self.TabIndex == MenuTabType.Food
-    self.PanelStory.gameObject:SetActiveEx(isPerform)
-    self.PanelIndent.gameObject:SetActiveEx(isIndent)
-    self.PanelFoodList.gameObject:SetActiveEx(isMenu)
     self.DataList = self:GetTabDatas(self.TabIndex)
+    if XTool.IsTableEmpty(self.DataList) then
+        self._PlayGridEnable = nil
+    end
 
     local dynamic
     if isPerform then
@@ -137,7 +152,11 @@ function XUiSkyTowerMenu:SetupDynamicTab()
         dynamic = self.DynamicFoodTable
     end
 
+    self.CurrentDynamicTable = dynamic
     dynamic:SetDataSource(self.DataList)
+    self.PanelStory.gameObject:SetActiveEx(isPerform)
+    self.PanelIndent.gameObject:SetActiveEx(isIndent)
+    self.PanelFoodList.gameObject:SetActiveEx(isMenu)
     local startIndex = 1
     if self.DefaultParam then
         startIndex = self:GetGridIndex(self.DefaultParam)
@@ -147,6 +166,9 @@ function XUiSkyTowerMenu:SetupDynamicTab()
 end
 
 function XUiSkyTowerMenu:OnFoodTableEvent(evt, index, grid)
+    if self.TabIndex ~= MenuTabType.Food then
+        return
+    end
     if evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         grid:RefreshFood(self.DataList[index])
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
@@ -163,30 +185,68 @@ function XUiSkyTowerMenu:OnFoodTableEvent(evt, index, grid)
             self.PanelBubbleRight:Show(grid.Transform, self.DataList[index], isLeft)
         end
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self:PlayMenuGridEnable(self.DynamicFoodTable)
         self:PlaySelectTip(self.DynamicFoodTable)
         self.DefaultParam = nil
     end
 end
 
 function XUiSkyTowerMenu:OnMessageTableEvent(evt, index, grid)
+    if self.TabIndex ~= MenuTabType.Indent then
+        return
+    end
     if evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         grid:RefreshIndent(self.DataList[index])
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
         self:OnClickPerform(grid)
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self:PlayMenuGridEnable(self.DynamicIndentTable)
         self:PlaySelectTip(self.DynamicIndentTable)
         self.DefaultParam = nil
     end
 end
 
 function XUiSkyTowerMenu:OnStoryTableEvent(evt, index, grid)
+    if self.TabIndex ~= MenuTabType.Perform then
+        return
+    end
     if evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         grid:RefreshPerform(self.DataList[index])
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
         self:OnClickPerform(grid)
     elseif evt == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self:PlayMenuGridEnable(self.DynamicStoryTable)
         self:PlaySelectTip(self.DynamicStoryTable)
         self.DefaultParam = nil
+    end
+end
+
+function XUiSkyTowerMenu:PlayMenuGridEnable(dynamic)
+    if not self._PlayGridEnable then
+        return
+    end
+    self._PlayGridEnable = nil
+    local grids = {}
+    for _, grid in pairs(dynamic:GetGrids()) do
+        grids[#grids + 1] = grid
+    end
+    if self.TabIndex == MenuTabType.Perform then
+        table.sort(grids, function(a, b)
+            return a.Index < b.Index
+        end)
+        self.MenuStaggerInvoker:Play(grids)
+    else
+        self.MenuStaggerInvoker:PlayPositions(grids, XUiStaggerInvoker.OrderMode.Diagonal)
+    end
+end
+
+function XUiSkyTowerMenu:ResetMenuGridEnable()
+    self.MenuStaggerInvoker:Reset()
+    if not self.CurrentDynamicTable then
+        return
+    end
+    for _, grid in pairs(self.CurrentDynamicTable:GetGrids()) do
+        grid:ResetGridEnableAnimation()
     end
 end
 

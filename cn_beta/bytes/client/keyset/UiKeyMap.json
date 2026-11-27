@@ -652,6 +652,31 @@
         ]
     },
     {
+        "UiName": "UiHaru2ExplorationControl",
+        "BtnName": [
+            "ButtonChange",
+            "ButtonScan",
+            "ButtonJump",
+            "BtnTeach",
+            "BtnThird",
+            "BtnQuitDoor2",
+            "BtnFirst",
+            "BtnQuit",
+            "ButtonAim"
+        ],
+        "DefaultKeyMapIds": [
+            11016,
+            11024,
+            11558,
+            11512,
+            11548,
+            11501,
+            11548,
+            11501,
+            11037
+        ]
+    },
+    {
         "UiName": "UiSkyGardenCombat",
         "InputMapSectionId": 115,
         "BtnName": [
@@ -1383,6 +1408,15 @@
         ]
     },
     {
+        "UiName": "UiHaru2ReviewDialogue",
+        "BtnName": [
+            "UiHaru2BtnTanchuangCloseWhite"
+        ],
+        "DefaultKeyMapIds": [
+            11501
+        ]
+    },
+    {
         "UiName": "UiBigWorldNarrative",
         "BtnName": [
             "UiBigWorldBtnTanchuangCloseWhite"
@@ -1417,9 +1451,11 @@
             "EnergyR6Luxiya(Clone)",
             "EnergyR5Bianka1(Clone)",
             "EnergyR5Bianka2(Clone)",
-            "EnergyR3Buouxiong(Clone)"
+            "EnergyR3Buouxiong(Clone)",
+            "EnergyR3Chaos3(Clone)"
         ],
         "DefaultKeyMapIds": [
+            104,
             104,
             104,
             104,
@@ -1554,7 +1590,9 @@
             "BtnSkill2",
             "BtnSkill3",
             "ButtonExit",
-            "BtnSkill4"
+            "BtnSkill4",
+            "ButtonFocusNor",
+            "ButtonFocusLunpan"
         ],
         "DefaultKeyMapIds": [
             16024,
@@ -1566,7 +1604,20 @@
             16015,
             16016,
             16025,
-            16017
+            16017,
+            16024,
+            16024
+        ]
+    },
+    {
+        "UiName": "UiFightDlcRelinkStageInfo",
+        "BtnName": [
+            "PcDpsKeyTip",
+            "PadDpsKeyTip"
+        ],
+        "DefaultKeyMapIds": [
+            16038,
+            16037
         ]
     },
     {
@@ -1582,11 +1633,17 @@
         "UiName": "UiFightDlcRelinkExtraControl",
         "BtnName": [
             "BtnQTE2",
-            "BtnQTE1"
+            "BtnQTE1",
+            "BtnWrestle2ActiveQte",
+            "BtnWrestle2Clash",
+            "BtnWrestle2CounterQte"
         ],
         "DefaultKeyMapIds": [
             16028,
-            16029
+            16029,
+            16039,
+            16040,
+            16041
         ]
     },
     {
@@ -1612,10 +1669,14 @@
     {
         "UiName": "UiFightDlcCommonMenu",
         "BtnName": [
-            "ButtonExit"
+            "ButtonExit",
+            "PcDpsToggleKeyTip",
+            "PadDpsToggleKeyTip"
         ],
         "DefaultKeyMapIds": [
-            16025
+            16025,
+            16035,
+            16037
         ]
     },
     {

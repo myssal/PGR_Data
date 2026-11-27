@@ -110,6 +110,30 @@ function XAnniversaryPreHeatingAgency:OpenMainUi()
     return true
 end
 
+-- 获取当前活动的已查看进度，按Group中的子页签数量统计
+---@return number readCount
+---@return number totalCount
+function XAnniversaryPreHeatingAgency:GetActivityReadProgress()
+    local activityId = self._Model:GetActivityId()
+    if not XTool.IsNumberValid(activityId) or not self:GetActivityConfigById(activityId, true) then
+        return 0, 0
+    end
+
+    local readCount = 0
+    local totalCount = 0
+    local groupConfigs = self:GetGroupConfigsByActivityId(activityId)
+    for _, groupConfig in ipairs(groupConfigs) do
+        for _, contentId in ipairs(groupConfig.ContentIds) do
+            totalCount = totalCount + 1
+            if self._Model:IsContentRead(groupConfig.Id, contentId) then
+                readCount = readCount + 1
+            end
+        end
+    end
+
+    return readCount, totalCount
+end
+
 -- 活动入口红点
 function XAnniversaryPreHeatingAgency:CheckEntranceRedPoint()
     local activityId = self._Model:GetActivityId()

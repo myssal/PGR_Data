@@ -11,9 +11,7 @@ function XSkill_1055021:ScriptInit(isGainControl)
     self._attribType49 = 49
     self._attribTarget1000 = 1000
     self._attribPermyriadBase = 1000
-    -- 只允许地面释放，2 表示地面。
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
+    -- 只允许地面释放。
     -- 当前动作是 core1 时，需要额外检查技能时间类型 14。
     self._core1Id = 1055020
     self._requiredActionTimingType = 14
@@ -31,11 +29,7 @@ function XSkill_1055021:IsAttribMatched()
 end
 
 function XSkill_1055021:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055021:IsCurrentCore1Action()

@@ -67,6 +67,11 @@ function XConnectingLineModel:ResetAll()
 end
 
 ----------public start----------
+---@return number
+function XConnectingLineModel:GetActivityId()
+    return self._ActivityId
+end
+
 ---XConnectingLineData
 function XConnectingLineModel:SetDataFromServer(data, sendEvent)
     if self._ActivityId ~= data.ActivityId then
@@ -127,6 +132,11 @@ function XConnectingLineModel:InitStage()
             return a.Id < b.Id
         end)
     end
+end
+
+---@return XTable.XTableConnectingLineStage[]
+function XConnectingLineModel:GetStageList()
+    return self._StageList
 end
 
 function XConnectingLineModel:UpdateGameInfo()

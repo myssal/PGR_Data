@@ -32,6 +32,9 @@ function XUiPanelSkyTowerCommonArea:OnUpdateLoopFloor(floorId)
         return
     end
     local room = self._Control:GetRoom(floorId)
+    if not room then
+        return
+    end
     local grid = self._Grids[floorId]
     if grid then
         if self:IsInScreen(grid.Transform) then

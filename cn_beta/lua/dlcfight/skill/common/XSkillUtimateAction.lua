@@ -10,12 +10,6 @@ function XSkillUtimateAction:Init() --初始化
     self.ScriptName = "XSkillUtimateAction"
 end
 
-
-function XSkillUtimateAction:Update(dt)
-    Base.Update(self, dt)
-end
-
-
 function XSkillUtimateAction:TryCastStartAction()
     local nextAction = self.Template.ActionList1[1]
     if (nextAction == nil) then

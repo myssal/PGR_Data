@@ -690,6 +690,28 @@ function XArenaAgency:GetActivityRemainTimeStr()
     return timeText
 end
 
+---活动中心：当前阶段剩余秒数（周期活动时间胶囊用）
+---口径与 GetActivityRemainTimeStr 一致：取下一阶段时间，Over 态取 StopResetTime 区间
+---@return number
+function XArenaAgency:ExGetActivityRemainSeconds()
+    if not self._Model:CheckHasActivityData() then return 0 end
+    local activityData = self._Model:GetActivityData()
+    local remainTime = activityData:GetNextStatusTime() - XTime.GetServerNowTimestamp()
+
+    if activityData:GetStatus() == XEnumConst.Arena.ActivityStatus.Over then
+        local stopResetTime = activityData:GetStopResetTime()
+        if stopResetTime and XTool.IsNumberValid(stopResetTime.EndTime)
+            and XTool.IsNumberValid(stopResetTime.StartTime) then
+            local nowTime = XTime.GetServerNowTimestamp()
+            if nowTime >= stopResetTime.StartTime and nowTime <= stopResetTime.EndTime then
+                remainTime = stopResetTime.EndTime - nowTime
+            end
+        end
+    end
+
+    return remainTime
+end
+
 function XArenaAgency:SetIsRefreshMainPage(isRefresh)
     self._Model:SetIsRefreshMainPage(isRefresh)
 end
@@ -845,5 +867,90 @@ end
 function XArenaAgency:GetDebugWinData()
     return self._DebugWinData
 end
+
+-- region ActivityCenter 跨模块 Ex 方法（活动中心经 XMVCA.XArena:Ex* 调用，不碰 Control 不触发 ref 检查）
+
+---活动中心数据源：战斗期取小队成员缓存，非战斗期取上期战绩缓存
+---@return XArenaGroupDataBase|nil
+function XArenaAgency:_GetActivityCenterGroupData()
+    if self._Model:CheckHasGroupMemberCache() then
+        return self._Model:GetArenaGroupMemberCache()
+    end
+    if self._Model:CheckHasScoreQueryCache() then
+        return self._Model:GetArenaScoreQueryCache()
+    end
+    return nil
+end
+
+---聚合自身排名信息（供活动中心 PanelRankDetail）
+---@return table|nil {Rank,Point,RegionType,ArenaLevel,ChallengeId,Name}；数据未就绪返回 nil
+function XArenaAgency:ExGetSelfRankInfo()
+    local groupData = self:_GetActivityCenterGroupData()
+    if not groupData then return nil end
+    local playerData = groupData:GetSelfGroupPlayerData()
+    local rank = groupData:GetSelfRank()
+    local regionType = self._Model:GetRegionTypeByPlayerDataAndRank(playerData, rank)
+    return {
+        Rank = rank,
+        Point = playerData and playerData:GetPoint() or 0,
+        RegionType = regionType,
+        ArenaLevel = groupData:GetArenaLevel(),
+        ChallengeId = groupData:GetChallengeId(),
+        Name = playerData and XDataCenter.SocialManager.GetPlayerRemark(playerData:GetId(), playerData:GetName()) or "",
+    }
+end
+
+---区间文本
+---@param regionType number XEnumConst.Arena.RegionType
+---@return string
+function XArenaAgency:ExGetRankRegionText(regionType)
+    return self._Model:GetRankRegionText(regionType)
+end
+
+---当前区间核心奖励 TemplateId（商店气泡用；0=无配置或数据未就绪）
+---@return number
+function XArenaAgency:ExGetCurrentChallengeCoreRewardTplId()
+    local groupData = self:_GetActivityCenterGroupData()
+    if not groupData then return 0 end
+    local playerData = groupData:GetSelfGroupPlayerData()
+    local rank = groupData:GetSelfRank()
+    local regionType = self._Model:GetRegionTypeByPlayerDataAndRank(playerData, rank)
+    local reward = self._Model:GetCurrentChallengeRewardByRegionType(regionType)
+    return reward and reward.TemplateId or 0
+end
+
+---段位赛名称（已报名且有数据时）
+---@return string
+function XArenaAgency:ExGetChallengeName()
+    if not self._Model:CheckHasActivityData() then return "" end
+    local activityData = self._Model:GetActivityData()
+    if not activityData then return "" end
+    local challengeId = activityData:GetChallengeId()
+    return self._Model:GetChallengeAreaNameByChallengeId(challengeId)
+end
+
+---触发小队数据请求（活动中心切入时按需；战斗期/非战斗期自动分流，Model 内部 10s 节流+缓存命中直接 callback）
+---战斗期 GroupMember 数据要求已报名（未报名服务端回 ArenaActivityPlayerIsNotJoin），
+---与 UiArenaNew 正门一致：先报名（已报名时 Model 同步回调 true，不发 RPC），再拉小队数据
+---@param callback fun(groupData:table|nil, success:boolean)|nil
+function XArenaAgency:ExRequestGroupMember(callback)
+    if not self._Model:CheckHasActivityData() then
+        if callback then callback() end
+        return
+    end
+    if self:GetActivityStatus() == XEnumConst.Arena.ActivityStatus.Fight then
+        self._Model:JoinActivityRequest(function(success)
+            if not success then
+                if callback then callback(nil, false) end
+                return
+            end
+            self._Model:GroupMemberRequest(callback)
+        end)
+    else
+        self._Model:ScoreQueryRequest(callback)
+    end
+end
+
+-- endregion
 
 return XArenaAgency

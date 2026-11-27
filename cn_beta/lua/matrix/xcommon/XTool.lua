@@ -41,40 +41,23 @@ XTool.GenTexture2DReleaseManually = function(width, height, textureFormat, mipCh
     return tex
 end
 
--- region 下载器测试
+-- region 下载器
 
--- 下载器测试
 XTool.CreateDownloadManager = function()
-    if CS.XRemoteConfig.IsHaruDownloader then
-        local downloader = CS.XHaruDownloader.XDownloadManager()
-        downloader:Init()
-        return downloader
-    else
-        return CS.XMTDownloadCenter()
-    end
+    local downloader = CS.XHaruDownloader.XDownloadManager()
+    downloader:Init()
+    return downloader
 end
 
--- 下载器测试任务组
-XTool.CreateDownloadTaskGroup = function(groupId, skipClientCdns)
-    if CS.XRemoteConfig.IsHaruDownloader then
-        return CS.XHaruDownloader.XDownloadTaskGroup(groupId)
-    else
-        local taskGroup = CS.XMTDownloadTaskGroup(groupId)
-        taskGroup:SetClientCDNsSkip(skipClientCdns or false)
-        return taskGroup
-    end
+XTool.CreateDownloadTaskGroup = function(groupId)
+    return CS.XHaruDownloader.XDownloadTaskGroup(groupId)
 end
 
--- 下载器测试状态
 XTool.GetDownloadStateEnum = function()
-    if CS.XRemoteConfig.IsHaruDownloader then
-        return CS.XHaruDownloader.XDownloadTaskGroupState
-    else
-        return CS.XMTDownloadTaskGroupState
-    end
+    return CS.XHaruDownloader.XDownloadTaskGroupState
 end
 
--- endregion 下载器测试
+-- endregion 下载器
 
 XTool.UObjIsNil = function(uobj)
     return uobj == nil or not uobj:Exist()
@@ -308,12 +291,13 @@ XTool.GetExtension = function(path)
 end
 
 XTool.GetTableCount = function(list)
-    if XMain.IsEditorDebug then
-        XLog.Warning("Hash表可以更换为table.size接口，换取更高性能")
-    end
     if type(list) ~= "table" then
         return 0
     end
+    --if XMain.IsEditorDebug then
+    --    --Editor 运行到7.2版本，没问题直接替换掉
+    --    return table.size(list)
+    --end
 
     local count = 0
     for _, _ in pairs(list) do
@@ -1359,18 +1343,18 @@ function XTool.DebugIsShowItemIdOnUi()
     if not XMain.IsWindowsEditor then
         return false
     end
-    local value = CS.UnityEngine.PlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
+    local value = HaruPlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
     return value ~= 0
 end
 
 function XTool.DebugInverseShowItemIdOnUi()
-    local value = CS.UnityEngine.PlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
+    local value = HaruPlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
     if value == 0 then
         value = 1
     else
         value = 0
     end
-    return CS.UnityEngine.PlayerPrefs.SetInt("DebugIsShowItemIdOnUi", value)
+    return HaruPlayerPrefs.SetInt("DebugIsShowItemIdOnUi", value)
 end
 
 function XTool.Shuffle(list)

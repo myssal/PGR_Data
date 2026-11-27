@@ -138,6 +138,11 @@ XFunctionCommunicationManagerCreator = function()
 
     -- 播放生日剧情动画
     function XFunctionCommunicationManager.ShowBirthdayStory()
+        -- 提审屏蔽
+        if XUiManager.IsHideFunc then
+            return false
+        end
+        
         return XMVCA.XBirthdayPlot:PlayBirthdayStory()
     end
 
@@ -168,12 +173,12 @@ XFunctionCommunicationManagerCreator = function()
 
     function XFunctionCommunicationManager.SetFestivalCommunicationTrigger(type)
         local key = string.format("%s%s%d", tostring(XPlayer.Id), "_FestivalCommunicationTrigger_", type)
-        CS.UnityEngine.PlayerPrefs.SetInt(key, 1)
+        HaruPlayerPrefs.SetInt(key, 1)
     end
 
     function XFunctionCommunicationManager.GetFestivalCommunicationTrigger(type)
         local key = string.format("%s%s%d", tostring(XPlayer.Id), "_FestivalCommunicationTrigger_", type)
-        local result = CS.UnityEngine.PlayerPrefs.GetInt(key, 0)
+        local result = HaruPlayerPrefs.GetInt(key, 0)
         return result
     end
 

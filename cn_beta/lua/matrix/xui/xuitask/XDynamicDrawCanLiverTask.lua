@@ -31,6 +31,10 @@ function XDynamicDrawCanLiverTask:SetIsUpdateWeeklyTime(flag)
     self.IsUpdateWeeklyTime = flag
 end
 
+function XDynamicDrawCanLiverTask:SetIsUpdateRegressionTime(flag)
+    self.IsUpdateRegressionTime = flag
+end
+
 function XDynamicDrawCanLiverTask:ResetData(data)
     if not data then
         self.GameObject:SetActiveEx(false)
@@ -76,6 +80,7 @@ function XDynamicDrawCanLiverTask:ResetData(data)
     self.TxtTaskName.text = config.Title
     self.TxtTaskDescribe.text = XUiHelper.ReplaceTextNewLine(config.Desc)
     self.TxtSubTypeTip.text = config.Suffix or ""
+    self.RootUi:HideTaskItemType(self)
     --self.RootUi:SetUiSprite(self.RImgTaskType, config.Icon)
     if self.RImgTaskType then
         self.RImgTaskType:SetRawImage(config.Icon)
@@ -134,6 +139,12 @@ function XDynamicDrawCanLiverTask:UpdateTimes()
         return
     end
 
+    -- 回归注入的勤务任务：倒计时跟随回归活动结束时间（而非 Task.tab 的 EndTime）
+    if self.IsUpdateRegressionTime then
+        self:UpdateRegressionTime()
+        return
+    end
+
     local isShowPanelTime = self.Data.State ~= XDataCenter.TaskManager.TaskState.Finish and not self.Data.ReceiveAll
     if self.PanelTime and self.TxtTime then
         self.PanelTime.gameObject:SetActiveEx(isShowPanelTime)
@@ -147,6 +158,18 @@ function XDynamicDrawCanLiverTask:UpdateTimes()
             self.TxtTime.text = text
             return
         end
+    end
+end
+
+--- 回归勤务任务的倒计时：显示距回归活动结束的剩余时间
+function XDynamicDrawCanLiverTask:UpdateRegressionTime()
+    self.PanelTime.gameObject:SetActive(true)
+
+    local leftSeconds = XMVCA.XRegression4:GetLeftSeconds()
+    if leftSeconds > 0 then
+        self.TxtTime.text = CS.XTextManager.GetText("Residue") .. XUiHelper.GetTime(leftSeconds, XUiHelper.TimeFormatType.ACTIVITY)
+    else
+        self.PanelTime.gameObject:SetActiveEx(false)
     end
 end
 
@@ -403,7 +426,7 @@ function XDynamicDrawCanLiverTask:UpdateProgress(data)
             self.ImgProgress.fillAmount = pair.Value / result
             pair.Value = (pair.Value >= result) and result or pair.Value
             if self.TxtTaskNumQian then
-                self.TxtTaskNumQian.text = pair.Value .. "/" .. result
+                self.TxtTaskNumQian.text = string.format("<color=#0D70BC>%s</color>/%s", pair.Value, result)
             end
         end)
     else

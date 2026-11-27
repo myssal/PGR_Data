@@ -50,9 +50,6 @@ function XUiEquipDetailChildV2P6:OnStart(equipId, isPreview, characterId, forceS
     end
     self:RegisterHelpBtn()
 
-    if not XDataCenter.VoteManager.IsInit() then
-        XDataCenter.VoteManager.GetVoteGroupListRequest()
-    end
 end
 
 function XUiEquipDetailChildV2P6:OnEnable()

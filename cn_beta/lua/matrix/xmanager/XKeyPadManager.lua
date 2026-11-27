@@ -441,8 +441,8 @@ function XKeyPadManager.IsOpenUiFightCustomRed()
     end
     
     -- 检查C#层的旧PlayerPrefs数据（兼容迁移）
-    if CS.UnityEngine.PlayerPrefs.HasKey("IsOpenUiFightCustomRed") then
-        local value = CS.UnityEngine.PlayerPrefs.GetInt("IsOpenUiFightCustomRed", 0)
+    if HaruPlayerPrefs.HasKey("IsOpenUiFightCustomRed") then
+        local value = HaruPlayerPrefs.GetInt("IsOpenUiFightCustomRed", 0)
         if value ~= 0 then
             return true
         end

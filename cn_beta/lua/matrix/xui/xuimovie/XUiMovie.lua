@@ -226,13 +226,13 @@ function XUiMovie:OnInitScene()
 end
 
 function XUiMovie:AddListener()
-    self.BtnSkip.CallBack = function() self:OnClickBtnSkip() end
+    self:RegisterClickEvent(self.BtnSkip, self.OnClickBtnSkip)
     self.BtnReview.CallBack = function() self:OnClickBtnReview() end
     self.BtnAuto.CallBack = function() self:OnClickBtnAuto() end
     self.BtnAutoing.CallBack = function() self:OnClickBtnAutoing() end
     self.BtnTurn.CallBack = function() self:OnClickBtnTurn() end
     self.BtnHide.CallBack = function() self:OnClickBtnHide() end
-    self.BtnScreenSpeed.CallBack = function() self:OnClickBtnScreenSpeed() end
+    XUiHelper.RegisterClickEvent(self, self.BtnScreenSpeed, self.OnClickBtnScreenSpeed)
     self.PanelMaskInputHandler:AddPointerClickListener(handler(self, self.OnClickBtnPause))
     self.PanelHideMaskInputHandler:AddPointerClickListener(handler(self, self.OnClickHideMask))
     self.TxtWords.onClick = function() self:OnBtnNextClick() end
@@ -240,7 +240,7 @@ function XUiMovie:AddListener()
     self.BtnNextInputHandler:AddPointerClickListener(function() self:OnBtnNextClick() end)
     self.BtnNextInputHandler:AddPressListener(function(pressTime) self:OnBtnNextPress(pressTime) end)
     self.BtnNextInputHandler:AddPointerUpListener(function() self:OnBtnNextPointerUp() end)
-    self.BtnBookmark.CallBack = function() self:OnBtnBookmarkClick() end
+    self:RegisterClickEvent(self.BtnBookmark, self.OnBtnBookmarkClick)
 end
 
 function XUiMovie:OnClickBtnSkip()
@@ -881,7 +881,6 @@ end
 --region BtnBookmark
 -- 点击书签按钮
 function XUiMovie:OnBtnBookmarkClick()
-    if self:_TryConsumeHide() then return end
     if self.IsVideoPlaying then
         return
     end

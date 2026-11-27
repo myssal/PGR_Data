@@ -4,6 +4,8 @@ local XUiGridSkyTowerStorage = XClass(XUiNode, "XUiGridSkyTowerStorage")
 
 ---@param data XSkyTowerStorageInfoProtocol
 function XUiGridSkyTowerStorage:SetData(data)
+    self._ProductId = data.ProductId
+    self._ProductType = data.ProductType
     if data.ProductType == XMVCA.XSkyTower.ProductType.Ingredient then
         self.RImgIcon:SetRawImage(self._Control:GetIngredientIcon(data.ProductId))
     elseif data.ProductType == XMVCA.XSkyTower.ProductType.Food then
@@ -15,8 +17,10 @@ function XUiGridSkyTowerStorage:SetData(data)
 end
 
 ---@param data { WorkType:number, ProductId:number }
----@param state table|nil 主界面已计算的数量、容量与涨跌趋势
+---@param state table|nil 主界面已计算的库存数量、容量与涨跌趋势
 function XUiGridSkyTowerStorage:Refresh(data, groupId, state)
+    self._ProductId = data.ProductId
+    self._ProductType = self._Control:GetProductTypeByWorkType(data.WorkType)
     local count
     local limit
     if state then
@@ -40,8 +44,9 @@ end
 ---数量和趋势变化时只刷新动态内容，保留图标与品质
 function XUiGridSkyTowerStorage:RefreshAmount(count, limit, trend)
     self.TxtCount.text = count
-    self.ImgFull.gameObject:SetActiveEx(limit > 0 and count >= limit)
-    self:RefreshTrend(trend)
+    local isFull = limit > 0 and count >= limit
+    self.ImgFull.gameObject:SetActiveEx(isFull)
+    self:RefreshTrend(isFull and 0 or trend)
 end
 
 function XUiGridSkyTowerStorage:RefreshTrend(trend)
@@ -51,6 +56,14 @@ function XUiGridSkyTowerStorage:RefreshTrend(trend)
     if not XTool.UObjIsNil(self.ImgArrowDown) then
         self.ImgArrowDown.gameObject:SetActiveEx(trend < 0)
     end
+end
+
+function XUiGridSkyTowerStorage:GetProductId()
+    return self._ProductId
+end
+
+function XUiGridSkyTowerStorage:UpdateSelect(isVisible)
+    self.ImgSelect.gameObject:SetActiveEx(isVisible and self._Control:IsHighLightProduct(self._ProductType, self._ProductId))
 end
 
 return XUiGridSkyTowerStorage

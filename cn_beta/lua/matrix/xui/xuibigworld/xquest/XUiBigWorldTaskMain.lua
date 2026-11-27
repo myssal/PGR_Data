@@ -9,10 +9,10 @@ local XUiPanelBWTaskGroup = require("XUi/XUiBigWorld/XQuest/Panel/XUiPanelBWTask
 
 local DlcEventId = XMVCA.XBigWorldService.DlcEventId
 
-local TASK_TYPE_ALL = XMVCA.XBigWorldQuest.QuestType.All
---策划需要缓存
---local Type2TabIndex = {}
+--任务分类枚举已由 QuestType 更名为 QuestClassification(模块重构)
+local TASK_TYPE_ALL = XMVCA.XBigWorldQuest.QuestClassification.All
 
+--跨界面记忆最后选中的任务(策划需求：重开任务主界面保持选中)
 local LastSelectQuest = nil
 
 function XUiBigWorldTaskMain:OnAwake()
@@ -47,7 +47,7 @@ end
 function XUiBigWorldTaskMain:InitUi()
     -- 任务类型页签
     self._TypeIds = {TASK_TYPE_ALL, }
-    self._TypeIds = XTool.MergeArray(self._TypeIds, self._Control:GetQuestTypeIds())
+    self._TypeIds = XTool.MergeArray(self._TypeIds, XMVCA.XBigWorldQuest:GetQuestTypeIds())
 
     local tabList = {}
     for index, typeId in ipairs(self._TypeIds) do
@@ -106,13 +106,12 @@ end
 function XUiBigWorldTaskMain:GetSelectData(typeId)
     --默认选中外部传值
     if self._DefaultQuestId then
-        local questId = self._DefaultQuestId
+        LastSelectQuest = self._DefaultQuestId
         self._DefaultQuestId = nil
-        LastSelectQuest = questId
     end
+    --去状态化：不再经任务数据对象判断，状态判定统一走Agency(内部将由战斗侧查询承接)
     if LastSelectQuest and LastSelectQuest > 0 then
-        local questData = XMVCA.XBigWorldQuest:GetQuestData(LastSelectQuest)
-        if not questData:IsInProgress() then
+        if not XMVCA.XBigWorldQuest:CheckQuestInProgress(LastSelectQuest) then
             LastSelectQuest = nil
         end
     end
@@ -164,7 +163,6 @@ function XUiBigWorldTaskMain:GetPanelTaskGroup(typeId)
 end
 
 function XUiBigWorldTaskMain:OnBtnStoryClick()
-    XLuaUiManager.Open("UiBigWorldLineChapter")
 end
 
 function XUiBigWorldTaskMain:CheckRedPoint(type)
@@ -181,7 +179,7 @@ function XUiBigWorldTaskMain:RefreshRedPoint()
 end
 
 function XUiBigWorldTaskMain:RefreshButton()
-    self.BtnInvitation.gameObject:SetActiveEx(XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldFunction.FunctionId.BigWorldInviteQuest))
+    self.BtnInvitation.gameObject:SetActiveEx(XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldInviteQuest)))
 end
 
 function XUiBigWorldTaskMain:RefreshTabButton()
@@ -199,7 +197,7 @@ end
 
 function XUiBigWorldTaskMain:SetSelectQuestId(questId)
     self._TabIndex = nil
-    local questType = self._Control:GetQuestType(questId)
+    local questType = XMVCA.XBigWorldQuest:GetQuestType(questId)
     for index, typeId in ipairs(self._TypeIds) do
         if questType == typeId then
             self._DefaultIndex = index

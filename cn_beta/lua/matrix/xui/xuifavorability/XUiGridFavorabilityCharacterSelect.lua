@@ -12,7 +12,16 @@ function XUiGridFavorabilityCharacterSelect:OnRefresh(charData, rootUi)
     self.TxtLevel.text = charData.TrustLv
     self.TxtDisplayLevel.text = self._Control:GetWordsWithColor(charData.TrustLv, trustExp[charData.TrustLv].Name)
     self.RImgAIxin:SetSprite(self._Control:GetTrustLevelIconByLevel(charData.TrustLv))
-    self.ImgIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(charData.Id))
+
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, charData.Id)
+
+        if self.ImgIcon then
+            self.ImgIcon.gameObject:SetActiveEx(false)
+        end
+    else
+        self.ImgIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(charData.Id))
+    end
     
     --2.7判断是否是助理：助理默认选中
     if self.ImgAssist then

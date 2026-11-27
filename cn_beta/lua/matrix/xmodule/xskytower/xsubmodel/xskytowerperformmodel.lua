@@ -56,6 +56,9 @@ end
 
 function XSkyTowerPerformModel:CheckPerformTaskFinish(taskId)
     local taskData = XDataCenter.TaskManager.GetTaskDataById(taskId)
+    if not taskData then
+        return false
+    end
     return taskData.State == XDataCenter.TaskManager.TaskState.Achieved or taskData.State == XDataCenter.TaskManager.TaskState.Finish
 end
 

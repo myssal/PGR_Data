@@ -1,6 +1,15 @@
 ---@class XFavorabilityAgency : XAgency
 ---@field private _Model XFavorabilityModel
 local XFavorabilityAgency = XClass(XAgency, "XFavorabilityAgency")
+
+local TableKey = {
+    SignBoardSpecialAction = {
+        DirPath = XConfigUtil.DirectoryType.Client,
+        ReadFunc = XConfigUtil.ReadType.Int,
+        Identifier = "Id",
+    },
+}
+
 local SignBoardCondition = {
     --邮件
     [XEnumConst.Favorability.XSignBoardEventType.MAIL] = function()
@@ -133,6 +142,8 @@ local OnLoginSuccessEvent=nil
 local EventFuncMap=nil
 
 function XFavorabilityAgency:OnInit()
+    self:InitConfigByTabKey("Signboard", TableKey)
+
     --初始化一些变量
     self._UnlockStrangeNewsFunc={}
     self._UnlockStrangeNewsFunc[XEnumConst.Favorability.StrangeNewsUnlockType.TrustLv] = function(characterId, target)
@@ -272,6 +283,17 @@ function XFavorabilityAgency:HasStroyToBeUnlock(characterId)
         end
     end
     return false
+end
+
+--[当前大世界Level是否为好感剧情关卡（供大世界模块在退出/结算等入口判断来源）]
+function XFavorabilityAgency:IsFavorStoryLevel(levelId)
+    return self._Model:IsFavorStoryLevelId(levelId)
+end
+
+--[获取大好感Stage对应的剧情角色Id（CharacterStory.tab的CharacterId）]
+function XFavorabilityAgency:GetFavorStoryCharacterIdByStageId(stageId)
+    local cfg = self._Model:GetCharacterStoryByStageId(stageId)
+    return cfg and cfg.CharacterId or 0
 end
 
 --[是否需要显示新解锁的标签：当缓存中未标记已解锁、且满足解锁条件时]
@@ -436,7 +458,7 @@ end
 
 ---好感剧情入口，统一检查功能与分包
 ---@param entranceType number|nil @仅用于埋点：1看板交流，2角色档案/试玩，3支线，4其他；不传则不记录
----@return number @0已提交打开请求，-1分包未通过（1402对应包或必要包），-2角色参数无效，-3功能屏蔽
+---@return number @0已提交打开请求，-1分包未通过（1402对应包），-2角色参数无效，-3功能屏蔽
 function XFavorabilityAgency:OpenUiStory(characterId, entranceType)
     local functionId = XFunctionManager.FunctionName.FavorabilityStory
     if XFunctionManager.CheckFunctionFitter(functionId) then
@@ -444,11 +466,7 @@ function XFavorabilityAgency:OpenUiStory(characterId, entranceType)
         return -3
     end
 
-    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.FavorabilityStory) then
-        return -1
-    end
-
-    if not XMVCA.XSubPackage:CheckSubpackage() then
+    if not XMVCA.XSubPackage:CheckSubpackage(functionId) then
         return -1
     end
 
@@ -543,7 +561,7 @@ function XFavorabilityAgency:GetCharacterCvById(characterId)
     local baseData = self._Model:GetCharacterBaseDataById(characterId)
     if not baseData then return "" end
 
-    local cvType = CS.UnityEngine.PlayerPrefs.GetInt("CV_TYPE", self.DEFAULT_CV_TYPE)
+    local cvType = HaruPlayerPrefs.GetInt("CV_TYPE", self.DEFAULT_CV_TYPE)
     if baseData.Cast and baseData.Cast[cvType] then return baseData.Cast[cvType] end
     return ""
 end
@@ -674,6 +692,75 @@ function XFavorabilityAgency:CheckCharacterActionUnlockBySignBoardActionId(signB
 
 end
 
+function XFavorabilityAgency:TryPlaySameTeamVoice(teamCharacterIds)
+    if XTool.IsTableEmpty(teamCharacterIds) then return false end
+
+    -- 配置Id = 角色Id * 100 + 序号，例如101100201表示角色1011002的第01条配置。
+    local SAME_TEAM_VOICE_ID_MULTIPLIER = 100
+    -- 序号范围为01~99；按顺序查找，遇到空号即停止，因此同角色的配置Id需连续。
+    local SAME_TEAM_VOICE_CONFIG_COUNT = 99
+
+    local characterIdMap = {}
+    for _, characterId in ipairs(teamCharacterIds) do
+        if XTool.IsNumberValid(characterId) then
+            characterIdMap[characterId] = true
+        end
+    end
+
+    local candidateConfigs = {}
+    local nowTime = XTime.GetServerNowTimestamp()
+    for characterId in pairs(characterIdMap) do
+        for index = 1, SAME_TEAM_VOICE_CONFIG_COUNT do
+            local config = self._Model:GetCharacterSameTeamVoiceById(characterId * SAME_TEAM_VOICE_ID_MULTIPLIER + index)
+            if not config then break end
+
+            local lastTriggerTime = self._Model._SameTeamVoiceTriggerTime[config.Id]
+            if not lastTriggerTime or nowTime >= lastTriggerTime + config.Cooldown then
+                for _, matchCharacterId in ipairs(config.MatchCharacterIds) do
+                    if characterIdMap[matchCharacterId] then
+                        table.insert(candidateConfigs, config)
+                        break
+                    end
+                end
+            end
+        end
+    end
+
+    if #candidateConfigs == 0 then return false end
+
+    local config = candidateConfigs[math.random(1, #candidateConfigs)]
+    local cvGroupIndex = XTool.RandomSelectByWeightArray(config.CvGroupWeights)
+    local cvGroupConfig = self._Model:GetCharacterSameTeamVoiceGroupById(config.CvGroupIds[cvGroupIndex])
+    if not cvGroupConfig or not self:PlaySameTeamVoiceGroup(cvGroupConfig.CvIds) then return false end
+
+    self._Model._SameTeamVoiceTriggerTime[config.Id] = nowTime
+    return true
+end
+
+function XFavorabilityAgency:PlaySameTeamVoiceGroup(cvIds)
+    local cvIndex = 1
+    local function PlayNextCv()
+        local cvId = cvIds[cvIndex]
+        if not XTool.IsNumberValid(cvId) then return false end
+
+        local audioInfo = XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.Voice, cvId, function(finishAudioInfo)
+            if self._Model._PlayingCvAudioInfoId ~= finishAudioInfo.Id then return end
+
+            self._Model._PlayingCvId = nil
+            self._Model._PlayingCvAudioInfoId = nil
+            cvIndex = cvIndex + 1
+            PlayNextCv()
+        end)
+        if not audioInfo then return false end
+
+        self._Model._PlayingCvId = cvId
+        self._Model._PlayingCvAudioInfoId = audioInfo.Id
+        return true
+    end
+
+    return PlayNextCv()
+end
+
 function XFavorabilityAgency:PlayCvByType(characterId, soundType)
     if not characterId or characterId == 0 or XRobotManager.CheckIsRobotId(characterId) then return end
 
@@ -687,22 +774,30 @@ function XFavorabilityAgency:PlayCvByType(characterId, soundType)
             local cvId = voice.config.CvId
 
             if self._Model._PlayingCvId and self._Model._PlayingCvId == cvId then return end
-            self._Model._PlayingCvId = cvId
 
-            self._Model._PlayingCvInfo = XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.Voice, voice.config.CvId, function()
+            local audioInfo = XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.Voice, cvId, function(finishAudioInfo)
+                if self._Model._PlayingCvAudioInfoId ~= finishAudioInfo.Id then return end
+
                 self._Model._PlayingCvId = nil
+                self._Model._PlayingCvAudioInfoId = nil
             end)
+            if not audioInfo then return end
 
+            self._Model._PlayingCvId = cvId
+            self._Model._PlayingCvAudioInfoId = audioInfo.Id
             return
         end
     end
 end
 
 function XFavorabilityAgency:StopCv()
-    if not self._Model._PlayingCvInfo or not self._Model._PlayingCvInfo.Playing then return end
-    self._Model._PlayingCvInfo:Stop()
+    local audioInfoId = self._Model._PlayingCvAudioInfoId
     self._Model._PlayingCvId = nil
-    self._Model._PlayingCvInfo = nil
+    self._Model._PlayingCvAudioInfoId = nil
+
+    if XTool.IsNumberValid(audioInfoId) then
+        CS.XAudioManager.StopAudioByUId(audioInfoId)
+    end
 end
 
 function XFavorabilityAgency:GetCvSplit(cvId, cvType)
@@ -738,6 +833,79 @@ function XFavorabilityAgency:GetCharacterActionById(characterId)
     end
     local action = self._Model:GetCharacterActionById(characterId)
     return action
+end
+
+-- 找出当前角色下可以直接交互的特殊动作（目前来说只有冰白毛葫芦套装存在）
+---@param characterId number
+---@return number
+function XFavorabilityAgency:GetSpecialClickSignBoardActionId(characterId)
+    -- 看板未初始化时角色Id为-1，不参与特殊动作查询
+    if not characterId or characterId <= 0 then
+        return 0
+    end
+
+    local characterActions = self:GetCharacterActionById(characterId)
+    if XTool.IsTableEmpty(characterActions) then
+        return 0
+    end
+    
+    local specialActionConfigs = self:GetSignBoardSpecialActionConfigs()
+    for _, specialActionConfig in pairs(specialActionConfigs) do
+        local signBoardConfig = self:GetSignBoardConfigById(specialActionConfig.Id)
+        if signBoardConfig and signBoardConfig.ConditionId == XEnumConst.Favorability.XSignBoardEventType.SPECIALCLICK then
+            for _, characterAction in ipairs(characterActions) do
+                local actionConfig = characterAction.config
+                if actionConfig and actionConfig.SignBoardActionId == specialActionConfig.Id then
+                    return specialActionConfig.Id
+                end
+            end
+        end
+    end
+
+    return 0
+end
+
+---@return table<number, XTableSignBoardSpecialAction>
+function XFavorabilityAgency:GetSignBoardSpecialActionConfigs()
+    return self:GetAllConfigByTabKey(TableKey.SignBoardSpecialAction) or {}
+end
+
+---@param actionId number
+---@return XTableSignBoardSpecialAction
+function XFavorabilityAgency:GetSignBoardSpecialActionConfig(actionId)
+    return self:GetSignBoardSpecialActionConfigs()[actionId]
+end
+
+---@param characterId number 当前主界面显示的助理
+---@param fashionId number 当前模型实际显示的涂装
+---@param sceneId number 当前主界面场景
+function XFavorabilityAgency:TryOpenSpecialActionTutorial(characterId, fashionId, sceneId)
+    -- 进入UiMain出现签到，登录等弹窗时，不主动调用，由事件触发
+    if not XLuaUiManager.IsTopUiShow("UiMain") or not XLoginManager.IsStartGuide()
+            or XDataCenter.FunctionEventManager.IsPlaying()
+            or XDataCenter.GuideManager.CheckIsInGuide()
+            or XMVCA.XBigWorldGamePlay:IsInGame()
+            or XLuaUiManager.IsUiLoad("UiTutorial")
+            or not XTool.IsNumberValid(fashionId) then
+        return
+    end
+
+    for _, config in pairs(self:GetSignBoardSpecialActionConfigs()) do
+        local feedback = self:GetSignBoardConfigById(config.Id)
+        if XTool.IsNumberValid(config.TutorialId) and feedback
+                and tonumber(feedback.RoleId) == characterId
+                and XDataCenter.ItemManager.GetCount(config.UnlockItem) >= 1
+                and self:CheckTryCharacterActionUnlockByConfig(feedback, characterId, fashionId, sceneId) then
+            local saveKey = string.format("SignBoardActionTutorial_%s_%s", XPlayer.Id, config.TutorialId)
+            if not XSaveTool.GetData(saveKey) then
+                -- 打开成功才保存，不影响其他入口手动打开教程。
+                XLuaUiManager.OpenWithCallback("UiTutorial", function()
+                    XSaveTool.SaveData(saveKey, true)
+                end, config.TutorialId)
+                return
+            end
+        end
+    end
 end
 
 -- [奖励是否可以解锁]
@@ -1123,11 +1291,12 @@ function XFavorabilityAgency:RecordSignBoard(signboard)
         local nowTimeStamp = XTime.GetServerNowTimestamp()
         local nowTime = XTime.TimestampToLocalDateTimeString(nowTimeStamp, "yyyy-MM-dd")
         local key = self:GetSignBoardKey(signboard)
-        CS.UnityEngine.PlayerPrefs.SetString(key, nowTime)
+        HaruPlayerPrefs.SetString(key, nowTime)
     end
 
 end
 
+-- XSignBoardPlayer派发
 -- 移除特殊动作Ui播放事件监听
 -- Ui:LuaUi对象
 function XFavorabilityAgency:RemoveRoleActionUiAnimListener(ui)
@@ -1136,6 +1305,7 @@ function XFavorabilityAgency:RemoveRoleActionUiAnimListener(ui)
     XEventManager.RemoveEventListener(XEventId.EVENT_ROLE_ACTION_UIANIM_BREAK, ui.PlayRoleActionUiBreakAnim, ui)
 end
 
+-- XSignBoardPlayer派发
 -- 添加特殊动作Ui播放事件监听
 -- Ui:LuaUi对象
 function XFavorabilityAgency:AddRoleActionUiAnimListener(ui)
@@ -1320,7 +1490,7 @@ function XFavorabilityAgency:GetPlayElements(displayCharacterId)
             -- 获取相应语言的动作持续时间
             local duration
             local defaultCvType = 1
-            local cvType = CS.UnityEngine.PlayerPrefs.GetInt("CV_TYPE", defaultCvType)
+            local cvType = HaruPlayerPrefs.GetInt("CV_TYPE", defaultCvType)
 
             if tab.Duration[cvType] == nil then
                 if tab.Duration[defaultCvType] == nil then
@@ -1372,8 +1542,8 @@ function XFavorabilityAgency:FitterDailyPlayed(elements)
     for _, v in ipairs(elements) do
         local key = self:GetSignBoardKey(v)
 
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            local oldPlayedTime = CS.UnityEngine.PlayerPrefs.GetString(key)
+        if HaruPlayerPrefs.HasKey(key) then
+            local oldPlayedTime = HaruPlayerPrefs.GetString(key)
             local oldPlayedTimeTable = string.Split(oldPlayedTime, "-")
 
             if tonumber(oldPlayedTimeTable[1]) ~= tonumber(nowTimeTable[1])
@@ -1623,12 +1793,12 @@ end
 
 OnLoginSuccessEvent=function(self)
     local key = tostring(XPlayer.Id) .. "_LastLoginTime"
-    self._Model._LastLoginTime = CS.UnityEngine.PlayerPrefs.GetInt(key, -1)
+    self._Model._LastLoginTime = HaruPlayerPrefs.GetInt(key, -1)
     self._Model._LoginTime = XTime.GetServerNowTimestamp()
     if self._Model._LastLoginTime == -1 then
         self._Model._LastLoginTime = self._Model._LoginTime
     end
-    CS.UnityEngine.PlayerPrefs.SetInt(key, self._Model._LoginTime)
+    HaruPlayerPrefs.SetInt(key, self._Model._LoginTime)
 end
 --endregion----------private end----------
 

@@ -97,7 +97,7 @@ function XSGDroneStageEntity:IsPass()
                 local questId = self:GetQuestId()
                 
                 if XTool.IsNumberValid(questId) and XTool.IsNumberValid(objectiveId) then
-                    return XMVCA.XBigWorldQuest:CheckObjectiveFinish(questId, objectiveId)
+                    return XMVCA.XBigWorldQuest:CheckQuestNodeFinish(questId, objectiveId)
                 end
             end
         end
@@ -251,11 +251,7 @@ end
 
 function XSGDroneStageEntity:GetQuestId()
     if not self:IsNil() then
-        local objectiveId = self:GetObjectiveId()
-        
-        if XTool.IsNumberValid(objectiveId) then
-            return XMVCA.XBigWorldQuest:GetQuestIdByObjectiveId(objectiveId)
-        end
+        return self._Model:GetSgDroneGameStageQuestIdById(self:GetStageId())
     end
 
     return 0

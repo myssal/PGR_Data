@@ -287,8 +287,8 @@ end
 function XTheatre6Scene:_InitMainCamera()
     local farRoot = self._ModelTransform:FindTransform("UiFarRoot")
     local nearRoot = self._ModelTransform:FindTransform("UiNearRoot")
-    self.CamFarMain = farRoot:GetComponent("CinemachineVirtualCamera")
-    self.CamNearMain = nearRoot:GetComponent("CinemachineVirtualCamera")
+    self.CamFarMain = farRoot:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
+    self.CamNearMain = nearRoot:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
 end
 
 ---加载指定位置的角色模型，设置状态机并播放默认待机动作

@@ -5105,27 +5105,25 @@
             "FocusMaxAngle",
             "FocusMinAngle",
             "FocusMinDistance",
-            "FocusMaxDistance",
             "DefaultFOV",
             "FocusHeight",
             "DefaultDistance",
             "DefaultMinDistance",
-            "DefaultMaxDistance",
-            "MaxDistance",
-            "DefaultHeight"
+            "DefaultHeight",
+            "MaxVerticalAngle",
+            "MinVerticalAngle"
         ],
         "Values": [
             0.0,
             0.0,
-            1.5,
-            2.0,
-            50.0,
+            4.0,
+            45.0,
+            -0.1599,
+            4.0,
+            3.7,
             -0.2599,
-            2.0,
-            1.5,
-            2.5,
-            2.5,
-            -0.2599
+            10.0,
+            -8.0
         ]
     },
     {
@@ -5179,10 +5177,12 @@
     {
         "Id": 127102,
         "Names": [
-            "FocusMaxAngle"
+            "FocusMaxAngle",
+            "FocusMaxDistance"
         ],
         "Values": [
-            35.0
+            35.0,
+            6.0
         ]
     },
     {
@@ -5192,6 +5192,56 @@
         ],
         "Values": [
             45.0
+        ]
+    },
+    {
+        "Id": 114030,
+        "Names": [
+            "DefaultMovementCoefficient",
+            "FocusMovementCoefficient",
+            "DollyInCoefficient",
+            "DollyOutCoefficient"
+        ],
+        "Values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    {
+        "Id": 127125,
+        "Names": [
+            "MaxVerticalAngle"
+        ],
+        "Values": [
+            10.0
+        ]
+    },
+    {
+        "Id": 127126,
+        "Names": [
+            "DefaultDistance",
+            "DefaultMinDistance",
+            "DefaultHeight"
+        ],
+        "Values": [
+            4.3,
+            4.0,
+            0.8
+        ]
+    },
+    {
+        "Id": 120032,
+        "Names": [
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "FocusHeight"
+        ],
+        "Values": [
+            2.0,
+            2.0,
+            1.5
         ]
     }
 ]

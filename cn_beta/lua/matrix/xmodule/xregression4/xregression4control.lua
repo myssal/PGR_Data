@@ -124,12 +124,34 @@ function XRegression4Control:RequestAvailablePassportReward(cb)
     end)
 end
 
+--- 标记客户端已看过打脸图奖励
+---@param cb 协议返回回调
+function XRegression4Control:RequestSetClientSeeReward(cb)
+    XNetwork.Call("Regression4SetClientSeeRewardRequest", nil, function(res)
+        if res.Code ~= XCode.Success then
+            XUiManager.TipCode(res.Code)
+            return
+        end
+
+        self._Model:SetClientSeeReward(true)
+
+        if cb then cb() end
+    end)
+end
+
 --endregion------------------Request finish------------------
 
 --region   ------------------转发 Agency start-------------------
 
 function XRegression4Control:IsOpen()
     return self:GetAgency():IsOpen()
+end
+
+--- 回归的额外勤务任务
+---@param refTaskDatas table|nil
+---@return table
+function XRegression4Control:GetCanLiverTaskList(refTaskDatas)
+    return self:GetAgency():GetCanLiverTaskList(refTaskDatas)
 end
 
 function XRegression4Control:EnterUiMain()

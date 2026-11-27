@@ -25,6 +25,18 @@ function XFightUtil.IsDlcOnline()
     return CS.StatusSyncFight.XFightClient.FightInstance.IsOnline
 end
 
+function XFightUtil.IsDlcSwitchLevel()
+    local fightInstance = CS.StatusSyncFight.XFightClient.FightInstance
+    if not fightInstance then
+        return false
+    end
+    local currentLevel = fightInstance.CurrentLevel
+    if not currentLevel then
+        return false
+    end
+    return currentLevel.EnterType == CS.StatusSyncFight.ELevelEnterType.SwitchLevel
+end
+
 function XFightUtil.GetDlcWorldId()
     if CS.StatusSyncFight.XFightClient.FightInstance ~= nil then
         return CS.StatusSyncFight.XFightClient.FightInstance:GetWorldId()

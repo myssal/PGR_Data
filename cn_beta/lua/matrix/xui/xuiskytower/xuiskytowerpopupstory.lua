@@ -16,6 +16,7 @@ function XUiSkyTowerPopupStory:InitUi()
     self.GridChats = {}
     self.GridChat.gameObject:SetActiveEx(false)
     self.GridFoods.gameObject:SetActiveEx(false)
+    ---@type XUiGridCommon[]
     self.GridRewards = {}
 end
 
@@ -136,6 +137,9 @@ function XUiSkyTowerPopupStory:UpdateReward()
             self.GridRewards[idx] = grid
         end
         grid:Refresh(reward)
+        if reward.TemplateId == XMVCA.XSkyTower.ItemId.SkyTowerCoin then
+            grid:SetCount(self._Control:GetLargeNumber(reward.Count))
+        end
     end
     if cfg.IsShowLevelExpand then
         self.PanelLvTip.gameObject:SetActiveEx(true)

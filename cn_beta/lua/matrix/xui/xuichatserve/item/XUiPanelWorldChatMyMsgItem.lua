@@ -1,11 +1,25 @@
 local XUiButtonLongClick = require("XUi/XUiCommon/XUiButtonLongClick")
+---@class XUiPanelWorldChatMyMsgItem : XUiNode
+---@field PanelRaceNameplate UnityEngine.RectTransform 赛事铭牌容器节点
+---@field PanelNameGroup UnityEngine.UI.HorizontalLayoutGroup 名字行布局组件
+---@field PanelRaceNameplateGroup XAutoLayoutGroup 赛事铭牌布局组件
+---@field private _RaceNameplate XUiPanelChatRaceNameplate 赛事铭牌组件
 local XUiPanelWorldChatMyMsgItem = XClass(XUiNode, "XUiPanelWorldChatMyMsgItem")
 local XUiPanelNameplate = require("XUi/XUiNameplate/XUiPanelNameplate")
+local XUiPanelChatRaceNameplate = require("XUi/XUiChatServe/Item/XUiPanelChatRaceNameplate")
+
+local DEFAULT_TEXT_COLOR = XUiHelper.Hexcolor2Color("000000")
 
 function XUiPanelWorldChatMyMsgItem:OnStart()
     local prefab = self.PanelMsg:Find("PanelName"):LoadPrefab(XMedalConfigs.XNameplatePanelPath)
     self.UiPanelNameplate = XUiPanelNameplate.New(prefab, self)
     -- self.UiPanelNameplate = XUiPanelNameplate.New(self.PanelNameplate, self)
+
+    --赛事铭牌与普通铭牌互斥显示，节点由预制体提供，缺失时不构建
+    if not XTool.UObjIsNil(self.PanelRaceNameplate) then
+        self._RaceNameplate = XUiPanelChatRaceNameplate.New(self.PanelRaceNameplate, self)
+        self._RaceNameplate:SetClickCallback(handler(self, self.OnRaceNameplateClick))
+    end
 
     if self.PanelBg then
         self._PanelChatBoard = require('XUi/XUiChatServe/XUiChatBoard').New(self.PanelBg, self)
@@ -148,7 +162,7 @@ function XUiPanelWorldChatMyMsgItem:Refresh(chatData, longClickCb)
         medalIcon = medalConfig.MedalIcon
     end
     
-    XUiPlayerHead.InitPortrait(chatData.Icon, chatData.HeadFrameId, self.Head)
+    self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.Head, self, self.CommonPlayerHead, chatData.Icon, chatData.HeadFrameId, chatData.SenderId ~= XPlayer.Id)
 
     if medalIcon ~= nil then
         self.ImgMedalIcon:SetRawImage(medalIcon)
@@ -159,13 +173,8 @@ function XUiPanelWorldChatMyMsgItem:Refresh(chatData, longClickCb)
         self.ImgMedalIcon.gameObject:SetActiveEx(false)
     end
     
-    if XTool.IsNumberValid(chatData.NameplateId) then
-        self.UiPanelNameplate:UpdateDataById(chatData.NameplateId)
-        self.UiPanelNameplate.GameObject:SetActiveEx(true)
-    else
-        self.UiPanelNameplate.GameObject:SetActiveEx(false)
-    end
-    
+    self:RefreshNameplate(chatData)
+
     -- 设置聊天框
     self._PanelChatBoard:Refresh(chatData.ChatBoardId, chatData.SenderId == XPlayer.Id)
     self:RefreshTextColor()
@@ -174,11 +183,46 @@ function XUiPanelWorldChatMyMsgItem:Refresh(chatData, longClickCb)
     self._CopyCom:SetMsg(chatData.Content)
 end
 
-function XUiPanelWorldChatMyMsgItem:RefreshTextColor()
-    local color = self._PanelChatBoard:GetTextColor()
-    if color then
-        self.TxtWord.color = color
+--活动频道内整体按赛事铭牌渲染，与普通铭牌互斥
+function XUiPanelWorldChatMyMsgItem:RefreshNameplate(chatData)
+    if chatData.ChannelType == ChatChannelType.Activity then
+        self.UiPanelNameplate.GameObject:SetActiveEx(false)
+        if self._RaceNameplate then
+            self._RaceNameplate:Refresh(chatData.RaceTitle, chatData:CheckIsSelfChat())
+            if self.PanelRaceNameplateGroup and self.PanelRaceNameplateGroup.gameObject.activeInHierarchy then
+                self.PanelRaceNameplateGroup:SetAllDirty()
+            end
+        end
+    else
+        if self._RaceNameplate then
+            self._RaceNameplate:Close()
+        end
+
+        if XTool.IsNumberValid(chatData.NameplateId) then
+            self.UiPanelNameplate:UpdateDataById(chatData.NameplateId)
+            self.UiPanelNameplate.GameObject:SetActiveEx(true)
+        else
+            self.UiPanelNameplate.GameObject:SetActiveEx(false)
+        end
     end
+
+    if self.PanelNameGroup then
+        CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self.PanelNameGroup.transform)
+    end
+end
+
+---赛事铭牌点击：转交主界面打开详情，详情内容由主界面向赛事模块取
+---@param raceTitle table 该气泡的赛事头衔快照
+---@param isSelf boolean 该气泡是否由自己发送
+function XUiPanelWorldChatMyMsgItem:OnRaceNameplateClick(raceTitle, isSelf)
+    if not self.RootUi then
+        return
+    end
+    self.RootUi:OpenRaceNameplateDetail(raceTitle, isSelf, self.PanelBg)
+end
+
+function XUiPanelWorldChatMyMsgItem:RefreshTextColor()
+    self.TxtWord.color = self._PanelChatBoard:GetTextColor() or DEFAULT_TEXT_COLOR
 end
 
 function XUiPanelWorldChatMyMsgItem:GetPlayerId()

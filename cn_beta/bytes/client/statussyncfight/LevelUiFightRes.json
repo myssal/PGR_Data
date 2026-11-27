@@ -141,9 +141,9 @@
     {
         "UiResGroupType": 4,
         "UiType": "UiFightDlcCommonReborn",
-        "ProxyEnumName": "CommonReborn",
-        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkRebornTipsType01.prefab",
-        "ScriptName": "XUiFightDlcBigWorldRebornNode",
+        "ProxyEnumName": "CommonRevive",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineReviveNode.prefab",
+        "ScriptName": "XUiFightDlcBigWorldReviveNode",
         "InitState": 1,
         "HasNode": true
     },
@@ -165,6 +165,15 @@
         "UiType": "UiFightScanPlusAbility"
     },
     {
+        "UiResGroupType": 4,
+        "UiType": "UiBigWorldFightAchievementNotice",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 4,
+        "UiType": "UiFightDlcFlyCombatAim"
+    },
+    {
         "UiResGroupType": 5,
         "UiType": "UiFightTipsDLC",
         "OpenOrder": 3
@@ -183,6 +192,15 @@
         "UiResGroupType": 6,
         "UiType": "UiFightComponentDLC",
         "InitState": 1
+    },
+    {
+        "UiResGroupType": 6,
+        "UiType": "UiFightDlcCommonLockTarget",
+        "ProxyEnumName": "CommonLockTarget",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkLockTarget.prefab",
+        "ScriptName": "XUiFightDlcLockTargetNode",
+        "InitState": 1,
+        "HasNode": true
     },
     {
         "UiResGroupType": 6,
@@ -326,9 +344,9 @@
     {
         "UiResGroupType": 6,
         "UiType": "UiFightDlcCommonReborn",
-        "ProxyEnumName": "CommonReborn",
+        "ProxyEnumName": "CommonRevive",
         "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkRebornTipsType01.prefab",
-        "ScriptName": "XUiFightDlcRebornRelinkNode",
+        "ScriptName": "XUiFightDlcReviveRelinkNode",
         "OpenOrder": 1,
         "InitState": 1,
         "HasNode": true
@@ -356,15 +374,6 @@
         "ProxyEnumName": "RelinkTips",
         "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkDataPanel.prefab",
         "ScriptName": "XUiFightDlcRelinkDataPanel",
-        "InitState": 1,
-        "HasNode": true
-    },
-    {
-        "UiResGroupType": 6,
-        "UiType": "UiFightDlcCommonLockTarget",
-        "ProxyEnumName": "CommonLockTarget",
-        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkLockTarget.prefab",
-        "ScriptName": "XUiFightDlcLockTargetNode",
         "InitState": 1,
         "HasNode": true
     },
@@ -419,7 +428,7 @@
         "UiResGroupType": 6,
         "UiType": "UiFightDlcRelinkMonsterHpInfo",
         "ProxyEnumName": "RelinkMonsterHpInfo",
-        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkMonsterHpInfo.prefab",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkMonsterHp.prefab",
         "ScriptName": "XUiFightDlcRelinkMonsterHpInfoNode",
         "InitState": 1,
         "HasNode": true
@@ -431,6 +440,33 @@
         "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkTrainingSetPanel.prefab",
         "ScriptName": "XUiFightDlcRelinkTrainingSetPanelNode",
         "OpenOrder": 4,
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 6,
+        "UiType": "UiFightWrestle2PowerClash",
+        "ProxyEnumName": "Wrestle2PowerClash",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkPowerClash.prefab",
+        "ScriptName": "XUiFightDlcWrestle2PowerClashNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 6,
+        "UiType": "UiFightDlcSkipVote",
+        "ProxyEnumName": "SkipVote",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkBattleSkip.prefab",
+        "ScriptName": "XUiFightDlcSkipVoteNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 6,
+        "UiType": "UiFightDlcRelinkBreakDamage",
+        "ProxyEnumName": "RelinkBreakDamage",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkBreakDamage.prefab",
+        "ScriptName": "XUiFightDlcRelinkBreakDamageNode",
         "InitState": 1,
         "HasNode": true
     },
@@ -449,5 +485,485 @@
         "UiResGroupType": 7,
         "UiType": "UiFightControlDLC",
         "InitState": 1
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2TargetPanel",
+        "ProxyEnumName": "Haru2TargetInfo",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2TargetPanel.prefab",
+        "ScriptName": "XUiHaru2TargetPanelNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightJoystick",
+        "ProxyEnumName": "Haru2Joystick",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2Joystick.prefab",
+        "ScriptName": "XUiHaru2JoystickNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightLockTarget",
+        "ProxyEnumName": "Haru2LockTarget",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2LockTarget.prefab",
+        "ScriptName": "XUiHaru2LockTargetNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightControlPanel",
+        "ProxyEnumName": "Haru2Control",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2ControlPanel.prefab",
+        "ScriptName": "XUiHaru2ControlPanelNode",
+        "OpenOrder": 1,
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiCePause",
+        "ProxyEnumName": "CePause",
+        "OpenOrder": 2
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightPortrait",
+        "ProxyEnumName": "Haru2Portrait",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2Portrait.prefab",
+        "ScriptName": "XUiHaru2PortraitNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightPTPanel",
+        "ProxyEnumName": "Haru2PTPanel",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2PTPanel.prefab",
+        "ScriptName": "XUiHaru2PTPanelNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightComboRate",
+        "ProxyEnumName": "Haru2ComboRate",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2ComboRate.prefab",
+        "ScriptName": "XUiHaru2ComboRateNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightEnergy",
+        "ProxyEnumName": "Haru2Energy",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiNpcFillBar/Yongyechao/UiHaru2EnergyR5Yongyechao.prefab",
+        "ScriptName": "XUiHaru2EnergyNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiHaru2FightHpBar",
+        "ProxyEnumName": "Haru2HpBar",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2HpBar.prefab",
+        "ScriptName": "XUiHaru2HpBarNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiFightControlDLC",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 8,
+        "UiType": "UiFightDlcVideoPlayer"
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiBigWorldFightComponentDLC",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeGuide.prefab",
+        "ScriptName": "XUiNormalGuideNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeConversation.prefab",
+        "ScriptName": "XUiGuideConversationNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeTips.prefab",
+        "ScriptName": "XUiGuideTextNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeTutorial.prefab",
+        "ScriptName": "XUiGuideImageVideoNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2TargetPanel",
+        "ProxyEnumName": "Haru2TargetInfo",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2TargetPanel.prefab",
+        "ScriptName": "XUiHaru2TargetPanelNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightJoystick",
+        "ProxyEnumName": "Haru2Joystick",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineJoystick.prefab",
+        "ScriptName": "XUiHaru2JoystickNode",
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightLockTarget",
+        "ProxyEnumName": "Haru2LockTarget",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineLockTarget.prefab",
+        "ScriptName": "XUiHaru2LockTargetNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightMainLineControlPanel",
+        "ProxyEnumName": "Haru2MainLineControl",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineControlPanel.prefab",
+        "ScriptName": "XUiHaru2MainLineControlPanelNode",
+        "OpenOrder": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightPortrait",
+        "ProxyEnumName": "Haru2Portrait",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2Portrait.prefab",
+        "ScriptName": "XUiHaru2PortraitNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightPTPanel",
+        "ProxyEnumName": "Haru2PTPanel",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2PTPanel.prefab",
+        "ScriptName": "XUiHaru2PTPanelNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightComboRate",
+        "ProxyEnumName": "Haru2ComboRate",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2ComboRate.prefab",
+        "ScriptName": "XUiHaru2ComboRateNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightEnergy",
+        "ProxyEnumName": "Haru2Energy",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiNpcFillBar/Yongyechao/UiHaru2EnergyR5Yongyechao.prefab",
+        "ScriptName": "XUiHaru2EnergyNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightHpBar",
+        "ProxyEnumName": "Haru2HpBar",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2HpBar.prefab",
+        "ScriptName": "XUiHaru2HpBarNode",
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2FightDialog",
+        "ProxyEnumName": "Haru2Dialog",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2Dialog.prefab",
+        "ScriptName": "XUiHaru2DialogNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiFightControlDLC",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiBigWorldFightAchievementNotice",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiFightDlcVideoPlayer"
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2Drama",
+        "ProxyName": "XUiFightDlcDrama",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2ReviewDialogue",
+        "ProxyName": "XUiFightDlcDramaLog"
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2ExplorationControl",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiFightTipsDLC"
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiHaru2Navigation",
+        "ProxyName": "XUiFightDlcNavigation",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiFightDlcLevelPlayTimer",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiFightDlcCommonReborn",
+        "ProxyEnumName": "CommonRevive",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineReviveNode.prefab",
+        "ScriptName": "XUiFightDlcBigWorldReviveNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 9,
+        "UiType": "UiFightDlcFlyCombatAim"
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiBigWorldFightComponentDLC",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeGuide.prefab",
+        "ScriptName": "XUiNormalGuideNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeConversation.prefab",
+        "ScriptName": "XUiGuideConversationNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeTips.prefab",
+        "ScriptName": "XUiGuideTextNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiDlcGuide",
+        "ProxyName": "XUiFightDlcCommonGuide",
+        "ProxyEnumName": "CommonGuide",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkGuideTipsTypeTutorial.prefab",
+        "ScriptName": "XUiGuideImageVideoNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2TargetPanel",
+        "ProxyEnumName": "Haru2TargetInfo",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2TargetPanel.prefab",
+        "ScriptName": "XUiHaru2TargetPanelNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightJoystick",
+        "ProxyEnumName": "Haru2Joystick",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineJoystick.prefab",
+        "ScriptName": "XUiHaru2JoystickNode",
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightLockTarget",
+        "ProxyEnumName": "Haru2LockTarget",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineLockTarget.prefab",
+        "ScriptName": "XUiHaru2LockTargetNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightMainLineControlPanel",
+        "ProxyEnumName": "Haru2MainLineControl",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineControlPanel.prefab",
+        "ScriptName": "XUiHaru2MainLineControlPanelNode",
+        "OpenOrder": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightPortrait",
+        "ProxyEnumName": "Haru2Portrait",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2Portrait.prefab",
+        "ScriptName": "XUiHaru2PortraitNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightPTPanel",
+        "ProxyEnumName": "Haru2PTPanel",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2PTPanel.prefab",
+        "ScriptName": "XUiHaru2PTPanelNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightComboRate",
+        "ProxyEnumName": "Haru2ComboRate",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2ComboRate.prefab",
+        "ScriptName": "XUiHaru2ComboRateNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightEnergy",
+        "ProxyEnumName": "Haru2Energy",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiNpcFillBar/Yongyechao/UiHaru2EnergyR5Yongyechao.prefab",
+        "ScriptName": "XUiHaru2EnergyNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightHpBar",
+        "ProxyEnumName": "Haru2HpBar",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2HpBar.prefab",
+        "ScriptName": "XUiHaru2HpBarNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2FightDialog",
+        "ProxyEnumName": "Haru2Dialog",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/UiHaru2Dialog.prefab",
+        "ScriptName": "XUiHaru2DialogNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiFightControlDLC",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiBigWorldFightAchievementNotice",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiFightDlcVideoPlayer"
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2Drama",
+        "ProxyName": "XUiFightDlcDrama",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2ReviewDialogue",
+        "ProxyName": "XUiFightDlcDramaLog"
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2ExplorationControl",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiFightTipsDLC"
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiHaru2Navigation",
+        "ProxyName": "XUiFightDlcNavigation",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiFightDlcLevelPlayTimer",
+        "InitState": 1
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiFightDlcCommonReborn",
+        "ProxyEnumName": "CommonRevive",
+        "PrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiHaru2/MainLine/UiMainLineReviveNode.prefab",
+        "ScriptName": "XUiFightDlcBigWorldReviveNode",
+        "InitState": 1,
+        "HasNode": true
+    },
+    {
+        "UiResGroupType": 10,
+        "UiType": "UiFightDlcFlyCombatAim"
     }
 ]

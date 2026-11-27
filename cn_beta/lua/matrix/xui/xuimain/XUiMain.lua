@@ -1,436 +1,261 @@
---local XUiMainDown = require("XUi/XUiMain/XUiMainDown")
-local XUiMainRightTop = require("XUi/XUiMain/XUiMainRightTop")
-local XUiMainRightMid = require("XUi/XUiMain/XUiMainRightMid")
-local XUiMainLeftTop = require("XUi/XUiMain/XUiMainLeftTop")
---local XUiMainRightMidSecond = require("XUi/XUiMain/XUiMainRightMidSecond")
-local XUiMainRightBottom = require("XUi/XUiMain/XUiMainRightBottom")
-
-
---local XUiMainLeftMid = require("XUi/XUiMain/XUiMainLeftMid")
-local XUiMainLeftBottom = require("XUi/XUiMain/XUiMainLeftBottom")
-local XUiMainOther = require("XUi/XUiMain/XUiMainOther")
-local XUiPanelSignBoard = require("XUi/XUiMain/XUiChildView/XUiPanelSignBoard")
-local XUiMainLeftCalendar = require("XUi/XUiMain/XUiMainLeftCalendar")
-local XUiMainBoardEffect = require("XUi/XUiMain/XUiMainBoardEffect")
+-- UiMain：独立 XLuaUi，不继承 XUiMain。
+-- 皮肤 9 节点面板编排（InitPanel / 面板遍历 / 主题 for / 菜单切换）由 XUiMainSkinNode 承担；
+-- 全局游戏状态 / 入场动画编排 / 背景模糊 / 主界面事件分发归本层（XLuaUi）持有。
+-- 电量功能由 XUiMainBattery（RightTop 子节点）自治，场景管理由 XUiMainScene（本层子节点）自治，时钟/时间显示由 XUiMainClock（本层子节点）自治。
+-- 镜头切换由 XUiMainCamera（本层子节点）自治，摄像机切换经事件（EVENT_MAINUI_CAMERA_CHANGE）/通用接口 SetCamera 收口。
+-- SwitchableScene（可切换场景动画）不在皮肤 9 节点内，由 UiMain 持有管理。
+local XUiPanelSwitchableSceneAnim = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim")
+local XUiMainScene = require("XUi/XUiMain/Nodes/XUiMainScene")
+local XUiMainClock = require("XUi/XUiMain/Nodes/XUiMainClock")
+local XUiMainCamera = require("XUi/XUiMain/Nodes/XUiMainCamera")
 
 ---@class XUiMain : XLuaUi
 local XUiMain = XLuaUiManager.Register(XLuaUi, "UiMain")
 
-local CameraIndex = {
-    Main = 1,
-    MainEnter = 2,
-    MainChatEnter = 3,
-    MainRightMidSecondEnter = 4,
-    MainLeftCalendarEnter = 5,
-}
+-- 看板宿主身份：界面改版不改配表列（IsUseSelfUiAnims）与场景动画 prefab Animation 节点名，沿用 UiMain 身份
+XUiMain.SignBoardUiName = XEnumConst.Favorability.XSignBoardUiName.UiMain
 
-local MenuType = {
-    Main = 1,
-    Second = 2,
-    Calendar = 3,
-}
+local DEFAULT_SKIN_ID = 35000001
 
-XUiMain.LowPowerState = {
-    Full = 1,
-    Low = 2,
-    LowToFull = 3,
-    FullToLow = 4,
-    None = 5
-}
+-- 皮肤主体实例化 GO 固定名：Instantiate 默认名带 "(Clone)" 且随 PrefabUrl 变化，收敛为固定名（引用均经 SkinNode.Transform，无按名 Find 依赖）
+local SKIN_NODE_GO_NAME = "UiMainSkinNode"
 
-local RightMidType = MenuType.Main
-local InitBackgroundScreenCapture = false
-
-function XUiMain:InitPanel()
-    ---@type XUiMainRightTop
-    self.RightTop =    XUiMainRightTop.New(self.PanelRightTop.transform, self, self)           --右上角组件（资源、电量、时间、设置、邮件……）
-    self.RightMid =    XUiMainRightMid.New(self.PanelRightMid, self, self)           --右中角组件（各种功能……）
-
-    --self.RightMidSecond = XUiMainRightMidSecond.New(self)   -- 右中角二级菜单
-    self.RightBottom = XUiMainRightBottom.New(self.PanelRightBottom.transform, self, self)        --右下角组件（各个大功能入口……）
-    ---@type XUiMainLeftTop
-    self.LeftTop =    XUiMainLeftTop.New(self.PanelLeftTop, self, self)            --左上角组件（玩家信息……）
-    --self.LeftMid =    XUiMainLeftMid.New(self.PanelLeftMid.transform, self)            --左中角组件（自动战斗、过期提醒……）
-    self.LeftBottom = XUiMainLeftBottom.New(self.PanelLeftBottom.transform, self)         --左下角组件（公告、好友、福利、AD、聊天……）
-    ---@type XUiMainOther
-    self.Other =        XUiMainOther.New(self.PanelOther.transform, self, self)              --其他组件（角色触摸、截图……）
-    --self.Down =    XUiMainDown.New(self.PanelDown, self, self)                 --底部组件（战斗通行证……）
-    self.Terminal = require("XUi/XUiMain/XUiMainTerminal").New(self.PanelRightMidSecond.transform, self, self) --终端界面
-    ---@type XUiMainLeftCalendar
-    self.Calendar = XUiMainLeftCalendar.New(self.PanelLeftCalendar, self) --周历界面
-    ---@type XUiPanelCharacterCG
-    self.CG = require("XUi/XUiCharacterCG/XUiPanelCharacterCG").New(self.PanelVideo, self)
-    ---@type XUiMainBoardEffect
-    self.MainBoardEffect = XUiMainBoardEffect.New(self)
-    ---@type XUiPanelSwitchableSceneAnim
-    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New()
-    ---@type XUiPanelMusicScene
-    self.MusicScene = require("XUi/XUiMusicScene/XUiPanelMusicScene").New(self)
-
-    self._CGFinishCallBack = function()
-        self.SwitchableScene:OnVideoEnd()
-    end
-
-    self.CG:AddVideoDestroyCallBack(self._CGFinishCallBack)
-    self.CG:SetDestroyOnStopWithoutLanguagePreparing(true)
-
-
-    -- self.AreanOnline = XUiPanelArenaOnline.New(self, self.PanelArenaOnline)  --屏蔽合众战局
-end
-
-function XUiMain:OnAwake()
-    XDataCenter.FunctionEventManager.SetMainEventIsEnd(false)
-
-    self._IsClose = false
-    self._IsPlayingEnterAnima = false
-   
-    self.PreEnterFightCallback = function() self:OnPreEnterFight() end
-    XEventManager.AddEventListener(XEventId.EVENT_PRE_ENTER_FIGHT, self.PreEnterFightCallback)
-    
-    XEventManager.AddEventListener(XEventId.EVENT_SCENE_UIMAIN_RIGHTMIDTYPE_CHANGE, self.ForceChangeUiMainRightMidType, self)
-
-    --self.Down.GameObject:SetActiveEx(not XUiManager.IsHideFunc)
-    self.PanelLeftBottom.gameObject:SetActiveEx(not XUiManager.IsHideFunc)
-
-    -- 设置修复-设置关掉空花高帧（开启游戏调用一次）
-    -- XDataCenter.XQualityManager.CloseBigWorldHighFrameSettings()
-end
+-- ============================================================
+-- 生命周期
+-- ============================================================
 
 function XUiMain:OnStart()
-    self:InitPanel()
-    self:InitTheme()
-    -- 注销后重新登录 主界面默认不显示二级菜单
-    if XLoginManager.IsFirstOpenMainUi() then
-        RightMidType = MenuType.Main
-    end
-
-    --界面重新打开
+    XDataCenter.FunctionEventManager.SetMainEventIsEnd(false)
+    -- 全局状态（SkinNode 创建前先置：SkinNode:OnEnable 经 IsInGuide()/NewOpen 读）
     self.NewOpen = true
+    self._IsClose = false
+    self._IsPlayingEnterAnima = false
+    self._IsInGuide = XDataCenter.GuideManager.CheckIsInGuide()
 
-    if InitBackgroundScreenCapture == false then
-        CS.XBlurHelper.GetBlurScreenCapture(CS.XUiManager.Instance.UiCamera,
-            CS.XGraphicManager.RenderConst.Ui.PopupBackgroundBlurInfo, function(tex2D)
-                CS.UnityEngine.Object.DestroyImmediate(tex2D);
-                -- CS.XLog.Debug("----- InitBackgroundScreenCapture")
-            end, false);
-        InitBackgroundScreenCapture = true
-    end
+    self:InitPanel()
+    self:InitBackgroundScreenCapture()
+
+    -- 皮肤热重载监听（换壳判定在 V7P0 层，SkinNode 只管刷色）。
+    -- 注册在 OnStart/注销在 OnDestroy 而非 OnEnable/OnDisable：设置界面等 Unique 栈 UI 会 Disable+隐藏下层主界面，
+    -- 皮肤预览/应用事件恰在此刻派发，监听需跨禁用期存活（同 XUiMainOther 对 PHOTO_SYNC 事件的先例）
+    XEventManager.AddEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)
+    XEventManager.AddEventListener(XEventId.EVENT_FUNCTION_EVENT_END, self._TryOpenSpecialActionTutorial, self)
 
     -- 回到主界面就重置XInputSystem.operationType
     CS.XInputManager.SetCurInputMap(CS.XInputMapId.System)
 end
 
 function XUiMain:OnEnable()
+    XEventManager.AddEventListener(XEventId.EVENT_DLC_RECEIVE_INVITE, self.OnDlcReceiveInvite, self)
     XDataCenter.FunctionEventManager.SetMainEventIsEnd(false)
     XMVCA.XMainLine2:ClearCacheDatasUiFubenMainLineChapter()
-
-    if XDataCenter.GuideManager.CheckIsInGuide() then
-        RightMidType = MenuType.Main
-    end
-
-    -- 刷新二级菜单
-    self:UpdateRightMenu()
-
-    XDataCenter.PhotographManager.GetNextRandomSceneId() -- 进行一次场景随机
-
-    local curSceneId = nil
-    curSceneId = XDataCenter.PhotographManager.GetCurSceneId()
-    if curSceneId ~= self.CurSceneId then
-        self.Other:OnChangeSync()
-    end
-    local curSceneTemplate = XDataCenter.PhotographManager.GetSceneTemplateById(curSceneId)
-    local curSceneUrl, _ = XSceneModelConfigs.GetSceneAndModelPathById(curSceneTemplate.SceneModelId)
-    local modelUrl = self:GetDefaultUiModelUrl()
-    self.CurSceneId = curSceneId
-    --先加载可见界面主题
-    self:UpdateTheme()
-    XDataCenter.SetManager.SetSceneUIType()
-    self:LoadUiScene(curSceneUrl, modelUrl, function() self:OnUiSceneLoaded(curSceneTemplate.ParticleGroupName) end, false)
-
-    self:PlayEnterAnim()
+    XLoginManager.ResetHearbeatInterval()
     XRedPointManager.AutoReleaseRedPointEvent()
-    -- self.LeftTop:OnEnable()
-    -- --self.LeftMid:OnEnable()
-    -- self.LeftBottom:OnEnable()
-    -- self.RightMid:OnEnable()
-    -- --self.RightMidSecond:OnEnable()
-    -- self.RightTop:OnEnable()
-    -- self.RightBottom:OnEnable()
-    -- self.Other:OnEnable()
-    -- self.Calendar:OnEnable()
-    self.MainBoardEffect:OnEnable()
+
+    -- 场景由 XUiMainScene:OnEnable 加载（先于本层 OnEnable），此处播放入场动画
+    self:PlayEnterAnim()
+
     self:SetCacheFight()
     self:SetScreenAdaptorCache()
-    --self.Down:OnEnable()
-    XLoginManager.ResetHearbeatInterval()
 
-    XEventManager.AddEventListener(XEventId.EVENT_SCENE_UIMAIN_STATE_CHANGE, self.OnBackGroupPreview, self)
-    XEventManager.AddEventListener(XEventId.EVENT_DLC_RECEIVE_INVITE, self.OnDlcReceiveInvite, self)
-    XMVCA.XFavorability:AddRoleActionUiAnimListener(self)
-    if not XLoginManager.IsFirstOpenMainUi() then
-        self:PlayTeamRecommend(false)
-    end
-
-    -- 开启时钟
-    self.ClockTimer = XUiHelper.SetClockTimeTempFun(self)
-    XUiHelper.SetSceneAnimHandler(self)
-    --CS.XUwaGpmLuaAgent.ChangeScene("UiMain")
-
+    -- SetSceneAnimHandler 移到 XUiMainScene:OnUiSceneLoaded（场景异步加载后，OnEnable 时 UiSceneInfo 未设）
     XMVCA.XSwitchableScene:CheckShowGyroTip()
+
     XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UIMAIN_ENABLE)
 
-end
-
-function XUiMain:ForceChangeUiMainRightMidType(arg)
-    RightMidType = arg
+    -- 被盖住期间积压的换肤重建（OnSkinSyncChange 见根未激活时延后至此）：OnEnable 回调时 C# 已先 SetActive，
+    -- 重建级联在可见层级执行；期间皮肤已切回原壳则跳过
+    if self._PendingSkinReload then
+        self._PendingSkinReload = nil
+        if self:_IsSkinChanged() then
+            self:ReloadSkinNode()
+        end
+    end
 end
 
 function XUiMain:OnDisable()
-    -- self.LeftTop:OnDisable()
-    --self.LeftMid:OnDisable()
-    -- self.LeftBottom:OnDisable()
-    -- self.RightMid:OnDisable()
-    -- --self.RightMidSecond:OnDisable()
-    -- self.Other:OnDisable()
-    -- self.RightBottom:OnDisable()
-    -- self.RightTop:OnDisable()
-    -- self.Terminal:Close()
-    -- self.Calendar:OnDisable()
-    --self.Down:OnDisable()
-    self.MainBoardEffect:OnDisable()
-    
-    XEventManager.RemoveEventListener(XEventId.EVENT_SCENE_UIMAIN_STATE_CHANGE, self.OnBackGroupPreview, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_DLC_RECEIVE_INVITE, self.OnDlcReceiveInvite, self)
-    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self)
+    XDataCenter.FunctionEventManager.SetMainEventIsEnd(false)
     --界面重新打开
     self.NewOpen = false
-    self:ClearSceneReference()
-
-    -- 关闭时钟
-    if self.ClockTimer then
-        XUiHelper.StopClockTimeTempFun(self, self.ClockTimer)
-        self.ClockTimer = nil
-    end
-    if XScheduleManagerPro.HasSchedule(self._OnCloseMaskTimer, self) then
+    -- 场景引用/时钟由 XUiMainScene/XUiMainClock 子节点 OnDisable 释放
+    if self.CloseMaskTimerId ~= nil then
         XLuaUiManager.SetMask(false)
-        XScheduleManagerPro.UnSchedule(self._OnCloseMaskTimer, self)
+        XScheduleManager.UnSchedule(self.CloseMaskTimerId)
+        self.CloseMaskTimerId = nil
     end
-    
-    self.HasUpdataThemed = false
 
     -- 防止ui动画被打断没人开启射线检测
-    if not XTool.UObjIsNil(self.SafeAreaContentPane) then
-        local cvgp = self.SafeAreaContentPane.transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+    local safeArea = self.SafeAreaContentPane
+    if not XTool.UObjIsNil(safeArea) then
+        local cvgp = safeArea.transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
         if not XTool.UObjIsNil(cvgp) then
             cvgp.blocksRaycasts = true
         end
     end
 
-    self.SwitchableScene:Stop()
-    self.MusicScene:Stop()
+    self:SwitchableSceneStop()
 
     XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UIMAIN_DISABLE)
-
-    XDataCenter.FunctionEventManager.SetMainEventIsEnd(false)
 end
 
 function XUiMain:OnDestroy()
-    self.LeftBottom:OnDestroy()
-    self.Other:OnDestroy()
-    self.RightTop:OnDestroy()
-    self.LeftTop:OnDestroy()
-    self.RightBottom:OnDestroy()
-    self.SwitchableScene:OnDestory()
-    self.MusicScene:OnDestroy()
-    XEventManager.RemoveEventListener(XEventId.EVENT_PRE_ENTER_FIGHT, self.PreEnterFightCallback)
-    XEventManager.RemoveEventListener(XEventId.EVENT_SCENE_UIMAIN_RIGHTMIDTYPE_CHANGE, self.ForceChangeUiMainRightMidType, self)
     self._IsClose = true
+    XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_FUNCTION_EVENT_END, self._TryOpenSpecialActionTutorial, self)
+    self:SwitchableSceneOnDestory()
 end
 
-function XUiMain:OnNotify(evt, ...)
-    local arg = {...}
-    if evt == XEventId.EVENT_CHAT_OPEN then
-        --打开聊天界面
-        self:PlayMainChatIn()
-    elseif evt == XEventId.EVENT_CHAT_CLOSE then
-        --聊天界面关闭
-        self:PlayMainChatOut()
-    elseif evt == XEventId.EVENT_CHAT_RECEIVE_PRIVATECHAT then
-        -- self.AreanOnline:Show(...)
-    elseif evt == XEventId.EVENT_GUIDE_START then
-        -- 进行新手引导时，切换显示为主菜单
-        self:OnShowMain()
-    elseif evt == XEventId.EVENT_SCENE_SET_NONE_STATE then
-        self:ChangeLowPowerState(self.LowPowerState.None)
-    elseif evt == CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYING then
-        local argUguiVideo = arg[1]
-        local curUguiVideo = self.CG:GetVideoPlayer()
-        if not XTool.UObjIsNil(argUguiVideo) and not XTool.UObjIsNil(curUguiVideo) and curUguiVideo.gameObject ~= argUguiVideo.gameObject then
-            return
-        end
-
-        self.SwitchableScene:OnVideoStart()
-
-        if not self.CG:IsLanguagePreparing() then
-            self.CG:OnCGPlay()
-        end
-    elseif evt == CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYEND or evt == CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_STOP_WITHOUT_LANGUAGEPREPARING then
-        local argUguiVideo = arg[1]
-        local curUguiVideo = self.CG:GetVideoPlayer()
-        if not XTool.UObjIsNil(argUguiVideo) and not XTool.UObjIsNil(curUguiVideo) and curUguiVideo.gameObject ~= argUguiVideo.gameObject then
-            return
-        end
-        
-        self.CG:OnCGStop()
-    end
-
-    self.LeftBottom:OnNotify(evt)
-    self.RightMid:OnNotify(evt)
-    self.RightTop:OnNotify(evt)
-end
-
-function XUiMain:OnPreEnterFight()
-    self:LoadUiScene("", "") -- 释放主界面角色场景
-end
-
-function XUiMain:OnGetEvents()
-    return {
-        XEventId.EVENT_CHAT_OPEN,
-        XEventId.EVENT_CHAT_CLOSE,
-        XEventId.EVENT_NOTICE_PIC_CHANGE,
-        XEventId.EVENT_TASKFORCE_INFO_NOTIFY,
-        XEventId.EVENT_ACTIVITY_MAINLINE_STATE_CHANGE,
-        XAgencyEventId.EVENT_MAIL_COUNT_CHANGE,
-        XEventId.EVENT_CHAT_RECEIVE_PRIVATECHAT,
-        XEventId.EVENT_GUIDE_START,
-        XEventId.EVENT_SCENE_SET_NONE_STATE,
-        CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYING,
-        CS.XEventId.EVENT_VIDEO_ACTION_STOP,
-        CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYEND,
-        CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_STOP_WITHOUT_LANGUAGEPREPARING,
-    }
-end
-
---初始化摄像机
-function XUiMain:InitSceneRoot(particleGroupName)
-    local root = self.UiModelGo.transform
-    self.CameraFar = {
-        [CameraIndex.Main] = self:FindVirtualCamera("CamFarMain"),
-        [CameraIndex.MainEnter] = self:FindVirtualCamera("CamFarMainEnter"),
-        [CameraIndex.MainChatEnter] = self:FindVirtualCamera("CamFarMainChatEnter"),
-        [CameraIndex.MainRightMidSecondEnter] = self:FindVirtualCamera("CamFarMainRightMidSecondEnter"),
-        [CameraIndex.MainLeftCalendarEnter] = self:FindVirtualCamera("CamFarTolist"),
-    }
-    self.CameraNear = {
-        [CameraIndex.Main] = self:FindVirtualCamera("CamNearMain"),
-        [CameraIndex.MainEnter] = self:FindVirtualCamera("CamNearMainEnter"),
-        [CameraIndex.MainChatEnter] = self:FindVirtualCamera("CamNearMainChatEnter"),
-        [CameraIndex.MainRightMidSecondEnter] = self:FindVirtualCamera("CamNearMainRightMidSecondEnter"),
-        [CameraIndex.MainLeftCalendarEnter] = self:FindVirtualCamera("CamNearTolist"),
-    }
-
-    --主页面电量特效相关
-    local sceneRoot = self.UiSceneInfo.Transform
-    local animationRoot = self.UiSceneInfo.Transform:Find("Animations")
-    if XTool.UObjIsNil(animationRoot) then return end
-
-    if particleGroupName and particleGroupName ~= "" then
-        self.ChargeAnimator = sceneRoot:FindTransform(particleGroupName):GetComponent(typeof(CS.UnityEngine.Animator))
-    else
-        self.ChargeAnimator = nil
-    end
-    self.ToChargePD = sceneRoot:Find("Animations/ToChargeTimeLine")
-    self.ToFullPD = sceneRoot:Find("Animations/ToFullTimeLine")
-    self.FullPD = sceneRoot:Find("Animations/FullTimeLine")
-    self.ChargePD = sceneRoot:Find("Animations/ChargeTimeLine")
-end
-
---- 清除场景引用，避免场景加载前使用
----@return void
---------------------------
-function XUiMain:ClearSceneReference()
-    self.CameraFar = nil
-    self.CameraNear = nil
-    self.ChargeAnimator = nil
-    self.ToChargePD = nil
-    self.ToFullPD = nil
-    self.FullPD = nil
-    self.ChargePD = nil
-end
-
-function XUiMain:ChangeLowPowerPartical(state)
-    if self.ChargeAnimator then
-        if state == self.LowPowerState.Full then
-            self.ChargeAnimator:Play("Full")
-        elseif state == self.LowPowerState.Low then
-            self.ChargeAnimator:Play("Low")
-        elseif state == self.LowPowerState.LowToFull then
-            self.ChargeAnimator:Play("LowToFull")
-        elseif state == self.LowPowerState.FullToLow then
-            self.ChargeAnimator:Play("FullToLow")
-        end
-    end
-end
-
-function XUiMain:ChangeLowPowerTimeLine(state)
-    if not XTool.UObjIsNil(self.ToChargePD) then self.ToChargePD.gameObject:SetActiveEx(false) end
-    if not XTool.UObjIsNil(self.ToFullPD) then self.ToFullPD.gameObject:SetActiveEx(false) end
-    if not XTool.UObjIsNil(self.FullPD) then self.FullPD.gameObject:SetActiveEx(false) end
-    if not XTool.UObjIsNil(self.ChargePD) then self.ChargePD.gameObject:SetActiveEx(false) end
-
-    if state == self.LowPowerState.Full then
-        if not XTool.UObjIsNil(self.FullPD) then self.FullPD.gameObject:SetActiveEx(true) end
-        XDataCenter.PhotographManager.UpdatePreviewState(true, true)
-    elseif state == self.LowPowerState.Low then
-        if not XTool.UObjIsNil(self.ChargePD) then self.ChargePD.gameObject:SetActiveEx(true) end
-        XDataCenter.PhotographManager.UpdatePreviewState(false, true)
-    elseif state == self.LowPowerState.LowToFull then
-        if not XTool.UObjIsNil(self.ToFullPD) then self.ToFullPD.gameObject:SetActiveEx(true) end
-        XDataCenter.PhotographManager.UpdatePreviewState(true, true)
-    elseif state == self.LowPowerState.FullToLow then
-        if not XTool.UObjIsNil(self.ToChargePD) then self.ToChargePD.gameObject:SetActiveEx(true) end
-        XDataCenter.PhotographManager.UpdatePreviewState(false, true)
-    end
-end
-
-function XUiMain:ChangeLowPowerState(state)
-    self:ChangeLowPowerPartical(state)
-    self:ChangeLowPowerTimeLine(state)
-end
-
-function XUiMain:UpdateCamera(camera)
-    if not self.CameraFar or not self.CameraNear then
+function XUiMain:_TryOpenSpecialActionTutorial()
+    local other = self.SkinNode.Other
+    local signBoard = other.SignBoard
+    if not signBoard or self._IsPlayingEnterAnima then
         return
     end
-    for _, cameraIndex in pairs(CameraIndex) do
-        local nearCamera = self.CameraNear[cameraIndex]
-        if not XTool.UObjIsNil(nearCamera) then
-            nearCamera.gameObject:SetActive(cameraIndex == camera)
-        end
-        local farCamera = self.CameraFar[cameraIndex]
-        if not XTool.UObjIsNil(farCamera) then
-            farCamera.gameObject:SetActive(cameraIndex == camera)
-        end
+
+    local roleModel = signBoard.RoleModel
+    local sceneId = XDataCenter.PhotographManager.GetCurSceneId()
+    XMVCA.XFavorability:TryOpenSpecialActionTutorial(signBoard.DisplayCharacterId, roleModel.NowFashionId, sceneId)
+end
+
+-- ============================================================
+-- InitPanel
+-- ============================================================
+
+function XUiMain:InitPanel()
+    self:_CreateSkinNode()
+    -- SwitchableScene 需在 SceneNode 之前创建（SceneNode:OnEnable 加载场景后立即播可切换场景动画）
+    self.SwitchableScene = XUiPanelSwitchableSceneAnim.New(self)
+    -- CameraNode 须在 SceneNode 之前创建：SceneNode 场景加载（同步 LoadUiScene）在 InitPanel 内完成并广播模型事件，先订阅后广播相机表才能重建
+    self.CameraNode = XUiMainCamera.New(self.Transform, self, self)
+    self.SceneNode = XUiMainScene.New(self.Transform, self, self)
+    self.ClockNode = XUiMainClock.New(self.Transform, self, self)
+end
+
+-- 加载皮肤主体（InitPanel 初建与 ReloadSkinNode 热重载共用同一路径），并缓存 url 供热重载比对。
+-- 皮肤 GO 生命周期归 SafeAreaContentPane 上的 XUiLoadPrefab 组件管理：不同 url 时组件自动 Release 旧实例（Destroy+引用计数）；
+-- 同 url（SkinNodePath 特例皮肤复用同一 prefab）组件短路返回现有实例且不应用 visible，须显式激活保证 XUiNode 构造 activeSelf→自动 Open
+function XUiMain:_CreateSkinNode()
+    local skinId = self:GetCurSkinId()
+    local prefabUrl = XMVCA.XMainUiSkin:ExGetPrefabUrl(skinId)
+    local skinNodePath = XMVCA.XMainUiSkin:GetSkinNodePath(skinId)
+    local skinGo = self.SafeAreaContentPane.transform:LoadPrefab(prefabUrl)
+    skinGo.name = SKIN_NODE_GO_NAME
+    skinGo:SetActiveEx(true)
+    self:_ConnectSkinBlurBackgrounds(skinGo)
+    self.SkinNode = require(skinNodePath).New(skinGo.transform, self)
+    self._SkinPrefabUrl = prefabUrl
+    self._SkinNodePath = skinNodePath
+end
+
+-- UiMainV7P0 根上的 XUIBlurBGController 只在自身 Awake 时 GetComponentsInChildren 收集一次底图，
+-- 而皮肤 GO 是其后才 LoadPrefab 动态实例化的：底图 Awake 时 Controller 引用为空即自关（XUIBlurBackground.SetShow(false)），
+-- 模糊链路断在动态加载时序上。此处把皮肤内底图回连进根 Controller 恢复链路
+-- （AddBackground 幂等：Controller 已连时跳过，同 url 热重载复用 GO 不重复登记）
+function XUiMain:_ConnectSkinBlurBackgrounds(skinGo)
+    local ctrl = skinGo.transform:GetComponentInParent(typeof(CS.XUIBlurBGController))
+    local bgs = skinGo.transform:GetComponentsInChildren(typeof(CS.XUIBlurBackground), true)
+    for i = 0, bgs.Length - 1 do
+        ctrl:AddBackground(bgs[i])
     end
 end
 
-function XUiMain:UpdateRightMenu()
-    if self:IsShowTerminal() then
-        self:OnShowTerminal()
-    elseif self:IsShowCalendar() then
-        self:OnShowCalendar()
-    else
-        self:OnShowMain()
+-- ============================================================
+-- 皮肤热重载
+-- ============================================================
+
+---当前皮肤与已装配壳是否不同（PrefabUrl/SkinNodePath 任一变化才需整壳重建，纯主题色皮肤由 SkinNode:OnSkinSyncChange 刷色）
+---@param skinId number|nil 不传取当前装配/预览态（重显补重建时无事件参数，取最新值）
+function XUiMain:_IsSkinChanged(skinId)
+    skinId = skinId or self:GetCurSkinId()
+    local prefabUrl = XMVCA.XMainUiSkin:ExGetPrefabUrl(skinId)
+    local skinNodePath = XMVCA.XMainUiSkin:GetSkinNodePath(skinId)
+    return prefabUrl ~= self._SkinPrefabUrl or skinNodePath ~= self._SkinNodePath
+end
+
+-- 皮肤同步变更（正式应用/设置界面预览共用事件）：纯主题色皮肤由 SkinNode:OnSkinSyncChange 刷色即可；
+-- PrefabUrl/SkinNodePath 不同的皮肤（版式/特例子类）只刷色不换壳，需整壳重建（场景设置皮肤页预览/正式应用均受益）
+function XUiMain:OnSkinSyncChange(skinId)
+    if not self:_IsSkinChanged(skinId) then
+        return
     end
+    -- 延迟一帧：退出本事件分发后再注销旧 SkinNode 的事件监听（避免分发中移除），同帧多次变更合并为一次重建
+    if self._SkinReloadScheduled then
+        return
+    end
+    self._SkinReloadScheduled = true
+    XScheduleManager.ScheduleNextFrame(function()
+        self._SkinReloadScheduled = false
+        if self._IsClose or not self.SkinNode then
+            return
+        end
+        -- 主界面被 Unique 栈 UI Disable+隐藏（皮肤预览/应用事件恰在此刻派发）时，重建会使新皮肤节点在
+        -- 不可见层级进 Start/Enable 态（_CheckUIActive 报 activeInHierarchy=false，C# Awake 晚于 Lua 初始化）；
+        -- 记标志延后到 OnEnable 重显时重建，期间多次切换经标志合并、重建取最新皮肤
+        if not self.GameObject.activeInHierarchy then
+            self._PendingSkinReload = true
+            return
+        end
+        self:ReloadSkinNode()
+    end)
 end
 
-function XUiMain:_OnCloseMaskTimer()
-    XLuaUiManager.SetMask(false)
+--- 皮肤主体整壳重建。Lua 侧收尾链需手动补齐框架不做的部分：
+--- OnDestroyUi 不走 OnDisableUi（事件注销靠 Close）；UnBindParent 框架首用中途移除（防父级 OnEnable 复活死节点）。
+--- 旧皮肤 GO 不手动 Destroy：不同 url 由 XUiLoadPrefab 组件在下次 LoadPrefab 时统一 Release；同 url GO 复用由新 SkinNode 重包。
+function XUiMain:ReloadSkinNode()
+    local old = self.SkinNode
+    old:Close()                            -- OnDisableUi：注销 SYNC_CHANGE/System/面板各自事件订阅
+    self.SceneNode:ClearSceneReference()   -- 经 RootUi.SkinNode 引用旧 RightTop.Battery 释放场景粒子（须在换新实例前）
+    old:UnBindParent()                     -- 从 _ChildNodes 移除
+    old:OnDestroyUi()                      -- 输入绑定/缓存贴图/子节点 OnDestroy
+    self.SkinNode = nil
+    self:_CreateSkinNode()                 -- 新实例 GO active 自经 XUiNode 自动 Open→OnStart(InitPanel/InitTheme)→OnEnable(刷菜单态/主题/订阅)
+    self.SceneNode:RebindSkinNode()        -- 场景侧跨节点回绑（Battery 场景根/看板重建，只在场景加载回调里做，重载后需补）
 end
 
---播放主界面打开动画
+---当前装配皮肤 id（封装 ExGetCurMainUiSkinId；SkinNode 经 Parent:GetCurSkinId() 取）
+---@return number
+function XUiMain:GetCurSkinId()
+    local skinId = XMVCA.XMainUiSkin:ExGetCurMainUiSkinId()
+    -- 未装配(0)/无预览 = 合法空态，静默兜底默认皮肤
+    if not XTool.IsNumberValid(skinId) then
+        return DEFAULT_SKIN_ID
+    end
+    -- 服务端下发 id 在客户端配表缺行（表不同步）→ 兜底默认皮肤；
+    -- 缺行经 ExGetMainUiSkinRow 会在源处打 ErrorTableDataNotFound，保留脏数据可见性
+    if not XMVCA.XMainUiSkin:ExGetMainUiSkinRow(skinId) then
+        return DEFAULT_SKIN_ID
+    end
+    return skinId
+end
+
+function XUiMain:IsInGuide()
+    return self._IsInGuide
+end
+
+-- ============================================================
+-- 背景模糊（入场即截一张主界面背景）
+-- ============================================================
+
+function XUiMain:InitBackgroundScreenCapture()
+    if self._InitBackgroundScreenCapture then
+        return
+    end
+    CS.XBlurHelper.GetBlurScreenCapture(CS.XUiManager.Instance.UiCamera,
+        CS.XGraphicManager.RenderConst.Ui.PopupBackgroundBlurInfo, function(tex2D)
+            CS.UnityEngine.Object.DestroyImmediate(tex2D);
+        end, false);
+    self._InitBackgroundScreenCapture = true
+end
+
+-- ============================================================
+-- 入场动画编排
+-- ============================================================
+
+-- 入场动画 Timeline 在皮肤 prefab 的 Animation 节点下，经 SkinNode:PlayAnimation（XUiNode 侧）播放
 function XUiMain:PlayEnterAnim()
-    local anim, endCb
+    local anim
     if XLoginManager.IsFirstOpenMainUi() then
         anim = "AnimEnter"
     else
@@ -438,75 +263,76 @@ function XUiMain:PlayEnterAnim()
     end
     XLuaUiManager.SetMask(true)
     self._IsPlayingEnterAnima = true
-    endCb = function()
-        if self._IsClose then
-            return
-        end
-        self._IsPlayingEnterAnima = false
-        if XLoginManager.IsFirstOpenMainUi() then
-            anim = "AnimEnter2"
-            self:PlayAnimation(anim, endCb)
-            self:UpdateCamera(CameraIndex.Main)
-            self:PlayTeamRecommend(true)
-            XLoginManager.SetFirstOpenMainUi(false)
-            --第一次进入界面，拦截公告请求
-            self.InterceptNotice = true
-            XEventManager.DispatchEvent(XEventId.EVENT_FIRST_ENTER_UI_MAIN)
-        else
-            XLoginManager.SetStartGuide(true)
-            XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_ENABLE)
-            XEventManager.DispatchEvent(XEventId.EVENT_CARD_REFRESH_WELFARE_BTN)
-            XScheduleManagerPro.ScheduleNextFrame(self._OnCloseMaskTimer, self)
-            -- if XDataCenter.UiPcManager.IsPc() then 
-            --     CS.XPCCheat.BeginCheatCheck()
-            -- end
-            
-            -- if XDataCenter.DlcRoomManager.IsCanReconnect() then
-            --     XDataCenter.DlcRoomManager.DialogReconnect()
-            -- end
-
-            --- 打开邀请界面
-            self:OnDlcReceiveInvite()
-            --发送公告请求
-            self:UpdateNotice()
-            --取消拦截公告
-            self.InterceptNotice = false
-            --动画播放完，再加载剩余主题
-            self:UpdateTheme()
-        end
-    end
-    
-    self:PlayAnimation(anim, endCb)
+    self:PlayAnimOrSkip(anim, handler(self, self.OnEnterAnimFinished))
 end
 
---播放关闭聊天动画
-function XUiMain:PlayMainChatOut()
-    self:SetSignPanelEnable(true)
-    self:UpdateCamera(CameraIndex.Main)
-    self:PlayAnimation("AnimChatIn")
-end
-
---播放打开聊天动画
-function XUiMain:PlayMainChatIn()
-    self:SetSignPanelEnable(false)
-    self.Other:Stop()
-    self:UpdateCamera(CameraIndex.MainChatEnter)
-    self:PlayAnimation("AnimChatOut")
-end
-
--- 播放队伍养成推荐入口动画
-function XUiMain:PlayTeamRecommend(isFirst)
-    local hasTeamRecommendTarget = XMVCA.XTeamRecommend:GetFirstServerCharacterTargetId() ~= nil
-    if not hasTeamRecommendTarget then
+-- 入场动画完成回调（PlayAnimOrSkip 完成/缺失降级时触发）
+function XUiMain:OnEnterAnimFinished()
+    if self._IsClose then
         return
     end
-    local anim = isFirst and "EquipGuideEnableLong" or "EquipGuideEnableShort"
-    self:PlayAnimation(anim, function()
-        self.RightMid:SetBtnTeamRecommendState(false)
-    end, function() 
-        self.RightMid:SetBtnTeamRecommendState(true)
-    end)
+    self._IsPlayingEnterAnima = false
+    if XLoginManager.IsFirstOpenMainUi() then
+        self:_PlayFirstOpenAnim()
+    else
+        self:_PlayReenterFlow()
+    end
 end
+
+-- 首次进入衔接：AnimEnter2（完成/缺失降级后直接进收尾），随后相机切换 + 拦截公告
+function XUiMain:_PlayFirstOpenAnim()
+    self:PlayAnimOrSkip("AnimEnter2", handler(self, self._PlayReenterFlow))
+    self.SkinNode:GetSystem("Anim"):PlayEquipGuide(true)
+    XLoginManager.SetFirstOpenMainUi(false)
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_CAMERA_CHANGE, XUiMainCamera.CameraIndex.Main)
+    --第一次进入界面，拦截公告请求
+    self.SkinNode.InterceptNotice = true
+    XEventManager.DispatchEvent(XEventId.EVENT_FIRST_ENTER_UI_MAIN)
+end
+
+-- 非首次进入收尾：关遮罩 + 邀请 + 公告 + 剩余主题
+function XUiMain:_PlayReenterFlow()
+    XLoginManager.SetStartGuide(true)
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_ENABLE)
+    XEventManager.DispatchEvent(XEventId.EVENT_CARD_REFRESH_WELFARE_BTN)
+    self.CloseMaskTimerId = XScheduleManager.ScheduleNextFrame(function()
+        XLuaUiManager.SetMask(false)
+        self.CloseMaskTimerId = nil
+        self:_TryOpenSpecialActionTutorial()
+    end)
+    --- 打开邀请界面
+    self:OnDlcReceiveInvite()
+    --发送公告请求
+    self.SkinNode:UpdateNotice()
+    --取消拦截公告
+    self.SkinNode.InterceptNotice = false
+    --动画播放完，再加载剩余主题（skin 未变则 dirty 命中 no-op）
+    self.SkinNode:UpdateTheme(XMVCA.XMainUiSkin:ExGetCurMainUiSkinId())
+end
+
+-- 动画缺失（皮肤 Animation/ 下无该 PlayableDirector 节点）时直接走完成回调，避免入场动画缺失导致遮罩卡死（C# PlayAnimation 侧亦有降级，此为 Lua 显式检测兜底）
+function XUiMain:PlayAnimOrSkip(animName, cb)
+    local skinNode = self.SkinNode
+    local animRoot = skinNode and skinNode.Transform and skinNode.Transform:Find("Animation")
+    local animTrans = animRoot and animRoot:FindTransform(animName)
+    if XTool.UObjIsNil(animTrans) then
+        XLog.Error("[XUiMain] 入场动画缺失:" .. animName)
+        if cb then cb() end
+        return
+    end
+    skinNode:PlayAnimation(animName, cb)
+end
+
+-- Dlc新邀请界面
+function XUiMain:OnDlcReceiveInvite()
+    if not self._IsPlayingEnterAnima then
+        XMVCA.XDlcRoom:CheckReceiveInvitation()
+    end
+end
+
+-- ============================================================
+-- 设置 / 缓存
+-- ============================================================
 
 function XUiMain:SetCacheFight()
     if not self.IsFirstSetFight then
@@ -522,320 +348,69 @@ function XUiMain:SetCacheFight()
 end
 
 function XUiMain:SetScreenAdaptorCache()
+    -- SafeAreaContentPane 在本层
     if XDataCenter.SetManager.IsAdaptorScreen() and not XTool.UObjIsNil(self.SafeAreaContentPane) then
         self.SafeAreaContentPane:UpdateSpecialScreenOff()
     end
 end
 
--- 设置福利按钮特效可见性
-function XUiMain:SetBtnWelfareTagActive(active)
-    self.LeftBottom:SetBtnWelfareTagActive(active)
-end
+-- ============================================================
+-- 面板编排转发（子面板经 RootUi/UiMain/Parent=本层 访问）
+-- ============================================================
 
--- 回到主页按钮
-function XUiMain:OnShowMain(playAnimation)
-    self:SetSignPanelEnable(true)
-    self:UpdateCamera(CameraIndex.Main)
-    --终端界面由隐藏变为显示不需要播放动画。重新打开界面则需要播一次
-    playAnimation = playAnimation or self.NewOpen
-    if playAnimation then
-        if self:IsShowTerminal() then
-            self:PlayAnimationWithMask("RightMidSecondDisable")
-            self.Terminal:Close()
-        end
-        if self:IsShowCalendar() then
-            self:PlayAnimationWithMask("LeftCalendarDisable", function()
-                self.Calendar:Close()
-            end)
-        end
-    end
-    self:PlayAnimation("RightEnable")
-    self:PlayAnimation("LeftUiEnable")
-    RightMidType = MenuType.Main
-    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_RIGHT_MENU_STATUS_CHANGE, RightMidType)
-end
-
--- 下一页按钮（主界面二级菜单）
-function XUiMain:OnShowTerminal(playAnimation)
-    self.Other:ForceStop()
-    self:SetSignPanelEnable(false)
-    self:UpdateCamera(CameraIndex.MainRightMidSecondEnter)
-    --终端界面由隐藏变为显示不需要播放动画。重新打开界面则需要播一次
-    playAnimation = playAnimation or self.NewOpen
-    if playAnimation then
-        self:PlayAnimationWithMask("RightMidSecondEnable")
-        self:PlayAnimation("RightDisable")
-        self:PlayAnimation("LeftUiDisable")
-    end
-    RightMidType = MenuType.Second
-    self.Terminal:Open()
-    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_RIGHT_MENU_STATUS_CHANGE, RightMidType)
-end
-
--- 打开周历（主界面二级菜单）
-function XUiMain:OnShowCalendar(playAnimation)
-    self:SetSignPanelEnable(false)
-    self.Other:Stop()
-    self:UpdateCamera(CameraIndex.MainLeftCalendarEnter)
-    --终端界面由隐藏变为显示不需要播放动画。重新打开界面则需要播一次
-    playAnimation = playAnimation or self.NewOpen
-    if playAnimation then
-        self:PlayAnimationWithMask("LeftCalendarEnable")
-        self:PlayAnimation("LeftUiDisable")
-        self:PlayAnimation("RightDisable")
-    end
-    self.Calendar:Open()
-    RightMidType = MenuType.Calendar
-    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_RIGHT_MENU_STATUS_CHANGE, RightMidType)
-end
-
-function XUiMain:OnUiSceneLoaded(particleGroupName)
-    --self:SetGameObject()
-    self:InitSceneRoot(particleGroupName)
-    --self.Other.SignBoard = XUiPanelSignBoard.New(self.Other.PanelSignBoard, self, XUiPanelSignBoard.SignBoardOpenType.MAIN)
-    self.Other:SafeCreateSignBoard()
-    if XLoginManager.IsFirstOpenMainUi() then
-        self:SetBtnWelfareTagActive(false)
-        self:UpdateCamera(CameraIndex.MainEnter)
-    else
-        local camera = CameraIndex.Main
-        if self:IsShowTerminal() then
-            camera = CameraIndex.MainRightMidSecondEnter
-        elseif self:IsShowCalendar() then
-            camera = CameraIndex.MainLeftCalendarEnter
-        end
-        self:UpdateCamera(camera)
-    end
-    self.SwitchableScene:Play(self.CurSceneId, self.UiSceneInfo.Transform)
-
-    if XDataCenter.PhotographManager.IsInScenePreview() then
-        self.MusicScene:SetForbidSwitch()
-        self.MusicScene:DontSaveData()
-    end
-    self.MusicScene:Play(self.CurSceneId, self.UiSceneInfo.Transform)
-end
-
-function XUiMain:IsShowTerminal()
-    return RightMidType == MenuType.Second or (self.PanelRightMidSecond.gameObject and self.PanelRightMidSecond.gameObject.activeInHierarchy)
-end
-
-function XUiMain:IsShowCalendar()
-    return RightMidType == MenuType.Calendar
-end
-
+-- 外部弹窗（DlcInvitation 等）经 GetTopLuaUi 查询主菜单态，对齐旧版 XUiMain 的查询接口
 function XUiMain:IsShowMain()
-    return RightMidType == MenuType.Main
+    return self.SkinNode:GetSystem("MenuState"):IsShowMain()
 end
 
-function XUiMain:PlayChangeModelEffect()
-    self.ChangeActionEffect = self.UiModelGo.transform:FindTransform("ChangeActionEffect")
-    if not self.ChangeActionEffect or XTool.UObjIsNil(self.ChangeActionEffect) then return end
-    self.ChangeActionEffect.gameObject:SetActiveEx(false)
-    self.ChangeActionEffect.gameObject:SetActiveEx(true)
+function XUiMain:OnShowMain(playAnimation)
+    self.SkinNode:GetSystem("MenuState"):OnShowMain(playAnimation)
 end
-
--- v1.29 预览状态下切换
-function XUiMain:OnBackGroupPreview()
-    if XDataCenter.PhotographManager.GetPreviewState() == XPhotographConfigs.BackGroundState.Full then --满电状态
-        self:ChangeLowPowerState(self.LowPowerState.Full)
-    else
-        self:ChangeLowPowerState(self.LowPowerState.Low)
-    end
-end
-
--- Dlc新邀请界面
-function XUiMain:OnDlcReceiveInvite()
-    if not self._IsPlayingEnterAnima then
-        XMVCA.XDlcRoom:CheckReceiveInvitation()
-    end
-end
-
--- v1.32 播放角色特殊动作Ui动画
--- ===================================================
-
-function XUiMain:PlayRoleActionUiDisableAnim(signBoardid, stopTime)
-    if XMVCA.XFavorability:CheckIsUseNoneUiAnim(signBoardid, self.Name) then
-        return
-    end
-    self.IsInFullScreenCharacterAction = true
-    -- XMVCA.XFavorability:StartBreakTimer(stopTime)
-
-    XLuaUiManager.OpenWithCloseCallback("UiFullScreenCharacterActionBreakTip", function ()
-        self:PlayRoleActionUiBreakAnim()
-    end)
-
-    -- 关闭福利按钮特效
-    self:SetBtnWelfareTagActive(false)
-    if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
-        XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_BEGIN)
-        self:PlayAnimation("UiDisableLamiya")
-    end
-    if XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardid, self.Name) then
-        XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_BEGIN)
-        self:PlayAnimation("UiDisable", function()
-            if self.CG:IsCGPlaying() then
-                self.UiSceneInfo:SetActive(false)
-            end
-        end)
-    end
-end
-
-function XUiMain:PlayRoleActionUiEnableAnim(signBoardid)
-    self.IsInFullScreenCharacterAction = false
-
-    -- 检查福利按钮特效
-    self.LeftBottom:OnRefreshFirstRechargeId()
-    if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
-        self:PlayAnimation("UiEnableLamiya", function()
-            XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_END)
-        end)
-    elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardid, self.Name) then
-        self.UiSceneInfo:SetActive(true)
-        self:PlayAnimationWithMask("UiEnable", function()
-            XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_END)
-        end)
-    end
-end
-
-function XUiMain:PlayRoleActionUiBreakAnim()
-    if not self.IsInFullScreenCharacterAction then
-        return
-    end
-
-    if self.CG:IsCGPlaying() then
-        self.Other:ForceStopAnim() -- 先结束动作 否则CG结束时有一瞬间能看到动作在切换
-        self.CG:StopCG(false, function()
-            self.Other:Stop()
-            XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_BREAK)
-        end)
-        self.LeftBottom:OnRefreshFirstRechargeId()
-    else
-        self:PlayAnimationWithMask("DarkEnable", function()
-            self.Other:Stop()
-            self:PlayAnimationWithMask("DarkDisable", function()
-                XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_BREAK)
-            end)
-            -- 检查福利按钮特效
-            self.LeftBottom:OnRefreshFirstRechargeId()
-        end)
-    end
-end
-
--- 禁用角色动作
-function XUiMain:SetSignPanelEnable(enable)
-    self.Other:SetSignBoardEnable(enable)
-end
-
----@return XUiPanelRoleModel
-function XUiMain:GetRoleModel()
-    return self.Other:GetRoleModel()
-end
-
--- ===================================================
-
---- 每次返回主界面检查是否需要弹出公告
---------------------------
-function XUiMain:UpdateNotice()
-    if self:IsShowTerminal() or self:IsShowCalendar() or XLoginManager.IsFirstOpenMainUi() 
-            or self.InterceptNotice then
-        return
-    end
-    
-    XDataCenter.NoticeManager.RequestInGameNotice(function()
-        if XLuaUiManager.GetTopUiName() == "UiMain" then
-            XDataCenter.NoticeManager.AutoOpenInGameNotice()
-        end
-    end)
-end
-
---region   ------------------UI主题 start-------------------
-function XUiMain:UpdateTheme()
-    if self.HasUpdataThemed then
-        return
-    end
-
-    if not XTool.IsNumberValid(self.CurSceneId) then
-        return
-    end
-
-    if self.CurSceneId == self._LastSceneId then
-        return
-    else
-        self._LastSceneId = self.CurSceneId
-    end
-   
-    local curSceneId = self.CurSceneId
-    local theme = XUiConfigs.GetUiTheme(curSceneId)
-    
-    local colors = {}
-    for _, colorStr in ipairs(theme.Color) do
-        local color = XUiHelper.Hexcolor2Color(colorStr)
-        table.insert(colors, color)
-    end
-    
-    ---@type ThemeData
-    local themeTemplate = {
-        Colors = colors,
-        Backgrounds = theme.Background,
-        Effects = theme.Effect,
-    }
-    self.LeftBottom:UpdateTheme(themeTemplate)
-    self.LeftTop:UpdateTheme(themeTemplate)
-    self.Other:UpdateTheme(themeTemplate)
-    self.RightBottom:UpdateTheme(themeTemplate)
-    self.RightMid:UpdateTheme(themeTemplate)
-    self.RightTop:UpdateTheme(themeTemplate)
-    self.Terminal:UpdateTheme(themeTemplate)
-    self.Calendar:UpdateTheme(themeTemplate)
-
-    self.HasUpdataThemed = true
-end
-
-function XUiMain:InitTheme()
-    self.LeftBottom:InitTheme()
-    self.LeftTop:InitTheme()
-    self.Other:InitTheme()
-    self.RightBottom:InitTheme()
-    self.RightMid:InitTheme()
-    self.RightTop:InitTheme()
-    self.Terminal:InitTheme()
-    self.Calendar:InitTheme()
-end 
---endregion------------------UI主题 finish------------------
-
---region CG
 
 function XUiMain:TryPlayCG(fashionId, id)
-    local videoId = XMVCA.XFavorability:CheckCGBoardAct(id)
-
-    if XTool.IsNumberValidEx(videoId) then
-        self:HideBoardEffect()
-        self.CG:PlayCG(videoId)
-    end
+    self.SkinNode:TryPlayCG(fashionId, id)
 end
 
---endregion
-
---region BoardEffect
-
--- 获取角色模型Transform
----@return UnityEngine.Transform
-function XUiMain:GetRoleModelTransform()
-    return self.Other:GetRoleModelTransform()
-end
-
--- 刷新角色之前
+-- 刷新角色之前（签名板经 RootUi 调用本钩子，故本层需持有该入口）：换角色前撤看板彩蛋特效，防特效挂在旧模型上
 function XUiMain:OnRefreshRoleBefore()
-    self:HideBoardEffect()
+    self.SkinNode:GetSystem("BoardEffect"):HideEffect()
 end
 
--- 隐藏特效
-function XUiMain:HideBoardEffect()
-    if self.MainBoardEffect then
-        self.MainBoardEffect:HideEffect()
+-- 看板镜头动画实体（XSignBoardCamAnim*）在宿主 ui 上查 GetRoleModel 取角色模型（重绑角色轨道/开关角色阴影/昼夜节点），
+-- 契约方法必须挂在宿主 UI 层；看板面板经 _SafeCreatePanel 创建失败时 Other 为 nil（合法空态，返回 nil 与无看板一致）
+function XUiMain:GetRoleModel()
+    local skinNode = self.SkinNode
+    if not skinNode or not skinNode.Other then
+        return nil
     end
+    return skinNode.Other:GetRoleModel()
 end
 
---endregion
+-- ============================================================
+-- SwitchableScene 转发
+-- ============================================================
+
+function XUiMain:SwitchableScenePlay(sceneId, sceneTran)
+    -- 平静/风云场景在大厅允许交互及超时回平静；主界面预览关闭陀螺仪并使用临时状态。
+    local preview = XDataCenter.PhotographManager.IsInScenePreview()
+    local options = {
+        UsePreview = preview,
+        DisableGyro = preview,
+        AllowAutoReturn = not preview,
+    }
+    self.SwitchableScene:SetCalmStormOptions(options)
+    if preview then
+        self.SwitchableScene:SetMusicOptions({ ForbidSwitch = true, DontSaveData = true })
+    end
+    self.SwitchableScene:Play(sceneId, sceneTran)
+end
+
+function XUiMain:SwitchableSceneStop()
+    self.SwitchableScene:Stop()
+end
+
+function XUiMain:SwitchableSceneOnDestory()
+    self.SwitchableScene:OnDestory()
+end
 
 return XUiMain

@@ -32,7 +32,7 @@ function XUiGridSkyTower3DDialog:OnRefresh(id, content, emoji)
     end
 
     if emoji then
-        self.RImgEmoji:SetRawIamge(emoji)
+        self.RImgEmoji:SetRawImage(emoji)
         self.PanelEmoji.gameObject:SetActiveEx(true)
     end
 end

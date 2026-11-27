@@ -29,7 +29,6 @@ function XUiGridSkyTowerChange:Refresh(title, speed, unit)
     end
 end
 
-
 ---@class XUiGridSkyTowerStatistics : XUiNode
 ---@field _Control XSkyTowerControl
 local XUiGridSkyTowerStatistics = XClass(XUiNode, "XUiGridSkyTowerStatistics")
@@ -38,7 +37,32 @@ function XUiGridSkyTowerStatistics:Ctor(ui)
     XTool.InitUiObjectByUi(self, ui)
     self.GridProduce = XUiGridSkyTowerChange.New(self.PanelCook)
     self.GridConsume = XUiGridSkyTowerChange.New(self.PanelSell)
-    self.GridChange  = XUiGridSkyTowerChange.New(self.PanelChange)
+    self.GridChange = XUiGridSkyTowerChange.New(self.PanelChange)
+end
+
+function XUiGridSkyTowerStatistics:OnStart()
+    self._CanvasGroup = self.Transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+end
+
+function XUiGridSkyTowerStatistics:OnDisable()
+    self:ResetGridEnableAnimation()
+end
+
+function XUiGridSkyTowerStatistics:DoBeforeGridEnableAnimPlay()
+    if not self._IsGridEnableReset then
+        self:StopAnimation("GridEnable", true, false)
+    end
+    self._IsGridEnableReset = false
+    self._CanvasGroup.alpha = 0
+end
+
+function XUiGridSkyTowerStatistics:ResetGridEnableAnimation()
+    if self._IsGridEnableReset then
+        return
+    end
+    self:StopAnimation("GridEnable", true, false)
+    self:ForceSkipToEndAnimation("GridEnable")
+    self._IsGridEnableReset = self.GameObject.activeInHierarchy
 end
 
 --- 刷新产品产销统计
@@ -53,8 +77,10 @@ function XUiGridSkyTowerStatistics:Refresh(productId, workType, data, titles, un
         self.GameObject:SetActiveEx(false)
         return
     end
+    self:ResetGridEnableAnimation()
     if self.ProductId ~= productId or self.WorkType ~= workType then
         self.RImgIcon:SetRawImage(self._Control:GetProductIcon(workType, productId))
+        self.ImgQualityBg:SetSprite(self._Control:GetProductQualityIcon(workType, productId))
         self.TxtName.text = self._Control:GetProductName(workType, productId)
     end
     self.ProductId = productId
@@ -67,27 +93,26 @@ function XUiGridSkyTowerStatistics:Refresh(productId, workType, data, titles, un
     self:RefreshProfit(data, true)
 end
 
--- 数据变更时只更新数值；图标、名称及列表布局在切页/格子复用时刷新
+-- 数据变更时只更新数值；图标、品质底板、名称及列表布局在切页/格子复用时刷新
 ---@param forceRefresh boolean|nil 格子复用时强制刷新标题和单位
 function XUiGridSkyTowerStatistics:RefreshProfit(data, forceRefresh)
     local digital = XMVCA.XSkyTower.Digital.One
-    local produceSpeed = data and data.TheoreticalProduceSpeed or 0
-    if forceRefresh or self._RawProduceSpeed ~= produceSpeed then
-        self._RawProduceSpeed = produceSpeed
-        local displaySpeed = self._Control:GetFloorValue(produceSpeed, digital)
-        self.GridProduce:Refresh(self.Titles[1], displaySpeed, self.Unit)
+    local decimal = math.pow(10, digital)
+    -- 按显示精度先转整数再相减，保证预期变化与产出、消耗显示一致，避免差值再次向下取整
+    local produceSpeed = math.floor((data and data.TheoreticalProduceSpeed or 0) * decimal)
+    if forceRefresh or self._ProduceSpeed ~= produceSpeed then
+        self._ProduceSpeed = produceSpeed
+        self.GridProduce:Refresh(self.Titles[1], produceSpeed / decimal, self.Unit)
     end
-    local consumeSpeed = data and data.TheoreticalConsumeSpeed or 0
-    if forceRefresh or self._RawConsumeSpeed ~= consumeSpeed then
-        self._RawConsumeSpeed = consumeSpeed
-        local displaySpeed = self._Control:GetFloorValue(consumeSpeed, digital)
-        self.GridConsume:Refresh(self.Titles[2], -displaySpeed, self.Unit)
+    local consumeSpeed = math.floor((data and data.TheoreticalConsumeSpeed or 0) * decimal)
+    if forceRefresh or self._ConsumeSpeed ~= consumeSpeed then
+        self._ConsumeSpeed = consumeSpeed
+        self.GridConsume:Refresh(self.Titles[2], -consumeSpeed / decimal, self.Unit)
     end
-    local changeSpeed = data and data.TheoreticalChangeSpeed or 0
-    if forceRefresh or self._RawChangeSpeed ~= changeSpeed then
-        self._RawChangeSpeed = changeSpeed
-        local displaySpeed = self._Control:GetFloorValue(changeSpeed, digital)
-        self.GridChange:Refresh(self.Titles[3], displaySpeed, self.Unit)
+    local changeSpeed = produceSpeed - consumeSpeed
+    if forceRefresh or self._ChangeSpeed ~= changeSpeed then
+        self._ChangeSpeed = changeSpeed
+        self.GridChange:Refresh(self.Titles[3], changeSpeed / decimal, self.Unit)
     end
     local count = data and data.Count or 0
     if self.Count ~= count then

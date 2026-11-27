@@ -69,6 +69,7 @@
 ---@field XBossInshot XBossInshotAgency
 ---@field XDailyReset XDailyResetAgency
 ---@field XMainLine2 XMainLine2Agency
+---@field XMainLineBW XMainLineBWAgency
 ---@field XMovie XMovieAgency
 ---@field XTheatre4 XTheatre4Agency
 ---@field XLogUpload XLogUploadAgency
@@ -101,7 +102,6 @@
 ---@field XRhythmGame XRhythmGameAgency
 ---@field XMusicGameActivity XMusicGameActivityAgency
 ---@field XArrangementGame XArrangementGameAgency
----@field XConcertPreHeating XConcertPreHeatingAgency
 ---@field XLuckyTenant XLuckyTenantAgency
 ---@field XLuckyTenant2 XLuckyTenant2Agency
 ---@field XSkyGardenDorm XSkyGardenDormAgency
@@ -157,7 +157,13 @@
 ---@field XPartner XPartnerAgency
 ---@field XPunishaar XPunishaarAgency
 ---@field XTransfiniteTower XTransfiniteTowerAgency
+---@field XPreHeatingTask XPreHeatingTaskAgency
+---@field XMainLineSkip XMainLineSkipAgency
+---@field XMainLineBWItem XMainLineBWItemAgency
+---@field XCommander XCommanderAgency
 ---@field XAnniversaryPreHeating XAnniversaryPreHeatingAgency
+---@field XHeadPortrait XHeadPortraitAgency
+---@field XFubenExperiment XFubenExperimentAgency
 local XMVCACls = require("MVCA/XMVCACls")
 
 ---常用的一些模块放在这里初始化
@@ -180,6 +186,7 @@ function XMVCACls:InitModule()
     self:RegisterAgency(ModuleId.XPassport)
     self:RegisterAgency(ModuleId.XTaikoMaster)
     self:RegisterAgency(ModuleId.XUiMain)
+    self:RegisterAgency(ModuleId.XMainUiSkin)
     self:RegisterAgency(ModuleId.XNewActivityCalendar)
     self:RegisterAgency(ModuleId.XTwoSideTower)
     self:RegisterAgency(ModuleId.XFavorability)
@@ -217,6 +224,7 @@ function XMVCACls:InitModule()
     self:RegisterAgency(ModuleId.XFangKuai)
     self:RegisterAgency(ModuleId.XAccumulateExpend)
     self:RegisterAgency(ModuleId.XMainLine2)
+    self:RegisterAgency(ModuleId.XMainLineBW)
     self:RegisterAgency(ModuleId.XFubenBossSingle)
     self:RegisterAgency(ModuleId.XTemple)
     self:RegisterAgency(ModuleId.XRift)
@@ -264,7 +272,6 @@ function XMVCACls:InitModule()
     self:RegisterAgency(ModuleId.XRhythmGame)
     self:RegisterAgency(ModuleId.XMusicGameActivity)
     self:RegisterAgency(ModuleId.XArrangementGame)
-    self:RegisterAgency(ModuleId.XConcertPreHeating)
     self:RegisterAgency(ModuleId.XLuckyTenant)
     self:RegisterAgency(ModuleId.XLuckyTenant2)
     self:RegisterAgency(ModuleId.XPcg)
@@ -311,8 +318,21 @@ function XMVCACls:InitModule()
     self:RegisterAgency(ModuleId.XPunishaar)
 
     self:RegisterAgency(ModuleId.XTransfiniteTower)
+    self:RegisterAgency(ModuleId.XActivityCenter)
+    self:RegisterAgency(ModuleId.XPreHeatingTask)
+
+    self:RegisterAgency(ModuleId.XMainLineSkip)
+
+    self:RegisterAgency(ModuleId.XMainLineBWItem)
+    self:RegisterAgency(ModuleId.XCommander)
 
     self:RegisterAgency(ModuleId.XAnniversaryPreHeating)
+
+    self:RegisterAgency(ModuleId.XBigWorldResource)
+    self:RegisterAgency(ModuleId.XBigWorldCommon)
+    self:RegisterAgency(ModuleId.XConcertPreHeating)
+    self:RegisterAgency(ModuleId.XHeadPortrait)
+    self:RegisterAgency(ModuleId.XFubenExperiment)
 end
 
 ---@type XMVCACls

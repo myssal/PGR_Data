@@ -840,22 +840,18 @@
     {
         "Id": 10420120,
         "Titles": [
-            "Boss技能",
-            "反击方式1",
-            "反击方式2"
+            "游离电浆",
+            "近战追击"
         ],
         "Contents": [
-            "Boss可以消耗“饱和阈限值”发动强力的过驱招式，这类招式只能进行闪避。\\n\\n过驱招式的最后一击无视通常闪避，命中时削减“饱和阈限值”。",
-            "玩家使用“阈限临界”可以完美闪避过驱招式的最后一击，随后玩家会进入“阈限状态”。\\n\\n“阈限状态”下玩家的下次攻击会获得强化，击中Boss会让Boss失衡。",
-            "长按阈限临界按钮可以使出强化版本的“阈限临界”，以自己为中心打出一个冲击波。\\n\\n该冲击波可以直接将Boss打入失衡，但该招式需要消耗大量“饱和阈限值”。"
+            "露莎卡的部分招式会在场地产生<color=#ADD8E6>游离电浆</color>，拾取后可获得额外的<color=#ADD8E6>信号球</color>，若被露莎卡拾取则将释放强力技能。",
+            "露莎卡会发动强力的近战追击招式，这类招式建议<color=#ADD8E6>闪避</color>，注意识别黄色雷电提示。\\n\\n若对其发动拼刀，露莎卡将视情况进行拼刀成功后的反击，露莎卡的反击招式只能进行闪避，闪避后命中露莎卡可将其打入<color=#ADD8E6>虚弱状态</color>。"
         ],
         "AssetPaths": [
-            "Assets/Product/Texture/Image/UiFightTutorialImage/V460Tutorial4.png",
-            "Assets/Product/Texture/Image/UiFightTutorialImage/V460Tutorial5.png",
-            "Assets/Product/Texture/Image/UiFightTutorialImage/V460Tutorial6.png"
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V480Tutorial1.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V480Tutorial2.png"
         ],
         "AssetTypes": [
-            2,
             2,
             2
         ]
@@ -863,22 +859,75 @@
     {
         "Id": 10420121,
         "Titles": [
-            "Boss技能",
-            "反击方式1",
-            "反击方式2"
+            "近战追击"
         ],
         "Contents": [
-            "Boss可以消耗“饱和阈限值”发动强力的过驱招式，这类招式只能进行闪避。\\n\\n过驱招式的最后一击无视通常闪避，命中时削减“饱和阈限值”。",
-            "玩家使用“阈限临界”可以完美闪避过驱招式的最后一击，随后玩家会进入“阈限状态”。\\n\\n“阈限状态”下玩家的下次攻击会获得强化，击中Boss会让Boss失衡。",
-            "长按阈限临界按钮可以使出强化版本的“阈限临界”，以自己为中心打出一个冲击波。\\n\\n该冲击波可以直接将Boss打入失衡，但该招式需要消耗大量“饱和阈限值”。"
+            "露莎卡会发动强力的近战追击招式，这类招式建议<color=#ADD8E6>闪避</color>，注意识别黄色雷电提示。\\n\\n若对其发动拼刀，露莎卡将视情况进行拼刀成功后的反击，露莎卡的反击招式只能进行闪避，闪避后命中露莎卡可将其打入<color=#ADD8E6>虚弱状态</color>。"
         ],
         "AssetPaths": [
-            "Assets/Product/Texture/Image/UiFightTutorialImage/V460Tutorial4.png",
-            "Assets/Product/Texture/Image/UiFightTutorialImage/V460Tutorial5.png",
-            "Assets/Product/Texture/Image/UiFightTutorialImage/V460Tutorial6.png"
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V480Tutorial2.png"
+        ],
+        "AssetTypes": [
+            2
+        ]
+    },
+    {
+        "Id": 30006903,
+        "Titles": [
+            "过驱招式",
+            "阈限反演",
+            "反演破拆",
+            "破限极御"
+        ],
+        "Contents": [
+            "Boss可以消耗“饱和阈限值”发动强力的过驱招式，这类招式具有更高的伤害。\\n\\n玩家需要使用“阈限临界”闪避，使用普通闪避仍然会被削减“饱和阈限值”。",
+            "玩家通过阈限临界闪避Boss的过驱招式攻击后，进入“阈限反演”窗口：在“阈限反演”期间，Boss会暴露出过驱招式的破绽颜色（红/绿）。\\n\\n玩家需根据破绽颜色，选择相同颜色的阈限反振（普攻）/阈限反振（消球）来反演破拆Boss招式。",
+            "若反演破拆成功，将打断Boss的过驱招式，角色将回复大量的饱和阈限值和必杀能量。\\n\\n若反演破拆失败，角色与Boss的攻击都会被打断，角色将回复少量的必杀能量。\\n\\n若错过阈限反演窗口，Boss将继续释放后续的过驱招式。",
+            "此外，玩家可以通过长按阈限临界键，释放全部阈限临界值，进行一次小范围的破限爆发，该爆发可以精准抵挡Boss的过驱招式。\\n\\n若角色在破限极御期间受到Boss的过驱招式攻击，则完全免疫此次攻击，并回复大量饱和阈限值并破拆boss的过驱招式；否则在爆发结束后，角色的饱和阈限值清空，并会进入虚损状态。"
+        ],
+        "AssetPaths": [
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial1.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial2.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial3.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial4.png"
         ],
         "AssetTypes": [
             2,
+            2,
+            2,
+            2
+        ]
+    },
+    {
+        "Id": 11,
+        "Titles": [
+            "看板动作演示（休怠）"
+        ],
+        "Contents": [
+            "①获得道具【颠扑几文】后，可解锁露西亚·逆冕的主界面特殊互动动作。\\n②在穿戴涂装·拭剑问尘时，点击【漆芦酒壶】，即可触发特殊互动状态。\\n③在特殊交互状态下，可选择不同特殊动作进行展示。"
+        ],
+        "AssetPaths": [
+            31040
+        ],
+        "AssetTypes": [
+            1
+        ]
+    },
+    {
+        "Id": 30006907,
+        "Titles": [
+            "危险能控限制",
+            "操作评分"
+        ],
+        "Contents": [
+            "玩家无法通过常规途径获取必杀能量，但可以通过与Boss交互获取。\\n玩家的大招击中Boss时可以打穿Boss的OD状态，且瞬间清空Boss的斗气，使Boss进入虚损状态。",
+            "玩家与Boss交互成功会增加操作评分，加分规则如下：\\n -闪避成功：+500\\n -拼刀成功：+1000\\n -闪避过驱招式成功：+2000\\n -阈限反演成功：+3000\\n -破限极御成功：+5000\\n -角色释放必杀技：+15000\\n -Boss进入虚损状态：+20000"
+        ],
+        "AssetPaths": [
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial5.png",
+            "Assets/Product/Texture/Image/UiFightTutorialImage/V490Tutorial6.png"
+        ],
+        "AssetTypes": [
             2,
             2
         ]

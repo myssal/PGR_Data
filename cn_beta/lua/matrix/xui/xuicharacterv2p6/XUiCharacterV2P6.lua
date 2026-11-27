@@ -12,9 +12,20 @@ function XUiCharacterV2P6:OnAwake()
         PanelCharacterOwnedInfoV2P6 = {Proxy = PanelCharacterOwnedInfoV2P6, Ui = "PanelOwned"},
         PanelCharacterUnOwnedInfoV2P6 = {Proxy = PanelCharacterUnOwnedInfoV2P6, Ui = "PanelUnOwned"},
     }
+    
+    -- 两个UI都默认隐藏
+    self:_InitPanelUiState()
 
     self:InitButton()
     self:InitFilter()
+end
+
+function XUiCharacterV2P6:_InitPanelUiState()
+    for i, view in pairs(self.PanelProxyDatas) do
+        if not string.IsNilOrEmpty(view.Ui) and self[view.Ui] then
+            self[view.Ui].gameObject:SetActiveEx(false)
+        end
+    end
 end
 
 function XUiCharacterV2P6:InitButton()

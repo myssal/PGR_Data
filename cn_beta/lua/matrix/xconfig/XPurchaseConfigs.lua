@@ -13,6 +13,7 @@ local TABLE_LB_BY_PASS = "Client/Purchase/PurchaseLBByPass.tab"
 local TABLE_PACKAGE_YK_CLIENT_CONFIG = "Client/Purchase/PurchasePackageYKUiConfig.tab" -- 礼包月卡配置
 local TABLE_EXCHANGE_UI_CONFIG = "Client/Purchase/PurchaseExchangeUiConfig.tab" -- 兑换
 local TABLE_PAY_UI_CONFIG = "Client/Purchase/PurchasePayUiConfig.tab" -- 充值
+local TABLE_PURCHASE_UI_ASSET = "Client/Purchase/PurchaseUiAsset.tab" -- 采购Ui图片资源
 
 
 -- local PayConfig = {}
@@ -36,6 +37,7 @@ local PurchaseLBUiTypeDicConfig = nil
 local PurchaseYKUiTypeConfig = nil
 local PurchaseHKUiTypeConfig = nil
 local PurchaseLBByPassIDDic = nil
+local SeasonCardCID = nil
 
 -- 月卡Id
 XPurchaseConfigs.YKID = CS.XGame.Config:GetInt("YKPurchasePackageId")
@@ -43,8 +45,14 @@ XPurchaseConfigs.YKID = CS.XGame.Config:GetInt("YKPurchasePackageId")
 -- 小月卡Id
 XPurchaseConfigs.LittleYKID = CS.XGame.Config:GetInt("LittleYKPurchasePackageId")
 
+-- 季卡礼包Id
+XPurchaseConfigs.SeasonCardID = CS.XGame.Config:GetInt("SeasonCardPurchasePackageId")
+
 -- 英文服月卡C ID
 XPurchaseConfigs.EnYKCID = CS.XGame.Config:GetInt("YKPurchasePackageEnCID")
+
+-- 回归月卡续费礼包 Id
+XPurchaseConfigs.RegressionYKID = CS.XGame.Config:GetInt("Regression4YKPurchaseGiftId")
 
 XPurchaseConfigs.PurchaseDataConfig = {
     Pay = 1, --充值
@@ -211,19 +219,36 @@ function XPurchaseConfigs.Init()
     XConfigCenter.CreateGetPropertyByFunc(XPurchaseConfigs, "PurchasePayUiConfig", function()
         return XTableManager.ReadByStringKey(TABLE_PAY_UI_CONFIG, XTable.XTablePurchasePayUiConfig, "Key")
     end)
+
+    XConfigCenter.CreateGetPropertyByFunc(XPurchaseConfigs, "PurchaseUiAsset", function()
+        return XTableManager.ReadByStringKey(TABLE_PURCHASE_UI_ASSET, XTable.XTablePurchaseUiAsset, "Key")
+    end)
 end
     
 function XPurchaseConfigs.IsYKID(id)
     -- 海外月卡Id
     if not XOverseaManager.IsENRegion() then
-        return id == XPurchaseConfigs.YKID or id == XPurchaseConfigs.LittleYKID
+        return id == XPurchaseConfigs.YKID or id == XPurchaseConfigs.LittleYKID or id == XPurchaseConfigs.RegressionYKID or id == XPurchaseConfigs.SeasonCardID
     else
-        return id == 83028 or id == XPurchaseConfigs.EnYKCID or id == XPurchaseConfigs.LittleYKID
+        return id == 83028 or id == XPurchaseConfigs.EnYKCID or id == XPurchaseConfigs.LittleYKID or id == XPurchaseConfigs.RegressionYKID
     end
 end
 
 function XPurchaseConfigs.GetIconPathByIconName(iconName)
     return PurchaseIconAssetPathConfig[iconName]
+end
+
+-- v7.0-采购界面迭代-根据服务端下发的资源Key获取采购Ui图片资源路径，未配置时返回nil
+---@return string
+function XPurchaseConfigs.GetPurchaseUiAssetUrl(uiAssetKey)
+    if string.IsNilOrEmpty(uiAssetKey) then
+        return nil
+    end
+    local config = XPurchaseConfigs.GetPurchaseUiAsset(uiAssetKey)
+    if not config then
+        return nil
+    end
+    return config.AssetUrl
 end
 
 function XPurchaseConfigs.GetPurchaseLBByPassIDDic()
@@ -472,6 +497,17 @@ end
 function XPurchaseConfigs.GetPayNormalAndSelectIcon(payKey)
     local config = XPurchaseConfigs.GetPurchasePayUiConfig(payKey)
     return config.NormalIcon, config.SelectIcon
+end
+
+---检查是否为英文服月卡C ID
+function XPurchaseConfigs.CheckSeasonCardCID(id)
+    if not XOverseaManager.IsENRegion() then
+        return false
+    end
+    if not SeasonCardCID then
+        SeasonCardCID = CS.XGame.Config:GetInt("SeasonCardCPurchasePackageId")
+    end
+    return SeasonCardCID == id
 end
 
 --######################## 类型声明（仅注解，不影响逻辑） ########################

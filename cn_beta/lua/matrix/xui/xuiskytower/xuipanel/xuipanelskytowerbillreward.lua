@@ -9,9 +9,14 @@ end
 
 ---@param icon string 道具图标
 ---@param count number 数量
-function XUiPanelSkyTowerBillReward:Refresh(icon, count)
+---@param maxCount number 最大数量
+function XUiPanelSkyTowerBillReward:Refresh(icon, count, maxCount)
     self.RImgIcon:SetRawImageEx(icon)
-    self.TxtCount.text = math.floor(count)
+    self.TxtCount.text = self._Control:GetLargeNumber(math.floor(count))
+    if self.TxtMaxCount then
+        maxCount = maxCount or 0
+        self.TxtMaxCount.text = self._Control:GetLargeNumber(maxCount)
+    end
 end
 
 function XUiPanelSkyTowerBillReward:RegisterUiEvents()

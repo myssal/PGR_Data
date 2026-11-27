@@ -268,6 +268,8 @@ XSignInManagerCreator = function()
             end
 
             XSignInManager.SetSignRewardGet(signInId)
+            -- 领奖后活动数据变化 → 通知活动中心重算红点（列表入口与 GotoBtn 走红点树）
+            XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_INFO_UPDATE)
             if successCb then
                 successCb(res.RewardGoodsList)
             end

@@ -26,7 +26,7 @@ function XUiGridSkyTowerWorkBase:SetData(floorId, productId)
     self.ImgUp.gameObject:SetActiveEx(not isFull and trend > 0)
     self.ImgDown.gameObject:SetActiveEx(not isFull and trend < 0)
     if self.TxtExpenditure then
-        self.TxtExpenditure.text = self._Control:GetFoodBaseSellPrice(productId)
+        self.TxtExpenditure.text = self._Control:GetLargeNumber(self._Control:GetFoodBaseSellPrice(productId))
     end
 end
 

@@ -142,7 +142,7 @@ function XReformBalanceControl:IsCostMassExceed()
     if costMassLimit <= 0 then
         return false
     end
-    return self:GetBalanceViewModel().Data.CostTotal > costMassLimit
+    return self:GetBalanceViewModel().Data.CostTotal >= costMassLimit
 end
 
 --- 代价质量预设上限

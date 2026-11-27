@@ -28,14 +28,6 @@ function XUiGridSkyTowerLevelUpBuff:SetLimitShowCount(showCount)
     self._ShowCount = showCount
 end
 
-function XUiGridSkyTowerLevelUpBuff:PlayRefreshAnimation()
-    
-end
-
-function XUiGridSkyTowerLevelUpBuff:StopRefreshAnimation()
-    
-end
-
 ---@param datas XSkyTowerLevelUpParam[]
 function XUiGridSkyTowerLevelUpBuff:Refresh(datas)
     for _, grids in pairs(self._RowGrids) do

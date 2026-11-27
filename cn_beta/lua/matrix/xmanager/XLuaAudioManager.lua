@@ -105,8 +105,25 @@ function XLuaAudioManager.PlaySoundDoNotInterrupt(cueId)
     end, 100)
 end
 
+---校验当前配音资源，未下载完成时回退到可用的默认配音。
+function XLuaAudioManager.CheckCvType()
+    local subPackage = XMVCA.XSubPackage
+    if subPackage:CheckCvDownload(XAudioManager.CvType) then
+        return
+    end
+
+    local defaultCvType = CS.XGame.Config:GetInt("DefaultCvType")
+    if not subPackage:CheckCvDownload(defaultCvType) then
+        XLog.Warning("默认配音资源未下载完成，保留当前配音设置：", defaultCvType)
+        return
+    end
+
+    XAudioManager.CvType = defaultCvType
+    XAudioManager.SaveChange()
+end
+
 function XLuaAudioManager.PlayAudioByType(soundType, cueId, ...)
-    if not cueId then
+    if not XTool.IsNumberValid(cueId) then
         XLog.Error("XLuaAudioManager.PlaySoundByType函数错误，参数cueId不能为空")
         return
     end
@@ -119,7 +136,7 @@ function XLuaAudioManager.PlayAudioByType(soundType, cueId, ...)
 
     -- 拦截配 0 屏蔽的语音，避免 cueId<=0 传入 C# 报错
     if soundType == XLuaAudioManager.SoundType.Voice then
-        local ok, realCueId = XAudioManager.GetCueId(cueId)
+        local ok, realCueId = XAudioManager.TryGetCueIdByCurrentCvType(cueId)
         if not ok or not XTool.IsNumberValid(realCueId) then
             return
         end
@@ -177,7 +194,7 @@ function XLuaAudioManager.PlayCvWithCvType(cvId, cvType, finishCb, source3D)
     if not XTool.IsNumberValid(cvId) then
         return
     end
-    local ok, realCueId = XAudioManager.GetCueId(cvId, cvType)
+    local ok, realCueId = XAudioManager.TryGetCueIdByCvId(cvId, cvType)
     if not ok or not XTool.IsNumberValid(realCueId) then
         return
     end

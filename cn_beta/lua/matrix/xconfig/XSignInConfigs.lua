@@ -251,6 +251,19 @@ end
 ---@desc 根据类型检查福利类活动红点
 ---@param functionType XAutoWindowConfigs.AutoFunctionType
 ---@return boolean 是否显示红点
+---S级新手签到红点判断（可签到领奖）
+---与 XUiWelfare:OnRefreshSClassConstructNovice 的 IsShowSignIn(id, true) 对齐
+---抽出纯函数供 CheckWelfareRedPoint 与活动中心红点树共用，判断逻辑统一归旧系统
+---@param signInId number 签到 Id（= Welfare 行 SubConfigId）
+---@return boolean
+function XSignInConfigs.CheckSClassConstructNoviceRedPoint(signInId)
+    if not XTool.IsNumberValid(signInId) then return false end
+    -- 守护 signInId 在 SignIn.tab 不存在：IsShowSignIn 内部 GetSignInConfig 返回 nil 后直接读 cfg.Type 会崩，
+    -- 配表 RedPointParam1 误填或签到表缺行时由本层兜底返回 false（不掩盖逻辑错误，仅防 UI 崩溃）
+    if not SignInConfig[signInId] then return false end
+    return XDataCenter.SignInManager.IsShowSignIn(signInId, true)
+end
+
 function XSignInConfigs.CheckWelfareRedPoint(functionType, config)
     if functionType == XAutoWindowConfigs.AutoFunctionType.FirstRecharge then
         return not XDataCenter.PayManager.IsGotFirstReCharge()
@@ -266,7 +279,8 @@ function XSignInConfigs.CheckWelfareRedPoint(functionType, config)
     elseif functionType == XAutoWindowConfigs.AutoFunctionType.WeekChallenge then
         return XDataCenter.WeekChallengeManager.IsAnyRewardCanReceived()
     elseif functionType == XAutoWindowConfigs.AutoFunctionType.SClassConstructNovice then
-        return true
+        -- config 为 GetWelfareConfigsWithActivity 加工后结构：config.Id = signInId（与 OnRefreshSClassConstructNovice 的 template.Id 一致）
+        return XSignInConfigs.CheckSClassConstructNoviceRedPoint(config.Id)
     elseif functionType == XAutoWindowConfigs.AutoFunctionType.WeekCard or functionType == XAutoWindowConfigs.AutoFunctionType.ThreeDayCard then
         local weekCardId = config.Id
         if XTool.IsNumberValid(weekCardId) then
@@ -526,17 +540,8 @@ function XSignInConfigs.IsShowSignIn(signInId)
         return false
     end
 
-    local startTime, closeTime = XFunctionManager.GetTimeByTimeId(timeId)
-    if not startTime or not closeTime then
-        return false
-    end
-
-    local now = XTime.GetServerNowTimestamp()
-    if now < startTime or now > closeTime then
-        return false
-    end
-
-    return true
+    -- 复用统一的时间判断：startTime为0表示无开启时间限制，endTime为0表示无结束时间限制
+    return XFunctionManager.CheckInTimeByTimeId(timeId)
 end
 
 -- 判断最后一轮最后一天获得后是否继续再福利界面显示

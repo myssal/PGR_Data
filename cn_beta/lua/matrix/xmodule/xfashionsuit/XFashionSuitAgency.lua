@@ -93,19 +93,26 @@ function XFashionSuitAgency:GetFashionSuitId(fashionId)
 end
 
 function XFashionSuitAgency:CheckFashionShopOpen(suitId, cb)
-    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.ShopCommon, nil, true) then
+    local shopIds = self._Model:GetSuitShopIds(suitId)
+    self:RequestShopValidInfo(shopIds, cb)
+end
+
+function XFashionSuitAgency:RequestShopValidInfo(shopIds, cb)
+    if XTool.IsTableEmpty(shopIds)
+            or not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.ShopCommon, nil, true) then
         if cb then
             cb()
         end
         return
     end
-    local shopIds = self._Model:GetSuitShopIds(suitId)
-    if XTool.IsTableEmpty(shopIds) then
-        if cb then
-            cb()
+    for _, shopId in ipairs(shopIds) do
+        if not XShopManager.GetShopOpenInfo(shopId) then
+            XShopManager.RequestShopValidInfo(shopIds, cb)
+            return
         end
-    else
-        XShopManager.RequestShopValidInfo(shopIds, cb)
+    end
+    if cb then
+        cb()
     end
 end
 
@@ -155,7 +162,14 @@ function XFashionSuitAgency:GetGroupSalesShopIds(fashionId)
     if config.GainType ~= XEnumConst.FashionSuit.GainType.Shop then
         return nil
     end
-    return { config.FashionGainParams[1], config.WeaponFashionGainParams[1] }    
+    local shopIds = {}
+    for index = 1, #config.FashionGainParams, 2 do
+        table.insert(shopIds, config.FashionGainParams[index])
+    end
+    for index = 1, #config.WeaponFashionGainParams, 2 do
+        table.insert(shopIds, config.WeaponFashionGainParams[index])
+    end
+    return shopIds
 end
 
 ---该套装是否允许整套购买

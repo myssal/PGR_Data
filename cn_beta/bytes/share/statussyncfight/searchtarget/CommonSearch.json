@@ -42,12 +42,21 @@
         "PriorityAngleWeight": 1000000
     },
     {
-        "Id": 1060,
+        "Id": 5,
         "SearchFaceType": 2,
+        "SearchFaceApplyJoystick": 1,
         "SearchConePoint": 80000,
-        "SearchConeCutDistance": 30000,
-        "SearchCircleRadius": 200000,
-        "PriorityDistanceWeight": 1000000,
-        "PriorityAngleWeight": 500000
+        "SearchConeCutDistance": 20000,
+        "SearchConeAngle": 1500000,
+        "SearchCircleRadius": 150000,
+        "PriorityDistanceWeight": 3000000,
+        "PriorityAngleWeight": 1000000
+    },
+    {
+        "Id": 6,
+        "SearchFaceType": 1,
+        "SearchFaceApplyJoystick": 1,
+        "SearchConePoint": 80000,
+        "SearchConeCutDistance": 20000
     }
 ]

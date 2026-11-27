@@ -39,8 +39,12 @@ function XUiReformBalanceAffixPanel:SetSpecial(isEnhanced)
 end
 
 --- 播高亮动效
+--- 播放期间上遮罩防点击/拖动打断；遮罩是计数开关，结束回调里必须配对关掉
 function XUiReformBalanceAffixPanel:PlayGlow()
-    self.BalanceHightGlow:PlayTimelineAnimation()
+    XLuaUiManager.SetMask(true)
+    self.BalanceHightGlow:PlayTimelineAnimation(function()
+        XLuaUiManager.SetMask(false)
+    end)
 end
 
 --- 停高亮动效（格子换绑到别的词缀时调，避免动效残留在别的格子上）

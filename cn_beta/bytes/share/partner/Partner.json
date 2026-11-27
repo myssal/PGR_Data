@@ -964,7 +964,8 @@
         ],
         "RecommendCharacterId": 1411003,
         "NoCameraSwitchDuringTransformation": true,
-        "PartnerType": 2
+        "PartnerType": 2,
+        "AvaliableTimeId": 910
     },
     {
         "Id": 16430000,
@@ -995,7 +996,7 @@
         "Name": "聆璃",
         "Desc": "聚怪，伤害",
         "RecommendElement": [
-            5
+            3
         ],
         "Icon": "Assets/Product/Texture/Image/RolePartner/Pet3Gemfox1.png",
         "LiHuiPath": "Assets/Product/Texture/Image/Pets/Pet3GemfoxonMd010011.png",
@@ -1010,6 +1011,29 @@
             150
         ],
         "RecommendCharacterId": 1431003,
+        "PartnerType": 1
+    },
+    {
+        "Id": 16450000,
+        "NpcId": 4245,
+        "Name": "提安马特",
+        "Desc": "聚怪，伤害",
+        "RecommendElement": [
+            6
+        ],
+        "Icon": "Assets/Product/Texture/Image/RolePartner/Pet3Chaoshudie1.png",
+        "LiHuiPath": "Assets/Product/Texture/Image/Pets/Pet3ChaoshudieonMd010011.png",
+        "Priority": 450,
+        "InitQuality": 3,
+        "ChipItemId": 245,
+        "ChipNeedCount": 30,
+        "DecomposeItemId": [
+            62
+        ],
+        "DecomposeItemCount": [
+            150
+        ],
+        "RecommendCharacterId": 1441003,
         "PartnerType": 1
     }
 ]

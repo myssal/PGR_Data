@@ -134,7 +134,7 @@ function XUiPanelSkyTowerWorkRoleYield:RefreshSaleRate(override, previewRatios)
         self.TxtSellSpeedSuAdd.text = string.format("+%s", addition)
         self.TxtSellSpeedSuAdd.color = XMVCA.XSkyTower.StaffColor.AdditionUp
     end
-    self.TxtSellPriceSu.text = self._Control:GetFoodBaseSellPrice(self._ProductId)
+    self.TxtSellPriceSu.text = self._Control:GetLargeNumber(self._Control:GetFoodBaseSellPrice(self._ProductId))
     -- 售卖单价增量仅包含UpProductPrice，不计入产出数量提升
     local upPrice = self._Control:GetFoodPriceAddition(self._FloorId, self._Index, override, previewRatios)
     self.TxtSellPriceSuAdd.gameObject:SetActiveEx(upPrice ~= 0)
@@ -148,21 +148,27 @@ end
 -- 每小时基础件数与加成增加的件数，和界面的件/小时单位保持一致
 ---@return number, number
 function XUiPanelSkyTowerWorkRoleYield:GetHourlyRateAndAddition(override, previewRatios)
-    local single = self._Control:GetProduceSingleTime(self._FloorId, self._Index, override, previewRatios)
-    local base = self._Control:GetBaseProduceSpeed(self._FloorId, self._Index, override)
-    if base <= 0 or single <= 0 then
+    local baseTime = self._Control:GetBaseProduceSpeed(self._FloorId, self._Index, override)
+    if baseTime <= 0 then
+        return 0, 0
+    end
+    local singleTime = self._Control:GetProduceSingleTime(self._FloorId, self._Index, override, previewRatios)
+    if singleTime <= 0 then
         return 0, 0
     end
     local hour = XMVCA.XSkyTower.TimeUnit.Hour
     local digital = XMVCA.XSkyTower.Digital.One
-    local outputCount = 1
-    if self._Control:IsIngredientArea(self._WorkType) or self._Control:IsCookArea(self._WorkType) then
+    local baseCount, outputCount = 1, 1
+    if self._Control:IsSaleArea(self._WorkType) then
+        baseCount = self._Control:GetFoodBaseSellCount(self._ProductId)
+        outputCount = self._Control:GetMaxSaleCount(self._FloorId, self._Index, override, previewRatios)
+    elseif self._Control:IsIngredientArea(self._WorkType) or self._Control:IsCookArea(self._WorkType) then
         outputCount = self._Control:GetOutputCount(self._FloorId, self._Index, override, previewRatios)
     end
-    local baseRate = self._Control:GetFloorValue(hour / base, digital)
-    local rate = self._Control:GetFloorValue(hour / single * outputCount, digital)
-    local addition = self._Control:GetFloorValue(math.max(rate - baseRate, 0), digital)
-    return baseRate, addition
+    local baseRate = hour / baseTime * baseCount
+    local rate = hour / singleTime * outputCount
+    local addition = math.max(rate - baseRate, 0)
+    return self._Control:GetFloorValue(baseRate, digital), self._Control:GetFloorValue(addition, digital)
 end
 
 function XUiPanelSkyTowerWorkRoleYield:RefreshSkillEffect(override, previewRatios)
@@ -172,7 +178,7 @@ function XUiPanelSkyTowerWorkRoleYield:RefreshSkillEffect(override, previewRatio
     if not hasSkill then
         return
     end
-    self.TxtActiveDec.text = self._Control:GetSkillEffectStateDesc(skillId, state)
+    self.TxtActiveDec.text = self._Control:GetSkillEffectStateDesc(skillId, state, false)
 end
 
 -- 暂停原因与产量预测互斥，工位没跑起来时两者都不展示
@@ -268,17 +274,17 @@ end
 
 function XUiPanelSkyTowerWorkRoleYield:OnBtnConfirmClick()
     local request = handler(self, self.RequestAssignWork)
-    local title, content = self:GetConfirmTitleAndContent()
+    local title, content, key = self:GetConfirmTitleAndContent()
     -- 备材台没配材料不足的二次确认文案，取不到就直接下发
     if string.IsNilOrEmpty(title) then
         request()
         return
     end
-    self._Control:OpenPopup(title, content, nil, nil, request)
+    self._Control:OpenPopup(title, content, nil, nil, request, nil, key)
 end
 
 -- 满仓/材料不足时需要二次确认，其余情况不弹窗
----@return string, string
+---@return string, string, string 标题, 内容, 弹窗登录提醒key
 function XUiPanelSkyTowerWorkRoleYield:GetConfirmTitleAndContent()
     local override = self.Parent:GetWorkPosOverride()
     if self._Control:IsFull(self._FloorId, self._Index, override) then
@@ -287,7 +293,7 @@ function XUiPanelSkyTowerWorkRoleYield:GetConfirmTitleAndContent()
     if self._Control:IsInsufficient(self._FloorId, self._Index, override) then
         return self._Control:GetInsufficientTitleAndContent(self._FloorId, self._Index, override)
     end
-    return nil, nil
+    return nil, nil, nil
 end
 
 function XUiPanelSkyTowerWorkRoleYield:RequestAssignWork()

@@ -102,7 +102,7 @@ function XUiDownloadPreviewForTips:OnBtnDownloadBClick()
         local allComplete = true
         for _, resId in ipairs(selectedData.ResIds) do
             local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
-            if resItem and resItem:GetState() ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE then
+            if resItem and not resItem:IsDownloadSatisfied() then
                 allComplete = false
                 break
             end
@@ -168,7 +168,7 @@ function XUiDownloadPreviewForTips:RefreshGridProgressByResId(resId)
                 if id == resId then
                     local grid = grids[index]
                     if grid then
-                        grid:RefreshAggregatedProgress()
+                        grid:RefreshAggregatedProgress(data)
                     end
                     break
                 end

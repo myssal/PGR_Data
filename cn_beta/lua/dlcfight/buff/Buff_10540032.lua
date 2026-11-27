@@ -65,13 +65,12 @@ function XBuffScript10540032:OnNpcCastActionBeforeEvent(SkillId, LauncherId, Tar
     
 
     
-    if SkillId == 105405 then
+    if SkillId == 1054005 then
         local curLife = self._proxy:GetNpcAttribValue(self._uuid, ENpcAttrib.Life)
         local curMaxLife = self._proxy:GetNpcAttribMaxValue(self._uuid, ENpcAttrib.Life)
         local protector = (curMaxLife - curLife) * self.percentProtector + self.constantProtector
-        self._proxy:RemoveProtector()
-
-        self._proxy:AddProtector(protector, EDamageType.None, 0)
+        --self._proxy:RemoveProtector()
+        --self._proxy:AddProtector(protector, EDamageType.None, 0)
     end
 
 

@@ -182,6 +182,12 @@ function XSkyGardenDroneGameConfigModel:GetSgDroneGameStageObjectiveIdById(id)
     return config.ObjectiveId
 end
 
+function XSkyGardenDroneGameConfigModel:GetSgDroneGameStageQuestIdById(id)
+    local config = self:GetSgDroneGameStageConfigById(id)
+
+    return config.QuestId
+end
+
 function XSkyGardenDroneGameConfigModel:GetSgDroneGameStageStarTargetsById(id)
     local config = self:GetSgDroneGameStageConfigById(id)
 

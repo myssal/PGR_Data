@@ -137,7 +137,7 @@ function XUiMovieSpineActorV2LipSyncController:GetAudioLipConfig(folderName, mov
 end
 
 function XUiMovieSpineActorV2LipSyncController:GetCueId(cvId)
-    local success, cueId = CSXAudioManager.GetCueId(cvId)
+    local success, cueId = CSXAudioManager.TryGetCueIdByCurrentCvType(cvId)
     if success then
         return cueId
     end

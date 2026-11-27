@@ -6,9 +6,15 @@ local XUiGridRegression4CheckIn = require("XUi/XUiRegression4/XUiGrid/XUiGridReg
 local XUiPanelRegression4CheckIn = XClass(XUiNode, "XUiPanelRegression4CheckIn")
 
 local TeamMemberCount = 3
-local TeamHideDuration = 0.3            -- 小人躲开动画时长
-local TeamReturnDelay = XScheduleManager.SECOND * 2  -- 停止点击后返回的延迟
-local TeamHideOffsetX = -2000           -- 躲出屏幕外的 X 偏移
+
+local SpineAnimEnable = "Enable"
+local SpineAnimLoop = "Loop"
+
+local TeamMemberConfig = {
+    { NodeName = "V49Ui_Regression_Role3", DisableAnim = "Role_3_DisEnable" },
+    { NodeName = "V49Ui_Regression_Role2", DisableAnim = "Role_2_DisEnable" },
+    { NodeName = "V49Ui_Regression_Role1", DisableAnim = "Role_1_DisEnable" },
+}
 
 function XUiPanelRegression4CheckIn:OnStart()
     self.RootUi = self.Parent
@@ -19,6 +25,7 @@ end
 
 function XUiPanelRegression4CheckIn:OnEnable()
     self:RefreshView()
+    self:PlayTeamMemberEnable()
 end
 
 function XUiPanelRegression4CheckIn:InitCb()
@@ -34,16 +41,24 @@ function XUiPanelRegression4CheckIn:InitUi()
     self:InitTeamMembers()
 end
 
---- 灰鸦小队彩蛋：点击小人躲出屏幕，停止点击 2 秒后返回，各成员独立
+--- 灰鸦小队彩蛋：点击小人播放躲开动画后回到循环，各成员独立
 function XUiPanelRegression4CheckIn:InitTeamMembers()
-    self.TeamMembers = {}
+    self.TeamMemberSpines = {}
     for i = 1, TeamMemberCount do
-        local indexStr = string.format("%02d", i)
-        local btn = self["BtnMember" .. indexStr]
+        local btn = self["BtnMember" .. string.format("%02d", i)]
         if btn and not XTool.UObjIsNil(btn) then
-            self.TeamMembers[i] = { Btn = btn, Hiding = false, Timer = nil }
+            local roleTf = btn.transform:Find(TeamMemberConfig[i].NodeName)
+            if roleTf then
+                self.TeamMemberSpines[i] = roleTf:GetComponentInChildren(typeof(CS.Spine.Unity.SkeletonGraphic))
+            end
             btn:AddEventListener(handler(self, self["OnBtnMember" .. i .. "Click"]))
         end
+    end
+end
+
+function XUiPanelRegression4CheckIn:PlayTeamMemberEnable()
+    for i = 1, TeamMemberCount do
+        self:PlayTeamMemberAnim(i, SpineAnimEnable)
     end
 end
 
@@ -59,34 +74,18 @@ function XUiPanelRegression4CheckIn:OnBtnMember3Click()
     self:HideTeamMember(3)
 end
 
---- 先这么写，之后应该会直接接动效，不需要代码操控
 function XUiPanelRegression4CheckIn:HideTeamMember(index)
-    local member = self.TeamMembers[index]
-    if not member or member.Hiding then
+    self:PlayTeamMemberAnim(index, TeamMemberConfig[index].DisableAnim)
+end
+
+function XUiPanelRegression4CheckIn:PlayTeamMemberAnim(index, animName)
+    local spine = self.TeamMemberSpines and self.TeamMemberSpines[index]
+    if not spine or XTool.UObjIsNil(spine) then
         return
     end
-    -- ImgMember 为 BtnMember 下的子节点，无需 UiObject 绑定
-    if not member.Img then
-        member.Img = XUiHelper.TryGetComponent(member.Btn.transform, "ImgMember" .. string.format("%02d", index))
-        if member.Img then
-            member.OriginPos = member.Img.transform.localPosition
-        end
-    end
-    member.Hiding = true
-    if member.Timer then
-        XScheduleManager.UnSchedule(member.Timer)
-    end
-    if member.Img then
-        local hidePos = member.OriginPos + CS.UnityEngine.Vector3(TeamHideOffsetX, 0, 0)
-        member.Img.transform:DOLocalMove(hidePos, TeamHideDuration)
-    end
-    member.Timer = XScheduleManager.ScheduleOnce(function()
-        member.Timer = nil
-        member.Hiding = false
-        if member.Img then
-            member.Img.transform:DOLocalMove(member.OriginPos, TeamHideDuration)
-        end
-    end, TeamReturnDelay)
+    local animState = spine.AnimationState
+    animState:SetAnimation(0, animName, false)
+    animState:AddAnimation(0, SpineAnimLoop, true, 0)
 end
 
 function XUiPanelRegression4CheckIn:RefreshView()
@@ -115,14 +114,14 @@ function XUiPanelRegression4CheckIn:OnBtnPlotClick()
     XDataCenter.MovieManager.PlayMovie(self.ViewModel:GetStoryId())
 end
 
---- 回归赠礼：复用通用获得弹窗
+--- 回归赠礼
 function XUiPanelRegression4CheckIn:OnBtnGiftClick()
     local rewardId = self._Control:GetTriggerRewardId(self.ViewModel:GetProperty("_Id"))
     local rewardList = XRewardManager.GetRewardList(rewardId)
     if XTool.IsTableEmpty(rewardList) then
         return
     end
-    XUiManager.OpenUiObtain(rewardList)
+    XLuaUiManager.Open("UiRegression4TipReward", rewardList)
 end
 
 --- 领取当前页所有可领取的签到奖励（协议仅支持单个领取，循环请求；每个请求各自弹一次获得弹窗）

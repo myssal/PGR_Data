@@ -1,510 +1,1320 @@
 [
     {
         "LevelId": 9002,
-        "Name": "普通",
+        "Name": "光煌龙",
         "ChapterId": 1,
-        "Difficulty": 1,
+        "LevelType": 1,
         "FirstDropIds": [
-            1012
+            2001,
+            2013,
+            2038
         ],
         "DropIds": [
-            1001,
-            1002
+            2002,
+            2014
         ],
-        "FirstExp": 125,
-        "Exp": 25,
+        "FirstExp": 1200,
+        "Exp": 1000,
         "FirstCoin": 80,
         "Coin": 10,
-        "FirstGold": 50,
-        "Gold": 10,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
+        "FirstGold": 80,
+        "Gold": 40,
+        "LoadingTipsGroup": 1,
         "FirstShowGroupId": 1,
-        "ShowGroupId": 2
-    },
-    {
-        "LevelId": 9003,
-        "Name": "进阶",
-        "PreLevelId": 9002,
-        "ChapterId": 1,
-        "Difficulty": 2,
-        "FirstDropIds": [
-            1013
+        "ShowGroupId": 2,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossBL.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossBailong.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
         ],
-        "DropIds": [
-            1003,
-            1004
+        "TrueOccupations": [
+            1,
+            2,
+            3
         ],
-        "FirstExp": 420,
-        "Exp": 140,
-        "FirstCoin": 200,
-        "Coin": 40,
-        "FirstGold": 150,
-        "Gold": 30,
-        "AbilityLimit": 60,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
-        "FirstShowGroupId": 3,
-        "ShowGroupId": 4
+        "RecruitmentSelectIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossBailong.png",
+        "RecruitmentChatIcon": "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossBailong.png"
     },
     {
         "LevelId": 9004,
-        "Name": "挑战",
-        "PreLevelId": 9003,
-        "ChapterId": 1,
-        "Difficulty": 3,
+        "Name": "光煌龙",
+        "ChapterId": 2,
+        "LevelType": 1,
+        "Condition": [
+            864018
+        ],
         "FirstDropIds": [
-            1014,
-            1015
+            2003,
+            2015,
+            2035
         ],
         "DropIds": [
-            1006,
-            1007
+            2007,
+            2022,
+            2036
         ],
-        "FirstExp": 750,
-        "Exp": 200,
-        "FirstCoin": 500,
-        "Coin": 80,
-        "FirstGold": 300,
-        "Gold": 60,
-        "AbilityLimit": 300,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
+        "UpDropIds": [
+            2004,
+            2016,
+            2017,
+            2007,
+            2022
         ],
-        "FirstShowGroupId": 5,
-        "ShowGroupId": 6
-    },
-    {
-        "LevelId": 9005,
-        "Name": "困难",
-        "PreLevelId": 9004,
-        "ChapterId": 1,
-        "Difficulty": 4,
-        "FirstDropIds": [
-            1014,
-            1015
-        ],
-        "DropIds": [
-            1006,
-            1007
-        ],
-        "FirstExp": 1800,
-        "Exp": 400,
+        "FirstExp": 12000,
+        "Exp": 10000,
         "FirstCoin": 250,
         "Coin": 100,
-        "FirstGold": 400,
-        "Gold": 80,
-        "AbilityLimit": 600,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
+        "FirstGold": 300,
+        "Gold": 150,
+        "AbilityLimit": 100,
+        "LoadingTipsGroup": 1,
         "FirstShowGroupId": 5,
-        "ShowGroupId": 6
+        "ShowGroupId": 6,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossBL.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossBailong.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ],
+        "RecruitmentSelectIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossBailong.png",
+        "RecruitmentChatIcon": "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossBailong.png"
     },
     {
         "LevelId": 9006,
-        "Name": "噩梦",
-        "PreLevelId": 9005,
-        "ChapterId": 1,
-        "Difficulty": 5,
-        "IsRank": true,
+        "Name": "光煌龙",
+        "ChapterId": 3,
+        "LevelType": 1,
+        "Condition": [
+            864022
+        ],
         "FirstDropIds": [
-            1008,
-            1009
+            2008,
+            2023,
+            2024,
+            2025
         ],
         "DropIds": [
-            1010,
-            1011
+            2010,
+            2028,
+            2029
         ],
-        "FirstExp": 3500,
-        "Exp": 700,
+        "UpDropIds": [
+            2009,
+            2026,
+            2027,
+            2010,
+            2028,
+            2029
+        ],
+        "FirstExp": 21600,
+        "Exp": 18000,
         "FirstCoin": 150,
         "Coin": 120,
-        "FirstGold": 500,
+        "FirstGold": 200,
         "Gold": 100,
-        "AbilityLimit": 800,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
+        "AbilityLimit": 2225,
+        "LoadingTipsGroup": 1,
+        "FirstShowGroupId": 9,
+        "ShowGroupId": 10,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossBL.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossBailong.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
         ],
-        "FirstShowGroupId": 7,
-        "ShowGroupId": 8
-    },
-    {
-        "LevelId": 9008,
-        "Name": "进阶",
-        "ChapterId": 2,
-        "Difficulty": 2,
-        "FirstDropIds": [
-            1013
+        "TrueOccupations": [
+            1,
+            2,
+            3
         ],
-        "DropIds": [
-            1003,
-            1004
-        ],
-        "FirstExp": 420,
-        "Exp": 140,
-        "FirstCoin": 200,
-        "Coin": 40,
-        "FirstGold": 150,
-        "Gold": 30,
-        "AbilityLimit": 60,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
-        "FirstShowGroupId": 3,
-        "ShowGroupId": 4
-    },
-    {
-        "LevelId": 9009,
-        "Name": "挑战",
-        "PreLevelId": 9008,
-        "ChapterId": 2,
-        "Difficulty": 3,
-        "FirstDropIds": [
-            1014,
-            1015
-        ],
-        "DropIds": [
-            1006,
-            1007
-        ],
-        "FirstExp": 750,
-        "Exp": 200,
-        "FirstCoin": 500,
-        "Coin": 80,
-        "FirstGold": 300,
-        "Gold": 60,
-        "AbilityLimit": 300,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
-        "FirstShowGroupId": 5,
-        "ShowGroupId": 6
-    },
-    {
-        "LevelId": 9010,
-        "Name": "困难",
-        "PreLevelId": 9009,
-        "ChapterId": 2,
-        "Difficulty": 4,
-        "FirstDropIds": [
-            1014,
-            1015
-        ],
-        "DropIds": [
-            1006,
-            1007
-        ],
-        "FirstExp": 1800,
-        "Exp": 400,
-        "FirstCoin": 250,
-        "Coin": 100,
-        "FirstGold": 400,
-        "Gold": 80,
-        "AbilityLimit": 600,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
-        "FirstShowGroupId": 5,
-        "ShowGroupId": 6
-    },
-    {
-        "LevelId": 9011,
-        "Name": "噩梦",
-        "PreLevelId": 9010,
-        "ChapterId": 2,
-        "Difficulty": 5,
-        "IsRank": true,
-        "FirstDropIds": [
-            1008,
-            1009
-        ],
-        "DropIds": [
-            1010,
-            1011
-        ],
-        "FirstExp": 3500,
-        "Exp": 700,
-        "FirstCoin": 150,
-        "Coin": 120,
-        "FirstGold": 500,
-        "Gold": 100,
-        "AbilityLimit": 800,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
-        "FirstShowGroupId": 7,
-        "ShowGroupId": 8
+        "RecruitmentSelectIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossBailong.png",
+        "RecruitmentChatIcon": "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossBailong.png"
     },
     {
         "LevelId": 9013,
-        "Name": "普通",
-        "ChapterId": 4,
-        "Difficulty": 1,
+        "Name": "千子",
+        "ChapterId": 1,
+        "LevelType": 1,
         "FirstDropIds": [
-            1012
+            2001,
+            2013,
+            2038
         ],
         "DropIds": [
-            1001,
-            1002
+            2002,
+            2014
         ],
-        "FirstExp": 125,
-        "Exp": 25,
+        "FirstExp": 1200,
+        "Exp": 1000,
         "FirstCoin": 80,
         "Coin": 10,
-        "FirstGold": 50,
-        "Gold": 10,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
+        "FirstGold": 80,
+        "Gold": 40,
+        "LoadingTipsGroup": 1,
         "FirstShowGroupId": 1,
-        "ShowGroupId": 2
-    },
-    {
-        "LevelId": 9014,
-        "Name": "进阶",
-        "PreLevelId": 9013,
-        "ChapterId": 4,
-        "Difficulty": 2,
-        "FirstDropIds": [
-            1013
+        "ShowGroupId": 2,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossQz.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossQianzi.png",
+        "Skills": [
+            6,
+            7,
+            8,
+            9
         ],
-        "DropIds": [
-            1003,
-            1004
+        "TrueOccupations": [
+            1,
+            2,
+            3
         ],
-        "FirstExp": 420,
-        "Exp": 140,
-        "FirstCoin": 200,
-        "Coin": 40,
-        "FirstGold": 150,
-        "Gold": 30,
-        "AbilityLimit": 60,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
-        "FirstShowGroupId": 3,
-        "ShowGroupId": 4
+        "RecruitmentSelectIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossQianzi.png",
+        "RecruitmentChatIcon": "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossQianzi.png"
     },
     {
         "LevelId": 9015,
-        "Name": "挑战",
-        "PreLevelId": 9014,
-        "ChapterId": 4,
-        "Difficulty": 3,
+        "Name": "千子",
+        "ChapterId": 2,
+        "LevelType": 1,
+        "Condition": [
+            864018
+        ],
         "FirstDropIds": [
-            1014,
-            1015
+            2003,
+            2015,
+            2035
         ],
         "DropIds": [
-            1006,
-            1007
+            2007,
+            2022,
+            2036
         ],
-        "FirstExp": 750,
-        "Exp": 200,
-        "FirstCoin": 500,
-        "Coin": 80,
-        "FirstGold": 300,
-        "Gold": 60,
-        "AbilityLimit": 300,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
+        "UpDropIds": [
+            2005,
+            2018,
+            2019,
+            2007,
+            2022
         ],
-        "FirstShowGroupId": 5,
-        "ShowGroupId": 6
-    },
-    {
-        "LevelId": 9016,
-        "Name": "困难",
-        "PreLevelId": 9015,
-        "ChapterId": 4,
-        "Difficulty": 4,
-        "FirstDropIds": [
-            1014,
-            1015
-        ],
-        "DropIds": [
-            1006,
-            1007
-        ],
-        "FirstExp": 1800,
-        "Exp": 400,
+        "FirstExp": 12000,
+        "Exp": 10000,
         "FirstCoin": 250,
         "Coin": 100,
-        "FirstGold": 400,
-        "Gold": 80,
-        "AbilityLimit": 600,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
-        ],
+        "FirstGold": 300,
+        "Gold": 150,
+        "AbilityLimit": 1650,
+        "LoadingTipsGroup": 1,
         "FirstShowGroupId": 5,
-        "ShowGroupId": 6
+        "ShowGroupId": 18,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossQz.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossQianzi.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ],
+        "RecruitmentSelectIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossQianzi.png",
+        "RecruitmentChatIcon": "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossQianzi.png"
     },
     {
-        "LevelId": 9017,
-        "Name": "噩梦",
-        "PreLevelId": 9016,
-        "ChapterId": 4,
-        "Difficulty": 5,
-        "IsRank": true,
+        "LevelId": 9023,
+        "Name": "巴拉德",
+        "ChapterId": 2,
+        "LevelType": 1,
+        "Condition": [
+            864018
+        ],
         "FirstDropIds": [
-            1008,
-            1009
+            2003,
+            2015,
+            2035
         ],
         "DropIds": [
-            1010,
-            1011
+            2007,
+            2022,
+            2036
         ],
-        "FirstExp": 3500,
-        "Exp": 700,
-        "FirstCoin": 150,
-        "Coin": 120,
-        "FirstGold": 500,
-        "Gold": 100,
-        "AbilityLimit": 800,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
+        "UpDropIds": [
+            2006,
+            2020,
+            2021,
+            2007,
+            2022
         ],
-        "FirstShowGroupId": 7,
-        "ShowGroupId": 8
+        "FirstExp": 12000,
+        "Exp": 10000,
+        "FirstCoin": 250,
+        "Coin": 100,
+        "FirstGold": 300,
+        "Gold": 150,
+        "AbilityLimit": 875,
+        "LoadingTipsGroup": 1,
+        "FirstShowGroupId": 5,
+        "ShowGroupId": 19,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossBld.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossBalade.png",
+        "Skills": [
+            6,
+            7,
+            8,
+            9
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ],
+        "RecruitmentSelectIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossBalade.png",
+        "RecruitmentChatIcon": "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossBalade.png"
     },
     {
-        "LevelId": 9001,
-        "Name": "教学",
-        "ChapterId": 3,
-        "Difficulty": 1,
-        "FirstDropIds": [
-            1001
+        "LevelId": 9021,
+        "Name": "推演-战斗基础",
+        "ChapterId": 4,
+        "LevelType": 1,
+        "LoadingTipsGroup": 1,
+        "LockCharacterId": 10510051,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossTeach.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossNone.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
         ],
-        "FirstExp": 50,
-        "FirstGold": 25,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
+        "TrueOccupations": [
+            1,
+            2,
+            3
         ],
-        "FirstShowGroupId": 1,
-        "LockCharacterId": 10210051
+        "TutorialImage": "Assets/Product/Texture/Image/BgStory/BgStory685.jpg",
+        "TutorialDesc": "快速熟悉作战内容"
     },
     {
         "LevelId": 9012,
-        "Name": "训练",
+        "Name": "超链演习",
+        "ChapterId": 4,
+        "LevelType": 1,
+        "LoadingTipsGroup": 1,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossPractice.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossNone.png",
+        "Skills": [
+            6,
+            7,
+            8,
+            9
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ],
+        "TutorialImage": "Assets/Product/Texture/Image/BgStory/BgStory682.jpg",
+        "TutorialDesc": "可进行自由练习的区域"
+    },
+    {
+        "LevelId": 9025,
+        "Name": "小怪A+D组/小怪B+C组",
         "ChapterId": 3,
-        "Difficulty": 1,
-        "LoadingTips": [
-            "合理搭配队伍职业能有效降低作战难度。",
-            "遇到困难时不妨尝试下“强化装备”。",
-            "头像高亮时点击可释放扭转战机的“极限技”。",
-            "与队友连续发动必杀技可触发“合击”。",
-            "在特殊模块槽上的装备与职业装备的职业相同时“特性等级”会获得加成。",
-            "技能打出的伤害数字都相同？那可能是达到“伤害上限”了。",
-            "冗余装备可尝试进行分解。",
-            "角色在局外可切换第二形态来获得不同的作战体验。"
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 51000,
+        "Exp": 21250,
+        "Coin": 120,
+        "Gold": 50,
+        "AbilityLimit": 3070,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
         ]
+    },
+    {
+        "LevelId": 9026,
+        "Name": "小怪C+精英怪A组/小怪A+精英怪B组",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 8000,
+        "Exp": 3334,
+        "Coin": 120,
+        "Gold": 50,
+        "AbilityLimit": 4200,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9027,
+        "Name": "小怪B+C+多精英怪A组/小怪A+多精英怪B组",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 10000,
+        "Exp": 2678,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4425,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9028,
+        "Name": "小怪B+C+多精英怪A组/小怪A+多精英怪B组",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4725,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9029,
+        "Name": "多精英怪A组/多精英怪B组/多精英怪A组+多精英怪B组",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4725,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9030,
+        "Name": "千子",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 30600,
+        "Exp": 25500,
+        "Coin": 120,
+        "Gold": 100,
+        "AbilityLimit": 2595,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9031,
+        "Name": "巴拉德",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 30600,
+        "Exp": 25500,
+        "Coin": 120,
+        "Gold": 100,
+        "AbilityLimit": 2595,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9032,
+        "Name": "光煌龙",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 51000,
+        "Exp": 21250,
+        "Coin": 120,
+        "Gold": 50,
+        "AbilityLimit": 3070,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss1.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9033,
+        "Name": "千子",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 8000,
+        "Exp": 3334,
+        "Coin": 120,
+        "Gold": 50,
+        "AbilityLimit": 4200,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9034,
+        "Name": "光煌龙",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 8000,
+        "Exp": 3334,
+        "Coin": 120,
+        "Gold": 50,
+        "AbilityLimit": 4200,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9035,
+        "Name": "巴拉德",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 8000,
+        "Exp": 3334,
+        "Coin": 120,
+        "Gold": 50,
+        "AbilityLimit": 4200,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9036,
+        "Name": "巴拉德",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 10000,
+        "Exp": 2678,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4425,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss2.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9037,
+        "Name": "千子",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 10000,
+        "Exp": 2678,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4425,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9038,
+        "Name": "光煌龙",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 10000,
+        "Exp": 2678,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4200,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss1.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9039,
+        "Name": "千子",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4725,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9040,
+        "Name": "光煌龙",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4425,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss1.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9041,
+        "Name": "巴拉德",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4425,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss2.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9042,
+        "Name": "千子",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4725,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9043,
+        "Name": "光煌龙",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4725,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss1.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9044,
+        "Name": "巴拉德",
+        "ChapterId": 3,
+        "LevelType": 2,
+        "FirstDropIds": [
+            2011,
+            2030,
+            2031,
+            2037
+        ],
+        "DropIds": [
+            2012,
+            2032,
+            2033,
+            2034
+        ],
+        "UpDropIds": [
+            2011,
+            2030,
+            2031,
+            2012,
+            2032,
+            2033,
+            2034,
+            2037
+        ],
+        "FirstExp": 12000,
+        "Exp": 2500,
+        "Coin": 120,
+        "Gold": 40,
+        "AbilityLimit": 4725,
+        "LoadingTipsGroup": 1,
+        "ShowGroupId": 8,
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoBoss2.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ]
+    },
+    {
+        "LevelId": 9045,
+        "Name": "推演-攻击预警",
+        "ChapterId": 4,
+        "LevelType": 1,
+        "LoadingTipsGroup": 1,
+        "LockCharacterId": 10510051,
+        "Icon": "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossTeach.png",
+        "RoomIcon": "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossNone.png",
+        "Skills": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "TrueOccupations": [
+            1,
+            2,
+            3
+        ],
+        "TutorialImage": "Assets/Product/Texture/Image/BgStory/BgStory685.jpg",
+        "TutorialDesc": "快速熟悉作战内容"
     }
 ]

@@ -19,7 +19,12 @@ end
 
 --region 购买相关逻辑
 function XUiDrawPanelLbItem:OnBtnClick()
-    XDataCenter.PurchaseManager.OpenPurchaseBuyUiByClientInfo(self.ItemData, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())
+    if self.ItemData.IsComboData then
+        -- 与商城组合包一致：第二个参数是充值跳转回调，由 XUiPurchaseBundle 接管购买校验。
+        XLuaUiManager.Open("UiPurchaseBuyTips", self.ItemData, handler(self, self.PurchaseLBCb), self.UpdateCb)
+    else
+        XDataCenter.PurchaseManager.OpenPurchaseBuyUiByClientInfo(self.ItemData, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())
+    end 
 end
 
 function XUiDrawPanelLbItem:CheckBuy(count, disCountCouponIndex)
@@ -156,28 +161,47 @@ function XUiDrawPanelLbItem:Refresh(drawInfo)
     end
     self.DrawInfo = drawInfo
 
-    local exIds = drawInfo.ExPurchaseIds
-    local isEmpty = XTool.IsTableEmpty(exIds)
-    local targetShowExData = nil
-    if isEmpty then
-        self:Close()
+    local nowTime = XTime.GetServerNowTimestamp()
+    -- 当同一个卡池中同时配置了ExPurchaseIds和ExComboPurchaseIds字段时，优先显示ExComboPurchaseIds的礼包
+    self.ItemData = self:_GetTargetPurchase(drawInfo.ExComboPurchaseIds, XDataCenter.PurchaseManager.GetComboPurchaseDataById, nowTime, true)
+        or self:_GetTargetPurchase(drawInfo.ExPurchaseIds, XDataCenter.PurchaseManager.GetPurchaseInfoDataById, nowTime, false)
+    if self.ItemData then
+        self:Open()
+        self:RefreshUiShow()
     else
-        for i, exId in ipairs(exIds) do
-            local data = XDataCenter.PurchaseManager.GetPurchaseInfoDataById(exId)
-            local nowTime = XTime.GetServerNowTimestamp()
-            if data and not (data.TimeToUnShelve > 0 and data.TimeToUnShelve <= nowTime) then -- 没下架
-                targetShowExData = data
-                self.ItemData = targetShowExData
-                break
-            end
-        end
+        self:Close()  -- 没有符合条件的礼包就隐藏
+    end
+end
 
-        if targetShowExData then
-            self:Open()
-            self:RefreshUiShow()
-        else
-            self:Close()
+function XUiDrawPanelLbItem:_GetTargetPurchase(ids, getData, nowTime, isCombo)
+    if XTool.IsTableEmpty(ids) then
+        return
+    end
+    -- 按照对应的规则判断每个礼包，不满足条件的就判断下一个，直到找到第一个符合的
+    for _, id in ipairs(ids) do
+        local data = getData(id)
+        if self:_CanShowPurchase(data, nowTime, isCombo) then
+            return data
         end
+    end
+end
+
+-- 判断限购、售罄、失效、下架、锁定和已拥有状态
+function XUiDrawPanelLbItem:_CanShowPurchase(data, nowTime, isCombo)
+    if not data then
+        return false
+    end
+    if isCombo then
+        return not data.IsSoldOut
+            and (not data.TimeToInvalid or data.TimeToInvalid <= 0 or nowTime < data.TimeToInvalid)
+            and not XDataCenter.PurchaseManager.IsLBLock(data)
+            and not XDataCenter.PurchaseManager.IsPurchaseHave(data)
+    else
+        return (not data.BuyLimitTimes or data.BuyLimitTimes <= 0 or data.BuyTimes < data.BuyLimitTimes)
+            and (not data.TimeToInvalid or data.TimeToInvalid <= 0 or nowTime < data.TimeToInvalid)
+            and (not data.TimeToUnShelve or data.TimeToUnShelve <= 0 or nowTime < data.TimeToUnShelve)
+            and not XDataCenter.PurchaseManager.IsLBLock(data)
+            and not XDataCenter.PurchaseManager.IsLBHave(data)
     end
 end
 
@@ -209,7 +233,10 @@ function XUiDrawPanelLbItem:SetData()
     self.IsDisCount = false
     local tag = self.ItemData.Tag
     local isShowTag = false
-    if tag > 0 then
+    if self.ItemData.IsComboData then
+        isShowTag = self.ItemData.Price > 0 and self.ItemData.Discount ~= nil and self.ItemData.Discount < 100
+        self.TxtTagDes.text = isShowTag and XUiHelper.GetDiscountTextV2(self.ItemData.Discount) or ""
+    elseif tag > 0 then
         isShowTag = true
         local path = XPurchaseConfigs.GetTagBgPath(tag)
         if path then
@@ -236,9 +263,20 @@ function XUiDrawPanelLbItem:SetData()
     end
     self.PanelLabel.gameObject:SetActive(isShowTag)
 
-    local consumeCount = self.ItemData.ConsumeCount or 0
+    -- 普通礼包使用 ConsumeCount；组合包使用 Price（剩余子礼包的优惠价合计）。
+    local consumeCount = self.ItemData.ConsumeCount or self.ItemData.Price or 0
     -- self.RedPoint.gameObject:SetActive(false)
-    if consumeCount == 0 then -- 免费的
+    if self.ItemData.IsComboData then
+        self.TxtHk.gameObject:SetActiveEx(consumeCount > 0)
+        self.TxtHk.text = consumeCount
+        if self.TxtPrice then
+            self.TxtPrice.text = isShowTag and self.ItemData.OriginalPrice or ""
+        end
+        local path = XDataCenter.ItemManager.GetItemIcon(self.ItemData.ConsumeId)
+        if path then
+            self.RawConsumeImage:SetRawImage(path)
+        end
+    elseif consumeCount == 0 then -- 免费的
         self.TxtHk.gameObject:SetActive(false)
         -- self.TxtHk2.gameObject:SetActiveEx(false)
         local isShowRedPoint = (self.ItemData.BuyTimes == 0 or self.ItemData.BuyTimes < self.ItemData.BuyLimitTimes) and not XDataCenter.PurchaseManager.IsLBLock(self.ItemData)
@@ -266,7 +304,9 @@ function XUiDrawPanelLbItem:SetData()
             end
             -- self.TxtHk2.text = consumeNum
         end
-        self.TxtPrice.text = self.ItemData.ConsumeCount or ""
+        if self.TxtPrice then
+            self.TxtPrice.text = self.ItemData.ConsumeCount or ""
+        end
     else
         -- self.TxtHk2.gameObject:SetActiveEx(false)
         self.TxtHk.gameObject:SetActive(true)
@@ -277,8 +317,10 @@ function XUiDrawPanelLbItem:SetData()
         self.TxtHk.text = self.ItemData.ConsumeCount or ""
     end
 
-    -- 达到限购次数
-    if self.ItemData.BuyLimitTimes and self.ItemData.BuyLimitTimes > 0 and self.ItemData.BuyTimes == self.ItemData.BuyLimitTimes then
+    -- 组合包售罄或普通礼包达到限购次数
+    if (self.ItemData.IsComboData and self.ItemData.IsSoldOut)
+        or (not self.ItemData.IsComboData and self.ItemData.BuyLimitTimes and self.ItemData.BuyLimitTimes > 0
+            and self.ItemData.BuyTimes == self.ItemData.BuyLimitTimes) then
         -- self.ImgSellout.gameObject:SetActive(true)
         self:Close()
         -- self.TxtSetOut.text = XUiHelper.GetText("PurchaseSettOut")
@@ -290,7 +332,7 @@ function XUiDrawPanelLbItem:SetData()
     --是否已拥有
     local isShowHave = false
     if self.ImgHave then
-        isShowHave = XDataCenter.PurchaseManager.IsLBHave(self.ItemData)
+        isShowHave = XDataCenter.PurchaseManager.IsPurchaseHave(self.ItemData)
         self.ImgHave.gameObject:SetActive(isShowHave)
     end
     
@@ -380,6 +422,7 @@ function XUiDrawPanelLbItem:SetBuyDes()
 end
 
 -- 更新倒计时
+-- 计时逻辑暂沿用原版；这个函数有些问题，TimerUpdateCb 未定义、isRecover, id必定为nil。
 function XUiDrawPanelLbItem:UpdateTimer(isRecover, id)
     if self.ItemData.TimeToInvalid == 0 and self.ItemData.TimeToUnShelve == 0 and self.ItemData.TimeToShelve == 0 then
         return

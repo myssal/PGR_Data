@@ -1,11 +1,12 @@
 local XChapterViewModel = require("XEntity/XFuben/XChapterViewModel")
 local XExFubenBaseManager = require("XEntity/XFuben/XExFubenBaseManager")
+local XExFubenMainLineCompat = require("XEntity/XFuben/XExFubenMainLineCompat")
 
 ---@class XExFubenMainLineManager
 local XExFubenMainLineManager = XClass(XExFubenBaseManager, "XExFubenMainLineManager")
 
 function XExFubenMainLineManager:ExOpenChapterUi(viewModel, difficulty)
-    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, viewModel:GetId()) then
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, viewModel:GetChapterConfigId()) then
         return
     end
     
@@ -104,13 +105,8 @@ function XExFubenMainLineManager:ExGetChapterConfigs(groupId, difficulty)
         end
     end
 
-    -- 2.11新主线章节
-    local storyType = XEnumConst.MAINLINE2.STORY_TYPE.MAINLINE
-    local mainCfgs = XMVCA:GetAgency(ModuleId.XMainLine2):GetMainCfgsByStoryTypeGroupId(storyType, groupId)
-    if mainCfgs and #mainCfgs > 0 then
-        table.sort(mainCfgs, function(a, b) return a.OrderId < b.OrderId end)
-        result = XTool.MergeArray(result, mainCfgs)
-    end
+    -- MainLine2 与 MainLineBW 继续复用旧主线分组入口，跨模块聚合由兼容层负责。
+    appendArray(result, XExFubenMainLineCompat.GetAdditionalMainLineConfigs(groupId))
 
     self.__ChapterConfigDic[groupId][difficulty] = result
     return result
@@ -254,7 +250,7 @@ function XExFubenMainLineManager:GetChapterViewModel(chapterMainId, difficulty, 
                 return XDataCenter.FubenZhouMuManager.GetZhouMuNumber(chapterConfig.ZhouMuId)
             end,
             GetIsLocked = function(proxy)
-                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetId()) then
+                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetChapterConfigId()) then
                     return true
                 end
 
@@ -264,7 +260,7 @@ function XExFubenMainLineManager:GetChapterViewModel(chapterMainId, difficulty, 
                 return self:ExGetChapterIsLockAndLockTip(proxy:GetExtralData().MainId, proxy:GetExtralData().Difficulty)
             end,
             GetLockTip = function(proxy)
-                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetId()) then
+                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetChapterConfigId()) then
                     return XUiHelper.GetText("NecessaryResourcesNotDownloaded")
                 end
 
@@ -427,31 +423,18 @@ end
 
 -- 获取章节Id
 function XExFubenMainLineManager:GetSubChapterId(config, difficulty)
-    -- v2.11新主线
-    local agency = XMVCA:GetAgency(ModuleId.XMainLine2)
-    if agency:IsMainExit(config.Id) then
-        return agency:GetChapterId(config.Id, difficulty)
-    end
-
-    return XDataCenter.FubenMainLineManager.GetChapterIdByChapterMain(config.Id, difficulty)
+    return XExFubenMainLineCompat.GetMainLineSubChapterId(config.Id, difficulty)
 end
 
 -- 获取章节的ViewModel
 function XExFubenMainLineManager:ExGetChapterViewModelById(chapterMainId, difficulty, index)
-    -- v2.11新主线
-    local agency = XMVCA:GetAgency(ModuleId.XMainLine2)
-    if agency:IsMainExit(chapterMainId) then
-        return agency:GetMain(chapterMainId)
-    end
-
-    return self:GetChapterViewModel(chapterMainId, difficulty, index)
+    return XExFubenMainLineCompat.GetChapterViewModel(chapterMainId, difficulty, index)
 end
 
 -- 获取困难章节
 function XExFubenMainLineManager:GetHardChapterViewModel(viewModel)
-    -- v2.11新主线
     local mainId = viewModel:GetId()
-    if XMVCA:GetAgency(ModuleId.XMainLine2):IsMainExit(mainId) then
+    if XMVCA.XMainLine2:IsMainExit(mainId) or XMVCA.XMainLineBW:IsMainExit(mainId) then
         return
     end
 

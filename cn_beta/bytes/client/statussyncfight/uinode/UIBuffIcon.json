@@ -40,9 +40,9 @@
     },
     {
         "Id": 105305,
-        "Name": "攻击力提升",
+        "Name": "额外伤害提升攻击力提升",
         "Priority": 1,
-        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon029.png",
+        "Icon": "Assets/Product/Texture/Image/IconAffix/AffixIconNewMod1011.png",
         "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
         "BorderColor": "#7E9EB4",
         "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
@@ -55,6 +55,59 @@
         "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon009.png",
         "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
         "BorderColor": "#7E9EB4",
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
+        "ShowTime": 1
+    },
+    {
+        "Id": 105307,
+        "Name": "备弹层数",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon006.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
+        "BorderColor": "#7E9EB4",
+        "ShowCount": 1,
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
+        "ShowTime": 1
+    },
+    {
+        "Id": 105308,
+        "Name": "易伤",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/IconAffix/AffixIconPojia2.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgRed.png",
+        "BorderColor": "#7E9EB4",
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
+        "ShowTime": 1
+    },
+    {
+        "Id": 105309,
+        "Name": "增伤",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/IconAffixUnionKill/UiUnionKillBUFFIcon029.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
+        "BorderColor": "#7E9EB4",
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
+        "ShowTime": 1
+    },
+    {
+        "Id": 105310,
+        "Name": "奥义蓄能",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/UiFightDlc/FightSkillIconRelinkR4Lifu51.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
+        "BorderColor": "#7E9EB4",
+        "ShowCount": 1,
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
+        "ShowTime": 1
+    },
+    {
+        "Id": 105311,
+        "Name": "裁决印记",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/UiFightDlc/FightSkillIconRelinkR4Lifu21.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgRed.png",
+        "BorderColor": "#7E9EB4",
+        "ShowCount": 1,
         "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
         "ShowTime": 1
     },
@@ -273,6 +326,18 @@
         "ShowTime": 1
     },
     {
+        "Id": 8006042,
+        "Name": "部位破坏易伤",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/IconAffix/AffixIconPojia2.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgRed.png",
+        "BorderColor": "#B47E7E",
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab",
+        "DetailDesc": [
+            "当前破坏1/2/3/4个部位时，白龙受到的伤害提高15%/20%/22.5%/25%。头部与双爪在ODBreak结束时恢复，尾部破坏后不会恢复。该效果可与其他易伤叠加。"
+        ]
+    },
+    {
         "Id": 8060029,
         "Name": "复活",
         "Priority": 1,
@@ -356,5 +421,38 @@
         "DetailDesc": [
             "吸取对手1点战意属性"
         ]
+    },
+    {
+        "Id": 8500605,
+        "Name": "Placeholder_锁血",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/UiTheatre6/UiTheatre6RoundSettlementRoleIcon0302.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
+        "BorderColor": "#7E9EB4",
+        "ShowCount": 1,
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcTheatre6/Theatre6GridBuff.prefab",
+        "DetailDesc": [
+            "Placeholder_敌人很难打死的意思"
+        ]
+    },
+    {
+        "Id": 10590027,
+        "Name": "RelinkBiankaDebuff",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/IconAffix/AffixIconRelinkR5BiankaAn31Buff.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgRed.png",
+        "BorderColor": "#B47E7E",
+        "ShowCount": 1,
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab"
+    },
+    {
+        "Id": 10540066,
+        "Name": "RelinkBiankaBuff",
+        "Priority": 1,
+        "Icon": "Assets/Product/Texture/Image/IconAffix/AffixIconRelinkR5Bianka31Buff.png",
+        "BgIcon": "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkBuffBgBlue.png",
+        "BorderColor": "#7E9EB4",
+        "ShowCount": 1,
+        "PrefabPath": "Assets/Product/Ui/ComponentPrefab/UiFightDlc/UiDlcRelink/UiDlcRelinkAffixTemplate.prefab"
     }
 ]

@@ -1,0 +1,140 @@
+[
+    {
+        "Id": 1,
+        "ParentState": 1,
+        "Value": 1,
+        "Name": "破损状态"
+    },
+    {
+        "Id": 2,
+        "ParentState": 1,
+        "Value": 2,
+        "Name": "完整状态"
+    },
+    {
+        "Id": 3,
+        "ParentState": 2,
+        "Value": 1,
+        "Name": "实体状态"
+    },
+    {
+        "Id": 4,
+        "ParentState": 2,
+        "Value": 2,
+        "Name": "虚幻状态"
+    },
+    {
+        "Id": 5,
+        "ParentState": 3,
+        "Value": 1,
+        "Name": "正常"
+    },
+    {
+        "Id": 6,
+        "ParentState": 3,
+        "Value": 2,
+        "Name": "头痛站立"
+    },
+    {
+        "Id": 7,
+        "ParentState": 3,
+        "Value": 3,
+        "Name": "头痛走动"
+    },
+    {
+        "Id": 8,
+        "ParentState": 4,
+        "Value": 1,
+        "Name": "无BGM状态"
+    },
+    {
+        "Id": 9,
+        "ParentState": 4,
+        "Value": 2,
+        "Name": "BGM状态1"
+    },
+    {
+        "Id": 10,
+        "ParentState": 4,
+        "Value": 3,
+        "Name": "BGM状态2"
+    },
+    {
+        "Id": 11,
+        "ParentState": 5,
+        "Value": 1,
+        "Name": "尚未召唤"
+    },
+    {
+        "Id": 12,
+        "ParentState": 5,
+        "Value": 2,
+        "Name": "召唤静止敌人"
+    },
+    {
+        "Id": 13,
+        "ParentState": 5,
+        "Value": 3,
+        "Name": "召唤可动敌人"
+    },
+    {
+        "Id": 14,
+        "ParentState": 5,
+        "Value": 4,
+        "Name": "正在切换"
+    },
+    {
+        "Id": 15,
+        "ParentState": 6,
+        "Value": 1,
+        "Name": "未交互"
+    },
+    {
+        "Id": 16,
+        "ParentState": 6,
+        "Value": 2,
+        "Name": "黑幕过渡"
+    },
+    {
+        "Id": 17,
+        "ParentState": 6,
+        "Value": 3,
+        "Name": "待播放"
+    },
+    {
+        "Id": 18,
+        "ParentState": 6,
+        "Value": 4,
+        "Name": "第一首播放中"
+    },
+    {
+        "Id": 19,
+        "ParentState": 6,
+        "Value": 5,
+        "Name": "退出过渡"
+    },
+    {
+        "Id": 20,
+        "ParentState": 6,
+        "Value": 6,
+        "Name": "已结束"
+    },
+    {
+        "Id": 21,
+        "ParentState": 6,
+        "Value": 7,
+        "Name": "第二首播放中"
+    },
+    {
+        "Id": 22,
+        "ParentState": 6,
+        "Value": 8,
+        "Name": "第三首播放中"
+    },
+    {
+        "Id": 23,
+        "ParentState": 6,
+        "Value": 9,
+        "Name": "第三首重播过渡中"
+    }
+]

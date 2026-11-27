@@ -8,10 +8,9 @@ local OverlayUiName = "UiPacMan2EventOverlay"
 ---
 ---职责：
 ---1. 显示和隐藏对话；
----2. 切换魔幻滤镜；
----3. 切换结局遮罩；
----4. 记录当前持续表现状态；
----5. 开始新关卡或销毁时清理表现。
+---2. 切换结局遮罩；
+---3. 记录当前持续表现状态；
+---4. 开始新关卡或销毁时清理表现。
 local XUiPacMan2VisualController = XClass(nil, "XUiPacMan2VisualController")
 
 
@@ -25,15 +24,10 @@ function XUiPacMan2VisualController:Ctor(rootUi)
     XTool.InitUiObjectByInstance(headUiObject, self._HeadUi)
     
     ---策划表只填写业务Key，不直接填写Prefab节点名。
-    self._MagicFilterNodes = {
-        Stage26Magic = rootUi.ScreenEffect,
-    }
-
     self._EndingMaskNodes = {
         Black = rootUi.PanelEndingMaskBlack,
     }
 
-    self._CurrentMagicFilterKey = nil
     self._CurrentEndingMaskKey = nil
 
     -- 本关Overlay页面会话。
@@ -96,48 +90,6 @@ function XUiPacMan2VisualController:HideDialogue()
     rootUi.TxtCharacterName.gameObject:SetActiveEx(false)
     rootUi.TxtCharacterName.text = ""
     rootUi.TxtDialogTips.text = ""
-end
-
----控制指定魔幻滤镜。
----滤镜使用单通道，开启新滤镜时替换当前滤镜。
----@param filterKey string
----@param enabled boolean
-function XUiPacMan2VisualController:SetMagicFilterEnabled(filterKey, enabled)
-    local targetNode = self._MagicFilterNodes[filterKey]
-
-    if not targetNode or XTool.UObjIsNil(targetNode) then
-        XLog.Error("[PacMan2VisualController] 未配置MagicFilter, filterKey=" .. tostring(filterKey))
-        return
-    end
-
-    if enabled then
-        -- 相同滤镜已经显示，不重复开关，避免闪烁。
-        if self._CurrentMagicFilterKey == filterKey then
-            return
-        end
-
-        local currentNode = self._MagicFilterNodes[self._CurrentMagicFilterKey]
-
-        if currentNode and not XTool.UObjIsNil(currentNode) then
-            currentNode.gameObject:SetActiveEx(false)
-        end
-
-        targetNode.gameObject:SetActiveEx(true)
-        self._CurrentMagicFilterKey = filterKey
-
-        XLog.Debug("[PacMan2VisualController] MagicFilter enabled, filterKey=" .. tostring(filterKey))
-        return
-    end
-
-    -- 旧滤镜的关闭事件不能关闭后来替换上来的新滤镜。
-    if self._CurrentMagicFilterKey ~= filterKey then
-        return
-    end
-
-    targetNode.gameObject:SetActiveEx(false)
-    self._CurrentMagicFilterKey = nil
-
-    XLog.Debug("[PacMan2VisualController] MagicFilter disabled, filterKey=" .. tostring(filterKey))
 end
 
 ---控制指定结局遮罩。
@@ -350,19 +302,12 @@ function XUiPacMan2VisualController:Reset()
     end
     self:HideDialogue()
 
-    for _, node in pairs(self._MagicFilterNodes or {}) do
-        if node and not XTool.UObjIsNil(node) then
-            node.gameObject:SetActiveEx(false)
-        end
-    end
-
     for _, node in pairs(self._EndingMaskNodes or {}) do
         if node and not XTool.UObjIsNil(node) then
             node.gameObject:SetActiveEx(false)
         end
     end
 
-    self._CurrentMagicFilterKey = nil
     self._CurrentEndingMaskKey = nil
 end
 
@@ -374,7 +319,6 @@ function XUiPacMan2VisualController:Dispose()
         self._OverlayDialogueData = nil
     end
 
-    self._MagicFilterNodes = nil
     self._EndingMaskNodes = nil
     self._RootUi = nil
 end

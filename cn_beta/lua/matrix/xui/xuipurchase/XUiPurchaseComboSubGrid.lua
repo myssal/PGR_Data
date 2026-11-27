@@ -12,8 +12,20 @@ function XUiPurchaseComboSubGrid:SetCallBack(cb)
     self.CallBack = cb
 end
 
+--- 埋点：注入详情计时回调与礼包序（由 Combo/ComboGrid 层分发）
+---@param trackReportFunc function|nil
+---@param giftOrder number
+function XUiPurchaseComboSubGrid:SetTrackInfo(trackReportFunc, giftOrder)
+    self._TrackReportFunc = trackReportFunc
+    self._TrackGiftOrder = giftOrder
+end
+
 function XUiPurchaseComboSubGrid:OnClick()
     if self._Data then
+        -- 埋点：点捆绑包开详情计时（B），序=注入的 dataSource 序
+        if self._TrackReportFunc then
+            self._TrackReportFunc(self._Data.Name, self._TrackGiftOrder or 1)
+        end
         -- 特殊处理，通过checkFunc字段传递进去，实际上callback不是checkFunc
         if not XTool.IsTableEmpty(self._Data.SubDatas) then
             XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.CallBack, function()
@@ -35,6 +47,17 @@ function XUiPurchaseComboSubGrid:Update(data)
     --self.PanelLabel
 
     self.TxtName.text = data.Name
+
+    -- 大背景图（PanelLbItemMain）：服务端下发 BaseMapAssetKey，未配置时隐藏
+    if self.RImgBg then
+        local bgUrl = XPurchaseConfigs.GetPurchaseUiAssetUrl(data.BaseMapAssetKey)
+        if string.IsNilOrEmpty(bgUrl) then
+            self.RImgBg.gameObject:SetActiveEx(false)
+        else
+            self.RImgBg.gameObject:SetActiveEx(true)
+            self.RImgBg:SetRawImage(bgUrl)
+        end
+    end
 
     local iconPath = XPurchaseConfigs.GetIconPathByIconName(data.Icon)
     if iconPath and iconPath.AssetPath then
@@ -133,9 +156,9 @@ function XUiPurchaseComboSubGrid:UpdateTime()
         if remainTime > 0 then
             self.TxtUnShelveTime.gameObject:SetActive(true)
             if self._Data.Discount then
-                self.TxtUnShelveTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
-                self.TxtUnShelveTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             end
         else
             self.TxtUnShelveTime.gameObject:SetActive(false)

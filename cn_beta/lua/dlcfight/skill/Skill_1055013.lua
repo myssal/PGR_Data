@@ -6,19 +6,19 @@ local XSkill_1055013 = XDlcScriptManager.RegSkillScript(1055013, "XSkill_1055013
 function XSkill_1055013:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
     self._baseTimingId = 0
-    -- Attrib 50 must be full.
+    self._npcId1061 = 1061
+    -- Attrib 51 must be full by default. Npc 1061 uses attrib 50 instead.
     self._attribType50 = 50
+    self._attribType51 = 51
     self._invalidAttribValue = 0
     -- Ground only.
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
     -- Normal buff must have 1 stack.
     self._normalBuff = 105501103
     self._buffStackEqualOne = 1
 end
 
 function XSkill_1055013:IsAttribFull(attribType)
-    attribType = attribType or self._attribType50
+    attribType = attribType or self._attribType51
     local invalidAttribValue = self._invalidAttribValue
     local value = self._proxy:GetNpcAttribValue(self._uuid, attribType)
     local maxValue = self._proxy:GetNpcAttribMaxValue(self._uuid, attribType)
@@ -30,13 +30,7 @@ function XSkill_1055013:IsAttribFull(attribType)
 end
 
 function XSkill_1055013:IsGroundStateMatched()
-    local groundOnlyState = self._groundOnlyState
-    local groundStateValue = self._groundStateValue
-    if groundOnlyState == groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055013:IsBuffStackEqual(buffId, stackCount)
@@ -47,6 +41,32 @@ function XSkill_1055013:IsBuffStackEqual(buffId, stackCount)
     return stacks == stackCount
 end
 
+function XSkill_1055013:IsCasterNpc1061()
+    if self.Template and self.Template.NpcId == self._npcId1061 then
+        return true
+    end
+
+    if not self._proxy.GetNpcTemplate then
+        return false
+    end
+
+    local npcTemplate = self._proxy:GetNpcTemplate(self._uuid)
+    if not npcTemplate then
+        return false
+    end
+
+    local npcId = npcTemplate.Id or npcTemplate.NpcId or npcTemplate.TemplateId
+    return npcId == self._npcId1061
+end
+
+function XSkill_1055013:GetRequiredAttribType()
+    if self:IsCasterNpc1061() then
+        return self._attribType50
+    end
+
+    return self._attribType51
+end
+
 function XSkill_1055013:CheckCastCondition(actionId)
     -- Step 1: run base cast checks first.
     if not Base.CheckCastCondition(self, actionId, self._baseTimingId) then
@@ -54,8 +74,8 @@ function XSkill_1055013:CheckCastCondition(actionId)
         return false
     end
 
-    -- Step 2: attrib 50 must be full.
-    if not self:IsAttribFull(self._attribType50) then
+    -- Step 2: required attrib must be full.
+    if not self:IsAttribFull(self:GetRequiredAttribType()) then
         return false
     end
 

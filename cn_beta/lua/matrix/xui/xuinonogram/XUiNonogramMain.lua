@@ -8,9 +8,12 @@ local XUiPanelAsset = require("XUi/XUiCommon/XUiPanelAsset")
 ---@class XUiNonogramMain : XLuaUi
 ---@field _Control XNonogramControl
 local XUiNonogramMain = XLuaUiManager.Register(XLuaUi, "UiNonogramMain")
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 function XUiNonogramMain:OnAwake()
-
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
 end
 
 function XUiNonogramMain:OnStart()
@@ -29,6 +32,9 @@ function XUiNonogramMain:OnEnable()
     else
         self:RefreshChapterList()
         self:RefreshPanelCG(self.CurSelectChapterIndex)
+    end
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XMVCA.XNonogram:GetCurActivityId(), XEnumConst.PreHeatingTask.GameType.Nonogram)
     end
 end
 

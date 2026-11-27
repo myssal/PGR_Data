@@ -28,7 +28,7 @@ XUiPcManagerCreator = function()
     }
     
     local FullScreenMode = CS.UnityEngine.FullScreenMode
-    local PlayerPrefs = CS.UnityEngine.PlayerPrefs
+    local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
     local EditingKey
     local ExitingGame
@@ -108,7 +108,7 @@ XUiPcManagerCreator = function()
         local width, height = XUiPcManager.GetDeviceScreenResolution()
         local result = {}
         for i, size in pairs(config) do
-            if size.y <= (height - 10)
+            if size.y < (height - 40)
                     and size.x <= width
             then
                 result[#result + 1] = size
@@ -330,7 +330,7 @@ XUiPcManagerCreator = function()
     XUiPcManager.GetLastNoFrame = function()
         if not XUiPcManager.GotLastNoFrame then
             XUiPcManager.GotLastNoFrame = true
-            local prefs = CS.UnityEngine.PlayerPrefs.GetInt("LastNoFrame", -1)
+            local prefs = PlayerPrefs.GetInt("LastNoFrame", -1)
             if prefs == -1 then
                 XUiPcManager.LastNoFrame = true
             else
@@ -343,8 +343,8 @@ XUiPcManagerCreator = function()
     -- 保存无边框记录
     XUiPcManager.SetNoFrame = function(value)
         XUiPcManager.LastNoFrame = value
-        CS.UnityEngine.PlayerPrefs.SetInt("LastNoFrame", value and 1 or 0)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt("LastNoFrame", value and 1 or 0)
+        PlayerPrefs.Save()
     end
 
     ---@param width number

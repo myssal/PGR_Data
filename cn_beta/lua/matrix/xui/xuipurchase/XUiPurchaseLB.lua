@@ -3,13 +3,15 @@ local XUiPurchaseLB = XClass(nil, "XUiPurchaseLB")
 local Next = _G.next
 local CSXTextManagerGetText = CS.XTextManager.GetText
 local XUiPurchaseLBListItem = require("XUi/XUiPurchase/XUiPurchaseLBListItem")
+local GridEnableInterval = 40 -- 毫秒
 
-function XUiPurchaseLB:Ctor(ui,uiRoot, callBack)
+function XUiPurchaseLB:Ctor(ui,uiRoot, callBack, playGridEnable)
     self.CurState = false
     self.GameObject = ui.gameObject
     self.Transform = ui.transform
     self.CallBack = callBack
     self.UiRoot = uiRoot
+    self._PlayGridEnable = playGridEnable
     self.TimeFuns = {}
     self.TimeSaveFuns = {}
     XTool.InitUiObject(self)
@@ -154,6 +156,9 @@ function XUiPurchaseLB:OnRefresh(uiType)
         return
     end
 
+    if self._PlayGridEnable then
+        self:StopGridEnable()
+    end
     self.CurUiType = uiType
     self.GameObject:SetActive(true)
     if Next(data) ~= nil then
@@ -169,7 +174,13 @@ function XUiPurchaseLB:OnRefresh(uiType)
     self.TimeFuns = {}
     self.TimeSaveFuns = {}
     self.DynamicTable:SetDataSource(self.ListData)
-    self.DynamicTable:ReloadDataASync(1)
+    if self._PlayGridEnable then
+        -- 先同步排好首屏格子，再按实际位置隐藏和播放，避免逐列加载造成顺序错误。
+        self._GridEnablePending = true
+        self.DynamicTable:ReloadDataSync(1)
+    else
+        self.DynamicTable:ReloadDataASync(1)
+    end
     self:StartLBTimer()
 end
 
@@ -189,12 +200,18 @@ function XUiPurchaseLB:OnUpdate(rewardList)
 end
 
 function XUiPurchaseLB:HidePanel()
+    if self._PlayGridEnable then
+        self:StopGridEnable()
+    end
     self:DestroyTimer()
     self.GameObject:SetActive(false)
 end
 
 function XUiPurchaseLB:ShowPanel()
     self.GameObject:SetActive(true)
+    if self._PlayGridEnable and not self._GridEnablePending then
+        self:PlayGridEnable()
+    end
 end
 
 function XUiPurchaseLB:DestroyTimer()
@@ -222,6 +239,13 @@ function XUiPurchaseLB:OnDynamicTableEvent(event, index, grid)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         local data = self.ListData[index]
         grid:OnRefresh(data)
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED and self._GridEnablePending then
+        -- 列表尚未 Start 时重载会延迟到下一帧，在完成回调里开始动画。
+        self._GridEnablePending = nil
+        self:PlayGridEnable()
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE and self._GridEnableItems then
+        -- 播放中滚动导致格子回收时，立即显示剩余格子，避免复用到隐藏状态。
+        self:StopGridEnable()
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
         local data = self.ListData[index]
         if not data then
@@ -233,7 +257,90 @@ function XUiPurchaseLB:OnDynamicTableEvent(event, index, grid)
     end
 end
 
+-- 按屏幕位置逐个播放入场动画，列表本身仍保持原来的排列和数据顺序。
+function XUiPurchaseLB:PlayGridEnable()
+    self:StopGridEnable()
+
+    local grids = {}
+    for index, grid in pairs(self.DynamicTable:GetGrids()) do
+        local animation = grid.Transform:Find("Animation/GridEnable")
+        if not XTool.UObjIsNil(animation) then
+            local x, y = grid.Transform:GetAnchoredPosition()
+            grids[#grids + 1] = { Grid = grid, Index = index, Animation = animation, X = x, Y = y }
+        end
+    end
+    table.sort(grids, function(a, b)
+        if a.Y ~= b.Y then
+            return a.Y > b.Y
+        end
+        return a.X < b.X
+    end)
+
+    if #grids == 0 then
+        return
+    end
+    self._GridEnableItems = grids
+    self._GridEnableIndex = 0
+    for _, item in ipairs(grids) do
+        item.Grid.GameObject:SetActiveEx(false)
+    end
+
+    self:ShowNextGridEnable()
+    if self._GridEnableItems then
+        XScheduleManagerPro.ScheduleForever(self.ShowNextGridEnable, self, GridEnableInterval)
+    end
+end
+
+function XUiPurchaseLB:ShowNextGridEnable()
+    local items = self._GridEnableItems
+    if not items then
+        return
+    end
+    self._GridEnableIndex = self._GridEnableIndex + 1
+    local item = items[self._GridEnableIndex]
+    if item and self.DynamicTable:GetGridByIndex(item.Index) == item.Grid
+        and not XTool.UObjIsNil(item.Grid.GameObject) then
+        item.Grid.GameObject:SetActiveEx(true)
+        if not XTool.UObjIsNil(item.Animation) and item.Animation.gameObject.activeInHierarchy then
+            item.Animation:PlayTimelineAnimation()
+        end
+    end
+    if self._GridEnableIndex >= #items then
+        XScheduleManagerPro.UnSchedule(self.ShowNextGridEnable, self)
+        self._GridEnableItems = nil
+        self._GridEnableIndex = nil
+    end
+end
+
+function XUiPurchaseLB:StopGridEnable()
+    XScheduleManagerPro.UnSchedule(self.ShowNextGridEnable, self)
+    local items = self._GridEnableItems
+    self._GridEnableItems = nil
+    self._GridEnableIndex = nil
+    if not items then
+        return
+    end
+    for _, item in ipairs(items) do
+        if self.DynamicTable:GetGridByIndex(item.Index) == item.Grid
+            and not XTool.UObjIsNil(item.Grid.GameObject) then
+            item.Grid.GameObject:SetActiveEx(true)
+        end
+    end
+end
+
 function XUiPurchaseLB:OpenPurchaseBuyTips(data)
+    -- 埋点：点礼包开详情计时（B），序=点击时刻 ListData 实时序（周卡直开路径不在列表中则 0）
+    local giftOrder = 0
+    for index, listData in ipairs(self.ListData) do
+        if listData == data then
+            giftOrder = index
+            break
+        end
+    end
+    -- 类被 XUiPanelWheelchairLBList 等复用时宿主非 XUiPurchase，无 TrackHelper
+    if self.UiRoot.TrackHelper then
+        self.UiRoot.TrackHelper:StartDetailTimer(data.Name, giftOrder)
+    end
     XDataCenter.PurchaseManager.RemoveNotInTimeDiscountCoupon(data) -- 移除未到时间的打折券
     self.CurData = data
     XDataCenter.PurchaseManager.OpenPurchaseBuyUiByClientInfo(data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())

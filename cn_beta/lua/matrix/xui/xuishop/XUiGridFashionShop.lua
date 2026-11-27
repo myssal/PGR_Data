@@ -1,19 +1,19 @@
 local XUiGridFashionShop = XClass(nil, "XUiGridFashionShop")
-local BuyCount = 1
 function XUiGridFashionShop:Ctor(ui)
     self.GameObject = ui.gameObject
     self.Transform = ui.transform
     XTool.InitUiObject(self)
     self:SetButtonCallback()
-    self.PanelPrice = {self.PanelPrice1}
-    self.TxtOldPrice = {self.TxtOldPrice1}
-    self.TxtNewPrice = {self.TxtNewPrice1}
-    self.RImgPrice = {self.RImgPrice1}
+    self.PanelPrice = {self.PanelPrice1, self.PanelPrice2}
+    self.TxtOldPrice = {self.TxtOldPrice1, self.TxtOldPrice2}
+    self.TxtNewPrice = {self.TxtNewPrice1, self.TxtNewPrice2}
+    self.RImgPrice = {self.RImgPrice1, self.RImgPrice2}
 end
 
-function XUiGridFashionShop:Init(parent, rootUi)
+function XUiGridFashionShop:Init(parent, rootUi, panelFashionList)
     self.Parent = parent
     self.RootUi = rootUi or parent
+    self.PanelFashionList = panelFashionList
 end
 
 function XUiGridFashionShop:OnRecycle()
@@ -30,62 +30,23 @@ function XUiGridFashionShop:SetButtonCallback()
     end
 end
 
---- 设置参数缓存，传给详情页
-function XUiGridFashionShop:SetCustomAssetsItemIdsForDetail(customAssetsItemIds)
-    self._CustomAssetsItemIds = customAssetsItemIds
-end
-
 function XUiGridFashionShop:OnBtnBuyClick()
     if self.IsShopOnSaleLock then
         XUiManager.TipError(self.ShopOnSaleLockDecs)
         return
     end
-    ---@type XPurchaseBuyData
-    local buyData = {}
-    buyData.CurRewardGoods = self.Data.RewardGoods
-    buyData.IsHave = false
-    buyData.ItemIcon = self.ItemIcon
-    buyData.ItemCount = self.NeedCount
-    buyData.ConsumeId = self.Data.ConsumeList[1].Id
-    buyData.GiftRewardId = self.GiftRewardId
-    if self.NeedCount ~= self.Data.ConsumeList[1].Count then
-        buyData.OriginCount = self.Data.ConsumeList[1].Count
+    local buyData = self.PanelFashionList:CreateFashionBuyData(self.PurchaseOptionList, function(goodList, isShowBuyResult)
+        self:OnBuyShopSuccessCb(goodList, isShowBuyResult)
+    end)
+    if not buyData then
+        return
     end
-    buyData.BuyCallBack = function()
-        for _, consume in pairs(self.Data.ConsumeList) do
-            if consume.Id == XDataCenter.ItemManager.ItemId.HongKa then
-                local result = XDataCenter.ItemManager.CheckItemCountById(consume.Id, self.NeedCount)
-                if not result then
-                    XUiManager.TipText("ShopItemHongKaNotEnough")
-                    XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.Pay)
-                    return
-                end
-            elseif consume.Id == XDataCenter.ItemManager.ItemId.PaidGem then
-                local result = XDataCenter.ItemManager.CheckItemCountById(consume.Id, self.NeedCount)
-                if not result then
-                    XUiManager.TipText("ShopItemPaidGemNotEnough")
-                    XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.HK)
-                    return
-                end
-            end
-        end
-
-        XShopManager.BuyShop(self.Parent:GetCurShopId(), self.Data.Id, BuyCount, function(res)
-            self:OnBuyShopSuccessCb(res.GoodList, res.IsShowBuyResult)
-        end, function(errorCode)
-            if errorCode == XCode.ShopActivityStatusInconsistent then -- 写死活动过期错误码
-                XLuaUiManager.RunMain()
-            end
-        end, self.ActivityIsOpen)
-    end
-    buyData.GroupBuyCallBack = function(fashionGroupId)
-        XMVCA.XFashionSuit:ShopBuyFashionGroup(fashionGroupId, function(goodList)
-            self:OnBuyShopSuccessCb(goodList, true)
-        end)
-    end
+    local customAssetsItemIds = XShopManager.GetShopShowIdList(self.PurchaseOptionList[1].ShopId)
+    -- 打开涂装详情界面 UiFashionDetail / UiFashionSuitDetail
     XMVCA.XShop:OpenFashionDetailUi(self.Id, buyData, {
-        isWeaponFashion = self.IsWeaponFashion,
-        customAssetsItemIds = self._CustomAssetsItemIds
+        isWeaponFashion = self.IsWeaponFashion, -- 是否是武器涂装
+        customAssetsItemIds = customAssetsItemIds, -- 显示的货币id
+        fashionCardListData = self.PanelFashionList.FashionCardListData,
     })
 end
 
@@ -111,9 +72,19 @@ function XUiGridFashionShop:OnBuyShopSuccessCb(goodList, isShowBuyResult)
     --self.Parent:RefreshBuy()
 end
 
-function XUiGridFashionShop:UpdateData(data)
-    self.Data = data
-    self.ActivityIsOpen = XShopManager.GetShopActivityIsOpen(self.Parent:GetCurShopId())
+function XUiGridFashionShop:UpdateData(data, skinCurrencyFilterIndex)
+    if data[1] and data[1].GoodsData then
+        self.PurchaseOptionList = data
+    else
+        self.PurchaseOptionList = {
+            {
+                ShopId = self.Parent:GetCurShopId(),
+                GoodsData = data,
+            }
+        }
+    end
+    self.Data = self.PurchaseOptionList[1].GoodsData
+    self.SkinCurrencyFilterIndex = skinCurrencyFilterIndex
     self:RefreshSellOut()
     self:RefreshCondition()
     self:RefreshIcon()
@@ -122,7 +93,7 @@ function XUiGridFashionShop:UpdateData(data)
     self:RemoveTimer()
     self:RemoveOnSaleTimer()
     self:RefreshBuyCount()
-    self:RefreshTimer(self.Data.SelloutTime)
+    self:RefreshTimer()
     self:RefreshOnSaleTime(self.Data.OnSaleTime)
     self:RefreshGift()
 end
@@ -228,118 +199,134 @@ function XUiGridFashionShop:RefreshPrice()
         self.PanelPrice[i].gameObject:SetActiveEx(false)
     end
 
-    local index = 1
-    for _, count in pairs(self.Data.ConsumeList) do
-        if index > panelCount then
-            return
+    if self.SkinCurrencyFilterIndex == XShopManager.SkinCurrencyType.All then
+        local bluePrintOption, bluePrintIndex = self:_GetPurchaseOption(self.PurchaseOptionList,
+                XShopManager.SkinCurrencyType.BluePrint)
+        local hongKaOption, hongKaIndex = self:_GetPurchaseOption(self.PurchaseOptionList,
+                XShopManager.SkinCurrencyType.HongKa)
+        if bluePrintOption then
+            self:_RefreshPriceItem(1, bluePrintOption, bluePrintIndex)
         end
-
-        local txtOldPrice = self.TxtOldPrice[index]
-        if txtOldPrice then
-            if self.Sales == 100 then
-                txtOldPrice.gameObject:SetActiveEx(false)
-            else
-                txtOldPrice.text = count.Count
-                txtOldPrice.gameObject:SetActiveEx(true)
-            end
+        if hongKaOption then
+            self:_RefreshPriceItem(bluePrintOption and 2 or 1, hongKaOption, hongKaIndex)
         end
-
-        local rImgPrice = self.RImgPrice[index]
-        if rImgPrice then
-            self.ItemIcon = XDataCenter.ItemManager.GetItemIcon(count.Id)
-            if self.ItemIcon ~= nil then
-                rImgPrice:SetRawImage(self.ItemIcon)
-            end
+    else
+        local purchaseOption, purchaseOptionIndex = self:_GetPurchaseOption(self.PurchaseOptionList,
+                self.SkinCurrencyFilterIndex)
+        if purchaseOption then
+            self:_RefreshPriceItem(1, purchaseOption, purchaseOptionIndex)
         end
-
-        local txtNewPrice = self.TxtNewPrice[index]
-        if txtNewPrice then
-            self.NeedCount = math.floor(count.Count * self.Sales / 100)
-            if self.ActivityIsOpen then
-                self.NeedCount = self.Data.ActivityConsumeCount
-            end
-            txtNewPrice.text = self.NeedCount
-            local itemCount = XDataCenter.ItemManager.GetCount(count.Id)
-            if itemCount < self.NeedCount then
-                txtNewPrice.color = CS.UnityEngine.Color(1, 0, 0)
-            else
-                txtNewPrice.color = CS.UnityEngine.Color(0, 0, 0)
-            end
-        end
-
-        self.PanelPrice[index].gameObject:SetActiveEx(true)
-        index = index + 1
     end
 end
 
-function XUiGridFashionShop:RefreshOnSales()
-    self.OnSales = {}
-    self.OnSalesLongTest = {}
-    XTool.LoopMap(self.Data.OnSales, function(k, sales)
-        self.OnSales[k] = sales
-        table.insert(self.OnSalesLongTest, sales)
-    end)
-
-    self.Sales = 100
-    if self.ActivityIsOpen then
-        self.Sales = self.Data.ActivityDiscount
+function XUiGridFashionShop:_RefreshPriceItem(index, purchaseOption, purchaseOptionIndex)
+    local goodsData = purchaseOption.GoodsData
+    local count = goodsData.ConsumeList[1]
+    if not count or not self.PanelPrice[index] then
+        return
     end
 
-    if #self.OnSalesLongTest ~= 0 then
-        local sortedKeys = {}
-        for k, _ in pairs(self.OnSales) do
-            table.insert(sortedKeys, k)
-        end
-        table.sort(sortedKeys)
+    local activityIsOpen = XShopManager.GetShopActivityIsOpen(purchaseOption.ShopId)
+    local sales = self.Sales[purchaseOptionIndex] or 100
+    local needCount = activityIsOpen and goodsData.ActivityConsumeCount
+            or math.floor(count.Count * sales / 100)
 
-        for i = 1, #sortedKeys do
-            if self.Data.TotalBuyTimes >= sortedKeys[i] - 1 then
-                self.Sales = self.OnSales[sortedKeys[i]]
+    local txtOldPrice = self.TxtOldPrice[index]
+    if txtOldPrice then
+        if needCount == count.Count then
+            txtOldPrice.gameObject:SetActiveEx(false)
+        else
+            txtOldPrice.text = count.Count
+            txtOldPrice.gameObject:SetActiveEx(true)
+        end
+    end
+
+    local itemIcon = XDataCenter.ItemManager.GetItemIcon(count.Id)
+    local rImgPrice = self.RImgPrice[index]
+    if rImgPrice and itemIcon then
+        rImgPrice:SetRawImage(itemIcon)
+    end
+
+    local txtNewPrice = self.TxtNewPrice[index]
+    if txtNewPrice then
+        txtNewPrice.text = needCount
+        local itemCount = XDataCenter.ItemManager.GetCount(count.Id)
+        txtNewPrice.color = itemCount < needCount and CS.UnityEngine.Color(1, 0, 0)
+                or CS.UnityEngine.Color(1, 1, 1)
+
+    end
+
+    self.PanelPrice[index].gameObject:SetActiveEx(true)
+end
+
+function XUiGridFashionShop:RefreshOnSales()
+    -- 关于折扣，单有虹卡/设计图，显示对应的折扣，如果都有，则显示虹卡的折扣
+    self.Sales = {} -- Sales这个List的顺序，保证了虹卡存在时永远在[1], [2]为设计图，能够解决冲突时先显示虹卡的需求
+    for index, purchaseOption in ipairs(self.PurchaseOptionList) do
+        local goodsData = purchaseOption.GoodsData
+        local onSales = {}
+        local onSalesLongTest = {}
+        XTool.LoopMap(goodsData.OnSales, function(k, sales)
+            onSales[k] = sales
+            table.insert(onSalesLongTest, sales)
+        end)
+
+        local sales = 100
+        if XShopManager.GetShopActivityIsOpen(purchaseOption.ShopId) then
+            sales = goodsData.ActivityDiscount
+        end
+
+        if #onSalesLongTest ~= 0 then
+            local sortedKeys = {}
+            for k, _ in pairs(onSales) do
+                table.insert(sortedKeys, k)
+            end
+            table.sort(sortedKeys)
+
+            for i = 1, #sortedKeys do
+                if goodsData.TotalBuyTimes >= sortedKeys[i] - 1 then
+                    sales = onSales[sortedKeys[i]]
+                end
             end
         end
+        self.Sales[index] = sales
     end
     self:RefreshPanelSale()
 end
 
 function XUiGridFashionShop:RefreshPanelSale()
-    local hideSales = false
-    if self.TxtSaleRate then
-        if self.ActivityIsOpen then
-            self.TxtSaleRate.gameObject.transform.parent.gameObject:SetActiveEx(true)
-            self.TxtSaleRate.gameObject:SetActiveEx(true)
-            if XOverseaManager.IsJPRegion() then
-                self.TxtSaleRate.text = XUiHelper.GetDiscountTextV2(math.floor(self.Sales / 100))
-            else
-                self.TxtSaleRate.text = XUiHelper.GetDiscountText(math.floor(self.Sales / 100))
-            end
-        elseif self.Data.Tags == XShopManager.ShopTags.DisCount then
-            if self.Sales < 100 then
-                self.TxtSaleRate.text = self.Sales / 10 .. CS.XTextManager.GetText("Snap")
-            else
-                hideSales = true
-            end
-        elseif self.Data.Tags == XShopManager.ShopTags.TimeLimit then
-            self.TxtSaleRate.text = CS.XTextManager.GetText("TimeLimit")
-        elseif self.Data.Tags == XShopManager.ShopTags.Recommend then
-            self.TxtSaleRate.text = CS.XTextManager.GetText("Recommend")
-        elseif self.Data.Tags == XShopManager.ShopTags.HotSale then
-            self.TxtSaleRate.text = CS.XTextManager.GetText("HotSell")
-        elseif self.Data.Tags == XShopManager.ShopTags.Not then
-            hideSales = true
+    -- 热卖标签
+    local isHotSale = false
+    for _, purchaseOption in ipairs(self.PurchaseOptionList) do
+        if purchaseOption.GoodsData.Tags == XShopManager.ShopTags.HotSale then
+            isHotSale = true
+            break
         end
+    end
+    self.TagHot.gameObject:SetActiveEx(isHotSale)
 
-        -- 控制显示/隐藏
-        if hideSales then
-            self.TxtSaleRate.gameObject:SetActiveEx(false)
-            self.TxtSaleRate.gameObject.transform.parent.gameObject:SetActiveEx(false)
+    -- 打折标签
+    local activityIsOpen = XShopManager.GetShopActivityIsOpen(self.PurchaseOptionList[1].ShopId)
+    local sales = self.Sales[1] or 100
+    if activityIsOpen then
+        sales = math.floor(sales / 100)
+    end
+    local isDiscount = sales < 100
+    self.PanelDiscont.gameObject:SetActiveEx(isDiscount)
+    if isDiscount then
+        if activityIsOpen then
+            if XOverseaManager.IsJPRegion() then
+                self.TxtDiscont.text = XUiHelper.GetDiscountTextV2(sales)
+            else
+                self.TxtDiscont.text = XUiHelper.GetDiscountText(sales)
+            end
         else
-            self.TxtSaleRate.gameObject:SetActiveEx(true)
-            self.TxtSaleRate.gameObject.transform.parent.gameObject:SetActiveEx(true)
+            self.TxtDiscont.text = XUiHelper.GetDiscountText(sales)
         end
     end
 end
 
-function XUiGridFashionShop:RefreshTimer(time)
+function XUiGridFashionShop:RefreshTimer()
     if not self.ImgLeftTime then
         return
     end
@@ -348,7 +335,18 @@ function XUiGridFashionShop:RefreshTimer(time)
         return
     end
 
-    if time <= 0 then
+    local selloutTime = 0
+    for _, purchaseOption in ipairs(self.PurchaseOptionList) do
+        local time = purchaseOption.GoodsData.SelloutTime
+        if time > 0 then
+            selloutTime = time
+            if purchaseOption.CurrencyType == XShopManager.SkinCurrencyType.HongKa then
+                break
+            end
+        end
+    end
+
+    if selloutTime <= 0 then
         self.TxtLeftTime.gameObject:SetActiveEx(false)
         self.ImgLeftTime.gameObject:SetActiveEx(false)
         return
@@ -357,7 +355,7 @@ function XUiGridFashionShop:RefreshTimer(time)
     self.TxtLeftTime.gameObject:SetActiveEx(true)
     self.ImgLeftTime.gameObject:SetActiveEx(true)
 
-    self._LeftTime = XShopManager.GetLeftTime(time)
+    self._LeftTime = XShopManager.GetLeftTime(selloutTime)
 
     self:_RefreshLeftTimeText()
     XScheduleManagerPro.ScheduleForever(self._OnLeftTimeTimer, self, 1000)
@@ -436,6 +434,14 @@ function XUiGridFashionShop:_RefreshOnSaleTimeText()
         self.IsShopOnSaleLock = false
     else
         self.IsShopOnSaleLock = true
+    end
+end
+
+function XUiGridFashionShop:_GetPurchaseOption(purchaseOptionList, currencyType)
+    for index, purchaseOption in ipairs(purchaseOptionList) do
+        if not currencyType or purchaseOption.CurrencyType == currencyType then
+            return purchaseOption, index
+        end
     end
 end
 

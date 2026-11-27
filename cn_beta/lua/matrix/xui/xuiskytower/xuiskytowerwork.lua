@@ -4,6 +4,7 @@ local XUiSkyTowerWork = XLuaUiManager.Register(XLuaUi, "UiSkyTowerWork")
 
 --region 生命周期
 function XUiSkyTowerWork:OnAwake()
+    self._DefaultCharacterId = self._Control:GetIntClientConfigValue("DefaultCharacterId")
     self:RegisterUiEvents()
 end
 
@@ -163,6 +164,26 @@ end
 
 -- 只在产品选择页显示加成按钮，多个角色技能也只显示一个箭头
 function XUiSkyTowerWork:RefreshBonus()
+    self:RefreshProductBonus()
+    if not self._IsTabView then
+        return
+    end
+    for workType, btn in pairs(self._TabWorkTypes) do
+        local selectCharacterId = self._PanelRole:SelectCharacterId()
+        local characterId = XTool.IsNumberValid(selectCharacterId) and selectCharacterId or self._DefaultCharacterId
+        local workPosOverride = self._Control:MakeStaffPreviewOverride(characterId, self._FloorId, self._Index, workType, -1)
+        local previewRatios = self._Control:BuildPreviewSkillRatios(workPosOverride)
+        local bonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, workType, -1, workPosOverride, previewRatios)
+        local hasBonus = not XTool.IsTableEmpty(bonusList)
+        btn:SetSpriteVisible(hasBonus)
+        if hasBonus then
+            btn:SetSprite(self._Control:GetMenuBonusIcon(1))
+        end
+    end
+end
+
+-- 左侧产品箭头与气泡只展示当前选中产品实际生效的加成
+function XUiSkyTowerWork:RefreshProductBonus()
     if XTool.UObjIsNil(self.BtnBonusInfo) then
         return
     end
@@ -172,16 +193,14 @@ function XUiSkyTowerWork:RefreshBonus()
         self._PanelBubbleDetail:Close()
         return
     end
-    for workType, btn in pairs(self._TabWorkTypes) do
-        local bonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, workType)
-        local hasBonus = not XTool.IsTableEmpty(bonusList)
-        btn:SetSpriteVisible(hasBonus)
-        if hasBonus then
-            btn:SetSprite(self._Control:GetMenuBonusIcon(1))
-        end
-        if workType == self._WorkType then
-            self.BonusList = bonusList
-        end
+    local panel = self._TabPanels[self._WorkType]
+    local productId = panel and panel:GetSelectProductId()
+    if XTool.IsNumberValid(productId) then
+        local selectCharacterId = self._PanelRole:SelectCharacterId()
+        local characterId = XTool.IsNumberValid(selectCharacterId) and selectCharacterId or self._DefaultCharacterId
+        local workPosOverride = self._Control:MakeStaffPreviewOverride(characterId, self._FloorId, self._Index, self._WorkType, self:GetSelectProductId())
+        local previewRatios = self._Control:BuildPreviewSkillRatios(workPosOverride)
+        self.BonusList = self._Control:GetWorkBonusList(self._FloorId, self._Index, self._WorkType, productId, workPosOverride, previewRatios)
     end
     local hasBonus = not XTool.IsTableEmpty(self.BonusList)
     self.BtnBonusInfo.gameObject:SetActiveEx(hasBonus)
@@ -230,6 +249,10 @@ end
 
 -- 显示备材/制作/销售界面
 function XUiSkyTowerWork:ShowTabView()
+    if self._AppointWorkType ~= XMVCA.XSkyTower.WorkType.None and self._WorkType ~= self._AppointWorkType then
+        self._WorkType = self._AppointWorkType
+        self.TabBtnGroup:SelectIndex(self._WorkType)
+    end
     self:RefreshViewState(true, false, false)
 end
 

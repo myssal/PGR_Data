@@ -60,7 +60,7 @@ XGuildBossManagerCreator = function()
     ---- local function begin -----
     local function Init()
         -- 初始化hp的持久化记录
-        local hpStr = CS.UnityEngine.PlayerPrefs.GetString(XGuildBossManager.GetBossDeadTipKey(), "")
+        local hpStr = HaruPlayerPrefs.GetString(XGuildBossManager.GetBossDeadTipKey(), "")
 
         if hpStr ~= "" then
             local strs = string.Split(hpStr, "|")
@@ -690,7 +690,7 @@ XGuildBossManagerCreator = function()
             BossDeadEndTime = false
         end
         local saveStr = endTime .. "|" .. (isDead and "0" or "1")
-        CS.UnityEngine.PlayerPrefs.SetString(XGuildBossManager.GetBossDeadTipKey(), saveStr)
+        HaruPlayerPrefs.SetString(XGuildBossManager.GetBossDeadTipKey(), saveStr)
 
         if isDead and not XLuaUiManager.IsUiShow("UiGuildBossStage") and not XLuaUiManager.IsUiShow("UiGuildBossHall")  then
             NeedShowBossDeadTip = true

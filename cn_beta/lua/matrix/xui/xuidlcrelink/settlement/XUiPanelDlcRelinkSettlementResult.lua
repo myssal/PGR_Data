@@ -4,7 +4,7 @@
 local XUiPanelDlcRelinkSettlementResult = XClass(XUiNode, "XUiPanelDlcRelinkSettlementResult")
 
 local TipType = {
-    EQUIPMENT = 1, -- 推荐角色去搞装备吸收提升装备等级
+    CHARACTER_SCORE = 1, -- 推荐通过装备养成或天赋提升角色评分
     TEAM = 2, -- 推荐玩家合理搭配队伍职业
     EQUIPMENT_MATCH = 3, -- 合理搭配装备可以有效提升角色实力
     SKILL_COMBO = 4         -- 合理利用极限技和必杀连携来逆转战局
@@ -99,9 +99,9 @@ function XUiPanelDlcRelinkSettlementResult:GenerateTipList()
     if self:CheckDuplicateProfession() then
         table.insert(tipList, TipType.TEAM)
     end
-    -- 检查装备等级是否低于要求
-    if self:CheckEquipmentLevel() then
-        table.insert(tipList, TipType.EQUIPMENT)
+    -- 检查角色评分是否低于要求
+    if self:CheckCharacterScore() then
+        table.insert(tipList, TipType.CHARACTER_SCORE)
     end
     table.insert(tipList, TipType.EQUIPMENT_MATCH)
     table.insert(tipList, TipType.SKILL_COMBO)
@@ -129,9 +129,24 @@ function XUiPanelDlcRelinkSettlementResult:CheckDuplicateProfession()
     return false
 end
 
--- 检查装备等级是否低于要求
-function XUiPanelDlcRelinkSettlementResult:CheckEquipmentLevel()
-    local levelId = self.ResultData.WorldData.LevelId
+-- 检查角色评分是否低于要求
+function XUiPanelDlcRelinkSettlementResult:CheckCharacterScore()
+    local levelId
+    if self.RelinkSettleResult.FinalRankingSettle then
+        -- 排位连战使用当前玩家失败的小关，而非世界入口关卡。
+        local playerDataList = self.ResultData.PlayerData or table.empty
+        local playerData = playerDataList[XPlayer.Id]
+        if not playerData then
+            return false
+        end
+        levelId = playerData.RelinkResultData.FinalRankingFailLevelId
+    else
+        levelId = self.ResultData.WorldData.LevelId
+    end
+    if not XTool.IsNumberValid(levelId) then
+        return false
+    end
+
     local abilityLimit = self._Control:GetLevelAbilityLimit(levelId)
     if not XTool.IsNumberValid(abilityLimit) then
         return false
@@ -143,8 +158,8 @@ function XUiPanelDlcRelinkSettlementResult:CheckEquipmentLevel()
     end
 
     for _, result in pairs(settleResults) do
-        if result.PlayerId == XPlayer.Id and result.EquLevel < abilityLimit then
-            return true
+        if result.PlayerId == XPlayer.Id then
+            return result.TotalScore < abilityLimit
         end
     end
 
@@ -192,7 +207,7 @@ function XUiPanelDlcRelinkSettlementResult:OnBtnNextClick()
                 return
             end
             XLuaUiManager.Remove(self.Parent.Name)
-        end)
+        end, true)
         return
     end
     self.Parent:RefreshPanelCharacter()

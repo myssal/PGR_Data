@@ -72,6 +72,8 @@ function XUiFirstDownloadTips:InitBaseShow()
 end
 
 function XUiFirstDownloadTips:RefreshStateShow()
+    self._IsComplete = false
+    self._IsPause = false
     self.BtnDownload.gameObject:SetActiveEx(false)
     self.BtnNoDownload.gameObject:SetActiveEx(false)
     self.BtnDownLoading.gameObject:SetActiveEx(false)
@@ -109,27 +111,26 @@ end
 function XUiFirstDownloadTips:OnBtnDownloadClickEvent()
     --开始下载必要资源
     XMVCA.XSubPackage:AddNecessaryToDownload()
-    XMVCA.XSubPackage:StartDownload()
+    XMVCA.XSubPackage:StartSubpackageDownload()
     self:Close()
 end
 
 function XUiFirstDownloadTips:OnBtnDownloadingClickEvent()
-    if self._IsComplete then
+    if self._IsComplete or XMVCA.XSubPackage:IsSubpackagePausing() then
         return
     end
     
     if self._IsPause then
         -- 继续
-        XMVCA.XSubPackage:AddNecessaryToDownload(true)
-        XMVCA.XSubPackage:StartDownload()
+        XMVCA.XSubPackage:AddNecessaryToDownload()
+        XMVCA.XSubPackage:StartSubpackageDownload()
         self:RefreshStateShow()
     else
         -- 暂停
         XMVCA.XSubPackage:PauseNecessaryDownload()
+        self:RefreshStateShow()
         self:StopProgressTimer()
     end
-    
-    self._IsPause = not self._IsPause
 end
 
 function XUiFirstDownloadTips:OnBtnGetRewardClickEvent()

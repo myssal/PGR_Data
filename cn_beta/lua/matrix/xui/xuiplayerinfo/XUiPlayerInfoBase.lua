@@ -69,7 +69,13 @@ function XUiPlayerInfoBase:UpdateInfo()
     --更新展示厅的临时数据
     XDataCenter.ExhibitionManager.SetCharacterInfo(self.RootUi.Data.GatherIds)
     local data = self.RootUi.Data
-    XUiPlayerHead.InitPortrait(data.CurrHeadPortraitId, data.CurrHeadFrameId, self.Head)
+
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.CommonPlayerHead, data.CurrHeadPortraitId, data.CurrHeadFrameId)
+    else
+        XUiPlayerHead.InitPortrait(data.CurrHeadPortraitId, data.CurrHeadFrameId, self.Head)
+    end
+    
     --------------------------巴别塔徽章显示------------->>>
     local babelTowerIcon = XDataCenter.MedalManager.GetScoreTitleIconById(data.BabelTowerTitleInfo and data.BabelTowerTitleInfo.Id)
     local babelTowerLevel = data.BabelTowerTitleInfo and data.BabelTowerTitleInfo.Score or 0

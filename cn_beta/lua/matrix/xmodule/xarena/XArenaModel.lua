@@ -590,18 +590,18 @@ function XArenaModel:_SaveGroupMemberResult(playerRankResultList)
         end
     end
 
-    CS.UnityEngine.PlayerPrefs.SetString(key, value)
-    CS.UnityEngine.PlayerPrefs.Save()
+    HaruPlayerPrefs.SetString(key, value)
+    HaruPlayerPrefs.Save()
 end
 
 function XArenaModel:_LoadGroupMemberResult()
     local key = XPrefs.ArenaTeamResult .. tostring(XPlayer.Id)
 
-    if not CS.UnityEngine.PlayerPrefs.HasKey(key) then
+    if not HaruPlayerPrefs.HasKey(key) then
         return
     end
 
-    local value = CS.UnityEngine.PlayerPrefs.GetString(key)
+    local value = HaruPlayerPrefs.GetString(key)
     local valueStrs = string.Split(value)
 
     if not valueStrs or #valueStrs < 2 then
@@ -655,5 +655,93 @@ function XArenaModel:GetStatus()
         return self._ActivityData:GetStatus()
     end
 end
+
+-- region ActivityCenter 跨模块支持（Ex 方法经此读取；Agency 只读 Model 不碰 Control）
+
+---@return XArenaGroupMemberData 缓存的小队成员数据（可能为 nil）
+function XArenaModel:GetArenaGroupMemberCache()
+    return self._ArenaGroupMemberCache
+end
+
+---是否已缓存有效的小队成员数据
+function XArenaModel:CheckHasGroupMemberCache()
+    return self._ArenaGroupMemberCache and not self._ArenaGroupMemberCache:IsClear()
+end
+
+---@return XArenaScoreQueryData 缓存的上期战绩数据（可能为 nil）
+function XArenaModel:GetArenaScoreQueryCache()
+    return self._ArenaScoreQueryCache
+end
+
+---是否已缓存有效的上期战绩数据（失败响应同样会入缓存，需额外校验 Code）
+function XArenaModel:CheckHasScoreQueryCache()
+    return self._ArenaScoreQueryCache and not self._ArenaScoreQueryCache:IsClear()
+        and self._ArenaScoreQueryCache:GetIsSuccess()
+end
+
+---据玩家数据与排名算所处区间（下沉自 XArenaControl:GetRegionTypeByPlayerDataAndRank）
+---@param playerData XArenaGroupPlayerData
+---@param rank number
+---@return number RegionType (XEnumConst.Arena.RegionType)
+function XArenaModel:GetRegionTypeByPlayerDataAndRank(playerData, rank)
+    if not playerData then return XEnumConst.Arena.RegionType.Keep end
+    local activityData = self:GetActivityData()
+    if not activityData then return XEnumConst.Arena.RegionType.Keep end
+    local challengeId = activityData:GetChallengeId()
+    local danUpRank = self:GetChallengeAreaDanUpRankByChallengeId(challengeId)
+    local danKeepRank = self:GetChallengeAreaDanKeepRankByChallengeId(challengeId)
+    local arenaLv = self:GetChallengeAreaArenaLvByChallengeId(challengeId)
+
+    if playerData:GetPoint() > 0 then
+        if (rank - danUpRank <= 0) then
+            return XEnumConst.Arena.RegionType.Up
+        elseif (rank - danKeepRank <= 0) then
+            return XEnumConst.Arena.RegionType.Keep
+        else
+            return XEnumConst.Arena.RegionType.Down
+        end
+    else
+        if arenaLv <= 1 then
+            return XEnumConst.Arena.RegionType.Keep
+        else
+            return XEnumConst.Arena.RegionType.Down
+        end
+    end
+end
+
+---区间文本（下沉自 XArenaControl:GetRankRegionText）
+---@param regionType number
+---@return string
+function XArenaModel:GetRankRegionText(regionType)
+    if regionType == XEnumConst.Arena.RegionType.Up then
+        return XUiHelper.GetText("ArenaActivityUpRegion")
+    elseif regionType == XEnumConst.Arena.RegionType.Down then
+        return XUiHelper.GetText("ArenaActivityDownRegion")
+    else
+        return XUiHelper.GetText("ArenaActivityKeepRegion")
+    end
+end
+
+---当前区间段位奖励的首项（下沉自 XArenaControl:GetCurrentChallengeRewardByRegionType）
+---@param regionType number
+---@return table|nil reward {TemplateId, Count}
+function XArenaModel:GetCurrentChallengeRewardByRegionType(regionType)
+    local activityData = self:GetActivityData()
+    if not activityData then return nil end
+    local challengeId = activityData:GetChallengeId()
+    local rewardId
+    if regionType == XEnumConst.Arena.RegionType.Up then
+        rewardId = self:GetChallengeAreaUpRewardIdByChallengeId(challengeId)
+    elseif regionType == XEnumConst.Arena.RegionType.Down then
+        rewardId = self:GetChallengeAreaDownRewardIdByChallengeId(challengeId)
+    else
+        rewardId = self:GetChallengeAreaKeepRewardIdByChallengeId(challengeId)
+    end
+    local rewards = XRewardManager.GetRewardList(rewardId)
+    if not rewards or #rewards <= 0 then return nil end
+    return rewards[1]
+end
+
+-- endregion
 
 return XArenaModel

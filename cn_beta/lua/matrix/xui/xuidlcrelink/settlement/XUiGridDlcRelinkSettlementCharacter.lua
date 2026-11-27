@@ -1,13 +1,22 @@
 ---@class XUiGridDlcRelinkSettlementCharacter : XUiNode
 ---@field private _Control XDlcRelinkControl
----@field Parent XUiPanelDlcRelinkSettlementCharacter
+---@field Parent XUiPanelDlcRelinkSettlementCharacter | XUiPanelDlcRelinkSettlementReward
 local XUiGridDlcRelinkSettlementCharacter = XClass(XUiNode, "XUiGridDlcRelinkSettlementCharacter")
 
 function XUiGridDlcRelinkSettlementCharacter:OnStart()
-    self.GridTag.gameObject:SetActiveEx(false)
     self.BtnLike:AddEventListener(handler(self, self.OnBtnLikeClick), true, true, 0.5)
     self.BtnAdd:AddEventListener(handler(self, self.OnBtnAddClick))
     self.BtnReport:AddEventListener(handler(self, self.OnBtnReportClick))
+
+    if self.GridTag then
+        self.GridTag.gameObject:SetActiveEx(false)
+    end
+    if self.ListTag then
+        self.ListTag.gameObject:SetActiveEx(false)
+    end
+    if self.ExpProgressBg then
+        self.ExpProgressBg.gameObject:SetActiveEx(false)
+    end
 
     ---@type UiObject[]
     self.GridTabList = {}
@@ -27,41 +36,83 @@ function XUiGridDlcRelinkSettlementCharacter:OnNotify(event, ...)
 end
 
 ---@param playerSettleResult XDlcRelinkPlayerSettleResult
----@param customDatas table<number, table<number, number>> @第一层是playerId-customdata
-function XUiGridDlcRelinkSettlementCharacter:Refresh(playerSettleResult, customDatas, fixedScore)
+function XUiGridDlcRelinkSettlementCharacter:Refresh(playerSettleResult, fixedScore)
     if not playerSettleResult then
         return
     end
     self.PlayerSettleResult = playerSettleResult
 
     -- 职业
-    local occupationIcon = self._Control:GetCharacterOccupationIconTwo(playerSettleResult.CharacterId, playerSettleResult.StyleType)
-    if not string.IsNilOrEmpty(occupationIcon) then
-        self.RImgIconCareer:SetRawImage(occupationIcon)
-    end
+    local occupationIcon = self._Control:GetCharacterOccupationIcon(playerSettleResult.CharacterId, playerSettleResult.StyleType)
+    self.RImgIconCareer:SetRawImageEx(occupationIcon)
+    -- 玩家头像
+    XUiPlayerHead.InitPortrait(playerSettleResult.HeadPortraitId, playerSettleResult.HeadFrameId, self.Head)
     -- 名称
     self.TxtName.text = playerSettleResult.Name
-    -- 等级
-    self.TxtLv.text = playerSettleResult.EquLevel
+    -- 角色评分
+    self.TxtLv.text = playerSettleResult.TotalScore
     -- 角色图标
     local fashionId = XMVCA.XCharacter:GetCharacterTemplate(playerSettleResult.CharacterId).DefaultNpcFashtionId
-    local characterIcon = XDataCenter.FashionManager.GetRoleCharacterBigImage(fashionId)
-    if not string.IsNilOrEmpty(characterIcon) then
-        self.RImgCharacter:SetRawImage(characterIcon)
-    end
+    local characterIcon = XDataCenter.FashionManager.GetRoleCharacterBigImage(fashionId)    
+    self.RImgCharacter:SetRawImageEx(characterIcon)
     -- 分数
     self.TxtNum.text = fixedScore
-    -- 战斗称号
-    local battleTitleIds = self._Control:GetBattleTitleIdsByCustomData(customDatas, playerSettleResult.PlayerId)
-
-    self:RefreshTag(battleTitleIds)
     -- 刷新按钮
     self:RefreshBtnActive()
     -- 刷新点赞按钮
     self:RefreshLikeBtn()
 end
 
-function XUiGridDlcRelinkSettlementCharacter:RefreshTag(tagIds)
+--region 角色等级经验
+function XUiGridDlcRelinkSettlementCharacter:RefreshExp()
+    if XTool.UObjIsNil(self.ExpProgressBg) then
+        return
+    end
+    if not self.PlayerSettleResult then
+        self.ExpProgressBg.gameObject:SetActiveEx(false)
+        return
+    end
+    self.ExpProgressBg.gameObject:SetActiveEx(true)
+
+    local characterId = self.PlayerSettleResult.CharacterId
+    local curLevel, curExp, needExp, isMax = self._Control:GetCharacterCurLevelInfo(characterId)
+    -- 本局经验加成
+    local addExp = self.PlayerSettleResult.IncrExp or 0
+
+    -- 当前等级
+    self.TxtCharacterLv.text = curLevel
+    -- 满级
+    if isMax or needExp <= 0 then
+        self.TxtExp.text = self._Control:GetClientConfig("PlayerNextLevelDesc")
+        self.TxtExpAdd.gameObject:SetActiveEx(false)
+        self.ImgProgress.fillAmount = 1
+        self.ImgProgressAdd.fillAmount = 1
+        return
+    end
+
+    -- 等级经验 / 下一级经验
+    self.TxtExp.text = string.format("%d/%d", curExp, needExp)
+    self.TxtExpAdd.gameObject:SetActiveEx(addExp > 0)
+    if addExp > 0 then
+        self.TxtExpAdd.text = string.format("+%d", addExp)
+    end
+
+    -- 经验条进度
+    local afterValue = curExp / needExp
+    local beforeExp = curExp - addExp
+    local beforeValue = beforeExp >= 0 and beforeExp / needExp or 0
+    self.ImgProgressAdd.fillAmount = afterValue
+    self.ImgProgress.fillAmount = beforeValue
+end
+--endregion
+
+--region 战斗称号
+function XUiGridDlcRelinkSettlementCharacter:RefreshTag(customData)
+    if XTool.UObjIsNil(self.ListTag) then
+        return
+    end
+
+    local tagIds = self._Control:GetBattleTitleIdsByCustomData(customData, self.PlayerSettleResult.PlayerId)
     if XTool.IsTableEmpty(tagIds) then
         self.ListTag.gameObject:SetActiveEx(false)
         return
@@ -85,7 +136,6 @@ function XUiGridDlcRelinkSettlementCharacter:RefreshTag(tagIds)
     end
 
     local tagCount = XTool.GetTableCount(tagIds)
-
     for i = tagCount + 1, #self.GridTabList do
         local grid = self.GridTabList[i]
         if grid then
@@ -93,6 +143,7 @@ function XUiGridDlcRelinkSettlementCharacter:RefreshTag(tagIds)
         end
     end
 end
+--endregion
 
 function XUiGridDlcRelinkSettlementCharacter:RefreshBtnActive()
     local isSelf = self.PlayerSettleResult.PlayerId == XPlayer.Id

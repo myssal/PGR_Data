@@ -1,0 +1,225 @@
+[
+    {
+        "Name": "Walk",
+        "Layer": "BaseLayer",
+        "SpeedParameter": -895785005,
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Walk.anim"
+    },
+    {
+        "Name": "WalkStart",
+        "Layer": "BaseLayer",
+        "SpeedParameter": -895785005,
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/WalkStart.anim"
+    },
+    {
+        "Name": "WalkEnd",
+        "Layer": "BaseLayer",
+        "SpeedParameter": -895785005,
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/WalkEnd.anim"
+    },
+    {
+        "Name": "RunStart",
+        "Layer": "BaseLayer",
+        "SpeedParameter": -162882405,
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/RunStart.anim"
+    },
+    {
+        "Name": "RunStartEnd01",
+        "Layer": "BaseLayer",
+        "SpeedParameter": -162882405,
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/RunStartEnd01.anim"
+    },
+    {
+        "Name": "Run",
+        "Layer": "BaseLayer",
+        "MotionType": 1,
+        "SpeedParameter": -162882405,
+        "BlendParameter": 1391530821,
+        "BlendTreeMotionClips": [
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/RunLeanL.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Run.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/RunLeanR.anim"
+        ],
+        "BlendTreeMotionThresholds": [
+            -20.0,
+            0.0,
+            20.0
+        ],
+        "BlendTreeMotionTimeScales": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    {
+        "Name": "Stop",
+        "Layer": "BaseLayer",
+        "SpeedParameter": -162882405,
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Stop.anim"
+    },
+    {
+        "Name": "SprintStart",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/RunStart.anim"
+    },
+    {
+        "Name": "SprintStartEnd01",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/RunStartEnd01.anim"
+    },
+    {
+        "Name": "Sprint",
+        "Layer": "BaseLayer",
+        "MotionType": 1,
+        "BlendParameter": -1977151796,
+        "BlendTreeMotionClips": [
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/SprintLeanL.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Sprint.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/SprintLeanR.anim"
+        ],
+        "BlendTreeMotionThresholds": [
+            -20.0,
+            0.0,
+            20.0
+        ],
+        "BlendTreeMotionTimeScales": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    {
+        "Name": "SprintStop",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/SprintStop.anim"
+    },
+    {
+        "Name": "Jumpsquat1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat1.anim"
+    },
+    {
+        "Name": "Jumprise1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise1.anim"
+    },
+    {
+        "Name": "Jumpchange1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpchange1.anim"
+    },
+    {
+        "Name": "Jumpfall1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpfall1.anim"
+    },
+    {
+        "Name": "Jumpfalling1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpfalling1.anim"
+    },
+    {
+        "Name": "Jumpdown1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpdown1.anim"
+    },
+    {
+        "Name": "Jumpsquat2",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat2.anim"
+    },
+    {
+        "Name": "Jumprise2",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise2.anim"
+    },
+    {
+        "Name": "Jumpchange2",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpchange2.anim"
+    },
+    {
+        "Name": "Jumpfall2",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpfall2.anim"
+    },
+    {
+        "Name": "Jumpdown2",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpdown2.anim"
+    },
+    {
+        "Name": "Stand2",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Stand2.anim"
+    },
+    {
+        "Name": "Stand1",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Stand2.anim"
+    },
+    {
+        "Name": "Turn90L",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Turn90L.anim"
+    },
+    {
+        "Name": "Turn90R",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Turn90R.anim"
+    },
+    {
+        "Name": "FPJumpSquat",
+        "Layer": "BaseLayer",
+        "MotionType": 1,
+        "BlendParameter": 587217167,
+        "BlendTreeMotionClips": [
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumpsquat1.anim"
+        ],
+        "BlendTreeMotionThresholds": [
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0
+        ],
+        "BlendTreeMotionTimeScales": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    {
+        "Name": "FPJumpRise",
+        "Layer": "BaseLayer",
+        "MotionType": 1,
+        "BlendParameter": -198437067,
+        "BlendTreeMotionClips": [
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise1.anim",
+            "Assets/Product/Role/DlcAnimation/BigWorld/Common/R3ChaosMdCommonSG/R3ChaosMdCommonSG/CommonLayer/Jumprise1.anim"
+        ],
+        "BlendTreeMotionThresholds": [
+            0.0,
+            0.25,
+            0.5,
+            0.75,
+            1.0
+        ],
+        "BlendTreeMotionTimeScales": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ]
+    }
+]

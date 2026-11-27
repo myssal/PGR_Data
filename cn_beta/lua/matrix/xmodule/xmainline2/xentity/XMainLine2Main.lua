@@ -17,6 +17,17 @@ function XMainLine2Main:GetId()
     return self.Id
 end
 
+function XMainLine2Main:GetChapterConfigId()
+    return self.Id
+end
+
+function XMainLine2Main:GetSubPackageFunctionType()
+    if self.Config.StoryType == XEnumConst.MAINLINE2.STORY_TYPE.SHORT_STORY then
+        return XFunctionManager.FunctionName.ShortStory
+    end
+    return XFunctionManager.FunctionName.MainLine
+end
+
 function XMainLine2Main:GetConfig()
     return self.Config
 end
@@ -93,7 +104,7 @@ end
 
 -- 是否上锁
 function XMainLine2Main:GetIsLocked()
-    if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(XFunctionManager.FunctionName.MainLine, self:GetId()) then
+    if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:GetSubPackageFunctionType(), self:GetChapterConfigId()) then
         return true
     end
 
@@ -108,7 +119,7 @@ end
 
 -- 获取锁提示
 function XMainLine2Main:GetLockTip()
-    if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(XFunctionManager.FunctionName.MainLine, self:GetId()) then
+    if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:GetSubPackageFunctionType(), self:GetChapterConfigId()) then
         return XUiHelper.GetText("NecessaryResourcesNotDownloaded")
     end
 

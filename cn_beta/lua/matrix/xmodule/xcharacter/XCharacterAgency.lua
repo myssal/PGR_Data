@@ -1128,6 +1128,21 @@ function XCharacterAgency:GetCharSmallHeadIconByCharacter(character) --获得角
     return self:GetCharSmallHeadIcon(character.Id, true, headInfo.HeadFashionId, headInfo.HeadFashionType)
 end
 
+--- 获得角色头像的动态展示信息（动静态统一入口）
+--- @param templateId number 角色模板Id
+--- @param isNotSelf boolean 非本人持有（true时不读角色佩戴，直接默认头像）
+--- @param headFashionId number|nil 指定涂装Id（nil走当前佩戴）
+--- @param headFashionType number|nil 指定头像类型（nil走当前佩戴）
+--- @return table {IsDynamic, MainSpineSrc, FrontSpineSrc, StaticIcon}
+function XCharacterAgency:GetCharHeadDynamicInfo(templateId, isNotSelf, headFashionId, headFashionType)
+    if not XTool.IsNumberValid(headFashionId)
+    or not headFashionType
+    then
+        headFashionId, headFashionType = self:GetCharacterFashionHeadInfo(templateId, isNotSelf)
+    end
+    return XDataCenter.FashionManager.GetFashionHeadDynamicInfo(headFashionId, headFashionType)
+end
+
 function XCharacterAgency:GetCharBigHeadIcon(templateId, isNotSelf, headFashionId, headFashionType) --获得角色大头像
     if not XTool.IsNumberValid(headFashionId)
     or not headFashionType
@@ -2632,13 +2647,7 @@ function XCharacterAgency:GetModelCharacterGraph()
     return self._Model:GetCharacterGraph()
 end
 
-function XCharacterAgency:GetModelCharacterRecommend()
-    return self._Model:GetCharacterRecommend()
-end
 
-function XCharacterAgency:GetModelCharacterTabId()
-    return self._Model:GetCharacterTabId()
-end
 
 function XCharacterAgency:GetModelGetCharacterLiberationIcon()
     return self._Model:GetCharacterLiberationIcon()
@@ -2718,6 +2727,10 @@ end
 
 function XCharacterAgency:GetModelCharacterObsTransform()
     return self._Model:GetCharacterObsTransform()
+end
+
+function XCharacterAgency:GetModelCharacterElementTransform()
+    return self._Model:GetCharacterElementTransform()
 end
 
 function XCharacterAgency:GetModelCharacterSkill()
@@ -3342,136 +3355,6 @@ end
 -- 获取角色总数量（包括未获得的）
 function XCharacterAgency:GetCharacterTemplatesCount()
     return self._Model.CharacterTemplatesCount
-end
-
-function XCharacterAgency:GetCharDetailParnerTemplate(templateId)
-    local config = self:GetModelCharacterRecommend()[templateId]
-    if not config then
-        XLog.Error("could not find id in CharacterRecommend.tab")
-    end
-    return config
-end
-
-local function voteNumSort(dataA, dataB)
-    local voteA = XDataCenter.VoteManager.GetVote(dataA.Id).VoteNum
-    local voteB = XDataCenter.VoteManager.GetVote(dataB.Id).VoteNum
-    return voteA > voteB
-end
-
-function XCharacterAgency:GetCharacterRecommendListByIds(ids)
-    local list = {}
-    for _, id in ipairs(ids) do
-        local config = self:GetCharDetailParnerTemplate(id)
-        if config then
-            tableInsert(list, config)
-        end
-    end
-
-    tableSort(list, voteNumSort)
-
-    return list
-end
-
--- 内部方法：懒加载构建缓存
-function XCharacterAgency:_BuildCharacterTabCache(characterId, recommendType)
-    local tempDic = self._Model.TempWholeDic
-    tempDic._CharacterTabCache = tempDic._CharacterTabCache or {}
-    local cache = tempDic._CharacterTabCache
-
-    cache.Dic = cache.Dic or {}       -- CharacterRecommendTypeId -> TabId -> config
-    cache.List = cache.List or {}     -- CharacterRecommendTypeId -> {TabId1, TabId2, ...}
-    cache.Template = cache.Template or {} -- CharacterRecommendTypeTabId -> config
-
-    local charRecommendTypeId = characterId * 10 + recommendType
-    if cache.Dic[charRecommendTypeId] then
-        return  -- 已经缓存过，直接返回
-    end
-
-    local tabIdTable = self._Model:GetCharacterTabId()
-    local tabByRecommendType = self._Model:GetCharacterTabByRecommendTypeTab()
-
-    local row = tabIdTable[charRecommendTypeId]
-    if not row or XTool.IsTableEmpty(row.CharacterRecommendTypeTabIds) then
-        cache.Dic[charRecommendTypeId] = {}
-        cache.List[charRecommendTypeId] = {}
-        return
-    end
-
-    local tabMap = {}
-    local tabIdList = {}
-
-    for _, recommendTypeTabId in ipairs(row.CharacterRecommendTypeTabIds) do
-        local tabId = recommendTypeTabId % 10
-        local config = tabByRecommendType[recommendTypeTabId]
-        if config then
-            tabMap[tabId] = config
-            tableInsert(tabIdList, tabId)
-            cache.Template[recommendTypeTabId] = config
-        end
-    end
-
-    tableSort(tabIdList)
-
-    cache.Dic[charRecommendTypeId] = tabMap
-    cache.List[charRecommendTypeId] = tabIdList
-end
-
--- 获取某角色某推荐类型下的 TabId 列表
-function XCharacterAgency:GetRecommendTabList(characterId, recommendType)
-    self:_BuildCharacterTabCache(characterId, recommendType)
-    local cache = self._Model.TempWholeDic._CharacterTabCache
-    local charRecommendTypeId = characterId * 10 + recommendType
-    local tabIdList = cache.List[charRecommendTypeId]
-
-    if not tabIdList or XTool.IsTableEmpty(tabIdList) then
-        return nil
-    end
-
-    -- 返回拷贝，避免外部修改原表
-    local result = {}
-    for _, tabId in ipairs(tabIdList) do
-        tableInsert(result, tabId)
-    end
-    return result
-end
-
--- 获取某 CharacterRecommendTypeTabId 的具体配置
-function XCharacterAgency:GetRecommendTabTemplate(characterId, tabId, recommendType)
-    self:_BuildCharacterTabCache(characterId, recommendType)
-    local cache = self._Model.TempWholeDic._CharacterTabCache
-    local recommendTypeTabId = characterId * 100 + recommendType * 10 + tabId
-    local config = cache.Template[recommendTypeTabId]
-
-    if not config then
-        XLog.Error("CharacterRecommendTypeTab 配置未找到", characterId, tabId, recommendType)
-        return nil
-    end
-
-    return config
-end
-
--- 获取某角色某推荐类型下的 TabId -> 配置 的映射
-function XCharacterAgency:GetRecommendTabMap(characterId, recommendType)
-    self:_BuildCharacterTabCache(characterId, recommendType)
-    local cache = self._Model.TempWholeDic._CharacterTabCache
-    local charRecommendTypeId = characterId * 10 + recommendType
-    local tabMap = cache.Dic[charRecommendTypeId]
-
-    if not tabMap or XTool.IsTableEmpty(tabMap) then
-        return nil
-    end
-
-    -- 返回拷贝，避免外部修改原表
-    local result = {}
-    for tabId, config in pairs(tabMap) do
-        result[tabId] = config
-    end
-    return result
-end
-
-function XCharacterAgency:GetRecommendGroupId(characterId, tabId, recommendType)
-    local config = self:GetRecommendTabTemplate(characterId, tabId, recommendType)
-    return config.GroupId
 end
 
 function XCharacterAgency:GetEnhanceSkillEntryConfig(Id)

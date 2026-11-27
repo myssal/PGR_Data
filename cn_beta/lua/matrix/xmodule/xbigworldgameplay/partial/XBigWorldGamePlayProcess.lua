@@ -1,57 +1,259 @@
 ---@type XBigWorldHelper
 local CsHelper = CS.XBigWorldHelper
 
+local XLuaUiDramaNavigator = require("XCommon/XLuaUiDramaNavigator")
 local XMipStreamingManager = require("XManager/XMipStreamingManager")
 
+---@class (partial) XBigWorldGamePlayAgency : XAgency
 ---@type XBigWorldGamePlayAgency 战斗流程管理
 local XBigWorldGamePlayAgency = XClassPartial("XBigWorldGamePlayAgency")
 
+local TransitionBlackMaskUiName = "UiBigWorldBlackMaskNormal"
+local BeginStoryBlackMaskUiName = "UiBiancaTheatreBlack"
 
---- 进入世界
----@param worldId number 世界id（CustomParams[1]）
----@param levelId number 关卡id（CustomParams[2]）
----@param enterOp number 进入操作类型（CustomParams[3]）
----@vararg number 自定义参数（CustomParams[4..]），可选，参数来自配置表数据
+---进入失败或退出后也需要清理过渡黑幕，不依赖大世界运行状态。
+local function CloseTransitionBlackMask()
+    XLuaUiManager.SafeClose(BeginStoryBlackMaskUiName)
+    XLuaUiManager.SafeClose(TransitionBlackMaskUiName)
+end
+
+---进入不依赖Stage的大世界。
+---@param worldId number 世界id
+---@param levelId number 关卡id
+---@param enterOp number 进入操作
+---@param enterParam number 进入操作的参数
+---@return boolean 是否成功发起进入请求
 --------------------------
-function XBigWorldGamePlayAgency:EnterWorld(worldId, levelId, enterOp, ...)
+function XBigWorldGamePlayAgency:EnterWorld(worldId, levelId, enterOp, enterParam)
+    -- 非Stage入口不更新当前Stage，退出大世界时统一清理。
     worldId = worldId or 0
     levelId = levelId or 0
+    return self:_RequestEnterWorld(worldId, levelId, nil, enterOp, enterParam)
+end
+
+---请求完成大世界纯AVG剧情关；协议成功即通关，剧情播放由调用方处理。
+---@param stageId number 关卡Id
+---@param successCallback function|nil 协议成功后的回调
+function XBigWorldGamePlayAgency:RequestCompleteStoryStage(stageId, successCallback)
+    local request = { StageId = stageId }
+    XNetwork.Call("BigWorldEnterStoryRequest", request, function(response)
+        if response.Code ~= XCode.Success then
+            XUiManager.TipCode(response.Code)
+            return
+        end
+
+        if successCallback then
+            successCallback()
+        end
+    end)
+end
+
+---请求进入大世界Stage，必要时先打开指挥官DIY。
+---@param stageId number 关卡Id
+---@param successCallback function|nil 成功发起进入世界后的回调
+---@param isSkipBeginStory boolean|nil 是否跳过开场剧情
+---@param chapterId number|nil 业务章节Id，不传时为0
+function XBigWorldGamePlayAgency:RequestEnterStage(stageId, successCallback, isSkipBeginStory, chapterId)
+    if chapterId == nil then
+        chapterId = 0
+    end
+
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig then
+        local errorMessage = "请求进入大世界关卡失败，关卡不存在，StageId=" .. tostring(stageId)
+        XLog.Error(errorMessage)
+        self:DoEnterWorldFailure()
+        return
+    end
+
+    local enterStage = function()
+        self:_RequestEnterStage(chapterId, stageId, successCallback, isSkipBeginStory)
+    end
+
+    if not stageConfig.NeedCommander then
+        enterStage()
+        return
+    end
+
+    XMVCA.XMainLineBW:GetBigWorldGamePlayAgency():ProcessCommanderBeforeEnterStage(enterStage)
+end
+
+---请求服务端校验Stage，统一处理战前剧情后再请求世界。
+---@param chapterId number 业务章节Id
+---@param stageId number 关卡Id
+---@param successCallback function|nil 成功发起进入世界后的回调
+---@param isSkipBeginStory boolean|nil 是否跳过开场剧情
+function XBigWorldGamePlayAgency:_RequestEnterStage(chapterId, stageId, successCallback, isSkipBeginStory)
+    local request = { ChapterId = chapterId, StageId = stageId }
+    XNetwork.Call("BigWorldEnterStageRequest", request, function(response)
+        if response.Code ~= XCode.Success then
+            XUiManager.TipCode(response.Code)
+            self:DoEnterWorldFailure()
+            return
+        end
+
+        -- 服务端未指定Level时，由EnterStageWorld使用配置起始Level。
+        local levelId = XTool.IsNumberValid(response.LevelId) and response.LevelId or nil
+
+        -- 统一先处理战前剧情；无需播放时立即继续进入世界。
+        self:_PlayStageBeginStory(stageId, isSkipBeginStory, function()
+            local isRequestSent = self:EnterStageWorld(stageId, levelId)
+            if not isRequestSent then
+                self:DoEnterWorldFailure()
+                return
+            end
+
+            -- 世界请求已发出，此回调不表示世界加载完成。
+            if successCallback then
+                successCallback()
+            end
+        end)
+    end, nil, self._OnEnterWorldFailure, self._OnEnterWorldFailure)
+end
+
+---进入指定大世界Stage；未指定LevelId时使用StageLevel配置的起始Level。
+---@param stageId number StageId
+---@param levelId number|nil LevelId
+---@return boolean 是否成功发起进入请求
+function XBigWorldGamePlayAgency:EnterStageWorld(stageId, levelId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig then
+        XLog.Error(string.format("进入大世界Stage失败，找不到Stage配置，StageId=%s", tostring(stageId)))
+        return false
+    end
+
+    local stageLevelConfig = self:GetStageLevelConfig(stageId, true)
+    if not stageLevelConfig then
+        XLog.Error(string.format("进入大世界Stage失败，找不到StageLevel配置，StageId=%s", tostring(stageId)))
+        return false
+    end
+
+    local worldId = stageLevelConfig.WorldId
+    if not XTool.IsNumberValid(worldId) then
+        XLog.Error(string.format("进入大世界Stage失败，WorldId无效，StageId=%s，WorldId=%s", tostring(stageId), tostring(worldId)))
+        return false
+    end
+
+    if levelId == nil then
+        levelId = stageLevelConfig.StartLevelId
+    end
+    if not XTool.IsNumberValid(levelId) then
+        XLog.Error(string.format("进入大世界Stage失败，LevelId无效，StageId=%s，LevelId=%s", tostring(stageId), tostring(levelId)))
+        return false
+    end
+
+    return self:_RequestEnterWorld(worldId, levelId, stageId)
+end
+
+---Stage请求成功后处理战前剧情，需要播放时先开启过渡黑幕，否则立即继续请求世界。
+---@param stageId number 本次剧情关联的关卡Id
+---@param isSkipBeginStory boolean|nil 是否跳过战前剧情
+---@param continueEnter function 剧情播放回调或无需播放后的继续操作
+function XBigWorldGamePlayAgency:_PlayStageBeginStory(stageId, isSkipBeginStory, continueEnter)
+    if XTool.IsNumberValid(stageId) and not isSkipBeginStory then
+        local beginStoryId = self:GetBeginStoryId(stageId)
+        local isKeepPlayingStory = self:IsKeepPlayingStory(stageId)
+        local isStagePassed = self:IsStagePassed(stageId)
+        local isNeedPlayStory = beginStoryId and (isKeepPlayingStory or not isStagePassed)
+        if isNeedPlayStory then
+            if XLuaUiDramaNavigator.Exists(beginStoryId) then
+                self:_PlayStageBeginStoryWithBlackMask(stageId, beginStoryId, continueEnter)
+                return
+            else
+                XLog.Error("战前剧情不存在，已跳过。StageId=", stageId, "StoryId=", beginStoryId)
+            end
+        end
+    end
+
+    continueEnter()
+end
+
+---独立于大世界模块的黑幕打开并置黑后播放剧情，进入战斗或失败时统一清理。
+---@param stageId number 关卡Id
+---@param storyId string 剧情章节标识
+---@param continueEnter function 剧情结束后的进关操作
+function XBigWorldGamePlayAgency:_PlayStageBeginStoryWithBlackMask(stageId, storyId, continueEnter)
+    local playStory = function()
+        local blackMaskUi = XLuaUiManager.GetTopLuaUi(BeginStoryBlackMaskUiName)
+        -- 共享Prefab默认透明，当前进关流程只修改本次界面实例。
+        local backgroundColor = blackMaskUi.ImgBackground.color
+        backgroundColor.a = 1
+        blackMaskUi.ImgBackground.color = backgroundColor
+        XLuaUiDramaNavigator.Open(storyId, continueEnter, 0, stageId)
+    end
+
+    if XLuaUiManager.IsUiShow(BeginStoryBlackMaskUiName) then
+        playStory()
+        return
+    end
+
+    XLuaUiManager.OpenWithCallback(BeginStoryBlackMaskUiName, playStory)
+end
+
+---发送进入大世界请求。
+---@param worldId number 世界Id
+---@param levelId number LevelId
+---@param stageId number|nil StageId
+---@param enterOp number|nil 进入操作
+---@param enterParam number|nil 进入操作参数
+---@return boolean 是否成功发起进入请求
+function XBigWorldGamePlayAgency:_RequestEnterWorld(worldId, levelId, stageId, enterOp, enterParam)
     if self:IsInGame() then
         if self:GetCurrentWorldId() == worldId and self:GetCurrentLevelId() == levelId then
             XLog.Warning(string.format("当前已经在世界[%d]关卡[%d]中", worldId, levelId))
-            return
+            return false
         end
     end
     self._EnterOperate = enterOp
-    self._EnterOpParam = { ... }
+    self._EnterOpParam = enterParam
     if CS.XAssetCollectManager.SetAutoSkyGardenCollect then
         CS.XAssetCollectManager.SetAutoSkyGardenCollect(true)
     end
     XNetwork.Call("BigWorldEnterWorldRequest", {
         WorldId = worldId,
         LevelId = levelId,
-    }, self._OnEnterWorldResponse)
+        UniverseType = self._Model:GetUniverseType(XTool.IsNumberValid(worldId) and worldId or 400),
+    }, function(response)
+        self._CurrentWorldId = worldId
+        self:OnEnterWorldResponse(response, stageId)
+    end, nil, self._OnEnterWorldFailure, self._OnEnterWorldFailure)
+    return true
 end
 
---- 进入大世界协议回调
+---校验世界响应，使用有效响应初始化世界。
 ---@param response --Protocol.Protocol.Frontend.BigWorldEnterWorldResponse
+---@param stageId number|nil 本次进入关联的StageId
 --------------------------
-function XBigWorldGamePlayAgency:OnEnterWorldResponse(response)
+function XBigWorldGamePlayAgency:OnEnterWorldResponse(response, stageId)
     if response.Code ~= XCode.Success then
         XUiManager.TipCode(response.Code)
+        self:DoEnterWorldFailure()
         return
     end
     
     local enterResultData = response.EnterResultData
     if not enterResultData then
         XLog.Error("EnterResultData is nil, 进入大世界失败!")
+        self:DoEnterWorldFailure()
         return
     end
     local worldData = enterResultData.WorldData
     if not worldData then
         XLog.Error("WorldData is nil, 进入大世界失败!")
+        self:DoEnterWorldFailure()
         return
     end
+    if stageId ~= nil then
+        self._CurrentStageId = stageId
+    end
+
+    self:_EnterWorldWithResponse(response, worldData)
+end
+
+---使用进入世界协议的有效响应初始化大世界。
+---@param response Protocol.Protocol.Frontend.BigWorldEnterWorldResponse
+---@param worldData Protocol.Protocol.Frontend.BigWorldData
+function XBigWorldGamePlayAgency:_EnterWorldWithResponse(response, worldData)
     self._EnterWorldResponseData = response
     --初始化世界id和关卡id
     local worldId, levelId = worldData.WorldId, worldData.LevelId
@@ -82,7 +284,7 @@ function XBigWorldGamePlayAgency:OnModuleLoadComplete(response)
         return
     end
     --更新玩家数据
-    self:UpdatePlayerData(self._EnterWorldResponseData.PlayerData)
+    self:UpdatePlayerData(self._EnterWorldResponseData)
     -- 加载大世界引导数据，第一次进入DIY时还未进入战斗，所以提前加载
     self:_LoadGuide()
     XMVCA.XBigWorldService:InitQuestItemMap(self._EnterWorldResponseData.DlcQuestBag)
@@ -101,23 +303,45 @@ end
 
 --- 退出大世界
 --------------------------
-function XBigWorldGamePlayAgency:ExitWorld()
+---@param exitCallback function|nil 完成全部退出清理后的回调，传入时由调用方接管过渡黑幕
+---@param isOpenTransitionBlackMask boolean|nil 清理界面后打开过渡黑幕，立即置黑后退出
+function XBigWorldGamePlayAgency:ExitWorld(exitCallback, isOpenTransitionBlackMask)
+    self._CurrentStageId = 0
+    self._CurrentWorldId = 0
     if not self:IsInGame() then
         return
     end
+    self._ExitWorldCallback = exitCallback
+    if isOpenTransitionBlackMask and not exitCallback then
+        self._ExitWorldCallback = CloseTransitionBlackMask
+    end
     self:_DisposeX3C()
 
-    XMVCA.XBigWorldUI:ClearBigWorldUI()
-    --退出战斗
-    CS.StatusSyncFight.XFightClient.RequestExitFight()
-    --退出当前大世界
     local gameAgency = self:GetCurrentAgency()
-    if gameAgency then
-        gameAgency:Exit()
+    if not gameAgency:IsBigWorldUIClearDelayed() then
+        XMVCA.XBigWorldUI:ClearBigWorldUI()
     end
-    CS.XProfilingLuaUtils.PerfSightRegionExit()
-    if CS.XAssetCollectManager.SetAutoSkyGardenCollect then
-        CS.XAssetCollectManager.SetAutoSkyGardenCollect(false)
+    local exitFight = function()
+        -- 黑幕打开期间可能已登出或完成强制清理，不再发起退出。
+        if not self:IsInGame() then
+            return
+        end
+        if isOpenTransitionBlackMask then
+            local blackMaskUi = XLuaUiManager.GetTopLuaUi(TransitionBlackMaskUiName)
+            blackMaskUi:SetBlackImmediately()
+        end
+        CS.StatusSyncFight.XFightClient.RequestExitFight()
+        gameAgency:Exit()
+        CS.XProfilingLuaUtils.PerfSightRegionExit()
+        if CS.XAssetCollectManager.SetAutoSkyGardenCollect then
+            CS.XAssetCollectManager.SetAutoSkyGardenCollect(false)
+        end
+    end
+
+    if isOpenTransitionBlackMask and not XMVCA.XBigWorldUI:IsShow(TransitionBlackMaskUiName) then
+        XMVCA.XBigWorldUI:OpenWithCallback(TransitionBlackMaskUiName, exitFight)
+    else
+        exitFight()
     end
 end
 
@@ -144,26 +368,42 @@ end
 ---进入大世界失败
 --------------------------
 function XBigWorldGamePlayAgency:DoEnterWorldFailure()
+    self._EnterOperate = nil
+    self._EnterOpParam = nil
+    self._EnterWorldResponseData = nil
+    if CS.XAssetCollectManager.SetAutoSkyGardenCollect then
+        CS.XAssetCollectManager.SetAutoSkyGardenCollect(false)
+    end
+
     if not self:IsInGame() then
+        CloseTransitionBlackMask()
         return
     end
-    --销毁配置
-    self:_DisposeConfig()
-    --取消注册MVCA
-    self:_DisposeMVCA()
-    --卸载世界
-    self:_DisposeWorld()
-    --退出世界
-    self:ExitWorld()
+
+    if CS.StatusSyncFight.XFightClient.FightInstance then
+        self:ExitWorld(CloseTransitionBlackMask)
+        return
+    end
+
+    local gameAgency = self:GetCurrentAgency()
+    if not gameAgency:IsBigWorldUIClearDelayed() then
+        XMVCA.XBigWorldUI:ClearBigWorldUI()
+    end
+
+    self._ExitWorldCallback = CloseTransitionBlackMask
+    self:_DisposeX3C()
+    gameAgency:Exit()
+    self:ExitFight()
 end
 
 --- 进入战斗
 --------------------------
 function XBigWorldGamePlayAgency:EnterFight()
     local response = self._EnterWorldResponseData
-    local enterResultData = response.EnterResultData
+    local enterResultData = response and response.EnterResultData
     if not enterResultData then
         XLog.Error("enterResultData is nil, 进入大世界失败!")
+        self:DoEnterWorldFailure()
         return
     end
     CS.XProfilingLuaUtils.PerfSightRegionEnter("SkyGardenProcess")
@@ -182,7 +422,7 @@ function XBigWorldGamePlayAgency:EnterFight()
     -- 进入战斗前会清理掉系统行为树数据
     XMVCA.XDlcWorld:OnEnterFight(self:GetCurrentWorldId())
     --首次进入战斗会有黑幕进行开场引导，这里尝试关闭
-    XMVCA.XBigWorldUI:SafeClose("UiBigWorldBlackMaskNormal")
+    CloseTransitionBlackMask()
     -- 对应大世界执行进入战斗后逻辑
     if gameAgency then
         gameAgency:AfterEnterGame()
@@ -197,6 +437,8 @@ function XBigWorldGamePlayAgency:ExitFight()
     if not self:IsInGame() then
         return
     end
+    local exitCallback = self._ExitWorldCallback
+    self._ExitWorldCallback = nil
     local gameAgency = self:GetCurrentAgency()
     if gameAgency then
         gameAgency:ExitFight()
@@ -216,6 +458,9 @@ function XBigWorldGamePlayAgency:ExitFight()
     self:_DisposeTempVar()
     --关闭流式纹理
     XMipStreamingManager.ExitBigWorld()
+    if exitCallback and XLoginManager.IsLogin() then
+        exitCallback()
+    end
 end
 
 --- 登出/强制清理：无论当前是否 InGame，都把大世界相关标记位复位、卸载相关资源
@@ -247,6 +492,7 @@ function XBigWorldGamePlayAgency:ExitDlcFightAndEnterFubenFight()
     --因为打开fuben战斗的时候会卸载空花，但是Control还在被持有，不可以卸载
     -- self:_DisposeMVCA()
     --清理掉数据
+    self:_DisposeActivityAgency()
     self:_DisposeTempVar()
 
     --关闭流式纹理
@@ -316,11 +562,14 @@ function XBigWorldGamePlayAgency:OnOpenLoadingUi(worldId, levelId, groupId)
     XMVCA.XBigWorldLoading:OpenLoadingByGroupId(groupId)
 end
 
---- 战斗关闭loading
+--- 战斗关闭loading；玩法退出且Loading模块已注销时，跳过尾部回调的模块访问。
 --------------------------
 function XBigWorldGamePlayAgency:OnCloseLoadingUi()
     if self:_HasGamePlayState(self.BigWorldGamePlayState.InFight) then
         self:_RemoveGamePlayState(self.BigWorldGamePlayState.InFight)
+    end
+    if not self:IsInGame() and not XMVCA:IsRegisterAgency(ModuleId.XBigWorldLoading) then
+        return
     end
     XMVCA.XBigWorldLoading:CloseCurrentLoading()
 end
@@ -373,7 +622,7 @@ function XBigWorldGamePlayAgency:OnExitFubenFightAndEnterDlcFight()
     end
     --锁住UI自动恢复
     CsXUiManager.Instance:SetRevertAndReleaseLock(true)
-    self:EnterWorld()
+    self:EnterWorld(self._CurrentWorldId or 400)
 end
 
 --- 组装数据，发送战斗侧，战斗同步服务器
@@ -444,6 +693,7 @@ end
 
 function XBigWorldGamePlayAgency:_DisposeWorld()
     CS.XWorldEngine.Exit()
+    self._CurrentUniverseType = XEnumConst.DlcWorld.UniverseType.None
 end
 
 function XBigWorldGamePlayAgency:_InitConfig()
@@ -480,7 +730,9 @@ function XBigWorldGamePlayAgency:_InitMVCA()
         end
     end
 
-    local gameAgency = XMVCA:GetAgency(moduleId)
+    -- 经 GetCurrentAgency 解包：MainLineBW 等模块把玩法承载层挂在子 Agency 上（GetBigWorldGamePlayAgency），
+    -- 直接 XMVCA:GetAgency(moduleId) 拿到的是模块壳，没有 DoRegisterMVCA
+    local gameAgency = self:GetCurrentAgency()
     if not gameAgency then
         return
     end
@@ -493,6 +745,7 @@ function XBigWorldGamePlayAgency:_DisposeMVCA()
         return
     end
     gameAgency:DoUnRegisterMVCA()
+    self:_DisposeActivityAgency()
 end
 
 function XBigWorldGamePlayAgency:_LoadGuide()
@@ -563,6 +816,11 @@ function XBigWorldGamePlayAgency:_HasGamePlayState(state)
 end
 
 function XBigWorldGamePlayAgency:_InitActivityAgency()
+    local gameAgency = self:GetCurrentAgency()
+    if not gameAgency:IsActivityAgencyEnabled() then
+        return
+    end
+
     local templates = self._Model:GetAllActivityTemplates()
     for _, t in pairs(templates) do
         local moduleId = t.ModuleId
@@ -584,10 +842,14 @@ end
 
 function XBigWorldGamePlayAgency:_DisposeTempVar()
     if self:IsInGame() then
-        XMVCA:ReleaseModule(self._CurrentModuleId)
+        local gameAgency = self:GetCurrentAgency()
+        if gameAgency:IsModuleReleaseOnExitEnabled() then
+            XMVCA:ReleaseModule(self._CurrentModuleId)
+        end
     end
     self._Camera = false
     self._CurrentModuleId = false
+    self._CurrentStageId = 0
     XEventManager.DispatchEvent(XEventId.EVENT_BIG_WORLD_GAME_PLAY_CHANGED, false)
     self._Model:Clear()
     self:ClearDebugState()

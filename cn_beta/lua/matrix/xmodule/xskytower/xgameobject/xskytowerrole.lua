@@ -7,6 +7,7 @@ local XSkyTowerChar = require("XModule/XSkyTower/XGameObject/XSkyTowerChar")
 ---@field _NextBubbleTime number 下次气泡弹出时间
 ---@field _HideEffectMap table<string, UnityEngine.GameObject> 是否销毁特效
 ---@field _WorkPosIndex number 工位下标
+---@field _WorkRoleOffsetNode UnityEngine.Transform|nil 工位出生挂点，避免每帧重复查找
 local XSkyTowerRole = XClass(XSkyTowerChar, "XSkyTowerRole")
 
 function XSkyTowerRole:OnInit(root, id, floorId, index)
@@ -33,31 +34,27 @@ function XSkyTowerRole:CheckBeforeLoad()
     return true
 end
 
-function XSkyTowerRole:DelayRelease()
-    if not self:Exist() then
+function XSkyTowerRole:Dispose()
+    if self:IsReleased() then
         return
     end
-    --还有引用，不销毁
-    if self._ReferenceCount > 0 then
-        return
+    local room = self:GetRoom()
+    if room and room:GetCharacterModel(self._Id, self._WorkPosIndex) == self then
+        room:ReleaseCharacter(self._Id, self._WorkPosIndex)
+    else
+        self:Release()
     end
-    self:GetRoom():ReleaseCharacter(self._Id, self._WorkPosIndex)
 end
 
-function XSkyTowerRole:GetAssetPath()
-    local template = self._Model:GetCharacterModelConfig(self._Id)
-    if not template then
-        return ""
+function XSkyTowerRole:OnModelPooled()
+    if self._IsUnassigned and not self:IsReleased() then
+        self:Dispose()
     end
-    return self._Model:GetNpcModelUrl(template.NpcId)
 end
 
-function XSkyTowerRole:GetControllerPath()
+function XSkyTowerRole:GetNpcId()
     local template = self._Model:GetCharacterModelConfig(self._Id)
-    if not template then
-        return ""
-    end
-    return self._Model:GetNpcControllerUrl(template.NpcId)
+    return template.NpcId
 end
 
 function XSkyTowerRole:GetCharTypeDesc()
@@ -65,16 +62,20 @@ function XSkyTowerRole:GetCharTypeDesc()
 end
 
 function XSkyTowerRole:PlayBehaviour()
-    XLuaBehaviorManager.PlayId("Loading", self._Agent)
+    if self._IsUnassigned then
+        self:UnAssignWork()
+        return
+    end
+    self:PlayBehaviorId("Loading")
 end
 
 function XSkyTowerRole:ChangeState(state)
-    if not self._IsDoLoadBehaviour then
+    if not self:Exist() or not self._Agent or not self._IsDoLoadBehaviour then
         return
     end
     local isWork = self:DoIsWorking()
     local behaviorId = isWork and "Working" or "Pause"
-    XLuaBehaviorManager.PlayId(behaviorId, self._Agent)
+    self:PlayBehaviorId(behaviorId)
 end
 
 function XSkyTowerRole:OnLoadBehaviourComplete()
@@ -82,22 +83,49 @@ function XSkyTowerRole:OnLoadBehaviourComplete()
     self:ChangeState()
 end
 
-function XSkyTowerRole:Show()
-    XSkyTowerChar.Show(self)
-    self:PlayBehaviour()
+function XSkyTowerRole:InitCharTransform()
+    local room = self:GetRoom()
+    local assignment = room and room._WorkAssignments[self._WorkPosIndex]
+    if not assignment or assignment.CharacterId ~= self._Id then
+        return
+    end
+    local node = self:GetVisibilityTransform()
+    if XTool.UObjIsNil(node) then
+        return
+    end
+    if self._OwnControl:IsSaleArea(assignment.WorkType) then
+        self:TryAddNavMeshAgent()
+    end
+    self:SetWorkBench(room:GetWorkBenchModel(self._WorkPosIndex), node.position, assignment.WorkType)
+end
+
+---工位角色始终使用所属工位的出生挂点，模型移动不改变显隐基准。
+---@return UnityEngine.Transform|nil
+function XSkyTowerRole:GetVisibilityTransform()
+    if XTool.UObjIsNil(self._WorkRoleOffsetNode) then
+        local room = self:GetRoom()
+        self._WorkRoleOffsetNode = room and room:GetWorkRoleOffsetNode(self._WorkPosIndex)
+    end
+    return self._WorkRoleOffsetNode
+end
+
+function XSkyTowerRole:IsHiddenForFocus()
+    local room = self:GetRoom()
+    return room and room._FocusHidden or false
 end
 
 --- 设置工作台
 ---@param target UnityEngine.Transform 目标工作台
 ---@return
 function XSkyTowerRole:SetWorkBench(target, pos, workType)
-    if not target then
+    if XTool.UObjIsNil(target) or not self:Exist() then
         return
     end
     --售卖和制作共用Working行为树，重置行为不会回收旧移动节点，重新定位前先停止寻路。
     self:DoStopMove()
+    self._IsUnassigned = false
     self._WorkType = workType
-    self._Transform.position = pos
+    self._Transform:SetPosition(pos.x, pos.y, pos.z)
     self._Transform:LookAt(target.transform)
     --直接获取的配置，需要Clone一份
     self._BubbleTexts = XTool.Clone(self._Model:GetCharacterTextList(self._Id, workType))
@@ -106,7 +134,12 @@ end
 
 --取消工作
 function XSkyTowerRole:UnAssignWork()
-    XLuaBehaviorManager.PlayId("UnAssignWork", self._Agent)
+    self._IsUnassigned = true
+    if not self:Exist() or self:IsHide() then
+        self:Dispose()
+        return
+    end
+    self:PlayBehaviorId("UnAssignWork")
 end
 
 function XSkyTowerRole:DoIsWorking()
@@ -154,8 +187,8 @@ function XSkyTowerRole:IsWorkWithBuff()
 end
 
 function XSkyTowerRole:Release()
-    self._BubbleTexts = nil
     XSkyTowerChar.Release(self)
+    self._BubbleTexts = nil
 end
 
 function XSkyTowerRole:IsHideWhenStopBusiness()

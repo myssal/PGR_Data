@@ -34,13 +34,13 @@ function XNPC_AlphaChoice:Update(dt)
         self:InteractCheck()
     end
 
-    local needDisableAirWall = self._proxy:IsQuestObjectiveFinished(40400407)
-    if not (self._airWallState == 1) and (self._proxy:IsQuestObjectiveFinished(40400306) or self._proxy:IsQuestObjectiveFinished(40400206)) and not needDisableAirWall then
+    local needDisableAirWall = self._proxy:IsQuestObjectiveFinished(4040, 40400407)
+    if not (self._airWallState == 1) and (self._proxy:IsQuestObjectiveFinished(4040, 40400306) or self._proxy:IsQuestObjectiveFinished(4040, 40400206)) and not needDisableAirWall then
         self._proxy:SetObstacleGroupActive(3700001,true)
         self._airWallState = 1
     end
 
-    if not (self._airWallState == 2) and self._proxy:IsQuestObjectiveFinished(40400407) then
+    if not (self._airWallState == 2) and self._proxy:IsQuestObjectiveFinished(4040, 40400407) then
         self._proxy:SetObstacleGroupActive(3700001,false)
         self._airWallState = 2
     end
@@ -78,8 +78,8 @@ function XNPC_AlphaChoice:InteractCheck()
     if self._isShowOptionOne > 0 then
         return
     end
-    if self._proxy:IsQuestObjectiveFinished(40400306)
-            or self._proxy:IsQuestObjectiveFinished(40400206)
+    if self._proxy:IsQuestObjectiveFinished(4040, 40400306)
+            or self._proxy:IsQuestObjectiveFinished(4040, 40400206)
     then
         self._isShowOptionOne = 1
         self._proxy:SetNpcInteractOneOptionActive(self._placeId,1,true)

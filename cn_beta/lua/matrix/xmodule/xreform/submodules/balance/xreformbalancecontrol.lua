@@ -53,6 +53,16 @@ function XReformBalanceControl:ExitMainUI()
     self._StageId = nil
 end
 
+---@return boolean
+function XReformBalanceControl:ConsumeMassUpgradeTip()
+    if not self._Model:IsBalanceMassUpgradeTip() then
+        return false
+    end
+
+    self._Model:SetBalanceMassUpgradeTip(false)
+    return true
+end
+
 ---@return number
 function XReformBalanceControl:GetStageId()
     return self._StageId

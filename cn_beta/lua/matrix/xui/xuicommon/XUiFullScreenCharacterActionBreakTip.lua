@@ -19,7 +19,8 @@ function XUiFullScreenCharacterActionBreakTip:UpdateSecond()
         self:OnCloseCb()
     end
 
-    if not self:CheckIsTop() and XLuaUiManager.IsUiLoad(self.Name) then
+    -- 这里要屏蔽特殊动作的情况，特殊动作播完后会盖上一个SpecialTip用于选择播放其他特殊动作，不屏蔽BreakTips会被删掉
+    if not self.IsSpecialAction and not self:CheckIsTop() and XLuaUiManager.IsUiLoad(self.Name) then
         XLuaUiManager.Remove(self.Name)
     end
 end
@@ -60,8 +61,13 @@ function XUiFullScreenCharacterActionBreakTip:OnCloseCb()
     self:Close()
 end
 
-function XUiFullScreenCharacterActionBreakTip:OnEnable()
-    XEventManager.AddEventListener(XEventId.EVENT_ROLE_ACTION_UIANIM_END, self.OnCloseCb, self)
+---@param isSpecialAction boolean|nil
+function XUiFullScreenCharacterActionBreakTip:OnEnable(isSpecialAction)
+    self.IsSpecialAction = isSpecialAction == true
+    -- 普通动作播放完后会自动关闭BreakTips，特殊动作不能关，因为SpecialTip在时还需要显示，其他逻辑会在播完最后一个特殊动作时关掉
+    if not self.IsSpecialAction then
+        XEventManager.AddEventListener(XEventId.EVENT_ROLE_ACTION_UIANIM_END, self.OnCloseCb, self)
+    end
     XEventManager.AddEventListener(XEventId.EVENT_SCENE_UIMAIN_DISABLE, self.OnCloseCb, self)
 end
 

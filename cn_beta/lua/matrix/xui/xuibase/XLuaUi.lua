@@ -25,6 +25,7 @@ function XLuaUi:Ctor(name, uiProxy)
     self._Control = nil
     ---@type XUiNode[]
     self._ChildNodes = {} --子节点
+    self._RegisteredInputActions = {} -- { [EInputActionKind] = {go1, ...} } 面板级动态绑定的 Action 按钮，销毁时自动解绑
     self:BindControl()
     self._LuaEvents = self:OnGetLuaEvents()
     if XLuaUiManager.IsWindowsEditor() then
@@ -74,11 +75,57 @@ end
 function XLuaUi:OnDestroyUi()
     self:StopAllTweener()
     self:ReleaseRedPoint()
+    self:UnregisterAllInputActions()
     self:DestroyChildNodes()
     self:RemoveAllCacheTexture()
     self:OnDestroy()
     self:CleanSwitchControlTips()
     XEventManager.DispatchEvent(XEventId.EVENT_UI_DESTROY)
+end
+
+-- 动态绑定 Action 到按钮，触发时模拟点击走按钮自己的 callback（不需 Lua handler）。
+-- 与 XUiNode:RegisterInputAction 对齐，面板根级按钮可直接绑；子节点按钮仍走 XUiNode。
+function XLuaUi:RegisterInputAction(button, action)
+    local go = button.gameObject or button
+    CS.XLuaInputButtonBridge.BindButtonAction(go, action)
+    self._RegisteredInputActions[action] = self._RegisteredInputActions[action] or {}
+    table.insert(self._RegisteredInputActions[action], go)
+end
+
+-- 主动解绑单个 Action 按钮（需与 RegisterInputAction 同 button/action 配对）
+function XLuaUi:UnregisterInputAction(button, action)
+    local go = button.gameObject or button
+    local gos = self._RegisteredInputActions[action]
+    if not gos then return end
+    for i = #gos, 1, -1 do
+        if gos[i] == go then
+            table.remove(gos, i)
+            CS.XLuaInputButtonBridge.UnbindButtonAction(go, action)
+            break
+        end
+    end
+    if #gos == 0 then
+        self._RegisteredInputActions[action] = nil
+    end
+end
+
+function XLuaUi:UnregisterAllInputActions()
+    for action, gos in pairs(self._RegisteredInputActions) do
+        for _, go in ipairs(gos) do
+            CS.XLuaInputButtonBridge.UnbindButtonAction(go, action)
+        end
+    end
+    self._RegisteredInputActions = {}
+end
+
+-- 手动抬 dispatch floor 到自身优先级（offset=0=自身，N>0=自身+N），屏蔽低于自身的 legacy IMC 派发。
+-- 生命周期由调用方管理：用完配对 ClearInputFloor；面板切换/销毁时需手动调，不自动清。
+function XLuaUi:SetInputFloorAsSelf(offset)
+    CS.XUiManager.Instance:SetUiInputFloor(self.Name, offset or 0)
+end
+
+function XLuaUi:ClearInputFloor()
+    CS.XUiManager.Instance:ClearUiInputFloor(self.Name)
 end
 
 
@@ -104,6 +151,7 @@ function XLuaUi:OnReleaseNotLoadUi()
     self.UiSceneInfo = nil
     self.UiModelGo = nil
     self.UiModel = nil
+    self:_ClearUIEventCenter()
 end
 
 function XLuaUi:OnReleaseUi()
@@ -161,6 +209,7 @@ function XLuaUi:OnReleaseUi()
 
     self:UnBindControl()
     self:ReleaseChildNodes()
+    self:_ClearUIEventCenter()
 
     XTool.ReleaseUiObjectIndex(self)
     if XLuaUiManager.IsWindowsEditor() then
@@ -171,6 +220,45 @@ end
 --endregion
 
 --region 公共通用方法
+---@return XEventDispatcher|nil
+function XLuaUi:_GetUIEventCenter()
+    if self._UIEventCenter == false then
+        return nil
+    end
+    if self._UIEventCenter == nil then
+        local XEventDispatcher = require("XCommon/XEventDispatcher")
+        self._UIEventCenter = XEventDispatcher.New(nil)
+    end
+    return self._UIEventCenter
+end
+
+function XLuaUi:AddUIEventListener(eventId, func, obj)
+    local eventCenter = self:_GetUIEventCenter()
+    if not eventCenter then
+        XLog.Error("添加UI事件失败，事件对象已被释放", self.Name)
+        return
+    end
+    eventCenter:AddEventListener(eventId, func, obj)
+end
+
+function XLuaUi:RemoveUIEventListener(eventId, func, obj)
+    local eventCenter = self:_GetUIEventCenter()
+    if not eventCenter then
+        XLog.Error("移除UI事件失败，事件对象已被释放", self.Name)
+        return
+    end
+    eventCenter:RemoveEventListener(eventId, func, obj)
+end
+
+function XLuaUi:DispatchUIEvent(eventId, ...)
+    local eventCenter = self:_GetUIEventCenter()
+    if not eventCenter then
+        XLog.Error("推送UI事件失败，事件对象已被释放", self.Name)
+        return
+    end
+    eventCenter:DispatchEvent(eventId, ...)
+end
+
 -- PS:如果页面重写了OnEnable和OnDisable，使用时必须在OnEnable和OnDisable调用下父类方法
 -- XXX.Super.OnEnable(self)
 -- interval : 间隔多少毫秒执行，默认是一秒
@@ -229,6 +317,14 @@ end
 --endregion
 
 --region 私有方法
+function XLuaUi:_ClearUIEventCenter()
+    local eventCenter = self._UIEventCenter
+    self._UIEventCenter = false
+    if eventCenter then
+        eventCenter:RemoveAll()
+    end
+end
+
 function XLuaUi:_StartAutoCloseTimer()
     self.AutoCloseTimerId = XScheduleManager.ScheduleForever(
             function()

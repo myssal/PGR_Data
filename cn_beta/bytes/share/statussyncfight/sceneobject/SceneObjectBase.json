@@ -2924,7 +2924,8 @@
         "Id": 447,
         "Name": "法奥斯大门",
         "Model": "Assets/Product/BigWorld/SkyGarden/TempPrefabs/Scene_Faos01/SG_TR_BD_Door01.prefab",
-        "UseDistanceDither": true
+        "UseDistanceDither": true,
+        "AnimationControllerName": "SG_TR_BD_Door01"
     },
     {
         "Id": 448,
@@ -3090,5 +3091,718 @@
         "Name": "阿尔法大刀",
         "Model": "Assets/Product/Role/DlcEquipPrefab/E3DachiMd010011RM.prefab",
         "UseDistanceDither": true
+    },
+    {
+        "Id": 470,
+        "Name": "几何球空间",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_write.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 471,
+        "Name": "跑酷用建筑1",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_BuildingA.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 472,
+        "Name": "跑酷用建筑2",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_BuildingB.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 473,
+        "Name": "跑酷用建筑3",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_Floor01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_Floor01"
+    },
+    {
+        "Id": 474,
+        "Name": "跑酷用爆炸特效",
+        "Model": "Assets/Product/Effect/DlcPrefab/BigWorld/SkyGarden/Prefab/FxSkyGardenTask/FxSkyGardenBCshoot03.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 475,
+        "Name": "道路显现测试用",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Stone01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 476,
+        "Name": "引路关卡烟雾2",
+        "Model": "Assets/Product/Effect/DlcPrefab/BigWorld/SkyGarden/Prefab/FxSkyGardenDrama/FxSkyGarden1002017Smoke_linshi.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 477,
+        "Name": "时空回溯",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level07/S0700_07_GD_Dimian12.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 478,
+        "Name": "滑动指令",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level07/S0700_07_PR_Stone10.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 479,
+        "Name": "序列传送",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_JiGuan_LOD0.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 480,
+        "Name": "红潮结晶3",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal03.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 481,
+        "Name": "红潮结晶4",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal04.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_Crystal04"
+    },
+    {
+        "Id": 482,
+        "Name": "红潮结晶5",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal05.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_Crystal05"
+    },
+    {
+        "Id": 483,
+        "Name": "红潮结晶6",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal07.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 484,
+        "Name": "红潮结晶7",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal08.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 485,
+        "Name": "红潮结晶1",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 486,
+        "Name": "红潮结晶2",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010201,
+        "Name": "面具普通",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level08/S0700_08_BD_Head01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010202,
+        "Name": "面具喜",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level08/S0700_08_BD_Head02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010203,
+        "Name": "面具怒",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level08/S0700_08_BD_Head03.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 487,
+        "Name": "几何树",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Shuzhi.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010204,
+        "Name": "虚实交互墙（大红）",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Wall01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010205,
+        "Name": "虚实交互墙（小红）",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Wall02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010401,
+        "Name": "鱼鱼",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Fish01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010402,
+        "Name": "门",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_Ani_Men01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010403,
+        "Name": "空白虚拟墙",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/Scene0700_Level06_VirtualWall01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010404,
+        "Name": "带框虚拟墙",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/Scene0700_Level06_VirtualWall02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010405,
+        "Name": "白天氛围",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/Scene0700_Level06_Volume_A.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010406,
+        "Name": "血月氛围",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/Scene0700_Level06_Volume_B.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010407,
+        "Name": "夜晚氛围",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/Scene0700_Level06_Volume_C.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010306,
+        "Name": "焦尸6",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level12/S06402_JiaoShi06_Copy.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 488,
+        "Name": "迷宫机关门",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_Door01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_Door01_Controller"
+    },
+    {
+        "Id": 489,
+        "Name": "迷宫机关小",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_MovableBlock01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_MovableBlock01_Controller"
+    },
+    {
+        "Id": 490,
+        "Name": "迷宫机关隧道1",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_SuiDao01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 491,
+        "Name": "迷宫机关隧道2",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_SuiDao02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 492,
+        "Name": "迷宫机关隧道3",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_SuiDao03.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 493,
+        "Name": "迷宫机关隧道4",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_SuiDao04.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_SuiDao04_Controller"
+    },
+    {
+        "Id": 494,
+        "Name": "跑酷用建筑4",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_Floor02.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_Floor02"
+    },
+    {
+        "Id": 495,
+        "Name": "跑酷用建筑A",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_BuildingA.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 496,
+        "Name": "跑酷用建筑B",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_BuildingB.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 497,
+        "Name": "跑酷用建筑C",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Crystal09.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 498,
+        "Name": "几何门",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_06_JH_Menkuang01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 499,
+        "Name": "卡厄斯蝴蝶",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/FxV70HudieLoop01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 500,
+        "Name": "漂浮石头",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Dimian15.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 501,
+        "Name": "楼梯",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_JiGuan01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 502,
+        "Name": "红潮雾",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/FxV70hongchaowu01Loop.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3508001,
+        "Name": "7.0空战测试物件",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxMb1StarknightPrefabRM/FxMb1StarknightAtk13Dandao.prefab"
+    },
+    {
+        "Id": 10010201,
+        "Name": "卡俄斯羽毛",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level05/R3Chaos_featherMd010011.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "R3Chaos_featherMd010011"
+    },
+    {
+        "Id": 7010206,
+        "Name": "剧情用模因污染传送门",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level08/S0700_08_BD_Door01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 504,
+        "Name": "单面墙挤压",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level08/S0700_08_Ani_MianJu01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_08_Ani_MianJu01_Controller"
+    },
+    {
+        "Id": 505,
+        "Name": "双面墙挤压",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level08/S0700_08_Ani_MianJu02.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_08_Ani_MianJu02_Controller"
+    },
+    {
+        "Id": 506,
+        "Name": "房间扩张",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level08/S0700_08_Ani_MianJu03.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_08_Ani_MianJu03_Controller"
+    },
+    {
+        "Id": 7010207,
+        "Name": "虚实交互墙（大无）",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Wall01a.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510101,
+        "Name": "3510 普通红占位 1次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510102,
+        "Name": "3510 普通蓝占位 1次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510103,
+        "Name": "3510 普通黄占位 1次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510104,
+        "Name": "3510 能量轻型 3次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510105,
+        "Name": "3510 能量中型 5次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510106,
+        "Name": "3510 能量重型 8次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510107,
+        "Name": "3510 飞船占位 12次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510108,
+        "Name": "3510 超大能量球占位 20次击破占位；2026-10-12",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010208,
+        "Name": "演出用藤蔓",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/Mb1Chaos_tengwanMd010001.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "Mb1Chaos_tengwanMd010001"
+    },
+    {
+        "Id": 7010209,
+        "Name": "演出用红绳",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/R3Chaos_redlineMd010011SG.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "R3Chaos_redlineMd010011SG"
+    },
+    {
+        "Id": 10010408,
+        "Name": "透光镜子",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Jingzi01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010409,
+        "Name": "不透光镜子",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Jingzi02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010410,
+        "Name": "丽芙的花",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_LifuSymbol01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010411,
+        "Name": "小露的草",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_LuxiyaSymbol01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010412,
+        "Name": "镜子碎掉的墙",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Jingzi03.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010413,
+        "Name": "老冯的杯子",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level06/S0700_06_WG_Chaju02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 507,
+        "Name": "长廊",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level08/S0700_07_Ani_Changlang01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_Changlang01_Controller"
+    },
+    {
+        "Id": 7010210,
+        "Name": "背后红潮",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70HonchaoSmoke.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010211,
+        "Name": "面具哀伤",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level08/S0700_08_BD_Head04.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010101,
+        "Name": "大楼+摩天轮",
+        "Model": "Assets/Product/BigWorld/SkyGarden/SceneObjectPrefabs/building01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "building01"
+    },
+    {
+        "Id": 508,
+        "Name": "跑酷用建筑B02",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_BuildingB02.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_BuildingB02"
+    },
+    {
+        "Id": 509,
+        "Name": "跑酷用建筑D",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_BuildingD.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_BuildingD"
+    },
+    {
+        "Id": 510,
+        "Name": "红潮特效",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70HonchaoSmoke01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010212,
+        "Name": "交互几何体A",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Stone11A.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_Stone11A"
+    },
+    {
+        "Id": 10010414,
+        "Name": "药瓶",
+        "Model": "Assets/Product/BigWorld/SkyGarden/TempPrefabs/Scene_Faos01/SG_TH_WG_Shiwu19.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010415,
+        "Name": "高脚杯",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Beizi01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 511,
+        "Name": "跑酷地板",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_Floor.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010213,
+        "Name": "生命树的草1",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level07/S0700_07_PLT_Grass01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010214,
+        "Name": "生命树的草2",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level07/S0700_07_PLT_Grass02.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010215,
+        "Name": "有动画的面具脸",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level08/S0700_08_Ani_Head01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_08_Head01_Controller"
+    },
+    {
+        "Id": 3510001,
+        "Name": "3510 陨石子弹（普通弹行为，1次击毁）",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510204,
+        "Name": "3510 蓝色轻能量弹",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510205,
+        "Name": "3510 蓝色中能量弹",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510206,
+        "Name": "3510 蓝色重能量弹",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510304,
+        "Name": "3510 黄色轻能量弹",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510305,
+        "Name": "3510 黄色中能量弹",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 3510306,
+        "Name": "3510 黄色重能量弹",
+        "Model": "Assets/Product/Scene/DlcSceneObjectPrefab/SoGeneralEmptyWithCollider.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010416,
+        "Name": "楼梯01",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Louti01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_Louti01"
+    },
+    {
+        "Id": 512,
+        "Name": "廊道倒塌",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level08/S0700_08_Ani_DaoTa01.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_08_Ani_DaoTa_Controller"
+    },
+    {
+        "Id": 7010218,
+        "Name": "交互几何体B",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Stone11B.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_JH_Stone11B"
+    },
+    {
+        "Id": 7010216,
+        "Name": "洞口红潮",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70HonchaoSmoke01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010217,
+        "Name": "黑色飞羽",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Yumao01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010417,
+        "Name": "苹果",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Apple01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010301,
+        "Name": "7.0主线用欧米伽核心",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level12/S0700_12_JH_Zhuangzhi01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010202,
+        "Name": "生命树画框",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/S0700_06_JH_Hua01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010219,
+        "Name": "面具普通血泪左",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70MianjuLoop01Left.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010220,
+        "Name": "面具普通血泪右",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70MianjuLoop01Right.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010221,
+        "Name": "面具喜血泪左",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70MianjuLoop02Left.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010222,
+        "Name": "面具喜血泪右",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70MianjuLoop02Right.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010223,
+        "Name": "面具怒血泪左",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70MianjuLoop03Left.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010224,
+        "Name": "面具怒血泪右",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70MianjuLoop03Right.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010225,
+        "Name": "面具泣血",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/Fxv70Mianju.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010226,
+        "Name": "面具恐",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level08/S0700_08_BD_Head07.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010227,
+        "Name": "基本石块",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_JH_Stone11.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010302,
+        "Name": "士兵步枪",
+        "Model": "Assets/Product/BigWorld/SkyGarden/TempPrefabs/Scene_Faos01/SG_TR_WG_Weapon05.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 7010228,
+        "Name": "石像面具眼睛特效",
+        "Model": "Assets/Product/Effect/Prefab/FxSceneEffect/FxScene07008Prefab/FxScene07008YanJing01.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 513,
+        "Name": "金色传送门",
+        "Model": "Assets/Product/Effect/DlcPrefab/FxGuanqia/FxV70/FxV70ChuansongmenGold.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010418,
+        "Name": "心脏苹果",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level06/R3Chaos_appleMd010011.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 10010501,
+        "Name": "加百列小书",
+        "Model": "Assets/Product/BigWorld/NewScene0700/TempPrefabs/Level06/S0700_06_WG_Shu05.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 514,
+        "Name": "红潮结晶合并",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_BD_Obsidian03C.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_08_BD_Door01"
+    },
+    {
+        "Id": 515,
+        "Name": "boss战倒塌",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_08_JH_Stone04.prefab",
+        "UseDistanceDither": true
+    },
+    {
+        "Id": 516,
+        "Name": "回溯石头门",
+        "Model": "Assets/Product/BigWorld/NewScene0700/SceneObjectPrefabs/Level07/S0700_07_Ani_Door03.prefab",
+        "UseDistanceDither": true,
+        "AnimationControllerName": "S0700_07_Ani_Door03_Controller"
     }
 ]

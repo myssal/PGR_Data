@@ -1,0 +1,481 @@
+---@type XActivityCenterAgency
+local XActivityCenterAgency = XClassPartial("XActivityCenterAgency")
+
+local RedPointFirstType = require("XRedPoint/XRedPointFirstType")
+local XActivityCenterEnum = require("XModule/XActivityCenter/XActivityCenterEnum")
+local TabType = XActivityCenterEnum.TabType
+
+local NEW_ACTIVITY_READ_KEY = "ActivityCenterNewActivity"
+local RedPointLogicType = XActivityCenterEnum.RedPointLogic
+
+-- 常驻 Tab（限时态到期迁移目标）
+local PERMANENT_TAB_KEY = "tab." .. TabType.Permanent
+
+-- 主表 RedPointLogic 语义（对齐旧 SpecialActivity.RedPointConditions 单值，非数组）：
+-- 直接填 XRedPointConditions 条件名（CONDITION_XXX），RedPointParam1 为该条件的检测参数；空或 "None" 表示无配置红点。
+-- 特殊逻辑名仅保留 EndingSoon（即将结束，阈值读 ActivityCenterConfig.EndingSoonDays，缺省走常量）。
+-- 业务自身红点（如 Theatre6 任务、Arena 任务、签到领奖）放到具体 RedNode 子类 CheckEntryRedPoint 中实现（见 Entry/RedNode/ 目录）。
+-- UI 入口红点由 XUiActivityCenter:IsActivityRedPointShow 将 RedPointLogic 结果与 Entry 业务红点做 or 聚合。
+-- 旧 checker（_CheckNewActivity/_CheckHasReward/_CheckConditionMet/_CheckRedPointCondition）已停止分发，代码保留待后续接线。
+
+--region 红点逻辑检查
+
+--- 只算配表 RedPointLogic 通用红点（不叠加 Entry 业务红点）
+--- 供 XActivityRedNodeBase.CheckConfigRedPoint 调用
+---@param config table 主表整行
+---@return boolean
+function XActivityCenterAgency:ExCheckConfigRedPointOnly(config)
+    if not config then return false end
+    return (self:_CalcConfigRedPoint(config) or self:_CheckSimplyRedPointConditions(config)) and true or false
+end
+
+function XActivityCenterAgency:_GetSimplyRedPointConditions(config)
+    return config and config.SimplyRedPointConditions or table.empty
+end
+
+function XActivityCenterAgency:_CheckSimplyRedPointConditions(config)
+    if not self:ExCheckInTime(config.Id) then
+        return false
+    end
+
+    local simpleConditions = self:_GetSimplyRedPointConditions(config)
+    for i = 1, #simpleConditions do
+        local key = simpleConditions[i]
+        if key and XRedPointConditions.Conditions[key] then
+            local ok, result = xpcall(XRedPointManager.SafeCheckSingleRedCondition, debug.traceback, key)
+            if ok then
+                if type(result) == "number" then
+                    result = result > 0
+                end
+                if result then
+                    return true
+                end
+            else
+                XLog.Error("XActivityCenterAgency: SimplyRedPointConditions " .. key .. " checker 报错, activity " .. tostring(config.Id) .. ": " .. tostring(result))
+            end
+        end
+    end
+    return false
+end
+
+---检查主表配置的通用红点逻辑
+---条件名直判 SafeCheckSingleRedCondition(条件名, RedPointParam1)；特殊逻辑名 EndingSoon 走 _CheckEndingSoon；
+---填了不存在的条件名由 SafeCheckSingleRedCondition 报"红点不存在"暴露配表错误
+---配置红点只搭在"当前开放"的活动上：未开放的活动要么不在列表、要么是可预告的常驻活动，
+---其红点由业务 RedNode 判断，这里不按配表条件对全量配表行求值（未开放行求值可能直崩在旧条件里）
+function XActivityCenterAgency:_CalcConfigRedPoint(config)
+    local logic = config.RedPointLogic
+    if string.IsNilOrEmpty(logic) or logic == RedPointLogicType.None then
+        return false
+    end
+
+    if self:_IsConfigRedPointRead(config) then
+        return false
+    end
+
+    if not self:ExCheckInTime(config.Id) then
+        return false
+    end
+
+    if logic == RedPointLogicType.EndingSoon then
+        -- xpcall 兜底：单个活动 checker 报错（如旧系统配表缺行 nil 访问）不影响其他活动红点刷新
+        local ok, result = xpcall(self._CheckEndingSoon, debug.traceback, self, config, config.RedPointParam1)
+        if not ok then
+            XLog.Error("XActivityCenterAgency: RedPointLogic " .. tostring(logic) .. " checker 报错, activity " .. tostring(config.Id) .. ": " .. tostring(result))
+            return false
+        end
+        return result and true or false
+    end
+
+    local param = config.RedPointParam1
+    if string.IsNilOrEmpty(param) then param = nil end
+
+    local ok, result = xpcall(XRedPointManager.SafeCheckSingleRedCondition, debug.traceback, logic, param)
+    if not ok then
+        XLog.Error("XActivityCenterAgency: RedPointLogic " .. tostring(logic) .. " checker 报错, activity " .. tostring(config.Id) .. ": " .. tostring(result))
+        return false
+    end
+    return result and true or false
+end
+
+--region 配置红点已读
+
+-- 配置红点（RedPointLogic）与红点树的 First 首亮是两套独立判定：红点树 MarkFirstRead 只清它自己的
+-- "首亮"红点，配表条件/即将结束这些红点仍然亮着。玩家点开一次活动后红点必须消失，
+-- 故配置红点单独记"已读"，与 First 首亮同一时机（列表点击 Grid）写入。
+-- 存储只记"点开时这个活动亮不亮"及那个周期/那次条件的标识，情况不变就不再亮。
+local CONFIG_RED_READ_KEY = "ActivityCenterConfigRedRead"
+
+---@return table activityId → 已读记录
+function XActivityCenterAgency:_GetConfigRedReadMap()
+    if self._ConfigRedReadMapPlayerId ~= XPlayer.Id then
+        self._ConfigRedReadMap = XSaveTool.GetData(XPlayer.Id .. "_" .. CONFIG_RED_READ_KEY) or {}
+        self._ConfigRedReadMapPlayerId = XPlayer.Id
+    end
+    return self._ConfigRedReadMap
+end
+
+---@param config table 主表整行
+---@return boolean
+function XActivityCenterAgency:_IsConfigRedPointRead(config)
+    local readMap = self:_GetConfigRedReadMap()
+    local record = readMap[config.Id]
+    if not record then
+        return false
+    end
+    -- EndingSoon 按活动周期：同一期的结束时间不变=已读，换期自动重新亮
+    if config.RedPointLogic == RedPointLogicType.EndingSoon then
+        return record.TimeId == (self:ExGetLimitedTimeTimeId(config.Id) or 0)
+    end
+    -- 条件名类：点开时该条件亮着才写记录（CondPassed 写入后无翻转路径，此后永久已读，GM ExClearAllConfigRedRead 可重置）；
+    -- 未记录过（点开时未亮/从未点开）的条件，后续成立仍会亮
+    return record.CondPassed == true
+end
+
+---标配置红点已读（玩家点开活动时写）
+---@param config table 主表整行
+function XActivityCenterAgency:_MarkConfigRedPointRead(config)
+    if not config then return end
+
+    local logic = config.RedPointLogic
+    if string.IsNilOrEmpty(logic) or logic == RedPointLogicType.None then
+        return
+    end
+
+    local record
+    if logic == RedPointLogicType.EndingSoon then
+        record = { TimeId = self:ExGetLimitedTimeTimeId(config.Id) or 0 }
+    else
+        -- 点开时条件本来就不亮，就不记：反正下次也不会亮
+        local param = config.RedPointParam1
+        if string.IsNilOrEmpty(param) then param = nil end
+        local ok, condPassed = xpcall(XRedPointManager.SafeCheckSingleRedCondition, debug.traceback, logic, param)
+        if not ok or not condPassed then
+            return
+        end
+        record = { CondPassed = true }
+    end
+
+    local readMap = self:_GetConfigRedReadMap()
+    readMap[config.Id] = record
+    XSaveTool.SaveData(XPlayer.Id .. "_" .. CONFIG_RED_READ_KEY, readMap)
+end
+
+---GM 调试：清配置红点已读（红点恢复点亮）
+function XActivityCenterAgency:ExClearAllConfigRedRead()
+    self._ConfigRedReadMap = {}
+    self._ConfigRedReadMapPlayerId = XPlayer.Id
+    XSaveTool.RemoveData(XPlayer.Id .. "_" .. CONFIG_RED_READ_KEY)
+    self:ForceRefresh()
+end
+
+--endregion
+
+---红点逻辑：有可领取奖励
+function XActivityCenterAgency:_CheckHasReward(config, param1, param2)
+    -- 通过子模块查询是否有未领取奖励
+    -- param1 可能是 condition id
+    -- 当前框架先返回 false，待接入具体子模块后实现
+    return false
+end
+
+---红点逻辑：新活动开始
+function XActivityCenterAgency:_CheckNewActivity(config, param1, param2)
+    if not self:ExCheckInTime(config.Id) then
+        return false
+    end
+
+    local markValue = self:_GetNewActivityMarkValue(config)
+    local readValue = XSaveTool.GetData(self:_GetNewActivityReadKey(config.Id))
+    return readValue ~= markValue
+end
+
+function XActivityCenterAgency:_GetNewActivityReadKey(activityId)
+    if self._NewActivityReadKeyPlayerId ~= XPlayer.Id then
+        self._NewActivityReadKeyMap = {}
+        self._NewActivityReadKeyPlayerId = XPlayer.Id
+    end
+
+    local key = self._NewActivityReadKeyMap[activityId]
+    if not key then
+        key = XPlayer.Id .. "_" .. NEW_ACTIVITY_READ_KEY .. "_" .. activityId
+        self._NewActivityReadKeyMap[activityId] = key
+    end
+    return key
+end
+
+function XActivityCenterAgency:_GetNewActivityMarkValue(config)
+    local timeId
+    if XTool.IsNumberValid(config.TemporaryShowTime) then
+        timeId = config.TemporaryShowTime
+    else
+        -- OpenCondition 是 Condition 行 id，不能当 TimeId 查起始时间
+        timeId = self:GetOpenTimeIdByCfg(config)
+    end
+
+    if XTool.IsNumberValid(timeId) then
+        local startTime = XFunctionManager.GetStartTimeByTimeId(timeId)
+        if XTool.IsNumberValid(startTime) then
+            return startTime
+        end
+    end
+
+    return config.Id
+end
+
+function XActivityCenterAgency:ExMarkNewActivityRead(activityId)
+    local config = self:GetActivityCfgById(activityId)
+    if not config or config.RedPointLogic ~= RedPointLogicType.NewActivity or not self:ExCheckInTime(activityId) then
+        return false
+    end
+
+    local markValue = self:_GetNewActivityMarkValue(config)
+    local key = self:_GetNewActivityReadKey(activityId)
+    if XSaveTool.GetData(key) == markValue then
+        return false
+    end
+
+    XSaveTool.SaveData(key, markValue)
+    -- 首版无缓存，标脏无成本；P4 加缓存后可在此触发节点脏传播
+    -- self:_MarkActivityNodeDirty(activityId)
+    self:_BumpActivityDataVersion()
+    return true
+end
+
+---红点逻辑：即将结束（≤阈值天数且 condition 未达成）
+---常驻活动没有结束时间，不参与"即将结束"（否则每次刷新都走一遍限时时间查询，必 false）
+function XActivityCenterAgency:_CheckEndingSoon(config, param1, param2)
+    if config.TimeType == XActivityCenterEnum.TimeType.Permanent then
+        return false
+    end
+
+    local thresholdDays = tonumber(param1) or self._EndingSoonDays
+    local timeId = self:ExGetLimitedTimeTimeId(config.Id)
+    if not XTool.IsNumberValid(timeId) then
+        return false
+    end
+
+    local leftTime = XTimeUtil.GetLeftTimeByTimeId(timeId)
+    local isEndingSoon, _ = XTimeUtil.CheckEndingSoonRedDot(
+        leftTime,
+        self:ExCheckIsClear(config.Id),
+        thresholdDays
+    )
+    return isEndingSoon
+end
+
+---红点逻辑：指定条件满足
+function XActivityCenterAgency:_CheckConditionMet(config, param1, param2)
+    local conditionId = tonumber(param1)
+    if not XTool.IsNumberValid(conditionId) then
+        return false
+    end
+    return XConditionManager.CheckCondition(conditionId)
+end
+
+---红点逻辑：复用已有 XRedPointCondition
+function XActivityCenterAgency:_CheckRedPointCondition(config, param1, param2)
+    if string.IsNilOrEmpty(param1) then
+        return false
+    end
+
+    if string.IsNilOrEmpty(param2) then
+        return XRedPointManager.SafeCheckSingleRedCondition(param1)
+    end
+
+    local param = tonumber(param2) or param2
+    return XRedPointManager.SafeCheckSingleRedCondition(param1, param)
+end
+
+---First 首亮时间戳比对（存点击时间戳，按维度判断是否重亮）
+---供 XActivityRedNodeBase.CheckConfigRedPoint / Entry 业务红点子类调用
+---@param config table 主表整行（ActivityCycle 用 startTime）
+---@param firstType number RedPointFirstType
+---@param firstKey string 本地存储 key
+---@return boolean true=首亮（应显示）
+function XActivityCenterAgency:_CheckFirst(config, firstType, firstKey)
+    local readTs = XSaveTool.GetData(firstKey)
+    if not readTs then
+        return true  -- 未点击过 → 首亮
+    end
+    local now = XTime.GetServerNowTimestamp()
+    if firstType == RedPointFirstType.Once then
+        return false
+    elseif firstType == RedPointFirstType.Daily then
+        return not XTimeUtil.IsSameDay(readTs, now, true)
+    elseif firstType == RedPointFirstType.Weekly then
+        return not XTimeUtil.IsSameWeek(readTs, now, true)
+    elseif firstType == RedPointFirstType.ActivityCycle then
+        local startTime = self:_GetNewActivityMarkValue(config)
+        return readTs < startTime
+    end
+    return false
+end
+
+--endregion
+
+--region 红点调试
+
+---GM 调试：打印活动中心红点来源和值（适配真三层树）
+---输出每活动 Id/Name/Config=<logic>:<v>/Entry=<v>/Children[...]=<v>/Final=<v>
+---Config 走 node:CheckConfigRedPoint（含 First 首亮），Entry 走 node:CheckEntryRedPoint（业务红点），
+---Children 遍历 node.Children 读 _LastRed 缓存，Final 读 node:IsRed()（Refresh 后的缓存值）
+function XActivityCenterAgency:ExPrintRedPointDebugInfo()
+    -- GM 调试常在热重载后立即点击；Agency 热重载可能丢失配置索引，这里主动恢复一次。
+    self:InitConfig()
+    -- 兜底建树：热重载后 _RedPointTreeRoot 可能被 OnRelease 清掉，ExPrint 应能自驱建树
+    if not self._RedPointTreeRoot then
+        self:_BuildRedPointTree()
+    end
+    -- 全树 Refresh 一次，保证 _LastRed 缓存与 Children 状态最新（debug 应反映"当前真实状态"而非陈旧缓存）
+    self:Refresh(true)
+
+    local list = self:GetActivityIdListDesc()
+    if not list then
+        XLog.Warning("[ActivityCenterRedPoint] no activity id list")
+        return
+    end
+
+    XLog.Debug("[ActivityCenterRedPoint] ===== begin =====")
+    for i = 1, #list do
+        local id = list[i]
+        local cfg = self:GetActivityCfgById(id)
+        if cfg then
+            local logic = string.IsNilOrEmpty(cfg.RedPointLogic) and "None" or cfg.RedPointLogic
+            -- 懒建节点（与 ExIsActivityRedPointShow 一致：未开放不建）
+            local node
+            if self:ExCheckInTime(id) then
+                node = self:_EnsureActivityNode(id)
+            end
+            local configRed = node and node:CheckConfigRedPoint() or false
+            local entryRed = node and node:CheckEntryRedPoint() or false
+            local childParts = {}
+            local childRed = false
+            if node then
+                for ckey, child in pairs(node.Children) do
+                    local r = child:IsRed()
+                    if r then childRed = true end
+                    childParts[#childParts + 1] = ckey .. "=" .. tostring(r)
+                end
+            end
+            local final = node and node:IsRed() or false
+            XLog.Debug(string.format(
+                "[ActivityCenterRedPoint] Id=%s Name=%s Config=%s:%s Entry=%s Children[%s]=%s Final=%s",
+                tostring(id),
+                tostring(cfg.Name),
+                tostring(logic),
+                tostring(configRed),
+                tostring(entryRed),
+                table.concat(childParts, ","),
+                tostring(childRed),
+                tostring(final)
+            ))
+        end
+    end
+    XLog.Debug("[ActivityCenterRedPoint] ===== end =====")
+end
+
+---GM 调试：清理所有活动 First 首亮时间戳（模拟未点击状态，红点恢复首亮）
+function XActivityCenterAgency:ExClearAllFirstRead()
+    self:InitConfig()
+    local list = self:GetActivityIdListDesc()
+    if not list then return end
+    for i = 1, #list do
+        local node = self._NodeByKey and self._NodeByKey[tostring(list[i])]
+        if node and node.FirstKey then
+            XSaveTool.RemoveData(node.FirstKey)
+        end
+    end
+    self:Refresh(true)
+end
+
+--endregion
+
+--region 业务逻辑（首亮标记 / First 查询 / 限时到期迁移检测）
+
+---查询活动红点亮是否因 First(Once) 首亮（Activity 级 node.FirstCheckTimeType==Once 且未读）
+---供 Grid 决定是否显示 Btn.TagObj（NEW 标签）：First 首亮→ShowTag(true)，反之 false
+---@param activityId number
+---@return boolean
+function XActivityCenterAgency:ExIsActivityFirstOnce(activityId)
+    if not XTool.IsNumberValid(activityId) then return false end
+    local node = self:_GetOrEnsureNodeByKey(tostring(activityId))
+    if not node or node.FirstCheckTimeType ~= RedPointFirstType.Once then return false end
+    return self:_CheckFirst(node.Config, node.FirstCheckTimeType, node.FirstKey)
+end
+
+---玩家点击查看活动时调：存首亮时间戳 + ForceRefreshActivity 立即生效
+---入口点击回调（XUiActivityEntryBase._OnGotoClick）统一调本接口，覆盖所有 Entry 子类
+---@param activityId number
+function XActivityCenterAgency:ExMarkActivityFirstRead(activityId)
+    self:_MarkConfigRedPointRead(self:GetActivityCfgById(activityId))
+
+    local node = self:_GetOrEnsureNodeByKey(tostring(activityId))
+    if not node then return end
+    node:MarkFirstRead()
+    self:ForceRefreshActivity(activityId)
+end
+
+---限时态到期迁移判定（纯判定，不改状态；供 10s 巡检单遍收集）
+---口径：节点当前 Parent 既不是应属 Tab、也不是常驻 Tab，且子类 _CheckTimeLimitExpired hook 判定到期
+---@param node table XActivityRedNodeBase 实例
+---@param cfg table|nil 主表整行
+---@return boolean
+function XActivityCenterAgency:_IsTabTransitionDue(node, cfg)
+    if not node or not node.Parent or not cfg then return false end
+    local tabNodeByType = self._TabNodeByType
+    if not tabNodeByType then return false end
+    local currentParent = node.Parent
+    -- 已在应属 Tab 或已在常驻 Tab：无需迁移（对象比较，免 "tab."..n 字符串拼接）
+    local expectedTabNode = tabNodeByType[self:ExGetTabTypeByCfg(cfg)]
+    if currentParent == expectedTabNode or currentParent.Key == PERMANENT_TAB_KEY then
+        return false
+    end
+    -- 限时未到期：不迁移（子类 _CheckTimeLimitExpired hook 判断）
+    return node:_CheckTimeLimitExpired()
+end
+
+---执行迁移：MoveNode 到常驻 Tab 并回调 OnTabTransition(oldTab, newTab) 通知子类清理限时态资源
+---仅在限时态切换为常驻态时调用（常驻→限时不触发，靠 ExGetTabActivities 归类，不动树结构）
+---@param node table XActivityRedNodeBase 实例
+function XActivityCenterAgency:_ApplyTabTransition(node)
+    if not node then return end
+    local oldTabKey = node.Parent and node.Parent.Key
+    self:MoveNode(node.Key, PERMANENT_TAB_KEY)
+    node:OnTabTransition(oldTabKey, PERMANENT_TAB_KEY)
+    self:_BumpActivityDataVersion()
+end
+
+---单活动迁移检测（兼容入口：判定 + 执行）。定时器走 _RunRedPointMaintenance 单遍版本
+---@param activityId number
+function XActivityCenterAgency:_CheckActivityTabTransition(activityId)
+    local node = self._NodeByKey and self._NodeByKey[tostring(activityId)]
+    if not node then return end
+    local cfg = self:GetActivityCfgById(activityId)
+    if not self:_IsTabTransitionDue(node, cfg) then return end
+    self:_ApplyTabTransition(node)
+end
+
+---遍历已建活动节点检测迁移（兼容入口；只遍历已建节点，免全量 desc 与 tostring 分配）
+function XActivityCenterAgency:_CheckAllTabTransitions()
+    local nodes = self._NodeByKey
+    if not nodes then return end
+    local dueIds = {}
+    for key, node in pairs(nodes) do
+        local activityId = tonumber(key)
+        local cfg = activityId and node.Config
+        if cfg and self:_IsTabTransitionDue(node, cfg) then
+            dueIds[#dueIds + 1] = activityId
+        end
+    end
+    for i = 1, #dueIds do
+        local node = self._NodeByKey[tostring(dueIds[i])]
+        if node then
+            self:_ApplyTabTransition(node)
+        end
+    end
+end
+
+--endregion
+
+return XActivityCenterAgency

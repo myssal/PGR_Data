@@ -8,10 +8,14 @@ local XUiCommonDragContext = require("XUi/XUiCommon/XCommonDrag/XUiCommonDragCon
 
 local DoEnable = false
 local MaxGridCreatePerFrame = 2
+local GuideWorkPosDragDuration = 0.6 -- 引导自动拖动时长，单位秒
 
 --region 生命周期
 function XUiSkyTowerCommon:OnAwake()
     self._IsHideView = false
+    self._IsHideUi = false
+    self._IsHideGameplayUi = false
+    self._GuideId = self._Control:GetIntClientConfigValue("LockPerformGuideId")
     self:InitUi()
 end
 
@@ -59,6 +63,8 @@ function XUiSkyTowerCommon:InitUi()
     self._GroupEvent = require("XUi/XUiSkyTower/XUiPanel/Common/XUiPanelSkyTowerCommonGroupEvent").New(self.PanelFloorGroupEvent, self)
     ---@type XUiPanelSkyTowerCommonIndent 订单
     self._Indent = require("XUi/XUiSkyTower/XUiPanel/Common/XUiPanelSkyTowerCommonIndent").New(self.PanelIndent, self)
+    ---@type XUiPanelSkyTowerCommonIndentTime 订单倒计时
+    self._IndentTime = require("XUi/XUiSkyTower/XUiPanel/Common/XUiPanelSkyTowerCommonIndentTime").New(self.PanelIndentTime, self)
 
     self.GridDialogBox.gameObject:SetActiveEx(false)
     self._Control:SetCommonSortingOrder(self.UiCanvas.sortingOrder)
@@ -69,6 +75,9 @@ function XUiSkyTowerCommon:InitView()
 end
 
 function XUiSkyTowerCommon:HideUi(isHide)
+    if isHide and self._GuideWorkPosDrag then
+        self:CancelWorkPosDrag()
+    end
     local isShow = not isHide
     self._IsHideView = isHide
     self.FullScreenBackground.gameObject:SetActiveEx(isShow)
@@ -117,12 +126,24 @@ function XUiSkyTowerCommon:UpdateLoop()
     end
     self._Workbench:UpdateLoop(self._AllFloorIds)
     self:RefreshDragZonesIfDirty()
+    -- 工位先跟随镜头完成定位，引导副本再按当前起终点移动，不读取真实指针。
+    if self._GuideWorkPosDrag then
+        self:UpdateGuideWorkPosDrag(CS.UnityEngine.Time.unscaledDeltaTime)
+    end
+    --引导触发
+    if XTool.IsNumberValid(self._GuideId) and not XDataCenter.GuideManager.CheckIsGuide(self._GuideId) then
+        if self._Control:IsExistLockPerform() then
+            XDataCenter.GuideManager.PlayGuide(self._GuideId)
+            self._GuideId = nil --引导只触发一次
+        end
+    end
 end
 
 function XUiSkyTowerCommon:OnRecycleFloor(floorId)
     self._Workbench:OnRecycleFloor(floorId)
     self._Event:OnRecycleFloor(floorId)
     self._Indent:OnRecycleFloor(floorId)
+    self._IndentTime:OnRecycleFloor(floorId)
     self._GroupEvent:OnRecycleFloor(floorId)
 end
 
@@ -130,6 +151,7 @@ function XUiSkyTowerCommon:UpdateLoopFloor(floorId)
     self._Workbench:UpdateLoopFloor(floorId)
     self._Event:UpdateLoopFloor(floorId)
     self._Indent:UpdateLoopFloor(floorId)
+    self._IndentTime:UpdateLoopFloor(floorId)
     self._GroupEvent:UpdateLoopFloor(floorId)
 end
 
@@ -158,6 +180,8 @@ function XUiSkyTowerCommon:OnGetLuaEvents()
         XEventId.EVENT_SKY_TOWER_HIDE_3D_DIALOG,
         XEventId.EVENT_SKY_TOWER_HIDE_UI,
         XEventId.EVENT_SKY_TOWER_HIDE_GAMEPLAY_UI,
+        XEventId.EVENT_SKY_TOWER_GUIDE_DRAG_WORK_POS,
+        XEventId.EVENT_SKY_TOWER_GUIDE_MOVE_CAMERA,
     }
 end
 
@@ -169,9 +193,46 @@ function XUiSkyTowerCommon:OnNotify(evt, ...)
         self:ShowDialog(...)
     elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_3D_DIALOG then
         self:RecycleDialog(...)
-    elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_UI or evt == XEventId.EVENT_SKY_TOWER_HIDE_GAMEPLAY_UI then
-        self:HideUi(...)
+    elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_UI then
+        -- 弹窗和镜头缩放分别记录隐藏状态，任一条件仍在隐藏时都不恢复显示。
+        self._IsHideUi = ...
+        self:HideUi(self._IsHideUi or self._IsHideGameplayUi)
+    elseif evt == XEventId.EVENT_SKY_TOWER_HIDE_GAMEPLAY_UI then
+        self._IsHideGameplayUi = ...
+        self:HideUi(self._IsHideUi or self._IsHideGameplayUi)
+    elseif evt == XEventId.EVENT_SKY_TOWER_GUIDE_DRAG_WORK_POS then
+        self:OnGuideDragWorkPos(...)
+    elseif evt == XEventId.EVENT_SKY_TOWER_GUIDE_MOVE_CAMERA then
+        self:OnGuideMoveCamera(...)
     end
+end
+
+---@param floorId number|string 1~20指定楼层，0已解锁最高层，-1订单倒计时所在层
+function XUiSkyTowerCommon:OnGuideMoveCamera(floorId)
+    floorId = tonumber(floorId)
+    if not floorId or floorId % 1 ~= 0 or floorId < -1 or floorId > 20 then
+        XLog.Error("通天塔引导镜头移动失败：楼层参数须为-1、0或1~20的整数")
+        return
+    end
+
+    local maxFloorId = self._Control:GetMaxFloorId()
+    if floorId == 0 then
+        floorId = maxFloorId
+    elseif floorId == -1 then
+        -- 与订单倒计时组件使用相同的显示条件，不依赖屏内已创建的格子；多层符合时取最低层。
+        for id = 1, maxFloorId do
+            if XTool.IsNumberValid(self._Control:GetLockPerformId(id)) then
+                floorId = id
+                break
+            end
+        end
+    end
+    if floorId < 1 or floorId > maxFloorId then
+        return
+    end
+
+    -- 复用场景滑动所用的CameraMove，只平滑移动高度，保留当前朝向和缩放。
+    self._Control:LocateFloor(floorId, false)
 end
 --endregion
 
@@ -190,7 +251,7 @@ end
 function XUiSkyTowerCommon:Refresh3DGridTransform()
     local room = self:GetRoom()
     -- 楼层还没实例化完，Room里没有摄像机，坐标换算做不了
-    if not room:Exist() then
+    if not room or not room:Exist() then
         return
     end
 
@@ -214,6 +275,7 @@ function XUiSkyTowerCommon:Refresh3DGridShow(state)
     --self._Area:SetVisible(state)
     self._Event:SetVisible(state)
     self._Indent:SetVisible(state)
+    self._IndentTime:SetVisible(state)
     self._GroupEvent:SetVisible(state)
 end
 --endregion
@@ -298,8 +360,9 @@ function XUiSkyTowerCommon:IsDragging()
     return self._DragContext ~= nil and self._DragContext:IsDragging()
 end
 
+-- 引导移动与回包等待共用交互门禁，防止点击工位或手动起拖打断自动移动。
 function XUiSkyTowerCommon:IsWorkPosSwapPending()
-    return self._PendingWorkPosSwap ~= nil
+    return self._PendingWorkPosSwap ~= nil or self._GuideWorkPosDrag ~= nil
 end
 
 -- 遍历当前在屏的工位格子
@@ -458,6 +521,10 @@ end
 
 function XUiSkyTowerCommon:ClearWorkPosSwap()
     self._PendingWorkPosSwap = nil
+    if self._GuideWorkPosDrag then
+        self._Workbench:RecycleDragClone(self._GuideWorkPosDrag.Clone)
+        self._GuideWorkPosDrag = nil
+    end
     self._Workbench:EndSwapWaiting()
     if self._ReleasedDragClone then
         self._Workbench:RecycleDragClone(self._ReleasedDragClone)
@@ -476,6 +543,111 @@ function XUiSkyTowerCommon:_NotifyDragState(fromKey, toKey)
         toFloorId, toIndex = self._Control:ParseWorkPosKey(toKey)
     end
     XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_DRAG_STATE_CHANGE, fromFloorId, fromIndex, toFloorId, toIndex)
+end
+--endregion
+
+--region 引导工位自动拖动
+-- 引导只接收楼层Id_工位序号
+function XUiSkyTowerCommon:_ParseGuideWorkPos(position)
+    if type(position) ~= "string" then
+        return nil
+    end
+    local floorId, index = string.match(position, "^([1-9]%d*)_([1-9]%d*)$")
+    return tonumber(floorId), tonumber(index)
+end
+
+-- 首版只处理已创建且在屏内的工位，不自动切层、滚镜头或等待格子异步创建。
+---@return XUiGridSkyTower3DWorkBench|nil, UnityEngine.Vector3|nil, number|nil
+function XUiSkyTowerCommon:_GetGuideWorkPosGrid(floorId, index)
+    local grid = self._Workbench:GetWorkBench(floorId, index)
+    if not grid or not grid:IsShow() then
+        return nil
+    end
+    local workPos = self._Control:GetWorkPos(floorId, index)
+    if not workPos then
+        return nil
+    end
+    local position = grid.Transform.position
+    local screenPoint = CS.UnityEngine.RectTransformUtility.WorldToScreenPoint(CS.XUiManager.Instance.UiCamera, position)
+    local screen = CS.UnityEngine.Screen
+    if screenPoint.x < 0 or screenPoint.x > screen.width or screenPoint.y < 0 or screenPoint.y > screen.height then
+        return nil
+    end
+    return grid, position, workPos.CharacterId or 0
+end
+
+---@param fromPosition string 起点，格式：楼层Id_工位序号，工位从1开始
+---@param toPosition string 终点，格式同起点，例如2_1到1_3
+function XUiSkyTowerCommon:OnGuideDragWorkPos(fromPosition, toPosition)
+    if self:IsDragging() or self:IsWorkPosSwapPending() then
+        return
+    end
+    if self._IsHideView or XTool.UObjIsNil(self.GameObject) or not self.GameObject.activeInHierarchy or XTool.UObjIsNil(self.ProductContainer) then
+        XLog.Error("通天塔引导工位拖动失败：楼层界面未显示")
+        return
+    end
+    local fromGrid, fromWorldPosition, fromCharacterId = self:_GetGuideWorkPosGrid(self:_ParseGuideWorkPos(fromPosition))
+    local toGrid, _, toCharacterId = self:_GetGuideWorkPosGrid(self:_ParseGuideWorkPos(toPosition))
+    if not fromGrid or not toGrid or fromGrid == toGrid or not fromGrid:CanDrag() then
+        XLog.Error(string.format("通天塔引导工位拖动失败：%s -> %s；坐标须为楼层Id_工位序号，起终点须不同且在屏内，起点须有角色", fromPosition, toPosition))
+        return
+    end
+    if self._Control:CheckWorkPosDrop(fromGrid.FloorId, fromGrid.Index, toGrid.FloorId, toGrid.Index) ~= XMVCA.XSkyTower.DropCheckResult.Ok then
+        XMVCA.XSkyTower:TipMsg(self._Control:GetClientConfigValue("WorkPosDropTip"))
+        return
+    end
+    local fromKey, toKey = fromGrid:GetWorkPosKey(), toGrid:GetWorkPosKey()
+    local cloneTransform, clone = self._Workbench:CreateDragClone(fromKey, self.ProductContainer)
+    clone:SetSwapWaiting(true)
+    cloneTransform.position = fromWorldPosition
+    self._DragCanceled = false
+    self._GuideWorkPosDrag = {
+        FromKey = fromKey,
+        ToKey = toKey,
+        FromFloorId = fromGrid.FloorId,
+        FromIndex = fromGrid.Index,
+        ToFloorId = toGrid.FloorId,
+        ToIndex = toGrid.Index,
+        FromCharacterId = fromCharacterId,
+        ToCharacterId = toCharacterId,
+        Clone = clone,
+        Elapsed = 0,
+    }
+    self:EachWorkBenchGrid(function(grid)
+        -- CanDrag只在按下时校验，清掉引导前已按下但尚未起拖的手势。
+        grid:ResetDraggable()
+        grid:RefreshDragSourceFaded(fromKey)
+        grid:RefreshDropDisable(fromKey)
+        grid:RefreshDropHover(fromKey, grid == toGrid)
+    end)
+    self:_NotifyDragState(fromKey, toKey)
+end
+
+---@param deltaTime number 不受时间缩放影响的帧间隔，单位秒
+function XUiSkyTowerCommon:UpdateGuideWorkPosDrag(deltaTime)
+    local drag = self._GuideWorkPosDrag
+    if not drag then
+        return
+    end
+    local fromGrid, fromPosition, fromCharacterId = self:_GetGuideWorkPosGrid(drag.FromFloorId, drag.FromIndex)
+    local toGrid, toPosition, toCharacterId = self:_GetGuideWorkPosGrid(drag.ToFloorId, drag.ToIndex)
+    if not fromGrid or not toGrid or XTool.UObjIsNil(self.ProductContainer) or XTool.UObjIsNil(drag.Clone.Transform) or fromCharacterId ~= drag.FromCharacterId or toCharacterId ~= drag.ToCharacterId then
+        XLog.Error("通天塔引导工位拖动已取消：起终点离屏、被回收或角色发生变化")
+        self:CancelWorkPosDrag()
+        return
+    end
+    if deltaTime <= 0 then
+        return
+    end
+    drag.Elapsed = math.min(drag.Elapsed + deltaTime, GuideWorkPosDragDuration)
+    drag.Clone.Transform.position = CS.UnityEngine.Vector3.Lerp(fromPosition, toPosition, drag.Elapsed / GuideWorkPosDragDuration)
+    if drag.Elapsed < GuideWorkPosDragDuration then
+        return
+    end
+    -- 只交接表现，数据仍由正常落点校验、换位协议与回包更新；失败也走统一回收。
+    self._GuideWorkPosDrag = nil
+    self._ReleasedDragClone = drag.Clone
+    self:OnWorkPosDrop(drag.FromKey, drag.ToKey)
 end
 --endregion
 

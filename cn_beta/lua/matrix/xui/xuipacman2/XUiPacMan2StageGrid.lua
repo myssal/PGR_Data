@@ -42,7 +42,7 @@ function XUiPacMan2StageGrid:Update(data)
         self.CommonClear.gameObject:SetActiveEx(false)
         if data.IsLock then
             if data.IsLock4Time then
-                self.TxtLock.text = self:GetTime(data.Time) .. XUiHelper.GetText("PacMan2Unlock")
+                self.TxtLock.text = self:GetUnlockText(data.Time)
             elseif data.IsLock4PreStage then
                 self.TxtLock.text = XUiHelper.GetText("PacMan2PreStage")
             end
@@ -90,7 +90,7 @@ end
 function XUiPacMan2StageGrid:OnClick()
     if self._Data.IsLock then
         if self._Data.IsLock4Time then
-            XUiManager.TipMsg(self:GetTime(self._Data.Time) .. XUiHelper.GetText("PacMan2Unlock"))
+            XUiManager.TipMsg(self:GetUnlockText(self._Data.Time))
             return
         end
         if self._Data.IsLock4PreStage then
@@ -122,21 +122,33 @@ function XUiPacMan2StageGrid:UpdateTime()
     if self._Data.IsLock4Time then
         local time = XTime.GetServerNowTimestamp()
         if self._Data.Time - time < 86400 then
-            self.TxtLock.text = self:GetTime(self._Data.Time) .. XUiHelper.GetText("PacMan2Unlock")
+            self.TxtLock.text = self:GetUnlockText(self._Data.Time)
             return true
         end
     end
     return false
 end
 
-function XUiPacMan2StageGrid:GetTime(time)
+---不足24小时显示剩余时长；达到或超过24小时显示开放日期。
+---统一通过Text表中的格式配置生成解锁文案。
+---@param unlockTime number 关卡开放时间戳
+---@return string
+function XUiPacMan2StageGrid:GetUnlockText(unlockTime)
     local currentTime = XTime.GetServerNowTimestamp()
-    local remainTime = time - currentTime
+    local remainTime = unlockTime - currentTime
+
+    local timeText
+    local formatKey
 
     if remainTime < 86400 then
-        return XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.CHATEMOJITIMER)
+        timeText = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.CHATEMOJITIMER)
+        formatKey = "PacMan2UnlockCountdownFormat"
+    else
+        timeText = XUiHelper.GetTimeMonthDay(unlockTime)
+        formatKey = "PacMan2UnlockDateFormat"
     end
-    return XUiHelper.GetTimeMonthDay(time)
+
+    return XUiHelper.GetText(formatKey, timeText)
 end
 
 function XUiPacMan2StageGrid:PlayAnimationStar()

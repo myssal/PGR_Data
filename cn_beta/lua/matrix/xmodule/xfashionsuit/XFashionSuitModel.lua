@@ -63,13 +63,19 @@ function XFashionSuitModel:GetSuitShopIds(suitId)
         for _, id in pairs(config.FashionIds) do
             local fashion = self:GetFashionGroupByFashionId(id)
             if fashion.GainType == XEnumConst.FashionSuit.GainType.Shop then
-                local shopId = fashion.FashionGainParams[1]
-                if XTool.IsNumberValid(shopId) then
-                    shopIdDict[shopId] = true
+                local fashionGainParams = fashion.FashionGainParams
+                for index = 1, #fashionGainParams, 2 do
+                    local shopId = fashionGainParams[index]
+                    if XTool.IsNumberValid(shopId) then
+                        shopIdDict[shopId] = true
+                    end
                 end
-                shopId = fashion.WeaponFashionGainParams[1]
-                if XTool.IsNumberValid(shopId) then
-                    shopIdDict[shopId] = true
+                local weaponFashionGainParams = fashion.WeaponFashionGainParams
+                for index = 1, #weaponFashionGainParams, 2 do
+                    local shopId = weaponFashionGainParams[index]
+                    if XTool.IsNumberValid(shopId) then
+                        shopIdDict[shopId] = true
+                    end
                 end
             end
         end
@@ -199,11 +205,13 @@ end
 
 function XFashionSuitModel:CheckGainParamsValid(gainType, params)
     if XTool.IsTableEmpty(params) then
-        return false
+        return false, false
     end
 
     if gainType == XEnumConst.FashionSuit.GainType.Shop then
-        return self:CheckGoodsValid(params[1], params[2])
+        local buy1Valid = self:CheckGoodsValid(params[1], params[2])
+        local buy2Valid = self:CheckGoodsValid(params[3], params[4])
+        return buy1Valid, buy2Valid
     elseif gainType == XEnumConst.FashionSuit.GainType.Purchase then
         return self:CheckPurchageValid(params[1])
     elseif gainType == XEnumConst.FashionSuit.GainType.Skip then

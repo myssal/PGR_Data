@@ -15,7 +15,7 @@ function XUiBigWorldPopupTaskInterception:OnStart(tipId)
 end
 
 function XUiBigWorldPopupTaskInterception:_RefreshView()
-    local desc = self._Control:GetMainLineTipDesc(self._TipId)
+    local desc = XMVCA.XBigWorldQuest:GetMainLineTipTemplate(self._TipId)
     self.TxtInfoNormal.text = desc
 end
 
@@ -25,7 +25,7 @@ function XUiBigWorldPopupTaskInterception:_RegisterButtonClicks()
 end
 
 function XUiBigWorldPopupTaskInterception:_OnBtnCloseClick()
-    local template = self._Control:GetMainLineTipTemplate(self._TipId)
+    local template = XMVCA.XBigWorldQuest:GetMainLineTipTemplate(self._TipId)
     local canSkip, tips = XMVCA.XBigWorldQuest:CheckMainlineSkipTip(template)
     if not canSkip then
         if not string.IsNilOrEmpty(tips) then

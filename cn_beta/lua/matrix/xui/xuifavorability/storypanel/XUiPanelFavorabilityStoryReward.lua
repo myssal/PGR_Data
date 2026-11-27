@@ -41,7 +41,7 @@ function XUiPanelFavorabilityStoryReward:RefreshProgress()
             if XTool.IsNumberValid(v.StoryId) then
                 passCount = passCount + 1
             elseif XTool.IsNumberValid(v.StageId) then
-                if XMVCA.XFuben:CheckStageIsPass(v.StageId) then
+                if self._Control:IsStagePass(v.StageId) then
                     passCount = passCount + 1
                 end
             end
@@ -50,6 +50,14 @@ function XUiPanelFavorabilityStoryReward:RefreshProgress()
     
     self.TxtClearNum.text = passCount
     self.TxtAllNum.text = '/'..tostring(totalCount)
+end
+
+function XUiPanelFavorabilityStoryReward:RefreshRewardGrids()
+    if not XTool.IsTableEmpty(self._RewardGrids) then
+        for i, grid in pairs(self._RewardGrids) do
+            grid:InitRewardShow()
+        end
+    end
 end
 
 return XUiPanelFavorabilityStoryReward

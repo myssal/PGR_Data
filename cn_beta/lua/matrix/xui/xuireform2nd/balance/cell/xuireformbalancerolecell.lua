@@ -18,6 +18,9 @@ local XUiReformBalanceRoleCell = XClass(XUiNode, "XUiReformBalanceRoleCell")
 
 function XUiReformBalanceRoleCell:OnStart()
     self.BtnRoleBalance:AddEventListener(handler(self, self.OnBtnRoleBalanceClick))
+    -- 播放动效的时候会添加一个Mask，添加完Mask后EventSystem下一轮射线发现按钮点不到了，然后触发OnPointerEx，
+    -- OnPointerExit 会切按钮状态 -> ResetButtonObj 关掉 GoPanelNor -> 正在播的强化动效被 Stop，太抽象了这个Bug
+    self.BtnRoleBalance.ExitCheck = false
 end
 
 --- 由 XTool.UpdateDynamicItem 驱动
@@ -72,8 +75,12 @@ function XUiReformBalanceRoleCell:SetEnhanced(isEnhanced)
 end
 
 --- 高亮动效（完美配平时由所在列表统一触发）
+--- 播放期间上遮罩防点击/拖动打断；遮罩是计数开关，结束回调里必须配对关掉
 function XUiReformBalanceRoleCell:PlayHightGlow()
-    self.BalanceHightGlow:PlayTimelineAnimation()
+    XLuaUiManager.SetMask(true)
+    self.BalanceHightGlow:PlayTimelineAnimation(function()
+        XLuaUiManager.SetMask(false)
+    end)
 end
 
 function XUiReformBalanceRoleCell:GetMassId()

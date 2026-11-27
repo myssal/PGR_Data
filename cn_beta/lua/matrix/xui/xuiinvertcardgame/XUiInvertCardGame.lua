@@ -7,6 +7,7 @@ local XUiInvertCardGame = XLuaUiManager.Register(XLuaUi, "UiInvertCardGame")
 
 local XUiInvertCardGamePanel = require("XUi/XUiInvertCardGame/XUiInvertCardGamePanel")
 local XUiInvertCardRewardPanel = require("XUi/XUiInvertCardGame/XUiInvertCardRewardPanel")
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 function XUiInvertCardGame:OnAwake()
     if not XDataCenter.InvertCardGameManager.CheckHasServerData() then
@@ -19,6 +20,9 @@ function XUiInvertCardGame:OnAwake()
 end
 
 function XUiInvertCardGame:OnStart()
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
     self.RedPointIds = {}
     self:AutoRegisterBtn()
     self.ItemId = XDataCenter.InvertCardGameManager.GetConsumeItemId()
@@ -34,6 +38,9 @@ function XUiInvertCardGame:OnStart()
 end
 
 function XUiInvertCardGame:OnEnable()
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XDataCenter.InvertCardGameManager.GetActivityId(), XEnumConst.PreHeatingTask.GameType.InvertCard)
+    end
     self:StartActivityTimer()
     self:CheckHitFaceHelp()
 end

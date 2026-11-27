@@ -53,7 +53,8 @@ function XUiTogFriendBox:Refresh(friendData, isSelect)
     self.FriendId = friendData.FriendId
     self:SetSelect(isSelect)
     self:UpdateLastChatText()
-    XUiPlayerHead.InitPortrait(friendData.Icon, friendData.HeadFrameId, self.Head)
+    
+    self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.Head, self, self.CommonPlayerHead, friendData.Icon, friendData.HeadFrameId, true)
     self.BtnBackground:SetTxtByObjName("TxtFriendName", XDataCenter.SocialManager.GetPlayerRemark(self.FriendId, friendData.NickName))
     XRedPointManager.Check(self.RedPointId, self.FriendId)
 end

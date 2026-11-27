@@ -1,12 +1,11 @@
----@class XSignBoardCamAnim
-local XSignBoardCamAnim = XClass(nil, "XSignBoardCamAnim")
+---@class XSignBoardCamAnim : XSignBoardCamAnimBase
+---@field Super XSignBoardCamAnimBase
+-- 借宿主相机轴：把宿主界面现有 Cinemachine 相机克隆进动画骨架（FarCamRoot/NearCamRoot），服务非 StoryCamera 的 153 行普通看板动作
+local XSignBoardCamAnimBase = require("XEntity/XSignBoard/XSignBoardCamAnimBase")
+local XSignBoardCamAnim = XClass(XSignBoardCamAnimBase, "XSignBoardCamAnim")
 
 function XSignBoardCamAnim:Ctor()
     self:_Init()
-end
-
-function XSignBoardCamAnim:Exist()
-    return self.AnimPlayer and self.AnimPlayer:Exist()
 end
 
 ---@param ui XLuaUi
@@ -26,11 +25,6 @@ function XSignBoardCamAnim:UpdateAnim(uiNode, farCam, nearCam)
     self:_InitCam(farCam, nearCam)
     self:_InitEffect()
     self:_InitUiAnim()
-end
-
--- 卸载动画
-function XSignBoardCamAnim:UnloadAnim()
-    self:_Init()
 end
 
 function XSignBoardCamAnim:Play()
@@ -90,29 +84,12 @@ function XSignBoardCamAnim:Close()
     end
 end
 
-function XSignBoardCamAnim:IsFinish()
-    if self:Exist() then
-        return self.AnimPlayer.time >= self.AnimPlayer.duration
-    end
-    return true
-end
-
-function XSignBoardCamAnim:IsAnimPlaying()
-    return self.IsPlaying
-end
-
 function XSignBoardCamAnim:CheckIsSameAnim(sceneId, signBoardId, rootNode)
     return
         self:Exist() and
         sceneId == self.SceneId and
         self.SignBoardId == signBoardId and
         self.AnimPlayer.transform.parent == rootNode
-end
-
-function XSignBoardCamAnim:GetNodeTransform()
-    if self.AnimPlayer then
-        return self.AnimPlayer.transform
-    end
 end
 
 function XSignBoardCamAnim:OnScenePlayStart()
@@ -347,26 +324,6 @@ function XSignBoardCamAnim:_SetAnimPlayableSpeed(speed)
     end
 end
 
--- 重置动画进度
-function XSignBoardCamAnim:_ResetSceneAnim()
-    if self:Exist() then
-        self.AnimPlayer.gameObject:SetActiveEx(true)
-        self.AnimPlayer.time = 0
-        self.AnimPlayer:Evaluate()
-    end
-end
-
----@type UnityEngine.Transform
-function XSignBoardCamAnim:CheckCamRootIsHaveCam(camRoot)
-    if not camRoot then
-        return
-    end
-    ---@type Cinemachine.CinemachineVirtualCamera
-    local cam = camRoot:GetComponentInChildren(typeof(CS.Cinemachine.CinemachineVirtualCamera))
-    if cam then
-        return cam.transform
-    end
-end
 --endregion
 
 --region SceneAnimEffect
@@ -392,25 +349,17 @@ function XSignBoardCamAnim:_InitEffect()
         end
     end
 end
-
-function XSignBoardCamAnim:_SetEffectAnim(speed)
-    local animater
-    for _, effect in pairs(self.EffectDic) do
-        animater = effect.childCount > 0 and effect:GetChild(0):GetComponent(typeof(CS.UnityEngine.Animator)) or nil
-        if not XTool.UObjIsNil(animater) then
-            animater.speed = speed
-        end
-    end
-end
 --endregion
 
 --region UiAnim
 function XSignBoardCamAnim:_InitUiAnim()
     local uiAnimRoot = self.AnimPlayer.transform:FindTransform("Animation")
-    if not self.UiRoot or not uiAnimRoot then
+    -- 未声明 SignBoardUiName 的宿主（如角色塔拍照）无场景动画内嵌 UI 动画支持，跳过
+    local uiName = self.UiRoot and self.UiRoot.SignBoardUiName or nil
+    if not uiAnimRoot or not uiName then
         return
     end
-    self.UiAnimNodeRoot = uiAnimRoot:FindTransform(self.UiRoot.Name)
+    self.UiAnimNodeRoot = uiAnimRoot:FindTransform(uiName)
     if not self.UiAnimNodeRoot then
         return
     end
@@ -441,9 +390,11 @@ function XSignBoardCamAnim:_PlayUiAnim(animName, cbFunc)
     end
 
     self.CurPlayingUiAnim = self.UiAnim[animName]
+    self.CurPlayingUiAnimCb = cbFunc
     self.UiAnim[animName].gameObject:SetActiveEx(true)
     self.UiAnim[animName].gameObject:PlayTimelineAnimation(function ()
         self.CurPlayingUiAnim = nil
+        self.CurPlayingUiAnimCb = nil
         if cbFunc then
             cbFunc()
         end
@@ -461,22 +412,15 @@ function XSignBoardCamAnim:_ResetPlayingUiAnim()
     self.CurPlayingUiAnim:Evaluate()
     self.CurPlayingUiAnim.gameObject:SetActiveEx(false)
     self.CurPlayingUiAnim = nil
+    -- 打断即视为瞬间完成：同步执行收尾回调（释放恢复动画期间的全局输入屏蔽），不能随动画中断一起丢，
+    -- 否则反复启动/取消后 Mask 卡开、全界面无法操作
+    if self.CurPlayingUiAnimCb then
+        local cb = self.CurPlayingUiAnimCb
+        self.CurPlayingUiAnimCb = nil
+        cb()
+    end
 end
 --endregion
-
-function XSignBoardCamAnim:_CheckCloseRoleShadow()
-    if not self.IsCloseRoleShadow then
-        return
-    end
-    self._ModelPanel:RemoveRoleShadow()
-end
-
-function XSignBoardCamAnim:_CheckResumeRoleShadow()
-    if not self.IsCloseRoleShadow then
-        return
-    end
-    self._ModelPanel:AddRoleShadow()
-end
 
 --===============================================================================
 

@@ -433,7 +433,8 @@ function XFubenAgency:CheckFightConditionByTeamData(conditionIds, teamData, show
     return true
 end
 
----@return XTable.XTableStage
+---@param stageId number
+---@return XTableStage|XTableBigWorldStage|nil
 function XFubenAgency:GetStageCfg(stageId)
     local config = self._Model:GetStageCfg(stageId, true)
     return config
@@ -477,29 +478,22 @@ end
 
 ---返回stage对应的类型
 function XFubenAgency:GetStageType(stageId)
-    local config = self._Model:GetStageCfg(stageId)
-    if config and XTool.IsNumberValid(config.Type) then
-        --增加多一列, 优先读取配置的
-        --if XMain.IsEditorDebug then
-        --    local stageInfo = self._Model:GetStageInfo(stageId)
-        --    if stageInfo then
-        --        if stageInfo.Type ~= config.Type then
-        --            XLog.Error("[XFubenAgency] stage配置表的type与程序赋值不一致，请修改配置表:", tostring(stageId))
-        --        end
-        --    end
-        --end
-        return config.Type
-    end
+    return self._Model:GetStageType(stageId)
 end
 
 -- 是否是关卡的开始剧情
 function XFubenAgency:IsStageBeginStory(stageId, storyId)
-    local config = self._Model:GetStageCfg(stageId)
-    if config then
-        for _, sId in pairs(config.BeginStoryIds) do
-            if storyId == sId then
-                return true
-            end
+    if XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) then
+        return XMVCA.XBigWorldGamePlay:IsStageBeginStory(stageId, storyId)
+    end
+
+    local config = self._Model:GetStageCfg(stageId, true)
+    if not config then
+        return false
+    end
+    for _, beginStoryId in pairs(config.BeginStoryIds) do
+        if storyId == beginStoryId then
+            return true
         end
     end
     return false
@@ -592,8 +586,7 @@ function XFubenAgency:CheckStageIsUnlock(stageId)
     if preStage then
         for _, preStageId in pairs(preStage) do
             if preStageId > 0 then
-                local playerStageData = self:GetStageData(preStageId)
-                if not playerStageData or not playerStageData.Passed then
+                if not self:CheckStageIsPass(preStageId) then
                     return false
                 end
             end
@@ -612,6 +605,10 @@ function XFubenAgency:CheckStageOpen(stageId)
 end
 
 function XFubenAgency:CheckStageIsPass(stageId)
+    if XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) then
+        return XMVCA.XBigWorldGamePlay:IsStagePassed(stageId)
+    end
+
     local stageInfo = self._Model:GetStageInfo(stageId)
     if not stageInfo then
         return false
@@ -627,12 +624,13 @@ function XFubenAgency:CheckStageIsPass(stageId)
         --    return XDataCenter.Maverick2Manager.IsStagePassed(stageId)
     elseif stageType == StageType.Maverick3 then
         return XMVCA.XMaverick3:IsStageFinish(stageId)
-    else
-        local ok, result = self:CallCustomFunc(stageType, ProcessFunc.CheckPassedByStageId, stageId)
-        if ok then
-            return result
-        end
     end
+
+    local ok, result = self:CallCustomFunc(stageType, ProcessFunc.CheckPassedByStageId, stageId)
+    if ok then
+        return result
+    end
+
     return stageInfo.Passed
 end
 
@@ -1058,11 +1056,9 @@ function XFubenAgency:DoEnterFight(stage, teamId, isAssist, challengeCount, chal
     end
 
     preFight.StageId = stage.StageId
-
     if self:_IsBanGeneralSkill(stage.StageId) then
         preFight.GeneralSkill = nil
     end
-
     if not self:CallCustomFunc(stageType, ProcessFunc.CustomOnEnterFight, preFight, callback) then
         self:NetWorkPreFightRequest({ PreFightData = preFight }, function(res)
             if callback then
@@ -1754,7 +1750,7 @@ function XFubenAgency:OpenFubenByStageId(stageId)
             XUiManager.TipMsg(CSTextManagerGetText("FubenMainLineNoneOpen"))
             return
         end
-        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapter.ChapterId) then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XFubenMainLineConfigs.GetStageMainId(stageId)) then
             return
         end
         XLuaUiManager.Open("UiFubenMainLineChapter", chapter, stageId)
@@ -2379,6 +2375,25 @@ function XFubenAgency:OpenUiBattleRoleRoomWithCallback(callback, stageId, team, 
     XLuaUiManager.OpenWithCallback("UiBattleRoleRoom", callback, stageId, team, proxy, ...)
 end
 
+--- 主线界面入口专用: 进入编队房前检查关卡配置的角色表演(StageLineupType.PerformanceCharId 填值才播)
+--- 播放附加条件「关卡未通关才播」由调用方自查后决定是否调用: 通关语义各系统不同(如 MainLine2 有进度条件组判定), 本方法不代查
+--- 仅在 MainLine/MainLine2 相关界面入口调用, 其他系统入口勿用(会改变它们的开房表现)
+--- 关闭流程契约由调用方(应用场景)实现: 表演界面有 closeCb 时不自行关闭, closeCb(零参纯通知)触发后
+--- 调用方先开编队房, 待编队房入栈完成再按 uiName Remove 表演界面(无缝切换, 勿自行 Close 会弹栈闪下层)
+---@param stageId number
+---@param closeCb function|nil 表演关闭回调, 原样传给表演界面(契约零参纯通知, 不传界面实例);
+--- 典型实现: OpenUiBattleRoleRoomWithCallback 开房, 开房回调里 XLuaUiManager.Remove("UiRolePerformanceShow")
+---@return boolean 是否正在播放表演(true 时开房动作交给 closeCb, false 时调用方自行开房)
+function XFubenAgency:TryPlayStagePerformance(stageId, closeCb)
+    local isCfgExit, lineupCfg = self:GetConfigStageLineupType(stageId)
+    local performanceCharId = isCfgExit and lineupCfg.PerformanceCharId or nil
+    if not XTool.IsNumberValid(performanceCharId) then
+        return false
+    end
+    XLuaUiManager.Open("UiRolePerformanceShow", performanceCharId, closeCb)
+    return true
+end
+
 --- 作战准备，如果使用非常规NPC，则直接进入战斗，否则先进入编队
 function XFubenAgency:DoBattlePrepare(stageId, ...)
     ---@type XTableStage
@@ -2629,7 +2644,7 @@ function XFubenAgency:GoToCurrentMainLine(stageId)
         return
     end
 
-    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, stageInfo.ChapterId) then
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XFubenMainLineConfigs.GetStageMainId(stageId)) then
         return
     end
 
@@ -4069,6 +4084,16 @@ function XFubenAgency:GetConfigStageLineupType(stageId)
     return self._Model:GetConfigStageLineupType(stageId)
 end
 
+--- 获取编队房界面元素隐藏配置（速通关卡重定向到速通行查询）
+---@return XTableBattleRoleRoomUiControl @配置数据
+function XFubenAgency:GetConfigStageBattleRoomUi(stageId)
+    local speedrunStageId = XMVCA.XPlotExhibition:GetSpeedrunStageId(stageId)
+    if speedrunStageId and speedrunStageId > 0 then
+        return XMVCA.XMainLine2:GetConfigBattleRoleRoomUiControl(speedrunStageId)
+    end
+    return XMVCA.XMainLine2:GetConfigBattleRoleRoomUiControl(stageId)
+end
+
 ---是否处于某个类型的副本里面
 function XFubenAgency:CheckInStage(stageType)
     if CS.XFight.IsRunning then
@@ -4127,6 +4152,7 @@ function XFubenAgency:_CheckBattleFashionUndownloaded(preFightData, downloadedCb
         return
     end
 
+    -- 业务方 loading 会遮挡 UiCueMark，跳过通用涂装提示弹窗
     if preFightData.SkipBattleFashionUndownloadedTip then
         downloadedCb()
         return
@@ -4213,8 +4239,7 @@ function XFubenAgency:NetWorkPreFightRequest(request, ...)
     XMVCA.XMainLine2:SetLastExhibitionChapterByStageId(originStageId)
 
     -- 涂装分包：构建 NoFashionResPositions，标记需要回退显示默认皮肤的位置
-    -- 业务方（如矿区）若已按真实 TeamMember 维度预填，则不覆盖
-    if XMVCA.XSubPackage:IsOpen() and not request.PreFightData.NoFashionResPositions then
+    if XMVCA.XSubPackage:IsOpen() then
         local positions = {0, 0, 0}
         local cardIds = request.PreFightData.CardIds
         local robotIds = request.PreFightData.RobotIds
@@ -4274,8 +4299,8 @@ function XFubenAgency:_IsBanGeneralSkill(stageId)
     if not stageCfg then
         return false
     end
-    
-    return stageCfg.IsBanGeneralSkill
+
+    return stageCfg.IsBanGeneralSkill == true
 end
 
 return XFubenAgency

@@ -43,7 +43,7 @@ function XBWMapVirtualPinData:UpdateOther()
         return
     end
 
-    local questType = XMVCA.XBigWorldQuest:GetQuestTypeByQuestId(self.QuestId)
+    local questType = XMVCA.XBigWorldQuest:GetQuestType(self.QuestId)
 
     if self.QuestState == XMVCA.XBigWorldQuest.QuestState.Ready then
         self.StyleId = XMVCA.XBigWorldMap:GetReadyQuestPinStyleIdByQuestType(questType)

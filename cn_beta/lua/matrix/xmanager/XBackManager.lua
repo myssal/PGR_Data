@@ -369,7 +369,7 @@ XBackManagerCreator = function()
             return
         end
         -- uiMovie没有BtnEsc，但是不能继续向下穿透到Normal层
-        if XLuaUiManager.IsUiShow("UiMovie") then
+        if XLuaUiManager.IsUiShow("UiMovie") or XLuaUiManager.IsUiShow("UiDrama") then
             return
         end
         if PerformButtonOnTopByLayer(CsXUiType.Normal) then

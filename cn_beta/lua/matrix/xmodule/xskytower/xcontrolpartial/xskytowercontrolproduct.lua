@@ -171,18 +171,18 @@ function XSkyTowerControl:GetWorkBenchPreviewTip(workType, productId, timeUnit)
 end
 
 ---工位当前生效的增益列表（安排工作弹窗的加成气泡用）
----只按工位覆盖范围与工作区域判断，不受当前选择的产品影响
+---@param productId number|nil 传入时只展示该产品的加成，不传用于页签加成提示
 ---@return {Icon:string, Desc:string, Value:string}[]
-function XSkyTowerControl:GetWorkBonusList(floorId, index, workType)
+function XSkyTowerControl:GetWorkBonusList(floorId, index, workType, productId, override, previewRatios)
     local WorkType = XMVCA.XSkyTower.WorkType
     if workType ~= WorkType.Ingredient and workType ~= WorkType.Food and workType ~= WorkType.Sale then
         return table.empty
     end
     local list = {}
-    local sharedSkills = self:_GetSkillShareIndex()[self._Model:MakeWorkPosKey(floorId, index)]
+    local sharedSkills = self:_GetSkillShareIndex(override, previewRatios)[self._Model:MakeWorkPosKey(floorId, index)]
     for _, shared in ipairs(sharedSkills or table.empty) do
         if self:GetCharacterSkillSectionType(shared.SkillId) == workType then
-            self:_AppendWorkBonusItems(list, shared, workType)
+            self:_AppendWorkBonusItems(list, shared, workType, productId)
         end
     end
     return list
@@ -190,16 +190,17 @@ end
 
 ---同一技能对多个产品提供相同加成时合并展示，不同加成则标出对应产品
 ---@param shared XSkyTowerSharedSkill 覆盖到该工位的技能
-function XSkyTowerControl:_AppendWorkBonusItems(list, shared, workType)
+function XSkyTowerControl:_AppendWorkBonusItems(list, shared, workType, productId)
     local skillId = shared.SkillId
-    local multiplier = shared.Ratio / XMVCA.XSkyTower.TenThousandRate
     local groups, groupDict = {}, {}
     local AdditionType = XMVCA.XSkyTower.SkillAdditionType
     for _, item in ipairs(self:GetCharacterSkillAdditionList(skillId)) do
-        local addition = math.floor((item.Addition or 0) * multiplier)
+        local addition = self:GetSkillAdditionValue(item.Addition, shared.Ratio)
         local additionType = item.AdditionType
         if XTool.IsNumberValid(item.Id) and addition > 0
-            and (additionType == AdditionType.ReduceTime or additionType == AdditionType.UpProduce or additionType == AdditionType.UpProductPrice) then
+            and (productId == nil or item.Id == productId or productId == -1)
+            and (additionType == AdditionType.ReduceTime or additionType == AdditionType.UpProduce or additionType == AdditionType.UpProductPrice or additionType == AdditionType.UpSaleCount
+            or (additionType == AdditionType.ExtraProduce and workType == XMVCA.XSkyTower.WorkType.Food and not XTool.IsTableEmpty(item.ExtraRecipeInputs))) then
             local value = self:GetSkillAdditionDescText(addition, workType, additionType)
             local key = additionType .. "_" .. value
             local group = groupDict[key]
@@ -215,7 +216,8 @@ function XSkyTowerControl:_AppendWorkBonusItems(list, shared, workType)
         return
     end
     local skillName = self:IsCharacterSkillAura(skillId) and self:GetSkillTypeName(XMVCA.XSkyTower.SkillTabType.Aura) or self:GetCharacterSkillName(skillId)
-    local desc = string.format("%s：%s", skillName, self:GetCharacterName(shared.FromCharacterId))
+    local colonFormat = self:GetClientConfigValue("CommonColonFormat")
+    local desc = string.format(colonFormat, skillName, self:GetCharacterName(shared.FromCharacterId))
     local icon = self:GetMenuBonusIcon(1)
     for _, group in ipairs(groups) do
         list[#list + 1] = {
@@ -224,6 +226,18 @@ function XSkyTowerControl:_AppendWorkBonusItems(list, shared, workType)
             Value = group.Value,
         }
     end
+end
+
+function XSkyTowerControl:SetHighLightProductId(id, productType)
+    self._HighLightProductId = id
+    self._HighLightProductType = id and productType or nil
+end
+
+-- 原料和产品的 Id 可以重复，高亮时必须同时匹配产品类型
+function XSkyTowerControl:IsHighLightProduct(productType, productId)
+    return self._HighLightProductId ~= nil
+        and self._HighLightProductId == productId
+        and self._HighLightProductType == productType
 end
 
 return XSkyTowerControl

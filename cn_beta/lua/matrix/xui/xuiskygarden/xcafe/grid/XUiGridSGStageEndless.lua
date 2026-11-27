@@ -32,7 +32,6 @@ function XUiGridSGStageEndless:Refresh()
 end
 
 function XUiGridSGStageEndless:OnBtnGiveupClick()
-    --todo CodeMoon 放弃关卡
 end
 
 return XUiGridSGStageEndless

@@ -8,7 +8,7 @@
     {
         "Key": "TeachingLevelId",
         "Params": [
-            9001
+            9021
         ]
     },
     {
@@ -92,44 +92,10 @@
         ]
     },
     {
-        "Key": "EquipOccupationName",
+        "Key": "EquipFilterBtnName",
         "Params": [
-            "进攻",
-            "装甲",
-            "增幅"
-        ]
-    },
-    {
-        "Key": "EquipOccupationIcon",
-        "Params": [
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkCharacterIconattribute01.png",
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkCharacterIconattribute02.png",
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkCharacterIconattribute03.png"
-        ]
-    },
-    {
-        "Key": "EquipTabsDesc",
-        "Params": [
-            "全部",
-            "进攻",
-            "装甲",
-            "增幅"
-        ]
-    },
-    {
-        "Key": "EquipTabsIcon",
-        "Params": [
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkEquipTabIcon01.png",
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkEquipTabIcon02.png",
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkEquipTabIcon03.png",
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkEquipTabIcon04.png"
-        ]
-    },
-    {
-        "Key": "EquipFilterBtnColor",
-        "Params": [
-            "FFFFFF",
-            "AABEFF"
+            "筛选",
+            "筛选中"
         ]
     },
     {
@@ -157,12 +123,6 @@
         ]
     },
     {
-        "Key": "RoomMaxPlayerLevelTips",
-        "Params": [
-            "Max"
-        ]
-    },
-    {
         "Key": "CharacterBtnBattleDesc",
         "Params": [
             "上阵",
@@ -172,21 +132,8 @@
     {
         "Key": "EquipBagBtnReplaceDesc",
         "Params": [
-            "替换",
             "穿戴",
             "更换"
-        ]
-    },
-    {
-        "Key": "EquipReformDeleteTips",
-        "Params": [
-            "可删除次数：%s"
-        ]
-    },
-    {
-        "Key": "EquipReformDeleteNoTimesTips",
-        "Params": [
-            "该装备已无删除次数"
         ]
     },
     {
@@ -198,7 +145,7 @@
     {
         "Key": "EquipReformAbsorbNoEquipTips",
         "Params": [
-            "请选择装备强化素材"
+            "请选择装备印写素材"
         ]
     },
     {
@@ -210,14 +157,14 @@
     {
         "Key": "EquipReformAbsorbFullTips",
         "Params": [
-            "当前装备无法继续强化"
+            "当前装备无法继续印写"
         ]
     },
     {
         "Key": "EquipCapacityDesc",
         "Params": [
-            "容量%s/%s",
-            "容量<color=#FF0000>%s/%s</color>"
+            "%s/%s",
+            "<color=#FF0000>%s/%s</color>"
         ]
     },
     {
@@ -292,7 +239,7 @@
     {
         "Key": "EquipComposeItemNotEnough",
         "Params": [
-            "%s代币不足"
+            "材料不足"
         ]
     },
     {
@@ -312,16 +259,16 @@
     {
         "Key": "EquipReformAbsorbWearTipContent",
         "Params": [
-            "当前装备已被%s穿戴，是否继续吸收",
-            "吸收",
+            "当前装备已被%s穿戴，是否继续印写",
+            "印写",
             "取消"
         ]
     },
     {
         "Key": "EquipReformAbsorbPresetTipContent",
         "Params": [
-            "当前装备已在预设中，是否继续吸收",
-            "吸收",
+            "当前装备已在预设中，是否继续印写",
+            "印写",
             "取消"
         ]
     },
@@ -360,7 +307,7 @@
     {
         "Key": "EquipReformDeleteConfirmTipContent",
         "Params": [
-            "当前特性等级较高，是否继续删除",
+            "是否花费%s%s删除特性【%s】?",
             "删除",
             "取消"
         ]
@@ -392,7 +339,7 @@
     {
         "Key": "RoomTeamEquipAbilityNotRationalTipContent",
         "Params": [
-            "当前队伍中有成员装备等级低于推荐，是否继续",
+            "当前队伍中有成员角色评分低于推荐，是否继续",
             "继续挑战",
             "取消"
         ]
@@ -416,7 +363,7 @@
     {
         "Key": "EquipFactorOverflowWearTipContent",
         "Params": [
-            "以下词条超过当前等级上限,超出部分将无法生效,是否继续?\\n{0}",
+            "以下特性超过当前等级上限,超出部分将无法生效,是否继续?\\n{0}",
             "穿戴",
             "取消"
         ]
@@ -424,8 +371,8 @@
     {
         "Key": "EquipFactorOverflowAbsorbTipContent",
         "Params": [
-            "以下词条超过当前等级上限,超出部分将无法生效,是否继续?\\n{0}",
-            "强化",
+            "以下特性超过当前等级上限,超出部分将无法生效,是否继续?\\n{0}",
+            "印写",
             "取消"
         ]
     },
@@ -484,19 +431,6 @@
         ]
     },
     {
-        "Key": "PlayerLevelNotEnoughCoinColor",
-        "Params": [
-            "0F70BC",
-            "ff0000"
-        ]
-    },
-    {
-        "Key": "PlayerLevelNotEnoughCoinDesc",
-        "Params": [
-            "当前拥有%s不足，可分解装备获得"
-        ]
-    },
-    {
         "Key": "PlayerLevelUpConditionDesc",
         "Params": [
             "请通关任意%s难度的关卡"
@@ -505,7 +439,7 @@
     {
         "Key": "SettlementFailTips",
         "Params": [
-            "推荐通过装备-强化提升装备等级",
+            "推荐通过装备养成或天赋提升角色评分",
             "推荐玩家合理搭配队伍职业",
             "合理搭配装备可以有效提升角色实力",
             "合理利用极限技和必杀连携来逆转战局"
@@ -546,12 +480,6 @@
         ]
     },
     {
-        "Key": "MainPreviewRewardId",
-        "Params": [
-            67888
-        ]
-    },
-    {
         "Key": "SettlementResultBg",
         "Params": [
             "Assets/Product/Texture/Image/UiDlcRelink/UiDlcRelinkSettlementBg.png",
@@ -575,21 +503,6 @@
         "Key": "SkillDetailCdFormat",
         "Params": [
             "%ss"
-        ]
-    },
-    {
-        "Key": "SettlementResearchTitle",
-        "Params": [
-            "研发进度 <color=#9db1e9>%s</color>",
-            "研发进度 <color=#9db1e9>%s (Max)</color>"
-        ]
-    },
-    {
-        "Key": "EquipSlotNoUnlock",
-        "Params": [
-            "暂未解锁",
-            "研发等级达到8级后可解锁槽位",
-            "穿戴职业装备解锁槽位"
         ]
     },
     {
@@ -670,13 +583,6 @@
         ]
     },
     {
-        "Key": "TutorialLevelName",
-        "Params": [
-            "教学关",
-            "训练关"
-        ]
-    },
-    {
         "Key": "CharacterNoEquipCannotRecordPreset",
         "Params": [
             "当前角色无装备无法覆盖到预设"
@@ -685,7 +591,7 @@
     {
         "Key": "RoomEquipAbilityNotRationalTips",
         "Params": [
-            "角色装备总等级低于要求，无法加入匹配"
+            "角色评分低于要求，无法加入匹配"
         ]
     },
     {
@@ -827,63 +733,27 @@
         ]
     },
     {
-        "Key": "EquipCancelDiscardTips",
-        "Params": [
-            "装备已取消弃置"
-        ]
-    },
-    {
-        "Key": "EquipUnlockAndDiscardTips",
-        "Params": [
-            "装备已取消锁定，并设为弃置"
-        ]
-    },
-    {
-        "Key": "EquipSetDiscardTips",
-        "Params": [
-            "装备已设为弃置"
-        ]
-    },
-    {
         "Key": "EquipOneClickWearNoChangeTip",
         "Params": [
             "无需更换"
         ]
     },
     {
-        "Key": "AutoSettingTabName",
-        "Params": [
-            "自动锁定",
-            "自动弃置"
-        ]
-    },
-    {
-        "Key": "AutoSettingTabImage",
-        "Params": [
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkEquipLocked.png",
-            "Assets/Product/Texture/Atlas/UiDlcRelink/UiDlcRelinkExchangeWheelDelete.png"
-        ]
-    },
-    {
         "Key": "AutoSettingEquipTypeName",
         "Params": [
-            "主控装备",
-            "普通装备"
+            "核心",
+            "反应芯",
+            "覆合甲",
+            "循环枢",
+            "协衡仪"
         ]
     },
     {
         "Key": "AutoSettingQualityTypeName",
         "Params": [
-            "蓝色",
             "紫色",
             "金色",
             "红色"
-        ]
-    },
-    {
-        "Key": "RoomUiLoadingType",
-        "Params": [
-            1071062
         ]
     },
     {
@@ -900,9 +770,693 @@
         ]
     },
     {
-        "Key": "FactorLevelTypeIcon",
+        "Key": "EquipDiscardTipContent",
         "Params": [
-            "Assets/Product/Texture/Image/UiDlcRelink/UiDlcRelinkMainBtn02.png"
+            "装备已弃置",
+            "装备取消弃置"
+        ]
+    },
+    {
+        "Key": "EquipLockTipContent",
+        "Params": [
+            "装备已锁定",
+            "装备取消锁定"
+        ]
+    },
+    {
+        "Key": "WearEquipEmpty",
+        "Params": [
+            "未穿戴装备"
+        ]
+    },
+    {
+        "Key": "AbilityRollingDuration",
+        "Params": [
+            0.5
+        ]
+    },
+    {
+        "Key": "EquipSlotTypeIcon",
+        "Params": [
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipTabAIcon01.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipTabAIcon02.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipTabAIcon03.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipTabAIcon04.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipTabAIcon05.png"
+        ]
+    },
+    {
+        "Key": "EquipSlotTypeName",
+        "Params": [
+            "核心",
+            "反应芯",
+            "覆合甲",
+            "循环枢",
+            "协衡仪"
+        ]
+    },
+    {
+        "Key": "EquipSlotTypeAllIcon",
+        "Params": [
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipTabAIcon06.png"
+        ]
+    },
+    {
+        "Key": "EquipSlotTypeAllIName",
+        "Params": [
+            "全部"
+        ]
+    },
+    {
+        "Key": "EquipNoneEffectiveDesc",
+        "Params": [
+            "槽位不足"
+        ]
+    },
+    {
+        "Key": "EquipCapacityWarnCount",
+        "Params": [
+            800
+        ]
+    },
+    {
+        "Key": "EquipReformPreviewTitleColor",
+        "Params": [
+            "95979A",
+            "6E8BFF",
+            "FF0000"
+        ]
+    },
+    {
+        "Key": "EquipComposeEquipIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/IconType/IconTypeYsWeizhiWhiteC.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Icon/IconDlcRelinkII559.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Icon/IconDlcRelinkII560.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Icon/IconDlcRelinkII558.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Icon/IconDlcRelinkII556.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Icon/IconDlcRelinkII557.png"
+        ]
+    },
+    {
+        "Key": "EquipComposeCountColor",
+        "Params": [
+            "FFFFFF",
+            "FF0000"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceInheritRandomTip",
+        "Params": [
+            "随机印写1条特性",
+            "印写1条特性",
+            "随机印写1~2条特性"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceInheritSelfChooseTip",
+        "Params": [
+            "可自选印写%s条特性"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceInheritHelpDesc",
+        "Params": [
+            "整顿特性：印写特性时，有概率将两个特性合并成整顿特性进行写入，整顿特性不参与合并。"
+        ]
+    },
+    {
+        "Key": "CharacterLevelDesc",
+        "Params": [
+            "Lv.%s"
+        ]
+    },
+    {
+        "Key": "CharacterLevelUpTalentPointName",
+        "Params": [
+            "获得激发点"
+        ]
+    },
+    {
+        "Key": "CharacterLevelUpNeedFillTips",
+        "Params": [
+            "请先置入材料"
+        ]
+    },
+    {
+        "Key": "CharacterLevelUpMoreBtn",
+        "Params": [
+            "自动置入材料",
+            "移除全部材料"
+        ]
+    },
+    {
+        "Key": "CharacterTalentPointName",
+        "Params": [
+            "激发点"
+        ]
+    },
+    {
+        "Key": "CharacterTalentPointIcon",
+        "Params": [
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Character/UiDlcRelinkTalentCostIcon.png"
+        ]
+    },
+    {
+        "Key": "CharacterTalentPointDesc",
+        "Params": [
+            "通过提升角色等级获得的激发点，可在潜能脉络进行潜能激发。"
+        ]
+    },
+    {
+        "Key": "CharacterTalentGroupColumnWidth",
+        "Params": [
+            200,
+            392
+        ]
+    },
+    {
+        "Key": "CharacterTalentSectionLockTips",
+        "Params": [
+            "累计分配%s激发点后开放"
+        ]
+    },
+    {
+        "Key": "CharacterTalentPreLockTips",
+        "Params": [
+            "需要先激活前置潜能"
+        ]
+    },
+    {
+        "Key": "CharacterTalentPointColor",
+        "Params": [
+            "FFFFFF",
+            "FF0000"
+        ]
+    },
+    {
+        "Key": "CharacterTalentCostNotEnough",
+        "Params": [
+            "当前材料不足",
+            "当前激发点不足"
+        ]
+    },
+    {
+        "Key": "CharacterTalentResetReturnedTips",
+        "Params": [
+            "激发点已返还"
+        ]
+    },
+    {
+        "Key": "CharacterCostCountColor",
+        "Params": [
+            "FFFFFF",
+            "FF0000"
+        ]
+    },
+    {
+        "Key": "EquipReformNeedSameTypeTips",
+        "Params": [
+            "需要拥有同部位装备"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceInheritEmptyTips",
+        "Params": [
+            "请自选装备特性"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceInheritSlotNotEnoughTips",
+        "Params": [
+            "可印写槽位不足"
+        ]
+    },
+    {
+        "Key": "EquipDeputyFactorSlotDotOnIcon1",
+        "Params": [
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot03.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot06.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot05.png"
+        ]
+    },
+    {
+        "Key": "EquipDeputyFactorSlotDotOnIcon2",
+        "Params": [
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot06.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot02.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot04.png"
+        ]
+    },
+    {
+        "Key": "EquipDeputyFactorSlotDotOnIcon3",
+        "Params": [
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot05.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot04.png",
+            "Assets/Product/Texture/Atlas/UiDlcRelink/V70/Equip/UiDlcRelinkEquipDot01.png"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceAbsorbCoinNotEnoughTips",
+        "Params": [
+            "%s不足"
+        ]
+    },
+    {
+        "Key": "ChooseModeLevelEmptyTip",
+        "Params": [
+            "请至少选择一个关卡"
+        ]
+    },
+    {
+        "Key": "ChooseModeProfitUpgradeDetail",
+        "Params": [
+            "收益提升",
+            "1.提升获取奖励的数量与概率\\n2.相同难度内的次数共享\\n3.每周一早上5点重置次数"
+        ]
+    },
+    {
+        "Key": "FinalRankingDropUpDesc",
+        "Params": [
+            "收益提升次数：%s/%s"
+        ]
+    },
+    {
+        "Key": "FinalRankingProtectDesc",
+        "Params": [
+            "降段保护剩余：%s次"
+        ]
+    },
+    {
+        "Key": "RoomBossRandomLevelName",
+        "Params": [
+            "随机 关卡（%s）"
+        ]
+    },
+    {
+        "Key": "RoomBossRandomLevelIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossNone.png"
+        ]
+    },
+    {
+        "Key": "RoomBossFightModeLevelName",
+        "Params": [
+            "深数作战"
+        ]
+    },
+    {
+        "Key": "RoomBossFightModeLevelIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV70BossShenyuan.png"
+        ]
+    },
+    {
+        "Key": "PrepCountDownTitle",
+        "Params": [
+            "作战准备",
+            "前往战场"
+        ]
+    },
+    {
+        "Key": "PrepCountDownColor",
+        "Params": [
+            "FFFFFF",
+            "FF0000"
+        ]
+    },
+    {
+        "Key": "AccurateMatchNeedMatchTeamTip",
+        "Params": [
+            "需先勾选匹配队友"
+        ]
+    },
+    {
+        "Key": "AccurateMatchDiffRankTip",
+        "Params": [
+            "队伍中存在不同段位的玩家"
+        ]
+    },
+    {
+        "Key": "RoomCharacterInPrepInReady",
+        "Params": [
+            "备战完成，不可操作"
+        ]
+    },
+    {
+        "Key": "CharacterTalentScrollDuration",
+        "Params": [
+            0.2
+        ]
+    },
+    {
+        "Key": "CharacterTalentScrollTargetX",
+        "Params": [
+            500
+        ]
+    },
+    {
+        "Key": "CharacterTalentScrollMaxX",
+        "Params": [
+            600
+        ]
+    },
+    {
+        "Key": "CharacterTalentScrollMinX",
+        "Params": [
+            400
+        ]
+    },
+    {
+        "Key": "ChooseModeFightScrollDuration",
+        "Params": [
+            0.2
+        ]
+    },
+    {
+        "Key": "ChooseModeFightScrollTargetX",
+        "Params": [
+            400
+        ]
+    },
+    {
+        "Key": "ChooseModeFightScrollMaxX",
+        "Params": [
+            600
+        ]
+    },
+    {
+        "Key": "ChooseModeFightScrollMinX",
+        "Params": [
+            200
+        ]
+    },
+    {
+        "Key": "LevelBossHiddenNodeIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossRD.png"
+        ]
+    },
+    {
+        "Key": "LevelBossDifficultyIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoZi.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoLan.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/Room/UiDlcRelinkRoomV7XiaoHong.png"
+        ]
+    },
+    {
+        "Key": "CharacterLevelMaxDesc",
+        "Params": [
+            "Max"
+        ]
+    },
+    {
+        "Key": "ChooseModeBossLayoutBg",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg4.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg5.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg6.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg4.png"
+        ]
+    },
+    {
+        "Key": "ChooseModeBossLayoutBgTitle",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg2.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg3.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeNanDuBg.png"
+        ]
+    },
+    {
+        "Key": "ChooseModeBossLayoutTitleColor",
+        "Params": [
+            "F1F1FF",
+            "c9b6eb",
+            "fa6479",
+            "F1F1FF"
+        ]
+    },
+    {
+        "Key": "ChooseModeBossBg",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossE.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossD.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossM.png",
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/ChooseMode/UiDlcRelinkChooseModeBossE.png"
+        ]
+    },
+    {
+        "Key": "RoomMemberInGameText",
+        "Params": [
+            "游戏中"
+        ]
+    },
+    {
+        "Key": "RoomMemberPreparingText",
+        "Params": [
+            "备战中"
+        ]
+    },
+    {
+        "Key": "RoomWaitingForFightTips",
+        "Params": [
+            "队友仍在游戏中，暂时无法进行此操作"
+        ]
+    },
+    {
+        "Key": "RoomLeaderNotOperableTips",
+        "Params": [
+            "当前没有房主操作权限"
+        ]
+    },
+    {
+        "Key": "RoomBossOnlyHomeownerTip",
+        "Params": [
+            "仅房主可操作"
+        ]
+    },
+    {
+        "Key": "EquipEnhanceNoRemovableFactorTips",
+        "Params": [
+            "暂无可删除特性"
+        ]
+    },
+    {
+        "Key": "RankLoadingText",
+        "Params": [
+            "加载中"
+        ]
+    },
+    {
+        "Key": "RankLoadingWaitPlayersText",
+        "Params": [
+            "等待其他玩家（%s/%s）"
+        ]
+    },
+    {
+        "Key": "CharacterLevelUpConditionTips",
+        "Params": [
+            "经验已达上限"
+        ]
+    },
+    {
+        "Key": "CasualDropUpTimesDesc",
+        "Params": [
+            "收益提升次数：%s/%s"
+        ]
+    },
+    {
+        "Key": "EquipDetailBubbleMaxHeight",
+        "Params": [
+            940
+        ]
+    },
+    {
+        "Key": "MatchTeamTxtColor",
+        "Params": [
+            "DDDDDD",
+            939393
+        ]
+    },
+    {
+        "Key": "MainTipsStartPauseMs",
+        "Params": [
+            1000
+        ]
+    },
+    {
+        "Key": "MainTipsEndPauseMs",
+        "Params": [
+            2000
+        ]
+    },
+    {
+        "Key": "MainTipsMoveSpeed",
+        "Params": [
+            100
+        ]
+    },
+    {
+        "Key": "ChooseModeConfirmBtnName",
+        "Params": [
+            "确认选择（{0}）"
+        ]
+    },
+    {
+        "Key": "RecruitmentTextLengthColor",
+        "Params": [
+            "C4C4C5",
+            "FF0C00"
+        ]
+    },
+    {
+        "Key": "RecruitmentRankName",
+        "Params": [
+            "深数作战"
+        ]
+    },
+    {
+        "Key": "RecruitmentPresetTexts",
+        "Params": [
+            "一起挑战，欢迎加入！",
+            "寻找队友，一起并肩作战！",
+            "超链协阵，等你加入！"
+        ]
+    },
+    {
+        "Key": "RecruitmentRelease",
+        "Params": [
+            "发布"
+        ]
+    },
+    {
+        "Key": "RecruitmentReleaseCooldown",
+        "Params": [
+            "发布（%s秒）"
+        ]
+    },
+    {
+        "Key": "RecruitmentSelectChannel",
+        "Params": [
+            "请选择至少一个频道"
+        ]
+    },
+    {
+        "Key": "RecruitmentSelectLevel",
+        "Params": [
+            "请选择关卡"
+        ]
+    },
+    {
+        "Key": "RecruitmentTextTooLong",
+        "Params": [
+            "招募文本字数超过上限"
+        ]
+    },
+    {
+        "Key": "RecruitmentLeaderOnly",
+        "Params": [
+            "只有房主可以发布招募"
+        ]
+    },
+    {
+        "Key": "RecruitmentCooldown",
+        "Params": [
+            "%s秒后可再次发布招募"
+        ]
+    },
+    {
+        "Key": "RecruitmentPublishSuccess",
+        "Params": [
+            "发布成功"
+        ]
+    },
+    {
+        "Key": "RecruitmentTeamTitle",
+        "Params": [
+            "超链协阵"
+        ]
+    },
+    {
+        "Key": "RecruitmentTeamCount",
+        "Params": [
+            "（%s/%s）"
+        ]
+    },
+    {
+        "Key": "RecruitmentScore",
+        "Params": [
+            "评分要求：%s"
+        ]
+    },
+    {
+        "Key": "RecruitmentChannelUnavailable",
+        "Params": [
+            "暂无可发布的招募频道，请稍后重试"
+        ]
+    },
+    {
+        "Key": "RecruitmentModeNameFormat",
+        "Params": [
+            "【%s】%s"
+        ]
+    },
+    {
+        "Key": "RecruitmentScoreStep",
+        "Params": [
+            100
+        ]
+    },
+    {
+        "Key": "RecruitmentLevelChanged",
+        "Params": [
+            "关卡已修改"
+        ]
+    },
+    {
+        "Key": "PlayerInfoInPreparing",
+        "Params": [
+            "备战阶段无法查看"
+        ]
+    },
+    {
+        "Key": "RecruitmentRankSelectIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/UiDlcRelink/V70/PlayerInvite/UiDlcRelinkPlayerInviteBossShenyuan.png"
+        ]
+    },
+    {
+        "Key": "RecruitmentRankChatIcon",
+        "Params": [
+            "Assets/Product/Texture/Image/UiChatServeMain/UiDlcRelinkPlayerInviteBossShenyuan.png"
+        ]
+    },
+    {
+        "Key": "RecruitmentScoreMaxTips",
+        "Params": [
+            "已达到最大值"
+        ]
+    },
+    {
+        "Key": "RecruitmentScoreMinTips",
+        "Params": [
+            "已达到最小值"
+        ]
+    },
+    {
+        "Key": "RecruitmentRankTagColor",
+        "Params": [
+            "725edb"
+        ]
+    },
+    {
+        "Key": "RecruitmentChapterTagColor",
+        "Params": [
+            848484,
+            "725edb",
+            "eb4a63"
         ]
     }
 ]

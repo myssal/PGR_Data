@@ -63,25 +63,150 @@
         ]
     },
     {
-        "Id": 1026001,
+        "Id": 194255,
         "PropertyNames": [
-            "FocusMaxAngle"
+            "MaxDistance",
+            "RotationSpeed"
         ],
         "Values": [
-            45.0
+            6.0,
+            1.0
         ]
     },
     {
-        "Id": 1026002,
+        "Id": 16,
         "PropertyNames": [
-            "FocusMaxAngle"
+            "FocusHorizontalCoefficient",
+            "FocusVerticalCoefficient",
+            "FocusMaxDistance",
+            "RotationSpeed"
         ],
         "Values": [
-            25.0
+            0.25,
+            0.15,
+            30.0,
+            0.5
         ]
     },
     {
-        "Id": 1027001,
+        "Id": 7009446,
+        "PropertyNames": [
+            "RotationSpeed"
+        ],
+        "Values": [
+            0.5
+        ]
+    },
+    {
+        "Id": 7009451,
+        "PropertyNames": [
+            "RotationSpeed"
+        ],
+        "Values": [
+            1.5
+        ]
+    },
+    {
+        "Id": 8053001,
+        "PropertyNames": [
+            "DefaultMinDistance",
+            "DefaultMaxDistance",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "DefaultHeight",
+            "FocusHeight"
+        ],
+        "Values": [
+            15.0,
+            15.0,
+            15.0,
+            75.0,
+            15.0,
+            15.0
+        ]
+    },
+    {
+        "Id": 8056001,
+        "PropertyNames": [
+            "DefaultMinDistance",
+            "DefaultMaxDistance",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "DefaultHeight",
+            "FocusHeight"
+        ],
+        "Values": [
+            1.5,
+            7.5,
+            6.5,
+            75.0,
+            0.0,
+            1.5
+        ]
+    },
+    {
+        "Id": 7008231,
+        "PropertyNames": [
+            "DollyInCoefficient",
+            "DefaultMinDistance",
+            "DefaultMaxDistance",
+            "MaxDistance",
+            "FocusMaxDistance"
+        ],
+        "Values": [
+            30.0,
+            2.0,
+            3.0,
+            3.0,
+            5.0
+        ]
+    },
+    {
+        "Id": 7008232,
+        "PropertyNames": [
+            "MaxDistance",
+            "FocusMaxDistance",
+            "FocusMinDistance",
+            "DefaultHeight",
+            "MaxHeight",
+            "FocusHeight",
+            "FocusMaxAngle",
+            "RotationSpeed"
+        ],
+        "Values": [
+            15.0,
+            20.0,
+            5.0,
+            1.0,
+            1.6,
+            1.6,
+            30.0,
+            0.0
+        ]
+    },
+    {
+        "Id": 7008234,
+        "PropertyNames": [
+            "MaxDistance",
+            "FocusMaxDistance",
+            "DefaultHeight",
+            "MaxHeight",
+            "FocusHeight",
+            "FocusMaxAngle",
+            "RotationSpeed"
+        ],
+        "Values": [
+            25.0,
+            25.0,
+            1.0,
+            1.2,
+            1.2,
+            2.5,
+            0.0
+        ]
+    },
+    {
+        "Id": 701001,
         "PropertyNames": [
             "FocusMinAngle"
         ],
@@ -90,7 +215,51 @@
         ]
     },
     {
-        "Id": 1027002,
+        "Id": 701002,
+        "PropertyNames": [
+            "MaxHeight",
+            "HeightUpCoefficient",
+            "HeightDownCoefficient"
+        ],
+        "Values": [
+            3.0,
+            7.0,
+            0.0
+        ]
+    },
+    {
+        "Id": 701003,
+        "PropertyNames": [
+            "MaxHeight",
+            "FocusMaxAngle"
+        ],
+        "Values": [
+            3.0,
+            45.0
+        ]
+    },
+    {
+        "Id": 701004,
+        "PropertyNames": [
+            "FocusMaxAngle"
+        ],
+        "Values": [
+            45.0
+        ]
+    },
+    {
+        "Id": 701005,
+        "PropertyNames": [
+            "FocusMinDistance",
+            "FocusMaxDistance"
+        ],
+        "Values": [
+            2.0,
+            4.0
+        ]
+    },
+    {
+        "Id": 701006,
         "PropertyNames": [
             "FocusMaxAngle",
             "FocusMinAngle"
@@ -101,14 +270,492 @@
         ]
     },
     {
-        "Id": 1027003,
+        "Id": 7008235,
         "PropertyNames": [
+            "FocusMinDistance",
+            "MinDistance",
+            "FocusMaxDistance",
+            "MaxDistance",
+            "FocusMinAngle",
+            "MaxHeight",
+            "FocusHeight"
+        ],
+        "Values": [
+            15.0,
+            15.0,
+            25.0,
+            25.0,
+            15.0,
+            2.5999,
+            2.5999
+        ]
+    },
+    {
+        "Id": 7011001,
+        "PropertyNames": [
+            "RotationSpeed",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "FocusHeight"
+        ],
+        "Values": [
+            2.0,
+            4.0,
+            5.0,
+            -1.0
+        ]
+    },
+    {
+        "Id": 7011002,
+        "PropertyNames": [
+            "RotationSpeed",
             "FocusMinDistance",
             "FocusMaxDistance"
         ],
         "Values": [
+            1.1,
             2.0,
             4.0
+        ]
+    },
+    {
+        "Id": 8031001,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MaxHeight",
+            "MinHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.0,
+            0.6
+        ]
+    },
+    {
+        "Id": 8031002,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MaxHeight",
+            "MinHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.5,
+            0.6
+        ]
+    },
+    {
+        "Id": 8031003,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MaxHeight",
+            "MinHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            3.0,
+            0.6
+        ]
+    },
+    {
+        "Id": 8031004,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.5,
+            2.5
+        ]
+    },
+    {
+        "Id": 8031005,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.9,
+            2.9
+        ]
+    },
+    {
+        "Id": 8031006,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.7,
+            2.7
+        ]
+    },
+    {
+        "Id": 8031007,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            3.0,
+            3.0
+        ]
+    },
+    {
+        "Id": 8031008,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.5,
+            2.5
+        ]
+    },
+    {
+        "Id": 8031009,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            2.0,
+            2.0
+        ]
+    },
+    {
+        "Id": 8031010,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            0.0,
+            0.4
+        ]
+    },
+    {
+        "Id": 8031011,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            0.0,
+            0.6
+        ]
+    },
+    {
+        "Id": 8031012,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            0.0,
+            0.8
+        ]
+    },
+    {
+        "Id": 8031013,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            8.0,
+            12.0,
+            0.0,
+            0.2
+        ]
+    },
+    {
+        "Id": 8031014,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            0.0,
+            0.4
+        ]
+    },
+    {
+        "Id": 8031015,
+        "PropertyNames": [
+            "DefaultFOV",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "MinHeight",
+            "MaxHeight"
+        ],
+        "Values": [
+            60.0,
+            6.0,
+            10.0,
+            0.0,
+            0.6
+        ]
+    },
+    {
+        "Id": 3508,
+        "PropertyNames": [
+            "DeadZoneRadius",
+            "DeadZoneHeight",
+            "DefaultMovementCoefficientXZ",
+            "DefaultMovementCoefficientY",
+            "IsUpdateCameraHeightByCenter",
+            "DefaultRotationCoefficient",
+            "DefaultResetRotationYCoe",
+            "DefaultResetAngleXCoe",
+            "HardZoneRadius",
+            "HardZoneTopHeight",
+            "HardZoneBottomHeight",
+            "DefaultDistance",
+            "DefaultMinDistance",
+            "DefaultMaxDistance",
+            "MaxDistance",
+            "FocusMinDistance",
+            "FocusMaxDistance",
+            "FocusMaxAngle",
+            "FocusHeight",
+            "HeightOffset",
+            "RecenterThreshold",
+            "DefaultFOV",
+            "MinVerticalAngle",
+            "MaxVerticalAngle",
+            "PushWithCoveredDistance",
+            "FocusMovementCoefficient",
+            "DollyOutCoefficient",
+            "DollyInCoefficient",
+            "RotationSpeed",
+            "ExpBase",
+            "BufferRadian",
+            "DefaultOffset",
+            "CharacterAdditionalWeight",
+            "KeepDistanceWhenFocus",
+            "FocusHorizontalCoefficient",
+            "FocusVerticalCoefficient",
+            "FocusMinAngle",
+            "DefaultHeight",
+            "MinHeight",
+            "MaxHeight",
+            "HeightUpCoefficient",
+            "HeightDownCoefficient",
+            "RecenterCoefficient",
+            "HorizontalDragSensitivity",
+            "VerticalDragSensitivity",
+            "MaxHorizontalDragSpeed",
+            "MaxVerticalDragSpeed",
+            "HorizontalDragAcceleration",
+            "VerticalDragAcceleration",
+            "RotationOverrideTime",
+            "ScaleSensitivity",
+            "MaxScaleSpeed",
+            "ScaleAcceleration",
+            "DefaultToFocusDuration",
+            "FocusToDefaultDuration",
+            "DefaultResetAngleTime",
+            "DeadZoneDefaultAngleY",
+            "DeadZoneDefaultAngleX",
+            "EndDragToDefaultDuration",
+            "FreeAreaWPer",
+            "FreeAreaHPer",
+            "GentleAreaWPer",
+            "GentleAreaHPer",
+            "FreeAreaMoveCoefficient",
+            "GentleAreaMoveCoefficient",
+            "DeadAreaMoveCoefficient",
+            "FocusToSimpleDuration",
+            "SimpleToFocusDuration",
+            "DefaultToSimpleDuration",
+            "SimpleToDefaultDuration",
+            "UpdateRotationByViewCenterStartTime",
+            "UpdateRotationByViewCenterStartAngle",
+            "FPRotationCoe"
+        ],
+        "Values": [
+            2.5,
+            1.7999,
+            4.0,
+            4.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            30.0,
+            30.0,
+            30.0,
+            10.0,
+            10.0,
+            10.0,
+            100.0,
+            12.5,
+            15.0,
+            87.0,
+            2.5,
+            0.0,
+            0.6999,
+            65.0,
+            -20.0,
+            40.0,
+            0.0,
+            6.0,
+            20.0,
+            3.5,
+            3.0,
+            1.7999,
+            3.14,
+            0.0,
+            0.0,
+            0.0,
+            0.6,
+            1.6,
+            0.0,
+            0.0,
+            0.1,
+            150.0,
+            6.0,
+            6.0,
+            0.8,
+            0.1,
+            0.1,
+            15.0,
+            5.0,
+            80.0,
+            80.0,
+            0.5,
+            10.0,
+            5.0,
+            30.0,
+            0.8999,
+            1.5,
+            99999.0,
+            1.0,
+            10.0,
+            0.3,
+            0.0,
+            0.0,
+            0.4,
+            0.4,
+            0.0,
+            1.0,
+            20.0,
+            0.3,
+            0.3,
+            0.0,
+            0.0,
+            1.5,
+            5.0,
+            0.0
+        ]
+    },
+    {
+        "Id": 3508001,
+        "PropertyNames": [
+            "DeadZoneRadius",
+            "DeadZoneHeight",
+            "DefaultMovementCoefficientXZ",
+            "DefaultMovementCoefficientY",
+            "IsUpdateCameraHeightByCenter",
+            "DefaultRotationCoefficient",
+            "DefaultResetRotationYCoe",
+            "DefaultResetAngleXCoe"
+        ],
+        "Values": [
+            3.5,
+            2.2,
+            3.0,
+            3.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    {
+        "Id": 3508002,
+        "PropertyNames": [
+            "DefaultHeight"
+        ],
+        "Values": [
+            -1.0452
         ]
     }
 ]

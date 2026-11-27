@@ -8,6 +8,8 @@ local CsEventSystem = CS.UnityEngine.EventSystems.EventSystem
 local CsRaycastResultList = CS.System.Collections.Generic.List(CS.UnityEngine.EventSystems.RaycastResult)
 
 local CheckInterval = 0.05
+local CameraTweenDuration = 0.5
+local CameraTweenMaskKey = "XSkyTowerCameraTween"
 
 ---@class XSkyTowerCamera : XSkyTowerIScene 通天塔摄像机
 ---@field SceneTransform UnityEngine.Transform 场景根节点
@@ -34,7 +36,6 @@ function XSkyTowerCamera:Init()
     self._WorkType = self._Model:GetEnterWorkType()
     self._PosInfo = {}
     self._RaycastResults = CsRaycastResultList()
-    self._UnscaledDeltaTime = CsTime.unscaledDeltaTime
     self:SetGameObject(XMVCA.XSkyTower:GetSceneObj())
 end
 
@@ -75,6 +76,7 @@ function XSkyTowerCamera:SetGameObject(obj)
 end
 
 function XSkyTowerCamera:Release()
+    self:StopCameraTween()
     self:ReleaseMainInput()
     XSkyTowerIScene.Release(self)
     self.Camera = nil
@@ -518,7 +520,8 @@ function XSkyTowerCamera:OnMainDrag(eventData)
     local _, deltaY = eventData:GetDelta()
     deltaY = -deltaY * self._DragDistancePerPixel
     local actualDelta = self:MoveHeight(deltaY)
-    self._LastHeightVelocity = self._UnscaledDeltaTime > 0 and actualDelta / self._UnscaledDeltaTime or 0
+    local deltaTime = CsTime.unscaledDeltaTime
+    self._LastHeightVelocity = deltaTime > 0 and actualDelta / deltaTime or 0
 end
 
 ---结束拖动，按松手速度进入惯性滑动
@@ -578,7 +581,7 @@ function XSkyTowerCamera:MoveHeightByScreenEdge(pointerScreenY, screenHeight)
     end
     ratio = CsMathf.Clamp(ratio, -1, 1)
     -- 拖动属UI交互，不应被战斗/演出的timeScale影响
-    return self:MoveHeight(ratio * self._AutoMoveSpeed * self._UnscaledDeltaTime)
+    return self:MoveHeight(ratio * self._AutoMoveSpeed * CsTime.unscaledDeltaTime)
 end
 
 --- 限制镜头只能在指定高度区间内移动，允许越出的位移取自镜头参数
@@ -636,11 +639,15 @@ function XSkyTowerCamera:UpdateInertia()
         self:ForceCheckCurFloor()
         return
     end
-    self._InertiaElapsed = self._InertiaElapsed + self._UnscaledDeltaTime
+    local deltaTime = CsTime.unscaledDeltaTime
+    if deltaTime <= 0 then
+        return
+    end
+    self._InertiaElapsed = self._InertiaElapsed + deltaTime
     local progress = CsMathf.Clamp01(self._InertiaElapsed / self._InertiaDuration)
     local speed = self._InertiaVelocity * self._InertiaSpeedCurve:Evaluate(progress)
-    local actualDelta = self:MoveHeight(speed * self._UnscaledDeltaTime)
-    local actualSpeed = self._UnscaledDeltaTime > 0 and math.abs(actualDelta / self._UnscaledDeltaTime) or 0
+    local actualDelta = self:MoveHeight(speed * deltaTime)
+    local actualSpeed = deltaTime > 0 and math.abs(actualDelta / deltaTime) or 0
     if progress >= 1 or actualSpeed <= self._InertiaStopSpeed then
         self:StopInertia()
         self:NotifyGameplayUiState()
@@ -737,21 +744,99 @@ function XSkyTowerCamera:GetEntranceFloorId()
     return self._EntranceFloorId or self._Model:GetMaxFloorId()
 end
 
+---将相机从当前位置缓动到目标世界坐标，耗时0.5秒，先快后慢；只移动位置，不切换相机
+---再次调用会取消上一次缓动；取消或相机销毁时不触发完成回调
+---@param camera Cinemachine.CinemachineVirtualCamera
+---@param onFinish function 完成回调，可为空
+---@return boolean 是否开始缓动
+function XSkyTowerCamera:TweenCameraPosition(camera, targetX, targetY, targetZ, onFinish)
+    if XTool.UObjIsNil(camera) then
+        return false
+    end
+    self:StopCameraTween()
+    local transform = camera.transform
+    local beginX, beginY, beginZ = transform:GetPosition()
+    if math.abs(beginX - targetX) < 0.01 and math.abs(beginY - targetY) < 0.01 and math.abs(beginZ - targetZ) < 0.01 then
+        transform:SetPosition(targetX, targetY, targetZ)
+        if onFinish then
+            onFinish()
+        end
+        return
+    end
+    XLuaUiManager.SetMask(true, CameraTweenMaskKey)
+    self._CameraTweenTimer = XUiHelper.Tween(CameraTweenDuration, function(progress)
+        if XTool.UObjIsNil(camera) or XTool.UObjIsNil(transform) then
+            return true
+        end
+        if progress >= 1 then
+            transform:SetPosition(targetX, targetY, targetZ)
+            return true
+        end
+        --三次缓出，接近Follow阻尼的先快后慢效果，同时保证在固定时长内结束
+        local easedProgress = 1 - (1 - progress) ^ 3
+        transform:SetPosition(
+                beginX + (targetX - beginX) * easedProgress,
+                beginY + (targetY - beginY) * easedProgress,
+                beginZ + (targetZ - beginZ) * easedProgress)
+    end, function()
+        self._CameraTweenTimer = nil
+        XLuaUiManager.SetMask(false, CameraTweenMaskKey)
+        if not XTool.UObjIsNil(camera) and not XTool.UObjIsNil(transform) and onFinish then
+            onFinish()
+        end
+    end)
+    return true
+end
+
+---中断相机位置缓动，保留当前位置，不触发完成回调
+function XSkyTowerCamera:StopCameraTween()
+    if self._CameraTweenTimer then
+        XScheduleManager.UnSchedule(self._CameraTweenTimer)
+        self._CameraTweenTimer = nil
+        XLuaUiManager.SetMask(false, CameraTweenMaskKey)
+    end
+end
+
 ---跟随舞台
-function XSkyTowerCamera:ShowDanceCamera(node)
-    self.CameraDance.Follow = node
+function XSkyTowerCamera:ShowDanceCamera(floorId)
+    local cfg = self._Model:GetSkyTowerCameraNodePos(floorId)
+    self.CameraDance.transform:SetPosition(cfg.DanceX, cfg.DanceY, cfg.DanceZ)
     self:ShowCamera(self.CameraDance)
 end
 
----跟随最新解锁的楼层
-function XSkyTowerCamera:ShowFloorCamera(node)
-    self.CameraFloor.Follow = node
+---跟随最新解锁的楼层（适用于相机切换）
+function XSkyTowerCamera:ShowFloorCamera(floorId)
+    if self.CameraFloor.gameObject.activeSelf then
+        self:PlayFloorCameraTween(floorId)
+        return
+    end
+    local cfg = self._Model:GetSkyTowerCameraNodePos(floorId)
+    self.CameraFloor.transform:SetPosition(cfg.FloorCenterX, cfg.FloorCenterY, cfg.FloorCenterZ)
     self:ShowCamera(self.CameraFloor)
 end
 
----跟随最新解锁的工作台
-function XSkyTowerCamera:ShowWorkCamera(node)
-    self.CameraWork.Follow = node
+---播放楼层镜头动画（适用于相机已经显示出来的情况）
+function XSkyTowerCamera:PlayFloorCameraTween(floorId, finishCb)
+    local cfg = self._Model:GetSkyTowerCameraNodePos(floorId)
+    self:TweenCameraPosition(self.CameraFloor, cfg.FloorCenterX, cfg.FloorCenterY, cfg.FloorCenterZ, finishCb)
+    self:ShowCamera(self.CameraFloor)
+end
+
+---跟随最新解锁的工作台（适用于相机切换）
+function XSkyTowerCamera:ShowWorkCamera(floorId, index)
+    if self.CameraWork.gameObject.activeSelf then
+        self:PlayWorkCameraTween(floorId, index)
+        return
+    end
+    local cfg = self._Model:GetSkyTowerCameraNodePos(floorId)
+    self.CameraWork.transform:SetPosition(cfg.WorkX[index], cfg.WorkY[index], cfg.WorkZ[index])
+    self:ShowCamera(self.CameraWork)
+end
+
+---播放工作台镜头动画（适用于相机已经显示出来的情况）
+function XSkyTowerCamera:PlayWorkCameraTween(floorId, index, finishCb)
+    local cfg = self._Model:GetSkyTowerCameraNodePos(floorId)
+    self:TweenCameraPosition(self.CameraWork, cfg.WorkX[index], cfg.WorkY[index], cfg.WorkZ[index], finishCb)
     self:ShowCamera(self.CameraWork)
 end
 

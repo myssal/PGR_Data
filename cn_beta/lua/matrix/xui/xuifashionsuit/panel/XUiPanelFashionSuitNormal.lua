@@ -3,7 +3,7 @@
 ---@field _Control XFashionSuitControl
 local XUiPanelFashionSuitNormal = XClass(XUiNode, "XUiPanelFashionSuitNormal")
 
-function XUiPanelFashionSuitNormal:OnStart(suitId)
+function XUiPanelFashionSuitNormal:OnStart(suitId, fashionId)
     ---@type XUiGridCommon[]
     self._RewardGrids = {}
     self._Dots = {}
@@ -12,6 +12,10 @@ function XUiPanelFashionSuitNormal:OnStart(suitId)
     self._SelectIndex = 0
     self._OldSuit = false
     self:SetSuitId(suitId)
+    local selectIndex = table.indexof(self._FashionIds, fashionId)
+    if selectIndex then
+        self._SelectIndex = selectIndex - 1
+    end
 
     self:ClearFashionGrids()
     if not self._OldSuit and self._UiConfig then
@@ -134,7 +138,7 @@ function XUiPanelFashionSuitNormal:ShowDynamicTable()
         end, false
         )
 
-        self:UpdateFashionSelect(1)
+        self:UpdateFashionSelect(self._SelectIndex + 1)
     else
         self.GridFashion.gameObject:SetActiveEx(false)
         self.PanelDot.gameObject:SetActiveEx(false)

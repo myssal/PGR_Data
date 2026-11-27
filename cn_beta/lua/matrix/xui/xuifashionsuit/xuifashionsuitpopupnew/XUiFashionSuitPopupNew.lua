@@ -90,7 +90,25 @@ function XUiFashionSuitPopupNew:Refresh(lastIndex)
 end
 
 function XUiFashionSuitPopupNew:OnBtnPicClick(eventData)
-    XMVCA.XShop:OpenFashionDetailUi(self._ShowFashionId, nil)
+    local suitId = XMVCA.XFashionSuit:GetFashionSuitId(self._ShowFashionId)
+    local suitConfig = self._Control:GetFashionSuitById(suitId)
+    local cardList = {}
+    for _, fashionId in ipairs(suitConfig.FashionIds) do
+        table.insert(cardList, {
+            FashionId = fashionId,
+            IsWeaponFashion = false,
+            SuitId = suitId,
+        })
+    end
+    local fashionCardListData = {
+        SourceType = XEnumConst.FashionSuit.CardListSourceType.Wardrobe,
+        CardList = cardList,
+    }
+    XMVCA.XShop:OpenFashionDetailUi(self._ShowFashionId, nil, {
+        suitId = suitId,
+        skipType = XEnumConst.FashionSuit.SkipType.SuitMain,
+        fashionCardListData = fashionCardListData,
+    })
 end
 
 function XUiFashionSuitPopupNew:OnBtnNextClick(eventData)

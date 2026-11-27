@@ -27,6 +27,10 @@ function XBigWorldTeachControl:GetTeachContentImageByTeachContentId(teachContent
     return self._Model:GetBigWorldHelpCourseDetailImageById(teachContentId)
 end
 
+function XBigWorldTeachControl:GetTeachContentVideoIdByTeachContentId(teachContentId)
+    return self._Model:GetBigWorldHelpCourseDetailVideoIdById(teachContentId)
+end
+
 ---@return XTableBigWorldHelpCourseGroup[]
 function XBigWorldTeachControl:GetTeachGroupConfigs()
     return self._Model:GetBigWorldHelpCourseGroupConfigs()
@@ -71,7 +75,8 @@ function XBigWorldTeachControl:GetUnlockTeachsByGroupId(groupId)
     if groupId ~= self._LastGroupId then
         if not XTool.IsTableEmpty(teachs) then
             for _, teach in pairs(teachs) do
-                if self:CheckTeachIsUnlock(teach.Id) and not self:CheckTeachIsHide(teach.Id) then
+                if self:CheckTeachIsUnlock(teach.Id) and not self:CheckTeachIsHide(teach.Id)
+                        and self:GetAgency():CheckHelpCourseCanViewInCurrentWorld(teach.Id) then
                     table.insert(result, teach)
                 end
             end
@@ -80,7 +85,8 @@ function XBigWorldTeachControl:GetUnlockTeachsByGroupId(groupId)
         teachs = self._Model:GetTeachLatestList()
 
         for _, teach in pairs(teachs) do
-            if self:CheckTeachIsUnlock(teach.Id) and not self:CheckTeachIsHide(teach.Id) then
+            if self:CheckTeachIsUnlock(teach.Id) and not self:CheckTeachIsHide(teach.Id)
+                    and self:GetAgency():CheckHelpCourseCanViewInCurrentWorld(teach.Id) then
                 local config = self._Model:GetBigWorldHelpCourseConfigById(teach.Id)
 
                 table.insert(result, config)
@@ -141,6 +147,12 @@ function XBigWorldTeachControl:CheckTeachContentIsVideo(teachContentId)
     return string.IsNilOrEmpty(image)
 end
 
+function XBigWorldTeachControl:CheckTeachContentHasVideo(teachContentId)
+    local videoId = self:GetTeachContentVideoIdByTeachContentId(teachContentId)
+
+    return XTool.IsNumberValid(videoId)
+end
+
 function XBigWorldTeachControl:CheckTeachPriority(teachAConfig, teachBConfig)
     if teachAConfig.Priority == teachBConfig.Priority then
         return teachAConfig.Id > teachBConfig.Id
@@ -188,7 +200,9 @@ function XBigWorldTeachControl:SearchTeach(searchKey)
     local teachs = self._Model:GetBigWorldHelpCourseConfigs()
 
     for _, teach in pairs(teachs) do
-        if not self:CheckTeachIsHide(teach.Id) and self:CheckTeachIsUnlock(teach.Id) and string.find(teach.Name, searchKey, 1, false) then
+        if not self:CheckTeachIsHide(teach.Id) and self:CheckTeachIsUnlock(teach.Id)
+                and self:GetAgency():CheckHelpCourseCanViewInCurrentWorld(teach.Id)
+                and string.find(teach.Name, searchKey, 1, false) then
             table.insert(result, teach)
         end
     end

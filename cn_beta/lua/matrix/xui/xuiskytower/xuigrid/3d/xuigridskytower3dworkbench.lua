@@ -16,29 +16,47 @@ local XUiGridSkyTower3DWorkBench = XClass(XUiGridSkyTower3DBase, "XUiGridSkyTowe
 
 function XUiGridSkyTower3DWorkBench:InitUi()
     self.BubbleSkillTip.gameObject:SetActiveEx(false)
+    self.ImgSpeedIcon:SetRawImage(self._Control:GetItemIcon(self._Control:GetIntConfigValue("SpeedUpItemId")))
+    self.TagSpeedIcon.gameObject:SetActiveEx(false)
+    self.RImgIconCopy.gameObject:SetActiveEx(false)
+    self.RedPoint.gameObject:SetActiveEx(false)
+    self._AccelerateHintVisible = false
 end
 
 function XUiGridSkyTower3DWorkBench:InitCb()
     self.BtnClick:AddEventListener(handler(self, self.OnBtnClick))
+    if self.BtnBubbleClick then
+        self.BtnBubbleClick:AddEventListener(handler(self, self.OnBtnBubbleClick))
+    end
 end
 
 function XUiGridSkyTower3DWorkBench:OnEnable()
+    self._RefreshEnabled = true
     self:AddEventListener()
+    self:ResetFinishAnimation()
     -- 隐藏期间数据可能已经变化，重新开启时补一次刷新
     self:OnRefresh()
+    self:OnCharacterChange()
 end
 
 function XUiGridSkyTower3DWorkBench:OnDisable()
+    self._RefreshEnabled = false
+    self:CancelRefresh()
     self:RemoveEventListener()
+    self:ResetFinishAnimation()
 end
 
 function XUiGridSkyTower3DWorkBench:OnDestroy()
+    self._RefreshEnabled = false
+    self:CancelRefresh()
     self:RemoveEventListener()
     self:ReleaseDraggable()
 end
 
 -- 进对象池前清理：Grid会被复用到其他工位
 function XUiGridSkyTower3DWorkBench:OnRecycle()
+    self._RefreshEnabled = false
+    self:CancelRefresh()
     self:ResetDraggable()
     self.BubbleSkillTip.gameObject:SetActiveEx(false)
     self:Hide()
@@ -63,23 +81,75 @@ function XUiGridSkyTower3DWorkBench:RemoveEventListener()
     XEventManager.RemoveEventListener(XEventId.EVENT_SKY_TOWER_DATA_CHANGE, self.OnCharacterChange, self)
 end
 
----工位数据变化
+-- 工位数据变化
 ---@param floorId number 变化的楼层
 ---@param index number 变化的工位下标，为空表示整层工位都变化了
 function XUiGridSkyTower3DWorkBench:OnWorkPosChange(floorId, index)
-    if floorId == self.FloorId and (not XTool.IsNumberValid(index) or index == self.Index) then
-        self:OnRefresh()
-    else
-        -- 光环的目标工位变化时，发出方的失效气泡也要同步刷新
-        self:RefreshSkillTip()
-    end
-    self:RefreshRedPoint()
+    local isSelfWorkPos = floorId == self.FloorId and (not XTool.IsNumberValid(index) or index == self.Index)
+    -- 跨层目标变化仍需更新光环发出方的气泡，只合并执行，不过滤通知
+    self:RequestRefresh(isSelfWorkPos, not isSelfWorkPos)
 end
 
----角色数据变化
+-- 角色数据变化
 function XUiGridSkyTower3DWorkBench:OnCharacterChange()
-    self:RefreshSkillTip()
-    self:RefreshRedPoint()
+    self:RequestRefresh(false, true)
+end
+
+-- 合并同批通知，红点随每次任务刷新，内容和技能按需刷新
+---@param refreshWork boolean
+---@param refreshSkill boolean
+function XUiGridSkyTower3DWorkBench:RequestRefresh(refreshWork, refreshSkill)
+    if not self._RefreshEnabled or self._IsSwapWaiting then
+        return
+    end
+    if not XTool.IsNumberValid(self.FloorId) or not XTool.IsNumberValid(self.Index) then
+        return
+    end
+    self._WorkRefreshDirty = self._WorkRefreshDirty or refreshWork
+    self._SkillRefreshDirty = self._SkillRefreshDirty or refreshSkill
+    if self._RefreshTimer then
+        return
+    end
+    self._RefreshCb = self._RefreshCb or handler(self, self.OnDeferredRefresh)
+    self._RefreshTimer = XScheduleManager.ScheduleNextFrame(self._RefreshCb)
+end
+
+function XUiGridSkyTower3DWorkBench:OnDeferredRefresh(timerId)
+    -- 回收复用后，旧任务不能消费新工位的刷新标记
+    if timerId ~= self._RefreshTimer then
+        return
+    end
+    if not self._RefreshEnabled or self._IsSwapWaiting or XTool.UObjIsNil(self.GameObject) then
+        self:CancelRefresh()
+        return
+    end
+    local refreshWork, refreshSkill = self._WorkRefreshDirty, self._SkillRefreshDirty
+    self._RefreshTimer = nil
+    self._WorkRefreshDirty = false
+    self._SkillRefreshDirty = false
+    -- 先消费标记，刷新过程中产生的新通知留给下一次任务
+    if refreshWork then
+        self:OnRefresh()
+    end
+    if refreshSkill then
+        self:RefreshSkillTip()
+    end
+end
+
+function XUiGridSkyTower3DWorkBench:CancelRefresh()
+    if self._RefreshTimer then
+        XScheduleManager.UnSchedule(self._RefreshTimer)
+        self._RefreshTimer = nil
+    end
+    self._WorkRefreshDirty = false
+    self._SkillRefreshDirty = false
+end
+
+-- 重新显示或绑定工位只同步当前进度，不续播旧工位的产出动画
+function XUiGridSkyTower3DWorkBench:ResetFinishAnimation()
+    self._LastCountDown = nil
+    self:StopAnimation("Finish", false, true)
+    self.RImgIconCopy.gameObject:SetActiveEx(false)
 end
 
 -- 刷新工作台显示
@@ -92,10 +162,12 @@ function XUiGridSkyTower3DWorkBench:OnRefresh(floorId, index)
     end
     -- 允许无参调用，走上一次缓存的工位坐标
     if XTool.IsNumberValid(floorId) and XTool.IsNumberValid(index) then
+        self:CancelRefresh()
+        self:ResetFinishAnimation()
         self.FloorId = floorId
         self.Index = index
-        -- 首次显示和对象池复用时补刷红点，每帧无参刷新不重复检查
-        self:RefreshRedPoint()
+        -- 显式绑定立即补齐显示，不带入旧工位的待刷新任务
+        self:RefreshSkillTip()
     end
     if not XTool.IsNumberValid(self.FloorId) or not XTool.IsNumberValid(self.Index) then
         return
@@ -130,7 +202,7 @@ function XUiGridSkyTower3DWorkBench:OnGlobalUpdate(state)
     local floorId, index = self.FloorId, self.Index
     --主动停工仍保留角色、产品和停工图标；详情页是否可加速另按IsRunning判断
     local hasWork = state ~= XMVCA.XSkyTower.WorkState.Free
-    local isWorking = self._Control:IsWorking(floorId, index)
+    local isWorking = state == XMVCA.XSkyTower.WorkState.Working
     local isPause = state == XMVCA.XSkyTower.WorkState.Pause
     local isLimitWork = self._Control:IsLimitWork(floorId, index)
     local qualityIcon
@@ -145,25 +217,44 @@ function XUiGridSkyTower3DWorkBench:OnGlobalUpdate(state)
     self.ImgStop.gameObject:SetActiveEx(isPause)
     self.RImgIcon.gameObject:SetActiveEx(hasWork)
     self.ImgTagIcon.gameObject:SetActiveEx(not hasWork and isLimitWork)
+    local showAccelerateHint = isWorking and not self._IsDragClone and self._Control:IsPerformAccelerateHint(floorId, index)
+    if self._AccelerateHintVisible ~= showAccelerateHint then
+        self._AccelerateHintVisible = showAccelerateHint
+        self.TagSpeedIcon.gameObject:SetActiveEx(showAccelerateHint)
+    end
 
     if hasWork then
         local icon = self._Control:GetWorkPosProductIcon(floorId, index)
         self.RImgIcon:SetRawImage(icon)
-        local txt = isPause and XUiHelper.GetText("GoldenMinerStopTipsTitle") or XUiHelper.GetTime(self._Control:GetCountDown(floorId, index), XUiHelper.TimeFormatType.MINUTE_SECOND)
+        local countDown = self._Control:GetCountDown(floorId, index)
+        local txt = isPause and XUiHelper.GetText("GoldenMinerStopTipsTitle") or XUiHelper.GetTime(countDown, XUiHelper.TimeFormatType.MINUTE_SECOND)
         self.TxtCount.text = txt
+        -- 只播放持续显示期间观察到的倒计时归零，首次同步到0不代表新产出
+        if isWorking and countDown == 0 and self._LastCountDown and self._LastCountDown > 0 then
+            self.RImgIconCopy.gameObject:SetActiveEx(true)
+            self.RImgIconCopy:SetRawImage(icon)
+            self:PlayAnimation("Finish", function()
+                self.RImgIconCopy.gameObject:SetActiveEx(false)
+            end)
+        end
+        self._LastCountDown = isWorking and countDown or nil
         local productId = self._Control:GetProductId(floorId, index)
         local workType = self._Control:GetWorkType(floorId, index)
         qualityIcon = self._Control:GetProductQualityIcon(workType, productId, true)
         local workTypeIcon = self._Control:GetClientConfigValue("WorkTypeIcon", workType)
         self.ImgTagIcon1:SetSprite(workTypeIcon)
         self.ImgTagIcon2:SetSprite(workTypeIcon)
+        local productType = self._Control:GetProductTypeByWorkType(workType)
+        self.ImgSelect.gameObject:SetActiveEx(self._Control:IsHighLightProduct(productType, productId))
     else
+        self._LastCountDown = nil
         if isLimitWork then
             --限定工位为空时，显示该指定工作的Icon，不显示加号
             local workType = self._Control:GetFloorAppointWorkByIndex(floorId, index)
             self.ImgTagIcon:SetSprite(self._Control:GetClientConfigValue("WorkTypeIcon", workType))
         end
         qualityIcon = self._Control:GetCommonQualityIcon(true)
+        self.ImgSelect.gameObject:SetActiveEx(false)
     end
     if isWorking then
         local progress = self._Control:GetWorkProgress(floorId, index)
@@ -184,15 +275,14 @@ function XUiGridSkyTower3DWorkBench:OnBtnClick()
     XLuaUiManager.Open("UiSkyTowerWork", workType, self.Index, self.FloorId)
 end
 
-function XUiGridSkyTower3DWorkBench:RefreshRedPoint()
-    -- 克隆体只是跟手的一份表现，不参与红点
-    if self._IsDragClone or XTool.UObjIsNil(self.RedPoint) then
+function XUiGridSkyTower3DWorkBench:OnBtnBubbleClick()
+    if self._DragHost and self._DragHost:IsWorkPosSwapPending() then
         return
     end
     if not XTool.IsNumberValid(self.FloorId) or not XTool.IsNumberValid(self.Index) then
         return
     end
-    self.RedPoint.gameObject:SetActiveEx(self._Control:CheckWorkBenchRedPoint(self.Index, self.FloorId))
+    XMVCA.XSkyTower:TipMsg(self._Control:GetClientConfigValue("CharacterSkillsNotActivated"))
 end
 
 --region 拖动换位
@@ -219,6 +309,10 @@ function XUiGridSkyTower3DWorkBench:InitDraggable(host)
         -- 3D工位每帧被重定位，故用Direct
         Mode = XEnumConst.CommonDrag.TriggerMode.Direct,
         CanDrag = function()
+            -- 引导期间禁止拖动
+            if XDataCenter.GuideManager.CheckIsInGuide() then
+                return false
+            end
             return self:CanDrag()
         end,
         GetPayload = function()
@@ -322,6 +416,9 @@ end
 
 function XUiGridSkyTower3DWorkBench:SetSwapWaiting(isWaiting)
     self._IsSwapWaiting = isWaiting
+    if isWaiting then
+        self:CancelRefresh()
+    end
 end
 
 -- 悬浮在本工位且可放入时的高亮

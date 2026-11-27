@@ -1,6 +1,6 @@
-local _, COLOR_TXT_RED = CS.UnityEngine.ColorUtility.TryParseHtmlString("#F67C7C")
-local _, COLOR_TXT_BLUE = CS.UnityEngine.ColorUtility.TryParseHtmlString("#83CCFF")
-local _, COLOR_TXT_GREY = CS.UnityEngine.ColorUtility.TryParseHtmlString("#737373")
+local _, COLOR_TXT_RED = CS.UnityEngine.ColorUtility.TryParseHtmlString("#ff3535")
+local _, COLOR_TXT_BLUE = CS.UnityEngine.ColorUtility.TryParseHtmlString("#0096ff")
+local _, COLOR_TXT_GREY = CS.UnityEngine.ColorUtility.TryParseHtmlString("#414141")
 
 -- ======== AUTO FIELDS BEGIN ========
 ---@class XUiReformBalanceBubbleDetail : XUiNode

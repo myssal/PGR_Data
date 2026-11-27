@@ -48,3 +48,15 @@ end
 function XStack:Peek()
     return self.__Container[self.__EndIndex]
 end
+
+--- 移除指定位置的元素(1为栈底)，上方元素依次下移
+function XStack:RemoveAt(index)
+    if not index or index < 1 or index > self.__EndIndex then
+        return
+    end
+
+    local element = table.remove(self.__Container, index)
+    self.__EndIndex = self.__EndIndex - 1
+
+    return element
+end

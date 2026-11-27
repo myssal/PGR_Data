@@ -3,19 +3,19 @@
         "Name": "Walk",
         "Layer": "BaseLayer",
         "SpeedParameter": -895785005,
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Lifu_Walk_Loop.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Lifu_Walk.anim"
     },
     {
         "Name": "WalkStart",
         "Layer": "BaseLayer",
         "SpeedParameter": -895785005,
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Lifu_Walk_Start.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/WalkStart.anim"
     },
     {
         "Name": "WalkEnd",
         "Layer": "BaseLayer",
         "SpeedParameter": -895785005,
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Lifu_Walk_End.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/WalkEnd.anim"
     },
     {
         "Name": "RunStart",
@@ -157,6 +157,16 @@
         "Name": "Stand1",
         "Layer": "BaseLayer",
         "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Stand2.anim"
+    },
+    {
+        "Name": "Death",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Death.anim"
+    },
+    {
+        "Name": "Stun",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Stun.anim"
     },
     {
         "Name": "Turn90L",
@@ -383,9 +393,9 @@
         "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Stand_09_End.anim"
     },
     {
-        "Name": "Drama_ClassroomSit_Start",
+        "Name": "Drama_ClassroomSit_End",
         "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_ClassroomSit_Start.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_ClassroomSit_End.anim"
     },
     {
         "Name": "Drama_ClassroomSit_Loop",
@@ -393,24 +403,14 @@
         "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_ClassroomSit_Loop.anim"
     },
     {
-        "Name": "Drama_ClassroomSit_End",
+        "Name": "Drama_ClassroomSit_Start",
         "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_ClassroomSit_End.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_ClassroomSit_Start.anim"
     },
     {
-        "Name": "Drama_HandsBehind_Start",
+        "Name": "Drama_Sleep_01_End",
         "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_HandsBehind_Start.anim"
-    },
-    {
-        "Name": "Drama_HandsBehind_Loop",
-        "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_HandsBehind_Loop.anim"
-    },
-    {
-        "Name": "Drama_HandsBehind_End",
-        "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_HandsBehind_End.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Sleep_01_End.anim"
     },
     {
         "Name": "Drama_Sleep_01_Loop",
@@ -423,29 +423,9 @@
         "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Sleep_01_Start.anim"
     },
     {
-        "Name": "Drama_Sleep_01_End",
+        "Name": "Drama_Snuggle2_End",
         "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Sleep_01_End.anim"
-    },
-    {
-        "Name": "Drama_Snuggle_Start",
-        "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle_Start.anim"
-    },
-    {
-        "Name": "Drama_Snuggle_Loop",
-        "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle_Loop.anim"
-    },
-    {
-        "Name": "Drama_Snuggle_End",
-        "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle_End.anim"
-    },
-    {
-        "Name": "Drama_Snuggle2_Start",
-        "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle2_Start.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle2_End.anim"
     },
     {
         "Name": "Drama_Snuggle2_Loop",
@@ -453,13 +433,28 @@
         "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle2_Loop.anim"
     },
     {
-        "Name": "Drama_Snuggle2_End",
+        "Name": "Drama_Snuggle2_Start",
         "Layer": "BaseLayer",
-        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle2_End.anim"
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle2_Start.anim"
     },
     {
         "Name": "Drama_Snuggle3",
         "Layer": "BaseLayer",
         "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle3.anim"
+    },
+    {
+        "Name": "Drama_Snuggle_End",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle_End.anim"
+    },
+    {
+        "Name": "Drama_Snuggle_Loop",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle_Loop.anim"
+    },
+    {
+        "Name": "Drama_Snuggle_Start",
+        "Layer": "BaseLayer",
+        "AnimationMotionClip": "Assets/Product/Role/DlcAnimation/BigWorld/Common/R5LifuMdCommonSG/R5LifuMdCommonSG/CommonLayer/Drama_Snuggle_Start.anim"
     }
 ]

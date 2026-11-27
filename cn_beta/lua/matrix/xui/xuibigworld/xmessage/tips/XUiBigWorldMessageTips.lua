@@ -131,7 +131,7 @@ function XUiBigWorldMessageTips:_AutoOpenMessage()
         end
 
         self._IsOpenedSingle = true
-        self:InsertQueueBeforeClose("UiBigWorldPopupMessageSingle", messageData.MessageId, self._SequentialId)
+        self:InsertQueueBeforeClose(XMVCA.XBigWorldMessage:GetUiName("UiBigWorldPopupMessageSingle"), messageData.MessageId, self._SequentialId)
     else
         self:Close()
     end

@@ -39,7 +39,14 @@ function XBigWorldAlbumControl:CaptureTextureNow(callback)
 end
 
 function XBigWorldAlbumControl:CaptureTexture(...)
-    XMVCA.XBigWorldUI:Open("UiBigWorldPhotographPopupPhoto", ...)
+    --拍照结果弹窗按当前世界归属路由 UI 名(空花旧名/主线迁移名), prefab 差异走 Ui.tab
+    local uiName
+    if XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDataBelongType() == XEnumConst.BWDataBelong.MainLine then
+        uiName = "UiMainLineBWPhotographPopupPhoto"
+    else
+        uiName = "UiBigWorldPhotographPopupPhoto"
+    end
+    XMVCA.XBigWorldUI:Open(uiName, ...)
 end
 
 function XBigWorldAlbumControl:GetCaptureTexture()
@@ -56,23 +63,36 @@ end
 
 function XBigWorldAlbumControl:GetPhotoTexture(photoData, isSmall)
     if not photoData then return end
-    return CS.XTool.GetPhotoImage(XPlayer.Id, photoData.Id, photoData.CheckSalt, isSmall or false)
+    return XMVCA.XBigWorldAlbum:GetPhotoTexture(photoData, isSmall)
 end
 
 --region 协议
 
 -- 大世界相册删除相片请求
 function XBigWorldAlbumControl:BigWorldAlbumDeletePhotoRequest(PhotoIds, cb)
+    --发起时锁定归属：回包清理缓存与数据都按该归属处理，请求期间切世界不受影响
+    local belongType = XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDataBelongType()
+    local rpc = XMVCA.XBigWorldAlbum:GetAlbumRpc(belongType)
     XNetwork.Call(
-        "BigWorldAlbumDeletePhotoRequest",
+        rpc.DeletePhotoRequest,
         { PhotoIds = PhotoIds, },
         function(res)
             if res.Code ~= XCode.Success then
                 XUiManager.TipCode(res.Code)
                 return
             end
-            CS.XTool.ClearPhotoImageByIds(XPlayer.Id, PhotoIds)
-            self._Model:DeletePhotoDatas(PhotoIds)
+            local photoDatas = self._Model:GetPhotoDatasByBelong(belongType) or {}
+            local cacheIdList = {}
+            for i = 1, #PhotoIds do
+                for j = 1, #photoDatas do
+                    if photoDatas[j].Id == PhotoIds[i] then
+                        table.insert(cacheIdList, XMVCA.XBigWorldAlbum:GetPhotoCacheId(photoDatas[j], belongType))
+                        break
+                    end
+                end
+            end
+            CS.XTool.ClearPhotoImageByIds(XPlayer.Id, cacheIdList)
+            self._Model:DeletePhotoDatasByBelong(PhotoIds, belongType)
             -- 刷新数据
             if cb then cb() end
         end
@@ -81,8 +101,11 @@ end
 
 -- 大世界相册更新相片请求
 function XBigWorldAlbumControl:BigWorldAlbumUpdatePhotoRequest(PhotoId, Remark, cb)
+    --发起时锁定归属：回包写备注按该归属选桶，请求期间切世界不受影响
+    local belongType = XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDataBelongType()
+    local rpc = XMVCA.XBigWorldAlbum:GetAlbumRpc(belongType)
     XNetwork.Call(
-        "BigWorldAlbumUpdatePhotoRequest",
+        rpc.UpdatePhotoRequest,
         { PhotoId = PhotoId, Remark = Remark, },
         function(res)
             if res.Code ~= XCode.Success then
@@ -90,7 +113,7 @@ function XBigWorldAlbumControl:BigWorldAlbumUpdatePhotoRequest(PhotoId, Remark, 
                 return
             end
             XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("SG_P_SaveSucess"))
-            self._Model:UpdatePhotoDatas(PhotoId, Remark)
+            self._Model:UpdatePhotoDatasByBelong(PhotoId, Remark, belongType)
             -- 刷新数据
             if cb then cb() end
         end
@@ -168,11 +191,14 @@ function XBigWorldAlbumControl:SetDefaultFirstPerson(isFirstPerson)
 end
 
 function XBigWorldAlbumControl:ModifySelectPhotoIndex(index)
+    -- 相册数据未拉取（nil）时安全返回：不抛错不改选中索引（空花/主线共用，数据非空时行为不变）
+    local photoDatas = self._Model:GetPhotoDatas()
+    if not photoDatas then return end
     self._SelectPhotoIndex = self._SelectPhotoIndex + index
-    if self._SelectPhotoIndex > #self._Model:GetPhotoDatas() then
+    if self._SelectPhotoIndex > #photoDatas then
         self._SelectPhotoIndex = 1
     elseif self._SelectPhotoIndex < 1 then
-        self._SelectPhotoIndex = #self._Model:GetPhotoDatas()
+        self._SelectPhotoIndex = #photoDatas
     end
 end
 
@@ -182,8 +208,10 @@ function XBigWorldAlbumControl:ModifyRemark(newName, cb)
         return
     end
     local photoIndex = self:GetSelectPhotoIndex()
+    -- 相册数据为空/无选中照片时无从重命名，安全早退
     local photoDatas = self:GetPhotoDatas()
-    local photoData = photoDatas[photoIndex]
+    local photoData = photoDatas and photoDatas[photoIndex]
+    if not photoData then return end
     self:BigWorldAlbumUpdatePhotoRequest(photoData.Id, newName, cb)
 end
 

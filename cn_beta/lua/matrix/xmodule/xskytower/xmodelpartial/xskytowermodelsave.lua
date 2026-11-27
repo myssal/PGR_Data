@@ -12,6 +12,10 @@ function XSkyTowerModel:GetActivityVersion()
     return self._ActivityId
 end
 
+function XSkyTowerModel:ClearSaveData()
+    self._EntranceTime = nil
+end
+
 --region 首次进入活动
 --- 是否首次进入活动
 ---@return boolean
@@ -85,7 +89,7 @@ function XSkyTowerModel:GetEntranceTime()
     return self._EntranceTime
 end
 
---更新点击开始游戏的时间
+--在点击开始游戏和离开玩法时 记录下服务端时间
 function XSkyTowerModel:UpdateEntranceTime()
     self._EntranceTime = XTime.GetServerNowTimestamp()
     self._SaveUtil:SaveDataByBlockKey(SAVE_KEY_ACTIVITY, "EntranceTime", self._EntranceTime)

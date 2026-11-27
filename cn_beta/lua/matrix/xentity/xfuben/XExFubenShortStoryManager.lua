@@ -1,10 +1,11 @@
 local XChapterViewModel = require("XEntity/XFuben/XChapterViewModel")
 local XExFubenBaseManager = require("XEntity/XFuben/XExFubenBaseManager")
+local XExFubenMainLineCompat = require("XEntity/XFuben/XExFubenMainLineCompat")
 -- 浮点纪实
 local XExFubenShortStoryManager = XClass(XExFubenBaseManager, "XExFubenShortStoryManager")
 
 function XExFubenShortStoryManager:ExOpenChapterUi(viewModel)
-    if not XMVCA.XSubPackage:CheckSubpackage(self:ExGetFunctionNameType(), viewModel:GetId()) then
+    if not XMVCA.XSubPackage:CheckSubpackage(self:ExGetFunctionNameType(), viewModel:GetChapterConfigId()) then
         return
     end
 
@@ -39,6 +40,9 @@ end
 
 function XExFubenShortStoryManager:ExOpenChapterUiByStageId(stageId)
     local chapterMainId, chapterId = XFubenShortStoryChapterConfigs.GetStageMainId(stageId)
+    if not XMVCA.XSubPackage:CheckSubpackage(self:ExGetFunctionNameType(), chapterMainId) then
+        return
+    end
     local hideDiffTog = XDataCenter.ShortStoryChapterManager.IsHaveHardDifficult(chapterMainId)
     XLuaUiManager.Open("UiFubenMainLineChapterDP", chapterId, nil, not hideDiffTog)
 end
@@ -54,22 +58,12 @@ function XExFubenShortStoryManager:ExCheckIsShowRedPoint()
             return true
         end
     end
-    for _, viewModel in ipairs(self:ExGetChapterViewModels(XMVCA.XFuben.DifficultHard)) do
-        if viewModel:CheckHasRedPoint() then
-            return true
-        end
-    end
     return false
 end
 
 -- 检查是否有限时开放标志
 function XExFubenShortStoryManager:ExCheckHasTimeLimitTag()
     for _, viewModel in ipairs(self:ExGetChapterViewModels(XMVCA.XFuben.DifficultNormal)) do
-        if viewModel:CheckHasTimeLimitTag() then
-            return true
-        end
-    end
-    for _, viewModel in ipairs(self:ExGetChapterViewModels(XMVCA.XFuben.DifficultHard)) do
         if viewModel:CheckHasTimeLimitTag() then
             return true
         end
@@ -95,17 +89,11 @@ function XExFubenShortStoryManager:ExGetChapterViewModels(difficulty)
         table.insert(self.__ChapterViewModelDic[difficulty], viewModel)
     end
 
-    -- 2.11新浮点纪实章节
-    local storyType = XEnumConst.MAINLINE2.STORY_TYPE.SHORT_STORY
-    local groupId = XEnumConst.MAINLINE2.SHORT_STORY_GROUP_ID
-    local mainLine2Agency = XMVCA:GetAgency(ModuleId.XMainLine2)
-    local mainCfgs = mainLine2Agency:GetMainCfgsByStoryTypeGroupId(storyType, groupId)
-    if mainCfgs and #mainCfgs > 0 then
-        table.sort(mainCfgs, function(a, b) return a.OrderId < b.OrderId end)
-        for _, config in ipairs(mainCfgs) do
-            local viewModel = mainLine2Agency:GetMain(config.Id)
-            table.insert(self.__ChapterViewModelDic[difficulty], viewModel)
-        end
+    -- MainLine2 与 MainLineBW 的浮点纪实配置由兼容层统一聚合和路由。
+    local additionalConfigs = XExFubenMainLineCompat.GetAdditionalShortStoryConfigs()
+    for _, config in ipairs(additionalConfigs) do
+        local viewModel = XExFubenMainLineCompat.GetChapterViewModel(config.Id, difficulty)
+        table.insert(self.__ChapterViewModelDic[difficulty], viewModel)
     end
 
     return self:_UnShowViewModelFilter(self.__ChapterViewModelDic[difficulty])
@@ -115,7 +103,7 @@ function XExFubenShortStoryManager:_UnShowViewModelFilter(viewModelDict)
     local result = {}
 
     if not XTool.IsTableEmpty(viewModelDict) then
-        for i, viewModel in pairs(viewModelDict) do
+        for _, viewModel in ipairs(viewModelDict) do
             if viewModel.Config then
                 if not XTool.IsNumberValidEx(viewModel.Config.ShowCondition) or XConditionManager.CheckCondition(viewModel.Config.ShowCondition) then
                     table.insert(result, viewModel)
@@ -130,7 +118,8 @@ function XExFubenShortStoryManager:_UnShowViewModelFilter(viewModelDict)
 end
 
 function XExFubenShortStoryManager:ExCheckHasOtherDifficulty()
-    return true
+    -- 旧浮点纪实已不再配置其他难度，新主线体系由各自的 ViewModel 汇总状态。
+    return false
 end
 
 -- 注意：这是旧的接口，2.11后新做的不适用，请使用ExGetChapterViewModelById
@@ -174,7 +163,7 @@ function XExFubenShortStoryManager:GetChapterViewModel(id, difficulty)
                 return XDataCenter.FubenZhouMuManager.GetZhouMuNumber(zhouMuId)
             end,
             GetIsLocked = function(proxy)
-                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetId()) then
+                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetChapterConfigId()) then
                     return true
                 end
 
@@ -190,7 +179,7 @@ function XExFubenShortStoryManager:GetChapterViewModel(id, difficulty)
                 return result
             end,
             GetLockTip = function(proxy)
-                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetId()) then
+                if not XMVCA.XSubPackage:CheckSubpackageDownloadByFunctionType(self:ExGetFunctionNameType(), proxy:GetChapterConfigId()) then
                     return XUiHelper.GetText("NecessaryResourcesNotDownloaded")
                 end
 
@@ -227,6 +216,9 @@ function XExFubenShortStoryManager:GetChapterViewModel(id, difficulty)
             ExtralName = XFubenShortStoryChapterConfigs.GetStageTitleByChapterId(subChapterId),
             Name = XFubenShortStoryChapterConfigs.GetChapterEnById(chapterMainId),
             Icon = XFubenShortStoryChapterConfigs.GetIconById(chapterMainId),
+            ExtralData = {
+                MainId = chapterMainId,
+            },
             FirstStage = XDataCenter.ShortStoryChapterManager.GetFirstStageByChapterId(subChapterId),
             ActivityCondition = XFubenShortStoryChapterConfigs.GetActivityConditionByChapterId(subChapterId),
             ShowCondition = XFubenShortStoryChapterConfigs.GetChapterShowCondition(chapterMainId),
@@ -272,12 +264,6 @@ end
 
 -- 获取章节的ViewModel
 function XExFubenShortStoryManager:ExGetChapterViewModelById(chapterId, difficulty)
-    -- v2.11新主线
-    if XMVCA:GetAgency(ModuleId.XMainLine2):IsMainExit(chapterId) then
-        return
-    end
-
-    local chapterMainId = XFubenShortStoryChapterConfigs.GetChapterMainIdByChapterId(chapterId)
     return self:GetChapterViewModel(chapterId, difficulty)
 end
 

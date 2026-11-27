@@ -1,74 +1,72 @@
 [
     {
         "Id": 1,
-        "Desc": "TEXT",
+        "Desc": "屏幕色彩的基础载体，回收足量像素豆即可通关。",
         "Type": 1,
-        "Name": "TEXT",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon07.png"
+        "Name": "像素豆",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon07.png"
     },
     {
         "Id": 2,
-        "Desc": "TEXT",
+        "Desc": "回收足够像素块激活，进入后可离开当前关卡。",
         "Type": 2,
-        "Name": "TEXT",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon15.png"
+        "Name": "回路信标",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon15.png"
     },
     {
         "Id": 3,
-        "Desc": "TEXT",
+        "Desc": "跨世纪的祝福，拾取后可恢复体力。",
         "Type": 3,
-        "Name": "TEXT",
+        "Name": "世纪心晴",
         "Params": [
             1
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon04.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon04.png"
     },
     {
         "Id": 4,
-        "Desc": "TEXT",
+        "Desc": "拾取后，碰到的病毒将被强制删除。",
         "Type": 4,
-        "Name": "TEXT",
+        "Name": "绮幻光波",
         "Params": [
             5,
             10
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon12.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon12.png"
     },
     {
         "Id": 5,
-        "Desc": "TEXT",
+        "Desc": "拾取后，一定时间内移动速度变快，地图上的怪物都会变成跑鞋，触碰跑鞋即可刷新持续时间。",
         "Type": 5,
-        "Name": "TEXT",
+        "Name": "加速冲刺",
         "Params": [
             5
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon14.png"
+        ]
     },
     {
         "Id": 6,
-        "Desc": "TEXT",
+        "Desc": "最常见的屏幕杂讯，沿着固定像素网格爬行。",
         "Type": 6,
-        "Name": "TEXT",
+        "Name": "失真噪点",
         "Speed": 55,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon02.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon02.png"
     },
     {
         "Id": 7,
-        "Desc": "TEXT",
+        "Desc": "算力世界里的怪兽，会在直线范围内横冲直撞。但是貌似不怎么灵活。",
         "Type": 7,
-        "Name": "TEXT",
+        "Name": "月蚀怪",
         "Speed": 30,
         "TurningDuration": 1,
         "AlertX": 4,
         "AlertY": 4,
-        "AlertVisibility": true,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon05.png"
+        "AlertVisibility": true
     },
     {
         "Id": 8,
-        "Desc": "TEXT",
+        "Desc": "算力世界里的怪兽，能让自身一定范围内的流速变慢。靠近它的时候会自动获得减速效果。",
         "Type": 8,
-        "Name": "TEXT",
+        "Name": "异魔怪",
         "Speed": 18,
         "AlertX": 4,
         "AlertY": 4,
@@ -76,92 +74,88 @@
             90,
             3,
             3
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon03.png"
+        ]
     },
     {
         "Id": 9,
-        "Desc": "TEXT",
+        "Desc": "跑鞋（1=持续时间（待删除），2=吃的时候变成多少速度，3=叠层加速）",
         "Type": 9,
-        "Name": "TEXT",
+        "Name": "鞋子",
         "Speed": 18,
         "Params": [
             5,
             35,
             2
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon20.png"
+        ]
     },
     {
         "Id": 10,
-        "Desc": "TEXT",
+        "Desc": "拾取后，马上在地图上创造一个吸引怪兽的分身，触碰分身的怪物会被眩晕。分身一样拥有可吞噬算力结晶的效果。",
         "Type": 10,
-        "Name": "TEXT",
+        "Name": "幻影分身",
         "Speed": 30,
         "Params": [
             2,
             1
-        ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon08.png"
+        ]
     },
     {
         "Id": 11,
-        "Desc": "TEXT",
+        "Desc": "食物怪",
         "Type": 11,
-        "Name": "TEXT",
-        "Speed": 30,
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon06.png"
+        "Name": "食物",
+        "Speed": 30
     },
     {
         "Id": 12,
-        "Desc": "TEXT",
+        "Desc": "跃迁通道，进入后可在同色节点间跳转。",
         "Type": 12,
-        "Name": "TEXT",
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon11.png"
+        "Name": "光点跃迁",
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon11.png"
     },
     {
         "Id": 13,
-        "Desc": "TEXT",
+        "Desc": "能首尾互换的虫形病毒，吃掉像素豆后身躯变长。",
         "Type": 13,
-        "Name": "TEXT",
+        "Name": "千禧虫",
         "Speed": 60,
         "Params": [
             7
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon03.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon03.png"
     },
     {
         "Id": 14,
-        "Desc": "TEXT",
+        "Desc": "疾速游走的高危病毒，吃饱后速度变缓。",
         "Type": 14,
-        "Name": "TEXT",
+        "Name": "贪噬代码",
         "Speed": 80,
         "Params": [
             55,
             12
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon05.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon05.png"
     },
     {
         "Id": 15,
-        "Desc": "TEXT",
+        "Desc": "拾取后，病毒掉帧卡顿，行动变缓。",
         "Type": 15,
-        "Name": "TEXT",
+        "Name": "过载断帧",
         "Params": [
             5000,
             5
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon10.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon10.png"
     },
     {
         "Id": 16,
-        "Desc": "TEXT",
+        "Desc": "装配光能的引擎，拾取后速度提升。",
         "Type": 16,
-        "Name": "TEXT",
+        "Name": "镭射驱动",
         "Params": [
             5000,
             5
         ],
-        "Icon": "Assets/Product/TileMap/PacMan2/PacMan2Asset/PacMan2Icon/UIPacman2Icon14.png"
+        "Icon": "Assets/Product/TileMap/PacMan3/PacMan3Asset/PacMan3Icon/UIPacman3Icon14.png"
     }
 ]

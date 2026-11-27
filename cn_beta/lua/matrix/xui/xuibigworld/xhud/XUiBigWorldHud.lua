@@ -26,12 +26,17 @@ end
 function XUiBigWorldHud:OnStart()
     self:InitView()
     XEventManager.AddEventListener(XMVCA.XBigWorldService.DlcEventId.EVENT_SET_UI_HUD_ACTIVE, self.OnSetActive, self)
+    --HUD 新打开默认是显示态，仅需校正加载前丢掉的隐藏事件，避免 HUD 卡在隐藏状态
+    if not XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetCacheHudActive() then
+        self:OnSetActive(false)
+    end
 end
 
 function XUiBigWorldHud:OnEnable()
+    -- 先读取一次完整快照，再执行依赖可见性的刷新。
+    self:RefreshShield()
     self:RefreshBtnQuit()
     self:RefreshRedPoint()
-    self:RefreshShield()
     self:AddEventHandler()
     XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_FIGHT_UI_HUD_ENABLE)
 end
@@ -59,7 +64,8 @@ function XUiBigWorldHud:InitCb()
         if XTool.UObjIsNil(self.ListMenu) then
             return
         end
-        self.ListMenu.gameObject:SetActiveEx(self._IsShowMenu)
+        self.ListMenu.gameObject:SetActiveEx(self._IsShowMenu
+                and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.MainMenu))
     end
     self.BtnQuit:AddEventListener(handler(self, self.OnBtnQuitClick))
 
@@ -195,6 +201,9 @@ function XUiBigWorldHud:OnBtnTaskClick()
     if XMVCA.XBigWorldGamePlay:IsInstLevel() then
         return
     end
+    if not self:CheckBtnTaskActive() then
+        return
+    end
     self:RecordHudClick(BtnIndex.BtnQuest)
     XMVCA.XBigWorldGamePlay:GetCurrentAgency():OpenQuest()
 end
@@ -328,7 +337,7 @@ function XUiBigWorldHud:RefreshMenu()
     else
         anim = "ListMenuDisable"
     end
-    self.ListMenu.gameObject:SetActiveEx(true)
+    self.ListMenu.gameObject:SetActiveEx(not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.MainMenu))
     self:PlayAnimation(anim, self._RefreshMenuAnimationCb)
 end
 
@@ -338,17 +347,20 @@ end
 
 --region 红点
 function XUiBigWorldHud:RefreshFunction()
-    local checkAlbum = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldFunction.FunctionId.BigWorldAlbum) 
-            and not XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Photo)
-    
+    --相册功能Id按当前世界归属路由：空花=200006 主线=210001（服务端 RPC 门禁同锚），两侧解锁独立
+    local checkAlbum = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldAlbum))
+            and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Photo)
+
     self.BtnPhoto.gameObject:SetActiveEx(checkAlbum)
     
-    local checkCourse = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldFunction.FunctionId.BigWorldCourse) 
-            and not XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Process)
+    local checkCourse = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldCourse)) 
+            and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Process)
     
     self.BtnHandBook.gameObject:SetActiveEx(checkCourse) 
-    self.BtnNews.gameObject:SetActiveEx(not XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.News) 
-            and not XMVCA.XBigWorldNews:IsNewsEmpty() and XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews))
+    self.BtnNews.gameObject:SetActiveEx(not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.News)
+            and not XMVCA.XBigWorldNews:IsNewsEmpty() and XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldNews)))
+    self:RefreshBtnTeam()
+    self:RefreshBtnTask()
     self:RefreshMessage()
     self:RefreshPerspective()
 end
@@ -358,15 +370,38 @@ function XUiBigWorldHud:RefreshShield()
     self:OnShieldChange()
 end
 
+---编队按钮是否显示：FunctionalOpen 解锁且未被玩法屏蔽。功能本身不受玩法限制，其他入口均可打开。
+---@return boolean
+function XUiBigWorldHud:CheckBtnTeamActive()
+    return XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldTeam))
+            and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Team)
+end
+
+function XUiBigWorldHud:RefreshBtnTeam()
+    self.BtnTeam.gameObject:SetActiveEx(self:CheckBtnTeamActive())
+end
+
+---任务按钮是否显示：FunctionalOpen 解锁且未被玩法屏蔽。
+---@return boolean
+function XUiBigWorldHud:CheckBtnTaskActive()
+    return XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldQuest))
+            and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.TaskEntry)
+end
+
+function XUiBigWorldHud:RefreshBtnTask()
+    self.BtnTask.gameObject:SetActiveEx(self:CheckBtnTaskActive())
+end
+
 function XUiBigWorldHud:RefreshBtnQuit()
     local isInstLevel = XMVCA.XBigWorldGamePlay:IsInstLevel()
-    self.BtnQuitDoor2.gameObject:SetActiveEx(isInstLevel)
-    self.BtnQuit.gameObject:SetActiveEx(not isInstLevel)
+    local visible = not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Exit)
+    self.BtnQuitDoor2.gameObject:SetActiveEx(isInstLevel and visible)
+    self.BtnQuit.gameObject:SetActiveEx(not isInstLevel and visible)
 end
 
 function XUiBigWorldHud:RefreshPerspective()
-    local isShow = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldFunction.FunctionId.BigWorldPerspective) 
-            and not XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Perspective)
+    local isShow = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldPerspective)) 
+            and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Perspective)
     if not isShow then
         self.BtnFrist.gameObject:SetActiveEx(false)
         self.BtnThird.gameObject:SetActiveEx(false)
@@ -408,7 +443,8 @@ function XUiBigWorldHud:RefreshMessageRedPoint()
 end
 
 function XUiBigWorldHud:RefreshBackpackRedPoint()
-    self.BtnBag:ShowReddot(XMVCA.XBigWorldBackpack:CheckHasNotRecord())
+    local gameAgency = XMVCA.XBigWorldGamePlay:GetCurrentAgency()
+    self.BtnBag:ShowReddot(gameAgency:HasUnreadBackpackItem())
 end
 
 function XUiBigWorldHud:RefreshMainMenuRedPoint()
@@ -444,49 +480,43 @@ end
 
 function XUiBigWorldHud:OnShieldChange()
     self:RefreshFunction()
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Task) then
+    if XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Task) then
         self.PanelQuest:Close()
     else
         self.PanelQuest:Open()
     end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Map) then
+    if XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Map) then
         self.LittleMap:Close()
     else
         self.LittleMap:Open()
     end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Team) then
-        self.BtnTeam.gameObject:SetActiveEx(false)
-    else
-        self.BtnTeam.gameObject:SetActiveEx(true)
-    end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.TaskEntry) then
-        self.BtnTask.gameObject:SetActiveEx(false)
-    else
-        self.BtnTask.gameObject:SetActiveEx(true)
-    end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Bag) then
+    self:RefreshBtnTeam()
+    self:RefreshBtnTask()
+    local isBackpackShielded = XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Bag)
+    local isBackpackUnavailable = not XMVCA.XBigWorldGamePlay:GetCurrentAgency():IsBackpackAvailable()
+    if isBackpackShielded or isBackpackUnavailable then
         self.BtnBag.gameObject:SetActiveEx(false)
     else
         self.BtnBag.gameObject:SetActiveEx(true)
     end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.MainMenu) then
+    if XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.MainMenu) then
         self.BtnMenu.gameObject:SetActiveEx(false)
         self.ListMenu.gameObject:SetActiveEx(false)
     else
         self.BtnMenu.gameObject:SetActiveEx(true)
         self.ListMenu.gameObject:SetActiveEx(self._IsShowMenu)
     end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Set) then
+    if XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Set) then
         self.BtnSet.gameObject:SetActiveEx(false)
     else
         self.BtnSet.gameObject:SetActiveEx(true)
     end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Teach) then
+    if XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Teach) then
         self.BtnTeach.gameObject:SetActiveEx(false)
     else
         self.BtnTeach.gameObject:SetActiveEx(true)
     end
-    if XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Exit) then
+    if XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Exit) then
         self.BtnQuit.gameObject:SetActiveEx(false)
         self.BtnQuitDoor2.gameObject:SetActiveEx(false)
     else
@@ -544,8 +574,8 @@ function XUiBigWorldHud:SaveConfirm()
 end
 
 function XUiBigWorldHud:RefreshMessage()
-    local isShowList = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldFunction.FunctionId.BigWorldMessage)
-            and not XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Message)
+    local isShowList = XMVCA.XBigWorldFunction:CheckFunctionOpen(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldMessage))
+            and not XMVCA.XBigWorldFunction:CheckFunctionUiShield(XMVCA.XBigWorldFunction.FunctionType.Message)
     
     local isShow = XMVCA.XBigWorldMessage:CheckUnReadMessage() and not XMVCA.XBigWorldMessage:CheckUnReadMessageShield() 
             and isShowList and not XMVCA.XBigWorldMessage:CheckHaveForceMessage()
@@ -563,10 +593,6 @@ function XUiBigWorldHud:OnSetActive(value)
     end
     self._Active = value
     
-    if self.CanvasGroup then
-        self.CanvasGroup.blocksRaycasts = self._Active
-    end
-
     --当前帧
     local frameCount = CS.UnityEngine.Time.frameCount
     --同一帧内，设置多次，直接取最新结果，不再播放动画
@@ -579,7 +605,6 @@ function XUiBigWorldHud:OnSetActive(value)
             self:FinishAnimation("Enable")
         else
             self:FinishAnimation("Disable")
-            self:SetActive(value)
         end
         return
     end

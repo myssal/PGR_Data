@@ -151,12 +151,11 @@
     },
     {
         "Id": 1022,
-        "ShowCondition": 770402,
-        "UnlockCondition": 770402
+        "ShowCondition": 770402
     },
     {
         "Id": 1023,
-        "ShowCondition": 100002,
+        "ShowCondition": 770310,
         "IsCheckHideFunc": true
     },
     {
@@ -253,5 +252,31 @@
         "Id": 2013,
         "ShowCondition": 30404,
         "IsCheckHideFunc": true
+    },
+    {
+        "Id": 2014,
+        "RedPointConditions": [
+            "CONDITION_COMMON_FUNCTION_SHOW"
+        ],
+        "RedPointArgs": [
+            2014,
+            1
+        ],
+        "RedPointTypes": [
+            1
+        ]
+    },
+    {
+        "Id": 2015,
+        "RedPointConditions": [
+            "CONDITION_COMMON_FUNCTION_SHOW"
+        ],
+        "RedPointArgs": [
+            2015,
+            1
+        ],
+        "RedPointTypes": [
+            1
+        ]
     }
 ]

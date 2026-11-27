@@ -22,8 +22,7 @@ function XSubpackage:InitState()
     -- 如果满足卸载条件（独占资源已卸载 或 共享资源被其他占用），则直接定为 UNINSTALLED
     -- 防止因为残留文件或共享文件导致状态被重置为 PAUSE
     if not XTool.IsTableEmpty(self._ResItemDic) then
-        self:UpdateUninstallState()
-        if self:IsUninstalled() then
+        if self:UpdateUninstallState() then
             return
         end
     end
@@ -31,7 +30,7 @@ function XSubpackage:InitState()
     -- [原有逻辑]：基于物理文件大小的判断
     local downloadSize = self:GetDownloadSize()
     local totalSize = self:GetTotalSize()
-    if totalSize and totalSize <= 0 then
+    if totalSize and totalSize < 0 then
         XLog.Error("XSubpackage:InitState SizeError, totalSize = " .. totalSize .. ", id = " .. self._Id)
     end
 
@@ -50,17 +49,25 @@ function XSubpackage:InitState()
 end
 
 function XSubpackage:GetState()
+    if self._State == nil then
+        self:InitState()
+    end
     return self._State
 end
 
 function XSubpackage:GetProgress()
+    if self:IsComplete() then
+        return 1
+    end
     if XTool.IsTableEmpty(self._ResItemDic) then
-        XLog.Warning("XSubpackage:GetProgress, _ResItemDic is empty")
         return 0
     end
 
     local downloadSize = self:GetDownloadSize()
     local totalSize = self:GetTotalSize()
+    if totalSize <= 0 then
+        return 0
+    end
     return downloadSize / totalSize
 end
 
@@ -93,16 +100,13 @@ function XSubpackage:GetDownloadSize()
     return XMVCA.XSubPackage:GetSubpackageDownloadSize(self._Id)
 end
 
-function XSubpackage:StartResDownload(forceResumePausedRes)
+function XSubpackage:StartResDownload()
     for resId, resItem in pairs(self._ResItemDic) do
-        local state = resItem:GetState()
-        -- P5 原逻辑：跳过 COMPLETE 和 PAUSE
-        -- [F5] 扩展：当 forceResumePausedRes 为 true 时，PAUSE 也恢复入队
-        if state ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
-           and (forceResumePausedRes or state ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE) then
-            XMVCA.XSubPackage:AddResToDownload(resId)
+        if not resItem:IsDownloadSatisfied() then
+            XMVCA.XSubPackage:AddResToDownload(resId, true)
         end
     end
+    XMVCA.XSubPackage:DoResDownload()
 end
 
 function XSubpackage:PrepareDownload()
@@ -115,14 +119,14 @@ function XSubpackage:StartDownload()
     self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING
 end
 
---等待状态
+--等待下载器确认暂停
 function XSubpackage:PreparePause()
-    -- XLog.Debug("SP/DN _State PREPARE_DOWNLOAD +", self._Id)
-    self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD
+    self._WaitPause = true
+    self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSING
 end
 
 function XSubpackage:Pause()
-    -- XLog.Debug("SP/DN _State PAUSE |", self._Id)
+    self._WaitPause = false
     self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE
 end
 
@@ -133,37 +137,52 @@ function XSubpackage:Complete()
 end
 
 function XSubpackage:IsComplete()
-    return self._State == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+    return self:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
 end
 
 function XSubpackage:IsPrepare()
-    return self._State == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD
+    return self:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PREPARE_DOWNLOAD
 end
 
 function XSubpackage:IsPause()
-    return self._State == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE
+    return self:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE
+end
+
+--- 只表示整包任务；单个Res下载不会让界面接管成整包下载。
+function XSubpackage:HasDownloadTask()
+    local state = self:GetState()
+    local DOWNLOAD_STATE = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE
+    return state == DOWNLOAD_STATE.PREPARE_DOWNLOAD
+        or state == DOWNLOAD_STATE.DOWNLOADING
+        or state == DOWNLOAD_STATE.PAUSING
 end
 
 ---更新分包的卸载状态
 ---判定逻辑：如果所有“可卸载”的资源（即非共享资源）都已经卸载，则分包进入 UNINSTALLED 状态
 function XSubpackage:UpdateUninstallState()
-    if XTool.IsTableEmpty(self._ResItemDic) then return end
+    if XTool.IsTableEmpty(self._ResItemDic) then return false end
 
-    local allUninstallableDone = true
+    -- EMPTY 不参与卸载判定；全 EMPTY 时不能判为已卸载。
+    -- 至少遇到一个非 EMPTY 资源，且它已卸载或被其他分包占用，才开始按已完成判断。
+    local allUninstallableDone = false
     for resId, resItem in pairs(self._ResItemDic) do
-        -- 检查资源是否被其他分包占用（不可卸载）
-        local isLocked = XMVCA.XSubPackage:IsResUsedByOtherProcessSubpackage(resId, self._Id)
-        
-        -- 如果资源既没有卸载，也不是因为被占用而跳过，说明还没卸载完
-        if not resItem:IsUninstalled() and not isLocked then
-            allUninstallableDone = false
-            break
+        if not resItem:IsStateEmpty() then
+            -- 检查资源是否被其他分包占用（不可卸载）
+            local isLocked = XMVCA.XSubPackage:IsResUsedByOtherProcessSubpackage(resId, self._Id)
+
+            -- 如果资源既没有卸载，也不是因为被占用而跳过，说明还没卸载完
+            if not resItem:IsUninstalled() and not isLocked then
+                allUninstallableDone = false
+                break
+            end
+            allUninstallableDone = true
         end
     end
 
     if allUninstallableDone then
         self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.UNINSTALLED
     end
+    return allUninstallableDone
 end
 
 --- [F2] 根据所有子资源的实际状态，重新计算分包的聚合状态
@@ -187,19 +206,19 @@ function XSubpackage:UpdateAggregateState()
         return
     end
 
-    self:UpdateUninstallState()
-    if self:IsUninstalled() then
+    if self:UpdateUninstallState() then
         return
     end
 
     local hasDownloading = false
     local hasPrepare = false
     local hasPause = false
+    -- 子 Res 为 COMPLETE 或 EMPTY 都满足要求，但父 Sub 的完成状态仍是 COMPLETE。
     local allComplete = true
 
     for _, resItem in pairs(self._ResItemDic) do
         local state = resItem:GetState()
-        if state ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE then
+        if not resItem:IsDownloadSatisfied() then
             allComplete = false
         end
         if state == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING then
@@ -211,8 +230,11 @@ function XSubpackage:UpdateAggregateState()
         end
     end
 
+    -- 子Res完成只刷新完整性，不能覆盖整包的排队、下载或暂停握手状态。
     if allComplete then
         self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE
+    elseif self:HasDownloadTask() then
+        return
     elseif hasDownloading or hasPrepare then
         self._State = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.PAUSE
     elseif hasPause then
@@ -231,7 +253,7 @@ function XSubpackage:UpdateAggregateState()
 end
 
 function XSubpackage:IsUninstalled()
-    return self._State == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.UNINSTALLED
+    return self:GetState() == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.UNINSTALLED
 end
 
 function XSubpackage:GetSubpackageSizeWithUnit()
@@ -239,12 +261,17 @@ function XSubpackage:GetSubpackageSizeWithUnit()
     return XMVCA.XSubPackage:TransformSize(size)
 end
 
-function XSubpackage:InitFileInfo(filePath, data, resId)
+function XSubpackage:InitResItem(resId)
     local resItem = self._ResItemDic[resId]
     if XTool.IsTableEmpty(resItem) then
         resItem = XMVCA.XSubPackage:GetResourceItem(resId)
         self._ResItemDic[resId] = resItem
     end
+    return resItem
+end
+
+function XSubpackage:InitFileInfo(filePath, data, resId)
+    local resItem = self:InitResItem(resId)
     resItem:InitFileInfo(filePath, data)
 end
 
@@ -265,24 +292,26 @@ function XSubpackage:InvalidateTaskGroupsCache()
 end
 
 function XSubpackage:FileInitComplete()
-    self:UpdateAggregateState()
+    self:InitState()
+    return true
 end
 
----@return XMTDownloadTaskGroup
+---@return CS.XHaruDownloader.XDownloadTaskGroup[]
 function XSubpackage:GetTaskGroups()
     if self._TaskGroups then
         return self._TaskGroups
     end
 
     local res = {}
-    for k, resItem in pairs(self._ResItemDic) do
-        table.insert(res, resItem:GetTaskGroup())
+    for _, resItem in pairs(self._ResItemDic) do
+        if resItem:HasDownloadTasks() then
+            res[#res + 1] = resItem:GetTaskGroup()
+        end
     end
     self._TaskGroups = res
     return res
 end
 
----@param center XMTDownloadCenter
 function XSubpackage:OnStateChanged(resState)
     local state = nil
     local taskGroups = self:GetTaskGroups()
@@ -311,14 +340,14 @@ function XSubpackage:OnStateChanged(resState)
     else
         -- 同步所有ResItem的TaskGroup状态
         -- 先检查完成状态
-        local isResStateComplete = true
+        local isResDownloadSatisfied = true
         for k, resItem in pairs(self._ResItemDic) do
-            if resItem:GetState() ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE then
-                isResStateComplete = false
+            if not resItem:IsDownloadSatisfied() then
+                isResDownloadSatisfied = false
             end
         end
 
-        if isResStateComplete then
+        if isResDownloadSatisfied then
             state = CSDownloadTaskGroupState.Complete
         elseif #taskGroups > 0 then
             state = taskGroups[1].State
@@ -330,6 +359,9 @@ function XSubpackage:OnStateChanged(resState)
                     state = taskGroups[i].State
                 end
             end
+            if state == CSDownloadTaskGroupState.Complete then
+                return
+            end
         end
     end
 
@@ -337,7 +369,7 @@ function XSubpackage:OnStateChanged(resState)
 
     if state == CSDownloadTaskGroupState.Registered and self._WaitPause then
         self._WaitPause = false
-        XMVCA.XSubPackage:FinishSubpackageDownload()
+        XMVCA.XSubPackage:OnSubpackageDownloadRelease()
     elseif state == CSDownloadTaskGroupState.Complete then
         local formattedStrings = {}
         for i = 1, #taskGroups do
@@ -350,13 +382,16 @@ function XSubpackage:OnStateChanged(resState)
         -- print("SP/DN OnStateChanged 全子Res 完成？\n ",stringRes)
 
         self._WaitPause = false
-        XMVCA.XSubPackage:OnComplete(self._Id)
-        XMVCA.XSubPackage:FinishSubpackageDownload()
+        XMVCA.XSubPackage:OnSubpackageComplete(self._Id)
+        XMVCA.XSubPackage:OnSubpackageDownloadRelease()
     elseif state == CSDownloadTaskGroupState.Pausing then
         self._WaitPause = true
+        if self._State == XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING then
+            self:PreparePause()
+        end
     elseif state == CSDownloadTaskGroupState.CompleteError then
         XMVCA.XSubPackage:DoDownloadError(self._Id)
-        XMVCA.XSubPackage:FinishSubpackageDownload()
+        XMVCA.XSubPackage:OnSubpackageDownloadRelease()
     end
 end
 

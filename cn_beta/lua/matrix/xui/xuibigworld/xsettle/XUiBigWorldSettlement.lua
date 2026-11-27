@@ -13,13 +13,15 @@ function XUiGridBWSettleTarget:OnDisable()
     self:StopAnimationTimer()
 end
 
-function XUiGridBWSettleTarget:Update(objectiveId, index)
-    local objTxt = XMVCA.XBigWorldQuest:GetObjectiveTitle(objectiveId)
-    local max = XMVCA.XBigWorldQuest:GetObjectiveMaxProgress(objectiveId)
+function XUiGridBWSettleTarget:Update(objectiveCompleteData, index)
+    local objectiveId = objectiveCompleteData.Item1
+    local objTxt = XMVCA.XBigWorldQuest:GetQuestNodeTrackText(self:GetQuestId(), objectiveId)
+    local max = XMVCA.XBigWorldQuest:GetQuestNodeMaxProgress(self:GetQuestId(), objectiveId)
     self.ComponentGroup:SetTextWithGroup(0, objTxt)
     self.ComponentGroup:SetTextWithGroup(1, max)
     
-    local finish = self.Parent:CheckObjectiveFinish(objectiveId)
+    --local finish = self.Parent:CheckObjectiveFinish(objectiveCompleteData)
+    local finish = objectiveCompleteData.Item2
     self.ComponentGroup:SetVisibleWithGroup(0, not finish)
     self.ComponentGroup:SetVisibleWithGroup(1, finish)
     self:Open()
@@ -42,6 +44,10 @@ function XUiGridBWSettleTarget:PlaySeqAnimation(index)
     end
 end
 
+function XUiGridBWSettleTarget:GetQuestId()
+    return self.Parent:GetQuestId()
+end
+
 ---@class XUiBigWorldSettlement : XBigWorldUi
 local XUiBigWorldSettlement = XMVCA.XBigWorldUI:Register(nil, "UiBigWorldSettlement")
 
@@ -52,7 +58,7 @@ end
 
 function XUiBigWorldSettlement:OnStart(settleData)
     self._QuestId = settleData.QuestId
-    self._ObjectiveIds = self:CsCollection2Table(settleData.ObjectiveIds)
+    self._ObjectiveIds = self:CsCollection2Table(settleData.ObjectiveCompleteRecords)
     self._Score = settleData.Score
     self._PlayTime = settleData.PlayTime
     self._IsWin = settleData.IsWin
@@ -132,7 +138,7 @@ function XUiBigWorldSettlement:DoSettleLose()
 end
 
 function XUiBigWorldSettlement:CheckObjectiveFinish(objectiveId)
-    return XMVCA.XBigWorldQuest:CheckObjectiveFinishOnlyObjective(self._QuestId, objectiveId)
+    return XMVCA.XBigWorldQuest:CheckQuestNodeFinish(self._QuestId, objectiveId)
 end
 
 function XUiBigWorldSettlement:StopCoolTimer()
@@ -192,4 +198,8 @@ end
 function XUiGridBWSettleTarget:_OnPlaySeqAnimationScheduleCb()
     self:PlayAnimation("GridTargetEnable")
     self:StopAnimationTimer()
+end
+
+function XUiBigWorldSettlement:GetQuestId()
+    return self._QuestId
 end

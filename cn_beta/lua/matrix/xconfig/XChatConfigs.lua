@@ -8,12 +8,16 @@ local TABLE_EMOJI_PACK_PATH = "Share/Chat/EmojiPack.tab"
 local TABLE_EFFECT_CONFIG_PATH = "Client/Chat/KeywordEffect.tab"
 local TABLE_REPEAT_CHAT_FORBID_PATH = "Client/Chat/RepeatChatForbid.tab"
 local TABLE_CHAT_BOARD_PATH = "Share/Chat/ChatBoard.tab"
+local TABLE_CHAT_ACTIVITY_CHANNEL_PATH = "Share/Chat/ChatActivityChannel.tab"
 
 local EmojiTemplates = {}
 local EmojiPackTemplates = {}
 local EffectTemplates = {}
 local RepeatChatForbidCfg = {}
 local ChatBoard = {}
+local ChatActivityChannel = {}
+--按分组聚合的活动频道配置，首次访问时构建
+local ChatActivityChannelGroups = nil
 XChatConfigs.KEY_LAST_READ_CHAT_TIME = "KEY_LAST_READ_CHAT_TIME_"
 
 XChatConfigs.DefaultChatBoardId = 25000001
@@ -30,7 +34,8 @@ function XChatConfigs:Init()
     EffectTemplates = XTableManager.ReadByIntKey(TABLE_EFFECT_CONFIG_PATH, XTable.XTableChatEffect, "Id")
     RepeatChatForbidCfg = XTableManager.ReadByIntKey(TABLE_REPEAT_CHAT_FORBID_PATH, XTable.XTableRepeatChatForbid, "Id")
     ChatBoard = XTableManager.ReadByIntKey(TABLE_CHAT_BOARD_PATH, XTable.XTableChatBoard, "Id")
-
+    ChatActivityChannel = XTableManager.ReadByStringKey(TABLE_CHAT_ACTIVITY_CHANNEL_PATH, XTable.XTableChatActivityChannel, "Id")
+    ChatActivityChannelGroups = nil
 end
 
 --这里这里用于传出完整配置条目，外部谨允许局部域生命周期内使用，不允许持有！！！！
@@ -177,4 +182,90 @@ end
 
 function XChatConfigs.GetChatBoardCfg()
     return ChatBoard
-end 
+end
+
+--活动聊天频道：Id为字符串，同一活动的多个频道共用一个GroupId，玩家在同一分组内同时只能订阅一个频道
+
+---@return XTableChatActivityChannel|nil
+function XChatConfigs.GetActivityChannelConfig(id)
+    if string.IsNilOrEmpty(id) or not ChatActivityChannel then
+        return nil
+    end
+    return ChatActivityChannel[id]
+end
+
+---按GroupId聚合全部活动频道配置，不过滤开放时间
+---@return table<number, XTableChatActivityChannel[]>
+function XChatConfigs.GetActivityChannelGroups()
+    if ChatActivityChannelGroups then
+        return ChatActivityChannelGroups
+    end
+
+    ChatActivityChannelGroups = {}
+    for _, config in pairs(ChatActivityChannel or {}) do
+        local channels = ChatActivityChannelGroups[config.GroupId]
+        if not channels then
+            channels = {}
+            ChatActivityChannelGroups[config.GroupId] = channels
+        end
+        tableInsert(channels, config)
+    end
+    --同组内按Id排序，保证子频道选单顺序稳定
+    for _, channels in pairs(ChatActivityChannelGroups) do
+        tableSort(channels, function(a, b)
+            return a.Id < b.Id
+        end)
+    end
+    return ChatActivityChannelGroups
+end
+
+---频道是否在开放时间内。TimeId到期后服务器会把订阅者移出频道
+function XChatConfigs.CheckActivityChannelOpen(id)
+    local config = XChatConfigs.GetActivityChannelConfig(id)
+    if not config then
+        return false
+    end
+    return XFunctionManager.CheckInTimeByTimeId(config.TimeId)
+end
+
+---取某个分组下当前开放的频道配置，用于构建子频道选单
+---@return XTableChatActivityChannel[]
+function XChatConfigs.GetOpenActivityChannels(groupId)
+    local result = {}
+    local channels = XChatConfigs.GetActivityChannelGroups()[groupId]
+    if not channels then
+        return result
+    end
+    for _, config in ipairs(channels) do
+        if XFunctionManager.CheckInTimeByTimeId(config.TimeId) then
+            tableInsert(result, config)
+        end
+    end
+    return result
+end
+
+---取当前存在开放频道的全部分组Id，Align按此逐组对齐订阅状态
+---@return number[]
+function XChatConfigs.GetOpenActivityChannelGroupIds()
+    local result = {}
+    for groupId, channels in pairs(XChatConfigs.GetActivityChannelGroups()) do
+        for _, config in ipairs(channels) do
+            if XFunctionManager.CheckInTimeByTimeId(config.TimeId) then
+                tableInsert(result, groupId)
+                break
+            end
+        end
+    end
+    tableSort(result)
+    return result
+end
+
+---是否存在任意开放的活动频道，决定活动页签是否可用
+function XChatConfigs.CheckHasOpenActivityChannel()
+    for _, config in pairs(ChatActivityChannel or {}) do
+        if XFunctionManager.CheckInTimeByTimeId(config.TimeId) then
+            return true
+        end
+    end
+    return false
+end

@@ -20,7 +20,7 @@ local TableKey = {
 }
 
 local ModuleKey = {
-    BigWorldSysModule = {
+    BigWorldUniverseType = {
         Identifier = "WorldId",
         CacheType = XConfigUtil.CacheType.Normal,
     },
@@ -30,19 +30,46 @@ local ModuleKey = {
     }
 }
 
-local SysModuleId2ModuleId = {
-    [1] = ModuleId.XSkyGarden,
+local StageTableKey = {
+    BigWorldStage = {
+        DirPath = XConfigUtil.DirectoryType.Custom,
+        Path = "Share/BigWorld/Fuben/Stage.tab",
+        CacheType = XConfigUtil.CacheType.Normal,
+        Identifier = "StageId",
+    },
 }
 
-local SystemModuleId = {
-    XSkyGarden = 1,
+local StageLevelTableKey = {
+    BigWorldStageLevel = {
+        DirPath = XConfigUtil.DirectoryType.Share,
+        CacheType = XConfigUtil.CacheType.Normal,
+        Identifier = "StageId",
+    },
+}
+
+local UniverseType2ModuleId = {
+    [XEnumConst.DlcWorld.UniverseType.SkyGarden] = ModuleId.XSkyGarden,
+    [XEnumConst.DlcWorld.UniverseType.Mainline] = ModuleId.XMainLineBW,
 }
 
 local LocalUtilBlockKey = { 
-    [SystemModuleId.XSkyGarden] = "SkyGarden",
+    [XEnumConst.DlcWorld.UniverseType.SkyGarden] = "SkyGarden",
 }
 
 local __SKY_GARDEN_VERSION__ = 1
+
+---@param storyIds string[]
+---@param conditionIds table<number, number>
+---@return string|nil
+local function GetStoryId(storyIds, conditionIds)
+    for index, storyId in ipairs(storyIds) do
+        local conditionId = conditionIds[index]
+        if not XTool.IsNumberValid(conditionId) or XConditionManager.CheckCondition(conditionId) then
+            return storyId
+        end
+    end
+    return nil
+end
 
 function XBigWorldGamePlayModel:OnInit()
     -- 初始化内部变量ModuleKey
@@ -53,8 +80,12 @@ function XBigWorldGamePlayModel:OnInit()
     self._EntranceRedDict = {}
     self._OpenGuideIdDict = {}
     self._EntranceWorldMark = false --进入过的WorldId记录
+    ---@type table<number, XBigWorldStageData>
+    self._StageDataDict = {}
     self._ConfigUtil:InitConfigByTableKey("BigWorld/Common/Activity", TableKey)
     self._ConfigUtil:InitConfigByTableKey("BigWorld/Common", ModuleKey)
+    self._ConfigUtil:InitConfigByTableKey("BigWorld/Fuben", StageTableKey)
+    self._ConfigUtil:InitConfigByTableKey("StatusSyncFight/Level", StageLevelTableKey)
     
     self:InitLocalSave()
 end
@@ -66,6 +97,7 @@ function XBigWorldGamePlayModel:ClearPrivate()
 end
 
 function XBigWorldGamePlayModel:ResetAll()
+    self._StageDataDict = {}
 end
 
 function XBigWorldGamePlayModel:InitLocalSave()
@@ -82,27 +114,97 @@ end
 
 -- region Config
 
+---@param stageId number
+---@param noTips boolean|nil
+---@return XTableBigWorldStage|nil
+function XBigWorldGamePlayModel:GetStageCfg(stageId, noTips)
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(StageTableKey.BigWorldStage, stageId, noTips)
+end
+
+---@return table<number, XTableBigWorldStage>
+function XBigWorldGamePlayModel:GetStageConfigs()
+    return self._ConfigUtil:GetByTableKey(StageTableKey.BigWorldStage)
+end
+
+---@param stageId number
+---@return number|nil
+function XBigWorldGamePlayModel:GetStageType(stageId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    return stageConfig and stageConfig.Type
+end
+
+---@param stageId number
+---@return boolean
+function XBigWorldGamePlayModel:IsKeepPlayingStory(stageId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    return stageConfig and stageConfig.KeepPlayingStory == 1 or false
+end
+
+---@param stageId number
+---@param noTips boolean|nil
+---@return XTableBigWorldStageLevel|nil
+function XBigWorldGamePlayModel:GetStageLevelConfig(stageId, noTips)
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(StageLevelTableKey.BigWorldStageLevel, stageId, noTips)
+end
+
+---@param stageId number
+---@return string|nil
+function XBigWorldGamePlayModel:GetBeginStoryId(stageId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig then
+        return nil
+    end
+    return GetStoryId(stageConfig.BeginStoryIds, stageConfig.BeginConditions)
+end
+
+---@param stageId number
+---@return string|nil
+function XBigWorldGamePlayModel:GetEndStoryId(stageId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig then
+        return nil
+    end
+    return GetStoryId(stageConfig.EndStoryIds, stageConfig.EndConditions)
+end
+
+---@param stageId number
+---@param storyId string
+---@return boolean
+function XBigWorldGamePlayModel:IsStageBeginStory(stageId, storyId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig then
+        return false
+    end
+
+    for _, beginStoryId in ipairs(stageConfig.BeginStoryIds) do
+        if beginStoryId == storyId then
+            return true
+        end
+    end
+    return false
+end
+
 function XBigWorldGamePlayModel:GetModuleIdByWorldId(worldId)
-    ---@type XTableBigWorldSysModule
-    local config = self._ConfigUtil:GetCfgByTableKeyAndIdKey(ModuleKey.BigWorldSysModule, worldId)
-    local sysModuleId = config and config.SysModuleId or 0
-    if not sysModuleId or sysModuleId <= 0 then
+    ---@type XTableBigWorldUniverseType
+    local config = self._ConfigUtil:GetCfgByTableKeyAndIdKey(ModuleKey.BigWorldUniverseType, worldId)
+    local universeType = config and config.UniverseType or 0
+    if not universeType or universeType <= 0 then
         XLog.Error(string.format("世界Id = %s, 不存在对应系统模块，请检查配置", worldId))
         return ModuleId.XBigWorld
     end
 
-    local moduleId = SysModuleId2ModuleId[sysModuleId]
+    local moduleId = UniverseType2ModuleId[universeType]
     if not moduleId then
-        XLog.Error(string.format("世界Id = %s, 系统Id = %s，不存在对应模块，请联系程序添加！", worldId, sysModuleId))
+        XLog.Error(string.format("世界Id = %s, 系统Id = %s，不存在对应模块，请联系程序添加！", worldId, universeType))
     end
     return moduleId
 end
 
-function XBigWorldGamePlayModel:GetSystemModuleId(worldId)
-    ---@type XTableBigWorldSysModule
-    local config = self._ConfigUtil:GetCfgByTableKeyAndIdKey(ModuleKey.BigWorldSysModule, worldId)
-    local sysModuleId = config and config.SysModuleId or 0
-    return sysModuleId
+function XBigWorldGamePlayModel:GetUniverseType(worldId)
+    ---@type XTableBigWorldUniverseType
+    local config = self._ConfigUtil:GetCfgByTableKeyAndIdKey(ModuleKey.BigWorldUniverseType, worldId)
+    local universeType = config and config.UniverseType or 0
+    return universeType
 end
 
 -- endregion
@@ -159,8 +261,8 @@ function XBigWorldGamePlayModel:GetBigWorldGoodsByGroupId(groupId)
     return datas
 end
 
-function XBigWorldGamePlayModel:GetOpenGuideIdList(sysModuleId)
-    local idList = self._OpenGuideIdDict[sysModuleId]
+function XBigWorldGamePlayModel:GetOpenGuideIdList(universeType)
+    local idList = self._OpenGuideIdDict[universeType]
     if idList then
         return idList
     end
@@ -171,10 +273,10 @@ function XBigWorldGamePlayModel:GetOpenGuideIdList(sysModuleId)
         return dict
     end
     for _, template in pairs(templates) do
-        local list = dict[template.SysModuleId]
+        local list = dict[template.UniverseType]
         if not list then
             list = {}
-            dict[template.SysModuleId] = list
+            dict[template.UniverseType] = list
         end
         list[#list + 1] = template
     end
@@ -193,7 +295,7 @@ function XBigWorldGamePlayModel:GetOpenGuideIdList(sysModuleId)
     end
     self._OpenGuideIdDict = dict
     
-    return dict[sysModuleId]
+    return dict[universeType]
 end
 
 function XBigWorldGamePlayModel:Clear()
@@ -201,6 +303,112 @@ function XBigWorldGamePlayModel:Clear()
     self._CurrentLevelId = 0
 end
 
+---合并更新大世界通用关卡数据。
+---@param stageList XBigWorldStageData[]
+function XBigWorldGamePlayModel:UpdateStageData(stageList)
+    for _, stageData in pairs(stageList) do
+        self._StageDataDict[stageData.StageId] = stageData
+    end
+end
+
+---使用登录全量快照重建大世界关卡数据。
+---@param stageList XBigWorldStageData[]|nil
+function XBigWorldGamePlayModel:ResetStageData(stageList)
+    self._StageDataDict = {}
+    self:UpdateStageData(stageList or table.empty)
+end
+
+---查询大世界关卡是否已经通关。
+---@param stageId number
+---@return boolean
+function XBigWorldGamePlayModel:IsStagePassed(stageId)
+    local stageData = self._StageDataDict[stageId]
+    return stageData and stageData.Passed == true or false
+end
+
+---查询大世界关卡成就是否已经完成。
+---@param stageId number
+---@param achievementId number
+---@param includePending boolean|nil 战中传true，默认只查询历史成就
+---@return boolean
+function XBigWorldGamePlayModel:IsStageAchievementCompleted(stageId, achievementId, includePending)
+    local stageData = self._StageDataDict[stageId]
+    if not stageData then
+        return false
+    end
+
+    local completedAchievementIds = stageData.CompletedAchievementIds
+    if completedAchievementIds and table.contains(completedAchievementIds, achievementId) then
+        return true
+    end
+    local pendingAchievementIds = stageData.PendingCompletedAchievementIds
+    return includePending == true and pendingAchievementIds ~= nil and table.contains(pendingAchievementIds, achievementId)
+end
+
+---追加服务端通知的待完成成就，不改变历史完成状态。
+---@param stageId number
+---@param achievementId number
+function XBigWorldGamePlayModel:AddStagePendingCompletedAchievement(stageId, achievementId)
+    local stageData = self._StageDataDict[stageId]
+    if not stageData then
+        XLog.Error(string.format("记录大世界关卡待完成成就失败，找不到关卡数据，StageId=%s，AchievementId=%s", tostring(stageId), tostring(achievementId)))
+        return
+    end
+
+    local pendingAchievementIds = stageData.PendingCompletedAchievementIds
+    if not pendingAchievementIds then
+        pendingAchievementIds = {}
+        stageData.PendingCompletedAchievementIds = pendingAchievementIds
+    end
+    if not table.contains(pendingAchievementIds, achievementId) then
+        table.insert(pendingAchievementIds, achievementId)
+    end
+end
+
+---重置或放弃存档时只清空待完成成就，保留历史完成记录。
+---@param stageId number
+function XBigWorldGamePlayModel:ClearStagePendingCompletedAchievements(stageId)
+    local stageData = self._StageDataDict[stageId]
+    if stageData then
+        stageData.PendingCompletedAchievementIds = nil
+    end
+end
+
+---查询大世界关卡的前置关卡是否已经通关。
+---@param stageId number
+---@return boolean
+function XBigWorldGamePlayModel:IsStagePrePassed(stageId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig then
+        return false
+    end
+
+    local preStageId = stageConfig.PreStageId
+    return not XTool.IsNumberValid(preStageId) or self:IsStagePassed(preStageId)
+end
+
+---查询大世界关卡是否已经解锁。
+---@param stageId number
+---@return boolean isUnlocked
+---@return string tips
+function XBigWorldGamePlayModel:IsStageUnlocked(stageId)
+    local stageConfig = self:GetStageCfg(stageId, true)
+    if not stageConfig or not self:IsStagePrePassed(stageId) then
+        return false, ""
+    end
+
+    local unlockCondition = stageConfig.UnlockCondition
+    if XTool.IsNumberValid(unlockCondition) then
+        return XConditionManager.CheckCondition(unlockCondition)
+    end
+    return true, ""
+end
+
+---@param stageId number
+---@return XBigWorldStageData|nil
+function XBigWorldGamePlayModel:GetStageData(stageId)
+    return self._StageDataDict[stageId]
+end
 
 --region 入口红点
 
@@ -233,11 +441,11 @@ function XBigWorldGamePlayModel:CheckSkyGardenEntranceRedPoint()
     if self:IsSkyGardenEntryRedPoint() then
         return true
     end
-    return self._EntranceRedDict[SystemModuleId.XSkyGarden]
+    return self._EntranceRedDict[XEnumConst.DlcWorld.UniverseType.SkyGarden]
 end
 
 function XBigWorldGamePlayModel:IsSkyGardenEntryRedPoint()
-    local data = self._SaveUtil:GetDataByBlockKey(LocalUtilBlockKey[SystemModuleId.XSkyGarden], "SkyGardenEntryRedPoint")
+    local data = self._SaveUtil:GetDataByBlockKey(LocalUtilBlockKey[XEnumConst.DlcWorld.UniverseType.SkyGarden], "SkyGardenEntryRedPoint")
     if not data then
         return true
     end
@@ -250,7 +458,7 @@ end
 
 function XBigWorldGamePlayModel:MarkSkyGardenEntryRedPoint()
     XMVCA.XFunction:MarkEntryRedPoint(XFunctionManager.FunctionName.SkyGarden)
-    self._SaveUtil:SaveDataByBlockKey(LocalUtilBlockKey[SystemModuleId.XSkyGarden], "SkyGardenEntryRedPoint", true)
+    self._SaveUtil:SaveDataByBlockKey(LocalUtilBlockKey[XEnumConst.DlcWorld.UniverseType.SkyGarden], "SkyGardenEntryRedPoint", true)
 end
 
 function XBigWorldGamePlayModel:GetSkyGardenVersion()
@@ -258,7 +466,7 @@ function XBigWorldGamePlayModel:GetSkyGardenVersion()
 end
 
 function XBigWorldGamePlayModel:GetSkyGardenOpenGuideIdList()
-    return self:GetOpenGuideIdList(SystemModuleId.XSkyGarden)
+    return self:GetOpenGuideIdList(XEnumConst.DlcWorld.UniverseType.SkyGarden)
 end
 
 function XBigWorldGamePlayModel:CheckEntryWorld(worldId)
@@ -269,6 +477,16 @@ function XBigWorldGamePlayModel:CheckEntryWorld(worldId)
         return false
     end
     return self._EntranceWorldMark[worldId] ~= nil
+end
+
+function XBigWorldGamePlayModel:CheckEnteredStage(stageId)
+    if not XTool.IsNumberValid(stageId) then
+        return false
+    end
+    if not self._StageDataDict then
+        return false
+    end
+    return self._StageDataDict[stageId] ~= nil
 end
 
 --endregion

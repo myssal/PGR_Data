@@ -10,7 +10,16 @@ local XUiBattleRoomRoleGrid = XClass(XGridCharacterV2P6, "XUiBattleRoomRoleGrid"
 
 ---@param characterViewModel XCharacterViewModel
 function XUiBattleRoomRoleGrid:SetCharacterViewModel(characterViewModel)
-    self.RImgHeadIcon:SetRawImage(characterViewModel:GetSmallHeadIcon())
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterViewModel.Id)
+
+        if self.RImgHeadIcon then
+            self.RImgHeadIcon.gameObject:SetActiveEx(false)
+        end
+    else
+        self.RImgHeadIcon:SetRawImage(characterViewModel:GetSmallHeadIcon())
+    end
+    
     if self.TxtLevel then
         self.TxtLevel.text = characterViewModel:GetLevel()
     end
@@ -31,8 +40,18 @@ function XUiBattleRoomRoleGrid:SetCharacterViewModel(characterViewModel)
         end
     end
     
+    -- 试玩标签：关卡编队配置里该机器人配了角标文本时，改由 PanelTrial 展示配置文本
+    local sourceEntityId = characterViewModel:GetSourceEntityId()
+    local robotLabel = self:_GetStageRobotLabel(sourceEntityId)
+    local hasRobotLabel = not string.IsNilOrEmpty(robotLabel)
     if self.PanelTry then
-        self.PanelTry.gameObject:SetActiveEx(XEntityHelper.GetIsRobot(characterViewModel:GetSourceEntityId()))
+        self.PanelTry.gameObject:SetActiveEx(XEntityHelper.GetIsRobot(sourceEntityId) and not hasRobotLabel)
+    end
+    if self.PanelTrial then
+        self.PanelTrial.gameObject:SetActiveEx(hasRobotLabel)
+    end
+    if hasRobotLabel and self.TxtTrial then
+        self.TxtTrial.text = robotLabel
     end
     
     if self.RImgTypeIcon then
@@ -63,10 +82,42 @@ function XUiBattleRoomRoleGrid:SetCharacterViewModel(characterViewModel)
     end
 end
 
-function XUiBattleRoomRoleGrid:SetData(entity)
+---@param entity XCharacter
+---@param team XTeam
+---@param stageId number
+function XUiBattleRoomRoleGrid:SetData(entity, team, stageId)
     self.Character = entity
+    self.StageId = stageId
     local characterViewModel = entity:GetCharacterViewModel()
     self:SetCharacterViewModel(characterViewModel)
+end
+
+-- 取关卡编队配置中该机器人的角标文本：RobotLabels 与 RobotIds 下标对齐
+---@param robotId number
+---@return string
+function XUiBattleRoomRoleGrid:_GetStageRobotLabel(robotId)
+    if not XTool.IsNumberValid(self.StageId) or not XTool.IsNumberValid(robotId) then
+        return nil
+    end
+
+    local isCfgExist, lineupConfig = XMVCA.XFuben:GetConfigStageLineupType(self.StageId)
+    if not isCfgExist or lineupConfig == nil then
+        return nil
+    end
+
+    local robotIds = lineupConfig.RobotIds
+    local robotLabels = lineupConfig.RobotLabels
+    if XTool.IsTableEmpty(robotIds) or XTool.IsTableEmpty(robotLabels) then
+        return nil
+    end
+
+    for index, configRobotId in ipairs(robotIds) do
+        if configRobotId == robotId then
+            return robotLabels[index]
+        end
+    end
+
+    return nil
 end
 
 -- 拟真常驻角色会覆盖掉试玩角色标签
@@ -76,6 +127,9 @@ function XUiBattleRoomRoleGrid:SetGuildFixedRobot(value)
     end
     if value then
         self.PanelTry.gameObject:SetActiveEx(false)
+        if self.PanelTrial then
+            self.PanelTrial.gameObject:SetActiveEx(false)
+        end
     end
 end
 

@@ -207,7 +207,7 @@ function PtrReader:ReadListBool()
 
     local list = {}
     for i = 1, len do
-        table.insert(list, self:ReadBool())
+        table.insert(list, self:ReadBool() or false)
     end
 
     return list

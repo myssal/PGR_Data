@@ -2,10 +2,6 @@ local RowTypeEnum = XMVCA.XSkyTower.LevelUpRowType
 local UnlockItemType = XMVCA.XSkyTower.UnlockItemType
 local SkyTowerCoin = XMVCA.XSkyTower.ItemId.SkyTowerCoin
 
---镜头blend结束的轮询间隔，单位毫秒
-local BlendCheckInterval = 100
-local BlendTimeOut = 3000
-
 ---@class XUiSkyTowerLevelUp : XLuaUi 楼层升级弹窗
 ---@field _Control XSkyTowerControl
 local XUiSkyTowerLevelUp = XLuaUiManager.Register(XLuaUi, "UiSkyTowerLevelUp")
@@ -41,12 +37,22 @@ end
 
 function XUiSkyTowerLevelUp:OnDisable()
     self:RemoveEventListener()
-    self:StopWaitCameraBlend()
     XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_HIDE_UI, false)
 end
 
 function XUiSkyTowerLevelUp:OnDestroy()
-    self:StopWaitCameraBlend()
+    local camera = self._Control:GetCameraModel()
+    if camera then
+        camera:StopCameraTween()
+    end
+    self:EndCameraShow()
+    --保底创建新楼层
+    if self._NeedBuildFloor then
+        self._NeedBuildFloor = false
+        self._Control:BuildFloorOnLevelUp()
+    end
+    --保底刷新工位
+    self:RestoreWorkModelLoading()
 end
 
 function XUiSkyTowerLevelUp:AddEventListener()
@@ -117,14 +123,14 @@ function XUiSkyTowerLevelUp:UpdateLevelUpButton()
         self.AbleLevelUp = false
         return
     end
-    
+
     --显示升到下一级的金币消耗，与实际扣款口径一致
     local need = self._Control:GetFloorLevelUpTotalGold(self._TargetLv)
     local enough = self._CoinCount >= need
     local color = self._Control:GetClientConfigValue("EnoughColor", enough and 1 or 2)
     self.AbleLevelUp = enough
     self.BtnLevelUp:SetDisable(false, true)
-    self.BtnLevelUp:SetNameAndColorByGroup(0, tostring(need), XUiHelper.Hexcolor2Color(color))
+    self.BtnLevelUp:SetNameAndColorByGroup(0, self._Control:GetLargeNumber(need), XUiHelper.Hexcolor2Color(color))
     self.BtnLevelUp:ShowReddot(self.AbleLevelUp)
     self.BtnLevelUp:SetSprite(self._Control:GetItemIcon(SkyTowerCoin))
 end
@@ -139,6 +145,17 @@ end
 function XUiSkyTowerLevelUp:GetWorkList()
     ---@type XSkyTowerLevelUpParam[]
     local datas = {}
+
+    --离线收益上限（常驻），与离线账单一致，包含基础上限和等级附加值。
+    local offlineBillLimit = self._Control:GetIntConfigValue("OfflineBillLimit")
+    local oldOfflineBillLimit = offlineBillLimit + self._Control:GetLvOfflineBillAdd(self._CurLevel)
+    local newOfflineBillLimit = offlineBillLimit + self._Control:GetLvOfflineBillAdd(self._TargetLv)
+    table.insert(datas, {
+        RowType = oldOfflineBillLimit == newOfflineBillLimit and RowTypeEnum.Value or RowTypeEnum.ValueChange,
+        Title = self._Control:GetClientConfigText("FloorLevelUpWorkText", 5),
+        Value = self._Control:GetLargeNumber(oldOfflineBillLimit),
+        AfterValue = self._Control:GetLargeNumber(newOfflineBillLimit),
+    })
 
     if not self._IsMaxLevel then
         --新楼层
@@ -179,16 +196,6 @@ function XUiSkyTowerLevelUp:GetWorkList()
             })
         end
     end
-
-    --离线收益上限（常驻）
-    local oldOfflineBillAdd = self._Control:GetLvOfflineBillAdd(self._CurLevel)
-    local newOfflineBillAdd = self._Control:GetLvOfflineBillAdd(self._TargetLv)
-    table.insert(datas, {
-        RowType = oldOfflineBillAdd == newOfflineBillAdd and RowTypeEnum.Value or RowTypeEnum.ValueChange,
-        Title = self._Control:GetClientConfigText("FloorLevelUpWorkText", 5),
-        Value = oldOfflineBillAdd,
-        AfterValue = newOfflineBillAdd,
-    })
 
     return datas
 end
@@ -456,6 +463,12 @@ function XUiSkyTowerLevelUp:RequestLevelUp()
     local targetLv = startLv + 1
     --回包会先刷新货币，保留目标等级供按钮计算消耗，回调中再通过UpdateView重建预览
     self.IsRequesting = true
+    --解锁同层工位时，延迟工位创建
+    local targetLvCfg = self._Control:GetLvConfig(targetLv)
+    if self._Control:GetMaxFloorId() == targetLvCfg.FloorId and targetLvCfg.UnlockWorkNum > 0 then
+        self._StopLoadWorkFloorId = targetLvCfg.FloorId
+        self._Control:GetRoom(targetLvCfg.FloorId):SwitchLoadWorkModel(false)
+    end
     self._Control:RequestFloorLevelUp(targetLv, function(result)
         self.IsRequesting = false
         self._CoinCount = self._Control:GetItemCount(SkyTowerCoin)
@@ -463,9 +476,24 @@ function XUiSkyTowerLevelUp:RequestLevelUp()
         self:PlayLevelUpShow(startLv, result)
     end, function()
         self.IsRequesting = false
+        self:RestoreWorkModelLoading()
         self._CoinCount = self._Control:GetItemCount(SkyTowerCoin)
         self:UpdateView()
     end)
+end
+
+---恢复本次升级暂停的楼层，失败、取消和正常完成共用同一入口
+function XUiSkyTowerLevelUp:RestoreWorkModelLoading()
+    local floorId = self._StopLoadWorkFloorId
+    if not floorId then
+        return
+    end
+    self._StopLoadWorkFloorId = nil
+    local room = self._Control:GetRoom(floorId)
+    if room then
+        room:SwitchLoadWorkModel(true)
+        room:LoadWorkModels()
+    end
 end
 
 --endregion
@@ -477,25 +505,15 @@ end
 ---@param result XSkyTowerLevelUpResultProtocol 升级协议结果
 function XUiSkyTowerLevelUp:PlayLevelUpShow(startLv, result)
     if not result then
+        self:RestoreWorkModelLoading()
         return
     end
     local newLv = result.SkyTowerLv
     if newLv <= startLv then
+        self:RestoreWorkModelLoading()
         return
     end
-    local finishCallBack = function()
-        self._GridWork:PlayRefreshAnimation()
-        self:OpenLevelUpUnlockTip(startLv, newLv)
-        XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_UPDATE_LEVEL_UP_CAM)
-    end
-    --跨多级时可聚焦的目标有多个，无法确定播哪个，直接开弹窗
-    if newLv - startLv > 1 then
-        finishCallBack()
-        return
-    end
-    if not self:PlayFocusCamera(startLv, newLv, result, finishCallBack) then
-        finishCallBack()
-    end
+    self:PlayFocusCamera(startLv, newLv, result)
 end
 
 ---按本次实际解锁的内容选择聚焦目标并播放镜头动画
@@ -503,27 +521,98 @@ end
 ---@param startLv number 升级前的等级
 ---@param newLv number 升级后的等级
 ---@param result XSkyTowerLevelUpResultProtocol 升级协议结果
----@param onFinish function 镜头动画播放完成的回调
 ---@return boolean 是否发起了镜头动画
-function XUiSkyTowerLevelUp:PlayFocusCamera(startLv, newLv, result, onFinish)
+function XUiSkyTowerLevelUp:PlayFocusCamera(startLv, newLv, result)
     local newFloorId = self._Control:GetLvFloorId(newLv)
-    if not XTool.IsNumberValid(newFloorId) then
-        return false
-    end
     --解锁了新楼层，聚焦到新楼层中心
     if self._Control:GetLvFloorId(startLv) ~= newFloorId then
-        self._Control:GetRoom(newFloorId):LookAtFloor()
-        self:BeginCameraShow(onFinish)
-        return true
+        self._NeedBuildFloor = true
+        self._Control:GetCameraModel():PlayFloorCameraTween(newFloorId, function()
+            self:PlayNewFloorEffect(startLv, newLv)
+        end)
+        return
     end
     --解锁了新工位，聚焦到新工位，工位以服务端回包为准
     if not XTool.IsTableEmpty(result.NewWorkPosIds) then
         local floorId, index = self:ParseNewWorkPos(result.NewWorkPosIds[#result.NewWorkPosIds])
-        self._Control:GetRoom(floorId):LookAtWork(index)
-        self:BeginCameraShow(onFinish)
-        return true
+        self._Control:GetCameraModel():PlayWorkCameraTween(floorId, index, function()
+            self:PlayNewWorkEffect(startLv, newLv, result.NewWorkPosIds)
+        end)
+        return
     end
-    return false
+    self:LevelUpFinishCallBack(startLv, newLv)
+end
+
+function XUiSkyTowerLevelUp:PlayNewFloorEffect(startLv, newLv)
+    --隐藏Ui
+    self:BeginCameraShow()
+    --播放特效
+    local floorId = self._Control:GetLvFloorId(newLv)
+    local floorCfg = self._Control:GetFloorConfig(floorId)
+    local effectParent = XMVCA.XSkyTower:GetSceneObj().BaseFloorPoint
+    local effect = effectParent:LoadPrefabEx(floorCfg.LevelUpEffectPath)
+    effect.transform:SetLocalPosition(floorCfg.LevelUpEffectOffsetX, floorCfg.LevelUpEffectOffsetY, 0)
+    --显示楼层
+    local showTime = self._Control:GetIntClientConfigValue("LevelUpEffectDelayTime", 1)
+    local showTimer = XScheduleManager.ScheduleOnce(function()
+        self._Control:BuildFloorOnLevelUp()
+        self._NeedBuildFloor = false
+    end, showTime)
+    self:_AddTimerId(showTimer)
+    --销毁特效
+    local destoryTime = self._Control:GetIntClientConfigValue("LevelUpEffectDelayTime", 2)
+    local destoryTimer = XScheduleManager.ScheduleOnce(function()
+        if XTool.UObjIsNil(effect) then
+            return
+        end
+        XUiHelper.Destroy(effect)
+        effectParent:UnloadPrefabEx(floorCfg.LevelUpEffectPath)
+        --新功能弹窗出现
+        self:LevelUpFinishCallBack(startLv, newLv)
+    end, destoryTime)
+    self:_AddTimerId(destoryTimer)
+end
+
+function XUiSkyTowerLevelUp:PlayNewWorkEffect(startLv, newLv, newWorkPosIds)
+    --隐藏Ui
+    self:BeginCameraShow()
+    --显示解锁特效
+    local path = self._Control:GetClientConfigValue("UnlockWorkEffectPath")
+    local floorId = self._Control:GetMaxFloorId()
+    local effects = {}
+    for _, posId in ipairs(newWorkPosIds) do
+        local _, index = self:ParseNewWorkPos(posId)
+        local effectParent = self._Control:GetRoom(floorId):GetWorkUnlockModel(index)
+        local effectGo = effectParent:LoadPrefabEx(path)
+        effects[effectParent] = effectGo
+    end
+    --显示工位模型
+    local showWorkLoadTime = self._Control:GetIntClientConfigValue("UnlockWorkDelayTime", 1)
+    local showWorkLoadTimer = XScheduleManager.ScheduleOnce(function()
+        self:RestoreWorkModelLoading()
+    end, showWorkLoadTime)
+    self:_AddTimerId(showWorkLoadTimer)
+    --隐藏特效
+    local destoryTime = self._Control:GetIntClientConfigValue("UnlockWorkDelayTime", 2)
+    local destoryTimer = XScheduleManager.ScheduleOnce(function()
+        for effectParent, effectGo in pairs(effects) do
+            if not XTool.UObjIsNil(effectGo) then
+                XUiHelper.Destroy(effectGo)
+                effectParent:UnloadPrefabEx(path)
+            end
+        end
+        --新功能弹窗出现
+        self:LevelUpFinishCallBack(startLv, newLv)
+    end, destoryTime)
+    self:_AddTimerId(destoryTimer)
+end
+
+function XUiSkyTowerLevelUp:LevelUpFinishCallBack(startLv, newLv)
+    self:RestoreWorkModelLoading()
+    --恢复Ui显示
+    self:EndCameraShow()
+    self:OpenLevelUpUnlockTip(startLv, newLv)
+    XEventManager.DispatchEvent(XEventId.EVENT_SKY_TOWER_UPDATE_LEVEL_UP_CAM)
 end
 
 ---解析升级回包里的新工位，兼容服务端下发复合键与下发纯下标两种口径
@@ -539,69 +628,25 @@ function XUiSkyTowerLevelUp:ParseNewWorkPos(workPosId)
 end
 
 ---镜头动画开始：屏蔽玩家操作，等blend结束后恢复并回调
----@param onFinish function 镜头动画播放完成的回调
-function XUiSkyTowerLevelUp:BeginCameraShow(onFinish)
+function XUiSkyTowerLevelUp:BeginCameraShow()
+    self._IsCameraShowing = true
     local camera = self._Control:GetCameraModel()
-    if not camera then
-        if onFinish then
-            onFinish()
-        end
-        return
-    end
-    XUiHelper.HideAllUi()
     camera:SetMainInputEnabled(false)
     camera:SetScenePickEnabled(false)
-    self:WaitCameraBlendFinish(function()
-        local curCamera = self._Control:GetCameraModel()
-        if curCamera then
-            curCamera:SetMainInputEnabled(true)
-            curCamera:SetScenePickEnabled(true)
-        end
-        XUiHelper.ShowAllUi()
-        if onFinish then
-            onFinish()
-        end
-    end)
+    XUiHelper.HideAllUi()
 end
 
----等待虚拟相机的blend结束
----切换虚拟相机的那一帧Brain还没执行LateUpdate，IsBlending仍是false，
----所以要先等它变true、再等它变回false，否则会立刻误判为已完成
----@param onFinish function blend结束或超时后的回调
-function XUiSkyTowerLevelUp:WaitCameraBlendFinish(onFinish)
-    self:StopWaitCameraBlend()
-    local camera = self._Control:GetCameraModel()
-    local brain = camera and camera:GetBrain()
-    if XTool.UObjIsNil(brain) then
-        if onFinish then
-            onFinish()
-        end
+function XUiSkyTowerLevelUp:EndCameraShow()
+    if not self._IsCameraShowing then
         return
     end
-    local elapsed = 0
-    local isBlendStarted = false
-    self._BlendTimer = XScheduleManager.ScheduleForever(function()
-        elapsed = elapsed + BlendCheckInterval
-        if brain.IsBlending then
-            isBlendStarted = true
-            return
-        end
-        --未在超时前检测到blend开始，说明Brain没有配混合时长，按已完成处理
-        if not isBlendStarted and elapsed < BlendTimeOut then
-            return
-        end
-        self:StopWaitCameraBlend()
-        if onFinish then
-            onFinish()
-        end
-    end, BlendCheckInterval)
-end
-
-function XUiSkyTowerLevelUp:StopWaitCameraBlend()
-    if self._BlendTimer then
-        XScheduleManager.UnSchedule(self._BlendTimer)
-        self._BlendTimer = nil
+    self._IsCameraShowing = false
+    local curCamera = self._Control:GetCameraModel()
+    if curCamera then
+        curCamera:SetMainInputEnabled(true)
+        curCamera:SetScenePickEnabled(true)
     end
+    XUiHelper.ShowAllUi()
 end
 
 ---打开升级解锁弹窗，跨区间时标题带上新区间名

@@ -69,6 +69,14 @@ function XSkyTowerAgency:InitEnum()
     --endregion
 
     --region 角色与技能
+    -- 角色模型生命周期状态
+    self.NpcModelState = {
+        Active = 1, -- 正在使用
+        Pool = 2, -- 已入池
+        DestroyQueued = 3, -- 等待分帧销毁
+        DestroyPending = 4, -- 等待下一帧安全销毁
+        Destroyed = 5, -- 已销毁
+    }
     -- 技能标签类型（SkyTowerSkillType表的Type）
     self.SkillTabType = {
         Collect = 1, -- 采集
@@ -99,6 +107,10 @@ function XSkyTowerAgency:InitEnum()
         UpProduce = 2,
         --售卖单价提升，加成值是金币增量
         UpProductPrice = 3,
+        --支付额外材料后增产，仅制造工位生效
+        ExtraProduce = 4,
+        --单次最大售卖数量提升，加成值是件数
+        UpSaleCount = 5,
     }
     -- 技能生效范围的坐标偏移特殊值（ShareType填"x_y"相对偏移，x为工位横坐标差、y为楼层差）
     self.ShareOffset = {
@@ -199,6 +211,7 @@ function XSkyTowerAgency:InitEnum()
         GainGold = 143001, --获得x个金币
         Production = 143002, --制造x件产品
         SellOut = 143003, --售卖x件产品
+        Ingredient = 143011, --采集x个原料
         TowerLevel = 143004, --大楼达到x级
         RoleLevel = 143005, --角色达到x级
         PerformTimes = 143006, --完成事件/订单/区间目标事件x次
@@ -286,8 +299,6 @@ function XSkyTowerAgency:InitConst()
     self.Inaccurate = 0.0000001
     -- 万分比基数
     self.TenThousandRate = 10000
-    --生产周期下限（秒），对齐服务端MinCycleDuration，减到0工位会以极限速度空转
-    self.MinCycleDuration = 1
     --单轮产出份数下限，对齐服务端MinOutputCount，避免工位白耗材料却不产出
     self.MinOutputCount = 1
     --endregion
@@ -307,7 +318,7 @@ function XSkyTowerAgency:InitConst()
     --文本颜色
     self.StaffColor = {
         --加成为正
-        AdditionUp = XUiHelper.Hexcolor2Color("356C38"),
+        AdditionUp = XUiHelper.Hexcolor2Color("898CE7"),
         --加成为负
         AdditionDown = XUiHelper.Hexcolor2Color("CE453B"),
     }

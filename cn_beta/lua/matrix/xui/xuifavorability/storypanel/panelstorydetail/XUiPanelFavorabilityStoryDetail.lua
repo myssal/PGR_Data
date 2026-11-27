@@ -21,17 +21,27 @@ function XUiPanelFavorabilityStoryDetail:Refresh(cfg)
         desc = self.Cfg.ConditionDescript
         self.BtnEnterStory:SetNameByGroup(0, XUiHelper.GetText('CharacterTrustStoryNoBattleEnterTips'))
     elseif self._IsStage then
-        title = XMVCA.XFuben:GetStageName(self.Cfg.StageId)
-        desc = XMVCA.XFuben:GetStageDescription(self.Cfg.StageId)
+        -- DLC大世界关卡按IsStory区分纯AVG剧情关与Level战斗关
+        if self._Control:IsBigWorldStage(self.Cfg.StageId) then
+            local stageConfig = XMVCA.XBigWorldGamePlay:GetStageCfg(self.Cfg.StageId, true)
+            title = stageConfig and stageConfig.Name or ''
+            desc = stageConfig and stageConfig.Description or ''
+            local isStory = stageConfig and stageConfig.IsStory or false
+            local tipsKey = isStory and 'CharacterTrustStoryNoBattleEnterTips' or 'CharacterTrustStoryBattleEnterTips'
+            self.BtnEnterStory:SetNameByGroup(0, XUiHelper.GetText(tipsKey))
+        else
+            title = XMVCA.XFuben:GetStageName(self.Cfg.StageId)
+            desc = XMVCA.XFuben:GetStageDescription(self.Cfg.StageId)
 
-        ---@type XTableStage
-        local stageCfg = XMVCA.XFuben:GetStageCfg(self.Cfg.StageId)
+            ---@type XTableStage
+            local stageCfg = XMVCA.XFuben:GetStageCfg(self.Cfg.StageId)
 
-        if stageCfg then
-            if stageCfg.StageType == XFubenConfigs.STAGETYPE_FIGHT then
-                self.BtnEnterStory:SetNameByGroup(0, XUiHelper.GetText('CharacterTrustStoryBattleEnterTips'))
-            else
-                self.BtnEnterStory:SetNameByGroup(0, XUiHelper.GetText('CharacterTrustStoryNoBattleEnterTips'))
+            if stageCfg then
+                if stageCfg.StageType == XFubenConfigs.STAGETYPE_FIGHT then
+                    self.BtnEnterStory:SetNameByGroup(0, XUiHelper.GetText('CharacterTrustStoryBattleEnterTips'))
+                else
+                    self.BtnEnterStory:SetNameByGroup(0, XUiHelper.GetText('CharacterTrustStoryNoBattleEnterTips'))
+                end
             end
         end
     else

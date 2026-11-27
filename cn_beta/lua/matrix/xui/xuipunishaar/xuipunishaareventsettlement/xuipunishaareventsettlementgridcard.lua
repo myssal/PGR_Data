@@ -80,6 +80,15 @@ function XUiPunishaarEventSettlementGridCard:Refresh(data)
         end
         if bgActive then
             bgActive.gameObject:SetActiveEx(true)
+            -- 主卡头像背景图：按等级取 Role/PartnerMainDetailHeadBg（参详情页 _RefreshCardHead；GameControl 结算期必存活，settlement root 注释确认）#结算主卡背景
+            local gameControl = self._Control.GameControl
+            if gameControl then
+                local level = (XTool.IsNumberValid(data.Level) and data.Level) or 1
+                local bgPath = gameControl:GetMainDetailHeadBg(cardCfg.Type, level)
+                if not string.IsNilOrEmpty(bgPath) then
+                    bgActive:SetRawImage(bgPath)
+                end
+            end
         end
         if headActive and not string.IsNilOrEmpty(cardCfg.Icon) then
             headActive.gameObject:SetActiveEx(true)

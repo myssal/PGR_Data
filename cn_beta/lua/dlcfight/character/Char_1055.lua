@@ -1,205 +1,350 @@
 ---@diagnostic disable: param-type-mismatch, unnecessary-if, undefined-field
----@type XRelinkCharBase
-local Base = require("Character/FightCharBase/XRelinkCharBase")
---local XPlayerNpcContainer = require("Level/Common/XPlayerNpcContainer")
----共斗_霁梦丽芙_第二风格角色脚本
----@class XCharR5LivH : XRelinkCharBase
-local XCharR5LivH = XDlcScriptManager.RegCharScript(1055, "XCharR5LivH", Base)
---核心改造2伤害ID
+---@type Char_R5LivBase
+local Base = require("Character/Char_R5LivBase")
+local EGameplayTag = require("Enum/XGameplayTag")
+local GameplayTag = require("Tools/GameplayTag/GameplayTag")
+local MultiParryAction = 1055042
 
+---@class XCharR5LivH : Char_R5LivBase
+local XCharR5LivH = XDlcScriptManager.RegCharScript(1055, "XCharR5LivH", Base)
+
+local ExButtonEffectStep = {
+    Inactive = 0,
+    WaitEnergy48 = 1,
+    WaitEnergy49 = 2,
+    Core = 3,
+}
+
+-- 默认技能组初始化完成后，同步圈内、闪避和二阶段按钮特效。
 function XCharR5LivH:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
-    -- 约定：所有 SkillId/BuffId/MissileId 尽量在这里记录成变量，后续逻辑只引用变量名，避免回调里散落裸数字
-    --记录技能ID
-    self._attack4Id = 1055004
-    self._attack4stId = 1055029
-    self._phase1CoreCameraSkillId = 1055013
-    self._attack5ChargeId = 1055005
-    self._attack5ShootId = 1055006
-    self._attack5ExChargeId = 1055025
-    self._attack5ExShootId = 1055026
-    self._frontDodgeId = 1055011
-    self._backDodgeId = 1055012
-    self._core1Id = 1055020 -- core1 技能；释放后将 Attack 技能组切到 core2
-    self._core2Id = 1055021
-    self._pursue1Id = 1055038
-    self._pursue2Id = 1055039
-    self._whiteCombo4SkillIds = { 1055016, 1055017, 1055018, 1055019 }
+    self:RestoreFlyingBladeNpcRecords(isGainControl)
+    self:PrintFlyingBladeRebootDebug("ScriptInit", "diagnostic=v1 isGainControl=" .. tostring(isGainControl))
+    self:SyncCircleSkillButtonEffects(self._proxy:CheckBuffByKind(self._uuid, self._circleEmpowerBuff))
+    self:SyncDodgeEnergyButtonEffect()
+    self:SyncEmptyDodgeEnergyButtonEffect()
+    self:RestoreExStageButtonEffects()
+end
 
-    --记录BUFFID
-    -- 普攻蓄力等级标记：改为“两个独立等级 Buff”，不再使用叠层数表示等级
-    self._attack5ChargeLevel1Buff = 105501102
-    self._attack5ChargeLevel2Buff = 105501111
-    -- Stored charge level from flower heal. Mutual exclusion is handled by config.
-    self._storedChargeLevel1Buff = 105501121
-    self._storedChargeLevel2Buff = 105501122
-    self._maxChargeLevel = 2
-    self._attack5ChargeEffectBuff1 = 105501201
-    self._attack5ChargeEffectBuff2 = 105501202
-    self._attack5ChargeLevelUpEffectBuff1 = 105501213
-    self._attack5ChargeLevelUpEffectBuff2 = 105501214
-    -- 强化普攻蓄力镜头 Buff：1 阶一对、2 阶一对（进 2 阶时剥掉 1 阶）
-    self._attack5ChargeCamBuffL0a = 105501440
-    self._attack5ChargeCamBuffL0b = 105501441
-    self._attack5ChargeCamBuffL1a = 105501442
-    self._attack5ChargeCamBuffL1b = 105501443
-    self._attack5ChargeCamBuffL2a = 105501425
-    self._attack5ChargeCamBuffL2b = 105501426
-    self._attack5ChargeCamBuffRightA = 105501460
-    self._attack5ChargeCamBuffRightB = 105501461
-    -- atk4CameraManager：有牢房标记(105501101)时按场上花子弹数选用镜头；无牢房则零阶(440/441)
-    self._prisonCellBuff = 105501101
-    self._atk4ChargeCamBuffL1a = 105501444
-    self._atk4ChargeCamBuffL1b = 105501445
-    self._atk4ChargeCamBuffL2a = 105501446
-    self._atk4ChargeCamBuffL2b = 105501447
-    self._atk4ChargeCamBuffRightA = 105501456
-    self._atk4ChargeCamBuffRightB = 105501457
-    self._phase1CoreChargeCamBuffLeftA = 105501410
-    self._phase1CoreChargeCamBuffLeftB = 105501411
-    self._phase1CoreChargeCamBuffRightA = 105501412
-    self._phase1CoreChargeCamBuffRightB = 105501413
-    -- 清除所有蓄力相关镜头（配置侧统一处理，脚本内不再逐个 RemoveBuff 镜头）
-    self._chargeCameraClearMagic = 105501448
-    -- 上一个已结束的技能 ID（OnNpcExitActionEvent 每技能结束更新）
-    self._lastEndedSkillId = nil
-    -- 普攻蓄力震屏（magic）：蓄力等级达到 1/2 阶时触发
-    self._atk5ChargeShakeMagicLv1 = 105501607
-    self._atk5ChargeShakeMagicLv2 = 105501608
-    self._atk5ChargeExtraShakeMagicLv1 = 105501635
-    self._atk5ChargeExtraShakeMagicLv2 = 105501636
-    self._normalBuff = 105501103       -- 普通阶段标记（用于技能组还原/表现）
-    self._dodgeSuccessBuff = 105501106 -- 闪避成功时额外标记（与闪反/派生窗口相关）
-    self._skill3AltBuff = 105501112
+-- 被弹刀方同步确认多人强弹刀成功后，播放角力反馈后撤动作。
+function XCharR5LivH:OnNpcAfterSyncCounterSuccess(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+    Base.OnNpcAfterSyncCounterSuccess(self, triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+    if counterNpcUUID ~= self._uuid then
+        return
+    end
+
+    if not self:ContainsGameplayTag(counterTag, EGameplayTag.Missile_Parry_Counter_Heavy)
+        or not GameplayTag.CSMatchAnyTag(triggerTag, { EGameplayTag.Missile_Parry_Trigger_MultiInteract }) then
+        return
+    end
+
+    self._proxy:AbortAction(self._uuid, true)
+    self._proxy:CastAction(self._uuid, MultiParryAction)
+end
+
+-- 注入 1055 的蓄力、飞刃、导电、按钮特效与各操作键技能组配置。
+function XCharR5LivH:InitR5LivChildConfig()
+    self._circleSkillButtonEffectBuffs = { 105501233, 105501234 }
+    self._circleAttackButtonEffectBuff = 105501236
+    self._circleAttackButtonEffectMinBladeCount = 2
+    self._emptyDodgeEnergyButtonEffectBuff = 105501252
+    self._normalDodgeEnergyAttrib = ENpcAttrib.DodgeEnergy
+    self._fullDodgeEnergyButtonEffectBuff = 105501235
+    self._dodgeButtonEffectEnergyAttrib = ENpcAttrib.CustomEnergyGroup4
+    self._exStageButtonEffectEnergy48Attrib = ENpcAttrib.CustomEnergyGroup1
+    self._exStageButtonEffectEnergy49Attrib = ENpcAttrib.CustomEnergyGroup2
+    self._exStageButtonEffectEnergyThreshold = 100
+    self._exStageButtonEffectBuffs = {
+        [ExButtonEffectStep.WaitEnergy48] = { 105501240, 105501241 },
+        [ExButtonEffectStep.WaitEnergy49] = { 105501239 },
+        [ExButtonEffectStep.Core] = { 105501237, 105501238 },
+    }
+    -- 重新获得控制权时保留本轮已经达到的提示步骤。
+    self._exStageButtonEffectStep = self._exStageButtonEffectStep or ExButtonEffectStep.Inactive
+
+    self._atk5ChargeId = 1055005
+    self._atk5ExChargeId = 1055025
+    self._atk5ExShootId = 1055026
     self._atk1ToAtk2OffsetBuff = 105501117
     self._atk2ToAtk3OffsetBuff = 105501118
     self._atk3ToAtk4OffsetBuff = 105501119
+    self._skillToAtk4OpenBuff = 105501107
     self._offsetBuffIds = {
         self._atk1ToAtk2OffsetBuff,
         self._atk2ToAtk3OffsetBuff,
         self._atk3ToAtk4OffsetBuff,
     }
-    self._teamHealBuff = 105501027     -- skill3 帧事件触发的全队治疗
-    -- 核心2：第二段伤害命中后，把“标记 Buff”层数转化为同等级“易伤 Buff”，并清空标记
-    self._core2MarkBuff = 105501108
-    self._core2VulnBuff = 105501109
-    self._core2HiddenMarkBuff = 105501207 -- core2 伤害命中时需从目标身上剥掉的“隐藏标记”
-    -- 核心技能充能判定：
-    self._coreSkillReadyBuff = 105501104  -- 105501104：核心技能可使用标记（当前脚本里与强化阶段共用同一个 buff）
-    self._coreSkillChargeAttrib = 49      -- 49号属性：核心技能充能（当前值==最大值视为充满）
-
-    -- 种花/吃花：队友吃到我的治疗后，触发我自身回能
-    self._flowerHealBuff = 105501006          -- 我对队友的治疗 buff（NpcCure 回调里的 magicId）
-    self._flowerEnergyRecoverBuff = 105501303 -- 触发自身回能的 buff
-
-    -- 二阶段标记buff
-    self._exBuff = 105501115
-    -- 二阶段默认满能量
-    self._exEnergyBuff = 105501310
-    -- 回到一阶段时清空能量
-    self._normalEnergyBuff = 105501311
-
-    --记录子弹ID / 种花发射
-    -- 花子弹模板（LaunchMissile 第4参）；发射表行 ID 见下方两组 trigger
-    self._flowerMissileId = 105500705
-    -- flowerTrigger1：4 发，发射 ID 105500705~708；flowerTrigger2：4 发，发射 ID 105500709~712
-    self._flowerTrigger1LaunchIds = { 105500705, 105500706, 105500707, 105500708 }
-    self._flowerTrigger2LaunchIds = { 105500709, 105500710, 105500711, 105500712 }
-    self._flowerMissileList = {}
-
-    -- 白球技能：white3Effect -> 发射 105501802，并记录 UUID 与位置
-    --          white4Effect -> 在 105501802 记录的位置再发射 105501912，并销毁 105501802（按 UUID）
-    self._white3LaunchId = 105501802
-    self._white3MissileId = 105501802
-    self._white4LaunchId = 105501912
-    self._white4MissileId = 105501912
-    self._white3MissileInfo = {} -- [missileUUID] = { pos = {x=,y=,z=} }
-    -- linkEffect 帧事件：AddLink 从本体 WeaponCase1 挂点连到目标 HitCase 挂点（骨骼跟随）
-    self._linkEffectFxName1 = "FxR5LifuTongyongEle021"
-    self._linkEffectFxName2 = "FxR5LifuTongyongEle022"
-    self._linkEffectFromJoint = "WeaponCase1"
-    self._linkEffectToJoint = "HitCase"
-    self._linkEffectLinkId = nil
-    -- linkEffect：与连线同时打向焦点目标的一发子弹（发射表行与模板同号）
-    self._linkEffectMissileLaunchId = 105502704
-    self._linkEffectMissileId = 105502704
-    self._sceneMissileLaunchId = 105500901
-    self._sceneMissileId = 105500901
-    self._sceneMissileUuid = nil
-    self._wasChargeInterruptedState = false
-    -- atk5ExShoot：发射ID固定为 105500602；根据蓄力等级(0/1/2)切换不同模板子弹
+    self._maxChargeLv = 2
+    self._atk5ChargeLv1Buff = 105501102
+    self._atk5ChargeLv2Buff = 105501111
+    self._atk5ChargeEffectBuff0 = 105501212
+    self._atk5ChargeEffectBuff1 = 105501201
+    self._atk5ChargeEffectBuff2 = 105501202
+    self._atk5ChargeLvUpEffectBuff1 = 105501213
+    self._atk5ChargeLvUpEffectBuff2 = 105501214
+    self._chargeCamBuffKind = 10550144
+    -- 普攻5蓄力镜头暂未接入运行逻辑，仅保留配表 ID 备查。
+    -- self._atk5ChargeCamBuffL0a = 105501440
+    -- self._atk5ChargeCamBuffL0b = 105501441
+    -- self._atk5ChargeCamBuffL1a = 105501442
+    -- self._atk5ChargeCamBuffL1b = 105501443
+    -- self._atk5ChargeCamBuffL2a = 105501425
+    -- self._atk5ChargeCamBuffL2b = 105501426
+    -- self._atk5ChargeCamBuffRightA = 105501460
+    -- self._atk5ChargeCamBuffRightB = 105501461
+    -- skill1 伤害锚点流程在 Char_R5LivBase；1055 只注入普通/EX 伤害子弹 ID。
+    self._sk1DamageNormalMisId = 105500722
+    self._sk1DamageExMisId = 105500723
+    self._atk5ChargeShakeMagicLv1 = 105501607
+    self._atk5ChargeShakeMagicLv2 = 105501608
+    self._atk5ChargeExtraShakeMagicLv1 = 105501635
+    self._atk5ChargeExtraShakeMagicLv2 = 105501636
+    self._isClearingChargeState = false
     self._atk5ExShootLaunchId = 105500602
-    self._atk5ExShootMissileLv0 = 105500602
-    self._atk5ExShootMissileLv1 = 105500603
-    self._atk5ExShootMissileLv2 = 105500604
-    -- core2 第二段：在目标当前位置落弹；发射 ID 与子弹模板同号。伤害需由子弹表配置为与 _core2Damage2 一致的结算，便于 OnNpcDamageEvent 中易伤/剥标记分支照常触发
-    self._core2Damage2LaunchId = 105502114
-    self._core2Damage2MissileId = 105502114
+    self._atk5ExShootMisLv0 = 105500602
+    self._atk5ExShootMisLv1 = 105500603
+    self._atk5ExShootMisLv2 = 105500604
 
+    self._storedChargeLv1Buff = 105501121
+    self._storedChargeLv2Buff = 105501122
+    self._conductLvBuffs = { 105501133, 105501134, 105501135, 105501136 }
+    self._atk5ChargeFlyingBladeBuff1 = 105501219
+    self._atk5ChargeFlyingBladeBuff2 = 105501220
+    self._phase2DamageBuffByFlyingBlade = 105501120
+    self._normalEnergyBuff = 105501328
+    self._debugAddBuffId = 105501327
+    self._applyNormalEnergyOnEnterEx = true
 
-    --记录伤害ID
-    self._core2Damage1 = 105501025
-    self._core2Damage2 = 105501026
-
-
-    -- 技能组：对应配置表中 1055 的 skillGroup（105501~105509）
-    self._skillGroups = {
-        atk = 105501,      -- sgId = 1
-        skill1 = 105502,   -- sgId = 2
-        skill2 = 105503,   -- sgId = 3
-        skill3 = 105504,   -- sgId = 4
-        skill3_2 = 105515,
-        skill4 = 105505,   -- sgId = 5
-        dash = 105506,     -- sgId = 6
-        skill1Ex = 105507, -- sgId = 7
-        core1 = 105508,    -- sgId = 8
-        core2 = 105509,    -- sgId = 9
+    self._flyingBladeNpcId = 1062
+    self._flyingBladeNpcMinRandomRadius = 10
+    self._flyingBladeNpcRandomRadius = 20
+    self._flyingBladeNpcSpawnCandidateCount = 12
+    self._flyingBladeNpcMinSpawnDistance = 4
+    self._flyingBladeEnergyAddBuff = 105501325
+    self._flyingBladeEnergySubBuff = 105501326
+    self._flyingBladeEnergyAttrib = 50
+    self._flyingBladeNpcMaxCount = 4
+    -- 同步四个生成顺序槽位，控制权切换后仍能找到原有飞刃。
+    self._flyingBladeNpcBBKeys = { 10550001, 10550002, 10550003, 10550004 }
+    self._flyingBladeDurationBuff = 106201009
+    self._flyingBladeOverflowTalentBuff = 105501719
+    self._flyingBladeOverflowMisLaunchId = 105509904
+    self._flyingBladeOverflowMisId = 105509909
+    self._flyingBladeOverflowMaxTalentLevel = 5
+    self._skill1ExExtraFlyingBladeTalentBuff = 105501722
+    self._skill1ExExtraFlyingBladeActionIds = {
+        [1055016] = true,
+        [1055017] = true,
+        [1055018] = true,
+        [1055019] = true,
     }
+    self._skill1ExExtraFlyingBladeChancePerTalentLevel = 10
+    self._skill1ExExtraFlyingBladeMaxTalentLevel = 5
+    self._flyingBladeNpcList = {}
+    self._flyingBladeNpcQueue = {}
+    self._fullChainTalentBuff = 105501710
+    self._fullChainSceneCircleTalentBuff = 105501710
+    self._fullChainSceneCircleMisId = 105500905
+    self._isFullChainHyperComputeActive = false
 
-    -- 按键绑定初始化（将技能组挂到对应操作键上；后续阶段切换只需要替换 Ball1 即可）
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._skillGroups.atk)
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball1, self._skillGroups.skill1)
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball2, self._skillGroups.skill2)
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroups.skill3)
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball4, self._skillGroups.skill4)
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Dodge, self._skillGroups.dash)
+    self._linkEffectFlyingBladeJoint = "Bip001"
+
+    self._skillGroups = {
+        atk = 105501,
+        skill1 = 105502,
+        skill2 = 105503,
+        skill2Ex1 = 105517,
+        skill2Ex2 = 105513,
+        skill3 = 105504,
+        skill3_2 = 105515,
+        skill4 = 105505,
+        dash = 105506,
+        skill1Ex = 105507,
+        core1 = 105508,
+        core2 = 105509,
+    }
 end
 
+-- 额外监听受击动作及按钮相关能量，维护飞刃消耗和按钮特效。
 function XCharR5LivH:InitEventCallBackRegister()
     Base.InitEventCallBackRegister(self)
-    self._proxy:RegisterEventByTarget(EWorldEvent.NpcCounterSuccess, self._uuid)               --注册反击
-    self._proxy:RegisterEventByTarget(EWorldEvent.NpcCalcDamageBefore, self._uuid)             --注册伤害前事件
-    self._proxy:RegisterEventByTarget(EWorldEvent.NpcSkillActionKeyframeSendEvent, self._uuid) -- 注册帧事件内发送事件执行
-    self._proxy:RegisterEvent(EWorldEvent.NpcDamage)                                           --注册伤害事件
-    self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)                                  --注册技能释放后事件
-    self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)                                       --注册退出技能事件
-    self._proxy:RegisterEvent(EWorldEvent.MissileCreate)                                       --注册子弹创建事件
-    self._proxy:RegisterEvent(EWorldEvent.MissileDead)                                         --注册子弹死亡事件
-    --self._proxy:RegisterEvent(EWorldEvent.MechanismStop) --注册特殊机制条监听事件
-    self._proxy:RegisterEventByTarget(EWorldEvent.NpcChangeDamageBeforeCalc, self._uuid)
+    self._proxy:RegisterEvent(EWorldEvent.NpcActionStateChange)
+    -- 事件注册早于 ScriptInit，直接使用枚举，避免读取尚未初始化的子类配置。
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.CustomEnergyGroup4)
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.DodgeEnergy)
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.CustomEnergyGroup1)
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.CustomEnergyGroup2)
 end
 
-function XCharR5LivH:Update(dt)
-    Base.Update(self, dt)
-
-    local isBeHit = self._proxy:CheckNpcAction(self._uuid, ENpcAction.BeHit)
-    local isDying = self._proxy:CheckNpcAction(self._uuid, ENpcAction.Dying)
-    local isDeath = self._proxy:CheckNpcAction(self._uuid, ENpcAction.Death)
-    local isReboot = self._proxy:CheckNpcAction(self._uuid, ENpcAction.Reboot)
-    local isChargeInterrupted = isBeHit or isDying or isDeath or isReboot
-    if isChargeInterrupted and not self._wasChargeInterruptedState then
-        print("XCharR5LivH clear charge on interrupted state")
-        self:ClearChargeState()
-        self:ClearChargeCameraBuffs()
+-- 重启飞刃诊断：记录原始事件到达和 Base 分发返回，不在角色层改写事件路由。
+function XCharR5LivH:HandleEvent(eventType, eventArgs)
+    local isRebootDebugEvent = eventArgs.NpcId == self._uuid
+        and (eventType == EWorldEvent.NpcWaitRevive
+            or eventType == EWorldEvent.NpcRevive
+            or eventType == EWorldEvent.NpcDie)
+    if isRebootDebugEvent then
+        self:PrintFlyingBladeRebootDebug("HandleEvent.enter", string.format(
+            "event=%s npc=%s ReviveType=%s ReviveId=%s legacyWaitReboot=%s",
+            tostring(eventType), tostring(eventArgs.NpcId), tostring(eventArgs.ReviveType),
+            tostring(eventArgs.ReviveId), tostring(EWorldEvent.NpcWaitReboot)))
     end
 
-    self._wasChargeInterruptedState = isChargeInterrupted
+    Base.HandleEvent(self, eventType, eventArgs)
+
+    if isRebootDebugEvent then
+        self:PrintFlyingBladeRebootDebug("HandleEvent.return", "event=" .. tostring(eventType))
+    end
 end
 
-function XCharR5LivH:IsDodgeSkill(skillId)
-    return skillId == self._frontDodgeId or skillId == self._backDodgeId
+function XCharR5LivH:OnNpcEnergyChange(npcUUID, attribId, delta)
+    Base.OnNpcEnergyChange(self, npcUUID, attribId, delta)
+
+    if npcUUID ~= self._uuid then
+        return
+    end
+
+    if attribId == self._dodgeButtonEffectEnergyAttrib then
+        self:SyncDodgeEnergyButtonEffect()
+    elseif attribId == self._normalDodgeEnergyAttrib then
+        self:SyncEmptyDodgeEnergyButtonEffect()
+    elseif attribId == self._exStageButtonEffectEnergy48Attrib
+        or attribId == self._exStageButtonEffectEnergy49Attrib then
+        self:SyncExStageButtonEffects()
+    end
 end
 
+-- 1055 进入中断状态时清空蓄力和镜头；切入受击动作时消耗最早生成的一把飞刃。
+function XCharR5LivH:OnNpcActionStateChange(npcUUID, prevState, nextState)
+    Base.OnNpcActionStateChange(self, npcUUID, prevState, nextState)
+
+    if npcUUID ~= self._uuid then
+        return
+    end
+
+    if nextState == ENpcAction.Dying or nextState == ENpcAction.Revive
+        or nextState == ENpcAction.Death or prevState == ENpcAction.Revive then
+        self:PrintFlyingBladeRebootDebug("ActionStateChange", string.format(
+            "prev=%s next=%s Dying=%s Revive=%s Death=%s", tostring(prevState), tostring(nextState),
+            tostring(ENpcAction.Dying), tostring(ENpcAction.Revive), tostring(ENpcAction.Death)))
+    end
+
+    -- 首次进入受击、濒死、死亡或复活状态时清空蓄力和镜头；中断状态之间切换不重复清理。
+    local wasInterrupted = prevState == ENpcAction.BeHit or prevState == ENpcAction.Dying
+        or prevState == ENpcAction.Death or prevState == ENpcAction.Revive
+    local isInterrupted = nextState == ENpcAction.BeHit or nextState == ENpcAction.Dying
+        or nextState == ENpcAction.Death or nextState == ENpcAction.Revive
+    if isInterrupted and not wasInterrupted then
+        self:ClearChargeState()
+        -- 技能打断帧可能已清掉镜头，仅在仍有蓄力镜头 Buff 时补清理。
+        if self._proxy:CheckBuffByKind(self._uuid, self._chargeCamBuffKind) then
+            self:ClearChargeCamBuffs()
+        end
+    end
+
+    if nextState ~= ENpcAction.BeHit then
+        return
+    end
+
+    self:RemoveOneFlyingBladeOnEnterBeHit()
+end
+
+-- 1055 进入重启等待流程时清理全部飞刃，不等待 NpcDie 或重启完成。
+function XCharR5LivH:OnSelfWaitReviveEvent()
+    self:PrintFlyingBladeRebootDebug("OnSelfWaitRevive.enter")
+    Base.OnSelfWaitReviveEvent(self)
+    self:PrintFlyingBladeRebootDebug("OnSelfWaitRevive.baseReturned")
+
+    self:RemoveAllFlyingBladesForPhase1Core()
+    self:PrintFlyingBladeRebootDebug("OnSelfWaitRevive.cleanupReturned")
+end
+
+-- 进入 FC 时开启 710 场景圈选弹状态；首次进入且持有 710 时补满四把飞刃。
+function XCharR5LivH:OnEnterFullChainHyperCompute(isResume)
+    Base.OnEnterFullChainHyperCompute(self, isResume)
+
+    -- 710的三技能场景圈需要持续读取FC窗口；是否拥有710在选弹时单独判断。
+    self._isFullChainHyperComputeActive = true
+
+    -- 对应105501710：角色侧只复用飞刃生成/记录流程补足飞刃；CD与二阶段能量由Buff脚本处理。
+    if isResume or not self._proxy:CheckBuffByKind(self._uuid, self._fullChainTalentBuff) then
+        return
+    end
+
+    for _ = 1, self._flyingBladeNpcMaxCount do
+        self:GenerateFlyingBladeNpcInRandomRange()
+    end
+end
+
+-- FC 结束后关闭 710 的特殊场景圈选弹，已生成的场景圈仍按自身生命周期结束。
+function XCharR5LivH:OnFullChainHyperComputeEnd()
+    Base.OnFullChainHyperComputeEnd(self)
+
+    self._isFullChainHyperComputeActive = false
+end
+
+-- 自身动作开始后刷新闪避衔接，发射时消费蓄力，进入蓄力动作时转换飞刃储能。
+function XCharR5LivH:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
+    Base.OnNpcCastActionAfterEvent(self, SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
+    if LauncherId ~= self._uuid then
+        return
+    end
+
+    if self:IsDodgeSk(SkillId) then
+        self:RefreshExistingOffsetBuffs()
+    end
+
+    if SkillId == self._atk5ShootId then
+        self:ClearChargeState()
+        return
+    end
+
+    if SkillId == self._atk5ChargeId or SkillId == self._atk5ExChargeId then
+        self:OnR5LivChargeSkStarted(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
+    end
+end
+
+-- 蓄力被非发射动作打断时清空状态，并记录普攻4按键来源供长按分支校验。
+function XCharR5LivH:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
+    Base.OnNpcCastActionBeforeEvent(self, SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
+    if LauncherId ~= self._uuid then
+        return
+    end
+
+    if self._pendingAtk5AutoShootSourceId and SkillId ~= self._pendingAtk5AutoShootSourceId then
+        self._pendingAtk5AutoShootActionId = nil
+        self._pendingAtk5AutoShootSourceId = nil
+    end
+
+    if self:IsAtk5ChargeSk(self._lastEndedSkId) and not self:ShouldKeepChargeStateOnNextSk(SkillId) then
+        self:ClearChargeState()
+        self:ClearChargeCamBuffs()
+    end
+
+    if SkillId == self._atk4Id or SkillId == self._atk4stId then
+        self._AtkButtonCheck = self._proxy:GetSkillGroupLastHitId(self._uuid, self._skillGroups.atk)
+    end
+end
+
+-- 对应 atk4 镜头兜底：1055 普攻4正常衔接 atk5/atk5Ex 蓄力时保留镜头，不由 base 提前清理。
+function XCharR5LivH:ShouldSkipAtk4CamClearOnNextSk(SkillId)
+    return Base.ShouldSkipAtk4CamClearOnNextSk(self, SkillId) or SkillId == self._atk5ExChargeId
+end
+
+-- 对应105501710：FC期间持有710时，三技能场景效果圈固定替换为50米905，优先于106101705尺寸圈。
+function XCharR5LivH:GetR5LivSceneCircleMisId()
+    if not self._isFullChainHyperComputeActive then
+        return nil
+    end
+
+    local success, talentLevel = self._proxy:TryQueryBuffLevel(self._uuid, self._fullChainSceneCircleTalentBuff)
+    if success and talentLevel and talentLevel > 0 then
+        return self._fullChainSceneCircleMisId
+    end
+
+    return nil
+end
+
+-- 对应 1055 普攻 offset 衔接：闪避后刷新已有 offset Buff，使位移衔接效果继续生效。
 function XCharR5LivH:RefreshExistingOffsetBuffs()
     if not self._offsetBuffIds then
         return
@@ -213,770 +358,951 @@ function XCharR5LivH:RefreshExistingOffsetBuffs()
     end
 end
 
-function XCharR5LivH:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-    Base.OnNpcAddBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-
-    if npcUUID ~= self._uuid then
-        return
-    end
-
-    if buffId == self._skill3AltBuff then
-        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroups.skill3_2)
-    end
-end
-
-function XCharR5LivH:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-    Base.OnNpcRemoveBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-
-    if npcUUID ~= self._uuid then
-        return
-    end
-
-    if buffId == self._skill3AltBuff then
-        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroups.skill3)
-    end
-end
-
--- 等效onskillend
-function XCharR5LivH:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
-    Base.OnNpcExitActionEvent(self, skillId, launcherId, targetId, targetSceneObjId, isAbort)
-
-    if launcherId ~= self._uuid then
-        return
-    end
-
-    -- 每个技能结束时记录技能 ID，供下一次技能开始时与当前技能做衔接判断
-    self._lastEndedSkillId = skillId
-
-    if skillId == self._core2Id then
-        print("技能结束，清空伤害记录表格")
-        self._core2DamagedTargets = {}
-        return
-    end
-end
-
--- 等效afterDamage
-function XCharR5LivH:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType,
-                                      realDamage, isCritical)
-    if launcherId ~= self._uuid then
-        return
-    end
-
-    -- core2 任意一段伤害施加到目标时，去掉目标的隐藏标记 Buff
-    if magicId == self._core2Damage2 then
-        if targetId and targetId ~= 0 then
-            self._proxy:RemoveBuff(targetId, self._core2HiddenMarkBuff)
-        end
-    end
-
-    -- 核心2第一段伤害命中后，把敌人ID存在表格里，第二段伤害必中
-    if magicId == self._core2Damage1 then
-        -- 确保表已经初始化（防止报错）
-        self._core2DamagedTargets = self._core2DamagedTargets or {}
-
-        -- 将目标 ID 作为键存入表中，赋值为 true
-        self._core2DamagedTargets[targetId] = true
-
-        print("记录受到 core2Damage1 伤害的目标 UUID:", targetId)
-        return
-    end
-
-    if magicId == self._core2Damage2 then
-        -- 核心2第二段伤害命中：把目标身上的“标记 Buff”层数(1~10)转成同等级“易伤 Buff”，并清空标记
-        print("核心2第二段伤害命中")
-        local stacks = self._proxy:GetBuffStacks(targetId, self._core2MarkBuff) or 0
-        print("标记buff层数", stacks)
-        if stacks > 0 then
-            if stacks < 1 then
-                stacks = 1
-            elseif stacks > 10 then
-                stacks = 10
-            end
-
-            -- 约定：易伤 buff 的“等级”直接使用标记层数，保证 1~10 一一对应
-            self._proxy:ApplyMagic(self._uuid, targetId, self._core2VulnBuff, stacks)
-
-            -- 清空目标身上的所有标记（按当前工程用法：RemoveBuff 传 buffId 进行全量移除）
-            self._proxy:RemoveBuff(targetId, self._core2MarkBuff)
-            print("清空标记buff")
-        end
-        return
-    end
-end
-
-function XCharR5LivH:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillActionId, keyFrameId, skillId)
-    if launcher ~= self._uuid then
-        return
-    end
-
-    if eventName == "jumpToPursue2" then
-        local target = self._proxy:GetLockTarget(self._uuid)
-        print(self._proxy:CheckNpc(target))
-        -- print( self._proxy:IsNpcDead(target) )
-        if target == 0 then
-            target = self._uuid
-        end
-        self._proxy:CastActionToSearchTarget(self._uuid, self._pursue2Id, target)
-        return
-    end
-
-    if eventName == "createScenePosition" then
-        if self._sceneMissileUuid then
-            self._proxy:DestroyMissileByUUID(self._sceneMissileUuid)
-            self._sceneMissileUuid = nil
-        end
-        local success, missileUuid = self._proxy:LaunchMissile(self._uuid, self._uuid,
-            self._sceneMissileLaunchId, self._sceneMissileId, 1)
-        if success and missileUuid then
-            self._sceneMissileUuid = missileUuid
-        end
-        return
-    end
-
-    if eventName == "changeScenePosition" then
-        if self._sceneMissileUuid then
-            local pos = self._proxy:GetNpcPosition(self._uuid)
-            if pos then
-                self._proxy:SetMissilePosition(self._sceneMissileUuid, pos)
-            end
-        end
-        return
-    end
-
-    -- clearCamera: driven by keyframe event.
-    if eventName == "clearCamera" then
-        self:ClearChargeCameraBuffs()
-        return
-    end
-
-    -- atk4：按牢房标记与场上花子弹数量，施加对应蓄力镜头 Buff 对（与 AddChargeLevel 镜头 ID 不同，由本帧事件单独驱动）
-    if eventName == "atk4CameraManager" then
-        -- print("我在这")
-        self:ApplyAtk4CameraManagerChargeLensBuffs()
-        return
-    end
-
-    -- 帧事件驱动阶段切换：由动作帧事件触发，统一走 Enter*Stage 做“buff + 技能组 + 子弹”同步
-    if eventName == "changeToNormal" then
-        self:EnterSkill1NormalStage()
-        return
-    end
-
-    if eventName == "changeToEx" then
-        self:EnterSkill1ExStage()
-        return
-    end
-
+-- 处理 1055 专属帧事件：蓄力输入、飞刃生成/清理，以及三类导电结算。
+function XCharR5LivH:HandleR5LivChildKeyframeEvent(eventName, skillActionId, keyFrameId, skillId)
+    -- 普攻4分流到普通/EX 蓄力，松开按键或蓄满时进入对应发射动作。
     if eventName == "atk4LongPressCheck" then
         if self._proxy:IsKeyHold(ENpcOperationKey.Attack) and self._proxy:GetSkillGroupLastHitId(self._uuid, self._skillGroups.atk) == self._AtkButtonCheck then
-            print("同次按压")
-            -- local target = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy)
-            local target = self._proxy:GetLockTarget(self._uuid)
-            if target == 0 then
-                target = self._uuid
-            end
-            self._proxy:CastActionToSearchTarget(self._uuid, self._attack5ShootId, target)
+            self:CastAtk5ActionWithTargetFallback(self._atk5ShootId)
         end
-        return
+        return true
     end
 
     if eventName == "atk4ExLongPressCheck" then
         if self._proxy:IsKeyHold(ENpcOperationKey.Attack) and self._proxy:GetSkillGroupLastHitId(self._uuid, self._skillGroups.atk) == self._AtkButtonCheck then
-            print("同次按压ex")
-            local target = self._proxy:GetLockTarget(self._uuid)
-            if target == 0 then
-                target = self._uuid
-            end
-            self._proxy:CastActionToSearchTarget(self._uuid, self._attack5ExChargeId, target)
+            self:CastAtk5ActionWithTargetFallback(self._atk5ExChargeId)
         end
-        return
+        return true
     end
 
     if eventName == "atk5Loop" then
-        local target = self._proxy:GetLockTarget(self._uuid)
-        if target == 0 then
-            target = self._uuid
+        self:AddChargeLv(1)
+        if self:TryExecutePendingAtk5AutoShoot() then
+            return true
         end
-        -- 蓄力等级由 AddChargeLevel 维护（并同步写入 Lv1/Lv2 标记 Buff）；这里不再读取“叠层数”
-        self:AddChargeLevel(1)
-        self._proxy:CastActionToSearchTarget(self._uuid, self._attack5ChargeId, target)
-        return
+        -- 二级蓄力已自动进入发射时，不再用循环蓄力覆盖发射动作。
+        if not self._pendingAtk5AutoShootActionId
+            and self._proxy:CheckNpcCurrentAction(self._uuid, self._atk5ChargeId) then
+            self:CastAtk5ActionWithTargetFallback(self._atk5ChargeId)
+        end
+        return true
     end
 
     if eventName == "atk5LongPressCheck" then
-        if not self._proxy:IsKeyHold(ENpcOperationKey.Attack) then
-            local target = self._proxy:GetLockTarget(self._uuid)
-            if target == 0 then
-                target = self._uuid
-            end
-            self._proxy:CastActionToSearchTarget(self._uuid, self._attack5ShootId, target)
-            print("普攻蓄力版，不蓄力，直接发射")
-            self:ClearChargeState()
-            return
+        -- 非零时间帧处理入场储能满蓄，避开动作开始回调的占用区。
+        if self:TryExecutePendingAtk5AutoShoot() then
+            return true
         end
+        if not self._proxy:IsKeyHold(ENpcOperationKey.Attack) then
+            self:CastAtk5ActionWithTargetFallback(self._atk5ShootId)
+            self:ClearChargeState()
+        end
+        return true
     end
 
     if eventName == "atk5ExLongPressCheck" then
+        if self:TryExecutePendingAtk5AutoShoot() then
+            return true
+        end
         if not self._proxy:IsKeyHold(ENpcOperationKey.Attack) then
-            local target = self._proxy:GetLockTarget(self._uuid)
-            if not target or target == 0 then
-                target = self._uuid
-            end
-            self._proxy:CastActionToSearchTarget(self._uuid, self._attack5ExShootId, target)
-            return
+            self:CastAtk5ActionWithTargetFallback(self._atk5ExShootId)
         end
+        return true
     end
 
-    -- atk5ExJumptoShoot：由动作帧事件驱动“跳转到发射技能”，复用已有的 self._attack5ExShootId（不走输入校验）
-    -- 目标：默认取 GetLockTarget 对应 Npc；若无锁定则对自己释放，避免空目标导致释放失败
-    if eventName == "atk5ExJumptoShoot" then
-        local target = self._proxy:GetLockTarget(self._uuid)
-        if not target or target == 0 then
-            target = self._uuid
-        end
-        self._proxy:CastActionToSearchTarget(self._uuid, self._attack5ExShootId, target)
-        return
-    end
-
-    -- atk5ExShoot：强化蓄力普攻发射子弹
-    -- 约束：发射ID固定用 self._atk5ExShootLaunchId；子弹模板随蓄力等级变化(0/1/2)
     if eventName == "atk5ExShoot" then
-        -- local level = self._chargeLevel or 0  -- self._chargeLevel 由 AddChargeLevel 维护；不存在则按 0 级处理
-        -- if level < 0 then
-        --     level = 0
-        -- elseif level > 2 then
-        --     level = 2
-        -- end
-
-        -- local missileId = self._atk5ExShootMissileLv0
-        -- if level == 1 then
-        --     missileId = self._atk5ExShootMissileLv1
-        -- elseif level == 2 then
-        --     missileId = self._atk5ExShootMissileLv2
-        -- end
-
-        -- -- 目标优先锁定目标；无锁定则对自己发射（避免空目标导致发射失败）
-        -- local target = self._proxy:GetLockTarget(self._uuid)
-        -- if not target or target == 0 then
-        --     target = self._uuid
-        -- end
-
-        -- self._proxy:LaunchMissile(self._uuid, target, self._atk5ExShootLaunchId, missileId)
-        -- 发射后清空蓄力层级与对应表现 Buff，避免下次进入动作时残留
         self:ClearChargeState()
-        return
+        return true
     end
 
-    -- 种花：两组帧事件，各打 4 发花导弹（发射表行不同，模板统一 self._flowerMissileId）
-    if eventName == "flowerTrigger1" then
-        self:LaunchFlowerMissilesByLaunchIds(self._flowerTrigger1LaunchIds)
-        return
+    -- 飞刃生成受四把上限和天赋概率约束；进入二阶段时按 722 满级效果决定是否保留。
+    if eventName == "bladeTrigger" then
+        self:GenerateFlyingBladeNpcInRandomRange()
+        return true
     end
 
-    if eventName == "flowerTrigger2" then
-        self:LaunchFlowerMissilesByLaunchIds(self._flowerTrigger2LaunchIds)
-        return
+    if eventName == "bladeTriggerEx" then
+        self:TryGenerateSkill1ExExtraFlyingBlade(skillActionId)
+        return true
     end
 
-    if eventName == "skill4Heal" then
-        -- 对全队（存活玩家，含自己）施加治疗效果；死亡/非法单位跳过
-        local teamList = self._proxy:GetPlayerNpcList()
-        for _, uuid in ipairs(teamList) do
-            if uuid ~= 0 and self._proxy:CheckNpc(uuid) and (not self._proxy:IsNpcDead(uuid)) then
-                self._proxy:ApplyMagic(self._uuid, uuid, self._teamHealBuff, 1)
-            end
+    -- 蓄力导电只取最近两把并储存蓄力；技能/核心导电使用全部飞刃结算层级或增伤。
+    if eventName == "conductCharge" then
+        self:AddLinksFromNearestFlyingBladesToSelf()
+        return true
+    end
+
+    if eventName == "conductCore" then
+        local conductCount = self:AddCoreLinksFromAllFlyingBladesToSelf()
+        if conductCount > 0 then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, self._phase2DamageBuffByFlyingBlade, conductCount)
         end
+        return true
+    end
+
+    if eventName == "cleanBlade" then
+        if not self:ShouldPreserveFlyingBladesOnEnterEx() then
+            self:RemoveAllFlyingBladesForPhase1Core()
+        end
+        return true
+    end
+
+    if eventName == "conductSkill" then
+        local conductCount = self:AddLinksFromAllFlyingBladesToSelf()
+        self:AddConductLvByFlyingBladeCount(conductCount)
+        return true
+    end
+
+    return false
+end
+
+-- 自身圈内 Buff 同步技能和普攻特效；阶段标记维护二阶段提示的启动、延续和清理。
+function XCharR5LivH:OnR5LivSelfAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
+    if npcUUID ~= self._uuid then
         return
     end
 
-    if eventName == "white3Effect" then
-        -- white3Effect：发射 105501802 子弹，并记录 UUID 与位置（用于 white4Effect 复位/跟随）
-        -- 注意：这里不抽公共函数，按帧事件直接落地逻辑
-        self._white3MissileInfo = self._white3MissileInfo or {}
-
-        local casterPos = self._proxy:GetNpcPosition(self._uuid)
-        -- white3 仍使用“对目标发射”路径：目标传自己，保持原本发射行为
-        local suc, missileUuid = self._proxy:LaunchMissile(self._uuid, self._uuid, self._white3LaunchId,
-            self._white3MissileId, 1)
-        if suc and missileUuid then
-            local ok, missilePos = self._proxy:TryGetMissilePositionByUUID(missileUuid)
-            if ok and missilePos then
-                self._white3MissileInfo[missileUuid] = { pos = missilePos }
-            else
-                self._white3MissileInfo[missileUuid] = { pos = casterPos }
-            end
-        end
-        return
-    end
-
-    if eventName == "white4Effect" then
-        -- white4Effect：在 white3 记录的位置发射 105501912；发射后把对应 white3 子弹迁移到远点，避免继续参与战场表现
-        if self._white3MissileInfo then
-            for missileUuid, info in pairs(self._white3MissileInfo) do
-                local pos = info and info.pos
-
-                -- 如果缓存 pos 不存在，退回拉取当前子弹位置
-                if not pos then
-                    local ok, missilePos = self._proxy:TryGetMissilePositionByUUID(missileUuid)
-                    if ok and missilePos then
-                        pos = missilePos
-                    end
-                end
-
-                if pos then
-                    -- 按指定位置发射：在缓存的 white3 子弹位置，从 pos 到 pos
-                    self._proxy:LaunchMissileFromPosToPos(self._uuid, self._white4LaunchId, self._white4MissileId, pos,
-                        pos, 1)
-                end
-
-                -- 白4生成后，将白3子弹挪到(999,999,999)做隐藏，不立即销毁
-                self._proxy:SetMissilePosition(missileUuid, { x = 999, y = 999, z = 999 })
-                self._white3MissileInfo[missileUuid] = nil
-            end
-        end
-        return
-    end
-
-    -- linkEffect：AddLink 连接自身 WeaponCase1 与目标 HitCase，updateAlways=true 随挂点更新
-    if eventName == "linkEffect" then
-        local target = self._proxy:GetLockTarget(self._uuid)
-        if target == 0 or not self._proxy:CheckNpc(target) then
-            return
-        end
-        -- if self._linkEffectLinkId and self._proxy:CheckLink(self._linkEffectLinkId) then
-        --     self._proxy:RemoveLink(self._uuid, self._linkEffectLinkId)
-        -- end
-        self._linkEffectLinkId1 = self._proxy:AddLink(self._uuid, self._uuid, target, self._linkEffectFromJoint,
-            self._linkEffectToJoint, self._linkEffectFxName1, true)
-        self._linkEffectLinkId2 = self._proxy:AddLink(self._uuid, self._uuid, target, self._linkEffectFromJoint,
-            self._linkEffectToJoint, self._linkEffectFxName2, true)
-        -- 连线表现同时，对同一目标按 105502704 发射（发射ID与子弹模板均为 105502704）
-        -- self._proxy:LaunchMissile(self._uuid, target, self._linkEffectMissileLaunchId, self._linkEffectMissileId, 1)
-        return
-    end
-
-    if eventName == "core2Attack" then
-        if not self._core2DamagedTargets then
-            print("当前没有记录任何受击目标")
-            return
-        end
-
-        -- 遍历记录表：在目标当前位置发射第二段子弹
-        for recordTargetId, _ in pairs(self._core2DamagedTargets) do
-            print("正在处理目标:", recordTargetId)
-            if recordTargetId and recordTargetId ~= 0 and self._proxy:CheckNpc(recordTargetId)
-                and (not self._proxy:IsNpcDead(recordTargetId)) then
-                local pos = self._proxy:GetNpcPosition(recordTargetId)
-                if pos then
-                    self._proxy:LaunchMissileFromPosToPos(self._uuid, self._core2Damage2LaunchId,
-                        self._core2Damage2MissileId,
-                        pos, pos, 1)
-                end
-            end
-        end
-        -- 直接将表置空，释放之前的记录
-        if self._core2DamagedTargets then
-            for key, _ in pairs(self._core2DamagedTargets) do
-                self._core2DamagedTargets[key] = nil
-            end
-        end
-        print("已清空 core2Damage1 的受击目标记录")
-        return
-    end
-
-    if eventName == "atk5ExAbsorb1" then
-        self:CleanupMissilesAndCharge(true)
-        return
-    end
-
-    if eventName == "atk5ExCharge" then
-        self:AddChargeLevel(1)
-        return
+    if buffId == self._circleEmpowerBuff then
+        self:SyncCircleSkillButtonEffects(true)
+    elseif buffId == self._skillToAtk4OpenBuff then
+        self:SyncCircleAttackButtonEffect(self._proxy:CheckBuffByKind(self._uuid, self._circleEmpowerBuff))
+    elseif buffId == self._normalBuff then
+        self:SyncExStageButtonEffects(false)
+    elseif buffId == self._exBuff or buffId == self._coreSkReadyBuff then
+        self:SyncExStageButtonEffects(true)
     end
 end
 
---基本等效onskillbegin
-function XCharR5LivH:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
-    Base.OnNpcCastActionAfterEvent(self, SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
-    if LauncherId ~= self._uuid then
+-- 圈内标记移除先清理按钮特效；飞刃持续时间和 EX 蓄力表现仍按原流程处理。
+---@param casterNpcUUID integer
+---@param npcUUID integer
+---@param buffId integer
+---@param buffKinds table<integer, integer>
+---@param buffUUId integer
+---@return boolean
+function XCharR5LivH:OnR5LivRemoveBuffEventBeforeSelfGuard(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
+    if npcUUID == self._uuid and buffId == self._circleEmpowerBuff then
+        self:SyncCircleSkillButtonEffects(false)
+        return false
+    end
+
+    if npcUUID == self._uuid and buffId == self._flyingBladeDurationBuff then
+        self:RemoveAllFlyingBladesForDurationTimeout()
+        return true
+    end
+
+    if npcUUID ~= self._uuid
+        or self._isClearingChargeState
+        or not self._proxy:CheckNpcCurrentAction(self._uuid, self._atk5ExChargeId) then
+        return false
+    end
+
+    local chargeLv = self:GetCurrentChargeLv()
+    if buffId == self._atk5ChargeEffectBuff0 and chargeLv == 0 then
+        self:AddChargeLv(1)
+    elseif buffId == self._atk5ChargeEffectBuff1 and chargeLv == 1 then
+        self:AddChargeLv(1)
+        -- EX自然蓄力升到二级：等级写入完成后直接发射，不再等待二级表现到期。
+        self:TryExecutePendingAtk5AutoShoot()
+    elseif buffId == self._atk5ChargeEffectBuff2 and chargeLv == 2 then
+        self:TriggerAtk5ExJumpToShoot()
+    end
+    return false
+end
+
+-- 对应飞刃死亡：NPC 死亡时清掉飞刃记录，避免后续导电引用失效对象。
+function XCharR5LivH:OnR5LivNpcDieEvent(npcUUID)
+    self:RemoveFlyingBladeRecord(npcUUID)
+end
+
+-- 对应 atk5/atk5Ex 蓄力开始：把飞刃导电储能转成真实蓄力；EX 零级从零级表现开始计时。
+function XCharR5LivH:OnR5LivChargeSkStarted(skillId)
+    self:ConsumeStoredChargeLv()
+    if skillId == self._atk5ExChargeId and self:GetCurrentChargeLv() == 0 then
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeEffectBuff0)
+    end
+end
+
+-- 预留 1055 蓄力升阶表现扩展；当前飞刃蓄力表现未启用。
+function XCharR5LivH:OnR5LivChargeLvChanged(oldLv, chargeLv, reachLv1, reachLv2)
+end
+
+-- 对应清蓄力状态：同步清理 1055 专属飞刃蓄力表现 Buff。
+function XCharR5LivH:OnR5LivClearChargeStateExtra()
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeFlyingBladeBuff1)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeFlyingBladeBuff2)
+end
+
+-----------------1055 专属逻辑-----------------
+
+-- 对应重启清刃排查：统一记录入口、角色 UUID 和记录数，不修改飞刃状态。
+function XCharR5LivH:PrintFlyingBladeRebootDebug(stage, detail)
+    XLog.Warning(string.format("[1055BladeReboot] stage=%s self=%s recorded=%s listReady=%s %s",
+        tostring(stage), tostring(self._uuid), tostring(self:GetRecordedFlyingBladeCountForDebug()),
+        tostring(self._flyingBladeNpcList ~= nil), tostring(detail or "")))
+end
+
+-- 对应初始化/重获控制：恢复二阶段已推进的步骤，不能根据回落后的能量倒退。
+function XCharR5LivH:RestoreExStageButtonEffects()
+    if not self:IsExStage() then
+        self:SyncExStageButtonEffects(false)
         return
     end
 
-    if self:IsDodgeSkill(SkillId) then
-        self:RefreshExistingOffsetBuffs()
-    end
-
-    if SkillId == self._phase1CoreCameraSkillId then
-        self:ApplyPhase1CoreCameraManagerChargeLensBuffs()
-    end
-
-    -- core1 开始释放后：把 Attack 操作键的技能组换成 core2（便于接续核心第二段等）
-    if SkillId == self._core1Id then
-        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._skillGroups.core2)
-        return
-    end
-
-    -- core2 开始释放后：Attack 还原为普攻技能组
-    if SkillId == self._core2Id then
-        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._skillGroups.atk)
-        return
-    end
-
-    -- 白球连段 4 连技能开始后：如果充能已满且还没“可使用标记”，就补标记
-    if self._whiteCombo4SkillIds and self._whiteCombo4SkillIds[1] then
-        for _, id in ipairs(self._whiteCombo4SkillIds) do
-            if SkillId == id then
-                local cur = self._proxy:GetNpcAttribValue(self._uuid, self._coreSkillChargeAttrib)
-                local max = self._proxy:GetNpcAttribMaxValue(self._uuid, self._coreSkillChargeAttrib)
-                if cur == max then
-                    local readyStacks = self._proxy:GetBuffStacks(self._uuid, self._coreSkillReadyBuff) or 0
-                    if readyStacks <= 0 then
-                        self._proxy:ApplyMagic(self._uuid, self._uuid, self._coreSkillReadyBuff, 1)
-                    end
+    local step = self._exStageButtonEffectStep
+    if step ~= ExButtonEffectStep.WaitEnergy48
+        and step ~= ExButtonEffectStep.WaitEnergy49
+        and step ~= ExButtonEffectStep.Core then
+        step = ExButtonEffectStep.WaitEnergy48
+        -- 首次恢复时以最高已持有提示为准，核心提示缺一项时仍恢复核心步骤。
+        for candidate = ExButtonEffectStep.Core, ExButtonEffectStep.WaitEnergy48, -1 do
+            local hasEffect = false
+            for _, buffId in ipairs(self._exStageButtonEffectBuffs[candidate]) do
+                if self._proxy:CheckBuffByKind(self._uuid, buffId) then
+                    hasEffect = true
+                    break
                 end
+            end
+            if hasEffect then
+                step = candidate
                 break
             end
         end
+        self._exStageButtonEffectStep = step
     end
-    if SkillId == self._attack5ShootId then
-        self:ClearChargeState()
-        return
-    end
-    if SkillId == self._attack5ChargeId or SkillId == self._attack5ExChargeId then
-        -- Starting charge first stores nearby flowers, then consumes stored level into real charge.
-        self:CleanupMissilesAndCharge()
-        self:ConsumeStoredChargeLevel()
-    end
+
+    self:SyncExStageButtonEffects(true)
 end
 
---基本等效onbeforeskillbegin
-function XCharR5LivH:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
-    Base.OnNpcCastActionBeforeEvent(self, SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort) --基类的逻辑
-    if LauncherId ~= self._uuid then
+-- 对应二阶段标记与属性 48/49 变化：提示互斥且只前进，回到一阶段才重置。
+function XCharR5LivH:SyncExStageButtonEffects(isExStage)
+    -- Base 初始化期间也可能产生 Buff 回调，配置完成后由 ScriptInit 统一恢复。
+    if not self._exStageButtonEffectBuffs then
         return
     end
-    -- 技能衔接时清蓄力镜头（105501448）：条件满足任一则 ApplyMagic
-    -- ① 上一段为 atk4(1055004/1055029)，当前不是普攻发射(1055006)也不是 ex 蓄力(1055025)
-    -- ② 上一段为 ex 蓄力(1055025)，当前不是 ex 发射(1055026)
-    local prev = self._lastEndedSkillId
-    local needClearChargeCamera = false
-    if SkillId ~= self._attack5ShootId and SkillId ~= self._attack5ExChargeId then
-        if prev == self._attack4Id or prev == self._attack4stId then
-            needClearChargeCamera = true
+
+    local step = self._exStageButtonEffectStep or ExButtonEffectStep.Inactive
+    if isExStage == false then
+        step = ExButtonEffectStep.Inactive
+    elseif isExStage == true and step == ExButtonEffectStep.Inactive then
+        step = ExButtonEffectStep.WaitEnergy48
+    end
+
+    if step == ExButtonEffectStep.WaitEnergy48 then
+        local value = self._proxy:GetNpcAttribValue(self._uuid, self._exStageButtonEffectEnergy48Attrib)
+        if value >= self._exStageButtonEffectEnergyThreshold then
+            step = ExButtonEffectStep.WaitEnergy49
         end
     end
-    if prev == self._attack5ExChargeId and SkillId ~= self._attack5ExShootId then
-        needClearChargeCamera = true
-    end
-    if needClearChargeCamera then
-        -- print("清理蓄力镜头")
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self._chargeCameraClearMagic, 1)
-    end
-    if SkillId == self._attack4Id or SkillId == self._attack4stId then
-        self._AtkButtonCheck = self._proxy:GetSkillGroupLastHitId(self._uuid, self._skillGroups.atk)
-    end
-end
-
--- 当子弹死亡/销毁时
-function XCharR5LivH:OnMissileDeadEvent(MissileUUID)
-    -- print("子弹移除了",MissileUUID)
-
-    -- flower：吸花用的缓存清理
-    if self._flowerMissileList and self._flowerMissileList[MissileUUID] then
-        self._flowerMissileList[MissileUUID] = nil
-        print("记录花子弹销毁, UUID:", MissileUUID)
-    end
-
-    -- white3：white4Effect 用到的缓存清理（避免白色子弹提前死亡导致白4找不到位置/缓存）
-    if self._white3MissileInfo and self._white3MissileInfo[MissileUUID] then
-        self._white3MissileInfo[MissileUUID] = nil
-    end
-end
-
--- 闪避成功后开启闪反窗口
-function XCharR5LivH:OnNpcDodge(SourceUUID, AttackerUUID, Type, MissileTemplateId)
-    Base.OnNpcDodge(self, SourceUUID, AttackerUUID, Type, MissileTemplateId)
-    XLog.Warning("counter成功")
-    if Type == 1 then
-        XLog.Warning("闪避成功加buff")
-        -- 仅在“成功闪避”时挂标记（用于后续派生/窗口判断）
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self._dodgeSuccessBuff, 1)
-    end
-end
-
--- NpcCure：治疗结算事件（用于“种花/吃花”联动回能）
--- 当队友受到“我施加的治疗 magicId”时，给自己添加回能 buff（与种花/吃花资源循环相关）
-function XCharR5LivH:OnNpcCureEvent(launcherId, targetId, magicId, kind, value, skillId)
-    Base.OnNpcCureEvent(self, launcherId, targetId, magicId, kind, value, skillId)
-
-    -- 只关心“治疗来源是我”的情况
-    if launcherId ~= self._uuid then
-        return
-    end
-
-    -- 目标必须在队伍列表里（teammateList）；吃花的目标允许是自己
-    if not targetId or targetId == 0 then
-        return
-    end
-
-    local inTeam = false
-    local teamList = self._proxy:GetPlayerNpcList()
-    for _, uuid in ipairs(teamList) do
-        if uuid == targetId then
-            inTeam = true
-            break
+    -- 长按普攻就绪后直接切换核心提示，并由下方互斥清理关闭二技能提示。
+    if step == ExButtonEffectStep.WaitEnergy48
+        or step == ExButtonEffectStep.WaitEnergy49 then
+        local value = self._proxy:GetNpcAttribValue(self._uuid, self._exStageButtonEffectEnergy49Attrib)
+        if value >= self._exStageButtonEffectEnergyThreshold then
+            step = ExButtonEffectStep.Core
         end
     end
-    if not inTeam then
-        return
+    self._exStageButtonEffectStep = step
+
+    -- 先清掉所有非当前步骤资源，再补齐目标资源，避免切换时残留上一组特效。
+    for candidate, buffIds in pairs(self._exStageButtonEffectBuffs) do
+        if candidate ~= step then
+            for _, buffId in ipairs(buffIds) do
+                if self._proxy:CheckBuffByKind(self._uuid, buffId) then
+                    self._proxy:RemoveBuff(self._uuid, buffId)
+                end
+            end
+        end
     end
-
-    -- 种花/吃花：只要“受疗者在队伍列表里”且 magicId 匹配，就触发我自身回能
-    if magicId == self._flowerHealBuff then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self._flowerEnergyRecoverBuff, 1)
-        -- Team members, including self, eating a flower stores one charge level for Liv.
-        self:AddStoredChargeLevel(1)
-    end
-end
-
------------------自定义函数区-----------------
-
--- 当前锁定目标：GetLockTarget 返回 (锁定目标 UID, 所属 Npc 的 UUID)，技能/子弹目标用第二返回值
--- function XCharR5LivH:GetLockTargetNpcUuid()
---     local _, actorUuid = self._proxy:GetLockTarget(self._uuid)
---     if not actorUuid or actorUuid == 0 then
---         return 0
---     end
---     return actorUuid
--- end
-
--- 清理蓄力相关镜头（由 clearCamera 等触发；统一走 105501448 magic，不在 Lua 里逐个 RemoveBuff 镜头）
-function XCharR5LivH:ClearChargeCameraBuffs()
-    -- print("清除蓄力镜头")
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self._chargeCameraClearMagic, 1)
-end
-
--- atk4CameraManager：无牢房 → 零阶镜头；有牢房 → 按 self._flowerMissileList 中花子弹数量选 0/1/2 阶镜头对
-function XCharR5LivH:GetFlowerMissileCount()
-    local flowerCount = 0
-    if not self._flowerMissileList then
-        return flowerCount
-    end
-
-    for _ in pairs(self._flowerMissileList) do
-        flowerCount = flowerCount + 1
-    end
-
-    return flowerCount
-end
-
-function XCharR5LivH:ApplyAtk4CameraManagerChargeLensBuffs()
-    -- 2026-05-11: atk4 preview camera now branches by target side.
-    -- cameraAngle < 185 uses preferred preview camera 105501446/105501447.
-    -- cameraAngle >= 185 uses preview camera 105501456/105501457.
-    local lockTargetId, npcId = self._proxy:GetLockTarget()
-    -- print("XCharR5LivH atk4CameraManager lockTargetId:", lockTargetId, "npcId:", npcId)
-    if not npcId or npcId == 0 then
-        -- print("XCharR5LivH atk4CameraManager no lock target, use right preview camera")
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2a)
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2b)
-        return
-    end
-
-    local targetAngle, cameraAngle = self._proxy:GetCameraPosInfo(self._uuid, npcId)
-    -- print("XCharR5LivH atk4CameraManager targetAngle:", targetAngle, "cameraAngle:", cameraAngle)
-    if cameraAngle and cameraAngle < 185 then
-        -- print("XCharR5LivH atk4CameraManager preferred side, add preview camera 105501446/105501447")
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2a)
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2b)
-    else
-        -- print("XCharR5LivH atk4CameraManager other side, add preview camera 105501456/105501457")
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffRightA)
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffRightB)
-    end
-    return
-
-    -- 切换镜头档位前统一用配置 magic 清蓄力相关镜头，避免叠多套
-    -- self._proxy:ApplyMagic(self._uuid, self._uuid, self._chargeCameraClearMagic, 1)
-
-    -- 2026-05-11: 预判镜头取消 0/1/2 阶差异，统一使用原 2 阶预判镜头 105501446/105501447。
-    -- self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2a)
-    -- self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2b)
-    -- return
-
-    --[[
-    旧逻辑保留：曾按牢房标记、存储蓄力和场上花子弹数选择 0/1/2 阶预判镜头。
-    local prisonStacks = self._proxy:GetBuffStacks(self._uuid, self._prisonCellBuff) or 0
-    if prisonStacks <= 0 then
-        print("无牢房，加零阶镜头")
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL0a)
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL0b)
-        return
-    end
-
-    local storedLevel = self:GetStoredChargeLevel()
-    local flowerCount = self:GetFlowerMissileCount()
-    local previewChargeLevel = math.min(storedLevel + flowerCount, self._maxChargeLevel)
-    print("Atk4ChargePreview storedLevel:", storedLevel, "flowerCount:", flowerCount, "previewChargeLevel:", previewChargeLevel)
-
-    if previewChargeLevel == 0 then
-        print("0个子弹，加零阶镜头")
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL0a)
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL0b)
-    elseif previewChargeLevel == 1 then
-        print("1个子弹，加1阶镜头")
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL1a)
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL1b)
-    else
-        print("2个子弹，加2阶镜头")
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2a)
-        self._proxy:AddBuff(self._uuid, self._atk4ChargeCamBuffL2b)
-    end
-    ]]
-end
-
---- 按配置的一组发射 ID 连发多枚花导弹，并写入 self._flowerMissileList 供吸花/销毁逻辑使用
----@param launchIdList number[] 来自 ScriptInit 的 _flowerTrigger1LaunchIds / _flowerTrigger2LaunchIds
-function XCharR5LivH:ApplyPhase1CoreCameraManagerChargeLensBuffs()
-    -- 2026-05-11: phase1Core camera follows atk4 camera side rule.
-    -- cameraAngle < 180: target is treated as right side, use 105501412/105501413.
-    -- cameraAngle >= 180: target is treated as left side, use 105501410/105501411.
-    local lockTargetId, npcId = self._proxy:GetLockTarget()
-    -- print("XCharR5LivH phase1CoreCameraManager lockTargetId:", lockTargetId, "npcId:", npcId)
-    if not npcId or npcId == 0 then
-        -- print("XCharR5LivH phase1CoreCameraManager no lock target, use left camera 105501410/105501411")
-        self._proxy:AddBuff(self._uuid, self._phase1CoreChargeCamBuffLeftA)
-        self._proxy:AddBuff(self._uuid, self._phase1CoreChargeCamBuffLeftB)
-        return
-    end
-
-    local targetAngle, cameraAngle = self._proxy:GetCameraPosInfo(self._uuid, npcId)
-    -- print("XCharR5LivH phase1CoreCameraManager targetAngle:", targetAngle, "cameraAngle:", cameraAngle)
-    if cameraAngle and cameraAngle < 180 then
-        -- print("XCharR5LivH phase1CoreCameraManager target right, add camera 105501412/105501413")
-        self._proxy:AddBuff(self._uuid, self._phase1CoreChargeCamBuffRightA)
-        self._proxy:AddBuff(self._uuid, self._phase1CoreChargeCamBuffRightB)
-    else
-        -- print("XCharR5LivH phase1CoreCameraManager target left, add camera 105501410/105501411")
-        self._proxy:AddBuff(self._uuid, self._phase1CoreChargeCamBuffLeftA)
-        self._proxy:AddBuff(self._uuid, self._phase1CoreChargeCamBuffLeftB)
-    end
-end
-
-function XCharR5LivH:LaunchFlowerMissilesByLaunchIds(launchIdList)
-    if not launchIdList then
-        return
-    end
-    for _, launchId in ipairs(launchIdList) do
-        local suc, uuid = self._proxy:LaunchMissile(self._uuid, self._uuid, launchId, self._flowerMissileId)
-        if suc and uuid then
-            self._flowerMissileList[uuid] = true
-            print("记录花子弹生成, UUID:", uuid, "launchId:", launchId)
+    local targetBuffs = self._exStageButtonEffectBuffs[step]
+    if targetBuffs then
+        for _, buffId in ipairs(targetBuffs) do
+            if not self._proxy:CheckBuffByKind(self._uuid, buffId) then
+                self._proxy:ApplyMagic(self._uuid, self._uuid, buffId, 1)
+            end
         end
     end
 end
 
--- 普攻核心蓄力管理函数
--- @param count: 本次增加的层数
-function XCharR5LivH:GetStoredChargeLevel()
-    -- Stored level is represented only by buffs. Level2 wins if both buffs exist.
-    local level2Stacks = self._proxy:GetBuffStacks(self._uuid, self._storedChargeLevel2Buff) or 0
-    if level2Stacks > 0 then
+-- 对应圈内强化 Buff 获得、移除和初始化：同步技能和普攻按钮特效，不依赖角色阶段。
+function XCharR5LivH:SyncCircleSkillButtonEffects(isActive)
+    for _, buffId in ipairs(self._circleSkillButtonEffectBuffs) do
+        local hasBuff = self._proxy:CheckBuffByKind(self._uuid, buffId)
+        if isActive and not hasBuff then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, buffId, 1)
+        elseif not isActive and hasBuff then
+            self._proxy:RemoveBuff(self._uuid, buffId)
+        end
+    end
+    self:SyncCircleAttackButtonEffect(isActive)
+end
+
+-- 对应进出圈、飞刃增减和技能1/2衔接普攻4窗口：offset 不触发强化提示，已触发后保留至特效 Buff 自身到期。
+function XCharR5LivH:SyncCircleAttackButtonEffect(isInCircle)
+    local bladeCount = 0
+    if isInCircle and self._flyingBladeNpcList then
+        -- 只读统计，避免调用会清理记录的 GetFlyingBladeCount 导致同步重入。
+        for uuid, _ in pairs(self._flyingBladeNpcList) do
+            if uuid and uuid ~= 0 and self._proxy:CheckNpc(uuid) and not self._proxy:IsNpcDead(uuid) then
+                bladeCount = bladeCount + 1
+                if bladeCount >= self._circleAttackButtonEffectMinBladeCount then
+                    break
+                end
+            end
+        end
+    end
+
+    local isActive = isInCircle and bladeCount >= self._circleAttackButtonEffectMinBladeCount
+    local hasBuff = self._proxy:CheckBuffByKind(self._uuid, self._circleAttackButtonEffectBuff)
+    if not isActive then
+        if hasBuff then
+            self._proxy:RemoveBuff(self._uuid, self._circleAttackButtonEffectBuff)
+        end
+        return
+    end
+
+    -- 已触发后不刷新持续时间，也不因衔接窗口消失而提前移除。
+    if hasBuff then
+        return
+    end
+
+    local hasAtk4Window = self._proxy:CheckBuffByKind(self._uuid, self._skillToAtk4OpenBuff)
+    if not hasAtk4Window then
+        return
+    end
+
+    -- 衔接窗口可能仍在普攻4动作中保留，只提示下一段普攻4，避免当前动作误触发。
+    if self._proxy:CheckNpcCurrentAction(self._uuid, self._atk4Id)
+        or self._proxy:CheckNpcCurrentAction(self._uuid, self._atk4stId) then
+        return
+    end
+
+    self._proxy:ApplyMagic(self._uuid, self._uuid, self._circleAttackButtonEffectBuff, 1)
+end
+
+-- 对应属性 51 变化和初始化：满能量时补加闪避按钮特效，降为未满时清理。
+function XCharR5LivH:SyncDodgeEnergyButtonEffect()
+    local value = self._proxy:GetNpcAttribValue(self._uuid, self._dodgeButtonEffectEnergyAttrib)
+    local maxValue = self._proxy:GetNpcAttribMaxValue(self._uuid, self._dodgeButtonEffectEnergyAttrib)
+    local isFull = maxValue > 0 and value >= maxValue
+    local hasBuff = self._proxy:CheckBuffByKind(self._uuid, self._fullDodgeEnergyButtonEffectBuff)
+    if isFull and not hasBuff then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._fullDodgeEnergyButtonEffectBuff, 1)
+    elseif not isFull and hasBuff then
+        self._proxy:RemoveBuff(self._uuid, self._fullDodgeEnergyButtonEffectBuff)
+    end
+end
+
+-- 普通闪避能量变化和初始化：为0时显示禁用提示，恢复后移除；不影响长按释放条件。
+function XCharR5LivH:SyncEmptyDodgeEnergyButtonEffect()
+    local value = self._proxy:GetNpcAttribValue(self._uuid, self._normalDodgeEnergyAttrib)
+    local isEmpty = value == 0
+    local hasBuff = self._proxy:CheckBuffByKind(self._uuid, self._emptyDodgeEnergyButtonEffectBuff)
+    if isEmpty and not hasBuff then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._emptyDodgeEnergyButtonEffectBuff, 1)
+    elseif not isEmpty and hasBuff then
+        self._proxy:RemoveBuff(self._uuid, self._emptyDodgeEnergyButtonEffectBuff)
+    end
+end
+
+-- 对应 atk5/atk5Ex 蓄力动作切换：识别需要兜底清理的蓄力动作。
+function XCharR5LivH:IsAtk5ChargeSk(skillId)
+    return skillId == self._atk5ChargeId or skillId == self._atk5ExChargeId
+end
+
+-- 对应 atk5/atk5Ex 蓄力动作切换：只有进入发射动作时保留当前蓄力状态。
+function XCharR5LivH:ShouldKeepChargeStateOnNextSk(skillId)
+    return skillId == self._atk5ShootId or skillId == self._atk5ExShootId
+end
+
+-- 满二级自动发射：仅由非零时间帧或自然升阶完成入口调用，避免动作开始回调中重入。
+-- 返回是否已尝试发射；调用方本次不再重复松键发射或循环蓄力。
+function XCharR5LivH:TryExecutePendingAtk5AutoShoot()
+    local shootActionId = self._pendingAtk5AutoShootActionId
+    if not shootActionId then
+        return false
+    end
+
+    local sourceActionId = self._pendingAtk5AutoShootSourceId
+    self._pendingAtk5AutoShootActionId = nil
+    self._pendingAtk5AutoShootSourceId = nil
+    if not sourceActionId
+        or not self._proxy:CheckNpcCurrentAction(self._uuid, sourceActionId)
+        or self:GetCurrentChargeLv() < self._maxChargeLv then
+        return false
+    end
+
+    self:CastAtk5ActionWithTargetFallback(shootActionId)
+    return true
+end
+
+-- 对应 atk4/atk5 蓄力衔接：仅沿用有效存活目标；目标死亡、失效或目标释放失败时按当前朝向释放。
+function XCharR5LivH:CastAtk5ActionWithTargetFallback(actionId)
+    local target, targetUuid = self._proxy:GetLockTarget()
+    if target and target ~= 0 and targetUuid and targetUuid ~= 0 and targetUuid ~= self._uuid
+        and self._proxy:CheckNpc(targetUuid) and not self._proxy:IsNpcDead(targetUuid) then
+        if self._proxy:CastActionToSearchTarget(self._uuid, actionId, target) then
+            return true
+        end
+    end
+
+    return self._proxy:CastAction(self._uuid, actionId)
+end
+
+-- EX 蓄力主动跳转或二级表现超时时，按同一套目标兜底进入发射。
+function XCharR5LivH:TriggerAtk5ExJumpToShoot()
+    self:CastAtk5ActionWithTargetFallback(self._atk5ExShootId)
+end
+
+-- 飞刃记录保存在角色同步黑板；新脚本实例取得控制权时恢复 UUID 和受击消耗顺序。
+function XCharR5LivH:RestoreFlyingBladeNpcRecords(isGainControl)
+    for _, key in ipairs(self._flyingBladeNpcBBKeys) do
+        self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, key)
+        if isGainControl then
+            local hasBlade, uuid = self._proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, key)
+            if hasBlade and uuid and uuid ~= 0 and not self._flyingBladeNpcList[uuid] then
+                self._flyingBladeNpcList[uuid] = true
+                table.insert(self._flyingBladeNpcQueue, uuid)
+            end
+        end
+    end
+
+    if not isGainControl then
+        return
+    end
+
+    -- 先恢复完整列表再剔除失效记录；恢复本身不重复增加飞刃能量或刷新组计时。
+    self:GetFlyingBladeCount()
+    if not self._proxy:CheckBuffByKind(self._uuid, self._flyingBladeDurationBuff) then
+        -- 离线期间组计时已结束时，补清理错过 Buff 移除事件的残留飞刃。
+        self:RemoveAllFlyingBladesForDurationTimeout()
+    end
+    self:SyncFlyingBladeNpcRecords()
+end
+
+-- 生成、死亡或主动消耗后同步完整队列，空槽写零，避免重连恢复已移除的飞刃。
+function XCharR5LivH:SyncFlyingBladeNpcRecords()
+    for index, key in ipairs(self._flyingBladeNpcBBKeys) do
+        self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, key, self._flyingBladeNpcQueue[index] or 0)
+    end
+end
+
+-- 对应 bladeTrigger：未满时生成飞刃；满飞刃时刷新组持续 Buff，并由719发射浮游炮。
+function XCharR5LivH:GenerateFlyingBladeNpcInRandomRange()
+    local selfPos = self._proxy:GetNpcPosition(self._uuid)
+    if not selfPos then
+        return
+    end
+
+    local flyingBladeCount = self:GetFlyingBladeCount()
+    if flyingBladeCount >= self._flyingBladeNpcMaxCount then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._flyingBladeDurationBuff, 1)
+        self:LaunchFlyingBladeOverflowMissile()
+        return
+    end
+
+    local pos = self:GetFlyingBladeSpawnPosition(selfPos)
+    local camp = self._proxy:GetNpcCamp(self._uuid)
+    local rotation = self._proxy:GetNpcRotation(self._uuid)
+    -- 1062 必须作为 1055 的逻辑子 NPC 生成，后续 KillChildNpc 才能通过父子关系校验。
+    local uuid = self._proxy:GenerateNpcForParent(self._uuid, self._flyingBladeNpcId, camp, pos, rotation, false)
+    if uuid and uuid ~= 0 then
+        self._flyingBladeNpcList[uuid] = true
+        table.insert(self._flyingBladeNpcQueue, uuid)
+        self:SyncFlyingBladeNpcRecords()
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._flyingBladeEnergyAddBuff, 1)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._flyingBladeDurationBuff, 1)
+        self:PrintFlyingBladeEnergyDebug("FlyingBladeAdd_EnergyAdd", uuid, self._flyingBladeEnergyAddBuff)
+        self:SyncCircleAttackButtonEffect(self._proxy:CheckBuffByKind(self._uuid, self._circleEmpowerBuff))
+    end
+end
+
+-- 对应105501722：二阶段一技能1055016-1055019的bladeTriggerEx按天赋等级概率尝试生成一把飞刃。
+function XCharR5LivH:TryGenerateSkill1ExExtraFlyingBlade(skillActionId)
+    if not self._skill1ExExtraFlyingBladeActionIds[skillActionId] then
+        return
+    end
+
+    local chancePercent = self:GetSkill1ExExtraFlyingBladeChancePercent()
+    if chancePercent <= 0 then
+        return
+    end
+
+    local roll = self._proxy:Random(1, 100)
+    if roll > chancePercent then
+        return
+    end
+
+    self:GenerateFlyingBladeNpcInRandomRange()
+end
+
+-- 105501722概率读取：每级增加10%，仅支持配置的1-5级，因此额外飞刃概率为10%-50%。
+function XCharR5LivH:GetSkill1ExExtraFlyingBladeChancePercent()
+    local success, talentLevel = self._proxy:TryQueryBuffLevel(self._uuid, self._skill1ExExtraFlyingBladeTalentBuff)
+    if not success or not talentLevel then
+        return 0
+    end
+
+    talentLevel = math.min(math.max(math.floor(talentLevel), 0), self._skill1ExExtraFlyingBladeMaxTalentLevel)
+    return talentLevel * self._skill1ExExtraFlyingBladeChancePerTalentLevel
+end
+
+-- 105501722满级：进入二阶段的cleanBlade不消耗现有飞刃；其他飞刃移除链路保持原样。
+function XCharR5LivH:ShouldPreserveFlyingBladesOnEnterEx()
+    local success, talentLevel = self._proxy:TryQueryBuffLevel(self._uuid, self._skill1ExExtraFlyingBladeTalentBuff)
+    if not success or not talentLevel then
+        return false
+    end
+
+    return math.floor(talentLevel) >= self._skill1ExExtraFlyingBladeMaxTalentLevel
+end
+
+-- 对应105501719：飞刃已满时，向当前锁定敌人或自动搜索到的敌人发射浮游炮。
+function XCharR5LivH:LaunchFlyingBladeOverflowMissile()
+    local success, talentLevel = self._proxy:TryQueryBuffLevel(self._uuid, self._flyingBladeOverflowTalentBuff)
+    talentLevel = math.min(math.max(math.floor(talentLevel or 0), 0), self._flyingBladeOverflowMaxTalentLevel)
+    if not success or talentLevel <= 0 then
+        return
+    end
+
+    local _, lockTargetUuid = self._proxy:GetLockTarget(self._uuid)
+    local targetUuid = lockTargetUuid
+    local isLockTargetValid = self:IsValidFlyingBladeOverflowTarget(targetUuid)
+    if not isLockTargetValid then
+        local searchTargetId = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy)
+        if searchTargetId and searchTargetId ~= 0 then
+            self._proxy:SetSoftLock(self._uuid, searchTargetId)
+        end
+
+        local _, fallbackTargetUuid = self._proxy:GetLockTarget(self._uuid)
+        targetUuid = fallbackTargetUuid
+    end
+
+    if not self:IsValidFlyingBladeOverflowTarget(targetUuid) then
+        return
+    end
+
+    self._proxy:LaunchMissile(self._uuid, targetUuid, self._flyingBladeOverflowMisLaunchId,
+        self._flyingBladeOverflowMisId, talentLevel)
+end
+
+-- 105501719浮游炮仅攻击有效、存活且敌对的非1055目标。
+function XCharR5LivH:IsValidFlyingBladeOverflowTarget(targetUuid)
+    return targetUuid
+        and targetUuid ~= 0
+        and targetUuid ~= self._uuid
+        and self._proxy:CheckNpc(targetUuid)
+        and not self._proxy:IsNpcDead(targetUuid)
+        and not self._proxy:CompareNpcCamp(self._uuid, targetUuid)
+end
+
+-- 对应 bladeTrigger：从多个随机候选点中选择距离已有飞刃更分散的生成位置。
+function XCharR5LivH:GetFlyingBladeSpawnPosition(selfPos)
+    local bestPos = nil
+    local bestNearestDistSq = -1
+    local bestQualifiedPos = nil
+    local bestQualifiedDistSq = -1
+    local hasExistingBlade = false
+    local candidateCount = self._flyingBladeNpcSpawnCandidateCount or 1
+    local minDistance = self._flyingBladeNpcMinSpawnDistance or 0
+    local minDistanceSq = minDistance * minDistance
+
+    for _ = 1, candidateCount do
+        local candidatePos = self:GetRandomFlyingBladeSpawnPosition(selfPos)
+        local nearestDistSq, hasValidBlade = self:GetNearestFlyingBladeDistanceSq(candidatePos)
+
+        if hasValidBlade then
+            hasExistingBlade = true
+            if nearestDistSq >= minDistanceSq and nearestDistSq > bestQualifiedDistSq then
+                bestQualifiedDistSq = nearestDistSq
+                bestQualifiedPos = candidatePos
+            end
+
+            if nearestDistSq > bestNearestDistSq then
+                bestNearestDistSq = nearestDistSq
+                bestPos = candidatePos
+            end
+        elseif not hasExistingBlade then
+            return candidatePos
+        end
+    end
+
+    return bestQualifiedPos or bestPos or self:GetRandomFlyingBladeSpawnPosition(selfPos)
+end
+
+-- 对应 bladeTrigger：在丽芙周围 10-20 米环形范围内随机生成一个飞刃候选位置。
+function XCharR5LivH:GetRandomFlyingBladeSpawnPosition(selfPos)
+    local angle = self._proxy:RandomFloat(0, 6.283185307179586)
+    local minRadius = self._flyingBladeNpcMinRandomRadius or 0
+    local maxRadius = self._flyingBladeNpcRandomRadius or minRadius
+    local radiusSq = self._proxy:RandomFloat(minRadius * minRadius, maxRadius * maxRadius)
+    local radius = math.sqrt(radiusSq)
+    return {
+        x = selfPos.x + math.cos(angle) * radius,
+        y = selfPos.y,
+        z = selfPos.z + math.sin(angle) * radius,
+    }
+end
+
+-- 对应 bladeTrigger：计算候选点到最近有效飞刃的距离，用于分散飞刃生成。
+function XCharR5LivH:GetNearestFlyingBladeDistanceSq(pos)
+    if not self._flyingBladeNpcList then
+        return 0, false
+    end
+
+    local nearestDistSq = nil
+    for uuid, _ in pairs(self._flyingBladeNpcList) do
+        if not uuid or uuid == 0 or not self._proxy:CheckNpc(uuid) or self._proxy:IsNpcDead(uuid) then
+            self:RemoveFlyingBladeRecord(uuid)
+        else
+            local bladePos = self._proxy:GetNpcPosition(uuid)
+            if not bladePos then
+                self:RemoveFlyingBladeRecord(uuid)
+            else
+                local distSq = (bladePos.x - pos.x) ^ 2 + (bladePos.y - pos.y) ^ 2 + (bladePos.z - pos.z) ^ 2
+                if not nearestDistSq or distSq < nearestDistSq then
+                    nearestDistSq = distSq
+                end
+            end
+        end
+    end
+
+    if not nearestDistSq then
+        return 0, false
+    end
+
+    return nearestDistSq, true
+end
+
+-- 对应飞刃死亡/清理：移除记录、同步队列和能量，并刷新圈内普攻按钮特效。
+function XCharR5LivH:RemoveFlyingBladeRecord(uuid)
+    if not self._flyingBladeNpcList or not uuid or not self._flyingBladeNpcList[uuid] then
+        return
+    end
+
+    self._flyingBladeNpcList[uuid] = nil
+    self:RemoveFlyingBladeFromQueue(uuid)
+    self:SyncFlyingBladeNpcRecords()
+    self._proxy:ApplyMagic(self._uuid, self._uuid, self._flyingBladeEnergySubBuff, 1)
+    self:PrintFlyingBladeEnergyDebug("FlyingBladeRemove_EnergySub", uuid, self._flyingBladeEnergySubBuff)
+    self:SyncCircleAttackButtonEffect(self._proxy:CheckBuffByKind(self._uuid, self._circleEmpowerBuff))
+end
+
+-- 对应 cleanBlade/phase1Core 和进入重启：清理全部有效飞刃，并打印清理请求与记录结果。
+function XCharR5LivH:RemoveAllFlyingBladesForPhase1Core()
+    self:PrintFlyingBladeRebootDebug("ClearAll.enter")
+    if not self._flyingBladeNpcList then
+        self:PrintFlyingBladeRebootDebug("ClearAll.skip", "missing blade list")
+        return
+    end
+
+    local bladeUuids = {}
+    for uuid, _ in pairs(self._flyingBladeNpcList) do
+        table.insert(bladeUuids, uuid)
+    end
+
+    for _, uuid in ipairs(bladeUuids) do
+        if uuid and uuid ~= 0 and self._flyingBladeNpcList[uuid] then
+            local exists = self._proxy:CheckNpc(uuid)
+            local isDead = exists and self._proxy:IsNpcDead(uuid)
+            self:PrintFlyingBladeRebootDebug("ClearAll.blade", string.format(
+                "blade=%s exists=%s dead=%s", tostring(uuid), tostring(exists), tostring(isDead)))
+            if exists and not isDead then
+                self:PrintFlyingBladeRebootDebug("ClearAll.killRequest", "blade=" .. tostring(uuid))
+                self._proxy:KillChildNpc(self._uuid, uuid)
+                -- KillChildNpc 无返回值；联机返回只表示请求调用结束，不代表飞刃已死亡。
+                self:PrintFlyingBladeRebootDebug("ClearAll.killReturned", "blade=" .. tostring(uuid))
+                self:RemoveFlyingBladeRecord(uuid)
+            else
+                self:RemoveFlyingBladeRecord(uuid)
+            end
+        end
+    end
+    self:PrintFlyingBladeRebootDebug("ClearAll.return")
+end
+
+-- 对应 1055 飞刃组持续时间：组计时 Buff 到期时移除当前所有有效飞刃。
+function XCharR5LivH:RemoveAllFlyingBladesForDurationTimeout()
+    self:RemoveAllFlyingBladesForPhase1Core()
+end
+
+-- 对应飞刃调试日志：只统计已记录飞刃数量，不清理状态，避免调试输出改变逻辑。
+function XCharR5LivH:GetRecordedFlyingBladeCountForDebug()
+    if not self._flyingBladeNpcList then
+        return 0
+    end
+
+    local count = 0
+    for _ in pairs(self._flyingBladeNpcList) do
+        count = count + 1
+    end
+
+    return count
+end
+
+-- 飞刃能量调试入口当前关闭，保留调用点以便需要时恢复日志。
+function XCharR5LivH:PrintFlyingBladeEnergyDebug(reason, uuid, magicId)
+end
+
+-- 实际进入受击动作时消耗队列中最早生成的有效飞刃。
+function XCharR5LivH:RemoveOneFlyingBladeOnEnterBeHit()
+    local oldestUuid = self:GetOldestFlyingBladeUuid()
+    if not oldestUuid then
+        return
+    end
+
+    self._proxy:KillChildNpc(self._uuid, oldestUuid)
+    self:RemoveFlyingBladeRecord(oldestUuid)
+end
+
+-- 判断飞刃是否仍由本角色持有，供死亡和清理事件去重。
+function XCharR5LivH:IsFlyingBladeRecorded(uuid)
+    return self._flyingBladeNpcList and uuid and self._flyingBladeNpcList[uuid] == true
+end
+
+-- 对应 bladeTrigger：统计当前有效飞刃数量，并顺手清掉失效记录。
+function XCharR5LivH:GetFlyingBladeCount()
+    if not self._flyingBladeNpcList then
+        return 0
+    end
+
+    local count = 0
+    for uuid, _ in pairs(self._flyingBladeNpcList) do
+        if not uuid or uuid == 0 or not self._proxy:CheckNpc(uuid) or self._proxy:IsNpcDead(uuid) then
+            self:RemoveFlyingBladeRecord(uuid)
+        else
+            count = count + 1
+        end
+    end
+
+    return count
+end
+
+-- 对应 bladeTrigger：从生成队列里取最早的有效飞刃，用于超上限移除。
+function XCharR5LivH:GetOldestFlyingBladeUuid()
+    if not self._flyingBladeNpcQueue then
+        return nil
+    end
+
+    while #self._flyingBladeNpcQueue > 0 do
+        local uuid = self._flyingBladeNpcQueue[1]
+        if not uuid or not self._flyingBladeNpcList[uuid] then
+            table.remove(self._flyingBladeNpcQueue, 1)
+            self:SyncFlyingBladeNpcRecords()
+        elseif not self._proxy:CheckNpc(uuid) or self._proxy:IsNpcDead(uuid) then
+            self:RemoveFlyingBladeRecord(uuid)
+        else
+            return uuid
+        end
+    end
+
+    return nil
+end
+
+-- 对应飞刃死亡/清理：保持飞刃队列和记录表一致。
+function XCharR5LivH:RemoveFlyingBladeFromQueue(uuid)
+    if not self._flyingBladeNpcQueue or not uuid then
+        return
+    end
+
+    for index = #self._flyingBladeNpcQueue, 1, -1 do
+        if self._flyingBladeNpcQueue[index] == uuid then
+            table.remove(self._flyingBladeNpcQueue, index)
+        end
+    end
+end
+
+-- 对应 conductCharge：选最近两个有效飞刃连到丽芙，并把导电结果转成储存蓄力。
+function XCharR5LivH:AddLinksFromNearestFlyingBladesToSelf()
+    if not self._flyingBladeNpcList then
+        return
+    end
+
+    local selfPos = self._proxy:GetNpcPosition(self._uuid)
+    if not selfPos then
+        return
+    end
+
+    local bladeData = {}
+    for uuid, _ in pairs(self._flyingBladeNpcList) do
+        if not uuid or uuid == 0 or not self._proxy:CheckNpc(uuid) or self._proxy:IsNpcDead(uuid) then
+            self:RemoveFlyingBladeRecord(uuid)
+        else
+            local bladePos = self._proxy:GetNpcPosition(uuid)
+            if not bladePos then
+                self:RemoveFlyingBladeRecord(uuid)
+            else
+                local distSq = (bladePos.x - selfPos.x) ^ 2 + (bladePos.y - selfPos.y) ^ 2
+                    + (bladePos.z - selfPos.z) ^ 2
+                table.insert(bladeData, { uuid = uuid, dist = distSq })
+            end
+        end
+    end
+
+    table.sort(bladeData, function(a, b)
+        return a.dist < b.dist
+    end)
+
+    local linkCount = math.min(#bladeData, 2)
+    for i = 1, linkCount do
+        local uuid = bladeData[i].uuid
+        self:AddLinkFromFlyingBladeToSelf(uuid)
+        self:AddStoredChargeLv(1)
+    end
+end
+
+-- 对应 conductSkill：把全部有效飞刃连到丽芙，并返回参与导电的飞刃数量。
+function XCharR5LivH:AddLinksFromAllFlyingBladesToSelf()
+    if not self._flyingBladeNpcList then
+        return 0
+    end
+
+    local conductCount = 0
+    for uuid, _ in pairs(self._flyingBladeNpcList) do
+        if not uuid or uuid == 0 or not self._proxy:CheckNpc(uuid) or self._proxy:IsNpcDead(uuid) then
+            self:RemoveFlyingBladeRecord(uuid)
+        else
+            self:AddLinkFromFlyingBladeToSelf(uuid)
+            conductCount = conductCount + 1
+        end
+    end
+
+    return conductCount
+end
+
+-- 对应 conductCore：把全部有效飞刃用核心技能连线表现连到丽芙，并返回飞刃数量。
+function XCharR5LivH:AddCoreLinksFromAllFlyingBladesToSelf()
+    if not self._flyingBladeNpcList then
+        return 0
+    end
+
+    local conductCount = 0
+    for uuid, _ in pairs(self._flyingBladeNpcList) do
+        if not uuid or uuid == 0 or not self._proxy:CheckNpc(uuid) or self._proxy:IsNpcDead(uuid) then
+            self:RemoveFlyingBladeRecord(uuid)
+        else
+            self:AddCoreLinkFromFlyingBladeToSelf(uuid)
+            conductCount = conductCount + 1
+        end
+    end
+
+    return conductCount
+end
+
+-- 对应 conductSkill：按导电飞刃数量添加对应层级的导电标记 Buff。
+function XCharR5LivH:AddConductLvByFlyingBladeCount(count)
+    if not count or count <= 0 or not self._conductLvBuffs then
+        return
+    end
+
+    local lv = math.min(count, #self._conductLvBuffs)
+    self._proxy:AddBuff(self._uuid, self._conductLvBuffs[lv])
+end
+
+-- 对应 conductCharge/conductSkill：给单个飞刃到丽芙添加普通导电连线表现。
+function XCharR5LivH:AddLinkFromFlyingBladeToSelf(uuid)
+    self._proxy:AddLink(self._uuid, uuid, self._uuid, self._linkEffectFlyingBladeJoint,
+        self._linkEffectSelfJoint, self._linkEffectFxName1, true)
+    self._proxy:AddLink(self._uuid, uuid, self._uuid, self._linkEffectFlyingBladeJoint,
+        self._linkEffectSelfJoint, self._linkEffectFxName2, true)
+end
+
+-- 对应 conductCore：给单个飞刃到丽芙添加核心技能导电连线表现。
+function XCharR5LivH:AddCoreLinkFromFlyingBladeToSelf(uuid)
+    self._proxy:AddLink(self._uuid, uuid, self._uuid, self._linkEffectFlyingBladeJoint,
+        self._linkEffectSelfJoint, self._linkEffectFxName1, true)
+    self._proxy:AddLink(self._uuid, uuid, self._uuid, self._linkEffectFlyingBladeJoint,
+        self._linkEffectSelfJoint, self._linkEffectFxName2, true)
+end
+
+-- 储存蓄力只由互斥 Buff 表示；异常同时存在时优先按二级处理。
+function XCharR5LivH:GetStoredChargeLv()
+    local lv2Stacks = self._proxy:GetBuffStacks(self._uuid, self._storedChargeLv2Buff) or 0
+    if lv2Stacks > 0 then
         return 2
     end
 
-    local level1Stacks = self._proxy:GetBuffStacks(self._uuid, self._storedChargeLevel1Buff) or 0
-    if level1Stacks > 0 then
+    local lv1Stacks = self._proxy:GetBuffStacks(self._uuid, self._storedChargeLv1Buff) or 0
+    if lv1Stacks > 0 then
         return 1
     end
 
     return 0
 end
 
-function XCharR5LivH:GetCurrentChargeLevel()
-    -- Real charge level is represented by charge-level buffs.
-    local level2Stacks = self._proxy:GetBuffStacks(self._uuid, self._attack5ChargeLevel2Buff) or 0
-    if level2Stacks > 0 then
+-- 对应 conductCharge：把飞刃导电结果累加为储存蓄力 Buff。
+function XCharR5LivH:AddStoredChargeLv(count)
+    local currentLv = self:GetStoredChargeLv()
+    local targetLv = math.min(currentLv + (count or 0), self._maxChargeLv)
+    if targetLv <= currentLv then
+        return
+    end
+
+    if targetLv == 1 then
+        self._proxy:AddBuff(self._uuid, self._storedChargeLv1Buff)
+        return
+    end
+
+    if targetLv == 2 then
+        self._proxy:AddBuff(self._uuid, self._storedChargeLv2Buff)
+    end
+end
+
+-- 对应蓄力开始后的储能转换：清理已消耗的储存蓄力 Buff。
+function XCharR5LivH:ClearStoredChargeLv()
+    self._proxy:RemoveBuff(self._uuid, self._storedChargeLv1Buff)
+    self._proxy:RemoveBuff(self._uuid, self._storedChargeLv2Buff)
+end
+
+-- 对应 atk5/atk5Ex 蓄力开始：把飞刃储存蓄力转成真实蓄力等级。
+function XCharR5LivH:ConsumeStoredChargeLv()
+    local storedLv = self:GetStoredChargeLv()
+    if storedLv <= 0 then
+        return
+    end
+
+    self:AddChargeLv(storedLv)
+    self:ClearStoredChargeLv()
+end
+
+-- 从蓄力 Buff 读取当前等级；异常同时存在时优先按二级处理。
+function XCharR5LivH:GetCurrentChargeLv()
+    local lv2Stacks = self._proxy:GetBuffStacks(self._uuid, self._atk5ChargeLv2Buff) or 0
+    if lv2Stacks > 0 then
         return 2
     end
 
-    local level1Stacks = self._proxy:GetBuffStacks(self._uuid, self._attack5ChargeLevel1Buff) or 0
-    if level1Stacks > 0 then
+    local lv1Stacks = self._proxy:GetBuffStacks(self._uuid, self._atk5ChargeLv1Buff) or 0
+    if lv1Stacks > 0 then
         return 1
     end
 
     return 0
 end
 
-function XCharR5LivH:AddStoredChargeLevel(count)
-    -- Add only the target stored-level buff. Buff mutual exclusion stays in table config.
-    local currentLevel = self:GetStoredChargeLevel()
-    local targetLevel = math.min(currentLevel + (count or 0), self._maxChargeLevel)
-    print("AddStoredChargeLevel count:", count, "currentLevel:", currentLevel, "targetLevel:", targetLevel)
-    if targetLevel <= currentLevel then
+-- 普通蓄力由 atk5Loop、EX 蓄力由等级表现 Buff 到期触发：提升等级并播放升级 Buff、震屏和特效。
+function XCharR5LivH:AddChargeLv(count)
+    self._chargeLv = self._chargeLv or 0
+
+    local oldLv = self._chargeLv
+    self._chargeLv = math.min(self._chargeLv + (count or 0), self._maxChargeLv)
+    if oldLv == self._chargeLv then
         return
     end
 
-    if targetLevel == 1 then
-        self._proxy:AddBuff(self._uuid, self._storedChargeLevel1Buff)
-        return
-    end
+    local reachLv1 = (oldLv < 1 and self._chargeLv >= 1)
+    local reachLv2 = (oldLv < 2 and self._chargeLv >= 2)
 
-    if targetLevel == 2 then
-        self._proxy:AddBuff(self._uuid, self._storedChargeLevel2Buff)
-    end
-end
+    self:OnR5LivChargeLvChanged(oldLv, self._chargeLv, reachLv1, reachLv2)
 
-function XCharR5LivH:ClearStoredChargeLevel()
-    -- Consumption clears both stored-level buffs so the stored charge cannot be reused.
-    self._proxy:RemoveBuff(self._uuid, self._storedChargeLevel1Buff)
-    self._proxy:RemoveBuff(self._uuid, self._storedChargeLevel2Buff)
-end
-
-function XCharR5LivH:ConsumeStoredChargeLevel()
-    -- Convert stored flower charge into the existing real charge-level buff flow.
-    local storedLevel = self:GetStoredChargeLevel()
-    print("ConsumeStoredChargeLevel storedLevel:", storedLevel)
-    if storedLevel <= 0 then
-        return
-    end
-
-    self:AddChargeLevel(storedLevel)
-    self:ClearStoredChargeLevel()
-end
-
-function XCharR5LivH:AddChargeLevel(count)
-    -- 初始化层级
-    self._chargeLevel = self._chargeLevel or 0
-
-    -- 记录旧层级，用于后续判断是否需要更换特效 Buff
-    local oldLevel = self._chargeLevel
-
-    -- 更新层级，最高限制为 2
-    self._chargeLevel = math.min(self._chargeLevel + (count or 0), 2)
-
-    -- 如果层级没变就不处理（避免重复加 Buff/重复震屏）
-    if oldLevel == self._chargeLevel then
-        return
-    end
-
-    -- 约束：蓄力等级用 self._chargeLevel 作为“唯一逻辑源”，并同步：
-    -- 1) 等级标记 Buff（Lv1/Lv2，互斥）
-    -- 2) 震屏 magic（到达 1/2 阶各触发一次；0->2 需要两次都触发）
-    -- 3) 对应表现 Buff（特效、镜头）
-    local reachLv1 = (oldLevel < 1 and self._chargeLevel >= 1)
-    local reachLv2 = (oldLevel < 2 and self._chargeLevel >= 2)
-
-    -- A. 等级标记 Buff（互斥）
     if reachLv1 then
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeLevel1Buff)
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeLv1Buff)
     end
     if reachLv2 then
-        self._proxy:RemoveBuff(self._uuid, self._attack5ChargeLevel1Buff)
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeLevel2Buff)
+        self._proxy:RemoveBuff(self._uuid, self._atk5ChargeLv1Buff)
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeLv2Buff)
     end
 
-    -- B. 震屏 magic（按阈值触发）
     if reachLv1 then
         self._proxy:ApplyMagic(self._uuid, self._uuid, self._atk5ChargeShakeMagicLv1, 1)
         self._proxy:ApplyMagic(self._uuid, self._uuid, self._atk5ChargeExtraShakeMagicLv1, 1)
@@ -986,147 +1312,51 @@ function XCharR5LivH:AddChargeLevel(count)
         self._proxy:ApplyMagic(self._uuid, self._uuid, self._atk5ChargeExtraShakeMagicLv2, 1)
     end
 
-    -- Level crossing effect: 0->2 uses lv2 effect only.
+    -- 0->2 时只播 2 级升级表现。
     if reachLv2 then
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeLevelUpEffectBuff2)
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeLvUpEffectBuff2)
     elseif reachLv1 then
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeLevelUpEffectBuff1)
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeLvUpEffectBuff1)
     end
 
-    -- 2026-05-11: Charge camera in AddChargeLevel is disabled for now.
-    -- It used to add unified camera 105501425/105501426 when entering charge from level 0.
-    -- Old per-level camera logic is kept disabled below:
-    -- if self._chargeLevel == 1 then
-    --     self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL1a)
-    --     self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL1b)
-    -- elseif self._chargeLevel == 2 then
-    --     self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL2a)
-    --     self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL2b)
-    -- end
-    -- if oldLevel <= 0 and self._chargeLevel > 0 then
-    --     self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL2a)
-    --     self._proxy:AddBuff(self._uuid, self._attack5ChargeCamBuffL2b)
-    -- end
-
-    -- 根据当前最新层级添加对应特效 Buff；镜头 Buff 已在上面统一处理，跨等级不重复添加。
-    if self._chargeLevel == 1 then
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeEffectBuff1)
-        print("蓄力等级更新: 1, 获得特效1")
-    elseif self._chargeLevel == 2 then
-        -- self._proxy:ApplyMagic(self._uuid, self._uuid, self._chargeCameraClearMagic, 1)
-        self._proxy:AddBuff(self._uuid, self._attack5ChargeEffectBuff2)
-        print("蓄力等级更新: 2, 获得特效2")
+    -- 蓄力镜头逻辑暂不在 AddChargeLv 中开启，只保留等级特效。
+    if self._chargeLv == 1 then
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeEffectBuff1)
+    elseif self._chargeLv == 2 then
+        self._proxy:AddBuff(self._uuid, self._atk5ChargeEffectBuff2)
     end
-end
 
--- 普攻蓄力版用，吸花逻辑
-function XCharR5LivH:CleanupMissilesAndCharge(isDirectCharge)
-    if not self._flowerMissileList then return end
-
-    local myPos = self._proxy:GetNpcPosition(self._uuid)
-    if not myPos then return end
-
-    -- 收集并按距离排序
-    local missileData = {}
-    for uuid, _ in pairs(self._flowerMissileList) do
-        local success, mPos = self._proxy:TryGetMissilePositionByUUID(uuid)
-        if success and mPos then
-            local distSq = (mPos.x - myPos.x) ^ 2 + (mPos.y - myPos.y) ^ 2 + (mPos.z - myPos.z) ^ 2
-            table.insert(missileData, { uuid = uuid, dist = distSq })
+    -- 二级达标先排队；入场满蓄由后续非零时间帧释放，自然满蓄由升阶调用方立即处理。
+    if reachLv2 then
+        local sourceActionId, shootActionId
+        if self._proxy:CheckNpcCurrentAction(self._uuid, self._atk5ExChargeId) then
+            sourceActionId, shootActionId = self._atk5ExChargeId, self._atk5ExShootId
+        elseif self._proxy:CheckNpcCurrentAction(self._uuid, self._atk5ChargeId) then
+            sourceActionId, shootActionId = self._atk5ChargeId, self._atk5ShootId
+        end
+        if shootActionId then
+            self._pendingAtk5AutoShootSourceId = sourceActionId
+            self._pendingAtk5AutoShootActionId = shootActionId
         end
     end
-
-    local currentCount = #missileData
-    if currentCount == 0 then return end
-
-    -- Stored and real charge both occupy charge capacity.
-    local storedLevel = self:GetStoredChargeLevel()
-    local currentChargeLevel = self:GetCurrentChargeLevel()
-    local occupiedChargeLevel = math.min(storedLevel + currentChargeLevel, self._maxChargeLevel)
-    local canAbsorbCount = self._maxChargeLevel - occupiedChargeLevel
-    if canAbsorbCount <= 0 then
-        return
-    end
-
-    table.sort(missileData, function(a, b) return a.dist < b.dist end)
-
-    -- 执行逻辑
-    local absorbCount = math.min(currentCount, canAbsorbCount)
-    if absorbCount == 1 then
-        -- 销毁 1 颗，加 1 层蓄力
-        self:DoDestroyMissile(missileData[1].uuid)
-    else
-        -- 销毁 2 颗（最近的），加 2 层蓄力
-        for i = 1, 2 do
-            self:DoDestroyMissile(missileData[i].uuid)
-        end
-    end
-
-    if isDirectCharge then
-        -- During atk5 charge, absorbed flowers become real charge immediately.
-        self:AddChargeLevel(absorbCount)
-    else
-        -- Before atk5 charge starts, absorbed flowers are stored first and consumed by caller.
-        self:AddStoredChargeLevel(absorbCount)
-    end
 end
 
--- 普攻蓄力版用，吸花逻辑
-function XCharR5LivH:DoDestroyMissile(uuid)
-    if uuid then
-        self._proxy:DestroyMissileByUUID(uuid)
-        self._flowerMissileList[uuid] = nil
-    end
-end
-
--- 专门负责重置所有蓄力相关的 变量、Buff 和 特效
+-- 对应 atk5/atk5Ex 发射、受击中断或非发射动作打断：重置真实蓄力等级、Buff 和特效。
 function XCharR5LivH:ClearChargeState()
-    print("执行蓄力状态重置，原等级为：", self._chargeLevel)
+    self._pendingAtk5AutoShootActionId = nil
+    self._pendingAtk5AutoShootSourceId = nil
+    self._isClearingChargeState = true
+    self._chargeLv = 0
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeLv1Buff)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeLv2Buff)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeEffectBuff0)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeEffectBuff1)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeEffectBuff2)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeLvUpEffectBuff1)
+    self._proxy:RemoveBuff(self._uuid, self._atk5ChargeLvUpEffectBuff2)
 
-    -- 1. 重置逻辑计数变量
-    self._chargeLevel = 0
-
-    -- 2. 移除蓄力等级标记 Buff（Lv1/Lv2）
-    self._proxy:RemoveBuff(self._uuid, self._attack5ChargeLevel1Buff)
-    self._proxy:RemoveBuff(self._uuid, self._attack5ChargeLevel2Buff)
-
-    -- 3. 移除所有蓄力等级特效 Buff
-    self._proxy:RemoveBuff(self._uuid, self._attack5ChargeEffectBuff1)
-    self._proxy:RemoveBuff(self._uuid, self._attack5ChargeEffectBuff2)
-end
-
--- 从 normal 阶段进入 ex 阶段：
--- 1) 给自己加 exBuff
--- 2) 把 Ball1 技能组切到 skill1Ex
--- 3) 生成一发 105502002 子弹并记录 UUID
-function XCharR5LivH:EnterSkill1ExStage()
-    -- 加强化状态 Buff
-    -- 说明：如果该 buff 已由技能/状态机在别处添加，这里可不重复添加；若帧事件是唯一入口，则需要打开这一行
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self._exBuff, 1)
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self._exEnergyBuff, 1)
-
-    -- 切换 Ball1 到 Ex 技能组
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball1, self._skillGroups.skill1Ex)
-
-    -- Ex 阶段：Attack 切到 core1，便于起核心第一段；后续由 core1/core2 释放回调切换 atk / core2
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._skillGroups.core1)
-end
-
--- 从 ex 阶段回到 normal 阶段：
--- 1) 给自己加 normalBuff
--- 2) 把 Ball1 技能组还原成 skill1
--- 3) 把之前生成的 105502002 子弹全部移除
-function XCharR5LivH:EnterSkill1NormalStage()
-    -- 加普通状态 Buff
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self._normalBuff, 1)
-    -- 清空1阶段能量
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self._normalEnergyBuff, 1)
-
-    -- 还原 Ball1 技能组
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball1, self._skillGroups.skill1)
-
-    -- 离开 Ex：Attack 还原为普攻（避免仍挂在 core1/core2）
-    self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._skillGroups.atk)
+    self:OnR5LivClearChargeStateExtra()
+    self._isClearingChargeState = false
 end
 
 return XCharR5LivH

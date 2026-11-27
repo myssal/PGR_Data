@@ -94,8 +94,8 @@ XSocialManagerCreator = function()
     -- 获取缓存的好友id列表
     function XSocialManager.GetTempFriendIdList()
         local tempFriendIdList = {}
-        if CS.UnityEngine.PlayerPrefs.HasKey(FRIEND_ID_DATA_NAME) then
-            local content = CS.UnityEngine.PlayerPrefs.GetString(FRIEND_ID_DATA_NAME)
+        if HaruPlayerPrefs.HasKey(FRIEND_ID_DATA_NAME) then
+            local content = HaruPlayerPrefs.GetString(FRIEND_ID_DATA_NAME)
             local tab = string.Split(content, '\t')
             for _, v in pairs(tab) do
                 local friendId = tonumber(v)
@@ -124,8 +124,8 @@ XSocialManagerCreator = function()
         for _, v in pairs(FriendMap) do
             saveContent = saveContent .. v.FriendId .. '\t'
         end
-        CS.UnityEngine.PlayerPrefs.SetString(FRIEND_ID_DATA_NAME, saveContent)
-        CS.UnityEngine.PlayerPrefs.Save()
+        HaruPlayerPrefs.SetString(FRIEND_ID_DATA_NAME, saveContent)
+        HaruPlayerPrefs.Save()
     end
 
     function XSocialManager.CheckIsFriend(playerId)
@@ -185,7 +185,7 @@ XSocialManagerCreator = function()
     -- 登录初始化WaitPassMap，初始化本地数据，然后触发一次检查
     function XSocialManager.InitCheckWaitPassLocalMap()
         local key = string.format("%s_WaitPass", tostring(XPlayer.Id))
-        local cache = CS.UnityEngine.PlayerPrefs.GetString(key)
+        local cache = HaruPlayerPrefs.GetString(key)
         local now = XTime.GetServerNowTimestamp()
         if not string.IsNilOrEmpty(cache) then
             local cacheTable = Json.decode(cache)
@@ -209,8 +209,8 @@ XSocialManagerCreator = function()
                 WaitPassLocalMap[tostring(k)] = overTime
             end
         end
-        CS.UnityEngine.PlayerPrefs.SetString(key, Json.encode(WaitPassLocalMap))
-        CS.UnityEngine.PlayerPrefs.Save()
+        HaruPlayerPrefs.SetString(key, Json.encode(WaitPassLocalMap))
+        HaruPlayerPrefs.Save()
         XEventManager.DispatchEvent(XEventId.EVENT_FRIEND_WAITING_PASS)
     end
 

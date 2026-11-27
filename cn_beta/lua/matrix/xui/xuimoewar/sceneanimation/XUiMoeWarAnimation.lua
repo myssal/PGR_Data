@@ -114,19 +114,19 @@ function XUiMoeWarAnimation:InitScene()
     --角色相机
     self.CurRoleCamera = nil
     self.CameraRoles = {
-        root:FindTransform("CameraRole1"):GetComponent("CinemachineVirtualCamera"),
-        root:FindTransform("CameraRole2"):GetComponent("CinemachineVirtualCamera"),
-        root:FindTransform("CameraRole3"):GetComponent("CinemachineVirtualCamera"),
-        root:FindTransform("CameraRole4"):GetComponent("CinemachineVirtualCamera"),
+        root:FindTransform("CameraRole1"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+        root:FindTransform("CameraRole2"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+        root:FindTransform("CameraRole3"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+        root:FindTransform("CameraRole4"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
     }
 
     --远景相机
     self.CurFarCamera = nil
     self.FarCameras = {
-        root:FindTransform("CameraFar1"):GetComponent("CinemachineVirtualCamera"),
-        root:FindTransform("CameraFar2"):GetComponent("CinemachineVirtualCamera"),
-        root:FindTransform("CameraFar3"):GetComponent("CinemachineVirtualCamera"),
-        root:FindTransform("CameraFar4"):GetComponent("CinemachineVirtualCamera"),
+        root:FindTransform("CameraFar1"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+        root:FindTransform("CameraFar2"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+        root:FindTransform("CameraFar3"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+        root:FindTransform("CameraFar4"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
     }
 
     --当前跟随角色的虚拟相机Index

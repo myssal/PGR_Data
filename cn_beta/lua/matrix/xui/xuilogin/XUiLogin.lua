@@ -1,6 +1,6 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 local XUiButtonLongClick = require("XUi/XUiCommon/XUiButtonLongClick")
-local UiLoginSpineAnimPath = CS.XGame.ClientConfig:GetString("UiLoginSpineAnimPath")
+local XLoginAnimationController = require("XUi/XUiLogin/XLoginAnimationController")
 
 -- local UiLoginMovieId = CS.XGame.ClientConfig:GetInt("UiLoginMovieId")
 -- local UiLoginMovieTimeStr = CS.XGame.ClientConfig:GetString("UiLoginMovieTimeStr")
@@ -45,8 +45,14 @@ function XUiLogin:OnAwake()
 end
 
 function XUiLogin:OnEnable()
+    XLuaAudioManager.CheckCvType()
     self.LongClicker = XUiButtonLongClick.New(self.LongClickShowUid, 500, self, self.OnClickShowUid, self.OnLongClickShowUid, false)
     self.LongClicker:SetTriggerOffset(CS.XGame.ClientConfig:GetInt("LoginUidShowLongClickOffset"))
+    -- 每次显示时重建动画控制器，与 LongClicker 保持一致的生命周期
+    self.AnimationController = XLoginAnimationController.New(self)
+    self.AnimationController:Start()
+    -- 键盘快捷键监听：与 LongClicker/AnimationController 同生命周期，OnEnable 注册、OnDisable 反注册
+    self:KeyboardWatching()
     CS.XAudioManager.RemoveCDCueStopStampDic()
     CS.XAudioManager.ClearAisacCurValueDic()
     XLuaAudioManager.ResetSystemAudioVolume()
@@ -67,7 +73,7 @@ function XUiLogin:CheckFool()
         -- 显示特效
         if self.AprilFoolsRoot then
             self.AprilFoolsRoot.gameObject:SetActiveEx(true)
-
+            
             local effectPrefabUrl = CS.XGame.ClientConfig:GetString('AprilFoolsDayLoginPicPath2026')
 
             if not string.IsNilOrEmpty(effectPrefabUrl) then
@@ -76,7 +82,7 @@ function XUiLogin:CheckFool()
                 effectGo.transform:SetLocalPosition(0, 0, 0)
                 -- 设置层级
                 XUiHelper.SetCanvasesSortingOrder(effectGo.transform)
-
+                
                 local xOffset = CS.XGame.ClientConfig:GetFloat('AprilFoolsDaycoordinateX2026')
                 local yOffset = CS.XGame.ClientConfig:GetFloat('AprilFoolsDaycoordinateY2026')
 
@@ -88,7 +94,7 @@ function XUiLogin:CheckFool()
 
         if self.EffectBgAprilFoolsV403 then
             self.EffectBgAprilFoolsV403.gameObject:SetActiveEx(true)
-
+            
             -- 全屏特效
             local fullScreenEffectPrefabUrl = CS.XGame.ClientConfig:GetString('AprilFoolsDayLoginFullPicPath2026')
 
@@ -108,8 +114,8 @@ function XUiLogin:CheckFool()
             self.EffectBgAprilFoolsV403.gameObject:SetActiveEx(false)
         end
     end
-
-
+    
+    
 end
 
 function XUiLogin:OnStart()
@@ -130,21 +136,10 @@ function XUiLogin:OnStart()
     self.VideoUrlPc = videoUrlPc
     self.VideoWidth = width
     self.VideoHeight = height
-    -- local isPlayVideo = UiLoginMovieId and UiLoginMovieId ~= 0
-    -- local isInTime = false
-    -- if UiLoginMovieTimeStr and UiLoginMovieTimeEnd then
-    --     local now = CS.XDateUtil.GetNowTimestamp()
-    --     local startTime = XTime.ParseToTimestamp(UiLoginMovieTimeStr)
-    --     local endTime = XTime.ParseToTimestamp(UiLoginMovieTimeEnd)
-    --     if now >= startTime and now <= endTime then
-    --         isInTime = true
-    --     end
-    -- end
     self.BtnVideo.gameObject:SetActiveEx(needCGBtn)
     self:RequestNotice()
     --XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.Music, CS.XAudioManager.LOGIN_BGM)
     self:InitServerPanel()
-    self:PlaySpineAnimation()
     self.GameObject:ScheduleOnce(function()
         --释放启动界面的资源
         CS.UnityEngine.Resources.UnloadUnusedAssets()
@@ -161,9 +156,6 @@ function XUiLogin:OnStart()
     --pc版
     self:InitPcUi()
 
-    --特殊按键监听
-    self:KeyboardWatching()
-
     -- 云游戏自动登录
     self:CloudGameAutoLogin()
 
@@ -179,7 +171,7 @@ function XUiLogin:PrintJoystickDeviceNames()
 end
 
 function XUiLogin:KeyboardWatching()
-    XScheduleManager.ScheduleForever(function()
+    self._KeyboardTimerId = XScheduleManager.ScheduleForever(function()
         if (Input.GetKey(KeyCode.LeftControl) or Input.GetKey(KeyCode.RightControl)) and
             (Input.GetKey(KeyCode.LeftAlt) or Input.GetKey(KeyCode.RightAlt)) and
             Input.GetKeyDown(KeyCode.B) then
@@ -218,7 +210,7 @@ function XUiLogin:InitUiView()
     self.BackGround.gameObject:SetActiveEx(true)
     self.PanelSpine.gameObject:SetActiveEx(false)
 
-    self.IsUserAgree = (CS.UnityEngine.PlayerPrefs.GetInt(KEY_USER_AGREE, 0) ~= 0)
+    self.IsUserAgree = (HaruPlayerPrefs.GetInt(KEY_USER_AGREE, 0) ~= 0)
     self.ToggleAgree.isOn = self.IsUserAgree
     self.PanelUserAgreement.gameObject:SetActiveEx(true)
 
@@ -284,10 +276,10 @@ end
 function XUiLogin:GetProtocolContent()
     local protocolData = nil
     -- 云游戏不需要协议
-    if XDataCenter.UiPcManager.IsCloudGame() then
+    if XDataCenter.UiPcManager.IsCloudGame() then 
         return nil
     end
-    if XUserManager.IsKuroSdk() then
+    if XUserManager.IsKuroSdk() then 
         -- KuroSDK 接口不一样
         if CS.XHeroSdkAgent.GetKuroProtocolData then
             protocolData = CS.XHeroSdkAgent.GetKuroProtocolData()
@@ -301,7 +293,7 @@ function XUiLogin:GetProtocolContent()
     if protocolData then
         content = CsXTextManagerGetText("LoginUserAgreeToggleSdk")
         local contentAnd = CsXTextManagerGetText("LoginUserAgreeItemAnd")
-        if XUserManager.IsKuroSdk() then
+        if XUserManager.IsKuroSdk() then 
             -- KuroSDK 结构不一样
             local dataList = protocolData.gameInit
             if protocolData.data then
@@ -310,34 +302,34 @@ function XUiLogin:GetProtocolContent()
 
             for i = 0, dataList.Count - 1, 1 do
                 local urlItemStr = CsXTextManagerGetText("LoginUserAgreeItem", dataList[i].link, dataList[i].title, dataList[i].title)
-                if i == 0 then
+                if i == 0 then 
                     content = content .. urlItemStr
-                else
+                else 
                     content = content .. contentAnd .. urlItemStr
                 end
             end
-        else
+        else 
             if protocolData.priAgrName then
                 local urlItemStr = CsXTextManagerGetText("LoginUserAgreeItem", protocolData.priAgrUrl, protocolData.priAgrName, protocolData.priAgrName)
                 content = content .. urlItemStr
             end
-
+    
             if protocolData.userAgrName then
                 local urlItemStr = CsXTextManagerGetText("LoginUserAgreeItem", protocolData.userAgrUrl, protocolData.userAgrName, protocolData.userAgrName)
                 content = content .. contentAnd .. urlItemStr
             end
-
+    
             if protocolData.childAgrName then
                 local urlItemStr = CsXTextManagerGetText("LoginUserAgreeItem", protocolData.childAgrUrl, protocolData.childAgrName, protocolData.childAgrName)
                 content = content .. contentAnd .. urlItemStr
             end
-
+    
             if protocolData.sdkAgrName then
                 local urlItemStr = CsXTextManagerGetText("LoginUserAgreeItem", protocolData.sdkAgrUrl, protocolData.sdkAgrName, protocolData.sdkAgrName)
                 content = content .. contentAnd .. urlItemStr
             end
         end
-
+        
     else
         content = CsXTextManagerGetText("LoginUserAgreeToggle", CS.XGame.ClientConfig:GetString("UserAgreementUrl"), CS.XGame.ClientConfig:GetString("ChildArgUrl"), CS.XGame.ClientConfig:GetString("PrivacyPolicyUrl"))
     end
@@ -379,6 +371,15 @@ function XUiLogin:OnDisable()
         self.LongClicker:Destroy()
     end
     self.LongClicker = nil
+    if self.AnimationController then
+        self.AnimationController:Dispose()
+    end
+    self.AnimationController = nil
+    -- 键盘监听随面板隐藏停止，避免 ScheduleForever 闭包持有 self 空转泄漏
+    if self._KeyboardTimerId then
+        XScheduleManager.UnSchedule(self._KeyboardTimerId)
+    end
+    self._KeyboardTimerId = nil
 end
 
 function XUiLogin:OnUsernameChanged(userName)
@@ -402,18 +403,18 @@ function XUiLogin:OnUidChanged(userId)
 end
 
 function XUiLogin:OnSDKLoginSuccess()
-    if XDataCenter.UiPcManager.IsCloudGame() then
+    if XDataCenter.UiPcManager.IsCloudGame() then 
         -- 云游戏SDK登录成功后直接登录游戏，不需要那些乱七八糟的拦截
         self:DoLogin()
     end
-
+    
     if XOverseaManager.IsENRegion() then
         self:OnENLoginSuccess()
     end
 end
 
 function XUiLogin:CloudGameAutoLogin()
-    if XDataCenter.UiPcManager.IsCloudGame() then
+    if XDataCenter.UiPcManager.IsCloudGame() then 
         -- 云游戏触发自动登录，防止一直起奇怪怪的逻辑导致拦截
         XUserManager.ShowLogin()
     end
@@ -429,87 +430,6 @@ function XUiLogin:InitServerPanel()
 
     self.BtnServer.gameObject:SetActiveEx(XServerManager.CheckOpenSelect())
     self:InitServerPanelOversea()
-end
-
--- 2.0 迭代动画播放:入场动画、不同分辨率比例支持动画偏移
-function XUiLogin:PlaySpineAnimation()
-    self.BackGround.gameObject:SetActiveEx(false)
-    self.PanelSpine.gameObject:SetActiveEx(true)
-
-    self:SetScreenOffect(self.PanelSpine)
-
-    local spineGo = self.PanelSpine:LoadPrefab(UiLoginSpineAnimPath)
-
-    local timeLineAnim = CS.XGame.ClientConfig:GetString("UiLoginTimeLineAnim")
-    local spineStartAnim = CS.XGame.ClientConfig:GetString("UiLoginSpineStartAnim")
-    local spineLoopAnim = CS.XGame.ClientConfig:GetString("UiLoginSpineLoopAnim")
-
-    if spineStartAnim ~= null or spineLoopAnim ~= null then
-        -- 收集Spine对象
-        local spineAnimObjs = {}
-        local spineAnim = spineGo:GetComponent("SkeletonAnimation")
-        if spineAnim then
-            table.insert(spineAnimObjs, spineAnim)
-        end
-        for i = 0, spineGo.transform.childCount - 1, 1 do
-            local obj = spineGo.transform:GetChild(i):GetComponent("SkeletonAnimation")
-            if not XTool.UObjIsNil(obj) then
-                table.insert(spineAnimObjs, obj)
-            end
-        end
-        -- 播放
-        for _, spineObj in ipairs(spineAnimObjs) do
-            self:PlaySpineObjAnim(spineObj, spineStartAnim, spineLoopAnim)
-        end
-    end
-    if timeLineAnim ~= null then
-        self:PlayAnimation(timeLineAnim)
-    end
-end
-
--- spine对象播放动画
-function XUiLogin:PlaySpineObjAnim(spineObject, fromAnim, toAnim)
-    if XTool.UObjIsNil(spineObject) then return end
-
-    -- 判断Spine是否存在动画轨道
-    local isHaveFrom = fromAnim and spineObject.skeletonDataAsset:GetSkeletonData(false):FindAnimation(fromAnim)
-    local isHaveTo = toAnim and spineObject.skeletonDataAsset:GetSkeletonData(false):FindAnimation(toAnim)
-    if isHaveFrom then
-        local cb
-        cb = function(track)
-            if track.Animation.Name == fromAnim and isHaveTo then
-                spineObject.AnimationState:SetAnimation(0, toAnim, true)
-                spineObject.AnimationState:Complete('-', cb)
-            end
-        end
-        spineObject.AnimationState:Complete('+', cb)
-        spineObject.AnimationState:SetAnimation(0, fromAnim, false)
-    elseif isHaveTo then
-        spineObject.AnimationState:SetAnimation(0, toAnim, true)
-    end
-end
-
--- v2.0 美术要求不同分辨率下支持动画偏移
-function XUiLogin:SetScreenOffect(rectTransform)
-    local screen = CS.UnityEngine.Screen
-    local width = screen.width
-    local height = screen.height
-    local verticalOffect = 0
-    local horizontalOffect = 0
-
-    local x = width / height
-    -- 屏幕长宽比保留两位有效小数(舍去极小误差)
-    local configKey = x - x % 0.1 ^ 2
-    local configVerticalKey = "UiLoginScreenOffect_V_" .. configKey
-    local configHorizontalKey = "UiLoginScreenOffect_H_" .. configKey
-    if CS.XGame.ClientConfig:TryGetInt(configVerticalKey, false) then
-        verticalOffect = CS.XGame.ClientConfig:GetInt(configVerticalKey)
-    end
-    if CS.XGame.ClientConfig:TryGetInt(configHorizontalKey, false) then
-        horizontalOffect = CS.XGame.ClientConfig:GetInt(configHorizontalKey)
-    end
-    rectTransform.offsetMin = Vector2(horizontalOffect, verticalOffect)
-    rectTransform.offsetMax = Vector2(horizontalOffect, verticalOffect)
 end
 
 -- auto
@@ -528,6 +448,16 @@ function XUiLogin:AutoInitUi()
     self.ImgLogo = self.Transform:Find("SafeAreaContentPane/ImgLogo"):GetComponent(typeof(CS.UnityEngine.UI.RawImage))
     self.BackGround = self.Transform:Find("FullScreenBackground/BackGround"):GetComponent(typeof(CS.UnityEngine.UI.RawImage))
     self.TextStart = XUiHelper.TryGetComponent(self.BtnStart.transform, "Text")
+
+    local isOpen = CS.XRemoteConfig.IsFixButtonOpen
+    local isCloudGame = CS.XInfo.IsCloudGame
+    local IsHideFunc = CS.XRemoteConfig.IsHideFunc
+    local IsHideFuncAndroid = CS.XRemoteConfig.IsHideFuncAndroid -- 安卓的提审模式
+    local isHideFunc = IsHideFunc or IsHideFuncAndroid
+    if not isHideFunc and not isCloudGame and isOpen and self.BtnRepair then
+        self.BtnRepair.gameObject:SetActiveEx(true)
+        self:RegisterClickEvent(self.BtnRepair, self.OnBtnRepairClick)
+    end
 
     self:LoadNetworkPanel()
 end
@@ -584,6 +514,10 @@ end
 
 function XUiLogin:OnBtnCodeClick()
     CS.XHeroSdkAgent.ScanQRCode()
+end
+
+function XUiLogin:OnBtnRepairClick()
+    XLuaUiManager.Open("UiLoginRepair")
 end
 
 function XUiLogin:OnBtnHideServerListClick()
@@ -647,7 +581,11 @@ function XUiLogin:OnBtnUserClick()
 end
 
 function XUiLogin:OnBtnStartClick()
+    if self.AnimationController and self.AnimationController:IsBlockingInput() then
+        return
+    end
 
+    
     if self.HasNoticeOpen then
         XLog.CustomReport(XEnumConst.CustomReportModuleId.XLogin, string.format("Intercepted by announcement: NoticeOpenIndex = %s", NoticeOpenIndex))
         CS.XLog.Debug("============== Login was stopped on step one ==============")
@@ -690,9 +628,9 @@ end
 function XUiLogin:OnToggleAgree(value)
     self.IsUserAgree = value
     if value then
-        CS.UnityEngine.PlayerPrefs.SetInt(KEY_USER_AGREE, 1)
-    else
-        CS.UnityEngine.PlayerPrefs.SetInt(KEY_USER_AGREE, 0)
+        HaruPlayerPrefs.SetInt(KEY_USER_AGREE, 1)
+    else 
+        HaruPlayerPrefs.SetInt(KEY_USER_AGREE, 0)
     end
     self:TryShowUserAgreeTips()
 end
@@ -726,27 +664,6 @@ function XUiLogin:PlayLoginVideo(isReplay)
         Height = self.VideoHeight,
     }
     XLuaUiManager.Open("UiVideoPlayer", data, nil, false, false)
-    -- if UiLoginMovieTimeStr and UiLoginMovieTimeEnd then
-    --     local now = CS.XDateUtil.GetNowTimestamp()
-    --     local startTime = XTime.ParseToTimestamp(UiLoginMovieTimeStr)
-    --     local endTime = XTime.ParseToTimestamp(UiLoginMovieTimeEnd)
-    --     if now <= startTime or now >= endTime then
-    --         return
-    --     end
-    -- end
-
-    -- if UiLoginMovieId and UiLoginMovieId ~= 0 then
-    --     if not isReplay then
-    --         local key = string.format("LoginVideo-%s-%s", UiLoginMovieId, XPlayer.Id)
-    --         local isPlayed = XSaveTool.GetData(key)
-    --         if isPlayed == 1 then return end
-    --         XSaveTool.SaveData(key, 1)
-    --     end
-    --     self.GameObject:SetActiveEx(false)
-    --     XLuaVideoManager.PlayUiVideo(UiLoginMovieId, function()
-    --         self.GameObject:SetActiveEx(true)
-    --     end)
-    -- end
 end
 
 function XUiLogin:DoLogin()
@@ -889,7 +806,7 @@ function XUiLogin:OnNoticeResponse()
                 return
             end
         end
-
+        
         self.HasNoticeOpen = false
         self:OnAutoLogin()
     end
@@ -905,7 +822,7 @@ function XUiLogin:OnUiDestroy(uiData)
         -- 不处理，其他窗口关闭的情况
         return
     end
-
+    
     local NoticeUiCount = #NoticeOpenFuncList
     NoticeOpenIndex = NoticeOpenIndex + 1
     for i = NoticeOpenIndex, NoticeUiCount do
@@ -918,7 +835,7 @@ function XUiLogin:OnUiDestroy(uiData)
             return
         end
     end
-
+   
     self.HasNoticeOpen = false
     -- 登录
     self:OnAutoLogin()
@@ -1015,15 +932,15 @@ end
 -- 3.1登录优化 自动登录接口，用SDK的情况下才执行
 function XUiLogin:OnAutoLogin()
     -- 自动登录在整个生命周期只给他触发一次
-    if XDataCenter.UiPcManager.IsCloudGame() then
+    if XDataCenter.UiPcManager.IsCloudGame() then 
         -- 云游戏有自己的自动登录
         return
     end
 
-    if HasAutoLogin then
-        return
+    if HasAutoLogin then 
+        return 
     end
-    if XUserManager.IsUseSdk() then
+    if XUserManager.IsUseSdk() then 
         self:OnBtnStartClick()
         HasAutoLogin = true
     end
@@ -1034,7 +951,7 @@ function XUiLogin:OnBtnLoginUploadClick()
 end
 
 function XUiLogin:OnAwakeOversea()
-
+  
     if XOverseaManager.IsTWRegion() then
         self.NeedAutoLoginByAF = CS.XRemoteConfig.AFDeepLinkEnabled and not string.IsNilOrEmpty(XHeroSdkManager.GetDeepLinkValue())
     end
@@ -1048,7 +965,7 @@ function XUiLogin:OnAwakeOversea()
 end
 
 function XUiLogin:AutoAddListenerOversea()
-
+    
     self:RegisterClickEvent(self.BtnMenu, self.OnBtnMenuClick)
 end
 
