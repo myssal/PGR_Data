@@ -876,6 +876,9 @@ XFunctionalSkipManagerCreator = function()
         end
 
         XDataCenter.GuildManager.EnterGuild(function()
+            if XDataCenter.GuildDormManager.GetIsRunning() then
+                XLuaUiManager.SafeClose("UiGuildDormMain")
+            end
             XFunctionManager.RecordSkip(skipCfg.SkipId)
         end)
         
