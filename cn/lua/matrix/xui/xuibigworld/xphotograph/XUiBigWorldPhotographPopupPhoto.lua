@@ -12,6 +12,12 @@ function XUiBigWorldPhotographPopupPhoto:OnStart(isHideOtherBtn, needCloseContro
         self.Hide2.gameObject:SetActive(false)
     end
     self.CameraCupture.gameObject:SetActive(false)
+
+    -- CopyRoot 的预制体缩放只在导出期间改变，初始化时缓存一次即可；用 xyz 分量读写避免 Vector3 装箱。
+    local copyRootTransform = self.CopyRoot.transform
+    self._CopyRootTransform = copyRootTransform
+    self._CopyRootScaleX, self._CopyRootScaleY, self._CopyRootScaleZ = copyRootTransform:GetLocalScale()
+
     self.TxtUserName.text = XPlayer.Name
     self.TxtUserName2.text = XPlayer.Name
     self.TxtID.text = string.format("ID: %s", XPlayer.Id)
@@ -142,8 +148,12 @@ function XUiBigWorldPhotographPopupPhoto:_OnBtnSave()
     --     self.ImgPicture.transform.sizeDelta = sizeDelta
     --     self.ImgPicture.transform.localPosition = pos
     -- end)
+    local copyRootTransform = self._CopyRootTransform
     self.CopyRoot.gameObject:SetActive(true)
-    self.CopyRoot.transform:SetParent(nil)
+    copyRootTransform:SetParent(nil)
+    -- 预制体中 CopyRoot 的 localScale 按 16:9 下父画布缩放抵消为世界缩放 1，非 16:9 分辨率（如 1600*1024）下
+    -- SetParent(nil) 保留世界缩放（约 0.88），子画布 ScreenSpaceCamera 不补偿父节点缩放，导致截图内容缩小、四周露出未清除的缓冲。
+    copyRootTransform:SetLocalScale(1, 1, 1)
     self.CameraCupture.gameObject:SetActive(true)
     CS.XScreenCapture.ScreenCaptureWithCallBack(self.CameraCupture, function(texture)
         local photoName = "[" .. tostring(XPlayer.Id) .. "]" .. XTime.GetServerNowTimestamp()
@@ -157,7 +167,8 @@ function XUiBigWorldPhotographPopupPhoto:_OnBtnSave()
             XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("BigWorldPhotoSaveSuccessTip", CS.XTool.GetPhotoAlbumPath()))
         end)
         self.CopyRoot.gameObject:SetActive(false)
-        self.CopyRoot.transform:SetParent(self.Transform)
+        copyRootTransform:SetParent(self.Transform)
+        copyRootTransform:SetLocalScale(self._CopyRootScaleX, self._CopyRootScaleY, self._CopyRootScaleZ)
     end)
 end
 

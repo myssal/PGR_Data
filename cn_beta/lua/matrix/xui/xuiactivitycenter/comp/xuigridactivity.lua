@@ -24,13 +24,24 @@ end
 ---@param isCompleted boolean
 ---@param isSelected boolean
 function XUiGridActivity:SetActivityButtonState(isCompleted, isSelected)
+    -- 选中框独立于按钮态：已完成活动按钮是 Disable，没有 Select 态，靠按钮态画不出选中框
+    self.PanelSelectLine.gameObject:SetActiveEx(isSelected)
+
+    local state = CS.UiButtonState.Normal
     if isCompleted then
-        self.Btn:SetButtonState(CS.UiButtonState.Disable)
+        state = CS.UiButtonState.Disable
     elseif isSelected then
-        self.Btn:SetButtonState(CS.UiButtonState.Select)
-    else
-        self.Btn:SetButtonState(CS.UiButtonState.Normal)
+        state = CS.UiButtonState.Select
     end
+    -- 同态跳过：SetButtonState 要逐个 SetActive 状态节点（实测 0.22ms/行），
+    -- 选中切换实际只有"旧选中/新选中"两行真换态，其余行只同步 TempState
+    if self.Btn.ButtonState ~= state then
+        self.Btn:SetButtonState(state)
+    end
+    -- C# XUiButton.OnPointerDown 会把当时的按钮态快照进 TempState，OnPointerExit 再用它还原。
+    -- 外部写的态不同步进去，格子会在指针移出时被还原成按下瞬间那个态：曾是选中行的格子
+    -- 因为按下时是 Select，滑列表/切页签时指针一移出就画回选中框，列表里出现多个选中框
+    self.Btn.TempState = state
 end
 
 function XUiGridActivity:Refresh(cfg, isSelected, rootUi)

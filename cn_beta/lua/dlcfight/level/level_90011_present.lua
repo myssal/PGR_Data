@@ -20,6 +20,7 @@ local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
 ---@field _localPlayerID number|nil
 ---@field _hasPlayedWinSound boolean
 ---@field _phaseValue number|nil
+---@field _bossCvHandledSequence number 本端最后处理的8112台词序号。
 local XLevelScript90011 = XDlcScriptManager.RegLevelPresentScript(90011, "XLevelPresentScript90011")
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -55,6 +56,7 @@ end
 function XLevelScript90011:Init() -- 初始化客户端事件和与千子一致的巴拉德Timeline入场流程，将P1～P3映射为出生点。
     self._enter:Init(XRelinkLevelEntry.Boss[90011], PLAYER_BORN_SPOT_NAMES, true) -- 本关出生点名称与其他关卡的PB1～PB3不同。
     self._hasPlayedWinSound = false -- 每名玩家仅在本端播放一次胜利结算音效。
+    self._bossCvHandledSequence = 0
     self._proxy:RegisterEvent(NpcAddBuff)
     self._proxy:RegisterEvent(NpcRemoveBuff)
     self._proxy:RegisterEvent(ActorTrigger) -- 事件注册：触发区碰撞
@@ -102,6 +104,40 @@ function XLevelScript90011:HandleEvent(eventType, eventArgs) -- 公共Entry处�
     end
 end
 
+local function PollBossCvChannel(proxy, channel, handledSequence)
+    if not proxy:CheckLevelMemoryInt(channel) then
+        return handledSequence
+    end
+    local latestSequence = proxy:GetLevelMemoryInt(channel)
+    local nextSequence = math.max((handledSequence or 0) + 1, latestSequence - 7)
+    if nextSequence > latestSequence then
+        return handledSequence
+    end
+    -- 与角色脚本写入的 8 槽、每槽 5 个整数对应。
+    local slotKey = channel + 1 + (nextSequence - 1) % 8 * 5
+    if not proxy:CheckLevelMemoryInt(slotKey) or proxy:GetLevelMemoryInt(slotKey) ~= nextSequence then
+        return handledSequence
+    end
+    local ageMs = proxy:GetFightTime() * 1000 - proxy:GetLevelMemoryInt(slotKey + 4)
+    if ageMs > 5000 then
+        return nextSequence
+    end
+    local speakerNpcId = proxy:GetLevelMemoryInt(slotKey + 1)
+    local speakerUUID = proxy:GetLevelMemoryInt(slotKey + 2)
+    local actionId = proxy:GetLevelMemoryInt(slotKey + 3)
+    if speakerUUID > 0 and not proxy:CheckActorExist(speakerUUID) then
+        if ageMs < 350 then
+            return handledSequence
+        end
+        speakerUUID = 0 -- 没有说话人实体时改用2D语音。
+    end
+    if speakerUUID == 0 then
+        proxy:PlayLevelCVOptimise(speakerNpcId, actionId, EAudioLuaFuncSyncType.ScriptController)
+    end
+    proxy:ShowCvTips(speakerNpcId, speakerUUID, actionId)
+    return nextSequence
+end
+
 -- 每帧执行
 ---@param dt number 本帧时长
 function XLevelScript90011:Update(dt) -- 更新公共UI、统一入场流程，并处理胜利音效与结算表现。
@@ -111,6 +147,7 @@ function XLevelScript90011:Update(dt) -- 更新公共UI、统一入场流程，�
     if not self._localPlayerNpc then
         return
     end
+    self._bossCvHandledSequence = PollBossCvChannel(self._proxy, 8112800, self._bossCvHandledSequence)
     if not self._hasPlayedWinSound and self._proxy:CheckLevelMemoryInt(133027) and self._proxy:GetLevelMemoryInt(133027) == 1 then
         self._hasPlayedWinSound = true
         self._proxy:PlaySound(7115) -- 沿用9025的胜利结算音效；各客户端根据同步结果自行播放。

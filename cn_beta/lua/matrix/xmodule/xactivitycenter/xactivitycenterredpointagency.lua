@@ -95,6 +95,9 @@ function XActivityCenterAgency:_CalcConfigRedPoint(config)
         XLog.Error("XActivityCenterAgency: RedPointLogic " .. tostring(logic) .. " checker 报错, activity " .. tostring(config.Id) .. ": " .. tostring(result))
         return false
     end
+    if type(result) == "number" then
+        result = result > 0
+    end
     return result and true or false
 end
 

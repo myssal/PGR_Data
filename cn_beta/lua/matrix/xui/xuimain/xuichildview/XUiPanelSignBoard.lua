@@ -95,20 +95,20 @@ function XUiPanelSignBoard:SetDisplayCharacterId(displayCharacterId)
     self.IdleTab = XMVCA.XFavorability:FitterCurLoginPlayed(self.IdleTab)
     self.IdleTab = XMVCA.XFavorability:FitterDailyPlayed(self.IdleTab)
 end
-
--- 这个刷新会调用场景随机涂装
-function XUiPanelSignBoard:RefreshCharModel()
+function XUiPanelSignBoard:RefreshCharModel(fixedFashionId)
     if self.Parent.OnRefreshRoleBefore then
         self.Parent:OnRefreshRoleBefore()
     end
 
     -- 假涂装，当功能开启时仅ui系统的看板使用
-    local ranfomBackgroundCharFashionId = nil
-    if XDataCenter.PhotographManager.GetIsBackgroundRandomFashion() then
-        ranfomBackgroundCharFashionId = XDataCenter.PhotographManager.GetCharRandomBackgroundFashionDic(self.DisplayCharacterId)
+    local fashionId = nil
+    if XTool.IsNumberValid(fixedFashionId) then
+        fashionId = fixedFashionId
+    elseif XDataCenter.PhotographManager.GetIsBackgroundRandomFashion() then
+        fashionId = XDataCenter.PhotographManager.GetCharRandomBackgroundFashionDic(self.DisplayCharacterId)
     end
 
-    self.DisplayState = XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, self.DisplayCharacterId, nil, ranfomBackgroundCharFashionId)
+    self.DisplayState = XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, self.DisplayCharacterId, nil, fashionId)
 --[[    local face = self.DisplayState.Model.gameObject:FindTransform("R3WeilaMd010011Face")--ZStest
     self.FaceSkinnedMeshRenderer = face and face:GetComponent("SkinnedMeshRenderer")--ZStest
     local path = CS.XGame.ClientConfig:GetString("WeiLaStoryFace")
@@ -349,6 +349,9 @@ end
 
 function XUiPanelSignBoard:OnDestroy()
     XScheduleManagerPro.UnSchedule(self._OnUpdateTimer, self)
+    -- 操作按钮显隐的一次性定时器同样要撤：销毁路径（如 XUiMainOther:ReleaseSignBoard）直调 OnDestroy 不经过 OnDisable，
+    -- 残留的回调会在 Parent 置 nil 之后触发，崩在 _OnTimerShowEnd 索引 Parent
+    self:StopTimerShow()
 
     if self.SignBoardPlayer then
         self.SignBoardPlayer:OnDestroy()
@@ -587,15 +590,30 @@ end
 --播放
 
 
+---场景模型根：镜头 prefab 的挂载父节点，其下才有场景自带的 UiNearRoot/UiModelParent。
+---事件注入的挂载点自身位于 模型根/UiNearRoot/UiModelParent，取它的父会少一级落成 UiNearRoot，
+---Story 镜头在那里取不到 SceneUiModelParent（XSignBoardCamAnimStory:387 绑定 nil Animator）。
+---@return UnityEngine.Transform|nil
+function XUiPanelSignBoard:_GetSceneModelRoot()
+    if self.ModelParent and not XTool.UObjIsNil(self.ModelParent) then
+        local uiModel = self.ModelParent:GetComponentInParent(typeof(CS.XUiModel))
+        if uiModel and not XTool.UObjIsNil(uiModel) then
+            return uiModel.transform
+        end
+    end
+    -- FAVOR 类型由 Ctor 不传挂载点，回退宿主界面自己的场景模型
+    local uiModelGo = self.Parent.UiModelGo
+    if uiModelGo and not XTool.UObjIsNil(uiModelGo) then
+        return uiModelGo.transform
+    end
+end
+
 -- v1.32 播放角色特殊动作场景动画
 function XUiPanelSignBoard:PlaySceneAnim(element)
-    -- 动画根优先事件注入挂载点（其父=UiModel 根），FAVOR 未传时回退 Parent.UiModelGo
-    local modelRoot = self.ModelParent and not XTool.UObjIsNil(self.ModelParent) and self.ModelParent.parent
-            or (self.Parent.UiModelGo and self.Parent.UiModelGo.transform)
-    if not element or not modelRoot then
+    local animRoot = self:_GetSceneModelRoot()
+    if not element or not animRoot then
         return
     end
-    local animRoot = modelRoot
     local cameraFar = self.Parent:FindVirtualCamera("CamFarMain")
     local cameraNear = self.Parent:FindVirtualCamera("CamNearMain")
     local uiFarCam = animRoot:FindTransform("UiFarCamera")
@@ -604,7 +622,7 @@ function XUiPanelSignBoard:PlaySceneAnim(element)
         return
     end
     XMVCA.XFavorability:LoadSceneAnim(animRoot, cameraFar, cameraNear, uiFarCam, uiNearCam, XDataCenter.PhotographManager.GetCurSceneId(), element.SignBoardConfig.Id, self.Parent)
-    XMVCA.XFavorability:SceneAnimPlay()
+    return XMVCA.XFavorability:SceneAnimPlay()
 end
 
 -- v1.32 播放角色特殊动作播放动画
@@ -662,17 +680,19 @@ end
 
 --播放动作
 function XUiPanelSignBoard:PlayAnima(actionId)
-    self.RoleModel:PlayAnima(actionId, self.FromBegin)
+    local isCanPlay = self.RoleModel:PlayAnima(actionId, self.FromBegin)
     -- 检测 actionId + fashionId 去读表判断是否生成特效prefab
     self:CheckToLoadPanelCharacterMappingPrefab(actionId)
     self.FromBegin = nil
+    return isCanPlay
 end
 
 function XUiPanelSignBoard:PlayAnimaCross(actionId)
-    self.RoleModel:PlayAnimaCross(actionId, self.FromBegin)
+    local isCanPlay = self.RoleModel:PlayAnimaCross(actionId, self.FromBegin)
     -- 检测 actionId + fashionId 去读表判断是否生成特效prefab
     self:CheckToLoadPanelCharacterMappingPrefab(actionId)
     self.FromBegin = nil
+    return isCanPlay
 end
 
 --暂停
@@ -720,6 +740,10 @@ end
 
 --停止
 function XUiPanelSignBoard:OnStop(playingElement, force)
+    -- 停动作音效：StopActionAudio 属主干音效改造（v7.0_xf 尚未合入），存在时才调用
+    if self.SignBoardPlayer and self.SignBoardPlayer.StopActionAudio then
+        self.SignBoardPlayer:StopActionAudio()
+    end
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         if not self.Parent.GameObject.activeSelf then
             return
@@ -841,6 +865,9 @@ function XUiPanelSignBoard:OnMultClick(clickTimes, isIgnoreFashion)
         -- 标记这次播放是“点击触发”的，后面真正播放动作时再决定要不要播 CG
         self.PendingClickCg = true
         self.PendingClickCgRawId = config.Id   -- 原始点击 Id，有需要可以用来做调试
+        -- 点击语义 = 只播这一行：PlayNextCross 在 PlayOne 模式按「最高权重 + 全队列随机」挑行，而 OnEnable 会
+        -- SetPlayList 填满队列（播完才清空），不清队列时点击可能播成别的行（实测请求 1530514 实播 1020110）
+        self.SignBoardPlayer:ClearPlayList()
 
         if self.Parent.FavorabilityMain then
             self:ForcePlayCross(config.Id, self.Parent.FavorabilityMain.CvType, true, true)
@@ -1000,7 +1027,7 @@ function XUiPanelSignBoard:Play(element)
 
     self:_PlayUi(element)
     self:_PlayCv(element)
-    self:_PlayAction(element, false)
+    local actionStarted, fashionId = self:_PlayAction(element, false)
 
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         -- AnimOprationBegan/End 在皮肤根 Animation 节点下（Parent=RootUi 无 Animation），经 RootUi.SkinNode 播放
@@ -1009,6 +1036,7 @@ function XUiPanelSignBoard:Play(element)
         self:StopTimerShow()
         XScheduleManagerPro.ScheduleOnce(self._OnTimerShowEnd, self, CS.XGame.ClientConfig:GetInt("Interactionbuttonshowtime"))
     end
+    return actionStarted, fashionId
 end
 
 function XUiPanelSignBoard:AOPAfterOperationShowEnd()
@@ -1028,7 +1056,7 @@ function XUiPanelSignBoard:PlayCross(element)
 
     self:_PlayUi(element)
     self:_PlayCv(element)
-    self:_PlayAction(element, true)
+    local actionStarted, fashionId = self:_PlayAction(element, true)
 
     -- ★ 在这里决定是否播放 CG：此时 element 就是 PlayNextCross 真正选中的 head
     if self.PendingClickCg then
@@ -1052,6 +1080,7 @@ function XUiPanelSignBoard:PlayCross(element)
         self:StopTimerShow()
         XScheduleManagerPro.ScheduleOnce(self._OnTimerShowEnd, self, CS.XGame.ClientConfig:GetInt("Interactionbuttonshowtime"))
     end
+    return actionStarted, fashionId
 end
 
 
@@ -1102,15 +1131,18 @@ end
 -- 动作/特效
 --============================
 function XUiPanelSignBoard:_PlayAction(element, isCross)
+    local fashionId = self.RoleModel.NowFashionId
     local actionId = element.SignBoardConfig.ActionId
-    if not actionId then return end
+    if not actionId then return false, fashionId end
 
+    local isCanPlay
     if isCross then
-        self:PlayAnimaCross(actionId)
+        isCanPlay = self:PlayAnimaCross(actionId)
     else
-        self:PlayAnima(actionId)
+        isCanPlay = self:PlayAnima(actionId)
     end
     self.RoleModel:LoadCharacterUiEffect(tonumber(element.SignBoardConfig.RoleId), actionId)
+    return isCanPlay, fashionId
 end
 
 return XUiPanelSignBoard

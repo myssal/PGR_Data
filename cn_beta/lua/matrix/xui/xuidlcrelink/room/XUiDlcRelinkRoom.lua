@@ -1253,7 +1253,7 @@ end
 function XUiDlcRelinkRoom:OnBtnBackClick()
     -- 匹配中：先二次确认取消匹配
     if XMVCA.XDlcRoom:IsMatching() then
-        XMVCA.XDlcRoom:DialogTipCancelMatch(handler(self, self.CloseAndExitFunction))
+        XMVCA.XDlcRoom:DialogTipCancelMatch()
         return
     end
 

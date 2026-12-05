@@ -1939,11 +1939,53 @@
     {
         "Id": 214,
         "Type": 1,
-        "Title": "战斗设置",
+        "Title": "移动设置",
         "InputMapId": 16
     },
     {
         "Id": 215,
+        "Type": 2,
+        "Title": "角色移动：前",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16001
+        ]
+    },
+    {
+        "Id": 216,
+        "Type": 2,
+        "Title": "角色移动：后",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16002
+        ]
+    },
+    {
+        "Id": 217,
+        "Type": 2,
+        "Title": "角色移动：左",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16003
+        ]
+    },
+    {
+        "Id": 218,
+        "Type": 2,
+        "Title": "角色移动：右",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16004
+        ]
+    },
+    {
+        "Id": 219,
+        "Type": 1,
+        "Title": "战斗设置",
+        "InputMapId": 16
+    },
+    {
+        "Id": 220,
         "Type": 2,
         "Title": "普攻",
         "InputMapId": 16,
@@ -1952,7 +1994,7 @@
         ]
     },
     {
-        "Id": 216,
+        "Id": 221,
         "Type": 2,
         "Title": "闪避",
         "InputMapId": 16,
@@ -1961,7 +2003,7 @@
         ]
     },
     {
-        "Id": 217,
+        "Id": 222,
         "Type": 2,
         "Title": "跳跃",
         "InputMapId": 16,
@@ -1970,7 +2012,7 @@
         ]
     },
     {
-        "Id": 218,
+        "Id": 223,
         "Type": 2,
         "Title": "必杀技",
         "InputMapId": 16,
@@ -1979,7 +2021,7 @@
         ]
     },
     {
-        "Id": 219,
+        "Id": 224,
         "Type": 2,
         "Title": "技能1",
         "InputMapId": 16,
@@ -1988,7 +2030,7 @@
         ]
     },
     {
-        "Id": 220,
+        "Id": 225,
         "Type": 2,
         "Title": "技能2",
         "InputMapId": 16,
@@ -1997,7 +2039,7 @@
         ]
     },
     {
-        "Id": 221,
+        "Id": 226,
         "Type": 2,
         "Title": "技能3",
         "InputMapId": 16,
@@ -2006,7 +2048,7 @@
         ]
     },
     {
-        "Id": 222,
+        "Id": 227,
         "Type": 2,
         "Title": "技能4",
         "InputMapId": 16,
@@ -2015,7 +2057,7 @@
         ]
     },
     {
-        "Id": 223,
+        "Id": 228,
         "Type": 2,
         "Title": "极限技",
         "InputMapId": 16,
@@ -2024,7 +2066,7 @@
         ]
     },
     {
-        "Id": 224,
+        "Id": 229,
         "Type": 2,
         "Title": "QTE",
         "InputMapId": 16,
@@ -2032,21 +2074,24 @@
             16028,
             16029
         ],
-        "IsMutexIgnoreInputMapSectionId": true
+        "KeySetTypes": [
+            16039,
+            16040,
+            16041
+        ]
     },
     {
-        "Id": 225,
+        "Id": 230,
         "Type": 2,
-        "Title": "通讯预设",
+        "Title": "通讯",
         "InputMapId": 16,
         "DefaultKeyMapIds": [
             16030,
             16031
-        ],
-        "IsMutexIgnoreInputMapSectionId": true
+        ]
     },
     {
-        "Id": 226,
+        "Id": 231,
         "Type": 2,
         "Title": "锁定",
         "InputMapId": 16,
@@ -2055,12 +2100,184 @@
         ]
     },
     {
-        "Id": 227,
+        "Id": 232,
         "Type": 2,
         "Title": "复活",
         "InputMapId": 16,
         "DefaultKeyMapIds": [
             16032
+        ]
+    },
+    {
+        "Id": 233,
+        "Type": 2,
+        "Title": "部位锁定轮盘",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16036
+        ]
+    },
+    {
+        "Id": 234,
+        "Type": 1,
+        "Title": "镜头设置",
+        "InputMapId": 16
+    },
+    {
+        "Id": 235,
+        "Type": 2,
+        "Title": "镜头移动：上",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16005
+        ]
+    },
+    {
+        "Id": 236,
+        "Type": 2,
+        "Title": "镜头移动：下",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16006
+        ]
+    },
+    {
+        "Id": 237,
+        "Type": 2,
+        "Title": "镜头移动：左",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16007
+        ]
+    },
+    {
+        "Id": 238,
+        "Type": 2,
+        "Title": "镜头移动：右",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16008
+        ]
+    },
+    {
+        "Id": 239,
+        "Type": 2,
+        "Title": "相机模式切换",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16009
+        ],
+        "KeySetTypes": [
+            3
+        ]
+    },
+    {
+        "Id": 240,
+        "Type": 1,
+        "Title": "其它设置",
+        "InputMapId": 16
+    },
+    {
+        "Id": 241,
+        "Type": 2,
+        "Title": "剧情-继续",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16022
+        ],
+        "KeySetTypes": [
+            3
+        ]
+    },
+    {
+        "Id": 242,
+        "Type": 2,
+        "Title": "剧情-跳过",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16023
+        ]
+    },
+    {
+        "Id": 243,
+        "Type": 2,
+        "Title": "战中暂停",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16025
+        ]
+    },
+    {
+        "Id": 244,
+        "Type": 2,
+        "Title": "交互",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16026
+        ],
+        "KeySetTypes": [
+            3
+        ]
+    },
+    {
+        "Id": 245,
+        "Type": 2,
+        "Title": "表情轮盘逆时针",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16033
+        ],
+        "KeySetTypes": [
+            3
+        ]
+    },
+    {
+        "Id": 246,
+        "Type": 2,
+        "Title": "表情轮盘顺时针",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16034
+        ],
+        "KeySetTypes": [
+            3
+        ]
+    },
+    {
+        "Id": 247,
+        "Type": 2,
+        "Title": "切换关卡信息面板",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16035
+        ],
+        "KeySetTypes": [
+            3
+        ]
+    },
+    {
+        "Id": 248,
+        "Type": 2,
+        "Title": "切换DPS面板",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16037
+        ],
+        "KeySetTypes": [
+            1,
+            2
+        ]
+    },
+    {
+        "Id": 249,
+        "Type": 2,
+        "Title": "DPS面板下一页",
+        "InputMapId": 16,
+        "DefaultKeyMapIds": [
+            16038
+        ],
+        "KeySetTypes": [
+            3
         ]
     },
     {

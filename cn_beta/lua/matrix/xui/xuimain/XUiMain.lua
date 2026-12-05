@@ -134,16 +134,18 @@ end
 
 -- 加载皮肤主体（InitPanel 初建与 ReloadSkinNode 热重载共用同一路径），并缓存 url 供热重载比对。
 -- 皮肤 GO 生命周期归 SafeAreaContentPane 上的 XUiLoadPrefab 组件管理：不同 url 时组件自动 Release 旧实例（Destroy+引用计数）；
--- 同 url（SkinNodePath 特例皮肤复用同一 prefab）组件短路返回现有实例且不应用 visible，须显式激活保证 XUiNode 构造 activeSelf→自动 Open
+-- 同 url（SkinNodePath 特例皮肤复用同一 prefab）组件短路返回现有实例且不应用 visible，需显式控制节点显示。
 function XUiMain:_CreateSkinNode()
     local skinId = self:GetCurSkinId()
     local prefabUrl = XMVCA.XMainUiSkin:ExGetPrefabUrl(skinId)
     local skinNodePath = XMVCA.XMainUiSkin:GetSkinNodePath(skinId)
     local skinGo = self.SafeAreaContentPane.transform:LoadPrefab(prefabUrl)
     skinGo.name = SKIN_NODE_GO_NAME
-    skinGo:SetActiveEx(true)
+    skinGo:SetActiveEx(false)
     self:_ConnectSkinBlurBackgrounds(skinGo)
     self.SkinNode = require(skinNodePath).New(skinGo.transform, self)
+    -- Open 期间同步派发菜单事件，监听者可能立即通过 UiMain 查询 SkinNode。
+    self.SkinNode:Open()
     self._SkinPrefabUrl = prefabUrl
     self._SkinNodePath = skinNodePath
 end
@@ -205,6 +207,8 @@ end
 --- 旧皮肤 GO 不手动 Destroy：不同 url 由 XUiLoadPrefab 组件在下次 LoadPrefab 时统一 Release；同 url GO 复用由新 SkinNode 重包。
 function XUiMain:ReloadSkinNode()
     local old = self.SkinNode
+    -- Close 走 Ui 级关闭，不保证触发 SkinNode 的 OnDisable；换肤重建曾因此漏注销角色动作三件套监听
+    old:UnregisterActionListeners()
     old:Close()                            -- OnDisableUi：注销 SYNC_CHANGE/System/面板各自事件订阅
     self.SceneNode:ClearSceneReference()   -- 经 RootUi.SkinNode 引用旧 RightTop.Battery 释放场景粒子（须在换新实例前）
     old:UnBindParent()                     -- 从 _ChildNodes 移除
@@ -411,6 +415,49 @@ end
 
 function XUiMain:SwitchableSceneOnDestory()
     self.SwitchableScene:OnDestory()
+end
+
+-- ============================================================
+-- 事件
+-- ============================================================
+
+-- ⚠️ 临时做法（TODO 待重新设计，勿当最终方案）
+--
+-- 视频播放器状态由 C# XVideoPlayerBase 经 XGameEventManager.Notify 派发；只有 XLuaUi 在 OnGetEvents 里声明过的
+-- 事件名才会桥接进 Lua（XUiLuaProxy.cs:33 取 Events；XUiNode 不实现 ILuaUi，声明挂不到 SkinNode 上）。
+-- 皮肤化改造丢了旧版 UiMain 的这两条声明，导致 CG 的 OnVideoPlay/OnVideoStop 永不触发（黑模板不关、
+-- _IsPlayPerform 卡 true），本单先按「根声明 + OnNotify 直调 CG 面板方法」把链路补回来。
+--
+-- ⚠️ 主要顾虑（换 SkinNode 时的风险，尚未验证）：
+--   皮肤实现类由 stab 的 SkinNodePath 决定、**可插拔**（默认 XUiMainSkinNode，新皮肤填子类路径），
+--   而 OnNotify 里是现取 `self.SkinNode.CG` 直调。将来更换/重建 SkinNode（ReloadSkinNode、换肤子类、
+--   皮肤预览等）时，只要 CG 面板的创建时序、层级路径或生命周期发生变化，这里就可能取到 nil 或旧实例，
+--   表现为「视频回调静默丢失」——且与本次总线转投方案相比，直调没有订阅态可查，排查更困难。
+--
+-- ⚠️ 无实际验证：
+--   本单只在默认皮肤 XUiMainSkinNode 下跑过接口回归（A1 声明 / A2 转发 / A3 归属过滤 / B3 真实 notify 收尾），
+--   **没有**在「换皮肤子类、换肤重建、CG 面板未创建/已销毁」等场景下验证过；合入前需按上述场景补测，
+--   或改造为「C# 事件清单读配置 + 面板自订阅」后由订阅生命周期兜住。
+function XUiMain:OnGetEvents()
+    return {
+        CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYING,
+        CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYEND,
+    }
+end
+
+---C# 视频播放器状态转交 CG 面板（临时直调，风险见上方 OnGetEvents 注释）
+---@param evt string 事件名
+---@param ... any C# 侧参数（XLua 展开为变长参数：播放器组件、是否备语中）
+function XUiMain:OnNotify(evt, ...)
+    local cg = self.SkinNode and self.SkinNode.CG
+    if not cg then
+        return
+    end
+    if evt == CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYING then
+        cg:OnVideoPlay(select(1, ...))
+    elseif evt == CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYEND then
+        cg:OnVideoStop(select(1, ...))
+    end
 end
 
 return XUiMain

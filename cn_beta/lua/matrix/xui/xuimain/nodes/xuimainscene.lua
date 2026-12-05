@@ -64,6 +64,11 @@ function XUiMainScene:RefreshScene()
     self._LastSceneId = curSceneId
     self.CurSceneId = curSceneId
     local curSceneTemplate = XDataCenter.PhotographManager.GetSceneTemplateById(curSceneId)
+    if curSceneTemplate == nil then
+        -- 场景表缺失/场景 id 非法（测试环境或重登后状态不完整）时不要抛异常，否则 UiMain:OnStart 直接中断
+        XLog.Error("[XUiMainScene] 场景模板缺失，跳过本次场景刷新 sceneId=" .. tostring(curSceneId))
+        return
+    end
     -- 模型 prefab URL 取自场景表 SceneModel.ModelPath（按场景关联，不同场景→不同 UiModel 实例），
     -- 不再用 UiData.UiModelUrl（主界面 UI 配表不持有模型 URL；UiMain 该列为空）。
     -- LoadUiScene 为 XLuaUi 方法，经 RootUi 调用（主题已在 SkinNode:OnEnable 先刷）

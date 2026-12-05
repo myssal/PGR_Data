@@ -512,8 +512,9 @@ end
 
 ---@param isPlayerWin boolean @当前关卡胜负。
 ---@param nextLevelId number|nil @当前关卡胜利后是否仍有下一关。
-function XRelinkLevelSettlement.Settle(proxy, isPlayerWin, nextLevelId) -- 胜负均使用默认当前关卡结算本关；胜利无下一关或失败时，再结算整场。
+function XRelinkLevelSettlement.Settle(proxy, isPlayerWin, nextLevelId) -- 胜利在SettleLevel/SettleFight前统一检查并复活全队死亡玩家，本次结算只发起一次；失败沿用本关及整场结算。
     if isPlayerWin then
+        XRelinkLevelSettlement.RebornAllPlayers(proxy)
         proxy:SettleLevel(true)
         if not nextLevelId then
             proxy:SettleFight(true)
@@ -521,6 +522,16 @@ function XRelinkLevelSettlement.Settle(proxy, isPlayerWin, nextLevelId) -- 胜�
     else
         proxy:SettleLevel(false)
         proxy:SettleFight(false)
+    end
+end
+
+---@param proxy XDlcCSharpFuncs @Logic服务端关卡代理。
+function XRelinkLevelSettlement.RebornAllPlayers(proxy) -- 检查当前全队死亡NPC并请求复活，包含正在复活动画中的玩家；空发起者表示系统复活，不计队友救援。
+    for _, playerNpcId in ipairs(proxy:GetPlayerNpcList()) do
+        local npc = proxy.Level:GetActor(playerNpcId)
+        if npc and proxy:IsNpcDead(playerNpcId) then
+            npc:Revive(nil, true) -- 显式匹配Revive(XNpc, bool)重载；镜像请求控制端执行，再同步状态、血量及表现。
+        end
     end
 end
 

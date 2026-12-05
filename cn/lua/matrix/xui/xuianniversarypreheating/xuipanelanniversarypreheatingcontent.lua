@@ -6,6 +6,7 @@ local LoopPositionTolerance = 0.001
 local XUiPanelAnniversaryPreHeatingContent = XClass(XUiNode, "XUiPanelAnniversaryPreHeatingContent")
 
 function XUiPanelAnniversaryPreHeatingContent:OnStart()
+    self._PageAudioPlayer = self.Parent.Transform:GetComponentInChildren(typeof(CS.XAudioObjectPlayer), true)
     self._ContentId = self._ContentId or 0
     self._IsEnabled = false
     self._BannerInterval = self._Control:GetBannerInterval()
@@ -261,6 +262,9 @@ function XUiPanelAnniversaryPreHeatingContent:_OnBannerPageChanged(index)
         return
     end
     local realIndex = (index - 1) % self._PageCount + 1
+    if not self._IsInitBannerIndex and realIndex ~= self._SelectedImageIndex then
+        self._PageAudioPlayer:PlayByKeyName("Page")
+    end
     self._SelectedImageIndex = realIndex
     if not self._IsInitBannerIndex then
         self:_MarkBannerPageViewed(realIndex)
@@ -420,6 +424,7 @@ end
 
 function XUiPanelAnniversaryPreHeatingContent:_InitVideo()
     self._VideoPlayer = self.Video:GetComponent(typeof(CS.XVideoPlayerUGUI))
+    self._VideoPlayer.ControlBgMusicWhenPlaying = false
     self._VideoPlayer.ActionPlayed = handler(self, self._OnVideoPlayed)
     self._VideoPlayer.ActionEnded = handler(self, self._OnVideoEnded)
     self._VideoPlayer.ActionError = handler(self, self._OnVideoError)
@@ -462,8 +467,7 @@ function XUiPanelAnniversaryPreHeatingContent:_OnFakeVideoPlayed()
 end
 
 function XUiPanelAnniversaryPreHeatingContent:_RestoreVideoAudio()
-    -- 真正选中视频播放时，需要恢复音量，并让播放器控制背景音乐
-    self._VideoPlayer.ControlBgMusicWhenPlaying = true
+    -- 预加载时视频静音，真正播放时恢复视频音量。
     self._VideoPlayer.VideoPlayerInst.player:SetVolume(CS.XAudioManager.GetMusicVolume())
 end
 

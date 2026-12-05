@@ -144,6 +144,15 @@ end
 
 function XUiSignThreeDay:SetRewardInfos()
     local rewardInfos = self.IsPurchaseEnter and self.PurchaseData.PurchaseSignInInfo.PurchaseSignInRewardInfos or self.WeekCardData:GetRewardInfos()
+    -- 签到展示路径只保证有 WeekCardData，采购数据（异步的 LB 列表）可能尚未回包，不能用 self.Purchase 取 Id
+    local purchaseId = nil
+
+    if self.Purchase then
+        purchaseId = self.Purchase:GetId()
+    elseif self.WeekCardData then
+        purchaseId = self.WeekCardData:GetId()
+    end
+    
     for index, rewardInfo in ipairs(rewardInfos) do
         local rewardList = XRewardManager.GetRewardList(rewardInfo)
         local reward = rewardList[1]
@@ -153,7 +162,7 @@ function XUiSignThreeDay:SetRewardInfos()
             grid = require("XUi/XUiPurchase/Grid/XUiGridPurchaseThreeDay").New(go, self)
             self.Grids[index] = grid
         end
-        grid:UpdateData(self.Purchase:GetId(), reward, self.IsPurchaseEnter, self.IsShow, index, self.IsSellOut)
+        grid:UpdateData(purchaseId, reward, self.IsPurchaseEnter, self.IsShow, index, self.IsSellOut)
     end
 end
 

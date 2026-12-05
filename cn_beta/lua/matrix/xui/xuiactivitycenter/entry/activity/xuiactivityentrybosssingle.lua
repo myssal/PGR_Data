@@ -17,6 +17,9 @@ local CHALLENGE_LEVEL_TYPE = 9
 -- 初级区/中级区（GradeType 1/2）没有排行榜，与 XFubenBossSingleControl:CheckHasRankData 同口径
 local NO_RANK_GRADE_TYPES = { [1] = true, [2] = true }
 
+-- 讨伐值奖励红点；Check() 返回档位计数（无红点时是 -1），ShowPermanentState 的 reddot 只认 boolean
+local BOSS_SINGLE_REWARD_CONDITIONS = { "CONDITION_BOSS_SINGLE_REWARD" }
+
 ---@class XUiActivityEntryBossSingle : XUiActivityEntryBase
 ---幻痛囚笼 Entry（SignFubenBossSingle 子 Prefab）：
 ---- 标题区由子 Prefab 自带，标签组复用 XUiActivityTagComponent 私有实例
@@ -178,7 +181,14 @@ function XUiActivityEntryBossSingle:_RefreshInfoCard(data)
         return
     end
 
-    self.ImgIcon:SetRawImage(gradeCfg.LevelIcon)
+    -- 两张区间表图标列名不同：普通分区是 BossSingleGrade.Icon，鏖战点是 BossSingleChallengeGrade.LevelIcon
+    local gradeIconPath
+    if isChallenge then
+        gradeIconPath = gradeCfg.LevelIcon
+    else
+        gradeIconPath = gradeCfg.Icon
+    end
+    self.ImgIcon:SetRawImage(gradeIconPath)
     self.TxtName.text = gradeCfg.LevelName
 
     if score <= 0 then
@@ -257,7 +267,8 @@ function XUiActivityEntryBossSingle:_RefreshFuncBtn()
     taskComp:SetDefaultNameKey("ActivityCenterSeasonMissions") -- 本期任务
     taskComp:Show(canShowReward)
     if canShowReward then
-        local reddot = XRedPointManager.SafeCheckSingleRedCondition(XRedPointConditions.Types.CONDITION_BOSS_SINGLE_REWARD)
+        -- CheckConditions 把条件返回值归一成 boolean；直接透传 -1 会让 SetActiveEx 恒真，领完奖红点也灭不掉
+        local reddot = XRedPointManager.CheckConditions(BOSS_SINGLE_REWARD_CONDITIONS)
         local gotCount, totalCount = self:_GetScoreRewardProgress()
         -- name 传空 → 落 SetDefaultNameKey 声明的默认文案
         taskComp:ShowPermanentState(nil, gotCount, totalCount, reddot)

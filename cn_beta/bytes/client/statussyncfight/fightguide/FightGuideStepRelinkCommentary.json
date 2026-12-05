@@ -352,6 +352,19 @@
         "Duration": 3.0
     },
     {
+        "Id": 9021116,
+        "CompleteEvent": 1,
+        "DisableBtnPass": 1,
+        "DescriptionType": 1,
+        "Name": "赛利卡",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/SailikaNomal01.png",
+        "Text": "滑动锁定按钮可以打开【<color=#FF4444>锁定轮盘</color>】。\\n（或<color=#FF4444>长按O</color>/<color=#FF4444>拖动鼠标中键</color>）",
+        "Duration": 10.0,
+        "IsMask": true,
+        "MaskTargetWidget": "UiFightDlcCommonControl/SafeAreaContentPane/UiDlcRelinkCharacterControlPanel3(Clone)/ButtonFocusLunpan",
+        "MaskTargetUi": 1
+    },
+    {
         "Id": 9045101,
         "DescriptionType": 1,
         "Name": "赛利卡",
@@ -486,19 +499,19 @@
     {
         "Id": 7010101,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "敌人来袭！已装备单手剑，击破敌人的攻势！",
+        "Text": "检测到敌人接近，武装协议已开启。",
         "Duration": 5.0,
         "ClickKey": 1
     },
     {
         "Id": 7010102,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "IsTimeStop": true,
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "敌人的架势已经被击破，抓住机会解决敌人",
+        "Text": "目标架势已被击破，抓住机会解决目标。",
         "IsMask": true,
         "MaskTargetWidget": "UiHaru2FightPTPanel/SafeAreaContentPane/UiHaru2PTPanel(Clone)/PanelPR",
         "MaskTargetUi": 1,
@@ -507,10 +520,10 @@
     {
         "Id": 7010103,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "IsTimeStop": true,
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "敌人的格挡架势难以破开，使用红球技能可以快速破开格挡",
+        "Text": "目标处于格挡架势，常规攻击难以破开。使用【灰翼强袭】可快速破除格挡。",
         "IsMask": true,
         "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/PanelSkillType2/BtnSkill1",
         "MaskTargetUi": 1,
@@ -519,18 +532,18 @@
     {
         "Id": 7010104,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "使用红球技能破除红球格挡状态或者使用普攻都可以回复红球能量",
+        "Text": "使用【灰翼强袭】，或用【法奥斯近战术】命中敌人，都可以回复能量。",
         "Duration": 5.0
     },
     {
         "Id": 7010105,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "IsTimeStop": true,
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "您已被攻击锁定，点击闪避按钮可格挡/闪避敌人的攻击",
+        "Text": "已被敌方攻击锁定，使用【灰鸦机动】规避敌方攻击。",
         "IsMask": true,
         "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/UiHaru2ButtonDodge",
         "MaskTargetUi": 1,
@@ -539,18 +552,18 @@
     {
         "Id": 7010106,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "好机会趁着现在对敌人发起反击",
+        "Text": "规避成功，目标出现破绽，趁现在发起反击。",
         "Duration": 5.0
     },
     {
         "Id": 7010107,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "IsTimeStop": true,
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "敌人进入闪避状态，使用蓝球技能破除敌人闪避状态",
+        "Text": "目标进入闪避状态。启用【定标协议】进入锁定模式，破除目标的闪避。",
         "IsMask": true,
         "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/PanelSkillType2/BtnSkill2",
         "MaskTargetUi": 1,
@@ -559,13 +572,20 @@
     {
         "Id": 7010108,
         "DescriptionType": 1,
-        "Name": "引导AI",
+        "Name": "动力甲引导程序",
         "IsTimeStop": true,
         "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
-        "Text": "远处有怪物牵制，使用长按蓝球切换远程武器攻击",
         "IsMask": true,
         "MaskTargetWidget": "UiHaru2FightMainLineControlPanel/SafeAreaContentPane/UiMainLineControlPanel(Clone)/PanelSkillType2/BtnSkill2",
         "MaskTargetUi": 1,
         "ClickKey": 15
+    },
+    {
+        "Id": 7010109,
+        "DescriptionType": 1,
+        "Name": "动力甲引导程序",
+        "Icon": "Assets/Product/Texture/Image/RoleCharacter/TongyonggouzaotiUnknown02.png",
+        "Text": "击败敌人会掉落信标势能，势能充足时，长按攻击键释放【信标超杀】。",
+        "Duration": 5.0
     }
 ]

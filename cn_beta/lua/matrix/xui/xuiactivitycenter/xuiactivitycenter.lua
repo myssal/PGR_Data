@@ -8,7 +8,6 @@ local XUiActivityFuncBtnTaskComponent = require("XUi/XUiActivityCenter/Comp/XUiA
 local XUiActivityFuncBtnShopComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityFuncBtnShopComponent")
 local XUiActivityBgComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityBgComponent")
 local XUiActivityHelpComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityHelpComponent")
-local XUiActivityPopupComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityPopupComponent")
 
 -- NilStub：空操作单例，面板销毁或组件不存在时的安全兜底
 local XUiActivityNilStub = require("XUi/XUiActivityCenter/Common/XUiActivityNilStub")
@@ -698,7 +697,6 @@ function XUiActivityCenter:_InitComponents()
     -- 只有 TimeLimit 态且可见时才跑，空闲/隐藏态零开销（README 已知问题① 2026-10-29 修复方案）
     self:_AddComp("FuncBtnTask", XUiActivityFuncBtnTaskComponent, false, self.GroupFuncBtn)
     self:_AddComp("FuncBtnShop", XUiActivityFuncBtnShopComponent, false, self.GroupFuncBtn)
-    self:_AddComp("Popup", XUiActivityPopupComponent, false, self.Transform)
     self:_AddComp("Bg", XUiActivityBgComponent, false, self.Transform)
     self:_AddComp("Help", XUiActivityHelpComponent, false, self.Transform)
 end

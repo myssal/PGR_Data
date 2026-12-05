@@ -63,20 +63,16 @@ function XUiPanelCharacterCG:OnEnable()
     if self.Effect then
         self.Effect.gameObject:SetActiveEx(false)
     end
-    -- VIDEO 事件订阅：原独立 EnableVideoEvent，现并入 OnEnable；框架 EnableChildNodes 自动转发，SkinNode 不再手动管
-    XEventManager.AddEventListener(CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYING, self.OnVideoPlay, self)
-    XEventManager.AddEventListener(CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYEND, self.OnVideoStop, self)
 end
 
 function XUiPanelCharacterCG:OnDisable()
     self._IsPlayPerform = false
     self._IsReplaying = false
     self:CloseClickMask()
-    -- VIDEO 事件注销：原独立 DisableVideoEvent，现并入 OnDisable
-    XEventManager.RemoveEventListener(CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYING, self.OnVideoPlay, self)
-    XEventManager.RemoveEventListener(CS.XEventId.EVENT_VIDEO_PLAYER_STATUS_PLAYEND, self.OnVideoStop, self)
 end
 
+---C# 视频播放器状态：PLAYING（由 XUiMain:OnNotify 直调转交；C# 事件只桥接给 XLuaUi 根，面板自身收不到）
+---@param argUguiVideo XVideoPlayerUGUI|nil
 function XUiPanelCharacterCG:OnVideoPlay(argUguiVideo)
     local curUguiVideo = self:GetVideoPlayer()
     if not XTool.UObjIsNil(argUguiVideo) and not XTool.UObjIsNil(curUguiVideo) and curUguiVideo.gameObject ~= argUguiVideo.gameObject then
@@ -87,6 +83,8 @@ function XUiPanelCharacterCG:OnVideoPlay(argUguiVideo)
     end
 end
 
+---C# 视频播放器状态：PLAYEND（由 XUiMain:OnNotify 转交）
+---@param argUguiVideo XVideoPlayerUGUI|nil
 function XUiPanelCharacterCG:OnVideoStop(argUguiVideo)
     local curUguiVideo = self:GetVideoPlayer()
     if not XTool.UObjIsNil(argUguiVideo) and not XTool.UObjIsNil(curUguiVideo) and curUguiVideo.gameObject ~= argUguiVideo.gameObject then
@@ -189,7 +187,8 @@ function XUiPanelCharacterCG:PlayStopPerform(callBack)
     self.Effect.gameObject:SetActiveEx(true)
     self:OpenClickMask() -- 播过场表现时屏蔽点击
     self._EffectTimer = XScheduleManager.ScheduleOnce(function()
-        if self:IsCGShow() then
+        -- DestroyOnPlayEnd=true 时播放器在 PlayEnd 后已被销毁，Stop 前必须判存活（每次播完都会销毁实例）
+        if not XTool.UObjIsNil(self.VideoPlayer) and self:IsCGShow() then
             self.VideoPlayer:Stop()
         end
         self:HideCGMask()
@@ -340,7 +339,12 @@ function XUiPanelCharacterCG:GetStatus()
     return self.VideoPlayer.VideoPlayerInst.player.status
 end
 
+---播放器是否处于语言资源准备中（合法空态：未起播/播放器已销毁 → 视为未准备，事件链可继续）
+---@return boolean
 function XUiPanelCharacterCG:IsLanguagePreparing()
+    if XTool.UObjIsNil(self.VideoPlayer) then
+        return false
+    end
     return self.VideoPlayer.IsLanguagePreparing
 end
 

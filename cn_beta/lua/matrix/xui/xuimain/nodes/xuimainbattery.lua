@@ -170,7 +170,7 @@ function XUiMainBattery:UpdateSceneState()
     local curMainUiChargeState
 
     local curSceneId = XDataCenter.PhotographManager.GetCurSceneId()
-    local backgroundType = XPhotographConfigs.GetBackgroundTypeById(curSceneId)
+    local backgroundType = curSceneId and XPhotographConfigs.GetBackgroundTypeById(curSceneId) or nil
     if backgroundType == XPhotographConfigs.BackGroundType.Gyro then
         curMainUiChargeState = XUiMainChargeState.None
     elseif backgroundType == XPhotographConfigs.BackGroundType.PowerSaved then

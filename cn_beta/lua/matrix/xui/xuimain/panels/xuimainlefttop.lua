@@ -206,9 +206,9 @@ end
 function XUiMainLeftTop:GetLevelTxt()
     --self.PanelGlory.gameObject:SetActiveEx(XPlayer.IsHonorLevelOpen())
     if XPlayer.IsHonorLevelOpen() then
-        return CS.XTextManager.GetText("HonorLevelShort") .. "/"
+        return CS.XTextManager.GetText("HonorLevelShort")
     else
-        return CS.XTextManager.GetText("HostelDeviceLevel") .. "/"
+        return CS.XTextManager.GetText("HostelDeviceLevel")
     end
 end
 

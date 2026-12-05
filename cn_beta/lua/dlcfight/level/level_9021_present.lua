@@ -77,7 +77,7 @@ function Present:HandleEvent(eventType, args)
     end
 end
 
--- 同步出场锁定、教学任务和退出表现；玩家大招起手后阶段变化不再接管战斗UI。
+-- 同步出场锁定与设备对应轮盘文本、教学任务和退出表现；大招起手后不再接管战斗UI。
 function Present:Update(dt)
     if not self._entered or self._player <= 0 then return end
     local m = self._cfg.Memory
@@ -140,13 +140,10 @@ function Present:Update(dt)
         self._serial = serial
         self._requestedGuide = self._proxy:GetLevelMemoryInt(m.Guide)
         local id = self._requestedGuide
-        -- 按当前按键提示设备选择已有对白与音频ID：手柄长按，键鼠/触屏滑动；完成时仍回报原请求ID。
-        if id == self._cfg.Guide.LockPC
-            and not CS.XUiPc.XUiButtonContainerHelper.IsShowJoystickKeyCode() then
-            id = self._cfg.Guide.LockMobile
-        end
+        -- 按当前设备选择轮盘文本；键鼠使用9021116，完成时仍回报逻辑端原请求ID。
+        id = self:ResolveTutorialGuide(id)
         self._pendingGuide = nil
-        if id == self._cfg.Guide.LockPC or id == self._cfg.Guide.LockMobile then
+        if self:IsLockTutorialGuide(id) then
             local boss = self._proxy:GetLevelMemoryInt(m.Boss)
             -- 出场已经锁头；玩家中途解除锁定时，在轮盘引导前恢复真实锁定目标。
             self._proxy:SetHardLockToPart(self._player, boss, self._cfg.PartDefaultLock)
@@ -167,6 +164,21 @@ function Present:Update(dt)
     end
     self:UpdateTutorialObjective()
     self:UpdateBossAttackWarning(phase)
+end
+
+-- 在轮盘引导发布时读取当前按键提示设备；非轮盘文本保持原ID，触屏沿用滑动说明。
+function Present:ResolveTutorialGuide(id)
+    if not self:IsLockTutorialGuide(id) then return id end
+    local helper = CS.XUiPc.XUiButtonContainerHelper
+    if helper.IsShowJoystickKeyCode() then return self._cfg.Guide.LockPC end
+    if helper.IsShowKeyboardKeyCode() then return self._cfg.Guide.LockKeyboard end
+    return self._cfg.Guide.LockMobile
+end
+
+-- 统一识别手柄、键鼠和触屏轮盘提示，复用锁定恢复、延后一帧高亮与操作限制。
+function Present:IsLockTutorialGuide(id)
+    local guide = self._cfg.Guide
+    return id == guide.LockPC or id == guide.LockMobile or id == guide.LockKeyboard
 end
 
 -- 部位破坏任务显示时设置测试攻击，并按一级攻击倍率同步提高伤害上限；此前保持一级攻击。
@@ -202,8 +214,34 @@ function Present:TraceFCPosition(moment)
         boss, bossPos.x, bossPos.y, bossPos.z, tostring(bossAction), math.sqrt(dx * dx + dz * dz)))
 end
 
--- 播放原有文本及音频并刷新引导操作权限；白龙介绍实际起播后回写序号，关卡据此计时出场。
+-- 黑屏高亮前调用专用接口取消本端玩家轮盘；不提交预选、不改变锁定，避免UI重载类型转换异常。
+function Present:CloseLockRouletteBeforeGuide(id)
+    local template = CS.StatusSyncFight.XGuideConfig.GetCommentaryConfig(id)
+    if not template or not template.IsMask then return end
+    local fight = CS.StatusSyncFight.XFightClient.FightInstance
+    if not fight then return end
+    local ui = fight.UiManager:GetUi(typeof(CS.StatusSyncFight.XUiFightDlcCommonControl))
+    if not ui or not ui.UiNodes then return end
+    local controlType = typeof(CS.StatusSyncFight.XUiFightDlcRelink3SkillNode)
+    local rouletteType = typeof(CS.StatusSyncFight.XUiFightRelinkPartLockRouletteNode.RelinkPartLockRouletteNode)
+    for index = 0, ui.UiNodes.Count - 1 do
+        local control = ui.UiNodes[index]
+        if control:GetType() == controlType and control.Owner and control.Owner.UUID == self._player then
+            for childIndex = 0, control.Childs.Count - 1 do
+                local node = control.Childs[childIndex]
+                if node:GetType() == rouletteType then
+                    -- 使用无参数专用取消接口；由C#内部关闭轮盘并释放相机锁，避免Lua匹配到操作键SetUiState重载。
+                    node:CancelRouletteInput()
+                    return
+                end
+            end
+        end
+    end
+end
+
+-- 播放原文本与音频；先收起已有轮盘再刷新权限、开启高亮，白龙介绍起播后回写出场计时序号。
 function Present:ShowTutorialGuide(id)
+    self:CloseLockRouletteBeforeGuide(id)
     self._activeGuide = id
     self:ControlLevelUI(self._proxy:GetLevelMemoryInt(self._cfg.Memory.Phase))
     self._proxy:ShowDlcGuide(id, EGuideUiNodeType.GuideCommentary)
@@ -239,7 +277,7 @@ function Present:Terminate()
     self._entryUI:Terminate()
 end
 
--- 大招起手前逐步开放教学UI、锁定与暂停权限；起手后战斗UI由角色控制，仅胜利表现仍由关卡处理。
+-- 大招前逐步开放教学UI；三种设备轮盘提示均限制其他操作，起手后战斗接管UI，仅处理胜利表现。
 function Present:ControlLevelUI(phase)
     if self._exitStage >= 2 then return end -- 退出屏幕特效起播后不再恢复任何玩家UI。
     local p = self._cfg.Phase
@@ -254,9 +292,8 @@ function Present:ControlLevelUI(phase)
         return
     end
     local on = phase >= p.Basic and phase < p.End
-    local lockGuide = phase == p.Part and (self._activeGuide == self._cfg.Guide.LockPC
-        or self._activeGuide == self._cfg.Guide.LockMobile or self._pendingGuide == self._cfg.Guide.LockPC
-        or self._pendingGuide == self._cfg.Guide.LockMobile)
+    local lockGuide = phase == p.Part and (self:IsLockTutorialGuide(self._activeGuide)
+        or self:IsLockTutorialGuide(self._pendingGuide))
     local showPlayerUI = on
     local showBossUI = on and self._visibleBoss > 0
     local showBattleUI = on

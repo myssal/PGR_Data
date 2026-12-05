@@ -217,7 +217,7 @@ end
 
 ---@param eventType number
 ---@param eventArgs userdata
-function XLevelScript9025:HandleEvent(eventType, eventArgs) -- 事件响应逻辑
+function XLevelScript9025:HandleEvent(eventType, eventArgs) -- 转发玩家和音频事件，处理群组与怪物死亡；末波胜利只进入结算，由公共入口统一复活。
     self._playerNpcContainer:HandleEvent(eventType, eventArgs)
     self._audioPlayer:HandleEvent(eventType, eventArgs)     -- 音频播放事件监听
     if self._decisionClusterEnabled then
@@ -251,7 +251,6 @@ function XLevelScript9025:HandleEvent(eventType, eventArgs) -- 事件响应逻�
             self._aliveWaveMonsterCount = self._aliveWaveMonsterCount - 1
             if self._aliveWaveMonsterCount == 0 then
                 if self._currentWave >= #self._waveConfig then
-                    self:RebornAllPlayers()
                     self:SettleLevel(true)
                 else
                     self:SpawnEnemy()
@@ -497,17 +496,11 @@ function XLevelScript9025:CheckAllPlayerDead() -- 在线及累计掉线不超过
     return XRelinkPlayerDefeat.CheckAllPlayersDefeated(self._proxy, self._playerDefeat)
 end
 
-function XLevelScript9025:RebornAllPlayers() -- 复活所有已死亡的玩家
-    for i = 1, #self._playerNpcList do
-        local playerNpcId = self._playerNpcList[i]
-        if self._proxy:IsNpcDead(playerNpcId)
-            and not self._proxy:CheckNpcFullActionState(playerNpcId, ENpcAction.Revive, ENpcReviveSubState.Reviving) then
-            self._proxy:ApplyMagic(playerNpcId, playerNpcId, 8060042, 1) -- 参考千子WinStart的复活方式
-        end
-    end
+function XLevelScript9025:RebornAllPlayers() -- 保留原关卡入口，统一通过公共模块直接复活当前全队死亡玩家。
+    XRelinkLevelSettlement.RebornAllPlayers(self._proxy)
 end
 
-function XLevelScript9025:SettleLevel(isPlayerWin) -- 胜利启动宝箱并先结算本关，无下一关时再结算整场；失败先按当前关卡ID结算本关，再结算整场。
+function XLevelScript9025:SettleLevel(isPlayerWin) -- 胜利启动宝箱，由公共结算入口复活死亡玩家再结算本关及必要的整场；失败保持原流程。
     if self._hasLevelSettled then return end
     self._hasLevelSettled = true
     self._waveBuffGroups = {} -- 结算后取消尚未执行的狂暴发放。

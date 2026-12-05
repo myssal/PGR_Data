@@ -20,6 +20,20 @@ function XSignBoardCamAnimBase:IsAnimPlaying()
     return self.IsPlaying
 end
 
+---镜头 prefab 自带的 Ui 动画（Animation/<uiName>/UiDisable|UiEnable）是否要播。
+---Self 行按配置播；同播 CG 的行把隐藏/恢复表现录在镜头 prefab 里（皮肤 Animation 下那对只关特效开关、不含面板轨道），
+---所以 CG 行也按 Self 处理。
+---@return boolean
+function XSignBoardCamAnimBase:IsUsePrefabUiAnim()
+    if not self.UiAnimNodeRoot or not self.SignBoardId then
+        return false
+    end
+    if XMVCA.XFavorability:CheckIsUseSelfUiAnim(self.SignBoardId, self.UiAnimNodeRoot.name) then
+        return true
+    end
+    return XTool.IsNumberValidEx(XMVCA.XFavorability:CheckCGBoardAct(self.SignBoardId))
+end
+
 function XSignBoardCamAnimBase:GetNodeTransform()
     if self.AnimPlayer then
         return self.AnimPlayer.transform

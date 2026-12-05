@@ -127,6 +127,8 @@ function XUiPanelFavorabilityExchangeRole:OnChangeCharacter()
 
     self.Parent:StopCvContent()
     self.Parent:SetCurrFavorabilityCharacter(self.CurCharacter.Id)
+    -- 交流界面换角色即换看板角色：置待展示值，回主界面时看板随机重显会消费它
+    XDataCenter.DisplayManager.SetNextDisplayChar(self.CurCharacter.Id)
     self.Parent:UpdateCamera(false)
     self.Parent:CloseChangeRoleView()
 end

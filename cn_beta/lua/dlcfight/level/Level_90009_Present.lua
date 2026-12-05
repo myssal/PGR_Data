@@ -1,4 +1,4 @@
---v4
+--v6
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Timer = require("Level/Common/XTaskScheduler")
 local XRelinkLevelUI = require("Level/Common/XRelinkLevelUI")
@@ -28,6 +28,10 @@ local EFightCVAction = require("Enum/XFightCVAction")
 ---@field _partLockRedirectBusy boolean
 ---@field _partLockRedirectLastState string|nil
 ---@field _partLockRedirectMissingState string|false|nil
+---@field _deadFightLockNextCheckTime number
+---@field _deadFightOwnedLockUID number 本端水牢逻辑实际设置的强锁UID，清理时只撤销这一把锁。
+---@field _bossCvHandledSequence number 本端最后处理的8053台词序号。
+---@field _secondPhaseCvHandledSequence number 本端最后处理的8056台词序号。
 local XLevelScript90009 = XDlcScriptManager.RegLevelPresentScript(90009, "XLevelPresentScript90009")
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -59,6 +63,20 @@ local BOSS_BODY_PART_ID = 8053003
 -- Root本体部位，不触发左右触手重定向。
 local FORCE_LOCK_TYPE = 3
 -- ELockTargetType.ForceLock；不覆盖其他机制的强制锁定。
+-- 8056在传送和生成触手之后提交；玩家键8056982为本轮强锁生效标记。
+local DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY = 8056981
+local DEAD_FIGHT_LOCK_PLAYER_MEMORY_KEY = 8056982
+local DEAD_FIGHT_LOCK_TENTACLE_1_MEMORY_KEY = 8056983
+local DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_1_MEMORY_KEY = 8056984
+local DEAD_FIGHT_LOCK_TENTACLE_2_MEMORY_KEY = 8056985
+local DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_2_MEMORY_KEY = 8056986
+local DEAD_FIGHT_BOSS_BODY_PART_ID = 8056001
+local DEAD_FIGHT_TENTACLE_PART_ID = 8055001
+local DEAD_FIGHT_LOCK_CHECK_INTERVAL = 0.1
+-- 水牢中心Z=43.03，选人半径10；南北传送落点分别在Z=26.89/59.21。
+local DEAD_FIGHT_INSIDE_MIN_Z = 33.03
+local DEAD_FIGHT_INSIDE_MAX_Z = 53.03
+-- 与Char_8053共用的关卡台词槽位；读取完整提交后才更新本端序号。
 -- 沿用Level_90009_Logic的本体/左右触手配对；难度关的NpcId不同，但部位Id与8053共用。
 local SIDE_TENTACLE_NPC_IDS = {
     [8053] = { 8054, 8055 },
@@ -104,6 +122,10 @@ function XLevelScript90009:Init() -- 初始化客户端事件、点位和千子�
     self._masterChangeTipVersion = 0
     self._phaseBgmPlaying = 0 -- 尚未收到阶段BGM事件；同一状态不重复播放或停止。
     self._levelTime = 0
+    self._deadFightLockNextCheckTime = 0
+    self._deadFightOwnedLockUID = 0
+    self._bossCvHandledSequence = 0
+    self._secondPhaseCvHandledSequence = 0
     self._initLosedStartPhase = false
     self._winStartPhaseUiOff = false
     self._deathZoneId = 1 -- 1为死区的PlacedID
@@ -170,9 +192,14 @@ function XLevelScript90009:Update(dt) -- 更新公共UI、统一入场流程和�
     self._enter:Update(dt)
     self:TryPrepareBossRouletteLock()
     self._levelTime = self._levelTime + dt
+    if self._levelTime >= (self._deadFightLockNextCheckTime or 0) then
+        self._deadFightLockNextCheckTime = self._levelTime + DEAD_FIGHT_LOCK_CHECK_INTERVAL
+        self:RefreshDeadFightForceLock()
+    end
     if not self._localPlayerNpc then
         return
     end
+    self:PollBossActionCv()
     if not self._hasPlayedWinSound and self._proxy:CheckLevelMemoryInt(133027) and self._proxy:GetLevelMemoryInt(133027) == 1 then
         self._hasPlayedWinSound = true
         self._proxy:PlaySound(7115) -- 沿用9025的胜利结算音效；各客户端根据同步结果自行播放。
@@ -191,12 +218,135 @@ end
 -- 脚本卸载时解除传送门施加的相机禁用，避免影响下一关。
 function XLevelScript90009:Terminate()
     self._proxy:UnregisterEvent(LockTargetChanged)
+    self:ClearDeadFightForceLock()
     self._partLockRedirectRegistered = false
     self._partLockRedirectNpcCache = false
     self._enter:Terminate()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---本端按发布顺序播放8053台词；每帧最多一条，不因Boss换主控而重播。
+---@return nil
+local function PollBossCvChannel(proxy, channel, handledSequence)
+    if not proxy:CheckLevelMemoryInt(channel) then
+        return handledSequence
+    end
+    local latestSequence = proxy:GetLevelMemoryInt(channel)
+    local nextSequence = math.max((handledSequence or 0) + 1, latestSequence - 7)
+    if nextSequence > latestSequence then
+        return handledSequence
+    end
+    -- 与角色脚本写入的 8 槽、每槽 5 个整数对应。
+    local slotKey = channel + 1 + (nextSequence - 1) % 8 * 5
+    if not proxy:CheckLevelMemoryInt(slotKey) or proxy:GetLevelMemoryInt(slotKey) ~= nextSequence then
+        return handledSequence
+    end
+    local ageMs = proxy:GetFightTime() * 1000 - proxy:GetLevelMemoryInt(slotKey + 4)
+    if ageMs > 5000 then
+        return nextSequence
+    end
+    local speakerNpcId = proxy:GetLevelMemoryInt(slotKey + 1)
+    local speakerUUID = proxy:GetLevelMemoryInt(slotKey + 2)
+    local actionId = proxy:GetLevelMemoryInt(slotKey + 3)
+    if speakerUUID > 0 and not proxy:CheckActorExist(speakerUUID) then
+        if ageMs < 350 then
+            return handledSequence
+        end
+        speakerUUID = 0 -- 没有说话人实体时改用2D语音。
+    end
+    if speakerUUID == 0 then
+        proxy:PlayLevelCVOptimise(speakerNpcId, actionId, EAudioLuaFuncSyncType.ScriptController)
+    end
+    proxy:ShowCvTips(speakerNpcId, speakerUUID, actionId)
+    return nextSequence
+end
+
+function XLevelScript90009:PollBossActionCv()
+    self._bossCvHandledSequence = PollBossCvChannel(self._proxy, 8053800, self._bossCvHandledSequence)
+    self._secondPhaseCvHandledSequence = PollBossCvChannel(self._proxy, 8056800, self._secondPhaseCvHandledSequence)
+end
+
+---只清理由水牢表现设置、且目前仍是生效目标的强锁。
+function XLevelScript90009:ClearDeadFightForceLock()
+    local ownedUID = self._deadFightOwnedLockUID or 0
+    if ownedUID == 0 then
+        return
+    end
+    self._deadFightOwnedLockUID = 0
+    local proxy = self._proxy
+    local player = proxy.Level.CurrentNpc
+    local lock = player and player.LockTargetComponent
+    if lock and proxy:GetCurLockTargetType() == FORCE_LOCK_TYPE and proxy:GetLockTarget() == ownedUID then
+        lock:CancelForceLockTarget()
+    end
+end
+
+---各端只设置本端玩家的强锁；远端传送或触手对象未到齐时由下一次检查重试。
+function XLevelScript90009:RefreshDeadFightForceLock()
+    local proxy = self._proxy
+    local insidePlayer = proxy:CheckLevelMemoryInt(DEAD_FIGHT_LOCK_PLAYER_MEMORY_KEY) and proxy:GetLevelMemoryInt(DEAD_FIGHT_LOCK_PLAYER_MEMORY_KEY) or 0
+    if insidePlayer == 0 then
+        self:ClearDeadFightForceLock()
+        return
+    end
+    local playerUUID = proxy:GetLocalPlayerNpcId()
+    if playerUUID <= 0 or not proxy:CheckActorExist(playerUUID) or proxy:IsNpcDead(playerUUID) then
+        self:ClearDeadFightForceLock()
+        return
+    end
+    local targetKey, partId = DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY, DEAD_FIGHT_BOSS_BODY_PART_ID
+    if playerUUID ~= insidePlayer then
+        partId = DEAD_FIGHT_TENTACLE_PART_ID
+        if proxy:CheckLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_1_MEMORY_KEY) and proxy:GetLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_1_MEMORY_KEY) == playerUUID then
+            targetKey = DEAD_FIGHT_LOCK_TENTACLE_1_MEMORY_KEY
+        elseif proxy:CheckLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_2_MEMORY_KEY) and proxy:GetLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_2_MEMORY_KEY) == playerUUID then
+            targetKey = DEAD_FIGHT_LOCK_TENTACLE_2_MEMORY_KEY
+        else
+            self:ClearDeadFightForceLock()
+            return
+        end
+    end
+    local targetUUID = proxy:CheckLevelMemoryInt(targetKey) and proxy:GetLevelMemoryInt(targetKey) or 0
+    if targetUUID <= 0 or not proxy:CheckActorExist(targetUUID) or proxy:IsNpcDead(targetUUID) then
+        self:ClearDeadFightForceLock()
+        return
+    end
+    local _, lockedUUID = proxy:GetLockTarget()
+    local hasForceLock = proxy:GetCurLockTargetType() == FORCE_LOCK_TYPE
+    if hasForceLock and lockedUUID == targetUUID then
+        return
+    end
+    if partId == DEAD_FIGHT_TENTACLE_PART_ID then
+        local _, _, z = proxy:GetNpcPositionOptimise(playerUUID)
+        if z >= DEAD_FIGHT_INSIDE_MIN_Z and z <= DEAD_FIGHT_INSIDE_MAX_Z then
+            return
+        end
+    elseif (self._deadFightOwnedLockUID or 0) == 0 then
+        -- 传送请求在远端生效；只在首次上锁前确认队友已移出，单人直接通过。
+        for _, otherUUID in ipairs(proxy:GetPlayerNpcList()) do
+            if otherUUID ~= playerUUID and proxy:CheckActorExist(otherUUID) and not proxy:IsNpcDead(otherUUID) and not proxy:CheckNpcIsDisconnect(otherUUID) then
+                local _, _, z = proxy:GetNpcPositionOptimise(otherUUID)
+                if z >= DEAD_FIGHT_INSIDE_MIN_Z and z <= DEAD_FIGHT_INSIDE_MAX_Z then
+                    return
+                end
+            end
+        end
+    end
+    local player = proxy.Level.CurrentNpc
+    if not player or not player.LockTargetComponent then
+        return
+    end
+    local lock = player.LockTargetComponent
+    if hasForceLock then
+        lock:CancelForceLockTarget()
+    end
+    lock:SetForceLockToPart(targetUUID, partId)
+    local newLockUID, newLockedUUID = proxy:GetLockTarget()
+    if newLockedUUID == targetUUID and proxy:GetCurLockTargetType() == FORCE_LOCK_TYPE then
+        self._deadFightOwnedLockUID = newLockUID
+    end
+end
+
 ---按原8053脚本的左右触手标记寻找实体；缓存失效时才重新查找，不逐帧扫描。
 ---@param proxy StatusSyncFight.XFightScriptProxy
 ---@param uuid number|nil

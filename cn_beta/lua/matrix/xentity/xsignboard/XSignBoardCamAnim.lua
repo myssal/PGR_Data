@@ -96,11 +96,9 @@ function XSignBoardCamAnim:OnScenePlayStart()
     if not self.UiAnimNodeRoot then
         return
     end
-    if XMVCA.XFavorability:CheckIsUseSelfUiAnim(self.SignBoardId, self.UiAnimNodeRoot.name) then
-        --XLuaUiManager.SetMask(true)
-        self:_PlayUiAnim("UiDisable", function()
-            --XLuaUiManager.SetMask(false)
-        end)
+    -- CG 行也播镜头 prefab 自带的 UiDisable（隐藏/恢复表现录在这里，皮肤 Animation 下那对只关特效开关）
+    if self:IsUsePrefabUiAnim() then
+        self:_PlayUiAnim("UiDisable")
     end
 end
 
@@ -108,12 +106,15 @@ function XSignBoardCamAnim:OnScenePlayStop()
     if not self.UiAnimNodeRoot then
         return
     end
-    if XMVCA.XFavorability:CheckIsUseSelfUiAnim(self.SignBoardId, self.UiAnimNodeRoot.name) then
+    if self:IsUsePrefabUiAnim() then
         XLuaUiManager.SetMask(true)
-        self:_PlayUiAnim("UiEnable", function()
-            XLuaUiManager.SetMask(false)
-        end)
+        self:_PlayUiAnim("UiEnable", handler(self, self._OnUiEnablePlayEnd))
     end
+end
+
+---UiEnable 播完：释放播 UiEnable 时加的全局 Mask
+function XSignBoardCamAnim:_OnUiEnablePlayEnd()
+    XLuaUiManager.SetMask(false)
 end
 
 

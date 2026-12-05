@@ -1,3 +1,4 @@
+--v1
 -- Relink小怪关与BOSS关共用的入场流程和配置；时间单位均为秒，各时间参数的起止节点见字段备注。
 ---@class XRelinkLevelEntry
 local XRelinkLevelEntry = XClass(nil, "XRelinkLevelEntry")
@@ -10,6 +11,7 @@ XRelinkLevelEntry.MobFirstWaveDelay = 1 -- 从服务端确认任一玩家UI已�
 XRelinkLevelEntry.BossAIStartDelay = 1 -- 从服务端确认任一玩家UI已恢复开始，到给BOSS施加开启AI Magic的延迟。
 XRelinkLevelEntry.BossAIStartMagicId = 9012001 -- UI恢复延迟结束后由服务端给BOSS施加的开启AI Magic。
 XRelinkLevelEntry.PlayerFadeMagicId = 9022002 -- 每名玩家开始淡入时施加的数码构建特效Magic。
+XRelinkLevelEntry.PlayerFadeSoundMagicId = 902200800 -- 9022008导出的音效主Magic：22000029，全端播放；直接执行一次，避免外层3秒Buff结束时重复播放。
 XRelinkLevelEntry.CameraAlignDistance = 1 -- 玩家水平位置距离任一出生点不超过该值时，视为服务端出生传送已同步完成。
 
 XRelinkLevelEntry.Normal = {

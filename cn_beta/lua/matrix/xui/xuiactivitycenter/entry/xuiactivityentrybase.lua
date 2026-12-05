@@ -236,7 +236,6 @@ end
 
 ---Entry 隐藏时子类清理
 function XUiActivityEntryBase:OnHideContent()
-    self:GetCommonComp("Popup"):Show(false)
     self:GetCommonComp("GotoBtn"):UnregisterClick()
     self:GetCommonComp("FuncBtnTask"):UnregisterClick()
     self:GetCommonComp("FuncBtnShop"):UnregisterClick()

@@ -190,7 +190,29 @@ function XUiMainSkinNode:OnStart()
     self:InitTheme()
 end
 
+---资源级全屏黑图（ImageBlack 不受根 alpha 控制），可见态下强制关闭
+function XUiMainSkinNode:_ForceHideImageBlack()
+    local imgBlack = self.Transform:Find("ImageBlack")
+    if imgBlack ~= nil and not XTool.UObjIsNil(imgBlack) then
+        imgBlack.gameObject:SetActiveEx(false)
+    end
+end
+
 function XUiMainSkinNode:OnEnable()
+    self._LifecycleTeardownDone = nil
+    -- 界面实例可能被复用：上次强关时 ImageBlack/Dark 这类资源遮罩可能停在打开态，开界面即复位
+    local imgBlack = self.Transform:Find("ImageBlack")
+    if imgBlack ~= nil and not XTool.UObjIsNil(imgBlack) then
+        imgBlack.gameObject:SetActiveEx(false)
+    end
+    -- 入场 Timeline 可能再次打开 ImageBlack：稍后再兜一次（仅当已回到可见态）
+    XScheduleManager.ScheduleOnce(function()
+        local rootCg = self.Transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+        local ra = self:GetSystem("RoleAction")
+        if rootCg and rootCg.alpha > 0.9 and ra and not ra.IsInFullScreenCharacterAction then
+            self:_ForceHideImageBlack()
+        end
+    end, 600)
     -- 入口缓存高频 System 引用，避免重复查表
     local anim = self:GetSystem("Anim")
     local menuState = self:GetSystem("MenuState")
@@ -216,7 +238,18 @@ function XUiMainSkinNode:OnEnable()
     end
 end
 
+---换肤重建专用：只注销挂在本节点上的外部监听（不动 System，避免触发 Scene 的卸载逻辑）
+function XUiMainSkinNode:UnregisterActionListeners()
+    XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)
+    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self:GetSystem("RoleAction"))
+end
+
 function XUiMainSkinNode:OnDisable()
+    -- 幂等：换肤重建会显式调用一次 OnDisable，随后 Close/OnDestroyUi 还可能再进
+    if self._LifecycleTeardownDone then
+        return
+    end
+    self._LifecycleTeardownDone = true
     -- 先转 System 钩子（RoleAction/MenuState 等注销各自事件订阅），再注销主体事件
     self:_ForEachSystem("OnDisable")
     XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)
@@ -228,6 +261,10 @@ function XUiMainSkinNode:OnDestroy()
     for _, panel in ipairs(self.Panels) do
         self:_SafeCallMethod(panel, "OnDestroy")
     end
+    -- 换肤重建（XUiMain:ReloadSkinNode）等路径会销毁 SkinNode 而不经过 OnDisable；不在这里补注销，
+    -- 旧 RoleAction 会继续收到三件套事件（self.Node.Parent 已置 nil 而崩在 _RestoreRoleActionUi）
+    XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)
+    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self:GetSystem("RoleAction"))
 end
 
 -- ============================================================
@@ -373,4 +410,6 @@ function XUiMainSkinNode:TryPlayCG(fashionId, id)
     end
 end
 
+-- 视频播放器状态判断不放在皮肤层：归 XUiPanelCharacterCG:OnVideoPlay/OnVideoStop（面板自己持有播放器与播放延迟），
+-- XUiMain:OnNotify 只做 C# → 面板的转交（详见其职责注释）
 return XUiMainSkinNode

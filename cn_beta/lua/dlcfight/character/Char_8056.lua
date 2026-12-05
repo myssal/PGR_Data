@@ -1,4 +1,4 @@
---v60
+--v64
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XFightBase
 local Base = require("Common/XFightBase")
@@ -258,6 +258,13 @@ local WRESTLE2_SHAKE_STOP_MAGIC = 80560081
 
 -- 死斗机制条固定ID；显示和隐藏必须使用同一个ID。
 local DEAD_FIGHT_MECHANISM_BAR_ID = 7
+-- 供关卡表现脚本读取；玩家键是生效标记，结束时先清该键。
+local DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY = 8056981
+local DEAD_FIGHT_LOCK_PLAYER_MEMORY_KEY = 8056982
+local DEAD_FIGHT_LOCK_TENTACLE_1_MEMORY_KEY = 8056983
+local DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_1_MEMORY_KEY = 8056984
+local DEAD_FIGHT_LOCK_TENTACLE_2_MEMORY_KEY = 8056985
+local DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_2_MEMORY_KEY = 8056986
 -- 以动态水牢Npc（8072）为圆心的选人半径，而不是以Boss或80563806特效为圆心。
 local DEAD_FIGHT_SELECT_RADIUS = 10
 -- 各阶段延时均从对应Lua任务或落地爆炸建立场地时计算，单位为秒。
@@ -312,7 +319,7 @@ XChar8056.DeadFightTentacleNpcId = 8071
 -- 生成数量最终会受 DEAD_FIGHT_TENTACLE_POSITIONS 可用坐标数量限制，当前最多2只。
 -- 如需恢复原正式规则，可改为：[1]=0、[2]=1、[3]=2、[4]=2。
 XChar8056.DeadFightTentacleCountByPlayerCount = {
-    [1] = 0,
+    [1] = 1,
     [2] = 1,
     [3] = 2,
     [4] = 2,
@@ -359,6 +366,8 @@ XChar8056.SyncValueConfig = {
     _laserGaugeLocked = { 8056928, SYNC_VAR_TYPE.Boolean, false },
     _deadFightWarningCvShown = { 8056929, SYNC_VAR_TYPE.Boolean, false },
     _deadFightTargetCvShown = { 8056930, SYNC_VAR_TYPE.Boolean, false },
+    _steelWarningMissileUUID = { 8056974, SYNC_VAR_TYPE.Integer, 0 },
+    _moonWarningMissileUUID = { 8056975, SYNC_VAR_TYPE.Integer, 0 },
     _wrestle2Active = { 8056931, SYNC_VAR_TYPE.Boolean, false },
     _wrestle2TargetUUID = { 8056932, SYNC_VAR_TYPE.Integer, 0 },
     _wrestle2OwnedLocks = { 8056933, SYNC_VAR_TYPE.Integer, 0 },
@@ -479,6 +488,8 @@ function XChar8056:ScriptInit(isGainControl)
 
     -- 新控制端递增代次，使旧控制端尚未触发的本地Timer全部失效。
     if isGainControl then
+        -- 接管会打断旧动作；先清旧预警，再让状态树按原序号重播。
+        self:ClearSteelMoonWarningMissiles()
         self:SetSyncValue("_deadFightEpoch", (self._deadFightEpoch or 0) + 1)
         if self._deadFightActiveStartTime > 0 then
             -- 只让本轮场外触手走死亡流程，水牢本身继续结算。
@@ -492,6 +503,7 @@ function XChar8056:ScriptInit(isGainControl)
     -- 接管依据同步的绝对开始时间、角力等待及收尾截止时间继续检查，不重新计时或重播收尾。
     -- 新出生实例的开始时间为0，不会执行旧场地生命周期。
     if isGainControl and self._deadFightActiveStartTime > 0 and self._deadFightTargetUUID > 0 and not self._deadFightTargetDeathFallbackTriggered then
+        self:PublishDeadFightForceLock(self._deadFightTargetUUID)
         self:StartDeadFightFieldLifecycle()
     end
 end
@@ -869,7 +881,7 @@ function XChar8056:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
     elseif skillId == 8056039 and not self._deadFightTargetCvShown then
         self:SetSyncValue("_deadFightTargetCvShown", true)
         self:RefreshDeadFightTentacleBar(0)
-        -- 单人不生成场外触手；多人也只在本轮仍有触手时播报，跳过后换端不补播。
+        -- 单人不播触手提示；多人也只在本轮仍有触手时播报，跳过后换端不补播。
         if #self._proxy:GetPlayerNpcList() > 1 and (self._deadFightTentacle1UUID > 0 or self._deadFightTentacle2UUID > 0) then
             self:PlayActionCv(7)
         end
@@ -933,6 +945,9 @@ end
 ---@param isAbort number
 ---@return nil
 function XChar8056:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
+    if launcherId == self._uuid and isAbort == true and skillId >= 8056022 and skillId <= 8056027 then
+        self:ClearSteelMoonWarningMissiles()
+    end
     if launcherId == self._uuid and skillId == self._sequenceActionId and self._sequenceActionCastId >= 0
         and self._proxy:GetNpcSkillActionCastId(self._uuid, skillId) == self._sequenceActionCastId then
         self._sequenceActionExit = isAbort == true and -1 or 1
@@ -958,6 +973,48 @@ function XChar8056:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSce
         local hasAction, currentActionId = self._proxy:TryGetCurrentAction(self._uuid)
         if not hasAction or currentActionId == skillId then
             self:TryStartDeadFightDeathPenalty(true)
+        end
+    end
+end
+
+---只登记自身由帧事件发射的两枚预警弹；正常换段保留，任一段中断统一清除。
+function XChar8056:OnMissileCreateEvent(missileUUID)
+    local proxy = self._proxy
+    local found, templateId = proxy:MissileUUIDToTemplateId(missileUUID)
+    if not found or (templateId ~= 80562301 and templateId ~= 80562302) then
+        return
+    end
+    local exists, missile = proxy.Level:TryGetActor(missileUUID)
+    local owner = exists and missile and missile.Launcher
+    if not owner or owner.UUID ~= self._uuid or not owner.IsLocalControl then
+        return
+    end
+    local key = templateId == 80562301 and "_steelWarningMissileUUID" or "_moonWarningMissileUUID"
+    local previousUUID = self[key] or 0
+    self:SetSyncValue(key, missileUUID)
+    if previousUUID > 0 and previousUUID ~= missileUUID and proxy:CheckActorExist(previousUUID) then
+        proxy:DestroyMissileByUUID(previousUUID)
+    end
+end
+
+function XChar8056:ClearSteelMoonWarningMissiles()
+    local proxy = self._proxy
+    local npc = proxy.Level:GetActor(self._uuid)
+    if not npc or not npc.IsLocalControl then
+        return
+    end
+    local steelUUID = self._steelWarningMissileUUID or 0
+    local moonUUID = self._moonWarningMissileUUID or 0
+    if steelUUID > 0 then
+        self:SetSyncValue("_steelWarningMissileUUID", 0)
+        if proxy:CheckActorExist(steelUUID) then
+            proxy:DestroyMissileByUUID(steelUUID)
+        end
+    end
+    if moonUUID > 0 then
+        self:SetSyncValue("_moonWarningMissileUUID", 0)
+        if proxy:CheckActorExist(moonUUID) then
+            proxy:DestroyMissileByUUID(moonUUID)
         end
     end
 end
@@ -1303,6 +1360,7 @@ function XChar8056:StopDeathBehaviors()
         return
     end
     self._deathBehaviorStopped = true
+    self:ClearSteelMoonWarningMissiles()
     self:SetSyncValue("_deadFightTargetDeathPenaltyPending", false)
     self:RefreshMechanismParalysisImmunity()
     self._sequenceActionId = 0
@@ -1613,6 +1671,7 @@ function XChar8056:InitEventCallBackRegister()
     self._proxy:RegisterEventByTarget(StateTreeTask, self._uuid)
     -- 动作关键帧目前处理LuoYu（落雨）和ShanXian（闪现）两个事件名。
     self._proxy:RegisterEventByTarget(NpcSkillActionKeyframeSendEvent, self._uuid)
+    self._proxy:RegisterEvent(EWorldEvent.MissileCreate)
 
     self:RegisterLuaEvent(RelinkSetAIActivate)
     -- 初始化时启用韧性条和OD条；机制中的锁条通过成对Magic控制。
@@ -2406,6 +2465,7 @@ end
 ---@param delayTentacleDestroy boolean
 ---@return nil
 function XChar8056:CleanupDeadFightObjects(delayPrisonDestroy, delayTentacleDestroy)
+    self:PublishDeadFightForceLock(0)
     self._proxy:RemoveBuff(self._uuid, 80560043)
     self._proxy:RemoveBuff(self._uuid, 80560018)
     self:SetSyncValue("_deadFightForceThreatTargetUUID", 0)
@@ -2451,6 +2511,33 @@ function XChar8056:CleanupDeadFightObjects(delayPrisonDestroy, delayTentacleDest
     else
         self:KillNpcIfExists(tentacle1)
         self:KillNpcIfExists(tentacle2)
+    end
+end
+
+---把水牢内外的对应目标发布给各端表现脚本；接管时场外触手已清退，不再分配。
+---@param targetUUID number
+---@param outsidePlayer1 number|nil
+---@param outsidePlayer2 number|nil
+---@return nil
+function XChar8056:PublishDeadFightForceLock(targetUUID, outsidePlayer1, outsidePlayer2)
+    local proxy = self._proxy
+    if targetUUID > 0 then
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY, self._uuid)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_TENTACLE_1_MEMORY_KEY, outsidePlayer1 and outsidePlayer1 > 0 and self._deadFightTentacle1UUID or 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_TENTACLE_2_MEMORY_KEY, outsidePlayer2 and outsidePlayer2 > 0 and self._deadFightTentacle2UUID or 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_1_MEMORY_KEY, outsidePlayer1 or 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_2_MEMORY_KEY, outsidePlayer2 or 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_PLAYER_MEMORY_KEY, targetUUID)
+        if IsDebug then
+            Debug(format("[8056DeadFightLock] 已发布水牢目标%d，千子%d。", targetUUID, self._uuid))
+        end
+    elseif proxy:CheckLevelMemoryInt(DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY) and proxy:GetLevelMemoryInt(DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY) == self._uuid then
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_PLAYER_MEMORY_KEY, 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_1_MEMORY_KEY, 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_OUTSIDE_PLAYER_2_MEMORY_KEY, 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_TENTACLE_1_MEMORY_KEY, 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_TENTACLE_2_MEMORY_KEY, 0)
+        proxy:SetLevelMemoryInt(DEAD_FIGHT_LOCK_BOSS_MEMORY_KEY, 0)
     end
 end
 
@@ -3180,9 +3267,9 @@ function XChar8056:ResolveDeadFightPrisonImpact()
     self:SetSyncValue("_deadFightTargetUUID", targetUUID)
     self:SetSyncValue("_deadFightSelectReady", true)
     -- 无有效目标时也移出全部玩家，随后由状态树的失败出口进入惩罚。
-    self:MoveOtherPlayersOutside(targetUUID)
+    local padPlayer1, padPlayer2, sparePlayer = self:MoveOtherPlayersOutside(targetUUID)
     if targetUUID > 0 then
-        self:CreateDeadFightField(prisonUUID)
+        self:CreateDeadFightField(prisonUUID, padPlayer1, padPlayer2, sparePlayer)
     end
 end
 
@@ -3214,7 +3301,9 @@ end
 ---最近者对应第一处，次近者对应第二处，其余交替落点；被选中者留在水牢内。
 ---死亡、掉线角色也移出，但死亡角色只改位置，不重置为待机；目标为0时移出全部角色。
 ---@param targetUUID number
----@return nil
+---@return number padPlayer1
+---@return number padPlayer2
+---@return number sparePlayer
 function XChar8056:MoveOtherPlayersOutside(targetUUID)
     local proxy = self._proxy
     local prisonUUID = self._deadFightPrisonUUID
@@ -3232,13 +3321,22 @@ function XChar8056:MoveOtherPlayersOutside(targetUUID)
             end
         end
     end
+    local padPlayer1, padPlayer2, sparePlayer = 0, 0, 0
     if firstUUID ~= 0 then
         local position = DEAD_FIGHT_OUTSIDE_POSITIONS[1]
-        proxy:SetNpcPositionOptimise(firstUUID, position.x, position.y, position.z, not proxy:IsNpcDead(firstUUID))
+        local alive = not proxy:IsNpcDead(firstUUID)
+        proxy:SetNpcPositionOptimise(firstUUID, position.x, position.y, position.z, alive)
+        if alive and not proxy:CheckNpcIsDisconnect(firstUUID) then
+            padPlayer1 = firstUUID
+        end
     end
     if secondUUID ~= 0 then
         local position = DEAD_FIGHT_OUTSIDE_POSITIONS[2]
-        proxy:SetNpcPositionOptimise(secondUUID, position.x, position.y, position.z, not proxy:IsNpcDead(secondUUID))
+        local alive = not proxy:IsNpcDead(secondUUID)
+        proxy:SetNpcPositionOptimise(secondUUID, position.x, position.y, position.z, alive)
+        if alive and not proxy:CheckNpcIsDisconnect(secondUUID) then
+            padPlayer2 = secondUUID
+        end
     end
     -- 不限制为两名玩家：无目标或人数更多时，剩余角色也必须移出水牢。
     local outsidePositionIndex = 1
@@ -3246,10 +3344,21 @@ function XChar8056:MoveOtherPlayersOutside(targetUUID)
         local player = players[i]
         if player ~= targetUUID and player ~= firstUUID and player ~= secondUUID and self:ActorExists(player) then
             local position = DEAD_FIGHT_OUTSIDE_POSITIONS[outsidePositionIndex]
-            proxy:SetNpcPositionOptimise(player, position.x, position.y, position.z, not proxy:IsNpcDead(player))
+            local alive = not proxy:IsNpcDead(player)
+            proxy:SetNpcPositionOptimise(player, position.x, position.y, position.z, alive)
+            if alive and not proxy:CheckNpcIsDisconnect(player) then
+                if outsidePositionIndex == 1 and padPlayer1 == 0 then
+                    padPlayer1 = player
+                elseif outsidePositionIndex == 2 and padPlayer2 == 0 then
+                    padPlayer2 = player
+                elseif sparePlayer == 0 then
+                    sparePlayer = player
+                end
+            end
             outsidePositionIndex = 3 - outsidePositionIndex
         end
     end
+    return padPlayer1, padPlayer2, sparePlayer
 end
 
 ---等待落地回调的选人结果；不重新选人、传送或生成场地，动作任务仍负责8056038完成。
@@ -3363,8 +3472,11 @@ end
 ---落地选人成功后立即创建爆炸子弹、水墙、触手和机制条；同步开始时间用于换端防重复。
 ---2/15秒节点和21/23秒正常收尾从本次落地建立时计算；角力占用时延后收尾，与8056039动作计时分开。
 ---@param prisonUUID number
+---@param padPlayer1 number
+---@param padPlayer2 number
+---@param sparePlayer number
 ---@return nil
-function XChar8056:CreateDeadFightField(prisonUUID)
+function XChar8056:CreateDeadFightField(prisonUUID, padPlayer1, padPlayer2, sparePlayer)
     if self._deadFightActiveStartTime > 0 then
         return
     end
@@ -3387,6 +3499,17 @@ function XChar8056:CreateDeadFightField(prisonUUID)
     self:SetSyncValue("_deadFightWallMissileUUID", wallMissileUUID or 0)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 80560043, 1, 0, 0)
     self:SpawnDeadFightTentacles()
+    -- 两处传送落点各自离同侧触手最近；用实际分配的落点，避免主端读到远端传送前的坐标。
+    local outsidePlayer1, outsidePlayer2 = 0, 0
+    if self._deadFightTentacle1UUID > 0 and self._deadFightTentacle2UUID > 0 then
+        outsidePlayer1 = padPlayer1 > 0 and padPlayer1 or sparePlayer
+        outsidePlayer2 = padPlayer2 > 0 and padPlayer2 or sparePlayer
+    elseif self._deadFightTentacle1UUID > 0 then
+        outsidePlayer1 = padPlayer1 > 0 and padPlayer1 or padPlayer2
+    elseif self._deadFightTentacle2UUID > 0 then
+        outsidePlayer2 = padPlayer2 > 0 and padPlayer2 or padPlayer1
+    end
+    self:PublishDeadFightForceLock(self._deadFightTargetUUID, outsidePlayer1, outsidePlayer2)
 
     -- 后续场地计时独立运行，不阻塞8056038结束或死斗后OD2技能组。
     self:StartDeadFightFieldLifecycle()
@@ -3831,11 +3954,22 @@ function XChar8056:HandleSequenceTask(contextId, eventName)
     return true
 end
 
----独立关卡语音不随BOSS动作切换停止；UUID=0让字幕使用当前语言Cue时长倒计时。
+---由90009的各端Present播放，不再附加旧语音Buff。
 ---@param actionId number
 function XChar8056:PlayActionCv(actionId)
-    self._proxy:PlayLevelCV(1202, actionId, 2)
-    self._proxy:ShowCvTips(1202, 0, actionId)
+    -- 槽位协议须与对应关卡 Present 一致：8 槽、每槽 5 个整数。
+    local proxy, channel = self._proxy, 8056800
+    local sequence = (proxy:CheckLevelMemoryInt(channel) and proxy:GetLevelMemoryInt(channel) or 0) + 1
+    local slotKey = channel + 1 + (sequence - 1) % 8 * 5
+    if sequence > 8 then
+        proxy:SetLevelMemoryInt(slotKey, 0) -- 先撤销旧槽位的提交标记。
+    end
+    proxy:SetLevelMemoryInt(slotKey + 1, 1202)
+    proxy:SetLevelMemoryInt(slotKey + 2, 0)
+    proxy:SetLevelMemoryInt(slotKey + 3, actionId)
+    proxy:SetLevelMemoryInt(slotKey + 4, math.floor(proxy:GetFightTime() * 1000))
+    proxy:SetLevelMemoryInt(slotKey, sequence)
+    proxy:SetLevelMemoryInt(channel, sequence)
 end
 
 return XChar8056

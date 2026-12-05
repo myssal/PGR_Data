@@ -17,6 +17,7 @@ function XUiActivityEntryRegression4:_InitComponents()
     self.TitleTag:SetTimeProvider(XUiActivityEntryRegression4.GetListLeftTime)
     self.TxtActivityInfo.text = self.Config.ShortDes
     self.TxtActivityInfo.gameObject:SetActiveEx(true)
+    self.PanelAcitvityTips.gameObject:SetActiveEx(false)
     local agency = XMVCA.XRegression4
     local viewModel = agency:GetMainViewModel()
     self._TaskName = ""
@@ -57,7 +58,7 @@ end
 function XUiActivityEntryRegression4:OnRefreshExtra()
     -- 异步切换期间旧 Entry 仍订阅事件，不能重新显示它的提示。
     if self.RootUi:GetCurSelectActivityId() == self.Config.Id then
-        self:GetCommonComp("Popup"):Show(XMVCA.XRegression4:HasSignRewardToReceive())
+        self.PanelAcitvityTips.gameObject:SetActiveEx(XMVCA.XRegression4:HasSignRewardToReceive())
     end
     self:GetCommonComp("GotoBtn"):ShowReddot(false)
     local shopComp = self:GetCommonComp("FuncBtnShop")

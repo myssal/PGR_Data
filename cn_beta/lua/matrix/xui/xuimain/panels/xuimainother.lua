@@ -233,7 +233,19 @@ function XUiMainOther:ForceStopAnim()
     if not self.SignBoard then
         return
     end
-    self.SignBoard:OnStop(self.SignBoard.SignBoardPlayer.PlayerData.PlayingElement, true)
+    local element = self.SignBoard.SignBoardPlayer.PlayerData.PlayingElement
+    -- 模型侧停动画可能抛（模型被换/资源未就绪），异常不能穿到中断链上游：上游还要负责 Dark 淡出与事件派发
+    local ok, err = xpcall(self.SignBoard.OnStop, debug.traceback, self.SignBoard, element, true)
+    if not ok then
+        XLog.Error("[XUiMainOther:ForceStopAnim] 看板 OnStop 异常（已兜住）: " .. tostring(err))
+    end
+end
+
+---看板动作（SignBoardPlayer）是否在播：用于区分「自然结束」与「玩家打断」
+---@return boolean
+function XUiMainOther:IsSignBoardActionPlaying()
+    local player = self.SignBoard and self.SignBoard.SignBoardPlayer
+    return player ~= nil and player:IsPlaying()
 end
 
 ---@return UnityEngine.Transform
