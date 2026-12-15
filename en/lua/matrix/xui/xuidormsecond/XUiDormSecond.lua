@@ -546,7 +546,7 @@ function XUiDormSecond:PlayBgmMusic(show, bgmConfig)
     if DisplaySetType.MySelf ~= self.CurDisplayState then
         self.BgmShowState = false
     else
-        CS.UnityEngine.PlayerPrefs.SetInt(tostring(self.CurDormId), bgmConfig.BgmId)
+        HaruPlayerPrefs.SetInt(tostring(self.CurDormId), bgmConfig.BgmId)
     end
 
     self:PlayAnimation("MusicPlayerQieHuan")

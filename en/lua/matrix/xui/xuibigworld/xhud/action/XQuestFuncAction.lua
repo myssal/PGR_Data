@@ -50,8 +50,18 @@ function XQuestFuncAction:OnPause()
     self._IsPause = true
 end
 
+function XQuestFuncAction:OnResume()
+    --暂停窗口期挡掉的Finish在恢复时补完成(此前_IsPause置位后无人复位，
+    --该行为永远无法Finish回收，走基类OnResume会跳过本行为直接跑下一个导致泄漏)
+    if self._IsPause then
+        self._IsPause = false
+        return XQuestBaseAction.Finish(self)
+    end
+    XQuestBaseAction.OnResume(self)
+end
+
 function XQuestFuncAction:GetActionType()
-    return XMVCA.XBigWorldQuest.ActionType.Func
+    return XQuestBaseAction.ActionType.Func
 end
 
 return XQuestFuncAction

@@ -434,16 +434,16 @@ XFubenSpecialTrainManagerCreator = function()
     function XFubenSpecialTrainManager.SaveSpecialTrainPrefs(value, activityId, chapterId)
         if XPlayer.Id and activityId and chapterId then
             local key = string.format("SpecialTrain_%s_%s_%s", tostring(XPlayer.Id), activityId, chapterId)
-            CS.UnityEngine.PlayerPrefs.SetInt(key, value)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.SetInt(key, value)
+            HaruPlayerPrefs.Save()
         end
     end
 
     function XFubenSpecialTrainManager.GetSpecialTrainPrefs(activityId, chapterId)
         if XPlayer.Id and activityId and chapterId then
             local key = string.format("SpecialTrain_%s_%s_%s", tostring(XPlayer.Id), activityId, chapterId)
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local value = CS.UnityEngine.PlayerPrefs.GetInt(key, 0)
+            if HaruPlayerPrefs.HasKey(key) then
+                local value = HaruPlayerPrefs.GetInt(key, 0)
                 return value
             end
         end

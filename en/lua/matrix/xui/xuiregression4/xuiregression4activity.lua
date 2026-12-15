@@ -1,6 +1,8 @@
 
 local XRegression4EnumConst = require("XModule/XRegression4/XRegression4EnumConst")
 local XUiGridRegression4Tab = require("XUi/XUiRegression4/XUiGrid/XUiGridRegression4Tab")
+---@class XUiRegression4Activity:XLuaUi
+---@field _Control XRegression4Control
 local XUiRegression4Activity = XLuaUiManager.Register(XLuaUi, "UiRegression4Activity")
 
 local Type2ModulePath = {
@@ -23,7 +25,9 @@ function XUiRegression4Activity:OnAwake()
     self:InitCb()
 end
 
-function XUiRegression4Activity:OnStart()
+---@param activityType number|nil
+function XUiRegression4Activity:OnStart(activityType)
+    self._InitialActivityType = activityType
     self:InitAssetPanel()
 
     self.MoreActivitySkipId = tonumber(self._Control:GetClientConfigValue("MoreActivitySkipId", 1))
@@ -61,10 +65,16 @@ end
 
 function XUiRegression4Activity:OnEnable()
     self.Super.OnEnable(self)
-    if XTool.IsNumberValid(self.TabIndex) then
-        self:RefreshView()
-    else
-        self.PanelBtnTab:SelectIndex(DefaultSelectIndex)
+    local activityType = self._InitialActivityType
+    -- 只消费首次入场目标，避免从弹窗返回时覆盖玩家后来选择的页签。
+    self._InitialActivityType = nil
+    local selected = activityType and self:SelectTabByActivityType(activityType)
+    if not selected then
+        if XTool.IsNumberValid(self.TabIndex) then
+            self:RefreshView()
+        else
+            self.PanelBtnTab:SelectIndex(DefaultSelectIndex)
+        end
     end
     self:UpdateTime()
     if not self.Timer then

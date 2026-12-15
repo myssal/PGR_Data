@@ -25,6 +25,30 @@ function XFavorabilityControl:IsStorySatisfyUnlock(characterId, Id)
     return self._Model:IsStorySatisfyUnlock(characterId, Id)
 end
 
+--[剧情配置的关卡是否为DLC大世界关卡（配置在Share/BigWorld/Fuben/Stage.tab）]
+function XFavorabilityControl:IsBigWorldStage(stageId)
+    if not XTool.IsNumberValid(stageId) then
+        return false
+    end
+    return XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) ~= nil
+end
+
+--[好感剧情关卡是否解锁]
+function XFavorabilityControl:IsStageUnlock(stageId)
+    return self._Model:IsStageUnlock(stageId)
+end
+
+--[好感剧情关卡是否通关]
+function XFavorabilityControl:IsStagePass(stageId)
+    return self._Model:IsStagePass(stageId)
+end
+
+--[DLC大世界关卡是否为纯AVG剧情关]
+function XFavorabilityControl:IsBigWorldStoryStage(stageId)
+    local stageConfig = XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true)
+    return stageConfig and stageConfig.IsStory or false
+end
+
 --[剧情满足通关的数目]
 function XFavorabilityControl:GetStorySatisfyPassCount(characterId)
     local storyCfgs = self._Model:GetCharacterStoryUnlockLvsById(characterId)

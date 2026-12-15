@@ -12,7 +12,7 @@ function XCharR6LuciaSG:ScriptInit(isGainControl)
     self._coreAtkSG = 106006
     self._skill1GroundSG = 106003
     self._skill1AirSG = 106004
-    self._coreAtkId = 106007
+    self._coreAtkId = 1060007
     self._hpMax = self._proxy:GetNpcAttribValue(self._uuid,0)
     self._isAir = 0
     self._lastIsAir = 0
@@ -49,7 +49,7 @@ end
 
 function XCharR6LuciaSG:Core_Control()
     self._coreCount = self._proxy:GetNpcAttribValue(self._uuid,48)
-    if self._coreCount < 100 then
+    if self._coreCount < 100 or self._proxy:CheckBuffByKind(self._uuid, 10600270) then
         return
     else
         self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._coreAtkSG)
@@ -146,7 +146,7 @@ function XCharR6LuciaSG:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
         return
     end
 
-    if skillId == 106030  then
+    if skillId == 1060030  then
         --XLog.Warning("裁切关闭")
         self._proxy:SetNpcDither(self._uuid,false)
     end
@@ -159,7 +159,7 @@ function XCharR6LuciaSG:OnNpcExitActionEvent(skillId, launcherId, targetId, targ
         return
     end
 
-    if skillId == 106030  then
+    if skillId == 1060030  then
         --XLog.Warning("裁切还原")
         self._proxy:SetNpcDither(self._uuid,true)
     end

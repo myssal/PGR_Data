@@ -126,6 +126,16 @@ function XPurchaseRecommend:GetAssetPath()
     return self.Config.AssetPath
 end
 
+-- v7.0-采购界面迭代-推荐项banner资源Key（服务端下发，对应PurchaseUiAsset.tab的Key，空表示未配置）
+function XPurchaseRecommend:GetBannerAssetKey()
+    return self.Config.BannerAssetKey
+end
+
+-- v7.0-采购界面迭代-推荐项banner资源路径，未配置时返回nil
+function XPurchaseRecommend:GetBannerAssetUrl()
+    return XPurchaseConfigs.GetPurchaseUiAssetUrl(self:GetBannerAssetKey())
+end
+
 -- v1.28-采购优化-根据UiType获取SkipSteps
 function XPurchaseRecommend:GetSkipSteps()
     -- 优化前判空逻辑过渡

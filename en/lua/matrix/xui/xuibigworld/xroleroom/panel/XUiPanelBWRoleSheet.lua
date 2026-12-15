@@ -15,7 +15,17 @@ function XUiGridBWRoleTeam:Refresh(characterId, pos)
     self._Id = characterId
     self._Pos = pos
     local agency = XMVCA.XBigWorldCharacter
-    self.RImgHeadIcon:SetRawImage(agency:GetSquareHeadIcon(characterId))
+
+    if self.RoleHeadV2P0 then
+        if self.RImgHeadIcon then
+            self.RImgHeadIcon.gameObject:SetActiveEx(false)
+        end
+
+        self.CommonRoleHead = XUiHelper.RefreshOrInitBigWorldRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterId)
+    else
+        self.RImgHeadIcon:SetRawImage(agency:GetSquareHeadIcon(characterId))
+    end
+    
     self.TxtName.text = agency:GetCharacterName(characterId)
     local showPos = pos > 0
     self.PanelOrder.gameObject:SetActiveEx(showPos)

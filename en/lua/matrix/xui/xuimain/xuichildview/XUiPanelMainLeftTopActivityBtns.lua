@@ -26,7 +26,7 @@ function XUiPanelMainLeftTopActivityBtns:InitActivityBtns()
         return
     end
 
-    local uitheme = self.Parent.Transform:GetComponent("XUiTheme")
+    local uitheme = self.Parent.Transform:GetComponent(typeof(CS.XUiTheme))
     XUiHelper.RefreshCustomizedList(self.PanelActivityBtn.transform, self.GridBtnActivity.transform, #dataSource, function (i, transform)
         ---@type XUiGridActivityButton
         local grid = self.GridActivityButtonDic[i]
@@ -55,8 +55,8 @@ function XUiPanelMainLeftTopActivityBtns:InitActivityBtns()
             end
         end
 
-        local targetItem = transform:Find("Red/Image1"):GetComponent(typeof(CS.UnityEngine.UI.Image))
-        local targetItem2 = transform:Find("Red/Image2"):GetComponent(typeof(CS.UnityEngine.UI.Image))
+        local targetItem = transform:Find("Red/Image1"):GetComponent("Image")
+        local targetItem2 = transform:Find("Red/Image2"):GetComponent("Image")
         if not targetItem or not targetItem2 then
             return
         end
@@ -70,7 +70,8 @@ end
 function XUiPanelMainLeftTopActivityBtns:CheckActivityBtnTimerStart()
     if self.ActiveGridActivityCount <= 0 and self.WaitForOpenGridActivityCount <= 0 then
         self:StopActivityButtonsTimer()
-    elseif self.ActiveGridActivityCount > 0 or self.WaitForOpenGridActivityCount > 0 then
+    elseif (self.ActiveGridActivityCount > 0 or self.WaitForOpenGridActivityCount > 0)
+        and not XScheduleManagerPro.HasSchedule(self._OnActivityButtonsTimer, self) then
         self:StartActivityButtonsTimer()
     end
 end

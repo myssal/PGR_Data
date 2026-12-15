@@ -56,7 +56,7 @@ function XDlcRoomModel:SetRoomData(roomData)
     end
 end
 
----@type XDlcRoomData
+---@return XDlcRoomData
 function XDlcRoomModel:GetRoomData()
     return self._RoomData
 end
@@ -170,6 +170,7 @@ function XDlcRoomModel:UpdatePlayerInfo(playerInfoList)
                 player:SetIsLeader(playerInfo.Leader)
                 player:SetState(playerInfo.State)
                 player:SetShowState(playerInfo.ShowState)
+                player:SetOriginalLeaderId(playerInfo.OriginalLeaderId)
                 player:SetCharacterListBySource({ playerInfo.WorldNpcData, })
             end
         end

@@ -16,6 +16,8 @@ local TableKey = {
         CacheType = XConfigUtil.CacheType.Normal,
     },
     DlcWorldAttrib = {
+        DirPath = XConfigUtil.DirectoryType.Custom,
+        Path = "Share/DlcWorld/DlcWorldAttrib",
         TableDefindName = "XTableAttribBase",
         CacheType = XConfigUtil.CacheType.Normal,
     },
@@ -184,7 +186,7 @@ end
 function XDlcWorldModel:GetRobootIdById(worldId)
     local config = self:GetWorldConfigById(worldId)
 
-    return config.RebootId
+    return config.ReviveId
 end
 
 function XDlcWorldModel:GetMatchStrategyById(worldId)

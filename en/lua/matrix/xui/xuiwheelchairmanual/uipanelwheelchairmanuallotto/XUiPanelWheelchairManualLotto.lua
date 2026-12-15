@@ -4,32 +4,73 @@ local XUiPanelWheelchairManualLotto = XClass(XUiNode, 'XUiPanelWheelchairManualL
 local XUiPanelLottoPreview = require("XUi/XUiLotto/XUiPanelLottoPreview")
 local characterRecord = require("XUi/XUiDraw/XUiDrawTools/XUiDrawCharacterRecord")
 
-function XUiPanelWheelchairManualLotto:OnStart()
+function XUiPanelWheelchairManualLotto:OnStart(tabId)
+    self.TabId = tabId
+    self.PanelRemovalTime.gameObject:SetActiveEx(false)
+    self._CountdownEndTime = self._Control:GetManualTabCountdownEndTime(tabId)
+    self._CountdownFormat = XMVCA.XWheelchairManual:GetWheelchairManualConfigString("LottoCountdownFormat")
+    
+    local lottoCfg = self._Control:GetManualTabLottoConfig(tabId)
+    if not lottoCfg then
+        self._Invalid = true
+        XLog.Error("WheelchairManual lotto config missing, TabId: " .. tostring(tabId))
+        return
+    end
+
+    self.LottoId = lottoCfg.Id
+    self.LottoGroupId = lottoCfg.LottoGroupId
+    self._LottoEndTime = XFunctionManager.GetEndTimeByTimeId(lottoCfg.TimeId)
+
     self._StartRun = true
-    XDataCenter.LottoManager.GetLottoRewardInfoRequest(function() 
+    XDataCenter.LottoManager.GetLottoRewardInfoRequest(function()
+        if not self:IsValid() then
+            return
+        end
+
         self:InitAfterDataRequest()
-        self:UpdatePanelAll()
+        if not self._Invalid then
+            self:UpdatePanelAll()
+        end
+
         self._StartRun = false
     end, true)
 
-    XMVCA.XWheelchairManual:SetSubActivityIsOld(XEnumConst.WheelchairManual.ReddotKey.LottoNew)
     XEventManager.AddEventListener(XEventId.EVENT_LOTTO_UPDATE_GROUP_DATA, self.OnUpdateGroupDataEvent, self)
 end
-
 function XUiPanelWheelchairManualLotto:OnEnable()
     if self._Invalid then
         return
     end
 
+    -- 先检查到期，避免从其他页面回来后继续刷新已关闭的卡池
+    if self:OnLottoTimeTick() then
+        return
+    end
+
+    local functionShowId = self._Control:GetManualTabFunctionShowId(self.TabId)
+
+    if XTool.IsNumberValid(functionShowId) then
+        XPlayerManager.RequestRecordPlayerPoint(functionShowId, XFunctionConfig.RedPointType.NewbieFirstShow,
+            function()
+                XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+                XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_MAINLEFTENTRANCE_REDDOT)
+            end
+        )
+    end
+
     if not self._StartRun then
         self:UpdatePanelAll()
     end
+
     self:AddEventListener()
-    
+
+    XScheduleManagerPro.ScheduleForever(self.OnLottoTimeTick, self, XScheduleManagerPro.SECOND)
+
     XDataCenter.ItemManager.CheckAutoGiftRewardShow()
 end
 
 function XUiPanelWheelchairManualLotto:OnDisable()
+    XScheduleManagerPro.UnSchedule(self.OnLottoTimeTick, self)
     self:RemoveEventListener()
 end
 
@@ -38,8 +79,7 @@ function XUiPanelWheelchairManualLotto:OnDestroy()
 end
 
 function XUiPanelWheelchairManualLotto:InitAfterDataRequest()
-    self.LottoId = self._Control:GetCurActivityLottoId()
-    self.LottoGroupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(self.LottoId)
+    self.LottoGroupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(self.LottoGroupId)
 
     if XTool.IsTableEmpty(self.LottoGroupData) then
         XLog.Error('Lotto活动未开启，数据不存在, LottoId:'..tostring(self.LottoId))
@@ -136,7 +176,10 @@ function XUiPanelWheelchairManualLotto:OnDraw()
         -- 请求前锁定自开型礼包弹窗
         XDataCenter.ItemManager.SetAutoGiftRewardShowLock(true)
         
-        XDataCenter.LottoManager.DoLotto(drawData:GetId(), function(rewardList, extraRewardList, lottoRewardId)
+        local lottoId = drawData:GetId()
+        
+        XDataCenter.LottoManager.DoLotto(lottoId, function(rewardList, extraRewardList, lottoRewardId)
+            XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_LOTTO_DRAW_SUCCESS,lottoId)
             local lottoRewardEntity = self.LottoGroupData:GetDrawData():GetRewardDataById(lottoRewardId)
             XDataCenter.AntiAddictionManager.BeginDrawCardAction()
             self.ExtraRewardList = extraRewardList
@@ -167,7 +210,17 @@ function XUiPanelWheelchairManualLotto:RemoveEventListener()
 end
 
 function XUiPanelWheelchairManualLotto:OnUpdateGroupDataEvent()
-    self.LottoGroupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(self.LottoId)
+    local groupData = XDataCenter.LottoManager.GetLottoGroupDataByGroupId(self.LottoGroupId)
+
+    if not groupData then
+        if self:IsNodeShow() then
+            self:OnLottoTimeTick()
+        end
+        return
+    end
+
+    self.LottoGroupData = groupData
+    
     if self.PanelLottoPreview then
         self.PanelLottoPreview:UpdateGroupData(self.LottoGroupData)
        
@@ -181,6 +234,32 @@ function XUiPanelWheelchairManualLotto:OnUpdateGroupDataEvent()
             XLog.Error('XUiPanelWheelchairManualLotto界面实例已销毁，但仍响应了事件EVENT_LOTTO_UPDATE_GROUP_DATA')
         end
     end
+end
+
+function XUiPanelWheelchairManualLotto:RefreshRemovalTime()
+    local leftTime = self._CountdownEndTime - XTime.GetServerNowTimestamp()
+    local showTime = leftTime > 0
+
+    self.PanelRemovalTime.gameObject:SetActiveEx(showTime)
+
+    if showTime then
+        local timeText = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+        self.TxtRemovalTime.text = XUiHelper.FormatText(self._CountdownFormat, timeText)
+    end
+end
+
+-- 返回 true 表示已触发返回主界面
+function XUiPanelWheelchairManualLotto:OnLottoTimeTick()
+    local now = XTime.GetServerNowTimestamp()
+
+    if self._LottoEndTime > 0 and now >= self._LottoEndTime then
+        XUiManager.TipText("LottoActivityOver")
+        XLuaUiManager.RunMain()
+        return true
+    end
+
+    self:RefreshRemovalTime()
+    return false
 end
 
 return XUiPanelWheelchairManualLotto

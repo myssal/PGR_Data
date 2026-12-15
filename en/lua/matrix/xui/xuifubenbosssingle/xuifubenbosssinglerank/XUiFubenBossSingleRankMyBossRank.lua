@@ -70,7 +70,11 @@ function XUiFubenBossSingleRankMyBossRank:Refresh(rankData, id, isChallenge)
 
     self.TxtPlayerName.text = XPlayer.Name
 
-    XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.CommonPlayerHead, XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId)
+    else
+        XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+    end
 
     self.TxtHighestRank.gameObject:SetActiveEx(id == nil)
     if not id then

@@ -1,0 +1,647 @@
+[
+    {
+        "StageId": 10450101,
+        "Type": 104,
+        "Name": "Awaken",
+        "Description": "You've already broken free from the chain of time.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450102,
+        "Type": 104,
+        "Name": "Night of Plague",
+        "Description": "You finally wake up from a prolonged coma, facing the dangerous unknown alone.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450101,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07202BA"
+        ]
+    },
+    {
+        "StageId": 10450103,
+        "Type": 104,
+        "Name": "Kingside Checkmate",
+        "Description": "Meanwhile, Babylonia launches its counterattack.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 3,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450102,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07203BA"
+        ]
+    },
+    {
+        "StageId": 10450104,
+        "Type": 104,
+        "Name": "Aufbruch",
+        "Description": "I'll kill you first, Arius!",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 4,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450103,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07204BA"
+        ],
+        "EndStoryIds": [
+            "ZX07204EA"
+        ]
+    },
+    {
+        "StageId": 10450105,
+        "Type": 104,
+        "Name": "Rot",
+        "Description": "A chilling possibility occurs to him.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 5,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450104,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07205BA"
+        ]
+    },
+    {
+        "StageId": 10450106,
+        "Type": 104,
+        "Name": "Where do we go from here?",
+        "Description": "Lucia, this is a choice we made together.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 6,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450105,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07206BA"
+        ]
+    },
+    {
+        "StageId": 10450107,
+        "Type": 104,
+        "Name": "Distant Stars",
+        "Description": "Hide your fires; let not light see my black and deep desires.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 7,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450106,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07207BA"
+        ]
+    },
+    {
+        "StageId": 10450108,
+        "Type": 104,
+        "Name": "Mutual Destruction",
+        "Description": "There won't be so much as a corpse left of you, \"hero.\"",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 8,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450107,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07208BA"
+        ]
+    },
+    {
+        "StageId": 10450109,
+        "Type": 104,
+        "Name": "Moths to Flame",
+        "Description": "Dare to take that bet, agent?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 9,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450108,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07209BA"
+        ]
+    },
+    {
+        "StageId": 10450110,
+        "Type": 104,
+        "Name": "The Decay of the Angel",
+        "Description": "Marcy, it hurts so much...",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 10,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450109,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07210BA"
+        ]
+    },
+    {
+        "StageId": 10450111,
+        "Type": 104,
+        "Name": "A Belated Judgment",
+        "Description": "When a person of conscience realizes what they have done wrong, they suffer for it. That suffering is their punishment, over and above the hard labor.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 11,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450110,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07211BA"
+        ]
+    },
+    {
+        "StageId": 10450112,
+        "Type": 104,
+        "Name": "Swift Retribution",
+        "Description": "Every soul who charged toward the stars... was ready to burn.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 12,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450111,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07212BA"
+        ]
+    },
+    {
+        "StageId": 10450113,
+        "Type": 104,
+        "Name": "The Thin Red Line",
+        "Description": "Where do you draw the line between rotten wood and good timber?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 13,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450112,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07213BA"
+        ]
+    },
+    {
+        "StageId": 10450114,
+        "Type": 104,
+        "Name": "The People Themselves",
+        "Description": "At last, I can answer the question that has haunted this century.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 14,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450113,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07214BA"
+        ]
+    },
+    {
+        "StageId": 10450115,
+        "Type": 104,
+        "Name": "Daybreaker",
+        "Description": "If you knew your recklessness would have this outcome, would you still have done what you did?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 15,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450114,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07215BA"
+        ]
+    },
+    {
+        "StageId": 10450116,
+        "Type": 104,
+        "Name": "Inferno",
+        "Description": "I've been waiting for you.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 16,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450115,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07216BA"
+        ]
+    },
+    {
+        "StageId": 10450117,
+        "Type": 104,
+        "Name": "An Echo of Strings",
+        "Description": "Beneath the Phylotree, a \"genius\" was the first to face death and an \"ordinary soul\" the last.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 17,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450116,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07217BA"
+        ]
+    },
+    {
+        "StageId": 10450118,
+        "Type": 104,
+        "Name": "Beyond the Slaughterhouse",
+        "Description": "What emerges is none other than me, the author of this book.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 18,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450117,
+        "KeepPlayingStory": 1,
+        "EndStoryIds": [
+            "ZX07218EA"
+        ]
+    },
+    {
+        "StageId": 10450119,
+        "Type": 104,
+        "Name": "A Hopeless Loop",
+        "Description": "You don't realize you're about to die, do you?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 19,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450118,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07219BA"
+        ]
+    },
+    {
+        "StageId": 10450120,
+        "Type": 104,
+        "Name": "Disaster",
+        "Description": "No matter how I weave the threads of my life, or imagine a time before I was born, I still can't break free.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 20,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450119,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07220BA"
+        ]
+    },
+    {
+        "StageId": 10450121,
+        "Type": 104,
+        "Name": "Fate",
+        "Description": "When's the baby coming? Will I have a little brother or a little sister?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 21,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450120,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07221BA"
+        ]
+    },
+    {
+        "StageId": 10450122,
+        "Type": 104,
+        "Name": "Renewal",
+        "Description": "Numbers or letters? A trap or coincidence?",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 22,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450121,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07222BA"
+        ]
+    },
+    {
+        "StageId": 10450123,
+        "Type": 104,
+        "Name": "Closed Loop",
+        "Description": "The appointed hour comes just the same, no matter who arrives.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 23,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450122,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07223BA"
+        ]
+    },
+    {
+        "StageId": 10450124,
+        "Type": 104,
+        "Name": "Pilgrimage",
+        "Description": "Chaos—let's stick with that for the time being until she names herself.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 24,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450123,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07224BA"
+        ]
+    },
+    {
+        "StageId": 10450125,
+        "Type": 104,
+        "Name": "Ultramarine",
+        "Description": "There are no gods in this world. We chose this path of our own free will.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 25,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450124,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07225BA"
+        ]
+    },
+    {
+        "StageId": 10450126,
+        "Type": 104,
+        "Name": "Mahaprajnaparamita Sastra",
+        "Description": "We'll rise again. I know we will. We'll see each other again and tell each other, with joy and laughter, everything that's happened.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 26,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450125,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07226BA"
+        ]
+    },
+    {
+        "StageId": 10450127,
+        "Type": 104,
+        "Name": "Tree of Life",
+        "Description": "Gray Raven Commandant, please correct his answer.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 27,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450126,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07227BA"
+        ]
+    },
+    {
+        "StageId": 10450128,
+        "Type": 104,
+        "Name": "A Human Rhapsody",
+        "Description": "O cosmos, a million voices cry out for the future—\\nBut from this day forth, heaven and earth shall hear only mine!",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4126.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4126.png",
+        "OrderId": 28,
+        "StageGridStyle": "GridStageMainLineBattleBoss",
+        "PreStageId": 10450127,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450129,
+        "Type": 104,
+        "Name": "Let There Be Tomorrow",
+        "Description": "This is the wish everyone<//Chaos> has made for you.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 29,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450128,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07229BA"
+        ]
+    },
+    {
+        "StageId": 10450130,
+        "Type": 104,
+        "Name": "A New Course",
+        "Description": "All of humanity thanks you and looks to you with hope. Congratulations.",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 30,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450129,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07230BA"
+        ]
+    },
+    {
+        "StageId": 10450131,
+        "Type": 104,
+        "Name": "A Good Man Is Hard to Find",
+        "Description": "I know you wouldn't shoot a lady! I know you come from nice people!",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 31,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450130,
+        "IsStory": true,
+        "BeginStoryIds": [
+            "ZX07231BA"
+        ]
+    },
+    {
+        "StageId": 10450201,
+        "Type": 104,
+        "Name": "45-EX-1",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450202,
+        "Type": 104,
+        "Name": "45-EX-2",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450201,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450203,
+        "Type": 104,
+        "Name": "45-EX-3",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450202,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450204,
+        "Type": 104,
+        "Name": "45-EX-4",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450203,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450205,
+        "Type": 104,
+        "Name": "45-EX-5",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450204,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450206,
+        "Type": 104,
+        "Name": "45-EX-6",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450205,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450301,
+        "Type": 104,
+        "Name": "Training Field",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 13021701,
+        "Type": 95,
+        "Name": "Legacy",
+        "Description": "On the first day of the world, you gathered with the ancients around the fires and left the first marks of civilization.",
+        "OrderId": 1,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17101BA"
+        ]
+    },
+    {
+        "StageId": 13021702,
+        "Type": 95,
+        "Name": "Empathy",
+        "Description": "The night of the ritual is here. Where will the gray raven that alighted on the parchment fly in the end?",
+        "OrderId": 1,
+        "PreStageId": 13021701,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17102BA"
+        ]
+    },
+    {
+        "StageId": 13021703,
+        "Type": 95,
+        "Name": "Curiosity",
+        "Description": "Even as the flames consume them, people keep striving for the truth.",
+        "OrderId": 1,
+        "PreStageId": 13021702,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17103BA"
+        ]
+    },
+    {
+        "StageId": 13021704,
+        "Type": 95,
+        "Name": "Courage",
+        "Description": "Courage wells up before the tears.",
+        "OrderId": 1,
+        "PreStageId": 13021703,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17104BA"
+        ]
+    },
+    {
+        "StageId": 13021705,
+        "Type": 95,
+        "Name": "Dreams",
+        "Description": "In that golden age, everyone pursued their dreams.",
+        "OrderId": 1,
+        "PreStageId": 13021704,
+        "KeepPlayingStory": 1,
+        "EndStoryIds": [
+            "HG17105EA"
+        ]
+    },
+    {
+        "StageId": 13021706,
+        "Type": 95,
+        "Name": "Wish",
+        "Description": "\"There's something important... I need to tell you.\"",
+        "OrderId": 1,
+        "PreStageId": 13021705,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17106BA"
+        ]
+    }
+]

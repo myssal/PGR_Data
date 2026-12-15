@@ -8,7 +8,8 @@ function XUiSignCardPopup:OnAwake()
     self:RegisterUiEvents()
 end
 
-function XUiSignCardPopup:OnStart()
+function XUiSignCardPopup:OnStart(monthlyCardId)
+    self.MonthlyCardId = monthlyCardId
     self.PanelBuy.gameObject:SetActive(false)
     self.PanelGet.gameObject:SetActive(false)
     self.BtnContinue.gameObject:SetActive(false)
@@ -45,6 +46,18 @@ function XUiSignCardPopup:OnDisable()
     XEventManager.RemoveEventListener(XEventId.EVENT_CARD_REFRESH_WELFARE_BTN, self.Refresh, self)
 end
 
+function XUiSignCardPopup:GetMonthlyCardData()
+    local purchaseManager = XDataCenter.PurchaseManager
+    if self.MonthlyCardId then
+        local data = purchaseManager.GetYKInfoDataById(self.MonthlyCardId)
+        if data and not data.IsUseMail and data.DailyRewardRemainDay > 0 then
+            return data
+        end
+        return nil
+    end
+    return purchaseManager.GetYKInfoData()
+end
+
 function XUiSignCardPopup:Refresh()
     if self:RefreshButtonsAndBg(false) then
         XDataCenter.PurchaseManager.YKInfoDataReq(function()
@@ -54,8 +67,8 @@ function XUiSignCardPopup:Refresh()
 end
 
 function XUiSignCardPopup:RefreshButtonsAndBg(autoGetReward)
-    local isBuy = XDataCenter.PurchaseManager.IsYkBuyed()
-    if isBuy then
+    local data = self:GetMonthlyCardData()
+    if data then
         self:RefreshGet()
         if autoGetReward then self:AutoGetReward() end
     else
@@ -63,28 +76,25 @@ function XUiSignCardPopup:RefreshButtonsAndBg(autoGetReward)
         return false
     end
 
-    local data = XDataCenter.PurchaseManager.GetYKInfoData()
-    if data then
-        if XOverseaManager.IsENRegion() then
-            self.IsCardC = data and data.Id == XPurchaseConfigs.EnYKCID
-            self.Bg.gameObject:SetActiveEx(not self.IsCardC)
-            self.BgC.gameObject:SetActiveEx(self.IsCardC)
-            self.ImgNormal.gameObject:SetActiveEx(not self.IsCardC)
-            self.ImgNormal2.gameObject:SetActiveEx(not self.IsCardC)
-            self.ImgNormalC.gameObject:SetActiveEx(self.IsCardC)
-            self.ImgNormalC2.gameObject:SetActiveEx(self.IsCardC)
-        end
-
-        local ykConfig = XPurchaseConfigs.GetPurchasePackageYKUiConfig(data.Id)
-        self.TipText01.text = ykConfig.Tips[1]
-        self.TipText02.text = ykConfig.Tips[2]
+    if XOverseaManager.IsENRegion() then
+        self.IsCardC = data.Id == XPurchaseConfigs.EnYKCID
+        self.Bg.gameObject:SetActiveEx(not self.IsCardC)
+        self.BgC.gameObject:SetActiveEx(self.IsCardC)
+        self.ImgNormal.gameObject:SetActiveEx(not self.IsCardC)
+        self.ImgNormal2.gameObject:SetActiveEx(not self.IsCardC)
+        self.ImgNormalC.gameObject:SetActiveEx(self.IsCardC)
+        self.ImgNormalC2.gameObject:SetActiveEx(self.IsCardC)
     end
+
+    local ykConfig = XPurchaseConfigs.GetPurchasePackageYKUiConfig(data.Id)
+    self.TipText01.text = ykConfig.Tips[1]
+    self.TipText02.text = ykConfig.Tips[2]
 
     return true
 end
 
 function XUiSignCardPopup:AutoGetReward()
-    local data = XDataCenter.PurchaseManager.GetYKInfoData()
+    local data = self:GetMonthlyCardData()
     if not data or data.IsDailyRewardGet then
         return
     end
@@ -144,7 +154,7 @@ end
 function XUiSignCardPopup:OnBtnGetClick()
     self:Record()
     XDataCenter.PurchaseManager.YKInfoDataReq(function()
-        local data = XDataCenter.PurchaseManager.GetYKInfoData()
+        local data = self:GetMonthlyCardData()
         if not data then
             return
         end
@@ -167,7 +177,7 @@ function XUiSignCardPopup:OnBtnGetClick()
 end
 
 function XUiSignCardPopup:RefreshGet()
-    local data = XDataCenter.PurchaseManager.GetYKInfoData()
+    local data = self:GetMonthlyCardData()
     if not data then
         return
     end
@@ -256,7 +266,7 @@ end
 
 function XUiSignCardPopup:OnBtnRetroactiveClick()
     self:Record()
-    local data = XDataCenter.PurchaseManager.GetYKInfoData()
+    local data = self:GetMonthlyCardData()
     if not data then
         return
     end

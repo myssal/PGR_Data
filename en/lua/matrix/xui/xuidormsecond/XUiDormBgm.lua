@@ -55,7 +55,7 @@ function XUiDormBgm:UpdateBgmList(dormId, isSelf)
     self.BtnClick.gameObject:SetActiveEx(#musicList > 1)
 
     self.PlayingIndex = 1
-    self.PlayRecordId = isSelf and CS.UnityEngine.PlayerPrefs.GetInt(tostring(dormId), -1) or -1
+    self.PlayRecordId = isSelf and HaruPlayerPrefs.GetInt(tostring(dormId), -1) or -1
 
     for i, v in ipairs(musicList) do
         if self.PlayRecordId == v.BgmId then
@@ -176,7 +176,7 @@ function XUiDormBgm:ResetBgmList(dormId, isSelf)
     local isChanged = self:IsMusicListChange(musicList)
 
     self.Data = musicList
-    self.PlayRecordId = isSelf and CS.UnityEngine.PlayerPrefs.GetInt(tostring(dormId), -1) or -1
+    self.PlayRecordId = isSelf and HaruPlayerPrefs.GetInt(tostring(dormId), -1) or -1
 
     if isChanged then
         self.PlayRecordId = -1

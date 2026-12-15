@@ -1,8 +1,14 @@
-local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
+local XUiPanelRace3DCameraCharUnit = require("XUi/XUiRace/Panel/XUiPanelRace3DCameraCharUnit")
 
 ---@class XUiPanelRace3DCamera : XUiNode 主界面场景相机
 ---@field Parent XUiRaceMain
 ---@field _Control XRaceControl
+---@field MainViewRole3DCharRoot UnityEngine.Transform
+---@field FxUiRacelmgRedTeam UnityEngine.Transform 预测选中红队特效
+---@field FxUiRacelmgBlueTeam UnityEngine.Transform 预测选中蓝队特效
+---@field private _CharUnits table<number|string, XUiPanelRace3DCameraCharUnit[]|XUiPanelRace3DCameraCharUnit>
+---@field private _PredictCharUnit XUiPanelRace3DCameraCharUnit
+---@field private _SettleCharUnit XUiPanelRace3DCameraCharUnit
 local XUiPanelRace3DCamera = XClass(XUiNode, "XUiPanelRace3DCamera")
 
 local NodeCount = 8
@@ -15,27 +21,30 @@ local SettlementCam = 4
 
 function XUiPanelRace3DCamera:OnStart(sceneType)
     self._SceneType = sceneType
-    ---@type XUiPanelRoleModel[]
-    self._RoleModels = {}
-    self._StateNameArray = self._Control:GetClientConfigs("RaceMainRoleStateName")
-    self._EffectPath = self._Control:GetClientConfig("FxHuangguan")
-    self._EffectOffsetY = self._Control:GetIntClientConfig("FxHuangguanOffsetY")
-    local randTimeConfig = self._Control:GetClientConfigs("RaceMainRoleRandomTime")
-    self._RandMinTime = tonumber(randTimeConfig[1]) or 100
-    self._RandMaxTime = tonumber(randTimeConfig[2]) or 1000
+    self:SetPredictTeamEffect(nil)
+    
+    local teamColor = XMVCA.XRace.Enum.TeamColor
+    self._CharUnits = {}
+    self._MainRoleIds = { [teamColor.Blue] = {}, [teamColor.Red] = {} }
+    self._RoleUnitById = {}
+    if sceneType == SceneType.Main then
+        local root = self.MainViewRole3DCharRoot.transform
+        for i = 1, 13 do
+            local node = root:GetChild(i - 1)
+            node.gameObject:SetActiveEx(true)
+            local unit = XUiPanelRace3DCameraCharUnit.New(node, self)
+            self._CharUnits[i] = unit
+            unit:SetVisible(false)
+        end
+    end
 
     self._Offset = CS.UnityEngine.Vector3(0, self._Control:GetIntClientConfig("HUDOffsetY"), 0)
     self._Pivot = CS.UnityEngine.Vector2(0.5, 0.5)
     self._RoleIds = {}
 
-    self._TimerList = {}
-    self._TimerCountList = {}
-    self._AnimList = {}
-    self._AnimStandStateList = {}
-    self._AnimStateNameList = {}
-
     self.UiChangeCamFarMatch = self.Transform:FindTransform("UiChangeCamFarMatch")
     self.UiChangeCamFarOption = self.Transform:FindTransform("UiChangeCamFarOption")
+
 end
 
 function XUiPanelRace3DCamera:PlayRoleEffect()
@@ -53,144 +62,152 @@ function XUiPanelRace3DCamera:PlaySettleEffect()
     self.Effect03.gameObject:SetActiveEx(true)
 end
 
----注册角色点击事件
-function XUiPanelRace3DCamera:RegisterRoleClick()
-    for i = 1, NodeCount do
-        local input = self[string.format("Input%s", i)]
-        if not XTool.UObjIsNil(input) then
-            input:AddPointerClickListener(function()
-                self:OnClickRole(i)
-            end)
-        end
-    end
+function XUiPanelRace3DCamera:ShowRoundRole()
+    self:_ShowMainViewChar3D()
 end
 
-function XUiPanelRace3DCamera:ShowRoundRole()
-    self._RoleIds = self._Control:GetRoleRandomSite()
-    if not XTool.IsTableEmpty(self._RoleIds) then
-        return
-    end
-    self._ChampionId = nil
+function XUiPanelRace3DCamera:_ShowMainViewChar3D()
+    local roles = self:_BuildMainViewCharData()
+    self:_ApplyMainViewCharData(roles)
+end
+
+function XUiPanelRace3DCamera:_BuildMainViewCharData()
+    local roles = self._MainRoleIds
+    local teamColor = XMVCA.XRace.Enum.TeamColor
+    table.clear(roles[teamColor.Blue])
+    table.clear(roles[teamColor.Red])
+    roles.Champion = nil
+    local configControl = self._Control:GetConfigControl()
     if self._Control:IsAllMatchFinish() then
         local roundId = self._Control:GetFinalRoundId()
         local data = self._Control:GetEliminatorData(roundId)
         local upIds = data and data:GetUpRoleIds()
         if not XTool.IsTableEmpty(upIds) then
-            self._ChampionId = upIds[1]
+            roles.Champion = upIds[1]
+        end
+        local blueTeam = configControl:GetRaceTeamById(teamColor.Blue)
+        local redTeam = configControl:GetRaceTeamById(teamColor.Red)
+        for _, roleId in ipairs(blueTeam.Characters) do
+            if roleId > 0 and roleId ~= roles.Champion then
+                roles[teamColor.Blue][#roles[teamColor.Blue] + 1] = roleId
+            end
+        end
+        for _, roleId in ipairs(redTeam.Characters) do
+            if roleId > 0 and roleId ~= roles.Champion then
+                roles[teamColor.Red][#roles[teamColor.Red] + 1] = roleId
+            end
+        end
+    else
+        local roundId = self._Control:GetCurRound()
+        for _, roleId in ipairs(self._Control:GetRoleIdsByRoundId(roundId)) do
+            local teamCfg = configControl:GetRaceTeamByCharacterId(roleId)
+            if teamCfg.Id == teamColor.Blue then
+                roles[teamColor.Blue][#roles[teamColor.Blue] + 1] = roleId
+            elseif teamCfg.Id == teamColor.Red then
+                roles[teamColor.Red][#roles[teamColor.Red] + 1] = roleId
+            else
+                error("主界面角色所属队伍不是红队或蓝队：" .. tostring(roleId))
+            end
         end
     end
-    self:RemoveTimer()
-    self:RandomRoleSite()
-    self:InitRole()
-    self:ShowCamera(MainCam)
+    return roles
 end
 
-function XUiPanelRace3DCamera:RandomRoleSite()
-    local roundId
-    local championRoleId --总冠军角色有特殊显示
+function XUiPanelRace3DCamera:_ApplyMainViewCharData(roles)
+    self:_HideMainViewCharUnits()
+    table.clear(self._RoleUnitById)
+    local teamColor = XMVCA.XRace.Enum.TeamColor
+    self._IsMainViewFinished = roles.Champion ~= nil
+    local blueCount = #roles[teamColor.Blue]
+    local redCount = #roles[teamColor.Red]
     if self._Control:IsAllMatchFinish() then
-        roundId = self._Control:GetFinalRoundId()
-        local data = self._Control:GetEliminatorData(roundId)
-        championRoleId = data:GetShowRoleId(1)
-    else
-        roundId = self._Control:GetCurRound()
+        local counts = self._Control:GetConfigControl():GetClientConfigs("MainFinishTeamShowCount")
+        blueCount, redCount = tonumber(counts[1]), tonumber(counts[2])
     end
 
-    self._RoleIds = XTool.Clone(self._Control:GetRoleIdsByRoundId(roundId))
-    XTool.Shuffle(self._RoleIds) --随机角色位置
-    self._Control:SetRoleRandomSite(self._RoleIds)
+    local positions = self._Control:GetConfigControl():GetMainStandPositions(blueCount, redCount)
+    if not positions then
+        XLog.Error(string.format("RaceMainViewStandPos 未配置主界面站位组合：蓝队=%s，红队=%s", blueCount, redCount))
+        return
+    end
+    self:_LoadMainTeamCharUnits(positions[teamColor.Blue], roles[teamColor.Blue])
+    self:_LoadMainTeamCharUnits(positions[teamColor.Red], roles[teamColor.Red])
+    if roles.Champion then
+        local position = self._Control:GetConfigControl():GetIntClientConfig("MainWinnerPos")
+        local unit = self._CharUnits[position]
+        if not unit then
+            XLog.Error("MainWinnerPos 冠军点位不存在：" .. tostring(position))
+            return
+        end
+        unit:SetRoleId(roles.Champion, true)
+        self._RoleUnitById[roles.Champion] = unit
+    end
+    self:_ShowCamera(MainCam)
 end
 
-function XUiPanelRace3DCamera:InitRole()
-    for i = 1, NodeCount do
-        local roleId = self._RoleIds[i]
-        local node = self[string.format("Role%s", i)]
-        if XTool.UObjIsNil(node) then
-            XLog.Error(string.format("节点%s不存在", i))
-            goto continue
-        end
-        
-        local effect = self[string.format("EffectRole%s", i)]
-        if not XTool.UObjIsNil(effect) then
-            effect.gameObject:SetActiveEx(roleId)
-        end
-
-        if roleId then
-            self:LoadRole(node, roleId, true)
-        else
-            node.gameObject:SetActiveEx(false)
-        end
-        :: continue ::
-    end
+---@return boolean
+function XUiPanelRace3DCamera:IsMainViewFinished()
+    return self._IsMainViewFinished == true
 end
 
-function XUiPanelRace3DCamera:LoadRole(node, roleId, isHideSelfCollider)
-    local characterCfg = self._Control:GetRaceCharacterById(roleId)
-    local model = node:LoadPrefab(characterCfg.CharacterModel)
-    model:SetLayerRecursively(NameToLayer("UiNear"))
-    CS.XShadowHelper.AddShadow(model.gameObject, true)
-    ---@type UnityEngine.Animator
-    local anim = model:GetComponent(typeof(CS.UnityEngine.Animator))
-    anim.applyRootMotion = false
-    if self._SceneType == SceneType.Predict then
-        anim:Play("Greet01", 0, 0)
-        self:RemoveAnimTimer()
-        self._AnimTimer = XScheduleManager.ScheduleForever(function()
-            if self:UpdatePredictRoleActor(anim) then
-                self:RemoveAnimTimer()
-            end
-        end, 10, 0)
-        self.Parent:_AddTimerId(self._AnimTimer)
-    else
-        if not XTool.UObjIsNil(anim) then
-            self:RemoveRoleTimer(roleId)
-            self:AddRoleTimer(roleId)
-            self._AnimList[roleId] = anim
-        end
-        if self._SceneType == SceneType.Main and roleId == self._ChampionId then
-            self:LoadChampionEffect(model)
-        end
-    end
-    if isHideSelfCollider then
-        --不隐藏会影响Input的点击
-        local bip001 = model:FindTransform("Bip001")
-        if not XTool.UObjIsNil(bip001) then
-            local collider = bip001:GetComponent("CapsuleCollider")
-            if not XTool.UObjIsNil(collider) then
-                collider.enabled = false
-            end
+function XUiPanelRace3DCamera:_LoadMainTeamCharUnits(positions, roleIds)
+    XTool.Shuffle(roleIds)
+    for i, position in ipairs(positions) do
+        local roleId = roleIds[i]
+        if roleId ~= nil then
+            local unit = self._CharUnits[position]
+            unit:SetRoleId(roleId, false)
+            self._RoleUnitById[roleId] = unit
         end
     end
 end
 
---皇冠特效
-function XUiPanelRace3DCamera:LoadChampionEffect(model)
-    local effectRoot = CS.UnityEngine.GameObject("ChamptionEffect")
-    effectRoot.transform:SetParent(model.transform, false)
-    effectRoot:SetLayerRecursively(NameToLayer("UiNear"))
-    local effect = effectRoot:LoadPrefab(self._EffectPath)
-    effect:SetLayerRecursively(NameToLayer("UiNear"))
-    effect.transform.localPosition = Vector3(0, self._EffectOffsetY, 0)
+function XUiPanelRace3DCamera:_HideMainViewCharUnits()
+    for _, unit in ipairs(self._CharUnits) do
+        unit:SetVisible(false)
+    end
 end
 
-function XUiPanelRace3DCamera:LoadCar(node, roleId)
-    local characterCfg = self._Control:GetRaceCharacterById(roleId)
-    local carGo = node:LoadPrefab(characterCfg.CarModel)
-    carGo:SetLayerRecursively(NameToLayer("UiNear"))
-    CS.XShadowHelper.AddShadow(carGo.gameObject, true)
-    ---@type UnityEngine.Animator
-    local carAnim = carGo:GetComponent(typeof(CS.UnityEngine.Animator))
-    carAnim.applyRootMotion = false
-    local charRoot = carGo.transform:Find("Root")
-    local charGo = charRoot:LoadPrefab(characterCfg.CharacterModel)
-    charGo:SetLayerRecursively(NameToLayer("UiNear"))
-    CS.XShadowHelper.AddShadow(charGo.gameObject, true)
-    charGo.transform.localEulerAngles = Vector3(90, 0, 0)
-    ---@type UnityEngine.Animator
-    local charAnim = charGo:GetComponent(typeof(CS.UnityEngine.Animator))
-    local charControllerAsset = CS.LoadHelper.LoadUiController(characterCfg.AnimPath, charAnim.gameObject)
-    charAnim.runtimeAnimatorController = charControllerAsset
-    charAnim.applyRootMotion = false
+function XUiPanelRace3DCamera:_GetPredictCharUnit()
+    if not self._PredictCharUnit then
+        self._PredictCharUnit = XUiPanelRace3DCameraCharUnit.New(self.RoleMatch.transform, self)
+    end
+    return self._PredictCharUnit
+end
+
+function XUiPanelRace3DCamera:_GetSettleCharUnit()
+    if not self._SettleCharUnit then
+        self._SettleCharUnit = XUiPanelRace3DCameraCharUnit.New(self.PanelSettleRoleModel.transform, self)
+    end
+    return self._SettleCharUnit
+end
+
+---@return number XEnumConst.Race.SceneType
+function XUiPanelRace3DCamera:GetSceneType()
+    return self._SceneType
+end
+
+function XUiPanelRace3DCamera:_LoadRole(node, roleId, isHideSelfCollider)
+    self:_GetPredictCharUnit():Load(roleId, isHideSelfCollider)
+end
+
+function XUiPanelRace3DCamera:_LoadCar(node, roleId)
+    self:_GetSettleCharUnit():Load(roleId)
+end
+
+---@param teamId number|nil nil 时隐藏队伍特效
+function XUiPanelRace3DCamera:SetPredictTeamEffect(teamId)
+    self.FxUiRacelmgRedTeam.gameObject:SetActiveEx(false)
+    self.FxUiRacelmgBlueTeam.gameObject:SetActiveEx(false)
+    if self._SceneType ~= SceneType.Predict then
+        return
+    end
+    local teamColor = XMVCA.XRace.Enum.TeamColor
+    if teamId == teamColor.Red then
+        self.FxUiRacelmgRedTeam.gameObject:SetActiveEx(true)
+    elseif teamId == teamColor.Blue then
+        self.FxUiRacelmgBlueTeam.gameObject:SetActiveEx(true)
+    end
 end
 
 function XUiPanelRace3DCamera:LoadOption()
@@ -200,6 +217,8 @@ function XUiPanelRace3DCamera:LoadOption()
     ---@type UnityEngine.Animator
     local anim = model:GetComponent(typeof(CS.UnityEngine.Animator))
     anim:Play("RaceCarIdle", 0, 0)
+    --加载不等于显示：Option 节点加载后即收起（防进入瞬间模型闪现），显示由 ShowOption 驱动
+    self.Option.gameObject:SetActiveEx(false)
 end
 
 function XUiPanelRace3DCamera:LookAt(roleId)
@@ -208,31 +227,38 @@ function XUiPanelRace3DCamera:LookAt(roleId)
     end
     
     self.Option.gameObject:SetActiveEx(false)
-    self.RoleMatch.gameObject:SetActiveEx(self._SceneType ~= SceneType.Settlement)
-    self.PanelSettleRoleModel.gameObject:SetActiveEx(self._SceneType == SceneType.Settlement)
+    self:SetModelActive(self._SceneType ~= SceneType.Settlement)
+    self:_GetSettleCharUnit():SetVisible(self._SceneType == SceneType.Settlement)
     
     if self._SceneType == SceneType.Predict then
-        self:LoadRole(self.RoleMatch, roleId) --直接替换角色
-        self:ShowCamera(GuessRoleCam)
+        self:_LoadRole(self.RoleMatch, roleId) --直接替换角色
+        self:_ShowCamera(GuessRoleCam)
     elseif self._SceneType == SceneType.Settlement then
-        self:LoadCar(self.PanelSettleRoleModel, roleId)
-        self:ShowCamera(SettlementCam)
+        self:_LoadCar(self.PanelSettleRoleModel, roleId)
+        self:_ShowCamera(SettlementCam)
     end
 end
 
 function XUiPanelRace3DCamera:ShowOption()
     self.Option.gameObject:SetActiveEx(true)
-    self.RoleMatch.gameObject:SetActiveEx(false)
-    for i = 1, NodeCount do
-        local node = self[string.format("Role%s", i)]
-        if not XTool.UObjIsNil(node) then
-            node.gameObject:SetActiveEx(false)
-        end
-    end
-    self:ShowCamera(GuessOptionCam)
+    self:SetModelActive(false)
+    self:_HideMainViewCharUnits()
+    self:_ShowCamera(GuessOptionCam)
 end
 
-function XUiPanelRace3DCamera:ShowCamera(cameraType, camIndex)
+---模型节点显隐（显式接口：选中队伍等场景藏 / 选回角色时显；只管 RoleMatch 模型位——主界面站位组归 ShowRoundRole 管）
+---@param isShow boolean
+function XUiPanelRace3DCamera:SetModelActive(isShow)
+    self:_GetPredictCharUnit():SetVisible(isShow)
+end
+
+---Option 场景节点显隐（与 SetModelActive 对称；梗项等无候选态恢复角色态表现时收 Option）
+---@param isShow boolean
+function XUiPanelRace3DCamera:SetOptionActive(isShow)
+    self.Option.gameObject:SetActiveEx(isShow)
+end
+
+function XUiPanelRace3DCamera:_ShowCamera(cameraType, camIndex)
     self.UiMainCamFar.gameObject:SetActiveEx(cameraType == MainCam)
     self.UiMainCamNear.gameObject:SetActiveEx(cameraType == MainCam)
     self.UiChangeCamNearMatch.gameObject:SetActiveEx(cameraType == GuessRoleCam)
@@ -256,24 +282,7 @@ function XUiPanelRace3DCamera:ShowCamera(cameraType, camIndex)
     end
 end
 
-function XUiPanelRace3DCamera:OnClickRole(index)
-    local roleId = self._RoleIds[index]
-    if not roleId then
-        return
-    end
-    local info = self._Control:GetCurRoundInfo()
-    if info.State ~= XEnumConst.Race.RoundState.Guess then
-        return
-    end
-    local dontGainRoundId = self._Control:GetDontViewedRoundId()
-    if dontGainRoundId then
-        --有预测奖励没领取
-        return
-    end
-    XLuaUiManager.Open("UiRacePredict", roleId)
-end
-
-function XUiPanelRace3DCamera:SetViewPosToTransformLocalPosition(uiTransform, roleId)
+function XUiPanelRace3DCamera:_SetViewPosToTransformLocalPosition(uiTransform, roleId)
     if XTool.UObjIsNil(self.UiNearCamera) then
         return
     end
@@ -283,116 +292,15 @@ function XUiPanelRace3DCamera:SetViewPosToTransformLocalPosition(uiTransform, ro
         end
         return
     end
-    if XTool.IsTableEmpty(self._RoleIds) then
+    local unit = self._RoleUnitById[roleId]
+    if not unit then
         return
     end
-    local site = table.indexof(self._RoleIds, roleId)
-    if site == -1 then
-        return
-    end
-    local node = self[string.format("Role%s", site)]
-    if XTool.UObjIsNil(node) then
-        return
-    end
-    CS.XUiHelper.SetViewPosToTransformLocalPosition(self.UiNearCamera, uiTransform, node, self._Offset, self._Pivot)
-end
-
-function XUiPanelRace3DCamera:UpdatePredictRoleActor(anim)
-    if XTool.UObjIsNil(anim) then
-        return true
-    end
-
-    local info = anim:GetCurrentAnimatorStateInfo(0)
-    if (info:IsName("Greet01") and info.normalizedTime >= 1) or not info:IsName("Greet01") then
-        --播放下一个动作
-        anim:CrossFade("Stand02", 0.2, 0)
-        return true
-    end
-    
-    return false
-end
-
-function XUiPanelRace3DCamera:RemoveAnimTimer()
-    if self._AnimTimer then
-        XScheduleManager.UnSchedule(self._AnimTimer)
-        self.Parent:_RemoveTimerIdAndDoCallback(self._AnimTimer)
-        self._AnimTimer = nil
-    end
-end
-
-function XUiPanelRace3DCamera:RemoveRoleTimer(roleId)
-    if not roleId or not self._TimerList[roleId] then return end
-    XScheduleManager.UnSchedule(self._TimerList[roleId])
-    self._TimerList[roleId] = nil
-end
-
-function XUiPanelRace3DCamera:AddRoleTimerCallback(roleId)
-    local updateCnt = 123
-    self._TimerList[roleId] = XScheduleManager.ScheduleForever(function()
-        local anim = self._AnimList[roleId]
-        if not anim.gameObject.activeInHierarchy then
-            return
-        end
-        local cnt = self._TimerCountList[roleId]
-        cnt = cnt - updateCnt
-        if cnt <= 0 then
-            local info = anim:GetCurrentAnimatorStateInfo(0)
-            local stateName = self._AnimStateNameList[roleId] or "Stand02"
-            if (info:IsName(stateName) and info.normalizedTime >= 1) or not info:IsName(stateName) then
-                --播放下一个动作
-                if not self._AnimStandStateList[roleId] then
-                    self._AnimStandStateList[roleId] = true
-                    
-                    local maxNameCnt = #self._StateNameArray
-                    local randIndex = math.random(1, maxNameCnt)
-                    stateName = self._StateNameArray[randIndex]
-                    anim:CrossFade(stateName, 0.2, 0)
-                    cnt = updateCnt * 4
-                else
-                    self._AnimStandStateList[roleId] = false
-                    stateName = "Stand02"
-                    anim:CrossFade(stateName, 0.2, 0)
-                    cnt = math.random(self._RandMinTime, self._RandMaxTime)
-                end
-                self._AnimStateNameList[roleId] = stateName
-            end
-        end
-        self._TimerCountList[roleId] = cnt
-    end, updateCnt)
-end
-
-function XUiPanelRace3DCamera:AddRoleTimer(roleId)
-    if self._TimerList[roleId] then return end
-
-    self._TimerCountList[roleId] = math.random(self._RandMinTime, self._RandMaxTime)
-    self:AddRoleTimerCallback(roleId)
-end
-
-function XUiPanelRace3DCamera:OnEnable()
-    for roleId, timerId in pairs(self._TimerList) do
-        self:AddRoleTimerCallback(roleId)
-    end
-end
-
-function XUiPanelRace3DCamera:OnDisable()
-    for roleId, timerId in pairs(self._TimerList) do
-        XScheduleManager.UnSchedule(timerId)
-    end
-end
-
-function XUiPanelRace3DCamera:RemoveTimer()
-    self:RemoveAnimTimer()
-    for _, timerId in pairs(self._TimerList) do
-        XScheduleManager.UnSchedule(timerId)
-    end
-    self._TimerList = {}
+    CS.XUiHelper.SetViewPosToTransformLocalPosition(self.UiNearCamera, uiTransform, unit.Transform, self._Offset, self._Pivot)
 end
 
 function XUiPanelRace3DCamera:OnDestroy()
-    self:RemoveTimer()
-    self._TimerCountList = nil
-    self._AnimList = nil
-    self._AnimStateNameList = nil
+    self._CharUnits = nil
 end
 
 return XUiPanelRace3DCamera

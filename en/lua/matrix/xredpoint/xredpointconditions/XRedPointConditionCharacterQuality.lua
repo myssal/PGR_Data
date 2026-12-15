@@ -26,7 +26,17 @@ function XRedPointConditionCharacterQuality.Check(characterId)
     end
 
     local canPromote = ag:CanPromoteQuality(characterId)
-    return canPromote
+
+    if canPromote then
+        return true
+    end
+    
+    -- 7.0新增：3S+可领取进化头像
+    if XMVCA.XHeadPortrait:GetIsCharacterCanReceiveReward(characterId) then
+        return true
+    end
+    
+    return false
 end
 
 return XRedPointConditionCharacterQuality

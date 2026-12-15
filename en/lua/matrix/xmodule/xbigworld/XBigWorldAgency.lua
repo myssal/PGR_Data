@@ -7,32 +7,32 @@ local XBigWorldAgency = XClass(XAgency, "XBigWorldAgency")
 ---@type X3CCommand
 local X3C_CMD = CS.X3CCommand
 
+---@type XBWFunctionId
+local XBWFunctionId = require("XModule/XBigWorldFunction/XFunction/XBWFunctionId")
+
 local CsBigWorldConfig = CS.XBigWorldConfig
+local HARU2_CE_LEVEL_ID = 1000001
 
 function XBigWorldAgency:OnInit()
-    --大世界通用
-    self._MVCAList = {
-        --基础组件
-        ModuleId.XBigWorldFunction,
-        ModuleId.XBigWorldCommon,
-        ModuleId.XBigWorldQuest,
-        ModuleId.XBigWorldNews,
-        ModuleId.XBigWorldResource,
-        ModuleId.XBigWorldInstance,
-        ModuleId.XBigWorldSkipFunction,
-        ModuleId.XLowMemory,
-        --具体玩法
-        ModuleId.XBigWorldAlbum,
-        ModuleId.XCommanderCollege,
-        ModuleId.XBigWorldBackpack,
-        ModuleId.XBigWorldMessage,
-        ModuleId.XBigWorldTeach,
-        ModuleId.XBigWorldSet,
-        ModuleId.XBigWorldLoading,
-        ModuleId.XBigWorldMap,
-        --ModuleId.XBigWorldCourse,
-       
+    self._QualityPathKey = {
+        [1] = "BigWorldSkyGardenQuality1",
+        [2] = "BigWorldSkyGardenQuality2",
+        [3] = "BigWorldSkyGardenQuality3",
+        [4] = "BigWorldSkyGardenQuality4",
+        [5] = "BigWorldSkyGardenQuality5",
+        [6] = "BigWorldSkyGardenQuality6",
+        [7] = "BigWorldSkyGardenQuality7",
     }
+
+    --大世界通用
+    self._MVCAList = {}
+
+    self:RegisterModule(ModuleId.XBigWorldFunction)
+    self:RegisterModule(ModuleId.XBigWorldQuest)
+    self:RegisterModule(ModuleId.XBigWorldNews)
+    self:RegisterModule(ModuleId.XBigWorldInstance)
+    self:RegisterModule(ModuleId.XBigWorldSkipFunction)
+    self:RegisterModule(ModuleId.XLowMemory)
 
     self._InputMapIdStack = XStack.New()
 
@@ -70,6 +70,10 @@ function XBigWorldAgency:ReleaseConditionCheck()
     self:OnReleaseConditionCheck()
 end
 
+function XBigWorldAgency:RegisterModule(moduleId)
+    table.insert(self._MVCAList, moduleId)
+end
+
 function XBigWorldAgency:OnInitConditionCheck()
 end
 
@@ -81,16 +85,22 @@ function XBigWorldAgency:InitX3C()
     local register = function(cmd, func, obj)
         XMVCA.X3CProxy:RegisterHandler(cmd, func, obj)
     end
-
+    
     -- 大世界任务
-    register(X3C_CMD.CMD_QUEST_ALL_STATES_INIT, XMVCA.XBigWorldQuest.InitQuest, XMVCA.XBigWorldQuest)
-    register(X3C_CMD.CMD_QUEST_ACTIVATED, XMVCA.XBigWorldQuest.OnQuestActivated, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_UPDATE_UI_SHOW_INFO, XMVCA.XBigWorldQuest.OnBTNodeDisplayUpdate, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_NODE_STATE_CHANGED, XMVCA.XBigWorldQuest.OnBTNodeStateUpdate, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_OBJECTIVE_PROGRESS_CHANGED, XMVCA.XBigWorldQuest.OnBTObjNodeProgressUpdate, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_TRACK_UI_DISPLAY_ENTRY_PROGRESS_CHANGED, XMVCA.XBigWorldQuest.OnBTTrackUIDisplayEntryProgressUpdate,
+        XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_STEP_TEXT_REFRESH, XMVCA.XBigWorldQuest.OnBTCompositeNodeTextRefresh, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_OBJECTIVE_START_UP_COMPLETE, XMVCA.XBigWorldQuest.OnBTNodeStartComplete, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_PLAY_TRACK, XMVCA.XBigWorldQuest.OnLevelPlayTrackStateChange, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_DESTROY, XMVCA.XBigWorldQuest.OnBTreeDestroy, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_ROLLBACK_BEGIN, XMVCA.XBigWorldQuest.OnBTRollBackBegin, XMVCA.XBigWorldQuest)
+    register(X3C_CMD.CMD_LEVEL_BT_ROLLBACK_END, XMVCA.XBigWorldQuest.OnBTRollBackEnd, XMVCA.XBigWorldQuest)
     register(X3C_CMD.CMD_QUEST_UNDERTAKEN, XMVCA.XBigWorldQuest.OnQuestUndertaken, XMVCA.XBigWorldQuest)
-    register(X3C_CMD.CMD_QUEST_REMOVE, XMVCA.XBigWorldQuest.OnQuestRemove, XMVCA.XBigWorldQuest)
     register(X3C_CMD.CMD_QUEST_RELAUNCH, XMVCA.XBigWorldQuest.OnQuestRelaunch, XMVCA.XBigWorldQuest)
     register(X3C_CMD.CMD_QUEST_FINISH_NOTIFY, XMVCA.XBigWorldQuest.OnQuestFinished, XMVCA.XBigWorldQuest)
-    register(X3C_CMD.CMD_QUEST_STEP_STATE_CHANGED, XMVCA.XBigWorldQuest.OnStepChanged, XMVCA.XBigWorldQuest)
-    register(X3C_CMD.CMD_QUEST_STEP_OBJECTIVE_CHANGED, XMVCA.XBigWorldQuest.OnObjectiveChanged, XMVCA.XBigWorldQuest)
     register(X3C_CMD.CMD_NOTIFY_OPEN_QUEST_DELIVERY, XMVCA.XBigWorldQuest.OpenPopupDelivery, XMVCA.XBigWorldQuest)
     register(X3C_CMD.CMD_OPEN_QUEST_PROCESS_POP, XMVCA.XBigWorldQuest.PopupTaskObtainByFight, XMVCA.XBigWorldQuest)
     register(X3C_CMD.CMD_NOTIFY_QUEST_MISSED_OCCUPATION_INFO, XMVCA.XBigWorldQuest.OnQuestOccupied, XMVCA.XBigWorldQuest)
@@ -144,6 +154,7 @@ function XBigWorldAgency:InitX3C()
     register(X3C_CMD.CMD_CAMERA_TAKE_PHOTOGRAPH_SILENT, XMVCA.XBigWorldAlbum.TakePhotoSilent, XMVCA.XBigWorldAlbum)
     register(X3C_CMD.CMD_REQUEST_SKIP_INTERFACE, XMVCA.XBigWorldFunction.OnSkipInterface, XMVCA.XBigWorldFunction)
     register(X3C_CMD.CMD_TRY_ACTIVE_GUIDE, XMVCA.XBigWorldGamePlay.TryActiveGuide, XMVCA.XBigWorldGamePlay)
+    register(X3C_CMD.CMD_PRESS_QUIT_LEVEL_OR_EXIT, XMVCA.XBigWorldGamePlay.QuitLevelOrExit, XMVCA.XBigWorldGamePlay)
 
     -- 实例关卡相关功能(InstanceLevel)
     register(X3C_CMD.CMD_OPEN_LEAVE_INST_LEVEL_POPUP, XMVCA.XBigWorldInstance.ShowExitLevelPopup, XMVCA.XBigWorldCommon)
@@ -190,6 +201,12 @@ end
 function XBigWorldAgency:OnInitX3C()
 end
 
+---处理大世界关卡完成通知，由具体玩法覆写。
+---@param data { StageId: number }
+function XBigWorldAgency:OnBigWorldStageFinish(data)
+    XLog.Error("当前大世界玩法未实现关卡完成处理，StageId=" .. tostring(data.StageId))
+end
+
 function XBigWorldAgency:InitConfig()
     CsBigWorldConfig.Instance:Init()
     XMVCA.XBigWorldUI:OnEnterBigWorld()
@@ -216,7 +233,15 @@ end
 
 function XBigWorldAgency:EnterFight()
     self:InitInputMapStack()
-    self:OpenHud()
+    -- 回放复用调试链路(IsInDebugGame=true)，但仍应按常规入场打开大世界 Hud，故排除回放态
+    local isDebugInstLevel = XMVCA.XBigWorldGamePlay:IsInDebugGame() and not XMVCA.XBigWorldGamePlay:IsReplaying() and XMVCA.XBigWorldGamePlay:IsInstLevel()
+    local isHaru2CeLevel = XMVCA.XBigWorldGamePlay:GetCurrentLevelId() == HARU2_CE_LEVEL_ID
+    -- 6018 调试副本与正式 CE 副本都只显示 Haru2 战斗 UI，不叠加空花大世界 Hud
+    if isDebugInstLevel or isHaru2CeLevel then
+        self:CloseHud()
+    else
+        self:OpenHud()
+    end
     XMVCA.XBigWorldMap:InitMapPinData(XMVCA.XBigWorldGamePlay:GetCurrentWorldId())
     XMVCA.XBigWorldFunction:RegisterFunctionControllerByMethod(XMVCA.XBigWorldFunction.FunctionType.Perspective, self,
             self.OnPerspectiveChangeControlState)
@@ -237,6 +262,12 @@ end
 function XBigWorldAgency:OnExitFight()
 end
 
+---退出大世界时是否延迟清理界面。
+---@return boolean
+function XBigWorldAgency:IsBigWorldUIClearDelayed()
+    return false
+end
+
 function XBigWorldAgency:EnterLevel(levelId)
     self:OnEnterLevel(levelId)
 end
@@ -250,6 +281,37 @@ function XBigWorldAgency:LeaveLevel(levelId)
 end
 
 function XBigWorldAgency:OnLeaveLevel(levelId)
+end
+
+---按副本类型打开默认退出弹窗，玩法可覆写此入口。
+function XBigWorldAgency:ShowExitLevelPopup()
+    local instanceAgency = XMVCA.XBigWorldInstance
+    local levelId = XMVCA.XBigWorldGamePlay:GetCurrentLevelId()
+    ---@type StatusSyncFight.XTableLevel
+    local template = CS.StatusSyncFight.XLevelConfig.GetTemplate(levelId)
+    local levelSubType = template and template.LevelSubType or nil
+    if levelSubType == instanceAgency.LevelSubType.StoryInst then
+        instanceAgency:ShowExitStoryInstPopup(levelId)
+    elseif levelSubType == instanceAgency.LevelSubType.LevelPlayInst then
+        instanceAgency:ShowExitPlayInstPopup(levelId)
+    else
+        XLog.Error("打开二次确认弹窗失败 LevelId = " .. tostring(levelId) .. " LevelSubType = " .. tostring(levelSubType))
+    end
+end
+
+---提供本玩法的大世界副本结算对象，玩法可覆写此入口换用自己的结算。
+---@return XBigWorldSettle
+function XBigWorldAgency:GetSettle()
+    if not self._Settle then
+        self._Settle = require("XModule/XBigWorldInstance/Settle/XBigWorldSettle").New()
+    end
+    return self._Settle
+end
+
+---请求离开当前副本。
+---@param saveOption number
+function XBigWorldAgency:RequestLeaveInstLevel(saveOption)
+    XMVCA.XBigWorldGamePlay:RequestLeaveInstLevel(saveOption)
 end
 
 function XBigWorldAgency:LevelBeginUpdate(levelId)
@@ -267,21 +329,6 @@ function XBigWorldAgency:UpdatePlayerData(res)
     end
     self._Model:UpdateFinishGuideDict(res.BigWorldGuideData)
     self._Model:InitCustomParam(res.CustomParamMarkData)
-    self:InitPerspective(res.FovData)
-    XMVCA.XBigWorldInstance:InitLevelPlayData(res.LevelPlayDatas)
-    XMVCA.XBigWorldCommanderDIY:UpdateData(res)
-    XMVCA.XBigWorldCharacter:UpdateTeam(res.CurrentTeamId, res.TeamDict)
-    XMVCA.XBigWorldCharacter:UpdateCharacter(res.CharacterWearFashionDict)
-    XMVCA.XBigWorldQuest:UpdateData(res.TraceQuestIds, res.TraceQuestData ,res.InviteQuestInfo)
-    XMVCA.XBigWorldQuest:UpdateEnvironmentOnDuty(res.EnvironmentQuestData)
-    XMVCA.XBigWorldMessage:UpdateAllMessageData(res.BigWorldMessageDict)
-    XMVCA.XBigWorldMap:UpdateTrackMapPin(res.MapTrackPinData)
-    XMVCA.XBigWorldMap:UpdateTrackReadyQuestMapPin(res.TraceQuestData)
-    XMVCA.XBigWorldMap:UpdateAllActivateTeleporter(res.TeleporterData)
-    XMVCA.XBigWorldMap:UpdateUnlockLevelMap(res.EnteredLevelIds)
-    XMVCA.XBigWorldTeach:UpdateTeachUnlockServerData(res.BigWorldHelpCourseList)
-    XMVCA.XBigWorldNews:InitPopupNews(res.NewsPopupData)
-    XMVCA.XBigWorldAlbum:UpdateBigWorldPhotographData(res.BigWorldPhotographData, true)
     self:OnUpdatePlayerData(res)
 end
 
@@ -352,6 +399,18 @@ end
 function XBigWorldAgency:OnUnRegisterMVCA()
 end
 
+---当前玩法是否启用大世界活动 Agency。
+---@return boolean
+function XBigWorldAgency:IsActivityAgencyEnabled()
+    return true
+end
+
+---退出大世界时是否启用当前玩法所属模块的释放流程。
+---@return boolean
+function XBigWorldAgency:IsModuleReleaseOnExitEnabled()
+    return true
+end
+
 function XBigWorldAgency:OnRelease()
     self._IsMVCARegistered = nil
 end
@@ -411,6 +470,12 @@ function XBigWorldAgency:GetCookieKey(key)
     return self._Model:GetCookieKey(key)
 end
 
+function XBigWorldAgency:GetQualityIcon(quality)
+    local key = self._QualityPathKey[quality]
+
+    return self:GetString(key)
+end
+
 --endregion BigWorldConfig
 
 --region 主界面跳转
@@ -429,14 +494,89 @@ function XBigWorldAgency:OpenBackpack()
     XMVCA.XBigWorldUI:Open("UiBigWorldBackpack")
 end
 
+---背包是否存在未查看物品。
+---@return boolean
+function XBigWorldAgency:HasUnreadBackpackItem()
+    return XMVCA.XBigWorldBackpack:CheckHasNotRecord()
+end
+
+---当前玩法是否提供背包功能。
+---@return boolean
+function XBigWorldAgency:IsBackpackAvailable()
+    return true
+end
+
+---空花设置界面默认展示的页签类型。
+---@return number[]
+function XBigWorldAgency:GetDefaultSetTypes()
+    return {
+        XEnumConst.BWSetting.SetType.Voice,
+        XEnumConst.BWSetting.SetType.Graphics,
+        XEnumConst.BWSetting.SetType.Other,
+        XEnumConst.BWSetting.SetType.Input,
+    }
+end
+
+---当前大世界的数据归属标识，供共享模块按数据表 BelongType 字段过滤：1空花 2主线。
+---@return number
+function XBigWorldAgency:GetDataBelongType()
+    return XEnumConst.BWDataBelong.BigWorld
+end
+
+---按当前玩法归属解析功能Id：本类为空花语义，传空花Id原样返回；主线等其它玩法在各自 Agency 覆写自持映射。
+---共享功能显隐与门禁统一走 CheckFunctionOpen(GetBelongFunctionId(空花Id))。
+---@param functionId number 空花侧功能Id（XBWFunctionId 2000xx 段；主线侧功能Id传入会被判 nil）
+---@return number|nil 当前玩法实际功能Id
+function XBigWorldAgency:GetBelongFunctionId(functionId)
+    return functionId
+end
+
+---当前玩法是否存在未读短信。玩法接入专属短信数据后覆写本方法实现数据隔离。
+---@return boolean
+function XBigWorldAgency:HasUnreadMessage()
+    return XMVCA.XBigWorldMessage:CheckUnReadMessage()
+end
+
+---当前玩法的未读短信是否被玩法屏蔽。
+---@return boolean
+function XBigWorldAgency:IsUnreadMessageShielded()
+    return XMVCA.XBigWorldMessage:CheckUnReadMessageShield()
+end
+
+---当前玩法是否存在强制短信。
+---@return boolean
+function XBigWorldAgency:HasForceMessage()
+    return XMVCA.XBigWorldMessage:CheckHaveForceMessage()
+end
+
+---当前玩法是否存在未记录短信。
+---@return boolean
+function XBigWorldAgency:HasUnrecordedMessage()
+    return XMVCA.XBigWorldMessage:CheckMessageUnRecord()
+end
+
+---打开未读短信界面。
+function XBigWorldAgency:OpenUnreadMessage()
+    XMVCA.XBigWorldMessage:OpenUnReadMessageUi()
+end
+
+---当前玩法是否存在未读教学。玩法接入专属教学数据后覆写本方法实现数据隔离。
+---@return boolean
+function XBigWorldAgency:HasUnreadTeach()
+    return XMVCA.XBigWorldTeach:CheckHasUnReadTeach()
+end
+
 function XBigWorldAgency:OpenMessage()
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldMessage) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(self:GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldMessage)) then
         return
     end
-    XMVCA.XBigWorldUI:Open("UiBigWorldMessage")
+    XMVCA.XBigWorldMessage:OpenMessageUi()
 end
 
 function XBigWorldAgency:OpenTeam()
+    if not XMVCA.XBigWorldFunction:DetectionFunction(self:GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldTeam)) then
+        return
+    end
     if XMVCA.XBigWorldGamePlay:IsCurrentNpcSit() then
         XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("CurStatusCannotOpen"))
         return
@@ -449,7 +589,7 @@ function XBigWorldAgency:OpenExplore()
 end
 
 function XBigWorldAgency:OpenPhoto(isSequence, ...)
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldAlbum) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(self:GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldAlbum)) then
         return
     end
 
@@ -477,22 +617,39 @@ function XBigWorldAgency:OpenFashion(characterId, typeIndex)
     XMVCA.XBigWorldUI:Open("UiBigWorldCoating", characterId, typeIndex)
 end
 
+---当前玩法的 HUD 界面名，主线大世界覆写为主线 HUD。
+---@return string
+function XBigWorldAgency:GetHudName()
+    return "UiBigWorldHud"
+end
+
 function XBigWorldAgency:OpenHud()
-    if XLuaUiManager.IsUiLoad("UiBigWorldHud") then
+    local hudName = self:GetHudName()
+    if XLuaUiManager.IsUiLoad(hudName) then
         return
     end
-    XMVCA.XBigWorldUI:Open("UiBigWorldHud")
+    XMVCA.XBigWorldUI:Open(hudName)
 end
 
 function XBigWorldAgency:CloseHud()
-    XMVCA.XBigWorldUI:Close("UiBigWorldHud")
+    XMVCA.XBigWorldUI:Close(self:GetHudName())
 end
 
 function XBigWorldAgency:SetHudActive(value)
-    if not XLuaUiManager.IsUiLoad("UiBigWorldHud") then
+    --HUD 未加载时事件会被丢弃，先缓存目标状态，HUD 加载后按缓存校正，避免显隐事件丢失导致 HUD 状态错误
+    self._CacheHudActive = value and true or false
+    if not XLuaUiManager.IsUiLoad(self:GetHudName()) then
         return
     end
     XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_SET_UI_HUD_ACTIVE, value)
+end
+
+---获取最近一次 SetHudActive 的目标状态（缺省为显示）
+function XBigWorldAgency:GetCacheHudActive()
+    if self._CacheHudActive == nil then
+        return true
+    end
+    return self._CacheHudActive
 end
 
 function XBigWorldAgency:OnFightOpenFirstPerson(data)
@@ -574,6 +731,32 @@ function XBigWorldAgency:RequestBigWorldMarkParam(paramId, isUnmark, cb)
             self._Model:RemoveCustomParam(paramId)
         else
             self._Model:AddCustomParam(paramId)
+        end
+        if cb then
+            cb()
+        end
+    end)
+end
+
+-- 批量标记/取消标记自定义参数。marks = { [customParamId] = isMark } ，isMark=true 标记，false 取消标记。
+-- 参数结构对齐前端协议 BigWorldMultiMarkCustomParamRequest.ChangedCustomParamMarks(value 语义为 IsMark)。
+function XBigWorldAgency:RequestBigWorldMarkParamBatch(marks, cb)
+    if XTool.IsTableEmpty(marks) then
+        XLog.Warning("RequestBigWorldMarkParamBatch marks is empty")
+        return
+    end
+    XNetwork.Call("BigWorldMultiMarkCustomParamRequest", { ChangedCustomParamMarks = marks }, function(res)
+        if res.Code ~= XCode.Success then
+            XUiManager.TipCode(res.Code)
+            return
+        end
+        -- 通讯成功后同步刷新本地 _CustomParamDict：IsMark=true 标记(Add)，IsMark=false 取消(Remove)
+        for paramId, isMark in pairs(marks) do
+            if isMark then
+                self._Model:AddCustomParam(paramId)
+            else
+                self._Model:RemoveCustomParam(paramId)
+            end
         end
         if cb then
             cb()
@@ -676,8 +859,9 @@ end
 
 ---@param template XTableCondition
 function XBigWorldAgency:CheckParamMarkedCondition(template)
-    local paramId = template.Params[1]
-    local isMarked = template.Params[2] == 1
+    local worldId = template.Params[1]
+    local paramId = template.Params[2]
+    local isMarked = template.Params[3] == 1
     if not paramId or paramId <= 0 then
         XLog.Error("CheckParamMarkedCondition paramId is invalid", template.Id)
         return true, ""
@@ -691,7 +875,7 @@ function XBigWorldAgency:ExGetDlcModelIdByCharacterData(characterData)
     return XMVCA.XBigWorldCharacter:ExGetDlcModelIdByCharacterData(characterData)
 end
 
-function XBigWorldAgency:ExGetDlcModelIdByFashionId(characterId, fashionId, colorId)
+function XBigWorldAgency:ExGetDlcModelIdByFashionId(fashionId, colorId)
     local uiModelId = XMVCA.XBigWorldCharacter:GetUiModelIdByFashionId(fashionId, colorId, true)
 
     return XMVCA.XBigWorldResource:GetDlcModelId(uiModelId)

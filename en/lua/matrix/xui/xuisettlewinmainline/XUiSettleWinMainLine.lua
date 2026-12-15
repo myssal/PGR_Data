@@ -264,7 +264,9 @@ function XUiSettleWinMainLine:InitRewardCharacterList(data)
     if speedrunStageId then
         stageConfig = XMVCA.XFuben:GetStageCfg(speedrunStageId) or stageConfig
     end
-    if stageConfig.RobotId and #stageConfig.RobotId > 0 then
+    -- 混编关卡 (StageLineupType) 按实际出战阵容展示; 固定机器人配置仅用于非混编关卡
+    local isRobotBlendStage = XMVCA.XFuben:GetConfigStageLineupType(self.CurrentStageId)
+    if not isRobotBlendStage and stageConfig.RobotId and #stageConfig.RobotId > 0 then
         for i = 1, #stageConfig.RobotId do
             if stageConfig.RobotId[i] > 0 then
                 local ui = CS.UnityEngine.Object.Instantiate(self.GridWinRole)

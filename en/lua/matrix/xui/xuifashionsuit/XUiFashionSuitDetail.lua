@@ -17,6 +17,9 @@ local CameraIndex = {
 }
 
 function XUiFashionSuitDetail:OnAwake()
+    self._ItemPools = {}
+    self.Grid256New.gameObject:SetActiveEx(false)
+
     self.BtnPic.CallBack = handler(self, self.OnBtnPicClick)
     self.BtnHideUi.CallBack = handler(self, self.OnBtnHideUiClick)
     self.BtnShowUi.CallBack = handler(self, self.OnBtnShowUiClick)
@@ -47,10 +50,16 @@ end
 
 ---@param id number 角色涂装Id、武器涂装Id（WeaponFashion表里的Id，非itemId）
 ---@param updateCb fun(rewardList:table) 采购界面更新回调
-function XUiFashionSuitDetail:OnStart(fashionSuitId, id, skipType, updateCb)
+---@param customAssetsItemIds number[] 自定义资源栏显示道具
+---@param isReplaceCurrentUi boolean 是否通过海报列表切换详情
+function XUiFashionSuitDetail:OnStart(fashionSuitId, id, skipType, updateCb, customAssetsItemIds, fashionCardListData, isReplaceCurrentUi)
     self._SuitId = fashionSuitId
     self._SkipType = skipType
     self._UpdateCb = updateCb
+    self._IsReplaceCurrentUi = isReplaceCurrentUi
+    self._ShowAssetsItemIds = customAssetsItemIds or {
+        XDataCenter.ItemManager.ItemId.HongKa,
+    }
     self._SuitConfig = self._Control:GetFashionSuitById(fashionSuitId)
     self._FashionCount = #self._SuitConfig.FashionIds
     self._IsModelDrag = self._Control:GetIntClientConfig("IsModelDrag") == 1
@@ -64,7 +73,8 @@ function XUiFashionSuitDetail:OnStart(fashionSuitId, id, skipType, updateCb)
 
     local uiConfig = self._Control:GetFashionSuitUiConfigById(self._SuitId)
     local panelDetailGo = self.PanelFashionDetailRoot:LoadPrefabEx(uiConfig.PanelFashionDetailPrefabPath)
-    self._SuitDetail = XUiPanelFashionDetail.New(panelDetailGo,self,self._SuitId)
+    self._SuitDetail = XUiPanelFashionDetail.New(panelDetailGo, self, self._SuitId, self._SkipType,
+            fashionCardListData)
     self._SuitDetail:Open()
     self:InitModelHandler()
     self:InitSceneRoot(id)
@@ -81,8 +91,14 @@ function XUiFashionSuitDetail:OnStart(fashionSuitId, id, skipType, updateCb)
         self.TopControlWhite.gameObject:SetActiveEx(true)
 
     end
-    XUiHelper.NewPanelActivityAssetSafe({ XDataCenter.ItemManager.ItemId.FreeGem, XDataCenter.ItemManager.ItemId.HongKa }, self.PanelSpecialTool, self)
+    XUiHelper.NewPanelActivityAssetSafe(self._ShowAssetsItemIds, self.PanelSpecialTool, self)
     XEventManager.AddEventListener(XEventId.EVENT_PURCHASE_CLEAR_DATA, self.SignGetShopInfo, self)
+    self:_PlayEnterAnimation()
+end
+
+function XUiFashionSuitDetail:_PlayEnterAnimation()
+    local animName = self._IsReplaceCurrentUi and "Qiehuan" or "AnimEnable1"
+    self:PlayAnimation(animName)
 end
 
 function XUiFashionSuitDetail:OnEnable()
@@ -130,11 +146,14 @@ function XUiFashionSuitDetail:_OnConsumeCountChanged()
     self._SuitDetail:UpdateBuyBtn()
 end
 
---- 注册购买货币数量变化监听（监听界面声明货币 FreeGem/PaidGem/HongKa，node 用 PanelSpecialTool）
+--- 注册购买货币数量变化监听
 function XUiFashionSuitDetail:_AddConsumeCountListener()
     self:_RemoveConsumeCountListener()   -- 先移除防重复叠加
-    -- 以表传入会跳过 AddCountUpdateListener 内 FreeGem→{FreeGem,PaidGem} 的自动扩展，故显式补 PaidGem，与资源栏币种口径一致
-    local ids = { XDataCenter.ItemManager.ItemId.FreeGem, XDataCenter.ItemManager.ItemId.PaidGem, XDataCenter.ItemManager.ItemId.HongKa }
+    local ids = XTool.Clone(self._ShowAssetsItemIds)
+    if table.contains(ids, XDataCenter.ItemManager.ItemId.FreeGem)
+            and not table.contains(ids, XDataCenter.ItemManager.ItemId.PaidGem) then
+        table.insert(ids, XDataCenter.ItemManager.ItemId.PaidGem)
+    end
     XDataCenter.ItemManager.AddCountUpdateListener(ids, handler(self, self._OnConsumeCountChanged), self.PanelSpecialTool)
 end
 
@@ -171,13 +190,35 @@ end
 function XUiFashionSuitDetail:UpdateView()
     self:UpdateFashionDetail()
     self:UpdatePlayBtn()
-    self._SuitDetail:ShowGift()
+    self:ShowGift()
     self:UpdateModel()
     self:UpdateSwitchBtn()
+    self._SuitDetail:UpdateJumptoBtn()
     self._SuitDetail:UpdateBuyBtn()
     self:CheckAndUpdateLackResourcesPanel()
 end
 
+function XUiFashionSuitDetail:ShowGift()
+    local goodIdList = self._Helper:GetRewards()
+    if XTool.IsTableEmpty(goodIdList) then
+        self.PanelGift.gameObject:SetActiveEx(false)
+    else
+        self.PanelGift.gameObject:SetActiveEx(true)
+        local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+        XUiHelper.CreateTemplates(
+            self,
+            self._ItemPools,
+            goodIdList,
+            XUiGridCommon.New,
+            self.Grid256New,
+            self.Grid256New.parent,
+            function (grid, data)
+                local params = { ShowReceived = data.ShowReceived, Disable = data.Disable }
+                grid:Refresh(data, params)
+            end
+        )
+    end
+end
 
 
 function XUiFashionSuitDetail:UpdateFashionDetail()
@@ -402,14 +443,14 @@ function XUiFashionSuitDetail:InitCameraTransform(modelUrl)
     hideUiFarCameraTran.localPosition = nearPosition
     hideUiFarCameraTran.localEulerAngles = nearAngles
 
-    local nearVirtualCamera = virtualNearCameraTran:GetComponent("CinemachineVirtualCamera")
+    local nearVirtualCamera = virtualNearCameraTran:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     if not XTool.UObjIsNil(nearVirtualCamera) then
         local newLens = nearVirtualCamera.m_Lens
         newLens.FieldOfView = uiConfig.CameraFov
         nearVirtualCamera.m_Lens = newLens
     end
 
-    local farVirtualCamera = virtualFarCameraTran:GetComponent("CinemachineVirtualCamera")
+    local farVirtualCamera = virtualFarCameraTran:GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     if not XTool.UObjIsNil(farVirtualCamera) then
         local newLens = farVirtualCamera.m_Lens
         newLens.FieldOfView = uiConfig.CameraFov
@@ -447,10 +488,10 @@ function XUiFashionSuitDetail:SwitchFashionId(index)
     local id = self._SuitConfig.FashionIds[index]
     self._Context:InitData(id)
     self._SuitDetail:UpdateGroupSales(id)
+    self._SuitDetail:SelectFashionCard(id)
 end
 
 function XUiFashionSuitDetail:UpdateSwitchBtn()
-    local isShow = self._FashionCount > 1
     if self._FashionCount <= 1 or self._SkipType ~= SkipType.SuitMain then --只有从涂装套装二级界面进来时才显示切换按钮
         self:SetSwitchBtnVisible(false, false)
     elseif self._FashionCount == 2 then

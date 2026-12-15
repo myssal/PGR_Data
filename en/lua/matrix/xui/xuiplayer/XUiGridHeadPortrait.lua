@@ -27,17 +27,9 @@ end
 function XUiGridHeadPortrait:UpdateGrid(chapter, parent)
     self.Base = parent
     self.HeadPortraitId = chapter.Id
-    if chapter.ImgSrc ~= nil then
-        self.UnLockImgHeadImg:SetRawImage(chapter.ImgSrc)
-        self.LockImgHeadImg:SetRawImage(chapter.ImgSrc)
-        self.HeadIcon = chapter.ImgSrc
-    end
 
-    if chapter.Effect then
-        self.HeadIconEffect.gameObject:LoadPrefab(chapter.Effect)
-        self.HeadIconEffect.gameObject:SetActiveEx(true)
-    else
-        self.HeadIconEffect.gameObject:SetActiveEx(false)
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.CommonPlayerHead, self.HeadPortraitId, nil, nil, nil, self:GetHeadFrontSpineRootEnable())
     end
 
     local isTimeLimit = chapter.LimitType ~= XHeadPortraitConfigs.HeadTimeLimitType.Forever
@@ -94,6 +86,19 @@ function XUiGridHeadPortrait:ShowRedPoint(bShow,IsClick)
         XDataCenter.HeadPortraitManager.SetHeadPortraitForOld(self.HeadPortraitId)
         accessor:ShowHeadPortraitRedPoint()
     end
+end
+
+function XUiGridHeadPortrait:SetHeadFrontSpineRootEnable(enable)
+    self._HeadFrontSpineRootEnable = enable
+end
+
+function XUiGridHeadPortrait:GetHeadFrontSpineRootEnable()
+    if not self._HeadFrontSpineRootEnable then
+        -- 没设置则默认开启
+        return true
+    end
+    
+    return self._HeadFrontSpineRootEnable
 end
 
 return XUiGridHeadPortrait

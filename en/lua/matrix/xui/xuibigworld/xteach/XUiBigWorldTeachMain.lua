@@ -1,6 +1,6 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 local XUiBigWorldTeachGrid = require("XUi/XUiBigWorld/XTeach/XUiBigWorldTeachGrid")
-local XUiBigWorldTeachContent = require("XUi/XUiBigWorld/XTeach/Common/XUiBigWorldTeachContent")
+local XUiBigWorldTeachMainContent = require("XUi/XUiBigWorld/XTeach/Common/XUiBigWorldTeachMainContent")
 
 ---@class XUiBigWorldTeachMain : XBigWorldUi
 ---@field BtnBack XUiComponent.XUiButton
@@ -31,8 +31,8 @@ function XUiBigWorldTeachMain:OnAwake()
 
     ---@type XDynamicTableNormal
     self._DynamicTable = false
-    ---@type XUiBigWorldTeachContent
-    self._ContentUi = XUiBigWorldTeachContent.New(self.PanelTeachContent, self)
+    ---@type XUiBigWorldTeachMainContent
+    self._ContentUi = XUiBigWorldTeachMainContent.New(self.PanelTeachContent, self)
 
     self:_RegisterButtonClicks()
 end

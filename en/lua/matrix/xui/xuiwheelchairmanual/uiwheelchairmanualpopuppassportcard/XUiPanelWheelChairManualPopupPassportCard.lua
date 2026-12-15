@@ -5,7 +5,8 @@ local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
 ---@field BtnBuy XUiComponent.XUiButton
 local XUiPanelWheelChairManualPopupPassportCard = XClass(XUiNode, 'XUiPanelWheelChairManualPopupPassportCard')
 
-function XUiPanelWheelChairManualPopupPassportCard:OnStart()
+function XUiPanelWheelChairManualPopupPassportCard:OnStart(manualId)
+    self._SeniorManualId = manualId or self._Control:GetLegacySeniorManualId()
     self._IsBuying = false
     self._PrefabCfg = self._Control:GetCurActivityPassportCardPrefabCfg()
     self:InitCommonManualShow()
@@ -26,7 +27,7 @@ end
 function XUiPanelWheelChairManualPopupPassportCard:OnTimeTick()
     local agency = XMVCA.XWheelchairManual
 
-    if not self._IsBuying and agency:CheckSeniorManualDelistedForPlayer() then
+    if not self._IsBuying and agency:CheckSeniorManualDelistedForPlayer(self._SeniorManualId) then
         self.Parent:Close()
         return
     end
@@ -62,7 +63,6 @@ function XUiPanelWheelChairManualPopupPassportCard:InitCommonManualShow()
 end
 
 function XUiPanelWheelChairManualPopupPassportCard:InitSeniorManualShow()
-    self._SeniorManualId = self._Control:GetCurActivitySeniorManualId()
     
     --self.SeniorTxtTitle.text = self._Control:GetManualName(self._SeniorManualId)
 
@@ -92,9 +92,9 @@ end
 
 function XUiPanelWheelChairManualPopupPassportCard:RefreshSeniorManualShow()
     local agency = XMVCA.XWheelchairManual
-    local purchased = self._Control:GetIsSeniorManualUnLock()
-    local canBuy = agency:CheckSeniorManualCanBuy()
-    local delisted = agency:CheckSeniorManualDelistedForPlayer()
+    local purchased = self._Control:CheckManualIsUnlocked(self._SeniorManualId)
+    local canBuy = agency:CheckSeniorManualCanBuy(self._SeniorManualId)
+    local delisted = agency:CheckSeniorManualDelistedForPlayer(self._SeniorManualId)
     local buying = self._IsBuying == true
 
     if self._LastPurchased ~= purchased or self._LastCanBuy ~= canBuy or self._LastBuying ~= buying then
@@ -126,7 +126,7 @@ function XUiPanelWheelChairManualPopupPassportCard:RefreshSeniorManualShow()
     self.TxtBuyPress.text = text
     self.TxtBuyDisable.text = text
     
-    local showCountdown, countdownText = agency:GetSeniorManualBuyCountdownText()
+    local showCountdown, countdownText = agency:GetSeniorManualBuyCountdownText(self._SeniorManualId)
     if showCountdown then
         self.TxtBuyCountdown.text = countdownText
     end
@@ -151,7 +151,7 @@ function XUiPanelWheelChairManualPopupPassportCard:OnBuyClick()
         return
     end
     local agency = XMVCA.XWheelchairManual
-    if not agency:CheckSeniorManualCanBuyWithTips() then
+    if not agency:CheckSeniorManualCanBuyWithTips(self._SeniorManualId) then
         self:RefreshSeniorManualShow()
         return
     end
@@ -168,7 +168,7 @@ function XUiPanelWheelChairManualPopupPassportCard:OnBuyClick()
             return
         end
 
-        if not agency:CheckSeniorManualCanBuyWithTips() then
+        if not agency:CheckSeniorManualCanBuyWithTips(self._SeniorManualId) then
             self:RefreshSeniorManualShow()
             return
         end

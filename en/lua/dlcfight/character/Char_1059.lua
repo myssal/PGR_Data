@@ -1,21 +1,167 @@
+--v5
+--------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XRelinkCharBase
 local Base = require("Character/FightCharBase/XRelinkCharBase")
 local EGameplayTag = require("Enum/XGameplayTag")
+local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 
+--------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---首席指挥官角色脚本
 ---@class XCharR5Bianka2 : XRelinkCharBase
+---@field _curActionId number 当前动作ID
+---@field _whipDanceTotalCost number 跨鞭舞的实际扣能累计
+---@field _isRestoringControl boolean 首帧恢复完成前禁止重放Buff收益
+---@field _needsControlRestore boolean 是否等待首帧恢复
+---@field _actions table<string, number> 动作配置
+---@field _magics table<string, number> 效果配置
+---@field _removerMagics table<number, number> 效果移除配置
+---@field _skillGroupIds table<string, number> 完整技能组ID
+---@field _keyframeEvents table<string, string> 帧事件名称
+---@field _missileTemplateIds table<string, number> 子弹模板配置
 local XCharR5Bianka2 = XDlcScriptManager.RegCharScript(1059, "XCharR5Bianka2", Base)
 
-function XCharR5Bianka2:Init()
-    Base.Init(self)
+--region XAnbiMarkState
+do
+    -- 暗比印记共用协议；由印记/引爆Buff引用，角色不额外注册生命周期。
+    local State = {}
+    local RemoveIntNote
+    State.MarkId, State.CounterId = 10590027, 10590028
+    State.FirstTimerId, State.LastTimerId = 10599958, 10599963
+    State.FullChainRequest = 10599999
+    State.Request, State.Stacks, State.BatchKind, State.BatchOwner = 0, 1, 2, 3
+    State.BatchAction, State.BatchId, State.Receipt, State.ReceiptMark = 4, 5, 6, 7
+    State.Timer, State.FullChainSeen = 8, 9
+    State.CounterOwner = 10
+    State.PartCoefficientOwner = 11
+    State.HitEffectRequest = 12
+    State.HitEffectPart = 13
+    State.HitEffectReceipt = 14
+    State.LastField = State.FullChainSeen
 
-    --- 当前actionId
-    self._curActionId = 0;
+    -- Buff实例Id在每个Npc内递增；Npc域隔离目标，负数保留段隔离每个印记实例。
+    -- 使用前校验int范围，禁止取模，避免长战斗出现不同实例通道碰撞。
+    function State.Key(runtimeId, field)
+        local key = -1059002700 - runtimeId * 16 - field
+        assert(runtimeId > 0 and field >= 0 and field <= State.HitEffectReceipt
+            and key >= -2147483647, "暗比印记同步通道超出int范围")
+        return key
+    end
 
-    self.ComboCd = 0;
-    --- 当前能量
-    self._curEnergy = 0;
+    function State.Identity(caster, target, runtimeId)
+        return tostring(caster) .. ":" .. tostring(target) .. ":" .. tostring(runtimeId)
+    end
 
+    function State.ReadInt(proxy, target, runtimeId, field)
+        local exists, value = proxy:TryGetBBInt(XVarDomain.Npc, target, State.Key(runtimeId, field))
+        return exists and value or 0
+    end
+
+    function State.WriteInt(proxy, target, runtimeId, field, value)
+        proxy:SetBBInt(XVarDomain.Npc, target, State.Key(runtimeId, field), value)
+    end
+
+    function State.Clear(proxy, target, runtimeId, firstField, lastField)
+        local npc = proxy.Level:GetActor(target)
+        if not npc then return end
+        if not RemoveIntNote then
+            RemoveIntNote = xlua.get_generic_method(CS.StatusSyncFight.XVarComponent, "RemoveNote")(CS.System.Int32)
+        end
+        for field = firstField or State.Request, lastField or State.LastField do
+            local key = State.Key(runtimeId, field)
+            -- 先删除同步值再注销，不能只注销而将每个历史印记的键永久留在Npc黑板。
+            RemoveIntNote(npc.VarComponent, key)
+            proxy:UnregisterBBSync(XVarDomain.Npc, target, key)
+        end
+    end
+
+    function State.OwnsCounter(proxy, target, caster, buff)
+        if not buff or not buff.Template or buff.Template.Id ~= State.CounterId then return false end
+        -- 来源Npc销毁后Caster引用会失效；保留原施加者UUID才能只清它自己的永久计数。
+        return (buff.Caster and buff.Caster.UUID == caster)
+            or State.ReadInt(proxy, target, buff.Id, State.CounterOwner) == caster
+    end
+
+    function State.RecordCounter(proxy, target, caster, runtimeId)
+        proxy:RegisterBBSync(XVarDomain.Npc, target, State.Key(runtimeId, State.CounterOwner))
+        State.WriteInt(proxy, target, runtimeId, State.CounterOwner, caster)
+    end
+
+    function State.IsOwnBuff(buff, target, caster, templateId)
+        return buff and buff.Template and buff.Template.Id == templateId and not buff.IsEnd
+            and buff.Npc and buff.Npc.UUID == target and buff.Caster and buff.Caster.UUID == caster
+    end
+
+    function State.FindOwnBuff(proxy, target, caster, templateId, excludedId)
+        local npc = proxy.Level:GetActor(target)
+        if not npc then return nil end
+        local buffs = npc.BuffComponent:GetBuffTable():Copy()
+        for index = 0, buffs.Count - 1 do
+            local buff = buffs[index]
+            if State.IsOwnBuff(buff, target, caster, templateId) and buff.Id ~= excludedId then return buff end
+        end
+    end
+
+    function State.CountOwnStacks(proxy, target, caster)
+        local npc = proxy.Level:GetActor(target)
+        if not npc then return 0 end
+        local count = 0
+        local buffs = npc.BuffComponent:GetBuffTable():Copy()
+        for index = 0, buffs.Count - 1 do
+            local buff = buffs[index]
+            if State.OwnsCounter(proxy, target, caster, buff) and not buff.IsEnd then count = count + 1 end
+        end
+        return count
+    end
+
+    XCharR5Bianka2.XAnbiMarkState = State
+end
+--endregion
+
+--------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local WHIP_DANCE_TOTAL_COST_KEY = 10599987
+local WHIP_DANCE_STATE_KEY = 10599988
+local MULTI_INTERACT_TAGS = { EGameplayTag.Missile_Parry_Trigger_MultiInteract }
+local MULTI_PARRY_ACTION = 1059043
+
+--------------------------------------------------------------------生命周期--------------------------------------------------------------------
+---@param isGainControl boolean
+function XCharR5Bianka2:ScriptInit(isGainControl)
+    self._isRestoringControl = true
+    self._needsControlRestore = true
+    self._curActionId = 0
+    -- 字典先于父类就绪；同一实例反复重获控制不重复累加技能组前缀。
+    if not self._actions then
+        self:InitCharacterConfig()
+    end
+    self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, WHIP_DANCE_TOTAL_COST_KEY)
+    local found, totalCost = self._proxy:TryGetBBFloat(XVarDomain.Npc, self._uuid, WHIP_DANCE_TOTAL_COST_KEY)
+    self._whipDanceTotalCost = found and totalCost or 0
+    self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, WHIP_DANCE_STATE_KEY)
+    -- 在首帧前保存形态；动作附带的标记可能随后被GainControl清理。
+    self:RecordFormState()
+    Base.ScriptInit(self, isGainControl)
+end
+
+--------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---@param triggerNpcUUID number
+---@param counterNpcUUID number
+---@param triggerTag userdata 被弹刀子弹标签（C#只读列表）
+---@param counterTag userdata 弹刀子弹标签（C#只读列表）
+function XCharR5Bianka2:OnNpcAfterSyncCounterSuccess(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+    Base.OnNpcAfterSyncCounterSuccess(self, triggerNpcUUID, counterNpcUUID, triggerTag, counterTag)
+    if counterNpcUUID ~= self._uuid then
+        return
+    end
+    -- 与1051一致，蓝光多人强弹刀等待同步确认成功后再派生。
+    if self:ContainsGameplayTag(counterTag, EGameplayTag.Missile_Parry_Counter_Heavy)
+        and GameplayTag.CSMatchAnyTag(triggerTag, MULTI_INTERACT_TAGS) then
+        self._proxy:AbortAction(self._uuid, true)
+        self._proxy:CastAction(self._uuid, MULTI_PARRY_ACTION)
+    end
+end
+
+--------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+function XCharR5Bianka2:InitCharacterConfig()
     --- 角色action的Id表
     self._actions = {
 
@@ -23,16 +169,26 @@ function XCharR5Bianka2:Init()
         Attack03 = 150903,
         --普攻
         Attack04 = 150904,
+        --- 普攻三段与旋风循环（闪避续段入口）
+        NormalAttack03 = 1059003,
+        WhirlwindLeft = 1059005,
+        WhirlwindRight = 1059006,
+        --- 常规前闪/后闪
+        DodgeForward = 1059009,
+        DodgeBack = 1059010,
         --电钻见切
-        DrillForeSightSlash = 105908,
+        DrillForeSightSlash = 1059008,
         --- 见切
-        ForeSightSlash = 105911,
+        ForeSightSlash = 1059011,
         --- 乱舞
-        WhipDance = 105912,
+        WhipDance = 1059012,
         --- 乱舞终结
-        WhipDanceEnd = 105913,
+        WhipDanceEnd = 1059013,
         --技能2
-        Skill02 = 150918,
+        Skill21St = 150915,     --- 技能2第一段（上debuff）
+        Skill22Nd = 150918,     --- 技能2第二段（引爆debuff）
+        --- 极限技
+        LimitSkill = 1059031,
     }
 
     --- 效果ID
@@ -61,6 +217,40 @@ function XCharR5Bianka2:Init()
 
         --- 三技能进入cd
         Skill3EnterCd = 10590015,
+
+        --- 二技能切换标记
+        Skill2Change = 10590022,
+
+        --- 二技能cd
+        Skill2Cd= 10590023,
+        --- 三技能ex连段时间
+        Skill3exChange = 10590025,
+
+        --- 技能2叠层debuff
+        Skill2DebuffMark   = 10590027,  -- debuff标记（上给敌人，长duration）
+
+        QteCamera1 = 10592803,
+        QteCamera2 = 10592805,
+
+        DzCameraLeft1 = 10590705,
+        DzCameraLeft2 = 10590706,
+        DzCameraRight1 = 10590707,
+        DzCameraRight2 = 10590708,
+        --- 取消buff
+        FlashCancelBuff = 10590041,
+        --- 删除取消buff
+        DelFlashCancelBuff = 10590042,
+        --- 隐身特效buff
+        FlashHideEffectBuff = 10590038,
+        --- 闪现特效buff1
+        FlashEffectBuff = 10590039,
+        --- 闪现残影特效buff
+        FlashShadowEffectBuff = 10590040,
+        --- 本段旋风资格与闪避后续段窗口，计时由原表Buff负责
+        WhirlwindSustainMark = 10590047,
+        WhirlwindDodgeResumeMark = 10590048,
+        
+
     }
 
     --- 效果移除ID
@@ -75,10 +265,14 @@ function XCharR5Bianka2:Init()
         DarkDodge = 2,
         --- 技能1
         DarkSkill1 = 3,
-        --- 技能2
-        DarkSkill2 = 4,
+        --- 技能2_1
+        DarkSkill2_1 = 4,
+         --- 技能2_2
+        DarkSkill2_2 = 40,
         --- 技能3
         DarkSkill3 = 5,
+        --- 技能3ex
+        DarkSkill3Ex = 50,
         --- 强化普攻
         ExAttack = 6,
         --- 大招
@@ -96,10 +290,9 @@ function XCharR5Bianka2:Init()
 
     --- 子弹模板ID
     self._missileTemplateIds = {
-    }
-
-    --- 子弹发射ID
-    self._missileLaunchIds = {
+        Skill2_1Effect = 10591500,
+        Skill2_1Missile1 = 10591501,
+        Skill2_1Missile2 = 10591502,
     }
 
     -- 技能组ID加前缀
@@ -113,31 +306,51 @@ function XCharR5Bianka2:InitEventCallBackRegister()
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcCalcDamageBefore,self._uuid) --注册伤害前事件
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcChangeDamageBeforeCalc, self._uuid) --注册修改伤害事件
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcSkillActionKeyframeSendEvent, self._uuid) --注册技能事件
+    self._proxy:RegisterNpcEnergyChangeEventByAttrib(self._uuid, ENpcAttrib.CustomEnergyGroup1)
+end
+
+function XCharR5Bianka2:OnNpcEnergyChange(npcUUID, attribId, delta)
+    Base.OnNpcEnergyChange(self, npcUUID, attribId, delta)
+    if self._isRestoringControl or npcUUID ~= self._uuid or attribId ~= ENpcAttrib.CustomEnergyGroup1 or delta >= 0
+        or self._proxy:IsNpcDead(self._uuid) or not self._proxy:CheckBuffByKind(self._uuid, 10590005) then
+        return
+    end
+    -- 按鞭舞形态内每次实际负向变化累计；FC补能等正向变化不抵消已消耗量。
+    self._whipDanceTotalCost = (self._whipDanceTotalCost or 0) - delta
+    self._proxy:SetBBFloat(XVarDomain.Npc, self._uuid, WHIP_DANCE_TOTAL_COST_KEY, self._whipDanceTotalCost)
+end
+
+---@param npcUUID number
+---@param npcPlaceId number
+---@param npcKind number
+---@param isPlayer boolean
+function XCharR5Bianka2:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer)
+    Base.OnNpcDieEvent(self, npcUUID, npcPlaceId, npcKind, isPlayer)
+    if npcUUID == self._uuid then
+        self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, WHIP_DANCE_STATE_KEY, self._magics.NormalStateMark)
+    end
 end
 
 function XCharR5Bianka2:HandleEvent(eventType, eventArgs)
     Base.HandleEvent(self, eventType, eventArgs)
 end
 
-function XCharR5Bianka2:Update(dt)
-    Base.Update(self, dt)
-end
-
 --region 事件
-function XCharR5Bianka2:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical)
-    Base.OnNpcDamageEvent(self, launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical)
-    if targetId ~= self._uuid then
-        return
-    end
-end
+
+
+
 
 function XCharR5Bianka2:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffTableId, buffKinds)
     Base.OnNpcAddBuffEvent(self,casterNpcUUID, npcUUID, buffId, buffTableId, buffKinds)
-    if npcUUID ~= self._uuid then
+    if npcUUID == self._uuid and self._magics and (buffId == self._magics.WhipDanceStateMark or buffId == self._magics.NormalStateMark) then
+        -- 恢复期间也记录真实形态切换，但不重放下方的EX、CD和起手收益。
+        self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, WHIP_DANCE_STATE_KEY, buffId)
+    end
+    if self._isRestoringControl or not self._magics then
         return
     end
-
-    local curFocusTarget = self._proxy:GetNpcFocusTarget(self._uuid)
+     if npcUUID == self._uuid then
+        local curFocusTarget = self._proxy:GetNpcFocusTarget(self._uuid)
 
     if buffId == self._magics.WhipDanceStateMark then
         -- 普攻 替换为 强化普攻
@@ -145,9 +358,10 @@ function XCharR5Bianka2:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffTa
         -- 技能3 替换为 退出鞭舞
         self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroupIds.Exit)
 
-        -- 能量消耗额外伤害
-        self._curEnergy = self._proxy:GetNpcAttribValue(self._uuid, ENpcAttrib.CustomEnergyGroup1)
     end
+
+    -- 二技能追加与引爆统一由敌人印记Buff_10590027处理。
+
 
     if buffId == self._magics.NormalStateMark then
         -- 强化普攻 替换为 普攻
@@ -155,26 +369,57 @@ function XCharR5Bianka2:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffTa
         -- 退出鞭舞 替换为 技能3
         self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroupIds.DarkSkill3)
 
-        self._proxy:ApplyMagic(self._uuid,self._uuid,self._magics.Skill3EnterCd,1)
-        
-        local costEnergy = self._curEnergy - self._proxy:GetNpcAttribValue(self._uuid, ENpcAttrib.CustomEnergyGroup1)
-        if costEnergy >= 100 then
-            self._proxy:ApplyMagic(self._uuid,self._uuid,self._magics.WhipDanceSustainHundredEnergyMark,1)
-            self._proxy:ApplyMagic(self._uuid,self._uuid,self._magics.WhipDanceSustainFiftyEnergyMark,1)
-        elseif costEnergy >= 50 then
-            self._proxy:ApplyMagic(self._uuid,self._uuid,self._magics.WhipDanceSustainFiftyEnergyMark,1)
+        -- 扣能回调已累计实际消耗；仍在退出鞭舞时解锁EX并归零，不能再用能量差重复计数。
+        if self._whipDanceTotalCost >= 100 then
+            self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroupIds.DarkSkill3Ex)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.Skill3exChange, 1)
+            self:RestoreButtonWindow(self._magics.Skill3exChange, ENpcOperationKey.Ball3)
+            self._whipDanceTotalCost = 0
+            self._proxy:SetBBFloat(XVarDomain.Npc, self._uuid, WHIP_DANCE_TOTAL_COST_KEY, 0)
         end
+
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.Skill3EnterCd, 1)
 
     end
     if buffId == self._magics.WhipDanceSustainMark then
         self:CastActionToTarget(self._actions.WhipDance, curFocusTarget, true)
     end
+
+    if buffId == self._magics.Skill2Change then
+        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball2, self._skillGroupIds.DarkSkill2_2)
+        self:RestoreButtonWindow(self._magics.Skill2Change, ENpcOperationKey.Ball2)
+    end
+
+
+    -- if buffId == 10590099 then
+    --     self:ApplyMagicsToSelf({10599900,10599901,10599902,10599903,10599904,10599905,10599906,10599907,10599908,10599909,
+    --     10599910,10599911,10599912,10599913,10599914,10599915,10599916,10599917,10599918,10599919,10599920}, 5)    
+    -- end
+
+    end
 end
 
 function XCharR5Bianka2:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     Base.OnNpcRemoveBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
-    if npcUUID ~= self._uuid then
+    if self._isRestoringControl or not self._magics then
         return
+    end
+
+    if npcUUID == self._uuid then
+    if (buffId == self._magics.Skill2Change) then
+        --2技能第二段切换
+        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball2, self._skillGroupIds.DarkSkill2_1)
+        self._proxy:ClearButtonCountDown(self._uuid, ENpcOperationKey.Ball2)
+        self:ApplyMagicToSelf(self._magics.Skill2Cd, 1)
+    end
+
+    if (buffId == self._magics.Skill3exChange) then
+        --3技能第二段切换
+        self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, self._skillGroupIds.DarkSkill3)
+        self._proxy:ClearButtonCountDown(self._uuid, ENpcOperationKey.Ball3)
+        --self:ApplyMagicToSelf(self._magics.Skill2Cd, 1)
+    end
+
     end
 end
 
@@ -184,9 +429,36 @@ function XCharR5Bianka2:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId
         return
     end
 
-    if self.ComboCd == 11 and SkillId == 105904 then
-        self._proxy:ApplyMagic(self._uuid,self._uuid,self._magics.ComboCdMark,1)
+    -- 与光比一样，只在已有连段资格时允许闪避续段；不记录左右段号。
+    local isDodge = SkillId == self._actions.DodgeForward or SkillId == self._actions.DodgeBack
+    if isDodge then
+        if self:HasBuffOnSelf(self._magics.WhirlwindSustainMark)
+            or self:HasBuffOnSelf(self._magics.WhirlwindDodgeResumeMark) then
+            self:ApplyMagicToSelf(self._magics.WhirlwindDodgeResumeMark, 1)
+        end
+        -- 转移资格后仅保留1.8秒续段窗口，不能靠旧资格重新开启已过期窗口。
+        self._proxy:RemoveBuff(self._uuid, self._magics.WhirlwindSustainMark)
+        -- 闪避不继承上一段的精确点按窗口；接回旋风后由新动作帧事件重新开放。
+        self._proxy:RemoveBuff(self._uuid, 10590001)
+    else
+        -- 首次接回旋风即消费闪避资格；普通动作/技能不会一直保留续段入口。
+        self._proxy:RemoveBuff(self._uuid, self._magics.WhirlwindDodgeResumeMark)
+        if SkillId ~= self._actions.NormalAttack03
+            and SkillId ~= self._actions.WhirlwindLeft
+            and SkillId ~= self._actions.WhirlwindRight then
+            self._proxy:RemoveBuff(self._uuid, self._magics.WhirlwindSustainMark)
+        end
     end
+
+    if (self._proxy:CheckBuffByKind(self._uuid, self._magics.FlashCancelBuff)) then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.DelFlashCancelBuff)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.FlashEffectBuff)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.FlashShadowEffectBuff)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.FlashHideEffectBuff)
+    end
+
+
+
 end
 
 function XCharR5Bianka2:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
@@ -197,19 +469,18 @@ function XCharR5Bianka2:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
     -- 记录当前actionId
     self._curActionId = skillId
 
-
-    --2技能减cd
-    if skillId == 105918 then 
-        self.ComboCd = self.ComboCd + 1
+    -- 极限技成功启动后，消耗该角色本次使用资格，与光比保持一致。
+    if skillId == self._actions.LimitSkill then
+        self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
     end
 
-    if skillId == 105903 and self.ComboCd == 1 then 
-        self.ComboCd = self.ComboCd + 10
-    end
-
-    if skillId ~= 105918 and skillId ~= 105903 then
-        self.ComboCd = 0
-    end
+    --技能2第一段命中后给敌人上debuff
+    --if skillId == self._actions.Skill21St then
+       -- local _, targetId = self._proxy:GetLockTarget()
+       -- if targetId and targetId ~= 0 then
+            --self:ApplyMagicToTarget(targetId, self._magics.Skill2DebuffMark, 1)
+        --end
+    --
 
 end
 
@@ -222,6 +493,9 @@ function XCharR5Bianka2:OnNpcExitActionEvent(skillId, launcherId, targetId, targ
 
     -- 取消记录当前actionId
     self._curActionId = 0
+    if skillId == 1059019 or skillId == self._actions.LimitSkill then
+        self:RestoreActionPresentation()
+    end
 end
 
 function XCharR5Bianka2:OnNpcDodge(SourceUUID, AttackerUUID, Type, MissileTemplateId)
@@ -258,11 +532,120 @@ function XCharR5Bianka2:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, s
             self:CastActionToTarget(self._actions.WhipDanceEnd, curFocusTarget, true)
         end
     end
+
+    if eventName == "Chujue" then
+        self:CastActionToTarget(1059030, curFocusTarget, true)
+    end
+
+    if eventName == "openUi" then -- 大招裁剪
+        self._proxy:SetNpcDither(self._uuid, true)
+    end
+    if eventName == "closeUi" then -- 大招裁剪
+        self._proxy:SetNpcDither(self._uuid, false)
+    end
+
+    if eventName == "QteCamera" then 
+        -- local locktaregetid, npcid = self._proxy:GetLockTarget() --转换新索敌目标为npcuuid
+        -- if npcid == 0 and locktaregetid == 0 then
+        --     return
+        -- end
+        -- local targertangle, cameraAngle = self._proxy:GetCameraPosInfo(self._uuid, npcid)
+        --     ----XLog.Warning("角度" .. cameraAngle)
+        -- if cameraAngle <= 180 then
+        --     self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.QteCamera1)
+        -- else
+        --     self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.QteCamera2)
+        -- end
+    end
+
+    if eventName == "DzCamera" then 
+        local locktaregetid, npcid = self._proxy:GetLockTarget() --转换新索敌目标为npcuuid
+        if npcid == 0 and locktaregetid == 0 then
+            return
+        end
+        local targertangle, cameraAngle = self._proxy:GetCameraPosInfo(self._uuid, npcid)
+            ----XLog.Warning("角度" .. cameraAngle)
+        if cameraAngle <= 180 then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.DzCameraLeft1)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.DzCameraLeft2)
+        else
+            self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.DzCameraRight1)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, self._magics.DzCameraRight2)
+        end
+    end
+
+    -- 分身鞭舞改走10591801子弹链；NPC与生命周期由Buff_10590043处理。
+
+
+
+
+    if eventName == "UltSkillUiOff" then
+        self:ControlUltSkillUI(0)
+    end
+        --极限技UI开
+    if eventName == "UltSkillUiOn" then
+        self:ControlUltSkillUI(1)
+    end
+
+
 end
 
-function XCharR5Bianka2:BeforeDamageCalc(eventArgs)
-    Base.BeforeDamageCalc(self,eventArgs)
+function XCharR5Bianka2:ChangeDamageBeforeCalc(eventArgs)
+    Base.ChangeDamageBeforeCalc(self, eventArgs)
 end
+
+function XCharR5Bianka2:ControlUltSkillUI(SwitchType)    --大招控制UI隐藏
+    if self._uuid ~= self._localNpc then
+        return
+    end
+    if SwitchType == 0 then
+        self._proxy:SetNpcUiState(EFightUiType.CommonJoystick,self._localNpc,3)            --隐藏摇杆
+        self._proxy:SetNpcUiState(EFightUiType.CommonControl,self._localNpc,3)         --隐藏右侧面板
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball4,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,false)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._localNpc,3)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._localNpc,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._localNpc,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._localNpc,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._localNpc,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._localNpc,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._localNpc,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._localNpc,3)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._localNpc,3) 
+
+    elseif SwitchType == 1 then
+        self._proxy:SetNpcUiState(EFightUiType.CommonJoystick,self._localNpc,1)            --隐藏摇杆
+        self._proxy:SetNpcUiState(EFightUiType.CommonControl,self._localNpc,1)         --隐藏右侧面板
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball4,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,true)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._localNpc,1)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._localNpc,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._localNpc,1)
+    end
+end
+
 
 
 --endregion
@@ -293,6 +676,14 @@ end
 --- @param level number @效果等级
 function XCharR5Bianka2:ApplyMagicToSelf(magic, level)
     self:ApplyMagic(self._uuid, self._uuid, magic, level)
+end
+
+--- 对目标施加一个效果
+--- @param targetId number @目标UUID
+--- @param magic number @效果ID
+--- @param level number @效果等级
+function XCharR5Bianka2:ApplyMagicToTarget(targetId, magic, level)
+    self:ApplyMagic(self._uuid, targetId, magic, level)
 end
 
 --- 自己对自己施加一个数组的效果
@@ -354,22 +745,113 @@ function XCharR5Bianka2:CastActionToTarget(actionId, target, isAbort)
 end
 --endregion
 
---region 工具函数
---- 输出带有比安卡前缀标识的调试日志
-function XCharR5Bianka2:LogDebug(text)
-    XLog.Debug("[Relink比安卡]: " .. tostring(text))
+--------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
+---@param dt number
+function XCharR5Bianka2:Update(dt)
+    if self._needsControlRestore then
+        self:RestoreControlState()
+        self._needsControlRestore = false
+        self._isRestoringControl = false
+    end
+    Base.Update(self, dt)
 end
 
---- 输出带有比安卡前缀标识的报错日志
-function XCharR5Bianka2:LogError(text)
-    XLog.Error("[Relink比安卡]: " .. tostring(text))
+function XCharR5Bianka2:CancelControl()
+    self:RecordFormState()
+    self._isRestoringControl = true
+    Base.CancelControl(self)
 end
 
---- 输出带有比安卡前缀标识的警告日志
-function XCharR5Bianka2:LogWarning(text)
-    XLog.Warning("[Relink比安卡]: " .. tostring(text))
+--------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---@param buffId number
+---@param operationKey number
+function XCharR5Bianka2:RestoreButtonWindow(buffId, operationKey)
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    local buffs = npc.BuffComponent:GetBuffTable():Copy()
+    for index = 0, buffs.Count - 1 do
+        local buff = buffs[index]
+        if buff and not buff.IsEnd and buff.Template.Id == buffId then
+            self._proxy:StartButtonCountDown(self._uuid, operationKey, math.max(0, buff.Duration - buff.ElapsedTime - 0.05))
+            return
+        end
+    end
+    self._proxy:ClearButtonCountDown(self._uuid, operationKey)
 end
---endregion
+
+---@return number 当前形态标记的配置ID
+function XCharR5Bianka2:RecordFormState()
+    local proxy = self._proxy
+    local magics = self._magics
+    local found, savedMark = proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, WHIP_DANCE_STATE_KEY)
+    local formMark = magics.NormalStateMark
+    if not proxy:IsNpcDead(self._uuid) then
+        if proxy:CheckBuffByKind(self._uuid, magics.WhipDanceStateMark) then
+            formMark = magics.WhipDanceStateMark
+        elseif proxy:CheckBuffByKind(self._uuid, magics.NormalStateMark) then
+            formMark = magics.NormalStateMark
+        elseif found and savedMark == magics.WhipDanceStateMark then
+            formMark = magics.WhipDanceStateMark
+        end
+    end
+    -- 没有旧同步记录且两个标记都缺失时回常态，不能留下所有技能均不可用的空形态。
+    proxy:SetBBInt(XVarDomain.Npc, self._uuid, WHIP_DANCE_STATE_KEY, formMark)
+    return formMark
+end
+
+function XCharR5Bianka2:RestoreControlState()
+    local proxy = self._proxy
+    local groups = self._skillGroupIds
+    local formMark = self:RecordFormState()
+    if not proxy:IsNpcDead(self._uuid) and not proxy:CheckBuffByKind(self._uuid, formMark) then
+        -- 首帧在恢复保护内补回标记；无动作上下文，后续GainControl不会再按动作附带Buff清掉它。
+        proxy:ApplyMagic(self._uuid, self._uuid, formMark, 1, 0, 1)
+    end
+    proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Dodge, groups.DarkDodge)
+    proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball1, groups.DarkSkill1)
+    --proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball4, groups.DarkUltra)
+    if proxy:CheckBuffByKind(self._uuid, self._magics.WhipDanceStateMark) then
+        proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, groups.ExAttack)
+        proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, groups.Exit)
+        proxy:ClearButtonCountDown(self._uuid, ENpcOperationKey.Ball3)
+    else
+        proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, groups.DarkAttack)
+        if proxy:CheckBuffByKind(self._uuid, self._magics.Skill3exChange) then
+            proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, groups.DarkSkill3Ex)
+        else
+            proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball3, groups.DarkSkill3)
+        end
+        self:RestoreButtonWindow(self._magics.Skill3exChange, ENpcOperationKey.Ball3)
+    end
+    if proxy:CheckBuffByKind(self._uuid, self._magics.Skill2Change) then
+        proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball2, groups.DarkSkill2_2)
+    else
+        proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Ball2, groups.DarkSkill2_1)
+    end
+    self:RestoreButtonWindow(self._magics.Skill2Change, ENpcOperationKey.Ball2)
+    local found, actionId = proxy:TryGetCurrentAction(self._uuid)
+    self._curActionId = found and actionId or 0
+    self:RestoreActionPresentation()
+end
+
+function XCharR5Bianka2:RestoreActionPresentation()
+    local found, actionId = self._proxy:TryGetCurrentAction(self._uuid)
+    local hasTime, elapsedTime = self._proxy:TryGetNpcCurrentActionElapsedTime(self._uuid)
+    local isCinematicAction = found and hasTime and (actionId == 1059019 or actionId == self._actions.LimitSkill)
+    -- 只补当前时间轴的显示状态，不重新施放动作或发放起手收益。
+    self._proxy:SetNpcDither(self._uuid, not isCinematicAction or elapsedTime >= 2.6)
+    if self._uuid ~= self._localNpc then
+        return
+    end
+    local context = self._proxy:GetFullChainContext()
+    if self._isFullChainUiHidden or context and (context.CurFullChainState == 2 or context.CurFullChainState == 3) then
+        return
+    end
+    if isCinematicAction and elapsedTime < 4 then
+        self:ControlUltSkillUI(0)
+    else
+        self:ControlUltSkillUI(1)
+    end
+end
 
 --region 重写
 function XCharR5Bianka2:OnEnterJumpWeaponHide()

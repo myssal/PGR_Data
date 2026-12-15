@@ -67,14 +67,10 @@ function XUiGridDyeMerge:RefreshOnStagePass(uid)
 
 end
 
---- 播放方块骨骼动画：初始化阶段直接 Loop，运行时先 Enable 再 Loop
+--- 播放方块骨骼动画：先 Enable 再 Loop（进关初始激活也要播 Enable）
 function XUiGridDyeMerge:_PlayObjectSpine(iconTop)
     if not self.RImgObjectSpine or not iconTop then return end
-    if self._Control.GamingControl:IsInitPhase() then
-        self.RImgObjectSpine:PlaySpineAnimation(iconTop .. "Loop")
-    else
-        self.RImgObjectSpine:PlaySpineAnimation(iconTop .. "Enable", iconTop .. "Loop")
-    end
+    self.RImgObjectSpine:PlaySpineAnimation(iconTop .. "Enable", iconTop .. "Loop")
 end
 
 --- 清空骨骼动画状态（切换到 Empty），用于节点隐藏或回收时避免残留画面

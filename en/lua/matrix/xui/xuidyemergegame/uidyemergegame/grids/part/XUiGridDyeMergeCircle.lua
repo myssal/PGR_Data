@@ -4,7 +4,14 @@
 local XUiGridDyeMergeCircle = XClass(XUiNode, "XUiGridDyeMergeCircle")
 
 function XUiGridDyeMergeCircle:OnStart()
-    self._RecycleCb = function()
+    self._RecycleCb = function(isFinished)
+        if isFinished == false then
+            local board = self.Parent.Parent
+            if board and board.OnCircleRecycled then
+                board:OnCircleRecycled(self)
+            end
+            return
+        end
         self:_ReturnToPool()
     end
 end

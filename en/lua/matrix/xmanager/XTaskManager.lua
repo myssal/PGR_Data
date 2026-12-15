@@ -3314,16 +3314,16 @@ XTaskManagerCreator = function()
     function XTaskManager.SaveNewPlayerHint(key, value)
         if XPlayer.Id then
             key = string.format("%s_%s", tostring(XPlayer.Id), key)
-            CS.UnityEngine.PlayerPrefs.SetInt(key, value)
-            CS.UnityEngine.PlayerPrefs.Save()
+            HaruPlayerPrefs.SetInt(key, value)
+            HaruPlayerPrefs.Save()
         end
     end
 
     function XTaskManager.GetNewPlayerHint(key, defaultValue)
         if XPlayer.Id then
             key = string.format("%s_%s", tostring(XPlayer.Id), key)
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                local newPlayerHint = CS.UnityEngine.PlayerPrefs.GetInt(key)
+            if HaruPlayerPrefs.HasKey(key) then
+                local newPlayerHint = HaruPlayerPrefs.GetInt(key)
                 return (newPlayerHint == nil or newPlayerHint == 0) and defaultValue or newPlayerHint
             end
         end

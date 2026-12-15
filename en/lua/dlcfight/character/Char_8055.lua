@@ -4,10 +4,10 @@ local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 local RelinkStateMachine = require("Tools/StateMachine/RelinkStateMachine")
 
----首席指挥官角色脚本
+---棣栧腑鎸囨尌瀹樿鑹茶剼鏈?
 ---@class XChar8055 : XFightBase
 local XChar8055 = XDlcScriptManager.RegCharScript(8055, "XChar8055", Base)
---region 函数: 脚本生命周期
+--region 鍑芥暟: 鑴氭湰鐢熷懡鍛ㄦ湡
 
 function XChar8055:Init()
     Base.Init(self)
@@ -19,7 +19,7 @@ end
 function XChar8055:InitEventCallBackRegister()
     Base.InitEventCallBackRegister(self)
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcCounterSuccess,self._uuid) --注册反击
-    self._proxy:RegisterEvent(EWorldEvent.NpcCastActionBefore) --注册技能释放事件
+    self._proxy:RegisterEvent(EWorldEvent.NpcCastActionBefore) --娉ㄥ唽鎶€鑳介噴鏀句簨浠?
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)
     self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)
     self._proxy:RegisterEvent(EWorldEvent.NpcDamage)
@@ -34,12 +34,12 @@ function XChar8055:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.NpcWrestleReversal)
     self._proxy:RegisterEvent(EWorldEvent.NpcDodge)
 
-    -- 指定目标事件绑定
+    -- 鎸囧畾鐩爣浜嬩欢缁戝畾
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcCalcDamageBefore, self._uuid)
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcBeforeTriggerCounter, self._uuid)
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcAfterTriggerCounter, self._uuid)
 
-    -- 注册自定义lua事件
+    -- 娉ㄥ唽鑷畾涔塴ua浜嬩欢
     self._proxy:RegisterLuaEvent(EFightLuaEvent.RelinkSetAIActivate)
 end
 
@@ -49,14 +49,14 @@ end
 
 function XChar8055:Update(dt)
     Base.Update(self, dt)
-    --更新角力时间
+    --鏇存柊瑙掑姏鏃堕棿
     if  self.Attack == true then
         self.Attack = false
-        self._proxy:AddTimerTask(8, function()--延迟0.6秒后，释放影牌技能
+        self._proxy:AddTimerTask(8, function()--寤惰繜0.6绉掑悗锛岄噴鏀惧奖鐗屾妧鑳?
             self._proxy:AbortAction(self._uuid, true)
             self._proxy:CastActionToTarget(self._uuid,805407,33)
         end)
-        self._proxy:AddTimerTask(11, function()--延迟0.6秒后，释放影牌技能
+        self._proxy:AddTimerTask(11, function()--寤惰繜0.6绉掑悗锛岄噴鏀惧奖鐗屾妧鑳?
             self._proxy:AbortAction(self._uuid, true)
             self._proxy:CastActionToTarget(self._uuid,805408,33)
             self.Attack = true
@@ -71,8 +71,8 @@ end
 
 function XChar8055:OnNpcBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, triggerTag, counterTag, triggerMissileTemplateId, triggerMissileUUID, contextId)
     Base.OnNpcBeforeTriggerCounter(self, triggerNpcUUID, counterNpcUUID, triggerTag, counterTag, triggerMissileTemplateId, triggerMissileUUID, contextId)
-    -- 非技能目标不能弹刀
-    XLog.Warning("打印")
+    -- 闈炴妧鑳界洰鏍囦笉鑳藉脊鍒€
+    XLog.Warning("鎵撳嵃")
     self._proxy:AbortAction(self._uuid, true)
     self._proxy:CastActionToTarget(self._uuid,805409,33)
 end

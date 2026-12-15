@@ -49,7 +49,7 @@ function XQuestPlayAnimationAction:OnResume()
 end
 
 function XQuestPlayAnimationAction:GetActionType()
-    return XMVCA.XBigWorldQuest.ActionType.PlayAnimation
+    return XQuestBaseAction.ActionType.PlayAnimation
 end
 
 return XQuestPlayAnimationAction

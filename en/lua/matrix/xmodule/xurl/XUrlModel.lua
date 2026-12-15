@@ -7,6 +7,9 @@ local TableMap = {
 
 function XUrlModel:OnInit()
     self._ConfigUtil:InitConfigByTableKey('UrlSkip', TableMap, XConfigUtil.CacheType.Normal)
+    self._UrlExtendParams = table.empty
+
+    self._ServerCfgs = table.empty
 end
 
 function XUrlModel:ClearPrivate()
@@ -14,53 +17,78 @@ function XUrlModel:ClearPrivate()
 end
 
 function XUrlModel:ResetAll()
-    self._UrlExtendParams = nil
+    self._UrlExtendParams = table.empty
+
+    self._ServerCfgs = table.empty
 end
 
 ---@param self XUrlModel
 ---@param cfg XTableUrlConfig
 local InitExtendParamsById = function(self, cfg)
-    if cfg and not XTool.IsTableEmpty(cfg.ExtendParams) then
-        if self._UrlExtendParams == nil then
-            self._UrlExtendParams = {}
-        end
+    if not cfg or XTool.IsTableEmpty(cfg.ExtendParams) then
+        return
+    end
 
-        if self._UrlExtendParams[cfg.Id] == nil then
-            self._UrlExtendParams[cfg.Id] = {}
+    -- 本代已解析过就不再重复解析
+    if self._UrlExtendParams[cfg.Id] ~= nil then
+        return
+    end
 
-            for i, param in pairs(cfg.ExtendParams) do
-                -- 把参数以‘=’划分，左边为key，右边为value
-                local strs = string.Split(param, '=')
-                if #strs >=2 then
-                    self._UrlExtendParams[cfg.Id][strs[1]] = strs[2]
-                end
-            end
+    if self._UrlExtendParams == table.empty then
+        self._UrlExtendParams = {}
+    end
+
+    local params = {}
+    for _, param in pairs(cfg.ExtendParams) do
+        -- 把参数以‘=’划分，左边为key，右边为value
+        local strs = string.Split(param, '=')
+        if #strs >= 2 then
+            params[strs[1]] = strs[2]
         end
     end
-end
 
+    self._UrlExtendParams[cfg.Id] = params
+end
 
 ---@return XTableUrlConfig
 function XUrlModel:GetUrlConfigById(id)
-    local cfgs = self._ConfigUtil:GetByTableKey(TableMap.UrlConfig)
+    local cfg = self:_GetRealUrlCfgById(id)
 
-    if not XTool.IsTableEmpty(cfgs) then
-        InitExtendParamsById(self, cfgs[id])
-        return cfgs[id]
+    if not XTool.IsTableEmpty(cfg) then
+        InitExtendParamsById(self, cfg)
     end
+
+    return cfg
 end
 
 function XUrlModel:GetUrlExtendParams(urlId, key)
-    -- 如果为空则尝试触发一次初始化
-    if XTool.IsTableEmpty(self._UrlExtendParams) or XTool.IsTableEmpty(self._UrlExtendParams[urlId]) then
-        self:GetUrlConfigById(urlId)
-    end
+    self:GetUrlConfigById(urlId)
 
-    if not XTool.IsTableEmpty(self._UrlExtendParams) and not XTool.IsTableEmpty(self._UrlExtendParams[urlId]) then
-        return self._UrlExtendParams[urlId][key]
+    local params = self._UrlExtendParams[urlId]
+
+    if not XTool.IsTableEmpty(params) then
+        return params[key]
     end
 end
 
+function XUrlModel:OnUpdateServerCfgs(cfgs)
+    cfgs = cfgs or table.empty
 
+    -- 服务端保证全量下发：每次通知都是完整快照，派生缓存直接作废，读取时再惰性重建
+    self._ServerCfgs = cfgs
+    self._UrlExtendParams = table.empty
+end
+
+function XUrlModel:_GetRealUrlCfgById(id)
+    -- 优先从服务端中找
+    local cfg = self._ServerCfgs[id]
+
+    if not XTool.IsTableEmpty(cfg) then
+        return cfg
+    end
+
+    -- 再读本地配置
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableMap.UrlConfig, id)
+end
 
 return XUrlModel

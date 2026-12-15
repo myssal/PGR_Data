@@ -20,6 +20,8 @@ local TableNormal = {
     CharacterVoiceContentMap = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
     CharacterVoiceRange = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
     CharacterVoice = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
+    CharacterSameTeamVoice = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
+    CharacterSameTeamVoiceGroup = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
 
     CharacterActionRange = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
     CharacterAction = { DirPath = XConfigUtil.DirectoryType.Client, Identifier = "Id", ReadFunc = XConfigUtil.ReadType.Int },
@@ -81,6 +83,8 @@ function XFavorabilityModel:OnInit()
     self._CharacterInformationUnlockLv=nil
     self._CharacterStoryList = nil
     self._CharacterStoryDict = nil
+    self._CharacterStoryStageIdDict = nil
+    self._FavorStoryLevelIdDict = nil
     self._CharacterRumors=nil
     self._CharacterRumorsPriority=nil
     self._CharacterTrustExp=nil
@@ -126,7 +130,8 @@ function XFavorabilityModel:OnInit()
     self._LastPlaySkillCvTime = 0
     
     self._PlayingCvId = nil
-    self._PlayingCvInfo = nil
+    self._PlayingCvAudioInfoId = nil
+    self._SameTeamVoiceTriggerTime = {}
     self._DontStopCvContent=nil
 end
 
@@ -150,6 +155,8 @@ function XFavorabilityModel:ResetAll()
     self._CharacterInformationUnlockLv = nil
     self._CharacterStoryList = nil
     self._CharacterStoryDict = nil
+    self._CharacterStoryStageIdDict = nil
+    self._FavorStoryLevelIdDict = nil
     self._CharacterRumors = nil
     self._CharacterRumorsPriority = nil
     self._CharacterTrustExp = nil
@@ -182,7 +189,8 @@ function XFavorabilityModel:ResetAll()
     self._LastPlaySkillCvTime = 0
 
     self._PlayingCvId = nil
-    self._PlayingCvInfo = nil
+    self._PlayingCvAudioInfoId = nil
+    self._SameTeamVoiceTriggerTime = {}
     
     self._ConfigUtil:Clear(TABLE_LIKE_BASEDATA)
 
@@ -438,11 +446,64 @@ function XFavorabilityModel:GetCharacterStory()
     return self._CharacterStoryList
 end
 
+--判断当前大世界Level是否为好感剧情关卡（LevelId通过BigWorldStageLevel映射反查是否命中好感剧情配置的StageId）
+function XFavorabilityModel:IsFavorStoryLevelId(levelId)
+    if not XTool.IsNumberValid(levelId) then
+        return false
+    end
+
+    -- 首次使用时才构建LevelId反查缓存，后续Esc/结算等入口直接查询
+    if not self._FavorStoryLevelIdDict then
+        self:_CheckStoryDataInit()
+        self._FavorStoryLevelIdDict = {}
+        for _, storys in pairs(self._CharacterStoryDict) do
+            for _, cfg in pairs(storys) do
+                if XTool.IsNumberValid(cfg.StageId) then
+                    local stageLevelConfig = XMVCA.XBigWorldGamePlay:GetStageLevelConfig(cfg.StageId, true)
+                    if stageLevelConfig then
+                        for _, mappedLevelId in pairs(stageLevelConfig.LevelIds) do
+                            self._FavorStoryLevelIdDict[mappedLevelId] = true
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return self._FavorStoryLevelIdDict[levelId] == true
+end
+
+--好感剧情关卡是否解锁：大世界Stage与传统Stage分别走各自的解锁逻辑
+function XFavorabilityModel:IsStageUnlock(stageId)
+    if XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) then
+        return XMVCA.XBigWorldGamePlay:IsStageUnlocked(stageId)
+    end
+    return XMVCA.XFuben:CheckStageIsUnlock(stageId)
+end
+
+--好感剧情关卡是否通关：大世界Stage与传统Stage分别走各自的通关逻辑
+function XFavorabilityModel:IsStagePass(stageId)
+    if XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) then
+        return XMVCA.XBigWorldGamePlay:IsStagePassed(stageId)
+    end
+    return XMVCA.XFuben:CheckStageIsPass(stageId)
+end
+
+--通过StageId获取对应的好感剧情配置（CharacterStory.tab）
+function XFavorabilityModel:GetCharacterStoryByStageId(stageId)
+    if not XTool.IsNumberValid(stageId) then
+        return nil
+    end
+    self:_CheckStoryDataInit()
+    return self._CharacterStoryStageIdDict[stageId]
+end
+
 function XFavorabilityModel:_CheckStoryDataInit()
     if XTool.IsTableEmpty(self._CharacterStoryDict) or XTool.IsTableEmpty(self._CharacterStoryList) then
         --初始化归类
         self._CharacterStoryDict={}
         self._CharacterStoryList={}
+        self._CharacterStoryStageIdDict={}
         local tab = self:GetCharacterStoryCfgs()
         for i, v in pairs(tab) do
             if self._CharacterStoryList[v.CharacterId] == nil then
@@ -455,6 +516,10 @@ function XFavorabilityModel:_CheckStoryDataInit()
                 self._CharacterStoryDict[v.CharacterId] = {}
             end
             self._CharacterStoryDict[v.CharacterId][v.Id] = v
+
+            if XTool.IsNumberValid(v.StageId) then
+                self._CharacterStoryStageIdDict[v.StageId] = v
+            end
         end
 
         --排序
@@ -493,7 +558,7 @@ function XFavorabilityModel:IsStorySatisfyUnlock(characterId, Id)
 
     if XTool.IsNumberValid(cfg.StageId) then
         -- 如果配置了关卡，那么忽略其他配置约束，仅判断关卡是否解锁
-        return XMVCA.XFuben:CheckStageIsUnlock(cfg.StageId)
+        return self:IsStageUnlock(cfg.StageId)
     else
         -- 如果直接配置剧情Id，那么需要玩家拥有角色，且角色好感度满足配置约束
         local characterData = XMVCA.XCharacter:GetCharacter(characterId)
@@ -522,7 +587,7 @@ function XFavorabilityModel:IsStorySatisfyPass(characterId, Id)
 
     if XTool.IsNumberValid(cfg.StageId) then
         -- 如果配置了关卡，那么忽略其他配置约束，仅判断关卡是否通关
-        return XMVCA.XFuben:CheckStageIsPass(cfg.StageId)
+        return self:IsStagePass(cfg.StageId)
     else
         -- 如果直接配置剧情Id，那么需要玩家拥有角色，且角色好感度满足配置约束
         local characterData = XMVCA.XCharacter:GetCharacter(characterId)
@@ -930,6 +995,16 @@ function XFavorabilityModel:GetCharacterVoiceRangeById(characterId)
     else
         XLog.Error('CharacterVoiceRange表找不到Id为 '..tostring(characterId)..' 的数据')
     end
+end
+
+---@return XTableCharacterSameTeamVoice
+function XFavorabilityModel:GetCharacterSameTeamVoiceById(id)
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableNormal.CharacterSameTeamVoice, id, true)
+end
+
+---@return XTableCharacterSameTeamVoiceGroup
+function XFavorabilityModel:GetCharacterSameTeamVoiceGroupById(id)
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableNormal.CharacterSameTeamVoiceGroup, id)
 end
 
 --- CharacterAction

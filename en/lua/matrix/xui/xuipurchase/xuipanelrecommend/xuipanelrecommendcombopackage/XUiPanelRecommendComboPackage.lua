@@ -48,7 +48,7 @@ function XUiPanelRecommendComboPackage:SetData(data, skipFunc, buyFinished)
     -- 跳转其实是通过BtnBuy，而不是BtnHelp，目前的BtnHelp是无反应的
     -- 埋点：注入详情计时回调（序=按钮位序 1..4）
     -- 宿主无 TrackHelper 时传 nil（grid 侧 SetTrackInfo 接收方对回调已判空）
-    local trackReportFunc = self.TrackHelper and self.TrackHelper:GetReportFunc()
+    local trackReportFunc = self.RootUi.TrackHelper and self.RootUi.TrackHelper:GetReportFunc()
     ---@type XUiPanelRecommendComboPackageGrid
     self._BtnGiftBuy1 = XUiPanelRecommendComboPackageGrid.New(self.BtnGiftBuy1, self, self.BuyFinished, self.SkipFunc)
     self._BtnGiftBuy1:SetTrackInfo(trackReportFunc, 1)

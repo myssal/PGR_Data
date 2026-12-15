@@ -1,9 +1,7 @@
 local XUiPanelAsset = require("XUi/XUiCommon/XUiPanelAsset")
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
-local XUiFubenBossSingleRankMyBossRank = require(
-    "XUi/XUiFubenBossSingle/XUiFubenBossSingleRank/XUiFubenBossSingleRankMyBossRank")
-local XUiFubenBossSingleRankGridBossRank = require(
-    "XUi/XUiFubenBossSingle/XUiFubenBossSingleRank/XUiFubenBossSingleRankGridBossRank")
+local XUiFubenBossSingleRankMyBossRank = require("XUi/XUiFubenBossSingle/XUiFubenBossSingleRank/XUiFubenBossSingleRankMyBossRank")
+local XUiFubenBossSingleRankGridBossRank = require("XUi/XUiFubenBossSingle/XUiFubenBossSingleRank/XUiFubenBossSingleRankGridBossRank")
 local XUiButton = require("XUi/XUiCommon/XUiButton")
 
 ---@class XUiFubenBossSingleRank : XLuaUi
@@ -197,12 +195,12 @@ function XUiFubenBossSingleRank:_InitUi()
     self.GridBossRank.gameObject:SetActiveEx(false)
 
     XUiPanelAsset.New(self, self.PanelAsset, XDataCenter.ItemManager.ItemId.FreeGem,
-        XDataCenter.ItemManager.ItemId.ActionPoint, XDataCenter.ItemManager.ItemId.Coin)
+            XDataCenter.ItemManager.ItemId.ActionPoint, XDataCenter.ItemManager.ItemId.Coin)
 end
 
 function XUiFubenBossSingleRank:_InitDynamicTable()
     local levelType = self._BossSingleData:GetBossSingleLevelType()
-    
+
     self._DynamicTable = XDynamicTableNormal.New(self.BossRankList)
     self._DynamicTable:SetDelegate(self)
     self._DynamicTable:SetProxy(XUiFubenBossSingleRankGridBossRank, self, levelType)

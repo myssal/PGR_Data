@@ -15,8 +15,6 @@
 	require("XUi/XUiBag/XUiGridSelectReplicatedGift") --XUiGridSelectReplicatedGift,
 	require("XUi/XUiBuyAsset/XUiBattery") --XUiBattery,
 	require("XUi/XUiCharacter/XUiGridCharacter") --XUiGridCharacter,
-	require("XUi/XUiCharacterDetail/XUiPanelDetailEquipItem") --XUiPanelDetailEquipItem,
-	require("XUi/XUiCharacterDetail/XUiPanelDetailTeamItem") --XUiPanelDetailTeamItem,
 	require("XUi/XUiChatServe/ChatModel/XUiBtnTitleItem") --XUiBtnTitleItem,
 	require("XUi/XUiChatServe/XUiPanelChatPools") --XUiPanelChatPools,
 	require("XUi/XUiCommon/XUiBaseComponent") --XUiBaseComponent,

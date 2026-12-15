@@ -103,6 +103,8 @@ function XUiActivityBriefBase:OnDisable()
 end
 
 function XUiActivityBriefBase:OnDestroy()
+    -- 红点事件绑定在按钮 GameObject 上，销毁前必须注销，遗留则主界面 OnEnable 自动释放时刷"红点检测节点已被销毁"
+    self.UiActivityBriefRefreshButton:OnDestroy()
     self:RemoveBgmSpineSync()
 end
 

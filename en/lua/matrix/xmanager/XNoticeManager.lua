@@ -1,4 +1,5 @@
 local tableInsert = table.insert
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
 XNoticeManagerCreator = function()
     local Json = require("XCommon/Json")
@@ -12,13 +13,28 @@ XNoticeManagerCreator = function()
     local NowPicNotice = nil
     local NowPcNotice = {}
 
+    -- IsPageRead 控制公告页面蓝点；IsHandled 控制主界面临时入口，使用服务端及旧本地已读记录初始化
     local InGameNoticeReadList = {}
     local InGameNoticeMap = {}
     local InGameNoticeReadKey = "_InGameNoticeReadKey"
+    -- 单独记录有效性，区分“尚未计算”和“没有待处理公告”
+    local _IsPendingInGameNoticeTypeCacheValid = false
+    local _CachedFirstPendingInGameNoticeType = nil
+
+    local function _InvalidatePendingInGameNoticeTypeCache()
+        _IsPendingInGameNoticeTypeCacheValid = false
+    end
     
     -- 服务端已读记录（用于判断蓝点）
     -- key: noticeId_modifyTime, value: true
     local _ServerGameNoticeRecords = {}
+
+    local function _SetServerGameNoticeRecord(serverKey, isRead)
+        if _ServerGameNoticeRecords[serverKey] ~= isRead then
+            _ServerGameNoticeRecords[serverKey] = isRead
+            _InvalidatePendingInGameNoticeTypeCache()
+        end
+    end
     
     -- 是否已执行首次同步
     local _HasSyncedGameNoticeToServer = false
@@ -27,8 +43,13 @@ XNoticeManagerCreator = function()
     local _SyncQueue = {}
     -- 同步队列定时器
     local _SyncQueueTimer = nil
-    -- 同步队列发送间隔（秒）
+    -- 退出登录后忽略上一个账号尚未返回的同步结果
+    local _NoticeReadSyncSession = {}
+    -- 同步队列发送及失败重试间隔（秒）
     local SYNC_QUEUE_INTERVAL = 1
+    local SYNC_QUEUE_MAX_RETRY_INTERVAL = 60
+    local SYNC_QUEUE_RETRY_MULTIPLIER = 2
+    local _SyncQueueRetryInterval = SYNC_QUEUE_INTERVAL
     local InGameAutoPopupMap
     local PreloadNotice = nil --预下载公告
     
@@ -94,6 +115,9 @@ XNoticeManagerCreator = function()
     
     XNoticeManager.NoticeType = XNoticeType
 
+    -- 游戏内公告蓝点配置的启用值
+    local IN_GAME_NOTICE_BLUE_POINT_ENABLED = 1
+
     --游戏内公告类型
     local InGameNoticeType = {
         --活动
@@ -102,6 +126,12 @@ XNoticeManagerCreator = function()
         Game = 1,
         --外部链接
         Link = 2
+    }
+
+    local InGameNoticeTypeOrder = {
+        InGameNoticeType.Activity,
+        InGameNoticeType.Game,
+        InGameNoticeType.Link,
     }
 
     XNoticeManager.GameNoticeType = InGameNoticeType
@@ -238,7 +268,7 @@ XNoticeManagerCreator = function()
     ----------------------------------获取公网ip地址 end----------------------------------
     --------------------------cache beg--------------------------
     function XNoticeManager.ReadTextNoticeHideCache()
-        local cache = CS.UnityEngine.PlayerPrefs.GetString(tostring(XPlayer.Id) .. TextNoticeHideCacheKey)
+        local cache = PlayerPrefs.GetString(tostring(XPlayer.Id) .. TextNoticeHideCacheKey)
         if string.IsNilOrEmpty(cache) then
             return
         end
@@ -258,13 +288,25 @@ XNoticeManagerCreator = function()
             return
         end
 
-        CS.UnityEngine.PlayerPrefs.SetString(tostring(XPlayer.Id) .. TextNoticeHideCacheKey, Json.encode(TextNoticeHideCache))
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(tostring(XPlayer.Id) .. TextNoticeHideCacheKey, Json.encode(TextNoticeHideCache))
+        PlayerPrefs.Save()
     end
 
     function XNoticeManager.GetInGameNoticeReadKey()
         local key = XPlayer.Id and XPlayer.Id or "NotLoggedIn"
         return key .. InGameNoticeReadKey
+    end
+
+    ---统一创建公告页面已读和临时入口已处理状态
+    local function CreateGameNoticeReadInfo(noticeData, index)
+        return {
+            Id = noticeData.Id,
+            EndTime = noticeData.EndTime,
+            Index = index,
+            ModifyTime = noticeData.ModifyTime,
+            IsPageRead = false,
+            IsHandled = false,
+        }
     end
 
     -- v4.2 从4.2版本开始, 公告红点的数据保存到服务端, 此函数已废弃
@@ -279,7 +321,7 @@ XNoticeManagerCreator = function()
     --         local list = {}
     --         tableInsert(list, v.Id)
     --         tableInsert(list, v.Index)
-    --         tableInsert(list, (v.IsRead and 1 or 0))
+    --         tableInsert(list, (v.IsPageRead and 1 or 0))
     --         tableInsert(list, v.EndTime)
     --         tableInsert(list, v.ModifyTime)
 
@@ -287,8 +329,8 @@ XNoticeManagerCreator = function()
     --         saveContent = string.format("%s%s%s", tempStr, splitMark, saveContent)
     --     end
 
-    --     CS.UnityEngine.PlayerPrefs.SetString(XNoticeManager.GetInGameNoticeReadKey(), saveContent)
-    --     CS.UnityEngine.PlayerPrefs.Save()
+    --     PlayerPrefs.SetString(XNoticeManager.GetInGameNoticeReadKey(), saveContent)
+    --     PlayerPrefs.Save()
 
     --     XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_NOTICE_READ_CHANGE)
     -- end
@@ -296,6 +338,7 @@ XNoticeManagerCreator = function()
     ---初始化服务端游戏公告已读记录
     ---@param gameNoticeRecords table 服务端返回的已读记录 {GameNoticeInfos = {{NoticeId = string, ModifyTime = int, EndTime = int}}}
     function XNoticeManager.InitGameNoticeRecordsFromServer(gameNoticeRecords)
+        _InvalidatePendingInGameNoticeTypeCache()
         _ServerGameNoticeRecords = {}
         
         if not gameNoticeRecords or not gameNoticeRecords.GameNoticeInfos then
@@ -309,7 +352,7 @@ XNoticeManagerCreator = function()
             -- 服务端增加EndTime字段, 但是客户端暂时没有处理
             -- local endTime = serverRecord.EndTime
             local serverKey = string.format("%s_%s", noticeId or "", tostring(modifyTime or ""))
-            _ServerGameNoticeRecords[serverKey] = true
+            _SetServerGameNoticeRecord(serverKey, true)
         end
         
         -- 如果 InGameNoticeReadList 已存在，立即更新已读状态
@@ -317,7 +360,8 @@ XNoticeManagerCreator = function()
             for dataKey, readInfo in pairs(InGameNoticeReadList) do
                 local serverKey = string.format("%s_%s", readInfo.Id or "", tostring(readInfo.ModifyTime or ""))
                 if _ServerGameNoticeRecords[serverKey] then
-                    readInfo.IsRead = true
+                    readInfo.IsPageRead = true
+                    readInfo.IsHandled = true
                 end
             end
         end
@@ -350,10 +394,25 @@ XNoticeManagerCreator = function()
         if not _SyncQueueTimer then
             _SyncQueueTimer = XScheduleManager.ScheduleForever(function()
                 XNoticeManager.FlushSyncQueue()
-            end, SYNC_QUEUE_INTERVAL * 1000)
+            end, _SyncQueueRetryInterval * 1000)
         end
     end
     
+    ---只同步当前仍有效且版本未变化的公告，避免旧版本覆盖服务端的新记录
+    local function IsCurrentGameNoticeRecord(info)
+        if info.EndTime <= XTime.GetServerNowTimestamp() then
+            return false
+        end
+        for _, noticeList in pairs(InGameNoticeMap) do
+            for _, notice in pairs(noticeList) do
+                if notice.Id == info.NoticeId and notice.ModifyTime == info.ModifyTime then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
     ---刷新同步队列，发送所有待同步的公告
     function XNoticeManager.FlushSyncQueue()
         if not _SyncQueue or not next(_SyncQueue) then
@@ -371,11 +430,15 @@ XNoticeManagerCreator = function()
         -- 收集队列中的所有公告
         local gameNoticeInfos = {}
         for serverKey, info in pairs(_SyncQueue) do
-            table.insert(gameNoticeInfos, {
-                NoticeId = info.NoticeId,
-                ModifyTime = info.ModifyTime,
-                EndTime = info.EndTime
-            })
+            if IsCurrentGameNoticeRecord(info) then
+                table.insert(gameNoticeInfos, {
+                    NoticeId = info.NoticeId,
+                    ModifyTime = info.ModifyTime,
+                    EndTime = info.EndTime
+                })
+            else
+                _SetServerGameNoticeRecord(serverKey, nil)
+            end
         end
         
         -- 清空队列
@@ -387,25 +450,44 @@ XNoticeManagerCreator = function()
             _SyncQueueTimer = nil
         end
         
+        if #gameNoticeInfos == 0 then
+            return
+        end
+
         -- 构造请求
         local req = {
             GameNoticeInfos = gameNoticeInfos
         }
         
-        -- 发送到服务端
-        XNetwork.Call("SyncReadGameNoticeRequest", req, function(res)
-            if res.Code == XCode.Success then
-                -- 同步成功，更新服务端记录缓存
-                for _, info in ipairs(gameNoticeInfos) do
-                    local serverKey = string.format("%s_%s", info.NoticeId, tostring(info.ModifyTime))
-                    _ServerGameNoticeRecords[serverKey] = true
+        -- 发送到服务端，失败时保留已处理记录并重试
+        local syncSession = _NoticeReadSyncSession
+        local function onSyncFinished(res)
+            if syncSession ~= _NoticeReadSyncSession or not XLoginManager.IsLogin() then
+                return
+            end
+            if res and res.Code == XCode.Success then
+                _SyncQueueRetryInterval = SYNC_QUEUE_INTERVAL
+            else
+                _SyncQueueRetryInterval = math.min(_SyncQueueRetryInterval * SYNC_QUEUE_RETRY_MULTIPLIER, SYNC_QUEUE_MAX_RETRY_INTERVAL)
+            end
+            for _, info in ipairs(gameNoticeInfos) do
+                local serverKey = string.format("%s_%s", info.NoticeId, tostring(info.ModifyTime))
+                if res and res.Code == XCode.Success then
+                    _SetServerGameNoticeRecord(serverKey, true)
+                elseif IsCurrentGameNoticeRecord(info) then
+                    AddToSyncQueue(serverKey, info.NoticeId, info.ModifyTime, info.EndTime)
+                else
+                    _SetServerGameNoticeRecord(serverKey, nil)
                 end
             end
+        end
+        XNetwork.Call("SyncReadGameNoticeRequest", req, onSyncFinished, nil, function()
+            onSyncFinished(nil)
         end)
     end
     
-    ---同步单个公告已读到服务端（加入队列，延迟发送）
-    ---因为TabBtnList可以连续触发, 如果立即发送, 会引发服务端cd报错
+    ---同步单个待处理公告到服务端（加入队列，延迟发送）
+    ---批量处理时合并请求，避免连续发送触发服务端间隔限制
     ---@param dataKey string 公告数据key
     function XNoticeManager.SyncGameNoticeReadToServer(dataKey)
         if not InGameNoticeReadList or not InGameNoticeReadList[dataKey] then
@@ -413,7 +495,7 @@ XNoticeManagerCreator = function()
         end
         
         local readInfo = InGameNoticeReadList[dataKey]
-        if not readInfo.IsRead then
+        if not readInfo.IsHandled then
             return
         end
         
@@ -437,14 +519,14 @@ XNoticeManagerCreator = function()
         end
         
         -- 立即更新缓存，避免重复加入队列
-        _ServerGameNoticeRecords[serverKey] = true
+        _SetServerGameNoticeRecord(serverKey, true)
         
         -- 加入同步队列，延迟发送
         AddToSyncQueue(serverKey, readInfo.Id, readInfo.ModifyTime, readInfo.EndTime)
     end
     
-    ---首次同步本地已读公告到服务端
-    ---触发条件：版本更新后首次打开公告界面时
+    ---首次同步本地已处理公告到服务端
+    ---触发条件：本次登录后首次从主界面临时入口成功进入公告
     function XNoticeManager.TryFirstSyncGameNoticeRead()
         if not XLoginManager.IsLogin() then
             return
@@ -466,7 +548,7 @@ XNoticeManagerCreator = function()
         local seenKeys = {}
         local gameNoticeInfos = {}
         for dataKey, readInfo in pairs(InGameNoticeReadList) do
-            if readInfo.IsRead and readInfo.EndTime > XTime.GetServerNowTimestamp() then
+            if readInfo.IsHandled and readInfo.EndTime > XTime.GetServerNowTimestamp() then
                 local serverKey = string.format("%s_%s", readInfo.Id, tostring(readInfo.ModifyTime))
                 -- 检查是否已经同步过或已经在待同步列表中
                 if not _ServerGameNoticeRecords[serverKey] and not seenKeys[serverKey] then
@@ -479,7 +561,7 @@ XNoticeManagerCreator = function()
                     -- 标记已处理，避免重复
                     seenKeys[serverKey] = true
                     -- 立即更新缓存，避免在请求发送期间重复发送
-                    _ServerGameNoticeRecords[serverKey] = true
+                    _SetServerGameNoticeRecord(serverKey, true)
                 end
             end
         end
@@ -494,30 +576,40 @@ XNoticeManagerCreator = function()
             GameNoticeInfos = gameNoticeInfos
         }
         
-        -- 发送到服务端
-        XNetwork.Call("SyncReadGameNoticeRequest", req, function(res)
-            if res.Code == XCode.Success then
-                -- 同步成功，标记已同步
-                _HasSyncedGameNoticeToServer = true
-                -- 缓存已经在发送前更新，这里不需要再次更新
+        -- 首次同步失败时加入常规队列重试，避免入口消失后无法再次触发同步
+        local syncSession = _NoticeReadSyncSession
+        local function onSyncFinished(res)
+            if syncSession ~= _NoticeReadSyncSession or not XLoginManager.IsLogin() then
+                return
+            end
+            _HasSyncedGameNoticeToServer = true
+            if res and res.Code == XCode.Success then
+                _SyncQueueRetryInterval = SYNC_QUEUE_INTERVAL
             else
-                -- 如果同步失败，回滚缓存，允许下次重试
+                _SyncQueueRetryInterval = math.min(_SyncQueueRetryInterval * SYNC_QUEUE_RETRY_MULTIPLIER, SYNC_QUEUE_MAX_RETRY_INTERVAL)
                 for _, info in ipairs(gameNoticeInfos) do
                     local serverKey = string.format("%s_%s", info.NoticeId, tostring(info.ModifyTime))
-                    _ServerGameNoticeRecords[serverKey] = nil
+                    if IsCurrentGameNoticeRecord(info) then
+                        AddToSyncQueue(serverKey, info.NoticeId, info.ModifyTime, info.EndTime)
+                    else
+                        _SetServerGameNoticeRecord(serverKey, nil)
+                    end
                 end
-                -- 不设置 _HasSyncedGameNoticeToServer = true，允许下次重试
             end
+        end
+        XNetwork.Call("SyncReadGameNoticeRequest", req, onSyncFinished, nil, function()
+            onSyncFinished(nil)
         end)
     end
 
     function XNoticeManager.ReadInGameNoticeReadList()
+        _InvalidatePendingInGameNoticeTypeCache()
         InGameNoticeReadList = {}
-        if not CS.UnityEngine.PlayerPrefs.HasKey(XNoticeManager.GetInGameNoticeReadKey()) then
+        if not PlayerPrefs.HasKey(XNoticeManager.GetInGameNoticeReadKey()) then
             return
         end
 
-        local dataStr = CS.UnityEngine.PlayerPrefs.GetString(XNoticeManager.GetInGameNoticeReadKey())
+        local dataStr = PlayerPrefs.GetString(XNoticeManager.GetInGameNoticeReadKey())
 
         local msgTab = string.Split(dataStr, '\n')
         if not msgTab or #msgTab <= 0 then
@@ -528,16 +620,15 @@ XNoticeManagerCreator = function()
             if (not string.IsNilOrEmpty(content)) then
                 local tab = string.Split(content, '\t')
                 if tab then
-                    local readInfo = {
+                    local noticeData = {
                         Id = tostring(tab[1]),
-                        Index = tonumber(tab[2]),
-                        IsRead = (tonumber(tab[3]) or 0) > 0,
                         EndTime = tonumber(tab[4]),
                         ModifyTime = tonumber(tab[5]),
                     }
-                    if readInfo.IsRead == nil then
-                        readInfo.IsRead = false
-                    end
+                    local readInfo = CreateGameNoticeReadInfo(noticeData, tonumber(tab[2]))
+                    local isLegacyRead = (tonumber(tab[3]) or 0) > 0
+                    readInfo.IsPageRead = isLegacyRead
+                    readInfo.IsHandled = isLegacyRead
                     if readInfo.ModifyTime and readInfo.EndTime and readInfo.EndTime > XTime.GetServerNowTimestamp() then
                         local dataKey = XNoticeManager.GetGameNoticeReadDataKey(readInfo, readInfo.Index)
                         InGameNoticeReadList[dataKey] = readInfo
@@ -590,19 +681,19 @@ XNoticeManagerCreator = function()
             saveContent = string.format("%s%s%s", tempStr, splitMark, saveContent)
         end
         -- XLog.Warning("save",saveContent)
-        CS.UnityEngine.PlayerPrefs.SetString(XNoticeManager.GetSubMenuNoticeReadKey(), saveContent)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(XNoticeManager.GetSubMenuNoticeReadKey(), saveContent)
+        PlayerPrefs.Save()
 
         XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_SUBMENU_READ_CHANGE)
     end
 
     function XNoticeManager.ReadSubMenuNoticeReadList()
         SubMenuNoticeReadList = {}
-        if not CS.UnityEngine.PlayerPrefs.HasKey(XNoticeManager.GetSubMenuNoticeReadKey()) then
+        if not PlayerPrefs.HasKey(XNoticeManager.GetSubMenuNoticeReadKey()) then
             return
         end
 
-        local dataStr = CS.UnityEngine.PlayerPrefs.GetString(XNoticeManager.GetSubMenuNoticeReadKey())
+        local dataStr = PlayerPrefs.GetString(XNoticeManager.GetSubMenuNoticeReadKey())
 
         local msgTab = string.Split(dataStr, '\n')
         if not msgTab or #msgTab <= 0 then
@@ -650,16 +741,16 @@ XNoticeManagerCreator = function()
         end
         local saveContent = table.concat(contentParts)
 
-        CS.UnityEngine.PlayerPrefs.SetString(XNoticeManager.GetScrollCountSaveKey(), saveContent)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(XNoticeManager.GetScrollCountSaveKey(), saveContent)
+        PlayerPrefs.Save()
     end
 
     function XNoticeManager.ReadScrollCountList()
         ScrollCountList = {}
-        if not CS.UnityEngine.PlayerPrefs.HasKey(XNoticeManager.GetScrollCountSaveKey()) then
+        if not PlayerPrefs.HasKey(XNoticeManager.GetScrollCountSaveKey()) then
             return
         end
-        local dataStr = CS.UnityEngine.PlayerPrefs.GetString(XNoticeManager.GetScrollCountSaveKey())
+        local dataStr = PlayerPrefs.GetString(XNoticeManager.GetScrollCountSaveKey())
         local msgTab = string.Split(dataStr, '\n')
         if not msgTab or #msgTab <= 0 then
             return
@@ -874,6 +965,7 @@ XNoticeManagerCreator = function()
     ----------------------Scroll Pic end----------------------
     ----------------------InGame Notice beg----------------------
     function XNoticeManager.HandleRequestInGameNotice(notice)
+        _InvalidatePendingInGameNoticeTypeCache()
         InGameNoticeMap = {}
         if not notice then
             return
@@ -959,6 +1051,7 @@ XNoticeManagerCreator = function()
             for dataKey, _ in pairs(InGameNoticeReadList) do
                 if not allCurrentDataKeys[dataKey] then
                     InGameNoticeReadList[dataKey] = nil
+                    _InvalidatePendingInGameNoticeTypeCache()
                 end
             end
         end
@@ -983,7 +1076,7 @@ XNoticeManagerCreator = function()
                     if found then break end
                 end
                 if not found then
-                    _ServerGameNoticeRecords[serverKey] = nil
+                    _SetServerGameNoticeRecord(serverKey, nil)
                 end
             end
         end
@@ -1034,11 +1127,44 @@ XNoticeManagerCreator = function()
         return false
     end
 
+    ---判断指定类型是否存在待处理公告
+    local function HasPendingInGameNotice(noticeType)
+        local noticeList = InGameNoticeMap[noticeType]
+        for _, notice in pairs(noticeList or table.empty) do
+            for index, _ in ipairs(notice.Content or table.empty) do
+                if XNoticeManager.CheckInGameNoticePending(notice, index) then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    ---返回首个存在待处理公告的公告类型，仅供主界面临时入口使用
+    ---公告状态未变化时复用查询结果，避免邮件等事件重复触发遍历
+    ---@return number|nil
+    function XNoticeManager.GetFirstPendingInGameNoticeType()
+        if _IsPendingInGameNoticeTypeCacheValid then
+            return _CachedFirstPendingInGameNoticeType
+        end
+
+        _CachedFirstPendingInGameNoticeType = nil
+        for _, noticeType in ipairs(InGameNoticeTypeOrder) do
+            if HasPendingInGameNotice(noticeType) then
+                _CachedFirstPendingInGameNoticeType = noticeType
+                break
+            end
+        end
+        _IsPendingInGameNoticeTypeCacheValid = true
+        return _CachedFirstPendingInGameNoticeType
+    end
+
     function XNoticeManager.InitInGameReadList(noticeList)
         if not noticeList then
             return
         end
 
+        _InvalidatePendingInGameNoticeTypeCache()
         if not InGameNoticeReadList then
             InGameNoticeReadList = {}
         end
@@ -1051,28 +1177,20 @@ XNoticeManagerCreator = function()
                 currentDataKeys[dataKey] = true
                 
                 if not InGameNoticeReadList[dataKey] then
-                    InGameNoticeReadList[dataKey] = {
-                        Id = noticeData.Id,
-                        EndTime = noticeData.EndTime,
-                        Index = i,
-                        ModifyTime = noticeData.ModifyTime,
-                        IsRead = false
-                    }
+                    InGameNoticeReadList[dataKey] = CreateGameNoticeReadInfo(noticeData, i)
                 else
                     -- 更新可能变化的字段
                     InGameNoticeReadList[dataKey].Id = noticeData.Id
                     InGameNoticeReadList[dataKey].EndTime = noticeData.EndTime
                     InGameNoticeReadList[dataKey].Index = i
                     InGameNoticeReadList[dataKey].ModifyTime = noticeData.ModifyTime
-                    if InGameNoticeReadList[dataKey].IsRead == nil then
-                        InGameNoticeReadList[dataKey].IsRead = false
-                    end
                 end
                 
                 -- 检查服务端数据，如果已读则更新状态（优先于本地数据）
                 local serverKey = string.format("%s_%s", noticeData.Id or "", tostring(noticeData.ModifyTime or ""))
                 if _ServerGameNoticeRecords[serverKey] then
-                    InGameNoticeReadList[dataKey].IsRead = true
+                    InGameNoticeReadList[dataKey].IsPageRead = true
+                    InGameNoticeReadList[dataKey].IsHandled = true
                 end
             end
         end
@@ -1094,7 +1212,7 @@ XNoticeManagerCreator = function()
         -- 蓝点规则：通过（公告ID，ModifyTime）确认公告是否已读
         -- 优先使用服务端数据判断，如果没有则使用本地数据
         
-        if not notice or notice.BluePoint ~= 1 then
+        if not notice or notice.BluePoint ~= IN_GAME_NOTICE_BLUE_POINT_ENABLED then
             return false
         end
         
@@ -1119,32 +1237,68 @@ XNoticeManagerCreator = function()
             return true
         end
         
-        -- 确保 IsRead 字段存在
-        if readInfo.IsRead == nil then
-            readInfo.IsRead = false
-        end
-        
-        return not readInfo.IsRead
+        return not readInfo.IsPageRead
     end
 
-    function XNoticeManager.ChangeInGameNoticeReadStatus(dataKey, isRead)
-        if not InGameNoticeReadList then
+    ---临时入口使用独立状态，公告页面自动选中或其他入口查看不影响待处理状态
+    function XNoticeManager.CheckInGameNoticePending(notice, index)
+        if not notice or notice.BluePoint ~= IN_GAME_NOTICE_BLUE_POINT_ENABLED then
+            return false
+        end
+
+        local serverKey = string.format("%s_%s", notice.Id or "", tostring(notice.ModifyTime or ""))
+        if _ServerGameNoticeRecords[serverKey] then
+            return false
+        end
+
+        local dataKey = XNoticeManager.GetGameNoticeReadDataKey(notice, index)
+        local readInfo = InGameNoticeReadList and InGameNoticeReadList[dataKey]
+        return not readInfo or not readInfo.IsHandled
+    end
+
+    function XNoticeManager.ChangeInGameNoticeReadStatus(dataKey, isPageRead)
+        local readInfo = InGameNoticeReadList and InGameNoticeReadList[dataKey]
+        if not readInfo or readInfo.IsPageRead == isPageRead then
             return
         end
 
-        if not InGameNoticeReadList[dataKey] then
+        -- 页面内的蓝点状态只影响本次会话，不同步临时入口的已读记录
+        readInfo.IsPageRead = isPageRead
+        XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_NOTICE_READ_CHANGE)
+    end
+
+    ---从临时入口成功进入公告后，将当前有效公告标记为已处理并同步服务端
+    function XNoticeManager.MarkAllInGameNoticeRead()
+        if not InGameNoticeMap or not InGameNoticeReadList then
             return
         end
-        
-        InGameNoticeReadList[dataKey].IsRead = isRead
-        -- 已读状态已同步到服务端，不再需要保存到本地 PlayerPrefs
-        
-        -- 如果标记为已读，立即同步到服务端
-        if isRead then
-            XNoticeManager.SyncGameNoticeReadToServer(dataKey)
+
+        local isChanged = false
+        for _, noticeList in pairs(InGameNoticeMap) do
+            for _, noticeData in pairs(noticeList) do
+                for index, _ in ipairs(noticeData.Content or table.empty) do
+                    local dataKey = XNoticeManager.GetGameNoticeReadDataKey(noticeData, index)
+                    local readInfo = InGameNoticeReadList[dataKey]
+                    if not readInfo then
+                        readInfo = CreateGameNoticeReadInfo(noticeData, index)
+                        InGameNoticeReadList[dataKey] = readInfo
+                    end
+                    if not readInfo.IsPageRead or not readInfo.IsHandled then
+                        if not readInfo.IsHandled then
+                            _InvalidatePendingInGameNoticeTypeCache()
+                        end
+                        readInfo.IsPageRead = true
+                        readInfo.IsHandled = true
+                        isChanged = true
+                    end
+                    XNoticeManager.SyncGameNoticeReadToServer(dataKey)
+                end
+            end
         end
-        
-        XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_NOTICE_READ_CHANGE)
+
+        if isChanged then
+            XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_NOTICE_READ_CHANGE)
+        end
     end
     ----------------------InGame Notice end----------------------
     -------------------------Sub Menu beg------------------------
@@ -1441,7 +1595,7 @@ XNoticeManagerCreator = function()
     end
 
     function XNoticeManager.ReadLoginNoticeTime()
-        local cache = CS.UnityEngine.PlayerPrefs.GetString(LoginNoticeCacheKey)
+        local cache = PlayerPrefs.GetString(LoginNoticeCacheKey)
         if string.IsNilOrEmpty(cache) then
             return
         end
@@ -1481,8 +1635,8 @@ XNoticeManagerCreator = function()
             Time = XTime.GetLocalNowTimestamp()
         }
 
-        CS.UnityEngine.PlayerPrefs.SetString(LoginNoticeCacheKey, Json.encode(LoginNoticeTimeInfo))
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(LoginNoticeCacheKey, Json.encode(LoginNoticeTimeInfo))
+        PlayerPrefs.Save()
     end
     
     function XNoticeManager.CheckLoginNoticeValid(time)
@@ -1658,7 +1812,8 @@ XNoticeManagerCreator = function()
 
     ---@desc 打开公告界面，公告类型可能为空，只要有公告就打开界面
     ---@param announcementType number 游戏内公告类型
-    function XNoticeManager.OpenGameNotice(announcementType, defaultId)
+    ---@param onOpened function|nil 公告界面打开完成后的回调
+    function XNoticeManager.OpenGameNotice(announcementType, defaultId, onOpened)
         local empty = true
         for _, noticeType in pairs(InGameNoticeType) do
             local hasNotice = XNoticeManager.CheckHaveNotice(noticeType)
@@ -1679,10 +1834,15 @@ XNoticeManagerCreator = function()
             XNoticeManager.MarkInGameNoticeAutoMap(info.Id, info.ModifyTime)
         end
 
-        -- 首次打开公告界面时，尝试首次同步本地已读数据到服务端
-        XNoticeManager.TryFirstSyncGameNoticeRead()
-
-        XLuaUiManager.Open("UiAnnouncement", announcementType, defaultId)
+        if onOpened then
+            XLuaUiManager.OpenWithCallback("UiAnnouncement", function()
+                if XLuaUiManager.IsUiShow("UiAnnouncement") then
+                    onOpened()
+                end
+            end, announcementType, defaultId)
+        else
+            XLuaUiManager.Open("UiAnnouncement", announcementType, defaultId)
+        end
         
         return true
     end
@@ -1724,6 +1884,7 @@ XNoticeManagerCreator = function()
         end
         
         local handler = function(notice)
+            _InvalidatePendingInGameNoticeTypeCache()
             InGameNoticeMap = {}
             notice = notice or {}
 
@@ -2275,6 +2436,10 @@ XNoticeManagerCreator = function()
             _SyncQueueTimer = nil
         end
         _SyncQueue = {}
+        _NoticeReadSyncSession = {}
+        _InvalidatePendingInGameNoticeTypeCache()
+        _ServerGameNoticeRecords = {}
+        _SyncQueueRetryInterval = SYNC_QUEUE_INTERVAL
         _HasSyncedGameNoticeToServer = false
         _HasCleanedOnFirstRequest = false
         NowPopUpPicNotice = nil

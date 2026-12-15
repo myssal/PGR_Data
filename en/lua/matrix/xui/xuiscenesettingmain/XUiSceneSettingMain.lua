@@ -6,12 +6,18 @@ local DateStartTime = CS.XGame.ClientConfig:GetString("BackgroundChangeTimeStr")
 local DateEndTime = CS.XGame.ClientConfig:GetString("BackgroundChangeTimeEnd")
 local LowPowerValue = CS.XGame.ClientConfig:GetFloat("UiMainLowPowerValue")
 
+-- 界面页签蓝点条件组（高频刷新，常量缓存）
+local SkinRedPointConditions = {
+    XRedPointConditions.Types.CONDITION_UI_SKIN_NEW
+}
+
 function XUiSceneSettingMain:OnAwake()
     self.FirstLoad = true
     self.ModeTagPool = {}
 
     self:InitButton()
     self:InitDynamicTable()
+    self:InitSkinTab()
 
     -- 助理刷新
     XEventManager.AddEventListener(XEventId.EVENT_FAVORABILITY_ASSISTLIST_CHANGE, self.RefreshPanelAssistantByServerSync, self)
@@ -79,8 +85,15 @@ function XUiSceneSettingMain:InitButton()
         self:OnBtnGetClick()
     end
 
-    self.BtnSyncMainScene.CallBack = function() 
+    self.BtnSyncMainScene.CallBack = function()
         self:OnBtnSyncMainSceneClick()
+    end
+
+    -- 应用主题界面联动勾选（需求 UiSetRadio 落位 ToggleSyncMainScene 节点，Toggle 型 XUiButton）：
+    -- CallBack 直用框架翻转后状态（1=勾选/0=取消），惯用法同 XUiStrongholdBattleRoleRoom:OnBtnSupportToggleClicked
+    self.BtnLinkApply = self.ToggleSyncMainScene:GetComponent(typeof(CS.XUiComponent.XUiButton))
+    self.BtnLinkApply.CallBack = function(state)
+        self:OnToggleSyncMainSceneClick(state)
     end
 
     -- 红点
@@ -109,13 +122,22 @@ function XUiSceneSettingMain:CheckBtnScreenRedPoint(count)
     self.BtnScene:ShowReddot(count>=0)
 end
 
+---界面页签蓝点：有已拥有且未查看的新涂装（在皮肤页点选该涂装后消除）
+function XUiSceneSettingMain:CheckBtnSkinRedPoint(count)
+    self.BtnUi:ShowReddot(count >= 0)
+end
+
 function XUiSceneSettingMain:OnBtnAssistantClick()
     if self.PanelAssistant.gameObject.activeSelf then
         return
     end
 
+    self:ClearPreviewStateForTabSwitch()
     self:PlayAnimation("DarkDisable")
     self.BtnGroup:DoSelectIndex(0)
+    self:SetTabButtonState(self.BtnAssistant)
+    -- 非界面页签：隐藏皮肤预览节点（UiSkinPreviewV7P0 内 SkinNode）
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_PREVIEW_VISIBLE, false)
     self:RefreshPanelAssistant()
     self.DynamicTableScene:SetActive(false)
     self.UiModelParent.gameObject:SetActiveEx(self.PanelAssistant.gameObject.activeSelf) --场景列表不显示助理
@@ -126,21 +148,29 @@ function XUiSceneSettingMain:OnBtnAssistantClick()
 end
 
 function XUiSceneSettingMain:OnBtnSceneClick()
+    -- 组件分组后 PanelScene 仅在场景页激活，直接以容器激活态判断
     if self.PanelScene.gameObject.activeSelf then
         return
     end
-    
+
+    self:ClearPreviewStateForTabSwitch()
     self:PlayAnimation("DarkDisable")
     self.BtnGroup:DoSelectIndex(1)
+    self:SetTabButtonState(self.BtnScene)
+    -- 非界面页签：隐藏皮肤预览节点（UiSkinPreviewV7P0 内 SkinNode）
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_PREVIEW_VISIBLE, false)
+    self:RefreshPanelScene()
+    -- 皮肤面板 GO 显隐已归组件分组管，Close 只做 XUiNode 生命周期收尾
+    if self.PanelSkin then
+        self.PanelSkin:Close()
+    end
+    self.DynamicTableAssistant:SetActive(false)
+    self.ChiefAssistantGrid:Close()
+    self.UiModelParent.gameObject:SetActiveEx(self.PanelAssistant.gameObject.activeSelf)
 
     if self.PanelDropDownCtrl then
         self.PanelDropDownCtrl:Open()
     end
-    
-    self:RefreshPanelScene()
-    self.DynamicTableAssistant:SetActive(false)
-    self.ChiefAssistantGrid:Close()
-    self.UiModelParent.gameObject:SetActiveEx(self.PanelAssistant.gameObject.activeSelf)
 end
 
 function XUiSceneSettingMain:OnBtnSetFavClick()
@@ -219,12 +249,63 @@ function XUiSceneSettingMain:OnBtnGetClick()
     end
 end
 
+function XUiSceneSettingMain:OnToggleSyncMainSceneClick(state)
+    -- Toggle 型 XUiButton：框架 pointer-up 已翻转视觉态，state 即新勾选态（1=勾选/0=取消）。
+    -- 勾选态与 07 预览 ToggleSyncMainScene、皮肤页 BtnLinkApply 共享 ExIsLinkApply（需求：三处一致）
+    local isOn = state == 1
+    XMVCA.XMainUiSkin:ExSetLinkApply(isOn)
+    self:RefreshSyncBtnState()
+end
+
+function XUiSceneSettingMain:ClearPreviewStateForTabSwitch()
+    XDataCenter.PhotographManager.ClearPreviewSceneId()
+    -- 选中态重置为大厅态（06 需求：切页签后场景/UI 皮肤回归服务端装配态）
+    self.CurSelectedBackgroundId = XDataCenter.PhotographManager.GetCurSceneId()
+    self.CurSelectedBackgroundIndex = nil
+    if self.PanelSkin then
+        self.PanelSkin:ClearSkinPreview()
+        self.PanelSkin:ResetSelection()
+    end
+end
+
+---切到界面页时，把已加载的 UI 场景模型立即重置回大厅正在使用的场景（07 需求：切页签后场景回归大厅装配态）。
+---不再只改选中数据（ClearPreviewStateForTabSwitch 已做），这里按 LastScenePath 判定是否需要重载场景模型，
+---复用 OnUiSceneLoaded 统一收口（刷新 LastScenePath/电池/按钮态/角色模型），保证与场景页切场景行为一致。
+function XUiSceneSettingMain:ResetSceneToHall()
+    local hallSceneId = XDataCenter.PhotographManager.GetCurSceneId()
+    local template = XDataCenter.PhotographManager.GetSceneTemplateById(hallSceneId)
+    if not template then
+        return
+    end
+    local scenePath, modelPath = XSceneModelConfigs.GetSceneAndModelPathById(template.SceneModelId)
+    if scenePath == nil then
+        return
+    end
+    if self.LastScenePath == scenePath then
+        return -- 已是大厅场景，无需切换
+    end
+    self:LoadUiScene(scenePath, modelPath, function()
+        self:OnUiSceneLoaded(false, scenePath)
+    end, false)
+end
+
 function XUiSceneSettingMain:OnBtnSyncMainSceneClick()
     --判断按钮是否可交互
     local stateEnum = XEnumConst.Ui_MAIN.UiSceneSettingMainBtnSyncState
     if self.BtnTongBlackState == stateEnum.Enable then
-        --执行同步
+        --联动勾选且当前场景有配套主题皮肤时整体应用主题包，否则退化为只换场景
         local curSelectSceneId = self.CurSelectedBackgroundId
+        if XMVCA.XMainUiSkin:ExIsLinkApply() then
+            local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(curSelectSceneId)
+            if XTool.IsNumberValid(linkSkinId) and linkSkinId ~= 0 and XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(linkSkinId) then
+                XMVCA.XMainUiSkin:ExApplyThemePack(curSelectSceneId, linkSkinId, function ()
+                    self:RefreshSyncBtnState()
+                    XUiManager.TipText("SceneThemeApplySuccess")
+                end)
+                return
+            end
+        end
+        --执行同步
         local curChara = XDataCenter.DisplayManager.GetDisplayChar()
 
         XDataCenter.PhotographManager.ChangeDisplay(curSelectSceneId, curChara.Id, curChara.FashionId, function ()
@@ -288,6 +369,17 @@ function XUiSceneSettingMain:InitDynamicTable()
     self.DynamicTableScene:SetDynamicEventDelegate(function (event, index, grid)
         self:OnDynamicTableEventScene(event, index, grid)
     end)
+end
+
+function XUiSceneSettingMain:InitSkinTab()
+    -- 皮肤页签复用 BtnUi 节点（PanelSkinList 独占 GoGroups[2]，见 OnBtnSkinClick）
+    self.BtnUi.CallBack = function()
+        self:OnBtnSkinClick()
+    end
+    self:AddRedPointEvent(self.BtnUi, self.CheckBtnSkinRedPoint, self, SkinRedPointConditions)
+
+    ---@type XScenePanelSkin
+    self.PanelSkin = require("XUi/XUiSceneSettingMain/XScenePanelSkin").New(self.PanelSkinList, self)
 end
 
 -- 刷新首席助理
@@ -560,9 +652,8 @@ function XUiSceneSettingMain:OnUiSceneLoaded(firstload, scenePath)
 
     self.FirstLoad = false
     self.LastScenePath = scenePath
+    self.SwitchableScene:SetMusicOptions({ ForbidSwitch = true })
     self.SwitchableScene:Play(self.CurSelectedBackgroundId, self.UiSceneInfo.Transform)
-    self.MusicScene:SetForbidSwitch()
-    self.MusicScene:Play(self.CurSelectedBackgroundId, self.UiSceneInfo.Transform)
 end
 
 -- [场景电池相关]
@@ -725,17 +816,45 @@ function XUiSceneSettingMain:PlayBatteryModeAnimation(IsSetLow,chargeAnimator)
     end
 end
 
+---整体应用态：按钮换显为可点的【应用】（联动勾选且当前界面皮肤不是场景配套皮肤）
+function XUiSceneSettingMain:_ShowThemePackApplyState()
+    self.BtnGet.gameObject:SetActiveEx(false)
+    self.BtnSyncMainScene.gameObject:SetActiveEx(true)
+    self.BtnSyncMainScene:SetName(XUiHelper.GetText('SkinSettingApply'))
+    self.BtnSyncMainScene:SetButtonState(CS.UiButtonState.Normal)
+    self.BtnTongBlackState = XEnumConst.Ui_MAIN.UiSceneSettingMainBtnSyncState.Enable
+end
+
 -- 刷新场景同步按钮状态 (这个如果只靠切换场景触发是不行的)
 function XUiSceneSettingMain:RefreshSyncBtnState()
     local stateEnum = XEnumConst.Ui_MAIN.UiSceneSettingMainBtnSyncState
     local selectedId = self.CurSelectedBackgroundId
+
+    -- 场景页联动勾选显隐：选中场景的 Background.LinkMainUiSkin 有值（有配套皮肤）才显示 ToggleSyncMainScene
+    local linkSkinId = self:GetLinkMainUiSkinIdByBackground(selectedId)
+    local hasOwnedLinkSkin = XTool.IsNumberValid(linkSkinId) and XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(linkSkinId)
+    self.BtnLinkApply.gameObject:SetActiveEx(hasOwnedLinkSkin)
+
+    -- 主题包整体应用态：联动勾选 + 选中场景有配套皮肤 + 皮肤已拥有，但当前装配的界面皮肤不是配套皮肤
+    local bLinkApply = XMVCA.XMainUiSkin:ExIsLinkApply()
+    local curSkinId = XMVCA.XMainUiSkin:ExGetMainUiSkinId()
+    if not XTool.IsNumberValid(curSkinId) then
+        curSkinId = XMVCA.XMainUiSkin:ExGetDefaultSkinId()
+    end
+    local bThemePackNotApplied = bLinkApply and hasOwnedLinkSkin and curSkinId ~= linkSkinId
+
     if selectedId == XDataCenter.PhotographManager.GetCurSceneId() then
-        --禁用，并显示“使用中”
-        self.BtnGet.gameObject:SetActiveEx(false)
-        self.BtnSyncMainScene.gameObject:SetActiveEx(true)
-        self.BtnSyncMainScene:SetName(XUiHelper.GetText('SceneSettingUsing'))
-        self.BtnSyncMainScene:SetButtonState(3)
-        self.BtnTongBlackState = stateEnum.Using
+        if bThemePackNotApplied then
+            -- 场景已是大厅当前场景，但界面皮肤不是配套皮肤 → 整体亮起【应用】
+            self:_ShowThemePackApplyState()
+        else
+            --禁用，并显示“使用中”
+            self.BtnGet.gameObject:SetActiveEx(false)
+            self.BtnSyncMainScene.gameObject:SetActiveEx(true)
+            self.BtnSyncMainScene:SetName(XUiHelper.GetText('SceneSettingUsing'))
+            self.BtnSyncMainScene:SetButtonState(3)
+            self.BtnTongBlackState = stateEnum.Using
+        end
     elseif not XDataCenter.PhotographManager.CheckSceneIsHaveById(selectedId) then
         if XDataCenter.PhotographManager.CheckSceneCanSkipById(selectedId) then
             self.BtnSyncMainScene.gameObject:SetActiveEx(false)
@@ -748,6 +867,9 @@ function XUiSceneSettingMain:RefreshSyncBtnState()
             self.BtnSyncMainScene:SetButtonState(3)
             self.BtnTongBlackState = stateEnum.Lock
         end
+    elseif bThemePackNotApplied then
+        -- 未在使用该主题包：整体亮起【应用】（场景 + 配套界面皮肤一起应用）
+        self:_ShowThemePackApplyState()
     else
         --开启
         self.BtnGet.gameObject:SetActiveEx(false)
@@ -780,6 +902,9 @@ function XUiSceneSettingMain:RefreshSyncBtnState()
     local poolList = XDataCenter.PhotographManager.GetRandomBackgroundPool()
     local limitNum = CS.XGame.Config:GetInt("RandomBackgroundCountLimit")
     self.TxtRandomSceneNum.text = #poolList .. "/" .. limitNum
+
+    -- 联动勾选回写（Toggle 型 XUiButton 勾选态用 Select/Normal 表达，镜像皮肤页 RefreshSyncBtnState 尾部）
+    self.BtnLinkApply:SetButtonState(XMVCA.XMainUiSkin:ExIsLinkApply() and CS.UiButtonState.Select or CS.UiButtonState.Normal)
 
     XRedPointManager.Check(self.ScreenPointId)
 end
@@ -822,6 +947,64 @@ function XUiSceneSettingMain:RefreshPanelScene()
         self.DynamicTableScene:SetActive(true)
     end
     self:RefreshDynamicTableScene()
+    -- 场景页可见性恢复（预览返回/页签切换/服务端同步）时同步按钮与联动勾选需重刷：
+    -- 07 预览的 ToggleSyncMainScene 与本页勾选共享 ExIsLinkApply，回写在 RefreshSyncBtnState 尾部（Select/Normal）
+    self:RefreshSyncBtnState()
+end
+
+-- 页签按钮高亮统一管理：GameObjectLayerSettingActive.IsForceSetBtnSelect=false 后由 Lua 接管。
+-- BtnScene/BtnUi 共用 GoGroups[1]，组件的 OnBtnClick 只能取到最后一个匹配的绑定，无法区分点击来源，必须在此处显式设置。
+function XUiSceneSettingMain:SetTabButtonState(selectBtn)
+    self.BtnAssistant:SetButtonState(selectBtn == self.BtnAssistant and CS.UiButtonState.Select or CS.UiButtonState.Normal)
+    self.BtnScene:SetButtonState(selectBtn == self.BtnScene and CS.UiButtonState.Select or CS.UiButtonState.Normal)
+    if not XTool.UObjIsNil(self.BtnUi) then
+        self.BtnUi:SetButtonState(selectBtn == self.BtnUi and CS.UiButtonState.Select or CS.UiButtonState.Normal)
+    end
+end
+
+function XUiSceneSettingMain:OnBtnSkinClick()
+    -- 是否已在皮肤页以皮肤面板显示状态为准（PanelSkinList 独占 GoGroups[2]）
+    if self.PanelSkin and self.PanelSkin.GameObject.activeSelf then
+        return
+    end
+
+    self:ClearPreviewStateForTabSwitch()
+    -- 切到界面页：立即把场景模型重置回大厅正在使用的场景（07 需求，不光改选中数据）
+    self:ResetSceneToHall()
+    self:PlayAnimation("DarkDisable")
+    -- 界面页签：显示皮肤预览节点（UiSkinPreviewV7P0 内 SkinNode，即 UiMainDefault(Clone)）
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_PREVIEW_VISIBLE, true)
+    -- BtnBinds[2] 独占组2：组件层显示 PanelSkinList、隐藏 PanelAssistant/PanelScene（场景页子内容随父级整树隐藏）
+    self.BtnGroup:DoSelectIndex(2)
+    self:SetTabButtonState(self.BtnUi)
+    -- 表格/格子的 XUiNode 生命周期收尾（GO 显隐已由组件分组管理，这里与场景页切页清理模式保持一致）
+    self.DynamicTableScene:SetActive(false)
+    self.DynamicTableAssistant:SetActive(false)
+    self.ChiefAssistantGrid:Close()
+    -- UiModelParent 在 UI 场景资源里（InitSceneRoot 动态 FindTransform），不受组件分组影响，需手动隐藏
+    self.UiModelParent.gameObject:SetActiveEx(false)
+    -- Open → 首次 OnStart 建动态表 → OnEnable → RefreshSkinList，列表加载与预览态设置都在面板内完成
+    if self.PanelSkin then
+        self.PanelSkin:Open()
+    end
+    -- PanelDropDown 节点显隐随 PanelScene 父级，Close 只做 XUiNode 生命周期收尾
+    if self.PanelDropDownCtrl then
+        self.PanelDropDownCtrl:Close()
+    end
+end
+
+---读选中场景的 Background.LinkMainUiSkin 配套皮肤 Id（直读字段，非 ExGetThemePackSkinId 反查）。
+---@param sceneId number
+---@return number 0=无配套皮肤（无主题包）
+function XUiSceneSettingMain:GetLinkMainUiSkinIdByBackground(sceneId)
+    if not sceneId or not XTool.IsNumberValid(sceneId) then
+        return 0
+    end
+    local template = XDataCenter.PhotographManager.GetSceneTemplateById(sceneId)
+    if not template then
+        return 0
+    end
+    return template.LinkMainUiSkin or 0
 end
 
 ---对场景显示进行排序
@@ -860,9 +1043,9 @@ end
 
 function XUiSceneSettingMain:OnStart()
     ---@type XUiPanelSwitchableSceneAnim
-    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New()
-    ---@type XUiPanelMusicScene
-    self.MusicScene = require("XUi/XUiMusicScene/XUiPanelMusicScene").New(self)
+    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New(self)
+    -- 设置页中的平静/风云场景跟随右侧选项显示，不响应陀螺仪。
+    self.SwitchableScene:SetCalmStormOptions({ DisableGyro = true, UsePreview = true })
     
     local curSceneId = XDataCenter.PhotographManager.GetCurSceneId()
     self.CurSelectedBackgroundId = curSceneId    
@@ -881,8 +1064,18 @@ function XUiSceneSettingMain:OnEnable()
     if self.PanelAssistant.gameObject.activeSelf then
         self:RefreshPanelAssistant()
     end
+    -- 皮肤页时列表刷新由 PanelSkin 子节点生命周期自动触发（EnableChildNodes → OnEnable → RefreshSkinList）
     if self.PanelScene.gameObject.activeSelf then
         self:RefreshPanelScene()
+    end
+
+    -- 页签高亮跟随当前激活页（含初始默认助理页，DefaultShowIndex=[0]）
+    if self.PanelSkin ~= nil and self.PanelSkin.GameObject.activeSelf then
+        self:SetTabButtonState(self.BtnUi)
+    elseif self.PanelScene.gameObject.activeSelf then
+        self:SetTabButtonState(self.BtnScene)
+    else
+        self:SetTabButtonState(self.BtnAssistant)
     end
 
     XRedPointManager.Check(self.ScreenPointId)
@@ -899,15 +1092,15 @@ function XUiSceneSettingMain:OnDisable()
     end
     self.LastScenePath = nil
     self.SwitchableScene:Stop()
-    self.MusicScene:Stop()
 end
 
 function XUiSceneSettingMain:OnDestroy()
     self.SwitchableScene:OnDestory()
-    self.MusicScene:OnDestroy()
     XEventManager.RemoveEventListener(XEventId.EVENT_FAVORABILITY_ASSISTLIST_CHANGE, self.RefreshPanelAssistantByServerSync, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_PHOTO_SYNC_CHANGE_TO_MAIN, self.RefreshPanelSceneByServerSync, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_PHOTO_SYNC_CHANGE_TO_MAIN, self.RefreshSyncBtnState, self)
+    -- 销毁时清皮肤预览态，防 PreviewMainUiSkinId 泄漏致 ExGetCurMainUiSkinId 持续返回预览态。
+    XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
 end
 
 function XUiSceneSettingMain:ReStartClockTime()
@@ -992,6 +1185,10 @@ function XUiSceneSettingMain:RefreshEvnirmentSoundControl()
 end
 
 function XUiSceneSettingMain:RefreshHintText()
+    if not self.PanelHintText then
+        return
+    end
+
     local hintText = XPhotographConfigs.GetBackgroundHintText(self.CurSelectedBackgroundId)
     if string.IsNilOrEmpty(hintText) then
         self.PanelHintText.gameObject:SetActiveEx(false)

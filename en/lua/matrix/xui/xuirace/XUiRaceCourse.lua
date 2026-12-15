@@ -1,5 +1,14 @@
 ---@class XUiRaceCourse : XLuaUi 赛程
 ---@field _Control XRaceControl
+---@field private _ScheduleTable XUiPanelRaceScheduleTable 赛程总览
+---@field private _ScheduleRank XUiPanelRaceScheduleRank 赛程排名
+---@field private _SortRound function 场次排序回调
+---@field private _PointGroupIds number[] 积分赛分组
+---@field private _EliminatorIds number[] 淘汰赛场次
+---@field private _CurIndex number 当前大页签
+---@field private _JumpToPointGroupId number|nil 待选中的积分赛分组
+---@field private _JumpToRoundId number|nil 待选中的淘汰赛场次
+---@field private _IsEliminatorOpen boolean 淘汰赛是否开启
 local XUiRaceCourse = XLuaUiManager.Register(XLuaUi, "UiRaceCourse")
 
 local TabAll = 1
@@ -11,7 +20,7 @@ function XUiRaceCourse:OnAwake()
     self:BindHelpBtn(self.BtnHelp, "RaceCourseHelp")
 end
 
-function XUiRaceCourse:OnStart()
+function XUiRaceCourse:OnStart(restoreState)
     self:InitData()
     ---@type XUiPanelRaceScheduleTable
     self._ScheduleTable = require("XUi/XUiRace/Panel/XUiPanelRaceScheduleTable").New(self.PanelMatchTable, self)
@@ -20,6 +29,11 @@ function XUiRaceCourse:OnStart()
     
     self:InitComponent()
     self:CountDown()
+    if restoreState == true then
+        self:_RestoreCourseState()
+    else
+        self._Control:ClearCourseUiState()
+    end
 end
 
 function XUiRaceCourse:OnEnable()
@@ -130,5 +144,36 @@ function XUiRaceCourse:JumpToEliminator(roundId)
     self._JumpToRoundId = roundId
     self.PanelTopTags:SelectIndex(TabEliminator)
 end
+
+--region 赛程返回状态
+
+function XUiRaceCourse:SaveReviewState(roundId)
+    local state = self._ScheduleRank:GetViewState()
+    state.TabIndex = self._CurIndex
+    state.ReviewRoundId = roundId
+    return self._Control:SaveCourseUiState(state)
+end
+
+function XUiRaceCourse:_RestoreCourseState()
+    local state = self._Control:GetCourseUiState()
+    if not state then
+        return
+    end
+    if state.TabIndex == TabPointsRace and table.contains(self._PointGroupIds, state.PointGroupId) then
+        self:JumpToPointsRace(state.PointGroupId)
+        self._ScheduleRank:RestoreViewState(state)
+    elseif state.TabIndex == TabEliminator and self._IsEliminatorOpen
+        and table.contains(self._EliminatorIds, state.SelectedRoundId) then
+        local data = self._Control:GetEliminatorData(state.SelectedRoundId)
+        if data and data:IsOpen() then
+            self:JumpToEliminator(state.SelectedRoundId)
+            self._ScheduleRank:RestoreViewState(state)
+        end
+    end
+    -- 无效目标保留初始化的总览页签；快照只使用一次。
+    self._Control:ConsumeCourseUiState(state)
+end
+
+--endregion 赛程返回状态
 
 return XUiRaceCourse

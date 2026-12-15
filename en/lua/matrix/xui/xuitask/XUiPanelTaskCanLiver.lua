@@ -258,8 +258,10 @@ function XUiPanelTaskCanLiver:ShowGridEx(grid, data)
         return
     end
     local taskId = data.Id
+    local isRegressionTask = XMVCA.XReCallActivity:CheckIsRegressionTaskById(taskId)
+            or XMVCA.XRegression4:IsCanLiverTask(taskId)
 
-    grid:SetExLabelShow("PanelDouble", XMVCA.XReCallActivity:CheckIsRegressionTaskById(taskId))
+    grid:SetExLabelShow("PanelDouble", isRegressionTask)
 end
 
 return XUiPanelTaskCanLiver

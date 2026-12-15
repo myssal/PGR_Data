@@ -133,8 +133,11 @@ function XUiMonsterCombatBattlePrepare:RefreshPartner()
     self.CharacterPets2.gameObject:SetActiveEx(characterViewModel ~= nil and not XUiManager.IsHideFunc)
     local rImgParnetIcon = self.CharacterPets2:GetObject("RImgType")
     rImgParnetIcon.gameObject:SetActiveEx(partner ~= nil)
-    local rImgPlus = self.CharacterPets2:GetObject("Img+")
-    rImgPlus.gameObject:SetActiveEx(not partner)
+    -- 资源构建滞后兼容：旧资源节点名 Img+，新资源改名 ImgPlus
+    local rImgPlus = self.CharacterPets2:GetObject("ImgPlus", false) or self.CharacterPets2:GetObject("Img+", false)
+    if rImgPlus then
+        rImgPlus.gameObject:SetActiveEx(not partner)
+    end
     if partner then
         rImgParnetIcon:SetRawImage(partner:GetIcon())
     end
@@ -205,7 +208,7 @@ function XUiMonsterCombatBattlePrepare:OnBtnEnterFightClick()
         end
         return
     end
-    local isAssist = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
+    local isAssist = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
     self.Proxy:EnterFight(self.MonsterTeam, self.StageId, self.ChallengeCount, isAssist)
 end
 

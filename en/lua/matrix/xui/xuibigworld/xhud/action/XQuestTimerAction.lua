@@ -35,7 +35,7 @@ function XQuestTimerAction:OnPause()
 end
 
 function XQuestTimerAction:GetActionType()
-    return XMVCA.XBigWorldQuest.ActionType.Timer
+    return XQuestBaseAction.ActionType.Timer
 end
 
 function XQuestTimerAction:_OnFinishScheduleCb()

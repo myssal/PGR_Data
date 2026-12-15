@@ -1,4 +1,4 @@
-local XLevelScript9000 = XDlcScriptManager.RegLevelLogicScript(9012, "XLevelLogicScript9012") --注册脚本类到管理器（逻辑脚本注册
+local XLevelScript9000 = XDlcScriptManager.RegLevelLogicScript(9000, "XLevelLogicScript9000") --注册脚本类到管理器（逻辑脚本注册
 
 
 ---@param proxy XDlcCSharpFuncs

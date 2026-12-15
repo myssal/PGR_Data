@@ -49,10 +49,10 @@ function XCharR4LivH2:Update(dt)
     Base.Update(self, dt)
     self:CheckLimitEnergyAddBuff()
     --count = count + 1
-    --if self._proxy:CheckNpcFullActionState(self._uuid, ENpcAction.Reboot,-1)  then
+    --if self._proxy:CheckNpcFullActionState(self._uuid, ENpcAction.Revive,-1)  then
     --    XLog.Warning( self._uuid," Bro！老姐我死了！救啊，别愣着了！")
     --else
-    --    XLog.Warning(" Reboot=",self._uuid,"...",self._proxy:CheckNpcFullActionState(self._uuid, ENpcAction.Reboot,-1))
+    --    XLog.Warning(" Reboot=",self._uuid,"...",self._proxy:CheckNpcFullActionState(self._uuid, ENpcAction.Revive,-1))
     --end
 end
 
@@ -198,8 +198,8 @@ function XCharR4LivH2:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, T
             for i = 1, 3 do
                 uuid = teamList[i]
                 if not uuid or uuid == self._uuid or uuid == 0 then goto continue end
-                if self._proxy:CheckNpcFullActionState(uuid, ENpcAction.Reboot, -1) or self._proxy:CheckNpcFullActionState(uuid, ENpcAction.Death, -1) then
-                    self._proxy:RebornNpc(self._uuid, uuid)
+                if self._proxy:CheckNpcFullActionState(uuid, ENpcAction.Revive, -1) or self._proxy:CheckNpcFullActionState(uuid, ENpcAction.Death, -1) then
+                    self._proxy:ReviveNpc(self._uuid, uuid)
                     --print("成功复活！玩家：", uuid)
                 end
                 ::continue::
@@ -295,7 +295,7 @@ function XCharR4LivH2:CoreManager(isAdd, count,isOpen)
     end
 end
 
-function XCharR4LivH2:OnNpcWaitRebootEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
+function XCharR4LivH2:OnNpcWaitReviveEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
     --if npcUUID ~= self._uuid then return end
     self._coreCount = 0
     self._coreLevel = 0

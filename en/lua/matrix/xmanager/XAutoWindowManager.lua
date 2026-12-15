@@ -1,3 +1,4 @@
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 XAutoWindowManagerCreator = function()
     ---@class XAutoWindowManager
     local XAutoWindowManager = {}
@@ -9,15 +10,15 @@ XAutoWindowManagerCreator = function()
 
     local SetPlayerPrefs = function(key, count)
         local needSave = false
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            local showCount = CS.UnityEngine.PlayerPrefs.GetInt(key)
+        if PlayerPrefs.HasKey(key) then
+            local showCount = PlayerPrefs.GetInt(key)
             if showCount < count then
                 needSave = true
-                CS.UnityEngine.PlayerPrefs.SetInt(key, showCount + 1)
+                PlayerPrefs.SetInt(key, showCount + 1)
             end
         else
             needSave = true
-            CS.UnityEngine.PlayerPrefs.SetInt(key, 1)
+            PlayerPrefs.SetInt(key, 1)
         end
         return needSave
     end
@@ -49,7 +50,7 @@ XAutoWindowManagerCreator = function()
         end
 
         if needSave then
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.Save()
         end
 
         return needSave
@@ -263,8 +264,7 @@ XAutoWindowManagerCreator = function()
     end
     
     function XAutoWindowManager.CheckCanPlayActionByAutoWindow()
-        local res = XTool.IsTableEmpty(AutoWindowList) and not IsFirstOpenAutoWindow
-        return res
+        return not IsFirstOpenAutoWindow and not XAutoWindowManager.IsRunning()
     end
 
     -- 检查是否继续自动弹窗

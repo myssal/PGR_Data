@@ -330,6 +330,7 @@ function XUiNewbieTaskMain:RefreshProgress()
     local progressNumber = XDataCenter.NewbieTaskManager.GetCurrentTaskProgress()
     -- 当前进度值
     self.TxtCurProgress.text = progressNumber
+    self.ImgRoundProgress.fillAmount = math.min(progressNumber / self.MaxProgress, 1)
     local currentProgress = progressNumber * 1.0 / self.MaxProgress * FULL_PROGRESS
     self.ImgProgress.fillAmount = (currentProgress > FULL_PROGRESS) and 1 or currentProgress
 

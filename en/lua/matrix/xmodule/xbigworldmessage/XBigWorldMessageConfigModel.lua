@@ -80,6 +80,12 @@ function XBigWorldMessageConfigModel:GetBigWorldMessageConditionIdsById(id)
     return config.ConditionIds
 end
 
+function XBigWorldMessageConfigModel:GetBigWorldMessageBelongTypeById(id)
+    local config = self:GetBigWorldMessageConfigById(id)
+
+    return config.BelongType
+end
+
 ---@return XTableBigWorldMessageIcon[]
 function XBigWorldMessageConfigModel:GetBigWorldMessageIconConfigs()
     return self._ConfigUtil:GetByTableKey(MessageTableKey.BigWorldMessageIcon) or {}

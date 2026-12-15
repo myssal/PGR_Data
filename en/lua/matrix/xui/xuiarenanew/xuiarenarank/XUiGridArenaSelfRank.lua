@@ -5,6 +5,10 @@ function XUiGridArenaSelfRank:OnStart()
     self._PlayerId = nil
     self._CharacterDetail = nil
     self:_RegisterButtonClicks()
+
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.XUiCommonPlayerHead(self.HeadV2P0, self)
+    end
 end
 
 function XUiGridArenaSelfRank:OnBtnBattleRoleClick()
@@ -36,9 +40,13 @@ function XUiGridArenaSelfRank:Refresh(data, rank)
     else
         self.TxtGuildName.text = data.GuildName
     end
-    
-    XUiPlayerHead.InitPortrait(data.Head, data.Frame, self.Head)
 
+    if self.CommonPlayerHead then
+        self.CommonPlayerHead:RefreshShow(data.Head, data.Frame)
+    else
+        XUiPlayerHead.InitPortrait(data.Head, data.Frame, self.Head)
+    end
+    
     if rank == 1 then
         self.TxtRank.text = XUiHelper.GetText("Rank1Color", rank)
     elseif rank == 2 then

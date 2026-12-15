@@ -67,6 +67,7 @@ function XUiBountyChallengeMainGrid:Update(data)
     self.TxtName.text = data.Name
     self.Red.gameObject:SetActiveEx(data.Red)
     self.TxtNum.text = XUiHelper.GetText("BountyChallengeProgress", data.Progress, data.ProgressMax)
+    self:UpdateHideTime(data)
 
     if data.IsLock4Time then
         if self.PanelLock then
@@ -120,7 +121,7 @@ function XUiBountyChallengeMainGrid:Update(data)
         local ui = self['RawImgDif0' .. i]
 
         if ui then
-            local isCurLevel = i == data.DifficultyLevel
+            local isCurLevel = i == data.DifficultyIndex
 
             if data.IsLock4Time then
                 isCurLevel = false
@@ -130,6 +131,16 @@ function XUiBountyChallengeMainGrid:Update(data)
         else
             break
         end
+    end
+end
+
+---@param data XUiBountyChallengeMainGridData
+function XUiBountyChallengeMainGrid:UpdateHideTime(data)
+    -- 隐藏难度未解锁(空串)或 boss 还没到开启时间时都不显示
+    local show = not string.IsNilOrEmpty(data.HideTimeText) and not data.IsLock4Time
+    self.TxtTime.gameObject:SetActiveEx(show)
+    if show then
+        self.TxtTime.text = data.HideTimeText
     end
 end
 

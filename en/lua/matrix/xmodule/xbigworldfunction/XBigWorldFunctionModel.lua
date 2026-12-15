@@ -10,6 +10,8 @@ function XBigWorldFunctionModel:OnInit()
     self._ShieldControllerMap = {}
     
     self._CurrentShieldFunction = {}
+    -- UI 隐藏缓存独立于原功能缓存，仅供显示查询使用。
+    self._HiddenFunctionUiDict = {}
     --主线商业功能屏蔽
     self._ShieldOfMainBusiness = true
     self._ShieldOfBackgroundDownload = true
@@ -22,6 +24,26 @@ function XBigWorldFunctionModel:ResetAll()
     self._ShieldControllerMap = {}
 
     self:ClearCurrentShield()
+    self:SetHiddenFunctionUiTypes(nil)
+end
+
+-- 完整替换 UI 快照；缺字段或空表均清除上次缓存。
+function XBigWorldFunctionModel:SetHiddenFunctionUiTypes(hiddenUiTypes)
+    for functionType, _ in pairs(self._HiddenFunctionUiDict) do
+        self._HiddenFunctionUiDict[functionType] = nil
+    end
+    if hiddenUiTypes then
+        for functionType, hidden in pairs(hiddenUiTypes) do
+            if hidden then
+                self._HiddenFunctionUiDict[functionType] = true
+            end
+        end
+    end
+end
+
+-- 不修改功能状态，UI 消费者自行叠加原业务显隐条件。
+function XBigWorldFunctionModel:CheckFunctionUiHidden(functionType)
+    return self._HiddenFunctionUiDict[functionType] == true
 end
 
 function XBigWorldFunctionModel:AddCurrentShield(functionType)

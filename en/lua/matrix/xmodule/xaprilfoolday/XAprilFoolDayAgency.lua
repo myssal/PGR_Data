@@ -408,10 +408,10 @@ end
 
 --- 检查当前打开的界面是否能够弹窗
 function XAprilFoolDayAgency:_CheckCurrentTopUiIsValid()
-    local inRealMainUi =  XLuaUiManager.IsUiShow("UiMain") and XLuaUiManager.GetTopUiName() == "UiMain"
-    local inFoolsDayMainUi = XLuaUiManager.IsUiShow("UiMainAprilFoolsV403") and XLuaUiManager.GetTopUiName() == "UiMainAprilFoolsV403"
-    local inMainChat = XLuaUiManager.IsUiShow("UiChatServeMain") and XLuaUiManager.GetTopUiName() == "UiChatServeMain"
-    
+    local inRealMainUi =  XLuaUiManager.IsTopUiShow("UiMain")
+    local inFoolsDayMainUi = XLuaUiManager.IsTopUiShow("UiMainAprilFoolsV403")
+    local inMainChat = XLuaUiManager.IsTopUiShow("UiChatServeMain")
+
     local inMainUi = inRealMainUi or inFoolsDayMainUi or inMainChat
     
     return inMainUi
@@ -419,8 +419,8 @@ end
 
 -- UiMain的OnEnable时机可能比协议下发快
 function XAprilFoolDayAgency:OnUiMainEnableEventCheckTips()
-    local inRealMainUi =  XLuaUiManager.IsUiShow("UiMain") and XLuaUiManager.GetTopUiName() == "UiMain"
-    local inFoolsDayMainUi = XLuaUiManager.IsUiShow("UiMainAprilFoolsV403") and XLuaUiManager.GetTopUiName() == "UiMainAprilFoolsV403"
+    local inRealMainUi =  XLuaUiManager.IsTopUiShow("UiMain")
+    local inFoolsDayMainUi = XLuaUiManager.IsTopUiShow("UiMainAprilFoolsV403")
     
     local inMainUi = inRealMainUi or inFoolsDayMainUi
     
@@ -435,7 +435,7 @@ function XAprilFoolDayAgency:OnUiMainEnableEventCheckTips()
 end
 
 function XAprilFoolDayAgency:OnUiChatEnableEventCheckTip()
-    local inMainUi = XLuaUiManager.IsUiShow("UiChatServeMain") and XLuaUiManager.GetTopUiName() == "UiChatServeMain"
+    local inMainUi = XLuaUiManager.IsTopUiShow("UiChatServeMain")
     if not inMainUi then
         return
     end

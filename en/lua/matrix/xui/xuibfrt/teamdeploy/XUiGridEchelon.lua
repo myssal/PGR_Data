@@ -53,7 +53,7 @@ function XUiGridEchelon:AutoInitUi()
     self.PanelTitleBgFight = self.Transform:Find("PanelTitleBgFight")
     self.TxtTitle = self.Transform:Find("PanelTitleBgFight/TxtTitle"):GetComponent(typeof(CS.UnityEngine.UI.Text))
     self.PanelEchelonMembers = self.Transform:Find("PanelEchelonMembers")
-    self.GridEchelonMember = self.Transform:Find("PanelEchelonMembers/GridEchelonMember")
+    self.GridDeployMember = self.Transform:Find("PanelEchelonMembers/GridDeployMember")
     self.TxtDoNotNeedFight = self.Transform:Find("TxtDoNotNeedFight"):GetComponent(typeof(CS.UnityEngine.UI.Text))
     self.PanelLogisticSkill = self.Transform:Find("PanelLogisticSkill")
     self.TxtLogisticSkill = self.Transform:Find("PanelLogisticSkill/TxtLogisticSkill"):GetComponent(typeof(CS.UnityEngine.UI.Text))
@@ -69,7 +69,7 @@ function XUiGridEchelon:ResetEchelonInfo()
     self.GirdEchelonMemberList = {}
     self.GridBuffList = {}  --关卡词缀对象列表
 
-    self.GridEchelonMember.gameObject:SetActiveEx(false)
+    self.GridDeployMember.gameObject:SetActiveEx(false)
     self.TxtDoNotNeedFight.gameObject:SetActiveEx(false)
     self.PanelTitleBgFight.gameObject:SetActiveEx(false)
     self.PanelTitleBgLogistic.gameObject:SetActiveEx(false)
@@ -202,11 +202,11 @@ function XUiGridEchelon:_UpdatePanelEchelonMembers()
         self._EchelonData.RequireAbility = XDataCenter.BfrtManager.GetEchelonRequireAbility(self._EchelonData.EchelonId)
 
         if not self.GirdEchelonMemberList[i] then
-            local ui = CS.UnityEngine.Object.Instantiate(self.GridEchelonMember)
+            local ui = CS.UnityEngine.Object.Instantiate(self.GridDeployMember)
             local grid = XUiGridEchelonMember.New(self, ui, self._EchelonData)
             grid.Transform:SetParent(self.PanelEchelonMembers, false)
             grid.GameObject:SetActiveEx(true)
-            grid.GameObject.name = "GridEchelonMember" .. i
+            grid.GameObject.name = "GridDeployMember" .. i
             self.GirdEchelonMemberList[i] = grid
         else
             self.GirdEchelonMemberList[i]:UpdateMemberInfo(self._EchelonData)

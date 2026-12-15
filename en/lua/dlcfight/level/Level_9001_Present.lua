@@ -13,7 +13,8 @@ end
 -- 初始化du
 function XLevelScript9001:Init()
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
-    self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
+    -- self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
     self._needDodgeTimes = 0    --教学需要完美闪避次数
     self._nowDodgeTimes  = 0    --当前闪避次数
     self._needCrushTimes = 0    --教学需要拼刀次数
@@ -25,7 +26,9 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript9001:HandleEvent(eventType, eventArgs)
-    
+    if eventType == EWorldEvent.EnterLevel then
+        self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId() --获取本端玩家npc
+    end
 end
 local UIControl = {
     On = 100,                               --全开

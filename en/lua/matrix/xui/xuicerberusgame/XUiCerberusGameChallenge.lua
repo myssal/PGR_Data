@@ -147,7 +147,7 @@ function XUiCerberusGameChallenge:OnReleaseInst()
 end
 
 function XUiCerberusGameChallenge:OnResume(data)
-    if XLuaUiManager.IsUiLoad("UiMain")  then  -- 如果是从uimain打开  
+    if XLuaUiManager.IsUiLoad("UiMain")  then  -- 如果是从uimain打开
         return
     end
 

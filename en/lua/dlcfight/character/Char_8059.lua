@@ -21,8 +21,8 @@ function XChar8059:Init()
     self.PlayUUID =  self._proxy:GetPlayerNpcList()
     self.Skill1index1 = 1
     self._Skill= {
-        [1] = 805902,
-        [2] = 805903,
+        [1] = 8059002,
+        [2] = 8059003,
     }
 end
 
@@ -62,7 +62,7 @@ function XChar8059:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId, Tar
         return
     end
 
-    if SkillId == 805901 then
+    if SkillId == 8059001 then
     end
 
 end
@@ -75,7 +75,7 @@ function XChar8059:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
 
     if buffId == 80590001 then
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastActionToTarget(self._uuid,805901,self._monsterUUID)
+        self._proxy:CastActionToTarget(self._uuid,8059001,self._monsterUUID)
      --[[   self._proxy:AddTimerTask(2, function()
             self._proxy:NpcDie(self._monsterUUID)
         end)]]
@@ -84,7 +84,7 @@ function XChar8059:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
         end
 
         self._proxy:AddTimerTask(2, function()
-            self._proxy:CastAction(self._uuid,805905)
+            self._proxy:CastAction(self._uuid,8059005)
         end)
     end
 end

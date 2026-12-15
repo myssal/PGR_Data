@@ -8,7 +8,7 @@ function XUiGridDlcRelinkRole:OnStart()
     end
 end
 
----@param playerInfo XDlcRelinkRankPlayerInfo 玩家信息
+---@param playerInfo XDlcRelinkFinalRankingRankPlayerInfo 玩家信息
 function XUiGridDlcRelinkRole:Refresh(playerInfo)
     self.PlayerInfo = playerInfo
     if not self.PlayerInfo then

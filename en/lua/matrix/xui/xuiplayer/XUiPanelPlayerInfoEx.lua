@@ -144,6 +144,11 @@ function XUiPanelPlayerInfoEx:AutoInitUi()
     self.PanelSetHeadPortrait = self.Transform:Find("PanelSetHeadPotrait")
     self.DuihuanInput = self.Transform:Find("PanelRight/PanelDuihuan/PanelSign/DuihuanInput"):GetComponent("InputField")
     self.BtnGenghuan = self.Transform:Find("PanelRight/PanelDuihuan/PanelSign/BtnGenghuan"):GetComponent("XUiButton")
+
+
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.XUiCommonPlayerHead(self.HeadV2P0, self)
+    end
 end
 
 function XUiPanelPlayerInfoEx:AutoAddListener()
@@ -298,7 +303,14 @@ function XUiPanelPlayerInfoEx:UpdatePlayerInfo()
     self.TxtPlayerIdNum.text = XPlayer.Id
     self.TxtPlayerName.text = XPlayer.Name
     self:SetBirthday(XMVCA.XBirthdayPlot:GetBirthday())
-    XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+    
+
+    if self.CommonPlayerHead then
+        self.CommonPlayerHead:RefreshShow(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId)
+    else
+        XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+    end
+    
     self:UpdateAssistInfo()
     local sign = XPlayer.Sign
     if sign == nil or string.len(sign) == 0 then
@@ -338,7 +350,13 @@ end
 function XUiPanelPlayerInfoEx:_UpdateAssistInfoShow(character, id)
     if character then
         self.RImgCharacterRank:SetRawImage(XMVCA.XCharacter:GetCharacterQualityIcon(character.Quality))
-        self.RImgAssist:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(id))
+
+        if self.RoleHeadV2P0 then
+            self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, id)
+        elseif self.RImgAssist then
+            self.RImgAssist:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(id))
+        end
+        
         self.TxtRoleRank.text = character.Level
         self.TxtRoleName.text = XMVCA.XCharacter:GetCharacterName(id)
     else
@@ -428,7 +446,11 @@ function XUiPanelPlayerInfoEx:HidePanelSetName()
 end
 
 function XUiPanelPlayerInfoEx:HidePanelSetHeadPortrait()
-    XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+    if self.CommonPlayerHead then
+        self.CommonPlayerHead:RefreshShow(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId)
+    else
+        XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+    end
 end
 
 function XUiPanelPlayerInfoEx:ChangeBirthdayCallback()

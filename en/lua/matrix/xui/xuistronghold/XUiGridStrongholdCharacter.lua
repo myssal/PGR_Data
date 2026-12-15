@@ -76,7 +76,9 @@ function XUiGridStrongholdCharacter:UpdateRobot()
     self.RImgCharElement1:SetRawImage(XMVCA.XCharacter:GetNpcTypeIcon(npcType))
 
 
-    if self.RImgHeadIcon then
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterId, nil, true)
+    elseif self.RImgHeadIcon then
         local head = self.CharacterAgency:GetCharSmallHeadIcon(characterId, true)
         self.RImgHeadIcon:SetRawImage(head)
     end
@@ -133,8 +135,11 @@ function XUiGridStrongholdCharacter:UpdateAssistant()
     local npcType = self.CharacterAgency:GetCharacterCareer(characterId)
     self.RImgCharElement1:SetRawImage(XMVCA.XCharacter:GetNpcTypeIcon(npcType))
 
-    if self.RImgHeadIcon then
-        local headInfo = character.CharacterHeadInfo or {}
+    if self.RoleHeadV2P0 then
+        local headInfo = character.CharacterHeadInfo or table.empty
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterId, nil, true, headInfo.HeadFashionId, headInfo.HeadFashionType)
+    elseif self.RImgHeadIcon then
+        local headInfo = character.CharacterHeadInfo or table.empty
         local head = self.CharacterAgency:GetCharSmallHeadIcon(characterId, true, headInfo.HeadFashionId, headInfo.HeadFashionType)
         self.RImgHeadIcon:SetRawImage(head)
     end
@@ -187,8 +192,10 @@ function XUiGridStrongholdCharacter:UpdateCharacter()
     local character = self.CharacterAgency:GetCharacter(characterId)
 
     self.RImgCharElement1:SetRawImage(XMVCA.XCharacter:GetNpcTypeIcon(character.Type))
-
-    if self.RImgHeadIcon then
+    
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterId)
+    elseif self.RImgHeadIcon then
         self.RImgHeadIcon:SetRawImage(self.CharacterAgency:GetCharSmallHeadIcon(characterId))
     end
 

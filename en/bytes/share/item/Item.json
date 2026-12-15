@@ -1236,7 +1236,7 @@
         "Description": "Obtained by completing Homecoming Missions to level up the Letter Records.",
         "WorldDesc": "A special keepsake the Gray Raven prepared for their long-awaited Commandant. The banners are raised, the gift is ready, and every unspoken word of longing is sealed within this letter.",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/IconRegression4Coin01.png",
-        "Icon": "Assets/Product/Texture/Image/IconTools/IconRegression4Coin01.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconRegression4Coin01Sp.png",
         "ItemType": 2097156,
         "Quality": 5,
         "Priority": 10,
@@ -1988,6 +1988,23 @@
         "WorldDesc": "All the essence of the Combat Unit Booster lies within its structure. Once there are sufficient parts, a CUB can be easily assembled.",
         "BigIcon": "Assets/Product/Texture/Image/IconTools/IconPet3Gemfox1.png",
         "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconPet3Gemfox1Sp.png",
+        "ItemType": 8,
+        "Quality": 5,
+        "Priority": 29600,
+        "MaxCount": 9999,
+        "GridCount": 9999,
+        "SkipIdParams": [
+            15006,
+            7212
+        ]
+    },
+    {
+        "Id": 245,
+        "Name": "Booster Structural Part - Tyammat",
+        "Description": "A structural part of the Combat Unit Booster, Tyammat. Collect a certain number of them to create the Combat Unit Booster.",
+        "WorldDesc": "All the essence of the Combat Unit Booster lies within its structure. Once there are sufficient parts, a CUB can be easily assembled.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconPet3Chaoshudie1.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconPet3Chaoshudie1.png",
         "ItemType": 8,
         "Quality": 5,
         "Priority": 29600,
@@ -4128,6 +4145,21 @@
         "SellForCount": 10
     },
     {
+        "Id": 488,
+        "Name": "Ultima: Chaos",
+        "Description": "Constructs that have awakened their Ultima rank get 3 Signal Orbs at the start of battle.",
+        "WorldDesc": "Ring device developed by the Science Council and customized for each individual construct. The internal nanomachines help Constructs perform high-frequency computing to generate Signal Orbs immediately.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconSkillRelease66.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconSkillRelease66Sp.png",
+        "ItemType": 1,
+        "Quality": 5,
+        "Priority": 50,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10
+    },
+    {
         "Id": 501,
         "Name": "Inver-Shard - Palefire",
         "Description": "Lee: Palefire's Inver-Shard. Collect a sufficient amount to link with the Construct.",
@@ -5731,6 +5763,24 @@
         ]
     },
     {
+        "Id": 598,
+        "Name": "Inver-Shard - Chaos",
+        "Description": "Chaos' Inver-Shard. Collect a sufficient amount to link with the Construct.",
+        "WorldDesc": "Construct Memory can be recycled into Inver-Shards. Collect Inver-Shards to link with the corresponding Construct.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconTools1441003.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconTools1441003Sp.png",
+        "ItemType": 8,
+        "Quality": 5,
+        "Priority": 50,
+        "MaxCount": 999,
+        "GridCount": 999,
+        "SellForId": 35,
+        "SellForCount": 5,
+        "SkipIdParams": [
+            10012
+        ]
+    },
+    {
         "Id": 1000,
         "Name": "Christmas Voucher",
         "Description": "Use it to exchange Christmas Gifts with Constructs.",
@@ -6152,7 +6202,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/4/13 5:00",
         "SkipIdParams": [
             20332
         ]
@@ -6943,7 +6992,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/3/9 5:00",
         "SkipIdParams": [
             20322
         ]
@@ -6960,7 +7008,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/5/25 5:00",
         "SkipIdParams": [
             20354
         ]
@@ -7072,7 +7119,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/8/11 5:00",
         "SkipIdParams": [
             20378
         ]
@@ -7089,7 +7135,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/9/14 5:00",
         "SkipIdParams": [
             20383
         ]
@@ -7106,7 +7151,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/9/14 5:00",
         "SkipIdParams": [
             20389
         ]
@@ -7123,10 +7167,22 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/10/26 5:00",
         "SkipIdParams": [
             20409
         ]
+    },
+    {
+        "Id": 1091,
+        "Name": "Placeholder_占位",
+        "Description": "Placeholder_占位",
+        "WorldDesc": "Placeholder_占位",
+        "BigIcon": "Assets/Product/Texture/Image/UiFubenYureYuandan/IconDice03.png",
+        "Icon": "Assets/Product/Texture/Image/UiFubenYureYuandan/IconDice03Sp.png",
+        "ItemType": 262148,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999
     },
     {
         "Id": 1101,
@@ -7288,6 +7344,19 @@
         "Name": "Display Pose - Garnet",
         "Description": "Unlock Pose - Display Pose 4",
         "WorldDesc": "Obtain by gaining 10★ from the challenge stages in Arcade Anima - Garnet's Heart-Lock Trial.",
+        "BigIcon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07.png",
+        "Icon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07Sp.png",
+        "ItemType": 262148,
+        "Quality": 5,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999
+    },
+    {
+        "Id": 1207,
+        "Name": "Fortune's Cast",
+        "Description": "Unlock Pose - Idle",
+        "WorldDesc": "A relic today, but in Kowloong a thousand years ago, it could buy anything... even the aid of the renowned Householder Changwu and her sword.",
         "BigIcon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07.png",
         "Icon": "Assets/Product/Texture/Image/UiCharacterTower/UiCharacterTowerItem07Sp.png",
         "ItemType": 262148,
@@ -26645,7 +26714,6 @@
         "Priority": 10,
         "MaxCount": 99999,
         "GridCount": 999,
-        "StartTime": "2026/12/1 5:00",
         "SellForId": 1,
         "SellForCount": 10,
         "SuitId": 18,
@@ -26953,6 +27021,177 @@
         "SellForId": 1,
         "SellForCount": 10,
         "SuitId": 90,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3026,
+        "Name": "Unknown Pact Blueprint",
+        "Description": "Type: Accessory",
+        "WorldDesc": "Changes Decor to [Unknown Pact].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 18,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3027,
+        "Name": "Diamond Starlight Blueprint",
+        "Description": "Type: Bed",
+        "WorldDesc": "Changes Decor to [Diamond Starlight].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3028,
+        "Name": "Pastoral Dreams Blueprint",
+        "Description": "Type: Floor",
+        "WorldDesc": "Changes Decor to [Pastoral Dreams].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3029,
+        "Name": "Plume of Time Blueprint",
+        "Description": "Type: Accessory",
+        "WorldDesc": "Changes Decor to [Plume of Time].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3030,
+        "Name": "Butterfly Nightlight Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Butterfly Nightlight].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3031,
+        "Name": "Chair of Joy Blueprint",
+        "Description": "Type: Chair",
+        "WorldDesc": "Changes Decor to [Chair of Joy].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3032,
+        "Name": "Unfinished Tea Party Blueprint",
+        "Description": "Type: Table",
+        "WorldDesc": "Changes Decor to [Unfinished Tea Party].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3033,
+        "Name": "Dreamlight Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Dreamlight].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
+        "SubTypeParams": [
+            211301001
+        ]
+    },
+    {
+        "Id": 3035,
+        "Name": "Midnight Rush Blueprint",
+        "Description": "Type: Object",
+        "WorldDesc": "Changes Decor to [Midnight Rush].",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconBlueLaiyasusheFlag001.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconBlueLaiyasusheFlag001Sp.png",
+        "ItemType": 16388,
+        "Quality": 4,
+        "Priority": 10,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 10,
+        "SuitId": 91,
         "SubTypeParams": [
             211301001
         ]
@@ -29064,6 +29303,25 @@
         ]
     },
     {
+        "Id": 32022,
+        "Name": "Leap Wafer: Parhelion",
+        "Description": "Used as a material in [Parhelion]'s Leap.",
+        "WorldDesc": "A data wafer that records massive battle data and greatly improves a frame's battle performance.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItCharEx127.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItCharEx127Sp.png",
+        "ItemType": 4,
+        "Quality": 5,
+        "Priority": 86902,
+        "MaxCount": 999999,
+        "GridCount": 999999,
+        "SellForId": 32000,
+        "SellForCount": 5,
+        "FastTrading": 1,
+        "SkipIdParams": [
+            10036
+        ]
+    },
+    {
         "Id": 33000,
         "Name": "Uniframe Single Crystal",
         "Description": "Uniframe Single Crystals can be used to exchange for Uniframes.",
@@ -30332,6 +30590,24 @@
         ]
     },
     {
+        "Id": 40647,
+        "Name": "\"Fruit\"",
+        "Description": "Increases member's Affection. Chaos' favorite gift.",
+        "WorldDesc": "A deep crimson pomegranate. Some unknown power seems to gather within its tightly packed seeds.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItGift0347.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItGift0347Sp.png",
+        "ItemType": 524292,
+        "Quality": 5,
+        "Priority": 69901,
+        "MaxCount": 99999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 20,
+        "SkipIdParams": [
+            10007
+        ]
+    },
+    {
         "Id": 40681,
         "Name": "Best-Seller",
         "Description": "Increases members' Affection. A common gift everybody likes.",
@@ -31159,6 +31435,26 @@
         "SubTypeParams": [
             3,
             1471,
+            1
+        ]
+    },
+    {
+        "Id": 40926,
+        "Name": "Assessment Manual Shard Choice",
+        "Description": "Use it in Items > Item.",
+        "WorldDesc": "Use it to select and get the Inver-Shard of one of the following frames: Liv: Luminance, Rosetta: Rigor, Lee: Entropy, Karenina: Ember, Nanami: Pulse, Kamui: Tenebrion, Lucia: Crimson Abyss, Bianca: Veritas, Vera: Garnet, Liv: Empyrea, Karenina: Scire, Bianca: Stigmata, Lucia: Crimson Weave, Alisa: Echo, Watanabe: Epitaph, Luna: Oblivion, Hanying: Solacetune, Nanami: Startrail, Lucia: Pyroath, and Ishmael: Parhelion.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconAlterRole15.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconAlterRole15Sp.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 100004,
+        "MaxCount": 9999,
+        "GridCount": 999,
+        "SellForId": 1,
+        "SellForCount": 100,
+        "SubTypeParams": [
+            3,
+            1495,
             1
         ]
     },
@@ -32868,6 +33164,24 @@
         "StartTime": "2026/11/12 10:00",
         "Duration": 2984400,
         "RecycleRewardId": 826,
+        "RecycleByMail": true
+    },
+    {
+        "Id": 50180,
+        "Name": "Fleeting Leaf",
+        "Description": "Item for the [The Sword's Reflection] research event.",
+        "WorldDesc": "When the way forward is obscured, let this die be your guide.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/UiLottoCardEv400.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/UiLottoCardEv400Sp.png",
+        "ItemType": 32772,
+        "Quality": 5,
+        "Priority": 800,
+        "MaxCount": 99999,
+        "GridCount": 9999,
+        "TimelinessType": 1,
+        "StartTime": "2026/12/19 10:00",
+        "Duration": 3416400,
+        "RecycleRewardId": 909,
         "RecycleByMail": true
     },
     {
@@ -41487,7 +41801,7 @@
     {
         "Id": 80083,
         "Name": "Penance Flame",
-        "Description": "Starlit — Daisho",
+        "Description": "Starlit Saga — Daisho",
         "WorldDesc": "A pair of steel swords with ghosts painted on their scabbards, thunderproof mekugi and tsukamaki, and blades inscribed with the killing intent: judge the enemy with the power of thunder but never get the soul deprived by them. The will of their wielder will be carried out through electric currents.",
         "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3AlphaMd050011Sp.png",
         "Icon": "Assets/Product/Texture/Image/IconTools/E3AlphaMd050011.png",
@@ -41535,7 +41849,6 @@
         "MaxCount": 1,
         "GridCount": 1,
         "SkipIdParams": [
-            80186,
             80187
         ],
         "SubTypeParams": [
@@ -42554,7 +42867,7 @@
         "MaxCount": 1,
         "GridCount": 1,
         "SkipIdParams": [
-            80305,
+            80342,
             80306
         ],
         "SubTypeParams": [
@@ -42753,6 +43066,67 @@
         ],
         "SubTypeParams": [
             12700001
+        ]
+    },
+    {
+        "Id": 80149,
+        "Name": "Inky Verve",
+        "Description": "Starlit Saga — Cylinder Katana",
+        "WorldDesc": "Jade for eyes, ink for a soul, and a heart of steel reflecting mountain and river. Driven by obsession, she once practiced eight hundred strokes a day. The eight hundred and first cleaved through time: a single flash of long-gathered strength, illuminating the martial world, and one person in particular.",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3HeavycrossMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3HeavycrossMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80340
+        ],
+        "SubTypeParams": [
+            12650002
+        ]
+    },
+    {
+        "Id": 80150,
+        "Name": "Lethal Pruner",
+        "Description": "New Life — Folding Buzzsaw",
+        "WorldDesc": "\"It's a gardening tool.\" She shows you the silver-white circular saw. The handle telescopes outward, and the blade unfolds into a whirling array of crystalline edges. Perfect for tending the garden, pruning trouble before it takes root, and giving troublesome targets a little trim. After all, there's far more than greenery that needs tending in her line of work.",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3HeavycrossMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3HeavycrossMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80342
+        ],
+        "SubTypeParams": [
+            12660002
+        ]
+    },
+    {
+        "Id": 80151,
+        "Name": "Gray Plumes of Genesis",
+        "Description": "Yesterday Once More — Chrono Spindle",
+        "WorldDesc": "With faith as your needle and blood and bone as your thread, weave together the paths destined to part. Gather the heroic souls whose fire still burns. Return to the beginning from the very end. Let the one remaining variable take flight, drawing countless threads together to weave a story of hope.",
+        "BigIcon": "Assets/Product/Texture/Image/IconToolsSp/E3HeavycrossMd020011Sp.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/E3HeavycrossMd020011.png",
+        "ItemType": 32,
+        "Quality": 5,
+        "Priority": 2100,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SkipIdParams": [
+            80330,
+            80342,
+            80343
+        ],
+        "SubTypeParams": [
+            12710001
         ]
     },
     {
@@ -44970,6 +45344,42 @@
         ]
     },
     {
+        "Id": 94078,
+        "Name": "S-Rank Omniframe Choice Pack",
+        "Description": "Choose 1 from 6 S-Rank Omniframes.",
+        "WorldDesc": "Available S-Rank Omniframes: Aeternion, Arete, Aegis, Crepuscule, Geiravor, Pianissimo.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconAlterRole16.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconAlterRole16Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98001,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            92000,
+            1
+        ]
+    },
+    {
+        "Id": 94079,
+        "Name": "6★ Weapon Choice Pack",
+        "Description": "Choose 1 from 6 6★ weapons.",
+        "WorldDesc": "Available 6★ weapons: Solar Flare, Mirage Halberd: Amalga, Empyrean Wrath, Aurora, Deathless Flame, Orpheus' Lullaby.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconNewbieZixuan17.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconNewbieZixuan17Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 97501,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            92001,
+            1
+        ]
+    },
+    {
         "Id": 95000,
         "Name": "Coating Pick Supply Pack",
         "Description": "Use it in Items > Item.",
@@ -45090,6 +45500,66 @@
         "ItemType": 67108868,
         "Quality": 6,
         "Priority": 95006,
+        "MaxCount": 9,
+        "GridCount": 1
+    },
+    {
+        "Id": 95007,
+        "Name": "Pyroath Memory Pack",
+        "Description": "Gives a full set of Heraclitus Memory",
+        "WorldDesc": "Use it in Items > Item.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconWheelchairSuitbag04.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconWheelchairSuitbag04Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98001,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            1,
+            70014
+        ]
+    },
+    {
+        "Id": 95008,
+        "Name": "Geiravor Memory Pack",
+        "Description": "Gives a full set of Hervor Memory",
+        "WorldDesc": "Use it in Items > Item.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconWheelchairSuitbag05.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconWheelchairSuitbag05Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 98000,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            1,
+            70015
+        ]
+    },
+    {
+        "Id": 95009,
+        "Name": "Quarterly Special Offer A",
+        "Description": "Receive 680 Black Cards immediately and extend your Black Card Monthly Pass A by 90 days.",
+        "WorldDesc": "Purchase the pack to activate immediately.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconJK90Day.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/IconJK90Day.png",
+        "ItemType": 67108868,
+        "Quality": 6,
+        "Priority": 95009,
+        "MaxCount": 9,
+        "GridCount": 1
+    },
+    {
+        "Id": 95010,
+        "Name": "Quarterly Special Offer C",
+        "Description": "Receive 640 Black Cards immediately and extend your Black Card Monthly Pass C by 90 days.",
+        "WorldDesc": "Purchase the pack to activate immediately.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconJK90DayEN.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/IconJK90DayEN.png",
+        "ItemType": 67108868,
+        "Quality": 6,
+        "Priority": 95010,
         "MaxCount": 9,
         "GridCount": 1
     },
@@ -46616,6 +47086,329 @@
             3,
             1484,
             1
+        ]
+    },
+    {
+        "Id": 95501,
+        "Name": "[Preparation Room] Bundle",
+        "Description": "Use to obtain the [Preparation Room] series main scene and main interface Coating.",
+        "WorldDesc": "The preparation room assigned to elite squads. It has many built-in functions that are capable to tackle any emergency situation.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage001.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage001.png",
+        "ItemType": 16,
+        "Quality": 4,
+        "Priority": 2000000,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69864
+        ]
+    },
+    {
+        "Id": 95502,
+        "Name": "[Peaceful Courtyard] Bundle",
+        "Description": "Use to obtain the [Peaceful Courtyard] series main scene and main interface Coating.",
+        "WorldDesc": "A projected scene inspired by Kowloong courtyard. The falling leaves and air-conditioning system could bring Kowloong autumn to life in any season.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage002.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage002.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000001,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69865
+        ]
+    },
+    {
+        "Id": 95503,
+        "Name": "[Silver Light Church] Bundle",
+        "Description": "Use to obtain the [Silver Light Church] series main scene and main interface Coating.",
+        "WorldDesc": "A projected scene inspired by the church in old times. The silver light of dawn shines through the windows. It is where the eternal oaths are made.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage003.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage003.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000002,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69866
+        ]
+    },
+    {
+        "Id": 95504,
+        "Name": "[Brilliant Seaside] Bundle",
+        "Description": "Use to obtain the [Brilliant Seaside] series main scene and main interface Coating.",
+        "WorldDesc": "Inspired by the most popular holiday attraction of the Golden Age, this projected scene features a beautiful beach and relaxing waves bathed in the brilliant summer sunlight.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage004.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage004.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000003,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69867
+        ]
+    },
+    {
+        "Id": 95505,
+        "Name": "[Lost in Whitebloom] Bundle",
+        "Description": "Use to obtain the [Lost in Whitebloom] series main scene and main interface Coating.",
+        "WorldDesc": "That was the endpoint of her dreams, a place meant for silent slumber. Now, it holds a different meaning.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage005.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage005.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000004,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69868
+        ]
+    },
+    {
+        "Id": 95506,
+        "Name": "[Homeland] Bundle",
+        "Description": "Use to obtain the [Homeland] series main scene and main interface Coating.",
+        "WorldDesc": "May you all return home safe.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage006.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage006.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000005,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69869
+        ]
+    },
+    {
+        "Id": 95507,
+        "Name": "[Sinking Mermaid] Bundle",
+        "Description": "Use to obtain the [Sinking Mermaid] series main scene and main interface Coating.",
+        "WorldDesc": "Will you remember the melody she hummed when you return?",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage007.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage007.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000006,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69870
+        ]
+    },
+    {
+        "Id": 95508,
+        "Name": "[Shape of Thunder] Bundle",
+        "Description": "Use to obtain the [Shape of Thunder] series main scene and main interface Coating.",
+        "WorldDesc": "The mountain camellia stands tall, a distant thunder's roar, its echo fading.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage008.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage008.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000007,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69871
+        ]
+    },
+    {
+        "Id": 95509,
+        "Name": "[Floral Serenity] Bundle",
+        "Description": "Use to obtain the [Floral Serenity] series main scene and main interface Coating.",
+        "WorldDesc": "A projected landscape modeled after a serene countryside. Bathed in sunlight, a river flows through blooming fields, exuding tranquility and peace.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage009.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage009.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000008,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69872
+        ]
+    },
+    {
+        "Id": 95510,
+        "Name": "[Ruins of Adieu] Bundle",
+        "Description": "Use to obtain the [Ruins of Adieu] series main scene and main interface Coating.",
+        "WorldDesc": "A land abandoned by the divine, now a city lost to decay and ruin.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage010.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage010.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000009,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69873
+        ]
+    },
+    {
+        "Id": 95511,
+        "Name": "[A Love Story Across Time] Bundle",
+        "Description": "Use to obtain the [A Love Story Across Time] series main scene and main interface Coating.",
+        "WorldDesc": "The singing of the saints witnesses the oath between Lucia and you.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage011.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage011.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000010,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69874
+        ]
+    },
+    {
+        "Id": 95512,
+        "Name": "[Dreams at Twilight] Bundle",
+        "Description": "Use to obtain the [Dreams at Twilight] series main scene and main interface Coating.",
+        "WorldDesc": "Water lanterns glow softly, and purple wisteria drapes down. She stands on the water's surface, her toes lightly touching the ripples, and her long sleeves flow in the breeze.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage012.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage012.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000011,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69875
+        ]
+    },
+    {
+        "Id": 95513,
+        "Name": "[Golden Holiday] Bundle",
+        "Description": "Use to obtain the [Golden Holiday] series main scene and main interface Coating.",
+        "WorldDesc": "The relief glows with an amber sheen in the interplay of light and shadow, while the cast-iron streetlamps hold the last notes of an old melody. The benches carry the weight of trailing scents, and shopfront arches spill a lazy fragrance into the air. Between the cracks in the bricks and the folds of light, time itself is brewed into golden memories.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage013.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage013.png",
+        "ItemType": 16,
+        "Quality": 5,
+        "Priority": 2000012,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69876
+        ]
+    },
+    {
+        "Id": 95514,
+        "Name": "[Her Merciful Gaze] Bundle",
+        "Description": "Use to obtain the [Her Merciful Gaze] series main scene and main interface Coating.",
+        "WorldDesc": "Your freedom knows no bounds, and no force can move your gears.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage014.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage014.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000013,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69877
+        ]
+    },
+    {
+        "Id": 95515,
+        "Name": "[Behind the Curtain] Bundle",
+        "Description": "Use to obtain the [Behind the Curtain] series main scene and main interface Coating.",
+        "WorldDesc": "With the world watching, you take her hand and begin a story that will never fade.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage015.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage015.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000014,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69878
+        ]
+    },
+    {
+        "Id": 95516,
+        "Name": "[Path of Unclouded Hearts] Bundle",
+        "Description": "Use to obtain the [Path of Unclouded Hearts] series main scene and main interface Coating.",
+        "WorldDesc": "Let snowflakes drift and petals swirl at your command; every wonder of this world is yours to hold.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage016.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage016.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000015,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69879
+        ]
+    },
+    {
+        "Id": 95517,
+        "Name": "[Neon Flash] Bundle",
+        "Description": "Use to obtain the [Neon Flash] series main scene and main interface Coating.",
+        "WorldDesc": "A clear summer day, where heat waves and sound waves spill into the streets. Passion, in full swing!",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000016,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            69880
+        ]
+    },
+    {
+        "Id": 95518,
+        "Name": "[The Sword Within] Bundle",
+        "Description": "Use to obtain the [The Sword Within] series main scene and main interface Coating.",
+        "WorldDesc": "A mountain sacred to the Dichromi Clan, and a \"paradox branch\" that should never have existed, born of her forbidden love.\\nBut for now, you can return. The phoenix trees rustle in the breeze, and the afternoon sun shines softly upon you. With her by your side, drift into another dream together.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage017.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000017,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            70007
+        ]
+    },
+    {
+        "Id": 95519,
+        "Name": "[The First Spark] Bundle",
+        "Description": "Use to obtain the [The First Spark] series main scene and main interface Coating.",
+        "WorldDesc": "The Gray Raven prep room, once bare and plain, has finally been given a new look. A holographic sand table casts a deep blue glow, and battle-worn weapons rest behind the gleaming panels of a brand-new gear cabinet. The panoramic viewport frames a sea of city lights—and somewhere between the steel and the stars, the smoke of battles past has secretly written the prologue to a new dawn.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage019.png",
+        "Icon": "Assets/Product/Texture/Image/IconTools/ThemeBundlePackage019.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 2000017,
+        "MaxCount": 1,
+        "GridCount": 1,
+        "SubTypeParams": [
+            5,
+            70438
         ]
     },
     {
@@ -49109,6 +49902,7 @@
         "Priority": 10,
         "MaxCount": 9999999,
         "GridCount": 9999999,
+        "TimelinessType": 1,
         "StartTime": "2025/9/25 7:00",
         "Duration": 3967200
     },
@@ -49154,9 +49948,7 @@
         "Quality": 5,
         "Priority": 10,
         "MaxCount": 999999,
-        "GridCount": 999999,
-        "StartTime": "2026/2/3 5:00",
-        "Duration": 2332800
+        "GridCount": 999999
     },
     {
         "Id": 97072,
@@ -49169,9 +49961,7 @@
         "Quality": 5,
         "Priority": 10,
         "MaxCount": 999999,
-        "GridCount": 999999,
-        "StartTime": "2026/2/3 5:00",
-        "Duration": 2332800
+        "GridCount": 999999
     },
     {
         "Id": 97073,
@@ -49216,6 +50006,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2025/12/23 5:00",
         "Duration": 3542400
     },
@@ -49382,6 +50173,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2026/6/23 10:00",
         "Duration": 1969200
     },
@@ -49397,6 +50189,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2026/6/2 5:00",
         "Duration": 3801600
     },
@@ -49450,6 +50243,7 @@
         "Priority": 10,
         "MaxCount": 999999,
         "GridCount": 999999,
+        "TimelinessType": 1,
         "StartTime": "2026/7/17 5:00",
         "Duration": 5875200
     },
@@ -49484,6 +50278,55 @@
         "TimelinessType": 1,
         "StartTime": "2026/8/19 5:00",
         "Duration": 3024000
+    },
+    {
+        "Id": 97097,
+        "Name": "S-Rank Omniframe Choice Pack",
+        "Description": "Choose 1 from 41 S-Rank Omniframes.",
+        "WorldDesc": "You can select an S-Rank Omniframe up until Kamui: Aeternion.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/ItZixuanS019.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/ItZixuanS019Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 99999,
+        "MaxCount": 9,
+        "GridCount": 1,
+        "SubTypeParams": [
+            3,
+            1496,
+            1
+        ]
+    },
+    {
+        "Id": 97098,
+        "Name": "Fledged Perfection Coating Choice",
+        "Description": "Use it in Items > Item.",
+        "WorldDesc": "Choose one of the following Coatings: Aegis: Sash of Silence, Crepuscule: Thorns of Crimson, Geiravor: Hollow Crown, Pianissimo: Obsidian Balladeer, Daemonissa: Conceited Mirage, Parhelion: Wings of Equilibrium, Startrail: Candy Rider, Pyroath: Prestigious Accolade, Wanshi: Frosty Perch, or Luna: Moonlight Soliloquy.",
+        "BigIcon": "Assets/Product/Texture/Image/IconTools/IconFashionZixuan01.png",
+        "Icon": "Assets/Product/Texture/Image/IconToolsSp/IconFashionZixuan01Sp.png",
+        "ItemType": 16,
+        "Quality": 6,
+        "Priority": 100008,
+        "MaxCount": 9999,
+        "GridCount": 999,
+        "SubTypeParams": [
+            3,
+            70013,
+            1
+        ]
+    },
+    {
+        "Id": 13019748,
+        "Name": "\"Emerge Transformed\"",
+        "Description": "通过疾速追缉活动获得",
+        "WorldDesc": "A gentle flutter of crimson wings stirs ripples already spreading beyond control.",
+        "BigIcon": "Assets/Product/Texture/Image/UiCollection/Iconcollection244.png",
+        "Icon": "Assets/Product/Texture/Image/UiCollection/Iconcollection244.png",
+        "ItemType": 2097156,
+        "Quality": 5,
+        "Priority": 10,
+        "MaxCount": 999999,
+        "GridCount": 999999
     },
     {
         "Id": 250001,

@@ -3,6 +3,7 @@ XPermissionManager = XPermissionManager or {}
 local Application = CS.UnityEngine.Application
 local Platform = Application.platform
 local RuntimePlatform = CS.UnityEngine.RuntimePlatform
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
 -- 权限授权状态
 local PERMISSION_DENIED = -1
@@ -41,12 +42,12 @@ function XPermissionManager.Init()
 
     for enum, desc in pairs(PermissionEnumMap) do
         local code = enum:GetHashCode()
-        local customerState = CS.UnityEngine.PlayerPrefs.GetInt(PERMISSION_STATE_KEY .. code, PERMISSION_STATE_NONE)
+        local customerState = PlayerPrefs.GetInt(PERMISSION_STATE_KEY .. code, PERMISSION_STATE_NONE)
         PermissionStateMap[code] = customerState
 
         local state = CS.XTool.CheckPermission(enum) -- 设备权限情况
         if state == PERMISSION_GRANTED then
-            CS.UnityEngine.PlayerPrefs.SetInt(PERMISSION_STATE_KEY .. code, state)
+            PlayerPrefs.SetInt(PERMISSION_STATE_KEY .. code, state)
             PermissionStateMap[code] = state
         end
     end
@@ -78,8 +79,8 @@ function XPermissionManager.TryGetPermission(permissionEnum, description, cb)
     local resultCB = function(isGranted, dontTip)
         local state = isGranted and PERMISSION_GRANTED or PERMISSION_CUSTOMER_DENIED
         if PermissionStateMap[code] ~= state then
-            CS.UnityEngine.PlayerPrefs.SetInt(PERMISSION_STATE_KEY .. code, state)
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.SetInt(PERMISSION_STATE_KEY .. code, state)
+            PlayerPrefs.Save()
             PermissionStateMap[code] = state
         end
         cb(isGranted, dontTip)

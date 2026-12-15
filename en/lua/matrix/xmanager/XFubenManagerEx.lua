@@ -222,12 +222,11 @@ XFubenManagerExCreator = function()
         local extraManager = XDataCenter.ExtraChapterManager
         chapterViewModels = appendArray(chapterViewModels, extraManager:ExGetChapterViewModels(XDataCenter.FubenMainLineManager.DifficultNormal))
         chapterViewModels = appendArray(chapterViewModels, extraManager:ExGetChapterViewModels(XDataCenter.FubenMainLineManager.DifficultHard))
+        local extraManagerIndex = #chapterViewModels
         -- 活动记录
         local festivalManager = XDataCenter.FubenFestivalActivityManager
         chapterViewModels = appendArray(chapterViewModels, festivalManager:ExGetChapterViewModels(XFestivalActivityConfig.UiType.ExtralLine))
         local festivalManagerIndex = #chapterViewModels
-        -- 主线2
-        chapterViewModels = appendArray(chapterViewModels, XMVCA:GetAgency(ModuleId.XMainLine2):GetAllMains())
 
         -- 根据下标获取管理器
         local getManagerFunc = function(index)
@@ -236,6 +235,9 @@ XFubenManagerExCreator = function()
             end
             if shortStoryManagerIndex >= index then
                 return shortStoryManager
+            end
+            if extraManagerIndex >= index then
+                return extraManager
             end
             if festivalManagerIndex >= index then
                 return festivalManager
@@ -269,6 +271,13 @@ XFubenManagerExCreator = function()
                 table.insert(normalList, v)
             end
         end
+
+        -- FubenStoryLine 按配置 Id 表达章节顺序，分组后的两个队列都需要恢复该顺序。
+        local sortById = function(a, b)
+            return a.Id < b.Id
+        end
+        table.sort(normalList, sortById)
+        table.sort(passSkipConditionList, sortById)
 
         -- 检查condition 规则：
         -- 1.若当前condition通过,continue

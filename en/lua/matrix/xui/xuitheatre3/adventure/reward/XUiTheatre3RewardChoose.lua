@@ -193,12 +193,20 @@ function XUiTheatre3RewardChoose:AddBtnListener()
     self._Control:RegisterClickEvent(self, self.BtnFightResult, self.OnBtnFightResultClick)
 end
 
+-- 两个按钮可能在同一帧收到点击，处理时重新检查遮罩和栈顶。
+function XUiTheatre3RewardChoose:CanClickExit()
+    return not CS.XUiManagerExtension.Masked and XUiManager.CheckTopUi(CsXUiType.Normal, self.Name)
+end
+
 function XUiTheatre3RewardChoose:OnBtnBackClick()
+    if not self:CanClickExit() then
+        return
+    end
     self._Control:OpenTextTip(handler(self, self.Close), XUiHelper.ReadTextWithNewLineWithNotNumber("TipTitle"), XUiHelper.ReadTextWithNewLineWithNotNumber("Theatre3SettleRewardTip"))
 end
 
 function XUiTheatre3RewardChoose:OnBtnReceiveRedClick()
-    if not self._IsProp then    -- 战斗奖励退出
+    if not self._IsProp and self:CanClickExit() then    -- 战斗奖励退出
         local finishRewardFunc = function()
             self._Control:RequestAdventureEndRecvFightReward(function()
                 self._Control:CheckAndOpenAdventureNextStep(true, nil, true)

@@ -10,9 +10,11 @@ function XBigWorldUi:OnAwakeUi()
     self._IsHideFightUi = XMVCA.XBigWorldUI:IsHideFightUi(self.Name)
     self._IsCloseCameraControl = XMVCA.XBigWorldUI:IsCloseCameraControl(self.Name)
 
+    --[[
     if self._IsPauseFight then
         XMVCA.XBigWorldGamePlay:PauseFight()
     end
+    ]]
 
     if self._IsHideFightUi then
         XMVCA.XBigWorldGamePlay:SetFightUiActive(false)
@@ -24,9 +26,11 @@ function XBigWorldUi:OnAwakeUi()
 end
 
 function XBigWorldUi:OnDestroyUi()
+    --[[
     if self._IsPauseFight then
         XMVCA.XBigWorldGamePlay:ResumeFight()
     end
+    ]]
 
     if self._IsHideFightUi then
         XMVCA.XBigWorldGamePlay:SetFightUiActive(true)
@@ -53,12 +57,27 @@ function XBigWorldUi:OnEnableUi(...)
 
     -- 设置输入
     self:ChangeSystemInput()
+
+    -- 本面板接管输入期间抬高门槛：屏蔽低于本层优先级的 IMC（战斗/复活等下层），
+    -- 本面板自己的按键由新链或旧链（旧链优先级跟随门槛）继续响应。
+    if self:_ShouldRaiseInputFloor() then
+        self:SetInputFloorAsSelf(0)
+    end
 end
 
 function XBigWorldUi:OnDisableUi(...)
     self:SetCameraControlStatus(true)
+    -- 无条件清且幂等：没抬过也不会出错，避免"忘记配对"导致门槛残留在下层
+    self:ClearInputFloor()
     XLuaUi.OnDisableUi(self, ...)
     XUiManager.RemoveControllerTips(self.Name)
+end
+
+---本面板显示期间是否要抬高输入门槛
+---@return boolean
+function XBigWorldUi:_ShouldRaiseInputFloor()
+    -- IsChangeInput 是"本面板接管输入"的既有声明（原本只切输入图，对原生 IMC 无效）
+    return self._IsChangeInput == true
 end
 
 function XBigWorldUi:ChangePauseFight(value)

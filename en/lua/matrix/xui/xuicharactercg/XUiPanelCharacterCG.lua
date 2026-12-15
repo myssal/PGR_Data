@@ -18,11 +18,11 @@ function XUiPanelCharacterCG:InitLoadVideoPlayerPrefab()
         self.VideoPlayer.DestroyOnPlayEnd = true
         self.VideoPlayerRawImg = self.VideoPlayer:GetComponent(typeof(CS.UnityEngine.UI.RawImage))
         self.VideoPlayerRawImg.enabled = false
-    
-    
+
+
         self.VideoPlayer.DestroyOnStopWithoutLanguagePreparing = self._IsDestroyOnStopWithoutLanguagePreparing or false
     end
-    
+
     -- 同步初始化前添加的回调
     self:_SyncAllVideoDestroyCallBack()
 end
@@ -34,7 +34,19 @@ function XUiPanelCharacterCG:OnEnable()
         self:HideCGMask()
     end
     -- 异形屏适配 延迟执行
+    -- 查找顺序：parent 直下子级（常规：parent 为 UI 根，SafeAreaContentPane 为根直下节点）
+    -- → 祖先链兜底（主界面：parent 为 SkinNode 中间节点且 PanelVideo 挂在 SafeAreaContentPane 之下，子级查找必失败）
     local safeAreaContentPane = self.Parent.Transform:Find("SafeAreaContentPane")
+    if XTool.UObjIsNil(safeAreaContentPane) then
+        local tr = self.Transform.parent
+        while tr do
+            if tr.name == "SafeAreaContentPane" then
+                safeAreaContentPane = tr
+                break
+            end
+            tr = tr.parent
+        end
+    end
     if XTool.UObjIsNil(safeAreaContentPane) then
         XLog.Error("找不到SafeAreaContentPane节点 无法进行异形屏适配")
     else
@@ -57,6 +69,28 @@ function XUiPanelCharacterCG:OnDisable()
     self._IsPlayPerform = false
     self._IsReplaying = false
     self:CloseClickMask()
+end
+
+---C# 视频播放器状态：PLAYING（由 XUiMain:OnNotify 直调转交；C# 事件只桥接给 XLuaUi 根，面板自身收不到）
+---@param argUguiVideo XVideoPlayerUGUI|nil
+function XUiPanelCharacterCG:OnVideoPlay(argUguiVideo)
+    local curUguiVideo = self:GetVideoPlayer()
+    if not XTool.UObjIsNil(argUguiVideo) and not XTool.UObjIsNil(curUguiVideo) and curUguiVideo.gameObject ~= argUguiVideo.gameObject then
+        return
+    end
+    if not self:IsLanguagePreparing() then
+        self:OnCGPlay()
+    end
+end
+
+---C# 视频播放器状态：PLAYEND（由 XUiMain:OnNotify 转交）
+---@param argUguiVideo XVideoPlayerUGUI|nil
+function XUiPanelCharacterCG:OnVideoStop(argUguiVideo)
+    local curUguiVideo = self:GetVideoPlayer()
+    if not XTool.UObjIsNil(argUguiVideo) and not XTool.UObjIsNil(curUguiVideo) and curUguiVideo.gameObject ~= argUguiVideo.gameObject then
+        return
+    end
+    self:OnCGStop()
 end
 
 function XUiPanelCharacterCG:OnDestroy()
@@ -153,7 +187,8 @@ function XUiPanelCharacterCG:PlayStopPerform(callBack)
     self.Effect.gameObject:SetActiveEx(true)
     self:OpenClickMask() -- 播过场表现时屏蔽点击
     self._EffectTimer = XScheduleManager.ScheduleOnce(function()
-        if self:IsCGShow() then
+        -- DestroyOnPlayEnd=true 时播放器在 PlayEnd 后已被销毁，Stop 前必须判存活（每次播完都会销毁实例）
+        if not XTool.UObjIsNil(self.VideoPlayer) and self:IsCGShow() then
             self.VideoPlayer:Stop()
         end
         self:HideCGMask()
@@ -259,7 +294,10 @@ function XUiPanelCharacterCG:RemoveReplayTimer()
 end
 
 function XUiPanelCharacterCG:RemoveMaskTimer()
-    XScheduleManagerPro.UnSchedule(XUiPanelCharacterCG._OnCloseClickMaskScheduleCb, self)
+    if self._MaskTimer then
+        XScheduleManager.UnSchedule(self._MaskTimer)
+        self._MaskTimer = nil
+    end
 end
 
 ---在视频加载和播过场表现时屏蔽点击
@@ -268,7 +306,9 @@ function XUiPanelCharacterCG:OpenClickMask(time)
     XLuaUiManager.SetMask(true, "UiPanelCharacterCG")
     self:RemoveMaskTimer()
     if XTool.IsNumberValid(time) then
-        XScheduleManagerPro.ScheduleOnce(XUiPanelCharacterCG._OnCloseClickMaskScheduleCb, self, time)
+        self._MaskTimer = XScheduleManager.ScheduleOnce(function()
+            self:CloseClickMask()
+        end, time)
     end
 end
 
@@ -299,7 +339,12 @@ function XUiPanelCharacterCG:GetStatus()
     return self.VideoPlayer.VideoPlayerInst.player.status
 end
 
+---播放器是否处于语言资源准备中（合法空态：未起播/播放器已销毁 → 视为未准备，事件链可继续）
+---@return boolean
 function XUiPanelCharacterCG:IsLanguagePreparing()
+    if XTool.UObjIsNil(self.VideoPlayer) then
+        return false
+    end
     return self.VideoPlayer.IsLanguagePreparing
 end
 
@@ -321,10 +366,10 @@ function XUiPanelCharacterCG:AddVideoDestroyCallBack(cb)
         if table.contains(self.PreActionDestroyedList, cb) then
             return
         end
-        
+
         table.insert(self.PreActionDestroyedList, cb)
     end
-    
+
     self:_SyncVideoDestroyCallBack(cb, true)
 end
 
@@ -336,16 +381,16 @@ function XUiPanelCharacterCG:RemoveVideoDestroyCallBack(cb)
             table.remove(self.PreActionDestroyedList, index)
         end
     end
-    
+
     self:_SyncVideoDestroyCallBack(cb, false)
 end
 
---- 同步全部，注意该方法仅用于videoplayer初始化时，后续不能全量同步
+---同步全部，注意该方法仅用于videoplayer初始化时，后续不能全量同步
 function XUiPanelCharacterCG:_SyncAllVideoDestroyCallBack()
     if XTool.IsTableEmpty(self.PreActionDestroyedList) then
         return
     end
-    
+
     if self.VideoPlayer then
         for i, cb in pairs(self.PreActionDestroyedList) do
             if self.VideoPlayer.ActionDestroyed then
@@ -354,11 +399,11 @@ function XUiPanelCharacterCG:_SyncAllVideoDestroyCallBack()
                 self.VideoPlayer.ActionDestroyed = cb
             end
         end
-        
+
     end
 end
 
---- 增量同步，适用于任何时期，但需要注意不要叠加（主要是不要和全量同步叠加）
+---增量同步，适用于任何时期，但需要注意不要叠加（主要是不要和全量同步叠加）
 function XUiPanelCharacterCG:_SyncVideoDestroyCallBack(cb, isAdd)
     if self.VideoPlayer then
         if isAdd then
@@ -373,28 +418,6 @@ function XUiPanelCharacterCG:_SyncVideoDestroyCallBack(cb, isAdd)
             end
         end
     end
-end
-
---region 视频音量控制
-
-function XUiPanelCharacterCG:SetVolume(value)
-    if self.VideoPlayer and self.VideoPlayer.VideoPlayerInst and self.VideoPlayer.VideoPlayerInst.player then
-        self.VideoPlayer.VideoPlayerInst.player:SetVolume(value)
-    end
-end
-
-function XUiPanelCharacterCG:GetVolume()
-    if self.VideoPlayer and self.VideoPlayer.VideoPlayerInst and self.VideoPlayer.VideoPlayerInst.player then
-        return self.VideoPlayer.VideoPlayerInst.player:GetVolume()
-    end
-    
-    return 0
-end
-
---endregion
-
-function XUiPanelCharacterCG:_OnCloseClickMaskScheduleCb()
-    self:CloseClickMask()
 end
 
 return XUiPanelCharacterCG

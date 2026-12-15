@@ -3,6 +3,7 @@ local tableInsert = table.insert
 local tableSort = table.sort
 
 local XPhotographSet = require("XEntity/XPhotograph/XPhotographSet")
+local XUiMainMenuType = require("XUi/XUiMain/Components/XUiMainMenuType")
 
 local DefaultSceneId = 14000001 --默认初始场景
 
@@ -15,6 +16,8 @@ XPhotographManagerCreator = function()
     local OwnCharDatasDic = {} -- 拥有的角色数据字典
     local HasSceneIdDic = {} -- 拥有的场景Id字典
     local TextureCache = {} -- 已保存图片缓存
+    local PendingPhotoSaves = {} -- 异步保存中，同名图片不能重复写入
+    local PhotoCacheGeneration = 0 -- 关闭拍照界面后忽略旧请求回调
     local ShareSDKIds = {} -- 当前渠道分享类型
     local CurSceneId = 0
     local CurSelectSceneId = 0 -- 当前选中的场景ID
@@ -56,15 +59,7 @@ XPhotographManagerCreator = function()
         XEventManager.AddEventListener(XEventId.EVENT_CHARACTER_FIRST_GET, function() XPhotographManager.InitCharacterList() end)
         XEventManager.AddEventListener(XEventId.EVENT_FAVORABILITY_LEVELCHANGED, function() XPhotographManager.InitCharacterList() end)
 
-        if XUserManager.Platform == XUserManager.PLATFORM.Android then
-            DirPath = CS.UnityEngine.Application.persistentDataPath .. "/../../../../DCIM/ScreenShot/"
-        elseif XUserManager.Platform == XUserManager.PLATFORM.IOS then
-            DirPath = CS.UnityEngine.Application.persistentDataPath .. "/"
-        elseif XUserManager.Platform == XUserManager.PLATFORM.Win then
-            DirPath = CS.UnityEngine.Application.persistentDataPath .. "/PhotoAlbum/"
-        else
-            DirPath = CS.UnityEngine.Application.persistentDataPath .. "/"
-        end
+        DirPath = CS.XTool.GetPhotoAlbumPath()
         local cacheData = XSaveTool.GetData(PhotographSetKey)
         PhotographSetData = XPhotographSet.New()
         if cacheData then
@@ -284,7 +279,8 @@ XPhotographManagerCreator = function()
             end
         end
         if isOpenSceneSettingObtain then
-            XLuaUiManager.Open("UiSceneSettingObtain", data)
+            local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(data.BackgroundId)
+            XLuaUiManager.Open("UiSceneSettingObtain", { BackgroundId = data.BackgroundId, SkinId = linkSkinId })
         end
         --新获得场景需要刷新终端红点
         XPhotographManager.CheckAndSaveNewSceneTempData(data.BackgroundId)
@@ -523,6 +519,10 @@ XPhotographManagerCreator = function()
 
     --- 分享照片之前处理
     function XPhotographManager.CheckPermissionWithCb(cb)
+        if CS.XAppPlatBridge.UseMediaStoreForPhotoAlbum() then
+            if cb then cb() end
+            return
+        end
         local channelId = CS.XHeroSdkAgent.GetChannelId()
         if XPhotographConfigs.NeedShowPermissionRequestDialogChannelId[channelId] and not XDataCenter.UiPcManager.IsPc() then
             if not XPermissionManager.CheckPermission(CS.XPermissionEnum.WRITE_EXTERNAL_STORAGE) then
@@ -538,7 +538,9 @@ XPhotographManagerCreator = function()
 
     --- 分享照片之前处理
     function XPhotographManager.SharePhotoBefore(photoName, texture, shareId, shareText)
+        local generation = PhotoCacheGeneration
         XPhotographManager.CheckPermissionWithCb(function()
+            if generation ~= PhotoCacheGeneration then return end
             XPhotographManager.SharePhoto(photoName, texture, shareId, shareText)
         end)
     end
@@ -548,28 +550,58 @@ XPhotographManagerCreator = function()
             return
         end
 
-        local writeDesc = CS.XTextManager.GetText("PremissionWriteDesc")
         local tipFunc = XLuaUiManager.IsUiShow("UiPhotographPortrait") and XUiManager.TipPortraitText or XUiManager.TipText
-        XPermissionManager.TryGetPermission(CS.XPermissionEnum.WRITE_EXTERNAL_STORAGE, writeDesc, function(isWriteGranted, dontTip)
-            if not isWriteGranted then
-                tipFunc("PremissionDesc")
-                XLog.Error("获取权限错误_NotisWriteGranted")
+        local generation = PhotoCacheGeneration
+        local saveAndShare = function()
+            if generation ~= PhotoCacheGeneration then return end
+            local pending = PendingPhotoSaves[photoName]
+            if pending then
+                -- 保存期间只保留最新分享意图，避免多次拉起分享 SDK。
+                if pending.Generation == generation then
+                    pending.ShareId = shareId
+                    pending.ShareText = shareText
+                end
                 return
             end
-
             if not XPhotographManager.IsInTextureCache(photoName) then
-                CS.XTool.SavePhotoAlbumImg(photoName, texture, function(errorCode)
-                    if errorCode > 0 then
+                pending = { Generation = generation, ShareId = shareId, ShareText = shareText }
+                PendingPhotoSaves[photoName] = pending
+                local onSaved = function(errorCode)
+                    if PendingPhotoSaves[photoName] ~= pending then return end
+                    PendingPhotoSaves[photoName] = nil
+                    if generation ~= PhotoCacheGeneration then return end
+                    if errorCode ~= 0 then
                         tipFunc("PremissionDesc") -- ios granted总是true, 权限未开通code返回1
                         XLog.Error("照片保存失败 Code："..errorCode)
                         return
                     end
                     XPhotographManager.SetTextureCache(photoName)
-                    XPhotographManager.DoShare(photoName, shareId, shareText)
-                end)
+                    XPhotographManager.DoShare(photoName, pending.ShareId, pending.ShareText)
+                end
+                local ok, err = pcall(CS.XTool.SavePhotoAlbumImg, photoName, texture, onSaved)
+                if not ok then
+                    XLog.Error("照片保存调用失败：" .. tostring(err))
+                    onSaved(1)
+                end
             else
                 XPhotographManager.DoShare(photoName, shareId, shareText)
             end
+        end
+
+        if CS.XAppPlatBridge.UseMediaStoreForPhotoAlbum() then
+            saveAndShare()
+            return
+        end
+
+        local writeDesc = CS.XTextManager.GetText("PremissionWriteDesc")
+        XPermissionManager.TryGetPermission(CS.XPermissionEnum.WRITE_EXTERNAL_STORAGE, writeDesc, function(isWriteGranted, dontTip)
+            if generation ~= PhotoCacheGeneration then return end
+            if not isWriteGranted then
+                tipFunc("PremissionDesc")
+                XLog.Error("获取权限错误_NotisWriteGranted")
+                return
+            end
+            saveAndShare()
         end)
     end
     local SharePhotoName
@@ -617,6 +649,8 @@ XPhotographManagerCreator = function()
     end
 
     function XPhotographManager.ClearTextureCache()
+        PhotoCacheGeneration = PhotoCacheGeneration + 1
+        -- 保留保存中记录直到原生回调，避免新会话覆盖后台线程正在读取的同名文件。
         if XUserManager.Platform == XUserManager.PLATFORM.IOS then
             if next(TextureCache) then
                 for _, textureName in pairs(TextureCache) do
@@ -916,7 +950,7 @@ XPhotographManagerCreator = function()
 
     -- 打开指定场景的预览界面
     function XPhotographManager.OpenScenePreview(sceneId, customUiName, customOpenType, ...)
-        if not sceneId or not XTool.IsNumberValid(sceneId) then return end
+        if not XTool.IsNumberValid(sceneId) then return end
 
         if not XMVCA.XSubPackage:CheckSubpackage() then
             return
@@ -924,7 +958,7 @@ XPhotographManagerCreator = function()
 
         XDataCenter.PhotographManager.SetPreviewSceneId(sceneId)
         XDataCenter.GuideManager.SetDisableGuide(true)
-        XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UIMAIN_RIGHTMIDTYPE_CHANGE, 1) --1即UiMain的Main状态
+        XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UIMAIN_RIGHTMIDTYPE_CHANGE, XUiMainMenuType.Main)
         XLuaUiManager.Open("UiMain")
         
         local uiName = not string.IsNilOrEmpty(customUiName) and customUiName or "UiSceneMainPreview"
@@ -932,26 +966,35 @@ XPhotographManagerCreator = function()
         XLuaUiManager.Open(uiName, sceneId, openType, ...)
     end
     
-    function XPhotographManager.OpenUiSceneSetting(...)
+    function XPhotographManager.OpenUiSceneSetting()
         if not XMVCA.XSubPackage:CheckSubpackage() then
             return
         end
-        XLuaUiManager.Open("UiSceneSettingMain", ...)
+        -- 先开皮肤预览大厅（下层展示皮肤 SkinNode，仅界面页签可见），再开设置界面
+        XLuaUiManager.Open("UiSkinPreviewV7P0")
+        -- 设置界面关闭后同步关闭皮肤预览（OpenWithCloseCallback 关闭即回调，不受 UI 缓存延迟影响）
+        XLuaUiManager.OpenWithCloseCallback("UiSceneSettingMain", function()
+            if XLuaUiManager.IsUiShow("UiSkinPreviewV7P0") then
+                XLuaUiManager.Close("UiSkinPreviewV7P0")
+            end
+        end)
     end
 
     ---模式切换按钮是否选中第一个选项
     function XPhotographManager:IsBtnSwitchFirst(sceneId)
-        if XMVCA.XMusicScene:IsMusicScene(sceneId) then
+        if XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+            -- 平静/风云预览只提供两种固定表现，自动模式初始显示平静。
+            return XMVCA.XSwitchableScene:GetGyroSetting(sceneId) ~= XEnumConst.SwitchableScene.CalmStormMode.Storm
+        elseif XMVCA.XMusicScene:IsMusicScene(sceneId) then
             return XMVCA.XMusicScene:GetCurPlayMode(sceneId) == XEnumConst.MusicScene.Mode.Normal
         else
             return PreviewState == XPhotographConfigs.BackGroundState.Full
         end
     end
 
-    -- 统一"切换某场景模式"的偏好写入(唯一真相源)。渲染由调用方负责。
-    -- @param optionIndex 音乐场景: 0=常规,1=音乐; 昼夜/电量: A系统档位(0=自动,1=白昼/满电,2=夜晚/低电)
-    -- @param persist true=写偏好落库(正式界面); false=不落库(购买预览界面)
-    -- 陀螺仪场景不走此入口(由 SetGyroSetting 独立处理)
+    -- 切换场景选项；昼夜/电量的表现仍由调用页面刷新。
+    -- @param optionIndex 从0开始，对应场景各自的选项顺序。
+    -- @param persist true=保存选择；false=不保存选择。
     function XPhotographManager.ApplySceneSwitch(sceneId, optionIndex, persist)
         if XMVCA.XMusicScene:IsMusicScene(sceneId) then
             local mode = optionIndex + 1  -- 0/1 → Normal(1)/Music(2)
@@ -960,6 +1003,10 @@ XPhotographManagerCreator = function()
             else
                 -- 不落库: 只广播让监听方(MusicScene面板/宿主界面)刷新, 不经 SavePlayMode
                 XEventManager.DispatchEvent(XEventId.EVENT_MUSIC_SCENE_SETTING_CHANGE, sceneId, mode)
+            end
+        elseif XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+            if persist then
+                XMVCA.XSwitchableScene:SetGyroSetting(sceneId, optionIndex)
             end
         else
             if persist then

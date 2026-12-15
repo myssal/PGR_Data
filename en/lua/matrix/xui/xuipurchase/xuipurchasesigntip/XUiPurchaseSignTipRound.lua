@@ -103,7 +103,7 @@ function XUiPurchaseSignTipRound:Refresh(purchaseData, round, buyCb)
             self.Parent:RegisterTimerFun(self.TimerId, function()
                 self:UpdateTimer()
             end)
-            self.TxShelf.text = CS.XTextManager.GetText("PurchaseSetOffTime",XUiHelper.GetTime(self.RemainTime))
+            self.TxShelf.text = XUiHelper.GetTime(self.RemainTime)
         else
             self.TxShelf.gameObject:SetActiveEx(false)
             self.Parent:RemoveTimerFun(self.TimerId)
@@ -117,7 +117,7 @@ function XUiPurchaseSignTipRound:Refresh(purchaseData, round, buyCb)
                 -- 下架时间
                 self.RemainTime = purchaseData.TimeToUnShelve - nowTime
                 self.UpdateTimerType = UpdateTimerTypeEnum.SettOff
-                self.TxShelf.text = CS.XTextManager.GetText("PurchaseSetOffTime",XUiHelper.GetTime(self.RemainTime))
+                self.TxShelf.text = XUiHelper.GetTime(self.RemainTime)
             else
                 -- 上架时间
                 self.RemainTime = purchaseData.TimeToShelve-nowTime
@@ -185,7 +185,7 @@ function XUiPurchaseSignTipRound:UpdateTimer()
     end
 
     if self.UpdateTimerType == UpdateTimerTypeEnum.SettOff then
-        self.TxShelf.text = CS.XTextManager.GetText("PurchaseSetOffTime",XUiHelper.GetTime(self.RemainTime))
+        self.TxShelf.text = XUiHelper.GetTime(self.RemainTime)
         return
     end
     self.TxShelf.text = CS.XTextManager.GetText("PurchaseSetOnTime",XUiHelper.GetTime(self.RemainTime))

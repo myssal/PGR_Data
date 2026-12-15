@@ -31,6 +31,16 @@ function XPurchasePackage:GetIcon()
     return self.Data.Icon
 end
 
+-- v7.0-采购界面迭代-礼包底图资源Key（服务端下发，对应PurchaseUiAsset.tab的Key，空表示未配置）
+function XPurchasePackage:GetBaseMapAssetKey()
+    return self.Data.BaseMapAssetKey
+end
+
+-- v7.0-采购界面迭代-礼包底图资源路径，未配置时返回nil
+function XPurchasePackage:GetBaseMapAssetUrl()
+    return XPurchaseConfigs.GetPurchaseUiAssetUrl(self:GetBaseMapAssetKey())
+end
+
 function XPurchasePackage:GetUiType()
     return self.Data.UiType
 end
@@ -259,19 +269,24 @@ function XPurchasePackage:CheckIsSingleFashion()
     return false
 end
 
--- v3.0-采购优化-检测是否礼包仅有一个场景
+-- v3.0-采购优化-检测是否礼包仅有一个场景，允许附带其他奖励
 function XPurchasePackage:CheckIsSingleScene()
     --部分礼包配表没有RewardId，只有MailId
-    if self.Data.RewardGoodsList == nil or XTool.GetTableCount(self.Data.RewardGoodsList) > 1 then
+    if XTool.IsTableEmpty(self.Data.RewardGoodsList) then
         return false
     end
 
-    local good = self.Data.RewardGoodsList[1]
-    if good.RewardType == XRewardManager.XRewardType.Background then
-        return true, good.TemplateId
+    local sceneId
+    for _, good in ipairs(self.Data.RewardGoodsList) do
+        if good.RewardType == XRewardManager.XRewardType.Background then
+            if sceneId then
+                return false
+            end
+            sceneId = good.TemplateId
+        end
     end
-    
-    return false
+
+    return sceneId ~= nil, sceneId
 end
 
 function XPurchasePackage:GetUiFashionDetailBuyData(buyFinishedFunc, notEnoughCb)

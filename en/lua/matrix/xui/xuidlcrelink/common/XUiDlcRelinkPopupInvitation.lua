@@ -3,15 +3,9 @@
 ---@field private _Control XDlcRelinkControl
 local XUiDlcRelinkPopupInvitation = XLuaUiManager.Register(XLuaUi, "UiDlcRelinkPopupInvitation")
 
-local MenuType = {
-    Main = 1,
-    Second = 2,
-    Calendar = 3,
-}
-
 local UI_NAMES = {
     MAIN = "UiMain",
-    DLC_RELINK = { "UiDlcRelinkRoom" },
+    DLC_RELINK = "UiDlcRelinkRoom",
 }
 
 function XUiDlcRelinkPopupInvitation:OnAwake()
@@ -22,6 +16,7 @@ end
 function XUiDlcRelinkPopupInvitation:OnStart(inviteData)
     self.InviteData = inviteData
     self.IsStartTimer = false
+    self.IsClosing = false
 end
 
 function XUiDlcRelinkPopupInvitation:OnEnable()
@@ -84,11 +79,6 @@ function XUiDlcRelinkPopupInvitation:OnNotify(event, ...)
         self:SetPanelActive(false)
         return
     end
-    -- 主界面菜单状态改变
-    if event == XEventId.EVENT_MAINUI_RIGHT_MENU_STATUS_CHANGE then
-        self:SetPanelActive(args[1] == MenuType.Main)
-        return
-    end
     -- 清除邀请事件
     if event == XEventId.EVENT_DLC_CLEAR_INVITE then
         self:OnClose()
@@ -104,6 +94,7 @@ function XUiDlcRelinkPopupInvitation:IsRefreshEvent(event)
         or event == XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_BREAK
         or event == XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_END
         or event == XEventId.EVENT_FUNCTION_EVENT_END
+        or event == XEventId.EVENT_MAINUI_RIGHT_MENU_STATUS_CHANGE
 end
 
 -- 处理 UI 状态变化
@@ -135,33 +126,27 @@ end
 
 -- 检查并更新邀请弹窗显示状态
 function XUiDlcRelinkPopupInvitation:CheckShowPanel()
+    if self.IsClosing then
+        return
+    end
     -- 特殊场景下隐藏邀请弹窗
     if self:ShouldHideInSpecialScenes() then
         self:SetPanelActive(false)
         return
     end
-    -- UiMain 需要特殊处理，检查是否显示主界面
-    if XUiManager.CheckTopUi(CsXUiType.Normal, UI_NAMES.MAIN) then
-        local luaUi = XLuaUiManager.GetTopLuaUi(UI_NAMES.MAIN)
-        local show = luaUi and luaUi.IsShowMain and luaUi:IsShowMain() or false
-        self:SetPanelActive(show)
-        return
-    end
-    -- 其他界面：获取栈顶 Normal 类型的 UI 名称
+
     local topUiName = XLuaUiManager.GetUIStackTopUiName()
-    if not topUiName then
-        self:SetPanelActive(false)
-        return
+    local isActive = false
+    if topUiName == UI_NAMES.MAIN then
+        ---@type XUiMain
+        local mainUi = XLuaUiManager.GetTopLuaUi(topUiName)
+        isActive = mainUi and mainUi.IsShowMain and mainUi:IsShowMain()
+    elseif topUiName == UI_NAMES.DLC_RELINK then
+        ---@type XUiDlcRelinkRoom
+        local roomUi = XLuaUiManager.GetTopLuaUi(topUiName)
+        isActive = roomUi and roomUi.IsLoading and not roomUi:IsLoading()
     end
-    -- 如果栈顶 UI 是 DLC_RELINK 里的任意一个，则显示邀请弹窗
-    local isInDlcRelinkUi = false
-    for _, name in ipairs(UI_NAMES.DLC_RELINK) do
-        if topUiName == name then
-            isInDlcRelinkUi = true
-            break
-        end
-    end
-    self:SetPanelActive(isInDlcRelinkUi)
+    self:SetPanelActive(isActive)
 end
 
 function XUiDlcRelinkPopupInvitation:SetPanelActive(isActive)
@@ -182,10 +167,14 @@ function XUiDlcRelinkPopupInvitation:StartTimer()
 end
 
 function XUiDlcRelinkPopupInvitation:StopTimer()
-        XScheduleManagerPro.UnSchedule(self._OnStopTimerScheduleCb, self)
+    XScheduleManagerPro.UnSchedule(self._OnStopTimerScheduleCb, self)
 end
 
 function XUiDlcRelinkPopupInvitation:OnClose()
+    if self.IsClosing then
+        return
+    end
+    self.IsClosing = true
     self:StopTimer()
     XLuaUiManager.CloseWithCallback(self.Name, function()
         XMVCA.XDlcRoom:CheckReceiveInvitation(true)
@@ -207,6 +196,9 @@ end
 
 -- 确认按钮点击事件
 function XUiDlcRelinkPopupInvitation:OnBtnSureClick()
+    if self.IsClosing then
+        return
+    end
     if not self.InviteData or not self.InviteData.Content then
         self:CloseAndReadMessage()
         return
@@ -228,6 +220,9 @@ end
 
 -- 取消按钮点击事件
 function XUiDlcRelinkPopupInvitation:OnBtnCancelClick()
+    if self.IsClosing then
+        return
+    end
     self:CloseAndReadMessage()
 end
 

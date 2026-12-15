@@ -43,22 +43,39 @@ function XUiGridBWFashion:Refresh(charId, fashion, select, index)
 end
 
 function XUiGridBWFashion:RefreshFashion(charId, fashion, select)
-    local t = XDataCenter.FashionManager.GetFashionTemplate(fashion)
-    self.RImgIcon:SetRawImage(t.Icon)
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitBigWorldRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, charId, nil, nil, fashion)
+    else
+        local t = XDataCenter.FashionManager.GetFashionTemplate(fashion)
+        self.RImgIcon:SetRawImage(t.Icon)
+    end
+
 
     local dressFashion = XMVCA.XBigWorldCharacter:GetFashionId(charId)
     if dressFashion == fashion then
         self.ImgLock.gameObject:SetActiveEx(false)
         self.ImgUse.gameObject:SetActiveEx(true)
-        self.RImgIcon.color = ColorEnum.White
+        if self.RoleHeadV2P0CanvasGroup then
+            self.RoleHeadV2P0CanvasGroup.alpha = ColorEnum.White.a
+        else
+            self.RImgIcon.color = ColorEnum.White
+        end
     elseif XMVCA.XBigWorldCharacter:CheckFashionUnlock(charId, fashion) then
         self.ImgLock.gameObject:SetActiveEx(false)
         self.ImgUse.gameObject:SetActiveEx(false)
-        self.RImgIcon.color = ColorEnum.White
+        if self.RoleHeadV2P0CanvasGroup then
+            self.RoleHeadV2P0CanvasGroup.alpha = ColorEnum.White.a
+        else
+            self.RImgIcon.color = ColorEnum.White
+        end
     else
         self.ImgLock.gameObject:SetActiveEx(true)
         self.ImgUse.gameObject:SetActiveEx(false)
-        self.RImgIcon.color = ColorEnum.WhiteWithAlpha
+        if self.RoleHeadV2P0CanvasGroup then
+            self.RoleHeadV2P0CanvasGroup.alpha = ColorEnum.WhiteWithAlpha.a
+        else
+            self.RImgIcon.color = ColorEnum.WhiteWithAlpha
+        end
     end
     self:SetSelect(select == fashion)
     self.ImgColor.gameObject:SetActiveEx(XMVCA.XBigWorldCharacter:CheckFashionHasColor(fashion))
@@ -68,22 +85,39 @@ function XUiGridBWFashion:RefreshWeapon(charId, fashion, select)
 end
 
 function XUiGridBWFashion:RefreshHead(charId, fashion, select)
-    self.RImgIcon:SetRawImage(fashion.Icon)
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitBigWorldRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, charId, nil, nil, fashion.HeadFashionId, fashion.HeadFashionType)
+    else
+        self.RImgIcon:SetRawImage(fashion.Icon)
+    end
+    
     local isUsing = XMVCA.XBigWorldCharacter:CheckHeadUsing(charId, fashion.HeadFashionId, fashion.HeadFashionType)
     local isUnlock = XMVCA.XBigWorldCharacter:CheckHeadUnlock(charId, fashion.HeadFashionId, fashion.HeadFashionType)
 
     if isUsing then --已穿戴
         self.ImgLock.gameObject:SetActiveEx(false)
         self.ImgUse.gameObject:SetActiveEx(true)
-        self.RImgIcon.color = ColorEnum.White
+        if self.RoleHeadV2P0CanvasGroup then
+            self.RoleHeadV2P0CanvasGroup.alpha = ColorEnum.White.a
+        else
+            self.RImgIcon.color = ColorEnum.White
+        end
     elseif isUnlock then --已解锁
         self.ImgLock.gameObject:SetActiveEx(false)
         self.ImgUse.gameObject:SetActiveEx(false)
-        self.RImgIcon.color = ColorEnum.White
+        if self.RoleHeadV2P0CanvasGroup then
+            self.RoleHeadV2P0CanvasGroup.alpha = ColorEnum.White.a
+        else
+            self.RImgIcon.color = ColorEnum.White
+        end
     else -- 未获得
         self.ImgLock.gameObject:SetActiveEx(true)
         self.ImgUse.gameObject:SetActiveEx(false)
-        self.RImgIcon.color = ColorEnum.WhiteWithAlpha
+        if self.RoleHeadV2P0CanvasGroup then
+            self.RoleHeadV2P0CanvasGroup.alpha = ColorEnum.WhiteWithAlpha.a
+        else
+            self.RImgIcon.color = ColorEnum.WhiteWithAlpha
+        end
     end
     local isSelect = fashion.HeadFashionId == select.HeadFashionId and fashion.HeadFashionType == select.HeadFashionType
     self:SetSelect(isSelect)

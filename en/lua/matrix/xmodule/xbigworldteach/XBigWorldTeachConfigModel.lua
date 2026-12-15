@@ -62,6 +62,12 @@ function XBigWorldTeachConfigModel:GetBigWorldHelpCourseIsHideById(id)
     return config.IsHide
 end
 
+function XBigWorldTeachConfigModel:GetBigWorldHelpCourseBelongTypeById(id)
+    local config = self:GetBigWorldHelpCourseConfigById(id)
+
+    return config.BelongType
+end
+
 ---@return XTableBigWorldHelpCourseDetail[]
 function XBigWorldTeachConfigModel:GetBigWorldHelpCourseDetailConfigs()
     return self._ConfigUtil:GetByTableKey(HelpCourseTableKey.BigWorldHelpCourseDetail) or {}
@@ -94,6 +100,12 @@ function XBigWorldTeachConfigModel:GetBigWorldHelpCourseDetailImageById(id)
     local config = self:GetBigWorldHelpCourseDetailConfigById(id)
 
     return config.Image
+end
+
+function XBigWorldTeachConfigModel:GetBigWorldHelpCourseDetailVideoIdById(id)
+    local config = self:GetBigWorldHelpCourseDetailConfigById(id)
+
+    return config.VideoId
 end
 
 function XBigWorldTeachConfigModel:GetBigWorldHelpCourseDetailDescById(id)
@@ -142,7 +154,13 @@ function XBigWorldTeachConfigModel:GetUnlockTriggerDict()
             dict[template.Type] = {}
         end
         local typeDict = dict[template.Type]
-        typeDict[template.TargetId] = template.HelpCourseId
+        local params = template.TargetParams
+        if not XTool.IsTableEmpty(params) then
+            for _, param in pairs(params) do
+                typeDict[param] = template.HelpCourseId
+            end
+        end
+        
     end
     self._TriggerDict = dict
 

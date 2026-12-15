@@ -2312,11 +2312,29 @@
         "IsHideFunc": true
     },
     {
-        "SkipId": 40213,
+        "SkipId": 40210,
         "Origin": 2,
         "UiName": "UiAutoWindow",
-        "ParamId": 214,
-        "Explain": "v4.9跨7.0卡俄斯H5直播宣图",
+        "ParamId": 211,
+        "Explain": "7.0卡俄斯特效皮",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40211,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 212,
+        "Explain": "7.0海伦汀特效皮",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 40212,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 213,
+        "Explain": "7.0冰毛国分500卡池皮",
         "ConditionId": 1050153,
         "IsHideFunc": true
     },
@@ -3593,12 +3611,56 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 50129,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 121,
+        "Explain": "[Each Create New] To v7.0 5-Day Boon Sign-in Prompt Window",
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 50128,
         "Origin": 2,
         "UiName": "UiSignBanner",
         "ParamId": 120,
         "Explain": "Reserved String",
         "TimeId": 51910,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 50130,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 122,
+        "Explain": "7.0 Version Sign-in",
+        "TimeId": 52905,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 50131,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 123,
+        "Explain": "7.0 New Year's Day Sign-in",
+        "TimeId": 52906,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 50132,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 124,
+        "Explain": "7.0 Anniversary Sign-in",
+        "TimeId": 52907,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 50133,
+        "Origin": 2,
+        "UiName": "UiSignBanner",
+        "ParamId": 125,
+        "Explain": "7.0双周签到",
+        "TimeId": 52935,
         "IsHideFunc": true
     },
     {
@@ -6210,7 +6272,6 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "Main Story - Chapter 17 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
-        "ConditionId": 1050153,
         "CustomParams": [
             0,
             10170101
@@ -6541,7 +6602,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 37",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1037
@@ -6553,7 +6613,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "新主线第三十八章",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1038
@@ -6565,7 +6624,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 39",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1039
@@ -6577,7 +6635,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "新主线第四十章",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1040
@@ -6589,7 +6646,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Floating Record Chapter ER15",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             2015
@@ -6601,7 +6657,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 41",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1041
@@ -6613,7 +6668,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Floating Record Chapter ER16",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             2016
@@ -6625,7 +6679,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 42",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1042
@@ -6637,7 +6690,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 43",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1043
@@ -6649,10 +6701,20 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "Reserved String",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             1044
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 539,
+        "Origin": 7,
+        "UiName": "SkipToMainLineBW",
+        "Explain": "New Main Story Chapter 45",
+        "FunctionalId": 10104,
+        "CustomParams": [
+            1045
         ],
         "IsHideFunc": true
     },
@@ -8559,7 +8621,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8572,7 +8634,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8585,7 +8647,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8598,7 +8660,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8611,7 +8673,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8624,7 +8686,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8637,7 +8699,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -8650,7 +8712,7 @@
         "Explain": "Go to Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -11922,7 +11984,6 @@
         "Origin": 7,
         "UiName": "SkipTRPGMain",
         "Explain": "Main Story - Chapter 13 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "IsHideFunc": true
     },
@@ -11964,7 +12025,6 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "Main Story - Chapter 17 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
-        "ConditionId": 1050153,
         "FunctionalId": 10308,
         "CustomParams": [
             0,
@@ -13127,6 +13187,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 7147,
+        "Origin": 7,
+        "UiName": "SkipToPartnerTeachingChapter",
+        "Explain": "To CUB Tutorial Trial - Chapter 40",
+        "FunctionalId": 1801,
+        "CustomParams": [
+            40
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 7200,
         "Origin": 1,
         "UiName": "UiNewFuben",
@@ -14214,7 +14285,7 @@
         "Explain": "Clear the Lucia: Crimson Weave Tutorial Stage in the manual",
         "CustomParams": [
             0,
-            6
+            7
         ],
         "IsHideFunc": true
     },
@@ -14222,10 +14293,10 @@
         "SkipId": 8014,
         "Origin": 7,
         "UiName": "SkipToCharacterV2P6",
-        "Explain": "Advance to Members - Crimson Weave",
+        "Explain": "Go to Members - Pyroath",
         "FunctionalId": 101,
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14254,7 +14325,7 @@
         "UiName": "SkipToTeamRecommendView",
         "Explain": "Go to Team Upgrade Recommendations",
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14262,10 +14333,10 @@
         "SkipId": 8018,
         "Origin": 7,
         "UiName": "SkipToCharacterV2P6",
-        "Explain": "Advance to Members - Crimson Weave",
+        "Explain": "Go to Members - Pyroath",
         "FunctionalId": 101,
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14306,10 +14377,10 @@
         "SkipId": 8023,
         "Origin": 7,
         "UiName": "SkipToCharacterV2P6",
-        "Explain": "Advance to Members - Crimson Weave",
+        "Explain": "Go to Members - Pyroath",
         "FunctionalId": 101,
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14320,7 +14391,7 @@
         "Explain": "Clear all Tutorial Stages in the manual",
         "CustomParams": [
             0,
-            6
+            7
         ],
         "IsHideFunc": true
     },
@@ -14379,10 +14450,10 @@
         "SkipId": 8031,
         "Origin": 7,
         "UiName": "SkipToCharacterV2P6",
-        "Explain": "Advance to Members - Crimson Weave",
+        "Explain": "Go to Members - Pyroath",
         "FunctionalId": 101,
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14421,10 +14492,10 @@
         "SkipId": 8036,
         "Origin": 7,
         "UiName": "SkipToCharacterV2P6",
-        "Explain": "Advance to Members - Crimson Weave",
+        "Explain": "Go to Members - Pyroath",
         "FunctionalId": 101,
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14468,10 +14539,10 @@
         "SkipId": 8041,
         "Origin": 7,
         "UiName": "SkipToCharacterV2P6",
-        "Explain": "Advance to Members - Crimson Weave",
+        "Explain": "Go to Members - Pyroath",
         "FunctionalId": 101,
         "CustomParams": [
-            1021005
+            1021006
         ],
         "IsHideFunc": true
     },
@@ -14518,6 +14589,80 @@
         "FunctionalId": 101,
         "CustomParams": [
             2366001
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 8047,
+        "Origin": 7,
+        "UiName": "SkipToWheelchairManualMainUi",
+        "Explain": "Thunderblaze Manual Phase Rewards",
+        "IsRecord": true,
+        "FunctionalId": 10478,
+        "CustomParams": [
+            0,
+            1
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 8048,
+        "Origin": 7,
+        "UiName": "SkipToWheelchairManualMainUi",
+        "Explain": "Thunderblaze Manual BP Reward",
+        "IsRecord": true,
+        "FunctionalId": 10478,
+        "CustomParams": [
+            0,
+            2
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 8049,
+        "Origin": 7,
+        "UiName": "SkipToWheelchairManualMainUi",
+        "Explain": "Thunderblaze Manual Thunderbolt Research",
+        "IsRecord": true,
+        "FunctionalId": 10478,
+        "CustomParams": [
+            0,
+            4
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 8050,
+        "Origin": 7,
+        "UiName": "SkipToWheelchairManualMainUi",
+        "Explain": "Thunderblaze Manual Thunderblaze Research",
+        "IsRecord": true,
+        "FunctionalId": 10478,
+        "CustomParams": [
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 8051,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "Explain": "Advance to Members - Vera",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1131004
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 8052,
+        "Origin": 6,
+        "UiName": "UiEquipPreviewV2P6",
+        "Explain": "Advance to Weapon Details - Vera Exclusive Weapon",
+        "FunctionalId": 101,
+        "CustomParams": [
+            2546001
         ],
         "IsHideFunc": true
     },
@@ -16220,7 +16365,7 @@
         "SkipId": 10008,
         "Origin": 6,
         "UiName": "UiPurchase",
-        "Explain": "Obtain Pack",
+        "Explain": "Supply Pack",
         "FunctionalId": 5,
         "CustomParams": [
             2,
@@ -16304,7 +16449,7 @@
         "Explain": "Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -16465,7 +16610,7 @@
         "Explain": "Weapon Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             503
         ],
@@ -17757,6 +17902,17 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 19086,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "Explain": "Go to Members",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1441003
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 20000,
         "Origin": 1,
         "UiName": "UiNewFuben",
@@ -18398,7 +18554,7 @@
         "CustomParams": [
             2,
             0,
-            6
+            9
         ],
         "IsHideFunc": true
     },
@@ -18888,7 +19044,6 @@
         "Origin": 7,
         "UiName": "OpenMainLine3DStage",
         "Explain": "Main Story - Chapter 17 (check Share-Fuben-Mainline-Chapter.tab, fill in the 1st stage ID of the chapter)",
-        "ConditionId": 1050153,
         "CustomParams": [
             0,
             10170101
@@ -18908,6 +19063,7 @@
         "Origin": 7,
         "UiName": "SkipToDiceGame",
         "Explain": "Go to Dice Minigame",
+        "ConditionId": 1050153,
         "FunctionalId": 10415,
         "IsHideFunc": true
     },
@@ -20281,7 +20437,7 @@
         "Explain": "New Character Theme Trial (Edit event no. after the 33rd event)",
         "FunctionalId": 10325,
         "CustomParams": [
-            53
+            54
         ],
         "IsHideFunc": true
     },
@@ -20362,9 +20518,10 @@
     },
     {
         "SkipId": 20242,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Advance to Lilith: Daemonissa Affection Story",
+        "FunctionalId": 1402,
         "CustomParams": [
             1331003
         ],
@@ -20445,9 +20602,10 @@
     },
     {
         "SkipId": 20249,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Advance to Selena Affection Story",
+        "FunctionalId": 1402,
         "CustomParams": [
             1531005
         ],
@@ -20653,9 +20811,10 @@
     },
     {
         "SkipId": 20267,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Advance to Vera Affection Story",
+        "FunctionalId": 1402,
         "CustomParams": [
             1131004
         ],
@@ -20863,10 +21022,11 @@
     },
     {
         "SkipId": 20284,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Proceed to Bianca Affection Story",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1041005
         ],
@@ -21148,10 +21308,11 @@
     },
     {
         "SkipId": 20310,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Liv Affection Story",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1031005
         ],
@@ -21263,10 +21424,11 @@
     },
     {
         "SkipId": 20319,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Teddy Affection Story",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1291003
         ],
@@ -21392,6 +21554,7 @@
         "Origin": 7,
         "UiName": "SkipToCharacterStory",
         "Explain": "【v4.3涅缇娅】限时通关好感剧情领取角色跳转",
+        "FunctionalId": 1402,
         "CustomParams": [
             1391003
         ],
@@ -21399,10 +21562,11 @@
     },
     {
         "SkipId": 20330,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "前往罗塞塔好感度剧情",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1141004
         ],
@@ -21410,10 +21574,11 @@
     },
     {
         "SkipId": 20331,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "前往涅缇娅好感度剧情",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1391003
         ],
@@ -21433,10 +21598,11 @@
     },
     {
         "SkipId": 20333,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Kamui Affection Story",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1061004
         ],
@@ -21757,10 +21923,11 @@
     },
     {
         "SkipId": 20362,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Alpha Affection Story",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1021007
         ],
@@ -21831,10 +21998,11 @@
     },
     {
         "SkipId": 20368,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Helentine's Affection Story",
         "IsRecord": true,
+        "FunctionalId": 1402,
         "CustomParams": [
             1401003
         ],
@@ -21845,7 +22013,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 37",
-        "ConditionId": 1050153,
         "CustomParams": [
             1037
         ],
@@ -21856,7 +22023,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "新主线第三十八章",
-        "ConditionId": 1050153,
         "CustomParams": [
             1038
         ],
@@ -21867,7 +22033,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 39",
-        "ConditionId": 1050153,
         "CustomParams": [
             1039
         ],
@@ -21878,7 +22043,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "新主线第四十章",
-        "ConditionId": 1050153,
         "CustomParams": [
             1040
         ],
@@ -21889,7 +22053,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Floating Record Chapter ER15",
-        "ConditionId": 1050153,
         "CustomParams": [
             2015
         ],
@@ -21900,7 +22063,6 @@
         "Origin": 7,
         "UiName": "SkipToMainLine2",
         "Explain": "New Main Story Chapter 41",
-        "ConditionId": 1050153,
         "CustomParams": [
             1041
         ],
@@ -21922,7 +22084,6 @@
         "SkipId": 20376,
         "Origin": 7,
         "UiName": "SkipToMainLine2",
-        "ConditionId": 1050153,
         "CustomParams": [
             2016
         ],
@@ -21955,6 +22116,7 @@
         "Origin": 7,
         "UiName": "SkipToCharacterStory",
         "ConditionId": 1050153,
+        "FunctionalId": 1402,
         "CustomParams": [
             1401003
         ],
@@ -22027,11 +22189,12 @@
     },
     {
         "SkipId": 20385,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Advance to Karenina's Affection Story",
         "IsRecord": true,
         "ConditionId": 1050153,
+        "FunctionalId": 1402,
         "CustomParams": [
             1071005
         ],
@@ -22094,7 +22257,6 @@
         "SkipId": 20390,
         "Origin": 7,
         "UiName": "SkipToMainLine2",
-        "ConditionId": 1050153,
         "CustomParams": [
             1042
         ],
@@ -22260,11 +22422,12 @@
     },
     {
         "SkipId": 20405,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Adelyde Affection Story",
         "IsRecord": true,
         "ConditionId": 1050153,
+        "FunctionalId": 1402,
         "CustomParams": [
             1421003
         ],
@@ -22274,7 +22437,6 @@
         "SkipId": 20406,
         "Origin": 7,
         "UiName": "SkipToMainLine2",
-        "ConditionId": 1050153,
         "CustomParams": [
             1043
         ],
@@ -22295,6 +22457,7 @@
         "Origin": 7,
         "UiName": "SkipToCharacterStory",
         "ConditionId": 1050153,
+        "FunctionalId": 1402,
         "CustomParams": [
             1421003
         ],
@@ -22378,11 +22541,12 @@
     },
     {
         "SkipId": 20415,
-        "Origin": 6,
-        "UiName": "UiFavorabilityStory",
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
         "Explain": "Go to Leia Affection Story",
         "IsRecord": true,
         "ConditionId": 1050153,
+        "FunctionalId": 1402,
         "CustomParams": [
             1431003
         ],
@@ -22432,7 +22596,6 @@
         "SkipId": 20419,
         "Origin": 7,
         "UiName": "SkipToMainLine2",
-        "ConditionId": 1050153,
         "CustomParams": [
             1044
         ],
@@ -22452,8 +22615,91 @@
         "SkipId": 20421,
         "Origin": 7,
         "UiName": "SkipToAnniversaryPreHeating",
-        "ConditionId": 1050153,
         "FunctionalId": 10522,
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20422,
+        "Origin": 7,
+        "UiName": "SkipToCharacterStory",
+        "Explain": "Go to Chaos Affection Story",
+        "IsRecord": true,
+        "ConditionId": 1050153,
+        "FunctionalId": 1402,
+        "CustomParams": [
+            1441003
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20423,
+        "Origin": 7,
+        "UiName": "SkipToCharacterV2P6",
+        "FunctionalId": 101,
+        "CustomParams": [
+            1441003
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20424,
+        "Origin": 7,
+        "UiName": "SkipToMainLineBW",
+        "FunctionalId": 10104,
+        "CustomParams": [
+            1045
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20425,
+        "Origin": 7,
+        "UiName": "OnOpenGacha",
+        "FunctionalId": 1308,
+        "CustomParams": [
+            54,
+            1
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20426,
+        "Origin": 6,
+        "UiName": "UiFubenPracticeStageListRoot",
+        "Explain": "To Chaos: Celica's Class (New jump ID after the 33rd event)",
+        "IsRecord": true,
+        "FunctionalId": 10325,
+        "CustomParams": [
+            54
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20427,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
+        "Explain": "【v7.0卡俄斯】前往主题卡池",
+        "FunctionalId": 401,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            11
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 20428,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "【v7.0卡俄斯】前往涂装补给包",
+        "FunctionalId": 3,
+        "StartTime": "2026/11/5 5:00",
+        "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
         "IsHideFunc": true
     },
     {
@@ -25509,7 +25755,6 @@
         "Origin": 7,
         "UiName": "SkipTRPGMain",
         "Explain": "New Main Roleplay - Fake Ascension",
-        "ConditionId": 1050153,
         "FunctionalId": 1304,
         "IsHideFunc": true
     },
@@ -26230,7 +26475,7 @@
         "Explain": "Character—Rainbow Card Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -26313,7 +26558,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/3/25 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -26343,7 +26588,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/4/8 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -26395,7 +26640,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/5/6 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -26470,7 +26715,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/6/17 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -26540,7 +26785,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/7/29 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -26621,7 +26866,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/9/9 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -26721,7 +26966,7 @@
         "FunctionalId": 1001,
         "StartTime": "2021/12/10 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -26795,7 +27040,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/1/14 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -26840,7 +27085,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/2/25 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -26904,7 +27149,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/4/8 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -26944,7 +27189,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/5/20 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -26974,7 +27219,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/5/27 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27024,7 +27269,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/7/1 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27100,7 +27345,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/8/12 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27145,7 +27390,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/9/16 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27215,7 +27460,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/10/28 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27295,7 +27540,7 @@
         "FunctionalId": 1001,
         "StartTime": "2022/12/16 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27335,7 +27580,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/1/27 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27440,7 +27685,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/3/10 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27550,7 +27795,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/4/21 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27583,7 +27828,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/5/26 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27651,7 +27896,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/7/10 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27666,7 +27911,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/7/10 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -27690,7 +27935,7 @@
         "Explain": "Coating Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -27705,7 +27950,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/8/17 18:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -27842,7 +28087,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/8/17 18:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -27970,7 +28215,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/10/27 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28035,7 +28280,7 @@
         "FunctionalId": 1001,
         "StartTime": "2023/12/8 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -28123,7 +28368,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/1/19 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28190,7 +28435,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/2/29 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -28220,7 +28465,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/2/29 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -28247,7 +28492,7 @@
         "Explain": "Scene Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             506
         ],
@@ -28287,7 +28532,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/2/29 10:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28370,7 +28615,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/4/12 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28400,7 +28645,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/4/12 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28430,7 +28675,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/4/12 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28528,7 +28773,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/6/28 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28558,7 +28803,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/6/28 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28584,7 +28829,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/7/1 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28652,7 +28897,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/8/9 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28722,7 +28967,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/8/9 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -28762,7 +29007,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/9/20 9:59",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28845,7 +29090,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/11/7 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -28890,7 +29135,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/11/7 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -28966,7 +29211,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/12/19 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29034,7 +29279,7 @@
         "FunctionalId": 1001,
         "StartTime": "2024/12/19 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29099,7 +29344,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/1/23 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29144,7 +29389,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/3/6 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29197,7 +29442,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/3/6 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29267,7 +29512,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/4/10 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29332,7 +29577,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/5/22 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29387,7 +29632,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/5/22 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29526,7 +29771,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/8/21 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29597,7 +29842,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/8/21 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29680,7 +29925,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/9/25 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29755,7 +30000,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/11/13 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29785,7 +30030,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/11/13 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29828,7 +30073,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/12/22 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29868,7 +30113,7 @@
         "FunctionalId": 1001,
         "StartTime": "2025/12/23 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -29895,6 +30140,7 @@
         "UiName": "SkipToRace",
         "Explain": "Go to Event [Stellar Rush]",
         "IsRecord": true,
+        "ConditionId": 1050153,
         "FunctionalId": 10354,
         "StartTime": "2025/11/13 5:00",
         "CloseTime": "2025/12/22 5:00",
@@ -29937,7 +30183,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/2/2 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -29977,7 +30223,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/2/2 5:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30017,7 +30263,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/3/16 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30085,7 +30331,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/3/16 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30160,7 +30406,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/4/20 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30226,7 +30472,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/6/1 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30256,7 +30502,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/6/1 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30315,7 +30561,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/7/16 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30375,7 +30621,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/7/16 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30432,7 +30678,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/8/18 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30462,7 +30708,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/8/18 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30522,7 +30768,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/9/23 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30552,7 +30798,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/9/23 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30657,7 +30903,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/11/4 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30702,7 +30948,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/11/4 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30747,7 +30993,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/12/16 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             504
         ],
@@ -30777,7 +31023,7 @@
         "FunctionalId": 1001,
         "StartTime": "2026/12/16 23:00",
         "CustomParams": [
-            1,
+            6,
             0,
             502
         ],
@@ -30821,6 +31067,122 @@
         "FunctionalId": 5,
         "StartTime": "2026/11/5 0:00",
         "CloseTime": "2026/12/16 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80337,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/12/17 0:00",
+        "CloseTime": "2027/1/27 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80338,
+        "Origin": 6,
+        "UiName": "UiShop",
+        "ParamId": 3,
+        "Explain": "Coating Shop",
+        "FunctionalId": 1001,
+        "StartTime": "2027/1/27 23:00",
+        "CustomParams": [
+            6,
+            0,
+            502
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80339,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/12/17 0:00",
+        "CloseTime": "2027/1/27 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80340,
+        "Origin": 7,
+        "UiName": "OnOpenGacha",
+        "Explain": "Go to Event [The Sword's Reflection]",
+        "FunctionalId": 403,
+        "StartTime": "2026/12/17 0:00",
+        "CloseTime": "2027/1/27 23:00",
+        "CustomParams": [
+            54
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80341,
+        "Origin": 7,
+        "UiName": "OnOpenGacha",
+        "Explain": "Go to Event [The Sword's Reflection]",
+        "FunctionalId": 403,
+        "TimeId": 52000,
+        "CustomParams": [
+            54,
+            0
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80342,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/12/17 0:00",
+        "CloseTime": "2027/1/27 23:00",
+        "CustomParams": [
+            2,
+            0,
+            5
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80343,
+        "Origin": 6,
+        "UiName": "UiShop",
+        "ParamId": 3,
+        "Explain": "Coating Shop",
+        "FunctionalId": 1001,
+        "StartTime": "2027/1/27 23:00",
+        "CustomParams": [
+            6,
+            0,
+            504
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 80344,
+        "Origin": 6,
+        "UiName": "UiPurchase",
+        "Explain": "Purchase Coating Supply Pack",
+        "FunctionalId": 5,
+        "StartTime": "2026/12/17 0:00",
+        "CloseTime": "2027/1/27 23:00",
         "CustomParams": [
             2,
             0,
@@ -32195,6 +32557,7 @@
         "UiName": "XBountyChallenge",
         "Explain": "Bounty Challenge",
         "IsRecord": true,
+        "ConditionId": 1050153,
         "FunctionalId": 10492,
         "IsHideFunc": true
     },
@@ -32311,6 +32674,7 @@
         "UiName": "XDyeMergeGame",
         "Explain": "Grand Dyeing",
         "IsRecord": true,
+        "ConditionId": 1050153,
         "FunctionalId": 10504
     },
     {
@@ -32405,6 +32769,13 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 89116,
+        "Origin": 10,
+        "UiName": "XActivityCenter",
+        "Explain": "跳转到7.0活动中心",
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 90000,
         "Origin": 6,
         "UiName": "UiShop",
@@ -32437,9 +32808,9 @@
         "Explain": "Coating Exchange Shop",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
-            110
+            501
         ],
         "IsHideFunc": true
     },
@@ -32538,6 +32909,7 @@
         "UiName": "SkipToStageMemory",
         "Explain": "Designer's Pick Stage",
         "IsRecord": true,
+        "ConditionId": 1050153,
         "FunctionalId": 10480
     },
     {
@@ -32898,6 +33270,7 @@
         "UiName": "SkipToDlcRelink",
         "Explain": "前往联机共斗",
         "IsRecord": true,
+        "ConditionId": 1050153,
         "FunctionalId": 10493,
         "IsHideFunc": true
     },
@@ -32951,7 +33324,7 @@
         "Explain": "跳转到采购6元礼包",
         "CustomParams": [
             0,
-            206
+            291
         ]
     },
     {
@@ -33019,7 +33392,7 @@
         "Explain": "4.2前往采购涂装商店",
         "FunctionalId": 1001,
         "CustomParams": [
-            1,
+            6,
             0,
             501
         ],
@@ -33285,11 +33658,53 @@
         "IsHideFunc": true
     },
     {
-        "SkipId": 90091,
-        "Origin": 9,
-        "ParamId": 22,
-        "Explain": "卡俄斯H5",
-        "TimeId": 52937
+        "SkipId": 90083,
+        "Origin": 1,
+        "UiName": "UiLoginVideoV7P0",
+        "Explain": "7.0神卡登录视频",
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 90084,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
+        "Explain": "Go to Phylotree Chaos Research",
+        "FunctionalId": 401,
+        "CustomParams": [
+            1536
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 90085,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
+        "Explain": "Go to Phylotree Alpha Research",
+        "FunctionalId": 401,
+        "CustomParams": [
+            1546
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 90089,
+        "Origin": 10,
+        "UiName": "XActivityCenter",
+        "Explain": "跳转至首充活动界面",
+        "CustomParams": [
+            1006
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 90090,
+        "Origin": 10,
+        "UiName": "XActivityCenter",
+        "Explain": "跳转至7.0周年面板",
+        "CustomParams": [
+            70402
+        ],
+        "IsHideFunc": true
     },
     {
         "SkipId": 1000001,
@@ -35691,6 +36106,32 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 1300720,
+        "Origin": 6,
+        "UiName": "UiActivityBriefBase",
+        "Explain": "EN7.0活动主题面板deeplink",
+        "FunctionalId": 10303,
+        "TimeId": 2160725,
+        "CustomParams": [
+            0,
+            0,
+            0
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 1300721,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawMain",
+        "Explain": "EN7.0卡俄斯卡池deeplink",
+        "FunctionalId": 401,
+        "TimeId": 2160726,
+        "CustomParams": [
+            1536
+        ],
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 1300626,
         "Origin": 2,
         "UiName": "UiAccumulateExpendShopMain",
@@ -35856,8 +36297,8 @@
         "Explain": "BP Face Close-Up",
         "ConditionId": 775500,
         "CustomParams": [
-            1796590800,
-            1797195600
+            1800219600,
+            1800824400
         ]
     },
     {
@@ -35986,5 +36427,78 @@
         "CustomParams": [
             140
         ]
+    },
+    {
+        "SkipId": 1300657,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-7.0卡俄斯",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            142
+        ]
+    },
+    {
+        "SkipId": 1300658,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-7.0海伦汀",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            143
+        ]
+    },
+    {
+        "SkipId": 1300659,
+        "Origin": 7,
+        "UiName": "OpenUiPaintingExperiencePass",
+        "Explain": "涂装试玩-7.0阿尔法",
+        "ConditionId": 1050153,
+        "CustomParams": [
+            122
+        ]
+    },
+    {
+        "SkipId": 89117,
+        "Origin": 2,
+        "UiName": "UiDownloadChapter",
+        "Explain": "Chapter download manager"
+    },
+    {
+        "SkipId": 90086,
+        "Origin": 6,
+        "UiName": "UiAnniversaryReviewEntrance",
+        "Explain": "七周年回顾入口",
+        "ConditionId": 862429,
+        "FunctionalId": 10516,
+        "TimeId": 52001
+    },
+    {
+        "SkipId": 189075,
+        "Origin": 9,
+        "ParamId": 20,
+        "Explain": "七周年回顾H5",
+        "ConditionId": 862429,
+        "FunctionalId": 10516,
+        "TimeId": 52001
+    },
+    {
+        "SkipId": 90087,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
+        "Explain": "Anniversary Pool",
+        "FunctionalId": 401,
+        "TimeId": 52113,
+        "CustomParams": [
+            17
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 90088,
+        "Origin": 9,
+        "ParamId": 21,
+        "Explain": "Anniversary Animation Link",
+        "TimeId": 52111
     }
 ]

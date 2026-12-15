@@ -145,6 +145,7 @@ local type = {
     CONDITION_REPEAT_CHALLENGE_ENTRANCE = "XRedPointConditionRepeatChallengeEntrance", --复刷关入口综合蓝点检测
     CONDITION_REPEAT_CHALLENGE_REWARD = "XRedPointConditionRepeatChallengeReward", --是否有复刷关奖励
     CONDITION_REPEAT_CHALLENGE_COIN = "XRedPointConditionRepeatChallengeCoin", --是否有待使用的活动货币
+    CONDITION_REPEAT_CHALLENGE_DOUBLE_REWARD = "XRedPointConditionRepeatChallengeDoubleReward", --复刷关双倍奖励可领（点开条目当天灭，跨天重亮）
     --图鉴红点相关
     CONDITION_ARCHIVE_WEAPON = "XRedPointConditionArchiveWeapon",
     CONDITION_ARCHIVE_AWARENESS = "XRedPointConditionArchiveAwareness",
@@ -518,6 +519,7 @@ local type = {
     CONDITION_SLOT_MACHINE_RED = "XRedPointConditionSlotMachine",
     -- 场景切换
     CONDITION_SCENE_SETTING = 'XRedPointConditionUiSceneSetting',
+    CONDITION_UI_SKIN_NEW = 'XRedPointConditionUiSkinNew', --界面涂装新获得蓝点
     -- 新活动周历
     CONDITION_NEW_ACTIVITY_CALENDAR_RED = "XRedPointConditionNewActivityCalendarRed", -- 活动入口
     --超难关剧情

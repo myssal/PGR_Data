@@ -8,9 +8,7 @@ function XSkill_1055026:ScriptInit(isGainControl)
     self._baseTimingId = 0
     -- 当前必须正在释放 1055025
     self._attack5ExChargeId = 1055025
-    -- 只能在地面释放，2 表示地面
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
+    -- 只能在地面释放
     -- 检查当前动作里的技能时间类型 = 14
     self._requiredActionTimingType = 14
 end
@@ -20,11 +18,9 @@ function XSkill_1055026:IsCurrentActionMatched()
 end
 
 function XSkill_1055026:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    -- 临时屏蔽普攻空中状态检测；恢复时改回下面的 CheckNpcOnAir 判断。
+    return true
+    -- return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055026:IsActionTimingMatched()

@@ -424,6 +424,8 @@ PrivateFuncMap.InitSecondaryConfigs = function(model)
     model._ArchiveStoryNpcSettingList = {}
     model._ArchiveCGDetailList = {}
     model._ArchiveCGDetailData = {}
+    -- 热路径：CG 解锁状态缓存，id → { IsLock, LockDesc }（供冷路径 Entity 创建时同步）
+    model._CGLockState = {}
     model._ArchiveMailList = {}
     model._ArchiveCommunicationList = {}
     model._ArchivePartnerList = {}
@@ -586,10 +588,11 @@ PrivateFuncMap.InitArchiveCGAllList = function(model)
             end
 
             local tmp = XArchiveCGEntity.New(CGDetailCfg.Id)
-            if model._ArchiveShowedCGList[CGDetailCfg.Id] then
-                tmp.IsLock = false
-            else
-                if CGDetailCfg.Condition ~= 0 then
+            -- 应用热路径已计算的 IsLock；LockDesc 就地重算（条件不变，结果幂等）
+            local isLock = model._CGLockState[CGDetailCfg.Id]
+            if isLock ~= nil then
+                tmp.IsLock = isLock
+                if isLock and CGDetailCfg.Condition ~= 0 then
                     _, tmp.LockDesc = XConditionManager.CheckCondition(CGDetailCfg.Condition)
                 end
             end
@@ -1049,6 +1052,16 @@ function XArchiveModel:GetCGCompletionCount(groupId)
         :: continue ::
     end
     return unlocked, total
+end
+
+-- 写入 CG IsLock 状态缓存；若 Entity 已创建则同步写入
+function XArchiveModel:SetCGLockState(id, isLock, lockDesc)
+    self._CGLockState[id] = isLock
+    local entity = self._ArchiveCGDetailData[id]
+    if entity then
+        entity.IsLock   = isLock
+        entity.LockDesc = lockDesc
+    end
 end
 
 function XArchiveModel:GetArchiveMailList()

@@ -494,6 +494,11 @@ XPracticeManagerCreator = function()
 
     -- 是否显示提示
     function XPracticeManager.IsShowTeachDialogHintTip(characterId)
+        -- 提审模式屏蔽
+        if XUiManager.IsHideFunc then
+            return false
+        end
+        
         --只在选人界面显示提示框（目前包含：通用选人界面，诺曼底登录选人界面, mini章节界面）
         if not XLuaUiManager.IsUiShow("UiStrongholdRoomCharacterV2P6") and not XLuaUiManager.IsUiShow("UiBattleRoomRoleDetail") 
             and not XLuaUiManager.IsUiLoad("UiSoloReformChapterDetail") then

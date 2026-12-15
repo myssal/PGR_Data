@@ -1,8 +1,9 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 local XUiGridShop = require("XUi/XUiShop/XUiGridShop")
+local XUiGridMainShop = require("XUi/XUiShop/XUiGridMainShop")
 local XUiPanelItemList = XClass(nil, "XUiPanelItemList")
 
-function XUiPanelItemList:Ctor(ui, parent,rootUi, uiParams, refreshCb)
+function XUiPanelItemList:Ctor(ui, parent,rootUi, uiParams, refreshCb, isMainShop)
     self.GameObject = ui.gameObject
     self.Transform = ui.transform
     self.Ui = ui
@@ -10,6 +11,7 @@ function XUiPanelItemList:Ctor(ui, parent,rootUi, uiParams, refreshCb)
 	self.RootUi = rootUi or parent
     self.UiParams = uiParams
     self.RefreshCb = refreshCb
+    self._IsMainShop = isMainShop
     self.GoodsList = {}
     self.GoodsContainer = {}
     self.GoodsOrder = {}
@@ -31,7 +33,8 @@ end
 function XUiPanelItemList:Init()
     XTool.InitUiObject(self)
     self.DynamicTable = XDynamicTableNormal.New(self.Transform)
-    self.DynamicTable:SetProxy(XUiGridShop)
+    local gridClass = self._IsMainShop and XUiGridMainShop or XUiGridShop
+    self.DynamicTable:SetProxy(gridClass)
     self.DynamicTable:SetDelegate(self)
 end
 
@@ -43,6 +46,8 @@ end
 
 function XUiPanelItemList:ShowPanel(id)
     self.GameObject:SetActive(true)
+    self.IsSkinShop = false
+    self.SkinCurrencyFilterIndex = nil
     self.GoodsList = XShopManager.GetShopGoodsList(id)
 
     self:ShowGoods()
@@ -50,9 +55,16 @@ function XUiPanelItemList:ShowPanel(id)
     self.DynamicTable:ReloadDataASync()
 end
 
-function XUiPanelItemList:ShowScreenPanel(shopId,groupId,selectTag,isKeepOrder)
+function XUiPanelItemList:ShowScreenPanel(shopId,groupId,selectTag,isKeepOrder,skinShopIds,skinCurrencyFilterIndex)
     self.GameObject:SetActive(true)
-    self.GoodsList = XShopManager.GetScreenGoodsListByTag(shopId,groupId,selectTag)
+    self.SkinCurrencyFilterIndex = skinCurrencyFilterIndex
+    self.IsSkinShop = skinShopIds ~= nil
+    if self.IsSkinShop then
+        self.GoodsList = XShopManager.GetSkinShopGoodsList(skinShopIds, groupId, selectTag)
+        self.GoodsList = XShopManager.FilterSkinShopGoodsByCurrency(self.GoodsList, skinCurrencyFilterIndex)
+    else
+        self.GoodsList = XShopManager.GetScreenGoodsListByTag(shopId,groupId,selectTag)
+    end
     if isKeepOrder then
         self:SortByOldGoodsOrder()
     else
@@ -70,7 +82,11 @@ function XUiPanelItemList:OnDynamicTableEvent(event, index, grid)
         grid:Init(self.Parent,self.RootUi, self.UiParams)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         local data = self.GoodsList[index]
-        grid:UpdateData(data, self.UiParams, self.Parent:GetCurShopId())
+        local purchaseOption = self.IsSkinShop and self:_GetPurchaseOption(data, self.SkinCurrencyFilterIndex)
+        local displayData = purchaseOption and purchaseOption.GoodsData or data
+        local shopId = purchaseOption and purchaseOption.ShopId or self.Parent:GetCurShopId()
+        grid:UpdateData(displayData, self.UiParams, shopId, self.IsSkinShop and data or nil,
+                self.SkinCurrencyFilterIndex)
         if self.RefreshCb then
             self.RefreshCb(grid, index)
         end
@@ -104,20 +120,64 @@ end
 --更新商品信息
 function XUiPanelItemList:UpdateGoods(goodsId)
     for k, v in pairs(self.GoodsList) do
-        if v.Id == goodsId then
+        if self:_ContainsGoodsId(v, goodsId) then
             local grid = self.DynamicTable:GetGridByIndex(k)
-            grid:UpdateData(v)
+            local purchaseOption = self.IsSkinShop and self:_GetPurchaseOption(v, self.SkinCurrencyFilterIndex)
+            local displayData = purchaseOption and purchaseOption.GoodsData or v
+            local shopId = purchaseOption and purchaseOption.ShopId or self.Parent:GetCurShopId()
+            grid:UpdateData(displayData, self.UiParams, shopId, self.IsSkinShop and v or nil,
+                    self.SkinCurrencyFilterIndex)
         end
     end
 end
 
 function XUiPanelItemList:SaveGoodsOrder()
     self.GoodsOrder = {}
-    XShopManager.SaveGoodsOrder(self.GoodsList, self.GoodsOrder)
+    if self.IsSkinShop then
+        for index, data in ipairs(self.GoodsList) do
+            self.GoodsOrder[self:_GetGoodsOrderId(data)] = index
+        end
+    else
+        XShopManager.SaveGoodsOrder(self.GoodsList, self.GoodsOrder)
+    end
 end
 
 function XUiPanelItemList:SortByOldGoodsOrder()
-    self.GoodsList = XShopManager.SortByOldGoodsOrder(self.GoodsList, self.GoodsOrder)
+    if self.IsSkinShop then
+        table.sort(self.GoodsList, function(a, b)
+            local orderA = self.GoodsOrder[self:_GetGoodsOrderId(a)] or math.huge
+            local orderB = self.GoodsOrder[self:_GetGoodsOrderId(b)] or math.huge
+            return orderA < orderB
+        end)
+    else
+        self.GoodsList = XShopManager.SortByOldGoodsOrder(self.GoodsList, self.GoodsOrder)
+    end
+end
+
+function XUiPanelItemList:_GetPurchaseOption(purchaseOptionList, currencyType)
+    for _, purchaseOption in ipairs(purchaseOptionList) do
+        if currencyType == XShopManager.SkinCurrencyType.All
+                or purchaseOption.CurrencyType == currencyType then
+            return purchaseOption
+        end
+    end
+end
+
+function XUiPanelItemList:_GetGoodsOrderId(data)
+    local goodsData = data[1] and data[1].GoodsData or data
+    return data[1] and goodsData.RewardGoods.TemplateId or goodsData.Id
+end
+
+function XUiPanelItemList:_ContainsGoodsId(data, goodsId)
+    if data[1] and data[1].GoodsData then
+        for _, purchaseOption in ipairs(data) do
+            if purchaseOption.GoodsData.Id == goodsId then
+                return true
+            end
+        end
+        return false
+    end
+    return data.Id == goodsId
 end
 
 return XUiPanelItemList

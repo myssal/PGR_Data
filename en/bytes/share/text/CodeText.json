@@ -5191,7 +5191,32 @@
     {
         "Id": 20045049,
         "Key": "MatchFrequentOperation",
-        "Text": "20045049 Action too frequent. Please try again later."
+        "Text": "操作频繁，请稍后再试"
+    },
+    {
+        "Id": 20045050,
+        "Key": "MatchRecruitChannelError",
+        "Text": "此频道不可发布招募信息"
+    },
+    {
+        "Id": 20045051,
+        "Key": "MatchRecruitMsgError",
+        "Text": "招募信息错误"
+    },
+    {
+        "Id": 20045052,
+        "Key": "MatchRecruitMsgMiss",
+        "Text": "招募信息缺失"
+    },
+    {
+        "Id": 20045053,
+        "Key": "MatchRecruitAbilityDissatisfy",
+        "Text": "招募战力需求不满足"
+    },
+    {
+        "Id": 20045054,
+        "Key": "MatchRecruitMsgInvalid",
+        "Text": "招募信息已过期"
     },
     {
         "Id": 20046001,
@@ -5727,6 +5752,26 @@
         "Id": 20055005,
         "Key": "HeadPortraitNotInTime",
         "Text": "Portrait invalid"
+    },
+    {
+        "Id": 20055401,
+        "Key": "EvolutionHeadPortraitNotConfig",
+        "Text": "20055401 No Evolved Portrait available for this character"
+    },
+    {
+        "Id": 20055402,
+        "Key": "EvolutionHeadPortraitNotQualified",
+        "Text": "20055402 Evolved Portrait claim requirement not met"
+    },
+    {
+        "Id": 20055403,
+        "Key": "EvolutionHeadPortraitRewardAlreadyReceived",
+        "Text": "20055403 Evolved Portrait reward already claimed"
+    },
+    {
+        "Id": 20055404,
+        "Key": "EvolutionHeadPortraitRewardSendFailed",
+        "Text": "20055404 Evolved Portrait reward distribution failed"
     },
     {
         "Id": 20055501,
@@ -28440,6 +28485,71 @@
         "Text": "20320070 Match is over"
     },
     {
+        "Id": 20320072,
+        "Key": "RaceTitleTemplateNotFound",
+        "Text": "20320072 Corresponding configuration not found"
+    },
+    {
+        "Id": 20320073,
+        "Key": "RaceTitleNotUnlock",
+        "Text": "20320073 Cannot equip titles that have not been obtained"
+    },
+    {
+        "Id": 20320074,
+        "Key": "RaceTitleWearLimitExceed",
+        "Text": "20320074 Equipped title limit exceeded"
+    },
+    {
+        "Id": 20320075,
+        "Key": "RaceTitleWearRepeat",
+        "Text": "20320075 Duplicate titles found in the equipped list"
+    },
+    {
+        "Id": 20320076,
+        "Key": "RaceTitleCanNotWear",
+        "Text": "20320076 This title cannot be equipped"
+    },
+    {
+        "Id": 20320077,
+        "Key": "RaceTitleWearGroupRepeat",
+        "Text": "20320077 Only one title from the same group can be equipped at a time"
+    },
+    {
+        "Id": 20320078,
+        "Key": "RaceDanmakuNotInLive",
+        "Text": "20320078 Outside the match livestream period"
+    },
+    {
+        "Id": 20320079,
+        "Key": "RaceDanmakuNotRegistered",
+        "Text": "20320079 Player has not registered for the current match livestream"
+    },
+    {
+        "Id": 20320080,
+        "Key": "RaceDanmakuTemplateNotFound",
+        "Text": "20320080 Live comment configuration not found"
+    },
+    {
+        "Id": 20320081,
+        "Key": "RaceDanmakuRaceIdNotMatch",
+        "Text": "20320081 Live comment does not belong to the current match"
+    },
+    {
+        "Id": 20320082,
+        "Key": "RaceGetDanmakuError",
+        "Text": "20320082 Failed to retrieve replay live comment data"
+    },
+    {
+        "Id": 20320083,
+        "Key": "RaceTitleGoodsTemplateNotFound",
+        "Text": "20320083 Title item configuration not found"
+    },
+    {
+        "Id": 20320084,
+        "Key": "RacePlayerTeamIdError",
+        "Text": "20320072 Character team error"
+    },
+    {
         "Id": 20321001,
         "Key": "FixRewardRewardInvalidCount",
         "Text": "20321001 Invalid quantity"
@@ -30510,6 +30620,16 @@
         "Text": "20435026 Pack not applicable to current Returnee Event"
     },
     {
+        "Id": 20435027,
+        "Key": "Regression4ActivityDataNotExist",
+        "Text": "20435027 Returnee 4 event data not found"
+    },
+    {
+        "Id": 20435028,
+        "Key": "Regression4TriggerRewardNotSent",
+        "Text": "20435028 Returnee 4 trigger reward not issued"
+    },
+    {
         "Id": 20436001,
         "Key": "AnniversaryPreHeatingActivityNotOpen",
         "Text": "20436001 Anniversary preview event is not active"
@@ -31945,6 +32065,221 @@
         "Text": "25202003 Big World Coating variant not owned"
     },
     {
+        "Id": 25210001,
+        "Key": "BigWorldUniverseTypeError",
+        "Text": "25210001 World type mismatch"
+    },
+    {
+        "Id": 25210002,
+        "Key": "BigWorldMainlineBagNotFound",
+        "Text": "25210002 Inventory not found"
+    },
+    {
+        "Id": 25210003,
+        "Key": "BigWorldMainlineItemTemplateNotFound",
+        "Text": "25210003 Item config not found"
+    },
+    {
+        "Id": 25210004,
+        "Key": "BigWorldMainlineTempBagNotGenerated",
+        "Text": "25210004 Temporary inventory not generated"
+    },
+    {
+        "Id": 25210005,
+        "Key": "BigWorldMainlineItemCountNotEnough",
+        "Text": "25210005 Insufficient items in inventory"
+    },
+    {
+        "Id": 25210006,
+        "Key": "BigWorldMainlineRewardGroupNotFound",
+        "Text": "25210006 Main quest item reward group config not found"
+    },
+    {
+        "Id": 25210007,
+        "Key": "BigWorldMainlineRewardConfigNotFound",
+        "Text": "25210007 Main quest item reward config not found"
+    },
+    {
+        "Id": 25210008,
+        "Key": "BigWorldMainlineDeliverItemTypeNotMatch",
+        "Text": "25210008 DLC main quest item type mismatch"
+    },
+    {
+        "Id": 25210009,
+        "Key": "BigWorldMainlineDeliverItemCountNotMatch",
+        "Text": "25210009 DLC main quest item submit quantity mismatch"
+    },
+    {
+        "Id": 25210010,
+        "Key": "BigWorldRewardGroupIdSendRepeated",
+        "Text": "25210010 Duplicate reward grant for RewardGroupId"
+    },
+    {
+        "Id": 25210011,
+        "Key": "BigWorldRewardGroupIdInvalid",
+        "Text": "25210011 Invalid RewardGroupId"
+    },
+    {
+        "Id": 25210012,
+        "Key": "BigWorldDropContentConfigInvalid",
+        "Text": "25210012 Invalid reward granting config"
+    },
+    {
+        "Id": 25210013,
+        "Key": "BigWorldRequestLevelMismatch",
+        "Text": "25210013 Player request does not match current scene"
+    },
+    {
+        "Id": 25210014,
+        "Key": "BigWorldMainlineCannotSendNotSaveItem",
+        "Text": "25210014 Cannot issue unsaved items"
+    },
+    {
+        "Id": 25210015,
+        "Key": "BigWorldMainlineGetWorldNpcError",
+        "Text": "25210015 NPC data error"
+    },
+    {
+        "Id": 25210016,
+        "Key": "BigWorldMainlineDummyStageCannotSendReward",
+        "Text": "25210016 Cannot distribute rewards in Dummy stages"
+    },
+    {
+        "Id": 25210017,
+        "Key": "BigWorldMainlineDummyStageCannotDeliverItem",
+        "Text": "25210017 Cannot deliver items in Dummy stages"
+    },
+    {
+        "Id": 25210018,
+        "Key": "BigWorldMainlineDummyStageNotMatch",
+        "Text": "25210018 Dummy stage configuration mismatch"
+    },
+    {
+        "Id": 25211001,
+        "Key": "BigWorldInvalidConsumablesSlotIndex",
+        "Text": "25211001 Invalid equipment slot ID"
+    },
+    {
+        "Id": 25211002,
+        "Key": "BigWorldConsumablesSlotChangeFailed",
+        "Text": "25211002 Item equipment failed"
+    },
+    {
+        "Id": 25211003,
+        "Key": "BigWorldMainlineItemNotConsumable",
+        "Text": "25211003 Item cannot be used"
+    },
+    {
+        "Id": 25212001,
+        "Key": "BigWorldMainlineChapterHasOtherStageSave",
+        "Text": "25212001 Ongoing Stage save already exists for this chapter"
+    },
+    {
+        "Id": 25212002,
+        "Key": "BigWorldMainlineChapterConfigNotFound",
+        "Text": "25212002 Chapter info not found"
+    },
+    {
+        "Id": 25212003,
+        "Key": "BigWorldMainlineChapterNotOpen",
+        "Text": "25212003 Chapter not unlocked"
+    },
+    {
+        "Id": 25212004,
+        "Key": "BigWorldMainlineStageConfigNotFound",
+        "Text": "25212004 Stage config not found"
+    },
+    {
+        "Id": 25212005,
+        "Key": "BigWorldMainlineStageNotUnlock",
+        "Text": "25212005 Stage not unlocked"
+    },
+    {
+        "Id": 25212006,
+        "Key": "BigWorldMainlineStageSaveInvalid",
+        "Text": "25212006 Stage save data error"
+    },
+    {
+        "Id": 25212007,
+        "Key": "BigWorldMainlineStageNotStory",
+        "Text": "25212007 This is not a story stage"
+    },
+    {
+        "Id": 25212008,
+        "Key": "BigWorldStageInfoNotFound",
+        "Text": "25212007 Stage info not found"
+    },
+    {
+        "Id": 25212009,
+        "Key": "BigWorldEnterWorldStageLevelMismatch",
+        "Text": "25212008 Requested scene does not match stage entry record"
+    },
+    {
+        "Id": 25212010,
+        "Key": "BigWorldStageSwitchLevelFailed",
+        "Text": "25212009 Stage transition failed"
+    },
+    {
+        "Id": 25212011,
+        "Key": "BigWorldMainlineAchievementCfgNotFound",
+        "Text": "25212010 Main achievement config not found"
+    },
+    {
+        "Id": 25212012,
+        "Key": "BigWorldMainlineStageTypeNotMatch",
+        "Text": "25212011 Stage type mismatch"
+    },
+    {
+        "Id": 25212013,
+        "Key": "BigWorldMainlineAchievementNotBelongToStage",
+        "Text": "25212012 Main achievement does not belong to current stage"
+    },
+    {
+        "Id": 25212014,
+        "Key": "BigWorldMainlineAchievementAlreadyCompleted",
+        "Text": "25212014 Main story achievement already completed"
+    },
+    {
+        "Id": 25212015,
+        "Key": "BigWorldMainlineMainConfigNotFound",
+        "Text": "25212013 Main story Main configuration not found"
+    },
+    {
+        "Id": 25212016,
+        "Key": "BigWorldMainlineAchievementRewardCfgNotFound",
+        "Text": "25212014 Main story achievement reward configuration not found"
+    },
+    {
+        "Id": 25212017,
+        "Key": "BigWorldMainlineAchievementRewardAlreadyReceived",
+        "Text": "25212015 Main Story achievement reward already claimed"
+    },
+    {
+        "Id": 25212018,
+        "Key": "BigWorldMainlineAchievementCountNotEnough",
+        "Text": "25212016 Insufficient Main Story achievements completed"
+    },
+    {
+        "Id": 25212019,
+        "Key": "BigWorldMainlineTreasureCfgNotFound",
+        "Text": "25212017 Main Story clear reward configuration not found"
+    },
+    {
+        "Id": 25212020,
+        "Key": "BigWorldMainlineTreasureCfgInvalid",
+        "Text": "25212018 Main Story clear reward configuration error"
+    },
+    {
+        "Id": 25212021,
+        "Key": "BigWorldMainlineTreasureAlreadyReceived",
+        "Text": "25212019 Main Story clear reward claimed"
+    },
+    {
+        "Id": 25212022,
+        "Key": "BigWorldMainlineTreasureStageCountNotEnough",
+        "Text": "25212020 Insufficient stage completions"
+    },
+    {
         "Id": 25300001,
         "Key": "RelinkActivityNotOpen",
         "Text": "Hyperlink Array event has not started yet"
@@ -32036,383 +32371,788 @@
     },
     {
         "Id": 25300019,
+        "Key": "RelinkEquipComposeNotUnlocked",
+        "Text": "25300019 No synthesis library unlocked for co-op battle"
+    },
+    {
+        "Id": 25300020,
         "Key": "RelinkEquipComposePoolTemplateNotFound",
         "Text": "Equipment synthesis configuration not found"
     },
     {
-        "Id": 25300020,
+        "Id": 25300021,
         "Key": "RelinkEquipComposeTypeNotSpecified",
         "Text": "Synthesis method must be specified"
     },
     {
-        "Id": 25300021,
+        "Id": 25300022,
         "Key": "RelinkEquipComposeCountIllegal",
         "Text": "25300021 Co-op combat synthesis quantity invalid"
     },
     {
-        "Id": 25300022,
+        "Id": 25300023,
         "Key": "RelinkEquipBreakTemplateNotFound",
         "Text": "Equipment scrap configuration not found"
     },
     {
-        "Id": 25300023,
+        "Id": 25300024,
         "Key": "RelinkActivityNotExist",
         "Text": "Event does not exist"
     },
     {
-        "Id": 25300024,
+        "Id": 25300025,
         "Key": "RelinkReachMaxLevel",
         "Text": "Max level reached"
     },
     {
-        "Id": 25300025,
+        "Id": 25300026,
         "Key": "RelinkNotExistNextLevel",
         "Text": "No next level available"
     },
     {
-        "Id": 25300026,
+        "Id": 25300027,
         "Key": "RelinkPlayerLevelTemplateNotFound",
         "Text": "Player level configuration not found"
     },
     {
-        "Id": 25300027,
+        "Id": 25300028,
         "Key": "RelinkNotEnoughCoin",
         "Text": "Insufficient upgrade items"
     },
     {
-        "Id": 25300028,
+        "Id": 25300029,
         "Key": "RelinkUpLevelNotPassFail",
         "Text": "Designated stage not cleared"
     },
     {
-        "Id": 25300029,
+        "Id": 25300030,
         "Key": "RelinkNotExistCharacterId",
         "Text": "Character does not exist"
     },
     {
-        "Id": 25300030,
+        "Id": 25300031,
         "Key": "RelinkCharacterFail",
         "Text": "Illegal frame"
     },
     {
-        "Id": 25300031,
+        "Id": 25300032,
         "Key": "RelinkCharacterStyleTypeNotLockFail",
         "Text": "Character class locked"
     },
     {
-        "Id": 25300032,
+        "Id": 25300033,
         "Key": "RelinkEmojiWheelOverLimit",
         "Text": "Stamp limit exceeded"
     },
     {
-        "Id": 25300033,
+        "Id": 25300034,
         "Key": "RelinkEmojiWheelRepeat",
         "Text": "Duplicate stamp save"
     },
     {
-        "Id": 25300034,
+        "Id": 25300035,
         "Key": "RelinkEmojiNotExist",
         "Text": "Stamp does not exist"
     },
     {
-        "Id": 25300035,
+        "Id": 25300036,
         "Key": "RelinkEmojiNotOwn",
         "Text": "Stamp not owned"
     },
     {
-        "Id": 25300036,
+        "Id": 25300037,
         "Key": "RelinkSignConfigError",
         "Text": "Sign-in data error"
     },
     {
-        "Id": 25300037,
+        "Id": 25300038,
         "Key": "RelinkSignDefaultConfigError",
         "Text": "Sign-in reward error"
     },
     {
-        "Id": 25300038,
+        "Id": 25300039,
         "Key": "RelinkLevelNotExist",
         "Text": "Stage does not exist"
     },
     {
-        "Id": 25300039,
+        "Id": 25300040,
         "Key": "RelinkPreLevelNotExist",
         "Text": "Prerequisite stage does not exist"
     },
     {
-        "Id": 25300040,
+        "Id": 25300041,
         "Key": "RelinkPreLevelNotPass",
         "Text": "Member prerequisite stage incomplete"
     },
     {
-        "Id": 25300041,
+        "Id": 25300042,
         "Key": "RelinkChapterNotExist",
         "Text": "Boss not found"
     },
     {
-        "Id": 25300042,
+        "Id": 25300043,
         "Key": "RelinkChapterNotOpen",
         "Text": "Boss not unlocked"
     },
     {
-        "Id": 25300043,
+        "Id": 25300044,
         "Key": "RelinkLevelNotOpen",
         "Text": "Stage not available yet"
     },
     {
-        "Id": 25300044,
+        "Id": 25300045,
         "Key": "RelinkChapterConditionError",
         "Text": "Boss unlock requirements not met"
     },
     {
-        "Id": 25300045,
+        "Id": 25300046,
         "Key": "RelinkLevelConditionError",
         "Text": "Stage unlock requirements not met"
     },
     {
-        "Id": 25300046,
+        "Id": 25300047,
         "Key": "RelinkDropGroupNotExist",
         "Text": "Reward pool does not exist"
     },
     {
-        "Id": 25300047,
+        "Id": 25300048,
         "Key": "RelinkDropGroupCountError",
         "Text": "Reward pool quantity error"
     },
     {
-        "Id": 25300048,
+        "Id": 25300049,
         "Key": "RelinkDropGroupNullError",
         "Text": "Reward pool error"
     },
     {
-        "Id": 25300049,
+        "Id": 25300050,
         "Key": "RelinkRewardGroupNotExist",
         "Text": "Reward group not found"
     },
     {
-        "Id": 25300050,
+        "Id": 25300051,
         "Key": "RelinkRewardGroupCountError",
         "Text": "Reward group number error"
     },
     {
-        "Id": 25300051,
+        "Id": 25300052,
         "Key": "RelinkNotSetNpc",
         "Text": "No battle characters selected"
     },
     {
-        "Id": 25300052,
+        "Id": 25300053,
         "Key": "RelinkSetEmojiParamError",
         "Text": "Stamp setting parameter error"
     },
     {
-        "Id": 25300053,
+        "Id": 25300054,
         "Key": "RelinkPlayerIsReady",
         "Text": "Cannot perform actions during preparation"
     },
     {
-        "Id": 25300054,
+        "Id": 25300055,
         "Key": "RelinkUpdateRankError",
         "Text": "Error loading leaderboard data update"
     },
     {
-        "Id": 25300055,
+        "Id": 25300056,
         "Key": "RelinkUpdateRankEmptyDataError",
         "Text": "Error updating empty leaderboard data"
     },
     {
-        "Id": 25300056,
+        "Id": 25300057,
         "Key": "RelinkUpdateRankLevelDataError",
         "Text": "Error updating leaderboard stage data"
     },
     {
-        "Id": 25300057,
+        "Id": 25300058,
         "Key": "RelinkUpdateRankScoreDataError",
         "Text": "Error updating leaderboard score data"
     },
     {
-        "Id": 25300058,
+        "Id": 25300059,
         "Key": "RelinkUpdateRankCharacterDataError",
         "Text": "Error updating leaderboard character data"
     },
     {
-        "Id": 25300059,
+        "Id": 25300060,
         "Key": "RelinkUpdateRankTeamKeyDataError",
         "Text": "Error updating leaderboard squad data"
     },
     {
-        "Id": 25300060,
+        "Id": 25300061,
         "Key": "RelinkUpdateRankDataError",
         "Text": "Error updating leaderboard data"
     },
     {
-        "Id": 25300061,
+        "Id": 25300062,
         "Key": "RelinkLevelNotRankError",
         "Text": "Leaderboard not configured for this stage"
     },
     {
-        "Id": 25300062,
+        "Id": 25300063,
         "Key": "RelinkActivityRankError",
         "Text": "Event leaderboard identifier error"
     },
     {
-        "Id": 25300063,
+        "Id": 25300064,
         "Key": "RelinkStyleTypeError",
         "Text": "Illegal class"
     },
     {
-        "Id": 25300064,
+        "Id": 25300065,
         "Key": "RelinkSameStyleTypeError",
         "Text": "Already that class"
     },
     {
-        "Id": 25300065,
+        "Id": 25300066,
         "Key": "RelinkCharacterNotExistStyleType",
         "Text": "Character class does not exist"
     },
     {
-        "Id": 25300066,
+        "Id": 25300067,
         "Key": "RelinkMainEquipNotAllowAbsort",
         "Text": "Main equipment cannot be absorbed"
     },
     {
-        "Id": 25300067,
+        "Id": 25300068,
         "Key": "RelinkDeputyFactorIsEmpty",
         "Text": "Trait deletion count is empty"
     },
     {
-        "Id": 25300068,
+        "Id": 25300069,
         "Key": "RelinkFactorSlotIsMax",
         "Text": "Trait slots are full"
     },
     {
-        "Id": 25300069,
+        "Id": 25300070,
         "Key": "RelinkFactorSlotNotFind",
         "Text": "Trait slot does not exist"
     },
     {
-        "Id": 25300070,
+        "Id": 25300071,
         "Key": "RelinkChapterNotConfig",
         "Text": "Chapter not configured"
     },
     {
-        "Id": 25300071,
+        "Id": 25300072,
         "Key": "RelinkPlayerLevelNotFind",
         "Text": "Level settings not found"
     },
     {
-        "Id": 25300072,
+        "Id": 25300073,
         "Key": "RelinkNamePlateIdNotMatch",
         "Text": "Nameplate mismatch"
     },
     {
-        "Id": 25300073,
+        "Id": 25300074,
         "Key": "RelinkReadyStateDonSwitchChar",
         "Text": "Cannot switch during preparation"
     },
     {
-        "Id": 25300074,
+        "Id": 25300075,
         "Key": "RelinkSPChapterDonSwitchChar",
         "Text": "Cannot switch current stage"
     },
     {
-        "Id": 25300075,
+        "Id": 25300076,
         "Key": "RelinkMatchParamError",
         "Text": "Matchmaking parameters error"
     },
     {
-        "Id": 25300076,
+        "Id": 25300077,
         "Key": "RelinkConditionError",
         "Text": "Requirements not met."
     },
     {
-        "Id": 25300077,
+        "Id": 25300078,
         "Key": "RelinkAbsorbInsufficientAttempts",
         "Text": "Insufficient Trait absorption attempts"
     },
     {
-        "Id": 25300078,
+        "Id": 25300079,
         "Key": "RelinkEquipLevelNotStatisfied",
         "Text": "Equipment level does not meet stage requirements"
     },
     {
-        "Id": 25300079,
+        "Id": 25300080,
         "Key": "RelinkLevelUnlocked",
         "Text": "Stage is locked"
     },
     {
-        "Id": 25300080,
+        "Id": 25300081,
         "Key": "RelinkCharacterNotExistDefaultStyleType",
         "Text": "Character default class does not exist"
     },
     {
-        "Id": 25300081,
+        "Id": 25300082,
         "Key": "RelinkEquipCannotAbsorbSelf",
         "Text": "Cannot absorb the same equipment"
     },
     {
-        "Id": 25300082,
+        "Id": 25300083,
         "Key": "RelinkMatchStateDonSwitchChar",
         "Text": "Cannot switch while matchmaking"
     },
     {
-        "Id": 25300083,
+        "Id": 25300084,
         "Key": "RelinkMatchCharacterIsNull",
         "Text": "Matchmaking character info error"
     },
     {
-        "Id": 25300084,
+        "Id": 25300085,
         "Key": "RelinkMatchWorldNpcDataIsNull",
         "Text": "Matchmaking stage data error"
     },
     {
-        "Id": 25300085,
+        "Id": 25300086,
         "Key": "RelinkMatchNotStart",
         "Text": "Matchmaking not started"
     },
     {
-        "Id": 25300086,
+        "Id": 25300087,
         "Key": "RelinkMatchPoolNotExist",
         "Text": "Matchmaking error"
     },
     {
-        "Id": 25300087,
+        "Id": 25300088,
         "Key": "RelinkCannotEnableGlobalMatch",
         "Text": "Global matchmaking unlock requirements not met"
     },
     {
-        "Id": 25300088,
+        "Id": 25300089,
         "Key": "RelinkGlobalMatchRewardOver",
         "Text": "Global matchmaking reward claim limit exceeded"
     },
     {
-        "Id": 25300089,
+        "Id": 25300090,
         "Key": "RelinkPlayerLevelComposeNotMatch",
         "Text": "Player Research Level does not match current equipment synthesis pool"
     },
     {
-        "Id": 25300090,
-        "Key": "RelinkPlayerLikeSelf",
-        "Text": "25300090 Cannot like your own content"
-    },
-    {
         "Id": 25300091,
-        "Key": "RelinkPlayerNotInTheRoom",
-        "Text": "25300091 Not in a team."
+        "Key": "RelinkPlayerLikeSelf",
+        "Text": "Cannot like your own post."
     },
     {
         "Id": 25300092,
+        "Key": "RelinkPlayerNotInTheRoom",
+        "Text": "Not in a team."
+    },
+    {
+        "Id": 25300093,
         "Key": "RelinkPlayerIsMatching",
         "Text": "Cannot do this while matchmaking"
     },
     {
-        "Id": 25300093,
+        "Id": 25300094,
         "Key": "RelinkCharacterNpcAttribDataNotFound",
-        "Text": "25300093 Attribute data for this character style not found"
+        "Text": "Cannot find stat data for this form of the character."
     },
     {
-        "Id": 25300094,
+        "Id": 25300095,
         "Key": "RelinkFactorDescNotFound",
-        "Text": "25300094 Detailed information for this entry not found"
+        "Text": "Cannot find detailed information for this trait"
+    },
+    {
+        "Id": 25300096,
+        "Key": "RelinkAbsorbedEquipTypeNotMatch",
+        "Text": "Imprinted equipment type mismatch"
+    },
+    {
+        "Id": 25300097,
+        "Key": "RelinkTargetingComposeNeedEquipType",
+        "Text": "Targeted synthesis requires specifying equipment type"
+    },
+    {
+        "Id": 25300098,
+        "Key": "RelinkNoEquipToCompose",
+        "Text": "No eligible equipment available for synthesis"
+    },
+    {
+        "Id": 25300099,
+        "Key": "RelinkEquipQualityError",
+        "Text": "Invalid equipment quality"
+    },
+    {
+        "Id": 25300100,
+        "Key": "RelinkAbsorbedMaterialInheritNumNotEnough",
+        "Text": "Insufficient affix inheritance count provided by Gold Substrate"
+    },
+    {
+        "Id": 25300101,
+        "Key": "RelinkInheritFactorSlotNotExist",
+        "Text": "Inherited trait slot does not exist"
+    },
+    {
+        "Id": 25300102,
+        "Key": "RelinkFactorSlotNoFactor",
+        "Text": "No trait in trait slot"
+    },
+    {
+        "Id": 25300103,
+        "Key": "FinalRankingNotInOpenTime",
+        "Text": "Deepcode Battle not within open hours"
+    },
+    {
+        "Id": 25300104,
+        "Key": "FinalRankingConditionNotMet",
+        "Text": "Deepcode Battle unlock requirements not met"
+    },
+    {
+        "Id": 25300105,
+        "Key": "FinalRankingDataError",
+        "Text": "Deepcode Battle data error"
+    },
+    {
+        "Id": 25300106,
+        "Key": "FinalRankingVoteDurationOver",
+        "Text": "Deepcode Battle voting duration expired"
+    },
+    {
+        "Id": 25300107,
+        "Key": "FinalRankingVoteNotOpen",
+        "Text": "Deepcode Battle voting phase not started"
+    },
+    {
+        "Id": 25300108,
+        "Key": "FinalRankingVoteEnded",
+        "Text": "Deepcode Battle voting phase ended"
+    },
+    {
+        "Id": 25300109,
+        "Key": "FinalRankingVoteRepeated",
+        "Text": "Deepcode Battle duplicate voting not allowed"
+    },
+    {
+        "Id": 25300110,
+        "Key": "FinalRankingVoteAlreadyDone",
+        "Text": "Deepcode Battle vote already submitted or skipped"
+    },
+    {
+        "Id": 25300111,
+        "Key": "FinalRankingRoomDissolvedByLeave",
+        "Text": "Player left during Deepcode Battle vote/preparation; room disbanded"
+    },
+    {
+        "Id": 25300112,
+        "Key": "FinalRankingVoteFinishError",
+        "Text": "Deepcode Battle vote settlement error; room disbanded"
+    },
+    {
+        "Id": 25300113,
+        "Key": "FinalRankingExactMatchRankNotSame",
+        "Text": "Deepcode Battle room tier mismatch; cannot start exact match"
+    },
+    {
+        "Id": 25300114,
+        "Key": "FinalRankingExactMatchNotRankMode",
+        "Text": "Deepcode Battle non-ranked sub-mode; cannot perform exact match"
+    },
+    {
+        "Id": 25300115,
+        "Key": "FinalRankingPrepNotStarted",
+        "Text": "Deepcode Battle preparation not started; cannot confirm"
+    },
+    {
+        "Id": 25300116,
+        "Key": "FinalRankingPrepLocked",
+        "Text": "Deepcode Battle preparation locked; cannot confirm or unconfirm"
+    },
+    {
+        "Id": 25300117,
+        "Key": "RelinkPrepareRoomDissolvedByLeave",
+        "Text": "Player left during room preparation; room disbanded"
+    },
+    {
+        "Id": 25300118,
+        "Key": "RelinkPrepareNotStarted",
+        "Text": "Room preparation phase not started"
+    },
+    {
+        "Id": 25300119,
+        "Key": "RelinkPrepareLocked",
+        "Text": "Room preparation phase locked"
+    },
+    {
+        "Id": 25300120,
+        "Key": "RelinkReadyFinalRankingNotOpen",
+        "Text": "Deepcode Battle not unlocked, cannot get ready"
+    },
+    {
+        "Id": 25300121,
+        "Key": "RelinkStartMatchMemberFinalRankingNotOpen",
+        "Text": "A team member has not unlocked Deepcode Battle, cannot start matchmaking"
+    },
+    {
+        "Id": 25300122,
+        "Key": "RelinkAbsorbEquipIsEmpty",
+        "Text": "No imprinted equipment selected"
+    },
+    {
+        "Id": 25300123,
+        "Key": "RelinkAbsorbEquipOverLimit",
+        "Text": "Imprinted equipment exceeds the limit"
+    },
+    {
+        "Id": 25300124,
+        "Key": "RelinkAbsorbEquipDuplicated",
+        "Text": "Imprinted equipment duplicate"
+    },
+    {
+        "Id": 25300125,
+        "Key": "FinalRankingExactMatchNeedMatchTeammate",
+        "Text": "Matchmake teammates not selected, cannot start exact match"
+    },
+    {
+        "Id": 25300126,
+        "Key": "RelinkMatchMemberUnlockLevel",
+        "Text": "A member has not unlocked the selected stage, cannot start matchmaking"
+    },
+    {
+        "Id": 25301001,
+        "Key": "RelinkTalentTreeNotExist",
+        "Text": "Potential network does not exist"
+    },
+    {
+        "Id": 25301002,
+        "Key": "RelinkTalentNotInTree",
+        "Text": "Potential does not exist in any potential network"
+    },
+    {
+        "Id": 25301003,
+        "Key": "RelinkTalentNotExist",
+        "Text": "Potential does not exist"
+    },
+    {
+        "Id": 25301004,
+        "Key": "RelinkTalentNotActivated",
+        "Text": "Potential not activated"
+    },
+    {
+        "Id": 25301005,
+        "Key": "RelinkTalentMaxLevel",
+        "Text": "Potential already at max level"
+    },
+    {
+        "Id": 25301006,
+        "Key": "RelinkTalentGroupLocked",
+        "Text": "Potential group not unlocked"
+    },
+    {
+        "Id": 25301007,
+        "Key": "RelinkTalentPreNotActivated",
+        "Text": "Prerequisite potential not activated"
+    },
+    {
+        "Id": 25301008,
+        "Key": "RelinkTalentHasDependents",
+        "Text": "Dependent subsequent potential exists"
+    },
+    {
+        "Id": 25301009,
+        "Key": "RelinkTalentExclusive",
+        "Text": "Mutually exclusive potential already activated"
+    },
+    {
+        "Id": 25301010,
+        "Key": "RelinkTalentPointNotEnough",
+        "Text": "Insufficient Activation Points"
+    },
+    {
+        "Id": 25301011,
+        "Key": "RelinkTalentCoinNotEnough",
+        "Text": "Insufficient Data Storage Boxes"
+    },
+    {
+        "Id": 25301012,
+        "Key": "RelinkTalentItemNotEnough",
+        "Text": "Insufficient items"
+    },
+    {
+        "Id": 25301013,
+        "Key": "RelinkRoomLockedByFightingMember",
+        "Text": "Cannot start the game while members are in battle"
+    },
+    {
+        "Id": 25301014,
+        "Key": "RelinkCannotKickFightingMember",
+        "Text": "Cannot remove members who are currently in battle"
+    },
+    {
+        "Id": 25301015,
+        "Key": "RelinkCannotTransferLeaderInFight",
+        "Text": "Cannot transfer host while members are in battle"
+    },
+    {
+        "Id": 25301016,
+        "Key": "RelinkCannotForceBanishInFight",
+        "Text": "Cannot remove members while anyone is in battle"
+    },
+    {
+        "Id": 25301017,
+        "Key": "RelinkCannotChangeSubModeInFight",
+        "Text": "Cannot switch stages or modes while members are in combat"
+    },
+    {
+        "Id": 25301101,
+        "Key": "RelinkItemTemplateNotFound",
+        "Text": "Item configuration not found"
+    },
+    {
+        "Id": 25301102,
+        "Key": "RelinkItemCountNotEnough",
+        "Text": "Insufficient items"
+    },
+    {
+        "Id": 25301103,
+        "Key": "RelinkItemCountOverLimit",
+        "Text": "Item quantity exceeds the limit"
+    },
+    {
+        "Id": 25301104,
+        "Key": "RelinkItemParamError",
+        "Text": "Item parameter error"
+    },
+    {
+        "Id": 25301105,
+        "Key": "RelinkItemNotFound",
+        "Text": "Item does not exist"
+    },
+    {
+        "Id": 25301106,
+        "Key": "RelinkItemCannotUse",
+        "Text": "Item cannot be used directly"
+    },
+    {
+        "Id": 25301107,
+        "Key": "RelinkItemBagIsFull",
+        "Text": "Item inventory full"
+    },
+    {
+        "Id": 25301108,
+        "Key": "RelinkItemInvalidOverFlowCount",
+        "Text": "Item inventory overflow count invalid"
+    },
+    {
+        "Id": 25301201,
+        "Key": "RelinkCharacterReachMaxLevel",
+        "Text": "Character has reached max level"
+    },
+    {
+        "Id": 25301202,
+        "Key": "RelinkCharacteNotExist",
+        "Text": "Character does not exist"
+    },
+    {
+        "Id": 25301203,
+        "Key": "RelinkInvalidExpBook",
+        "Text": "Invalid EXP Tome"
+    },
+    {
+        "Id": 25301204,
+        "Key": "RelinkExpBookNotEnough",
+        "Text": "Insufficient EXP Tome"
+    },
+    {
+        "Id": 25301205,
+        "Key": "RelinkExpBookConfigError",
+        "Text": "EXP Book config error"
+    },
+    {
+        "Id": 25400001,
+        "Key": "CommanderDataNotExist",
+        "Text": "25400001 Commander data does not exist"
+    },
+    {
+        "Id": 25400002,
+        "Key": "CommanderVersionCfgNotExist",
+        "Text": "25400002 Commander version config does not exist"
+    },
+    {
+        "Id": 25400003,
+        "Key": "CommanderBaseLevelCfgNotExist",
+        "Text": "25400003 Commander base level config does not exist"
+    },
+    {
+        "Id": 25400004,
+        "Key": "CommanderPeakLevelCfgNotExist",
+        "Text": "25400004 Commander Paragon level config does not exist"
+    },
+    {
+        "Id": 25400005,
+        "Key": "CommanderModuleCfgNotExist",
+        "Text": "25400005 Commander module config does not exist"
+    },
+    {
+        "Id": 25400006,
+        "Key": "CommanderExpGroupCfgNotExist",
+        "Text": "25400006 Commander EXP group config does not exist"
+    },
+    {
+        "Id": 25400007,
+        "Key": "CommanderSkillCannotUnlock",
+        "Text": "25400007 Commander skill cannot be unlocked"
+    },
+    {
+        "Id": 25400008,
+        "Key": "CommanderSkillAlreadyUnlock",
+        "Text": "25400008 Commander skill already unlocked"
+    },
+    {
+        "Id": 25400009,
+        "Key": "CommanderLevelNotEnough",
+        "Text": "25400009 Commander level too low"
+    },
+    {
+        "Id": 25400010,
+        "Key": "CommanderPeakNotUnlock",
+        "Text": "25400010 Commander Paragon feature not unlocked"
+    },
+    {
+        "Id": 25400011,
+        "Key": "CommanderModuleLevelInvalid",
+        "Text": "25400011 Invalid Commander module level"
+    },
+    {
+        "Id": 25400012,
+        "Key": "CommanderModuleLevelMax",
+        "Text": "25400012 Commander module reached max level"
+    },
+    {
+        "Id": 25400013,
+        "Key": "CommanderPeakPointNotEnough",
+        "Text": "25400013 Insufficient Commander Paragon points"
+    },
+    {
+        "Id": 25400014,
+        "Key": "CommanderModuleNoneToReset",
+        "Text": "25400014 Commander has no modules to reset"
+    },
+    {
+        "Id": 25400015,
+        "Key": "CommanderFashionNotOpen",
+        "Text": "25400015 Commander Appearance feature not unlocked"
+    },
+    {
+        "Id": 25400016,
+        "Key": "CommanderItemNotExist",
+        "Text": "25400016 Commander item does not exist"
+    },
+    {
+        "Id": 25400017,
+        "Key": "CommanderItemTypeError",
+        "Text": "25400017 Commander item type error"
+    },
+    {
+        "Id": 25400018,
+        "Key": "CommanderItemRewardParamError",
+        "Text": "25400018 Commander item reward parameter error"
+    },
+    {
+        "Id": 25400019,
+        "Key": "CommanderNpcMappingNotExist",
+        "Text": "25400019 Commandant character-NPC mapping configuration not found"
     },
     {
         "Id": 30002001,
@@ -32601,5 +33341,20 @@
         "Id": 40001030,
         "Key": "PayCheckReceiptCurrencyUnMatch",
         "Text": "40001026 Currency on the recharge permit mismatched"
+    },
+    {
+        "Id": 40001031,
+        "Key": "MainUiSkinTemplateNotFound",
+        "Text": "40001031 Main UI skin config does not exist"
+    },
+    {
+        "Id": 40001032,
+        "Key": "MainUiSkinNotUnlock",
+        "Text": "40001032 Main UI skin not unlocked"
+    },
+    {
+        "Id": 40001033,
+        "Key": "PurchaseAlreadyHaveMainUiSkin",
+        "Text": "40001033 Main UI skin already owned; cannot purchase again"
     }
 ]

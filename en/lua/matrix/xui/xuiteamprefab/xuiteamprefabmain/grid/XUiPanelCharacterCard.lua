@@ -20,6 +20,7 @@ function XUiPanelCharacterCard:OnStart(pos)
     self.BtnFirst.CallBack = function() self:OnBtnFirstClick() end
     self.BtnMode.CallBack = function() self:OnBtnModeClick() end
     self.SA_ImgSelect2.color = XDataCenter.TeamManager.GetTeamMemberSelectColor(pos)
+    self:InitElementGeneralSkill()
 
     self.ProxyTable = {
         AOPOnBtnJoinTeamClickedBefore = function(curProxy, uiBattleRoomRoleDetail, currentNeedAddEntityId)
@@ -60,6 +61,23 @@ function XUiPanelCharacterCard:OnStart(pos)
             uiBattleRoomRoleDetail.BtnWeapon.gameObject:SetActiveEx(false)
         end,
     }
+end
+
+function XUiPanelCharacterCard:InitElementGeneralSkill()
+    self._PanelElementGeneralSkill = XTool.InitUiObjectByUi({}, self.PanelElementGeneralSkill)
+    self._ElementGridList = {}
+    for index = 1, 3 do
+        local grid = XTool.InitUiObjectByUi({}, self._PanelElementGeneralSkill["GridElement" .. index])
+        grid._PanelElementTransform = XTool.InitUiObjectByUi({}, grid.PanelElementTransform)
+        grid.GameObject:SetActiveEx(false)
+        self._ElementGridList[index] = grid
+    end
+
+    self._PanelElementGeneralSkill.PanelGeneralSkillList.gameObject:SetActiveEx(false)
+    self._PanelElementGeneralSkill.GridGeneralSkill.gameObject:SetActiveEx(false)
+    self._GeneralSkillGridList = {}
+
+    self._PanelElementGeneralSkill.BtnRoleDetailToggle.CallBack = handler(self, self.OnBtnRoleDetailToggleClick)
 end
 
 function XUiPanelCharacterCard:OnEnable()
@@ -158,6 +176,14 @@ function XUiPanelCharacterCard:OnBtnModeClick()
     end)
 end
 
+function XUiPanelCharacterCard:OnBtnRoleDetailToggleClick()
+    if not XTool.IsNumberValid(self.CharacterId) then return end
+
+    local transformElement, targetPosList = self.TeamPrefab:GetElementActiveTransform()
+    transformElement = table.contains(targetPosList, self.Pos) and transformElement or 0
+    XLuaUiManager.Open("UiCharacterAttributeDetail", self.CharacterId, XEnumConst.UiCharacterAttributeDetail.BtnTab.Element, nil, transformElement)
+end
+
 --- func desc
 ---@param xTeamPrefab XTeamPrefab
 function XUiPanelCharacterCard:Refresh(xTeamPrefab, pos)
@@ -191,40 +217,85 @@ function XUiPanelCharacterCard:Refresh(xTeamPrefab, pos)
         -- 品质
         self.RImgCharacterRank:SetRawImage(XMVCA.XCharacter:GetCharacterQualityIcon(XMVCA.XCharacter:GetCharacterQuality(characterId)))
 
-        -- 元素
+        -- 1. 元素
+        -- 元素转换只改变当前预设格子的显示，不修改角色原始元素数据
+        local transformElement, targetPosList = xTeamPrefab:GetElementActiveTransform()
+        local isTransformed = table.contains(targetPosList, pos) and XTool.IsNumberValid(transformElement)
+        local sourceElement = XMVCA.XCharacter:GetCharacterElement(characterId)
         local elementList = XMVCA.XCharacter:GetCharacterAllElement(characterId, true)
-        for i = 1, 3 do
-            local rImg = self["RImgCharElement" .. i]
-            if elementList and elementList[i] then
-                rImg.gameObject:SetActiveEx(true)
-                local elementConfig = XMVCA.XCharacter:GetCharElement(elementList[i])
-                rImg:SetRawImage(elementConfig.Icon)
+        local displayElementList = {}
+        local displayElementIndex = {}
+        for _, elementId in ipairs(elementList or {}) do
+            local displayElementId = elementId
+            local isTransformElement = isTransformed and elementId == sourceElement
+            if isTransformElement then displayElementId = transformElement end
+
+            local displayIndex = displayElementIndex[displayElementId]
+            if displayIndex then
+                if isTransformElement then displayElementList[displayIndex].IsTransformed = true end
             else
-                rImg.gameObject:SetActiveEx(false)
+                table.insert(displayElementList, {
+                    ElementId = displayElementId,
+                    IsTransformed = isTransformElement,
+                })
+                displayElementIndex[displayElementId] = #displayElementList
+            end
+        end
+        for index, grid in ipairs(self._ElementGridList) do
+            local displayElement = displayElementList[index]
+            if displayElement then
+                grid.GameObject:SetActiveEx(true)
+                local elementId = displayElement.ElementId
+                local isTransformElement = displayElement.IsTransformed
+                local elementConfig = XMVCA.XCharacter:GetCharElement(elementId)
+                local panelElementTransform = grid._PanelElementTransform
+                grid.RImgElement.gameObject:SetActiveEx(not isTransformElement)
+                grid.PanelElementTransform.gameObject:SetActiveEx(isTransformElement)
+                if isTransformElement then
+                    panelElementTransform.RImgElementTransform:SetRawImage(elementConfig.IconTrans)
+                else
+                    grid.RImgElement:SetRawImage(elementConfig.Icon)
+                end
+
+                panelElementTransform.TransformEffectRoot.gameObject:SetActiveEx(isTransformElement)
+                for effectElementId, effectName in pairs(XEnumConst.CHARACTER.TransformEffectName.Element) do
+                    panelElementTransform[effectName].gameObject:SetActiveEx(isTransformElement and effectElementId == elementId)
+                end
+            else
+                grid.GameObject:SetActiveEx(false)
             end
         end
 
-        -- 机制
-        local activeGenralSkillIds = XMVCA.XCharacter:GetCharactersActiveGeneralSkillIdList(characterId)
+        -- 2. 效应
+        local activeGenralSkillIds = XMVCA.XCharacter:GetCharactersActiveGeneralSkillIdList(characterId) or {}
         local curTeamPrefabActiveSelectedGeneralSkill = xTeamPrefab:GetCurGeneralSkill()
         local generalSkillConfigs = XMVCA.XCharacter:GetModelCharacterGeneralSkill()
-
-        for i = 1, 2 do
-            local id = activeGenralSkillIds[i]
-            local btnGeneralSkill = self["GeneralSkill"..i]
-            if id then
-                local generalSkillConfig = generalSkillConfigs[id]
-                local isSelect = id == curTeamPrefabActiveSelectedGeneralSkill
-                -- 根据是否选中切换图标
-                if isSelect then
-                    btnGeneralSkill:SetRawImage(generalSkillConfig.IconBlue)
-                else
-                    btnGeneralSkill:SetRawImage(generalSkillConfig.Icon)
-                end
-                btnGeneralSkill:ShowTag(isSelect)
+        for index, id in ipairs(activeGenralSkillIds) do
+            local grid = self._GeneralSkillGridList[index]
+            if not grid then
+                local template = self._PanelElementGeneralSkill.GridGeneralSkill
+                local obj = CS.UnityEngine.GameObject.Instantiate(template, template.transform.parent)
+                grid = XTool.InitUiObjectByUi({}, obj)
+                self._GeneralSkillGridList[index] = grid
             end
-            btnGeneralSkill.gameObject:SetActiveEx(id)
+
+            local generalSkillConfig = generalSkillConfigs[id]
+            if generalSkillConfig then
+                local isSelect = id == curTeamPrefabActiveSelectedGeneralSkill
+                grid.RImgGeneralSkill.gameObject:SetActiveEx(isSelect)
+                grid.RImgGeneralSkillNotActive.gameObject:SetActiveEx(not isSelect)
+                if isSelect then
+                    grid.RImgGeneralSkill:SetRawImage(generalSkillConfig.Icon)
+                else
+                    grid.RImgGeneralSkillNotActive:SetRawImage(generalSkillConfig.Icon)
+                end
+            end
+            grid.GameObject:SetActiveEx(true)
         end
+        for index = #activeGenralSkillIds + 1, #self._GeneralSkillGridList do
+            self._GeneralSkillGridList[index].GameObject:SetActiveEx(false)
+        end
+        self._PanelElementGeneralSkill.PanelGeneralSkillList.gameObject:SetActiveEx(#activeGenralSkillIds > 0)
 
         -- 意识
         if not self.SuitItemList then

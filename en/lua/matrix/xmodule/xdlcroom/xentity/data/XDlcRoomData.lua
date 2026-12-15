@@ -12,6 +12,14 @@ function XDlcRoomData:Ctor(data)
     self._IsAutoMatch = false
     self._State = XEnumConst.DlcRoom.RoomState.None
     self._AbilityLimit = nil
+
+    --region Relink 房间状态
+    self._SubMode = nil
+    self._PreferredLevelIds = {}
+    self._FinalRankingExactMatch = false
+    self._NeedMatchTeammate = nil
+    --endregion
+
     ---@type XDlcPlayerData[]
     self._PlayerDataList = {}
     ---@type table<number, XDlcPlayerData>
@@ -67,6 +75,52 @@ end
 function XDlcRoomData:GetAbilityLimit()
     return self._AbilityLimit
 end
+
+--region Relink 房间状态
+function XDlcRoomData:SetSubMode(subMode)
+    self._SubMode = subMode
+end
+
+-- 匹配子模式，见 XEnumConst.DlcRelink.RoomSubMode
+function XDlcRoomData:GetSubMode()
+    return self._SubMode
+end
+
+function XDlcRoomData:SetPreferredLevelIds(levelIds)
+    self._PreferredLevelIds = levelIds
+end
+
+-- Casual 子模式下勾选的偏好关卡
+---@return number[]
+function XDlcRoomData:GetPreferredLevelIds()
+    -- 终盘Rank：关卡由服务端下发节点决定，直接返回空表
+    if self._SubMode == XEnumConst.DlcRelink.RoomSubMode.Rank then
+        return {}
+    end
+    if XTool.IsTableEmpty(self._PreferredLevelIds) and XTool.IsNumberValid(self._LevelId) then
+        return { self._LevelId }
+    end
+    return self._PreferredLevelIds or {}
+end
+
+function XDlcRoomData:SetFinalRankingExactMatch(value)
+    self._FinalRankingExactMatch = value
+end
+
+-- 终盘Rank 精确匹配是否开启
+function XDlcRoomData:IsFinalRankingExactMatch()
+    return self._FinalRankingExactMatch or false
+end
+
+function XDlcRoomData:SetNeedMatchTeammate(value)
+    self._NeedMatchTeammate = value
+end
+
+-- 是否需要匹配队友
+function XDlcRoomData:IsNeedMatchTeammate()
+    return self._NeedMatchTeammate or false
+end
+--endregion
 
 ---@type XDlcPlayerData
 function XDlcRoomData:GetPlayerDataByPos(pos)
@@ -153,6 +207,10 @@ function XDlcRoomData:Clone(other)
     self._IsAutoMatch = other._IsAutoMatch
     self._State = other._State
     self._AbilityLimit = other._AbilityLimit
+    self._SubMode = other._SubMode
+    self._PreferredLevelIds = XTool.Clone(other._PreferredLevelIds)
+    self._FinalRankingExactMatch = other._FinalRankingExactMatch
+    self._NeedMatchTeammate = other._NeedMatchTeammate
 
     for i = 1, #other._PlayerDataList do
         local playerData = XDlcPlayerData.New()
@@ -177,6 +235,10 @@ function XDlcRoomData:Clear()
     self._IsAutoMatch = false
     self._State = XEnumConst.DlcRoom.RoomState.None
     self._AbilityLimit = nil
+    self._SubMode = nil
+    self._PreferredLevelIds = {}
+    self._FinalRankingExactMatch = false
+    self._NeedMatchTeammate = nil
     self._PlayerDataList = {}
     self._PlayerDataDic = {}
 end
@@ -209,6 +271,10 @@ function XDlcRoomData:_Init(data)
         self._IsAutoMatch = data.AutoMatch
         self._State = data.State
         self._AbilityLimit = data.AbilityLimit
+        self._SubMode = data.SubMode
+        self._PreferredLevelIds = data.PreferredLevelIds
+        self._FinalRankingExactMatch = data.FinalRankingExactMatch
+        self._NeedMatchTeammate = data.NeedMatchTeammate
 
         self._PlayerDataDic = {}
         if not XTool.IsTableEmpty(playerDataList) then

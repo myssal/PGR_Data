@@ -1,3 +1,5 @@
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
+
 XSetManagerCreator = function()
     ---@class XSetManager
     local XSetManager = {}
@@ -6,40 +8,40 @@ XSetManagerCreator = function()
     local MaxScreenOff
     local GlobalIllumination
     local SceneType
-    XSetManager.DynamicJoystick = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.DynamicJoystick, XSetConfigs.DefaultDynamicJoystick)
+    XSetManager.DynamicJoystick = PlayerPrefs.GetInt(XPrefs.DynamicJoystick, XSetConfigs.DefaultDynamicJoystick)
     --region focus
-    XSetManager.FocusType = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusType, XSetConfigs.DefaultFocusType)
+    XSetManager.FocusType = PlayerPrefs.GetInt(XPrefs.FocusType, XSetConfigs.DefaultFocusType)
     XSetManager.FocusButton =
     {
         [XSetConfigs.FocusType.Auto] = 0,
-        [XSetConfigs.FocusType.Manual] = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusButton[XSetConfigs.FocusType.Manual], XSetConfigs.DefaultFocusButton),
-        [XSetConfigs.FocusType.SemiAuto] = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusButton[XSetConfigs.FocusType.SemiAuto], XSetConfigs.DefaultFocusButton)
+        [XSetConfigs.FocusType.Manual] = PlayerPrefs.GetInt(XPrefs.FocusButton[XSetConfigs.FocusType.Manual], XSetConfigs.DefaultFocusButton),
+        [XSetConfigs.FocusType.SemiAuto] = PlayerPrefs.GetInt(XPrefs.FocusButton[XSetConfigs.FocusType.SemiAuto], XSetConfigs.DefaultFocusButton)
     }
     -- focusButton有改动, 取回玩家历史设置，-1代表新号
     local focusBtnNoRecord = -1
-    local focusBtnHistory = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusButton.History, focusBtnNoRecord)
+    local focusBtnHistory = PlayerPrefs.GetInt(XPrefs.FocusButton.History, focusBtnNoRecord)
     if focusBtnHistory ~= focusBtnNoRecord then
         XSetManager.FocusButton[XSetConfigs.FocusType.Manual] = focusBtnHistory
         XSetManager.FocusButton[XSetConfigs.FocusType.SemiAuto] = focusBtnHistory
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.FocusButton.History, focusBtnNoRecord)
+        PlayerPrefs.SetInt(XPrefs.FocusButton.History, focusBtnNoRecord)
     end
     --endregion focus
     
     --region focus dlcHunt
-    XSetManager.FocusTypeDlcHunt = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusTypeDlcHunt, XSetConfigs.DefaultFocusTypeDlcHunt)
+    XSetManager.FocusTypeDlcHunt = PlayerPrefs.GetInt(XPrefs.FocusTypeDlcHunt, XSetConfigs.DefaultFocusTypeDlcHunt)
     XSetManager.FocusButtonDlcHunt =
     {
-        [XSetConfigs.FocusTypeDlcHunt.Auto] = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusButtonDlcHunt[XSetConfigs.FocusTypeDlcHunt.Auto], XSetConfigs.DefaultFocusButtonDlcHunt),
-        [XSetConfigs.FocusTypeDlcHunt.Manual] = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusButtonDlcHunt[XSetConfigs.FocusTypeDlcHunt.Manual], XSetConfigs.DefaultFocusButtonDlcHunt),
-        --[XSetConfigs.FocusTypeDlcHunt.SemiAuto] = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FocusButtonDlcHunt[XSetConfigs.FocusTypeDlcHunt.SemiAuto], XSetConfigs.DefaultFocusButtonDlcHunt)
+        [XSetConfigs.FocusTypeDlcHunt.Auto] = PlayerPrefs.GetInt(XPrefs.FocusButtonDlcHunt[XSetConfigs.FocusTypeDlcHunt.Auto], XSetConfigs.DefaultFocusButtonDlcHunt),
+        [XSetConfigs.FocusTypeDlcHunt.Manual] = PlayerPrefs.GetInt(XPrefs.FocusButtonDlcHunt[XSetConfigs.FocusTypeDlcHunt.Manual], XSetConfigs.DefaultFocusButtonDlcHunt),
+        --[XSetConfigs.FocusTypeDlcHunt.SemiAuto] = PlayerPrefs.GetInt(XPrefs.FocusButtonDlcHunt[XSetConfigs.FocusTypeDlcHunt.SemiAuto], XSetConfigs.DefaultFocusButtonDlcHunt)
     }
     --endregion focus dlcHunt
 
-    XSetManager.InviteButton = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.InviteButton, XSetConfigs.DefaultInviteButton)
-    XSetManager.WeaponTransType = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.WeaponTransType, XSetConfigs.DefaultWeaponTransType)
-    XSetManager.RechargeType = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.RechargeType, XSetConfigs.DefaultRechargeType)
-    XSetManager.CaptionType = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.CaptionType, XSetConfigs.DefaultCaptionType)
-    XSetManager.FightCameraVibration = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.FightCameraVibration, XSetConfigs.DefaultFightCameraVibration)
+    XSetManager.InviteButton = PlayerPrefs.GetInt(XPrefs.InviteButton, XSetConfigs.DefaultInviteButton)
+    XSetManager.WeaponTransType = PlayerPrefs.GetInt(XPrefs.WeaponTransType, XSetConfigs.DefaultWeaponTransType)
+    XSetManager.RechargeType = PlayerPrefs.GetInt(XPrefs.RechargeType, XSetConfigs.DefaultRechargeType)
+    XSetManager.CaptionType = PlayerPrefs.GetInt(XPrefs.CaptionType, XSetConfigs.DefaultCaptionType)
+    XSetManager.FightCameraVibration = PlayerPrefs.GetInt(XPrefs.FightCameraVibration, XSetConfigs.DefaultFightCameraVibration)
     
     function XSetManager.Init()
         GlobalIllumination = CS.XGlobalIllumination
@@ -75,8 +77,8 @@ XSetManagerCreator = function()
         end
         XSetManager.FocusType = type
         CS.XRLFightSettings.SetFocusType(type)
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.FocusType, type)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.FocusType, type)
+        PlayerPrefs.Save()
         -- 如果不保存FocusButton，可能与设置显示不一致
     end
 
@@ -85,8 +87,8 @@ XSetManagerCreator = function()
             CS.XRLFightSettings.SetFocusButtonActive(value)
         end
         XSetManager.FocusButton[focusType] = value and 1 or 0
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.FocusButton[focusType], XSetManager.FocusButton[focusType])
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.FocusButton[focusType], XSetManager.FocusButton[focusType])
+        PlayerPrefs.Save()
     end
     --endregion focus
     
@@ -97,8 +99,8 @@ XSetManagerCreator = function()
         end
         XSetManager.FocusTypeDlcHunt = type
         CS.StatusSyncFight.XRLFightSettingsDLC.SetFocusType(type)
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.FocusTypeDlcHunt, type)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.FocusTypeDlcHunt, type)
+        PlayerPrefs.Save()
         -- 如果不保存FocusButton，可能与设置显示不一致
     end
 
@@ -107,15 +109,15 @@ XSetManagerCreator = function()
             CS.StatusSyncFight.XRLFightSettingsDLC.SetFocusButtonActive(value)
         end
         XSetManager.FocusButtonDlcHunt[focusType] = value and 1 or 0
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.FocusButtonDlcHunt[focusType], XSetManager.FocusButtonDlcHunt[focusType])
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.FocusButtonDlcHunt[focusType], XSetManager.FocusButtonDlcHunt[focusType])
+        PlayerPrefs.Save()
     end
     --endregion focus dlcHunt
 
     function XSetManager.SetInviteButtonActive(value)
         XSetManager.InviteButton = value and 1 or 0
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.InviteButton, XSetManager.InviteButton)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.InviteButton, XSetManager.InviteButton)
+        PlayerPrefs.Save()
         
         -- 区域联机已经被屏蔽
         --if not value and XLuaUiManager.IsUiShow("UiArenaOnlineInvitation") then
@@ -132,8 +134,8 @@ XSetManagerCreator = function()
             return
         end
         XSetManager.WeaponTransType = type
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.WeaponTransType, type)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.WeaponTransType, type)
+        PlayerPrefs.Save()
     end
 
     function XSetManager.SetRechargeType(type)
@@ -141,8 +143,8 @@ XSetManagerCreator = function()
             return
         end
         XSetManager.RechargeType = type
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.RechargeType, type)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.RechargeType, type)
+        PlayerPrefs.Save()
     end
     
     function XSetManager.SetCaptionType(type)
@@ -150,8 +152,8 @@ XSetManagerCreator = function()
             return
         end
         XSetManager.CaptionType = type
-        CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.CaptionType, type)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.CaptionType, type)
+        PlayerPrefs.Save()
     end
 
     function XSetManager.SetOwnFontSize(size)
@@ -188,9 +190,8 @@ XSetManagerCreator = function()
 
     function XSetManager.SetFightCameraVibration(value)
         XSetManager.FightCameraVibration = value
-        local CSPlayerPrefs = CS.UnityEngine.PlayerPrefs
-        CSPlayerPrefs.SetInt(XPrefs.FightCameraVibration, value)
-        CSPlayerPrefs.Save()
+        PlayerPrefs.SetInt(XPrefs.FightCameraVibration, value)
+        PlayerPrefs.Save()
         CS.XRLFightSettings.SetFightCameraVibration(value)
     end
 
@@ -360,7 +361,7 @@ XSetManagerCreator = function()
         end
         
         local defaultValue = CS.XGame.ClientConfig:GetFloat("SensitivityDefault"..id)
-        local value = CS.UnityEngine.PlayerPrefs.GetFloat(key, defaultValue)
+        local value = PlayerPrefs.GetFloat(key, defaultValue)
         value = tonumber(string.format("%.1f", value))
         return value
     end
@@ -374,9 +375,8 @@ XSetManagerCreator = function()
         end
 
         value = tonumber(string.format("%.1f", value))
-        local CSPlayerPrefs = CS.UnityEngine.PlayerPrefs
-        CSPlayerPrefs.SetFloat(key, value)
-        CSPlayerPrefs.Save()
+        PlayerPrefs.SetFloat(key, value)
+        PlayerPrefs.Save()
     end
     
     --- @desc 获取灵敏度Id
@@ -389,6 +389,13 @@ XSetManagerCreator = function()
         local isFight = true
         local panelIndex = 4
         local secondIndex = 1
+        XLuaUiManager.Open("UiSet", isFight, panelIndex, secondIndex)
+    end
+
+    --- @desc 打开系统设置的【其他设置】面板(secondIndex 用于定位到面板内的具体设置项，不传则不定位)
+    function XSetManager.OpenOtherSetUi(secondIndex)
+        local isFight = false
+        local panelIndex = 6 --XUiSet.lua 内的 PANEL_INDEX.Other(该表为文件局部，此处镜像其值)
         XLuaUiManager.Open("UiSet", isFight, panelIndex, secondIndex)
     end
     

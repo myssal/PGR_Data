@@ -9,14 +9,13 @@ function XSkill_1055006:ScriptInit(isGainControl)
     -- 当前必须正在释放 1055004 或 1055029
     self._attack4Id = 1055004
     self._attack4stId = 1055029
-    -- 只能在地面释放，2 表示地面
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
+    -- 只能在地面释放
     -- 检查当前动作里的技能时间类型 = 14
     self._requiredActionTimingType = 14
     -- Buff 105501101 层数等于 0
     self._prisonCellBuff = 105501101
     self._buffStackEqualZero = 0
+    self._npcId1061 = 1061
 end
 
 function XSkill_1055006:IsCurrentActionMatched(actionId)
@@ -24,11 +23,9 @@ function XSkill_1055006:IsCurrentActionMatched(actionId)
 end
 
 function XSkill_1055006:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    -- 临时屏蔽普攻空中状态检测；恢复时改回下面的 CheckNpcOnAir 判断。
+    return true
+    -- return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055006:IsActionTimingMatched()
@@ -38,6 +35,24 @@ end
 function XSkill_1055006:IsBuffStackEqual(buffId, stackCount)
     local stacks = self._proxy:GetBuffStacks(self._uuid, buffId) or self._buffStackEqualZero
     return stacks == stackCount
+end
+
+function XSkill_1055006:IsCasterNpc1061()
+    if self.Template and self.Template.NpcId == self._npcId1061 then
+        return true
+    end
+
+    if not self._proxy.GetNpcTemplate then
+        return false
+    end
+
+    local npcTemplate = self._proxy:GetNpcTemplate(self._uuid)
+    if not npcTemplate then
+        return false
+    end
+
+    local npcId = npcTemplate.Id or npcTemplate.NpcId or npcTemplate.TemplateId
+    return npcId == self._npcId1061
 end
 
 function XSkill_1055006:CheckCastCondition(actionId)
@@ -58,7 +73,7 @@ function XSkill_1055006:CheckCastCondition(actionId)
     end
 
     -- 第四步：105501101 的 Buff 层数必须等于 0
-    if not self:IsBuffStackEqual(self._prisonCellBuff, self._buffStackEqualZero) then
+    if not self:IsCasterNpc1061() and not self:IsBuffStackEqual(self._prisonCellBuff, self._buffStackEqualZero) then
         return false
     end
 

@@ -3,6 +3,8 @@ XMain.IsClient = CS.StatusSyncFight.XFightConfig.IsClient
 -- 战斗lua在客户端和服务端都有运行,由XFightConfig.IsDebug自行处理好客户端和服务端的不同情况
 XMain.IsDebug = CS.StatusSyncFight.XFightConfig.IsDebug
 XMain.IsUnityEditor = CS.StatusSyncFight.XFightConfig.IsUnityEditor
+-- LuaFastCall启动开关：1 开启，0 关闭，编辑器不启用
+XMain.EnableXLuaFastCall = XMain.IsClient and not XMain.IsUnityEditor and CS.XRemoteConfig.IsLuaFastOpen == 1
 
 local lockGMeta = {
     __newindex = function(t, k)
@@ -36,6 +38,13 @@ require("Common/XDlcFightConst")
 require("Common/XGlobalFunc")
 
 XMain.StepDlc = function()
+    if XMain.EnableXLuaFastCall then
+        local FastCall = require("XLua/XLuaFastCall")
+        local InstallProxyMethodsByType = FastCall.InstallProxyMethodsByType
+        local Replacements = require("Gen/XFightScriptProxyXLuaFastCall")
+        InstallProxyMethodsByType("XFightScriptProxy", Replacements)
+    end
+
     require("Common/XDlcNpcAttribType")
     require("XDlcScriptManager")
     require("DlcHotReload/XDlcHotReload")

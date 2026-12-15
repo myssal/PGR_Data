@@ -4,17 +4,20 @@
         "Type": 1,
         "Name": "Basic Protocol",
         "IsFree": true,
-        "PreviewRewardId": 703140,
+        "PreviewRewardId": 703340,
         "BpRewardConfig": [
             1001,
             1070
         ],
-        "Desc": "Unlock No. 21: Feral at Lv.10"
+        "Desc": "Unlock No. 21: Feral at Lv.10",
+        "BpName": "Basic Protocol",
+        "BpIcon": "Assets/Product/Texture/Image/UiWheelChairManual/IconWheelchairPassport001.png",
+        "Priority": 80
     },
     {
         "Id": 1002,
         "Type": 2,
-        "Name": "Advanced Protocol",
+        "Name": "Previous Protocols",
         "BuyTimeId": 913,
         "ConsumeItemId": 5,
         "ConsumeItemCount": 68,
@@ -23,6 +26,26 @@
             1071,
             1140
         ],
-        "Desc": "Unlock Managarm at Lv.10"
+        "Desc": "Unlock Managarm at Lv.10",
+        "BpName": "Previous Protocol: Thunderbolt",
+        "BpIcon": "Assets/Product/Texture/Image/UiWheelChairManual/IconWheelchairPassport002.png",
+        "IsPastBp": true,
+        "Priority": 90
+    },
+    {
+        "Id": 1003,
+        "Type": 2,
+        "Name": "Advanced Protocol",
+        "ConsumeItemId": 5,
+        "ConsumeItemCount": 68,
+        "PreviewRewardId": 703341,
+        "BpRewardConfig": [
+            1141,
+            1210
+        ],
+        "Desc": "Unlock Deathless Flame at Lv.10",
+        "BpName": "Advanced Protocol: Firestorm",
+        "BpIcon": "Assets/Product/Texture/Image/UiWheelChairManual/IconWheelchairPassport003.png",
+        "Priority": 100
     }
 ]

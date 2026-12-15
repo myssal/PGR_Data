@@ -12,13 +12,30 @@ local DrawState = {
     Result = 2
 }
 
+-- 简化内容页（美术 story 1150550 重做版）缺少部分控件，DrawBase 缺失即跳过对应能力；
+-- 用一次性 Warning 保留可观测性：未来完整卡池窗口若被误删控件，不会静默丢功能
+local _warnedMissingControls = {}
+local function warnMissingControlOnce(controlName, ability)
+    if _warnedMissingControls[controlName] then
+        return
+    end
+    _warnedMissingControls[controlName] = true
+    XLog.Warning(string.format("[XUiPanelGachaLiverDrawBase] prefab 缺少控件 %s，已跳过能力：%s", controlName, ability))
+end
+
 --region 生命周期
 function XUiPanelGachaLiverDrawBase:OnStart(gachaId, isTimelimit, rootUi, isHideTimelimit)
     self.BtnCharater.CallBack = handler(self, self.OnBtnCharacterClick)
     self.BtnChange.CallBack = handler(self, self.OnBtnChangeClick)
     self.BtnShop.CallBack = handler(self ,self.OnBtnShopClick)
     self.BtnTask.CallBack = handler(self, self.OnBtnTaskClick)
-    self.BtnMore.CallBack = handler(self, self.OnBtnMoreClick)
+    -- 活动中心 1002 内容页（美术 story 1150550 重做版）删除了 BtnMore 等抽卡控件：
+    -- DrawBase 同时服务完整卡池窗口与简化内容页，控件缺失时跳过对应能力（抽卡按钮同样由 InitDrawButtons 判空）
+    if self.BtnMore then
+        self.BtnMore.CallBack = handler(self, self.OnBtnMoreClick)
+    else
+        warnMissingControlOnce("BtnMore", "更多/记录入口")
+    end
     self.RootUi = rootUi
     self.IsHideTimeLimit = isHideTimelimit
     self:InitDrawData(gachaId, isTimelimit)
@@ -92,6 +109,11 @@ function XUiPanelGachaLiverDrawBase:InitShopRewardShow()
 end
 
 function XUiPanelGachaLiverDrawBase:InitDrawButtons()
+    -- 简化内容页无抽卡下拉按钮：抽卡入口由完整卡池窗口承载，这里跳过按钮实例化
+    if not self.BtnDraw1 or not self.BtnDraw2 then
+        warnMissingControlOnce("BtnDraw1/BtnDraw2", "x1/x10 抽卡按钮")
+        return
+    end
     self._OneDrawBtn = XUiGridGachaLiverDrawButton.New(self.BtnDraw1, self, XEnumConst.GachaCanLiver.DrawButtonType.One)
     self._OneDrawBtn:Open()
     
@@ -132,7 +154,10 @@ function XUiPanelGachaLiverDrawBase:RefreshAll()
 end
 
 function XUiPanelGachaLiverDrawBase:RefreshDifferUiShow()
-    self.PanelTitleNormal.gameObject:SetActiveEx(not self.IsTimeLimit)
+    -- 简化内容页无 PanelTitleNormal（改用 PanelTitleTimeLimited/自带标题）：缺失则跳过该态切换
+    if self.PanelTitleNormal then
+        self.PanelTitleNormal.gameObject:SetActiveEx(not self.IsTimeLimit)
+    end
     self.PanelTitleTimeLimited.gameObject:SetActiveEx(self.IsTimeLimit)
     
     self.PanelUnlockCountShow.gameObject:SetActiveEx(self.IsTimeLimit)
@@ -230,6 +255,10 @@ function XUiPanelGachaLiverDrawBase:RefreshDrawSpecialRewardsShow(gachaId)
     end
 
     if XTool.IsNumberValid(self.GachaId) then
+        -- 简化内容页无 Grid256New（特殊奖励 256 格）：无该控件则不展示特殊奖励列表
+        if not self.Grid256New then
+            return
+        end
         local dataList = self._Control:GetGachaSpecialRewardInfoList(self.GachaId)
 
         if self._SpecialRewardGrids == nil then
@@ -275,12 +304,20 @@ function XUiPanelGachaLiverDrawBase:RefreshDrawSpecialRewardsShow(gachaId)
 end
 
 function XUiPanelGachaLiverDrawBase:RefreshDrawButtonsState()
+    local isSellOutAllRare = XDataCenter.GachaManager.GetGachaIsSoldOutRare(self.GachaId)
+
+    -- 简化内容页无抽卡按钮/按钮组：只按售罄态切 PanelOver（抽卡入口由完整卡池窗口承载）
+    if not self._OneDrawBtn then
+        self.PanelOver.gameObject:SetActiveEx(isSellOutAllRare)
+        return
+    end
+
     self._OneDrawBtn:Refresh()
     self._TenDrawBtn:Refresh()
 
-    local isSellOutAllRare = XDataCenter.GachaManager.GetGachaIsSoldOutRare(self.GachaId)
-
-    self.PanelDrawButtons.gameObject:SetActiveEx(not isSellOutAllRare)
+    if self.PanelDrawButtons then
+        self.PanelDrawButtons.gameObject:SetActiveEx(not isSellOutAllRare)
+    end
     self.PanelOver.gameObject:SetActiveEx(isSellOutAllRare)
     
     if isSellOutAllRare then
@@ -294,6 +331,10 @@ function XUiPanelGachaLiverDrawBase:RefreshDrawButtonsState()
 end
 
 function XUiPanelGachaLiverDrawBase:RefreshHadDoneDrawTimes()
+    -- 简化内容页无 TxtTotalDrawCount：跳过累计抽数文本
+    if not self.TxtTotalDrawCount then
+        return
+    end
     local isSellOutAllRare = XDataCenter.GachaManager.GetGachaIsSoldOutRare(self.GachaId)
 
     self.TxtTotalDrawCount.transform.parent.gameObject:SetActiveEx(not isSellOutAllRare)

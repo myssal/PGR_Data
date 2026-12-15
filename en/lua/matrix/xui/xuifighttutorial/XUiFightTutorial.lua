@@ -63,7 +63,7 @@ function XUiFightTutorial:OnEnable(templateId)
     end
 
     self.TabGrid.gameObject:SetActiveEx(false)
-    self.BtnCloseDetail.gameObject:SetActiveEx(false) -- һ��ʼ���عرհ�ť
+    self.BtnCloseDetail.gameObject:SetActiveEx(false) -- 一开始隐藏关闭按钮
 
     self.CurrentIndex = 0;
     self.UiFightTutorialDynamicTable:RefreshList(content, self.CurrentIndex, true)
@@ -136,7 +136,7 @@ function XUiFightTutorial:SwitchToIndex(index)
     self.PanelBtn1.gameObject:SetActiveEx(index ~= 0)
     self.PanelBtn2.gameObject:SetActiveEx(index ~= (self.MaxIndex - 1))
 
-    -- ��һ�ε�βҳ��ʱ�����رհ�ť
+    -- 第一次到尾页的时候开启关闭按钮
     if index == (self.MaxIndex - 1) then
         self.BtnCloseDetail.gameObject:SetActiveEx(true)
     end

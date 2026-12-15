@@ -123,7 +123,7 @@ function XLuaAudioManager.CheckCvType()
 end
 
 function XLuaAudioManager.PlayAudioByType(soundType, cueId, ...)
-    if not cueId then
+    if not XTool.IsNumberValid(cueId) then
         XLog.Error("XLuaAudioManager.PlaySoundByType函数错误，参数cueId不能为空")
         return
     end
@@ -136,7 +136,7 @@ function XLuaAudioManager.PlayAudioByType(soundType, cueId, ...)
 
     -- 拦截配 0 屏蔽的语音，避免 cueId<=0 传入 C# 报错
     if soundType == XLuaAudioManager.SoundType.Voice then
-        local ok, realCueId = XAudioManager.GetCueId(cueId)
+        local ok, realCueId = XAudioManager.TryGetCueIdByCurrentCvType(cueId)
         if not ok or not XTool.IsNumberValid(realCueId) then
             return
         end
@@ -194,7 +194,7 @@ function XLuaAudioManager.PlayCvWithCvType(cvId, cvType, finishCb, source3D)
     if not XTool.IsNumberValid(cvId) then
         return
     end
-    local ok, realCueId = XAudioManager.GetCueId(cvId, cvType)
+    local ok, realCueId = XAudioManager.TryGetCueIdByCvId(cvId, cvType)
     if not ok or not XTool.IsNumberValid(realCueId) then
         return
     end

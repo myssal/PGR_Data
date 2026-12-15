@@ -39,30 +39,55 @@ function XWheelchairManualControl:GetBpLevel()
 end
 
 function XWheelchairManualControl:CheckAnyPlanCanGetReward()
-    local planIds = self:GetCurActivityPlanIds()
-
-    if not XTool.IsTableEmpty(planIds) then
-        for i, v in pairs(planIds) do
-            if self:CheckPlanIsCanReward(v) and not self:CheckPlanIsGetReward(v) then
-                return true
-            end
-        end
-    end
-    
-    return false
+    return XMVCA.XWheelchairManual:CheckCurActivityAnyPlanCanGetReward()
 end
 
 function XWheelchairManualControl:CheckPlanIsCanReward(planId)
-    local curCount, allCount = XMVCA.XWheelchairManual:GetPlanProcess(planId)
-    return curCount == allCount
+    return XMVCA.XWheelchairManual:CheckPlanTasksFinished(planId)
 end
 
 function XWheelchairManualControl:CheckManualRewardIsGet(id)
     return self._Model:CheckManualRewardIsGet(id)
 end
 
-function XWheelchairManualControl:GetIsSeniorManualUnLock()
-    return self._Model:GetIsSeniorManualUnLock()
+function XWheelchairManualControl:CheckManualIsUnlocked(manualId)
+    return self._Model:CheckManualIsUnlocked(manualId)
+end
+
+function XWheelchairManualControl:GetVisibleSeniorManualConfigs()
+    return XMVCA.XWheelchairManual:GetVisibleSeniorManualConfigs()
+end
+
+function XWheelchairManualControl:GetSeniorManualVisibilityStates()
+    local states = {}
+    local agency = XMVCA.XWheelchairManual
+
+    for _, manualId in ipairs(self._Model:GetSeniorManualIds()) do
+        states[manualId] = agency:CheckSeniorManualRewardVisible(manualId)
+    end
+
+    return states
+end
+
+function XWheelchairManualControl:GetHasClickedSeniorManualSwitch()
+    return self._Model:GetHasClickedSeniorManualSwitch()
+end
+
+function XWheelchairManualControl:SetSeniorManualSwitchClicked()
+    self._Model:SetSeniorManualSwitchClicked()
+end
+
+function XWheelchairManualControl:GetHasViewedSeniorManual(manualId)
+    return self._Model:GetHasViewedSeniorManual(manualId)
+end
+
+function XWheelchairManualControl:SetSeniorManualViewed(manualId)
+    self._Model:SetSeniorManualViewed(manualId)
+end
+
+---@return table<number, XTableWheelchairManualCoreReward>
+function XWheelchairManualControl:GetWheelchairManualCoreRewardCfgs()
+    return self._Model:GetWheelchairManualCoreRewardCfgs()
 end
 
 ---@return boolean, table<number> @是否有可完成的任务，可完成的任务Id列表
@@ -394,11 +419,6 @@ function XWheelchairManualControl:GetCurActivityShowPurchaseIds()
     return self._Model:GetCurActivityShowPurchaseIds()
 end
 
-
-function XWheelchairManualControl:GetCurActivityLottoId()
-    return self._Model:GetCurActivityLottoId()
-end
-
 function XWheelchairManualControl:GetCurActivityTeachingShowRewardId()
     local activityId = self._Model:GetActivityId()
 
@@ -408,6 +428,17 @@ function XWheelchairManualControl:GetCurActivityTeachingShowRewardId()
             return cfg.TeachingShowRewardId
         end
     end
+end
+
+--- 当前活动的手册名称
+function XWheelchairManualControl:GetCurActivityName()
+    local activityId = self._Model:GetActivityId()
+    if not XTool.IsNumberValid(activityId) then
+        return ""
+    end
+
+    local cfg = self._Model:GetWheelchairManualActivityShowCfg(activityId)
+    return cfg and cfg.Name or ""
 end
 -- Plan
 
@@ -459,12 +490,16 @@ function XWheelchairManualControl:GetCurActivityCommanManualId()
     return self._Model:GetCurActivityCommanManualId()
 end
 
-function XWheelchairManualControl:GetCurActivitySeniorManualId()
-    return self._Model:GetCurActivitySeniorManualId()
+function XWheelchairManualControl:GetLegacySeniorManualId()
+    return self._Model:GetLegacySeniorManualId()
 end
 
 function XWheelchairManualControl:GetCurActivityCommanManualRewardCfgIds()
     return self._Model:GetCurActivityCommanManualRewardCfgIds()
+end
+
+function XWheelchairManualControl:GetManualRewardCfgId(manualId, level)
+    return self._Model:GetManualRewardCfgId(manualId, level)
 end
 
 function XWheelchairManualControl:GetCurActivitySeniorManualRewardCfgIds()
@@ -606,12 +641,137 @@ function XWheelchairManualControl:GetManualTabCondition(tabId)
     end
 end
 
+function XWheelchairManualControl:GetManualTabLimitedRewardTimeId(tabId)
+    local cfg = self._Model:GetWheelchairManualTabsCfg(tabId)
+    return cfg and cfg.LimitedRewardTimeId or 0
+end
+
 function XWheelchairManualControl:GetManualTabImage(tabId)
     local cfg = self._Model:GetWheelchairManualTabsCfg(tabId)
     if cfg then
         return cfg.Image
     end
     return ''
+end
+
+function XWheelchairManualControl:GetManualTabLottoConfig(tabId)
+    local tabCfg = self._Model:GetWheelchairManualTabsCfg(tabId)
+    if not tabCfg then
+        return
+    end
+
+    local lottoId = tonumber(tabCfg.Params and tabCfg.Params[1]) or 0
+    if not XTool.IsNumberValid(lottoId) then
+        return
+    end
+
+    return XLottoConfigs.GetLottoCfgById(lottoId)
+end
+
+function XWheelchairManualControl:GetManualTabFunctionShowId(tabId)
+    local cfg = self._Model:GetWheelchairManualTabsCfg(tabId)
+    return tonumber(cfg and cfg.Params and cfg.Params[2]) or 0
+end
+
+function XWheelchairManualControl:GetManualTabCountdownEndTime(tabId)
+    local tabCfg = self._Model:GetWheelchairManualTabsCfg(tabId)
+    local timeId = tonumber(tabCfg and tabCfg.LimitedRewardTimeId) or 0
+    if not XTool.IsNumberValid(timeId) then
+        return 0
+    end
+
+    return XFunctionManager.GetEndTimeByTimeId(timeId)
+end
+
+function XWheelchairManualControl:GetManualTabAssetCountColor(tabId)
+    local cfg = self._Model:GetWheelchairManualTabsCfg(tabId)
+    if cfg and not string.IsNilOrEmpty(cfg.AssetCountColor) then
+        return cfg.AssetCountColor
+    end
+
+    --旧配置PanelAssetCountColor的下标，适配一下
+    local index = 1
+    if cfg and cfg.Type == XEnumConst.WheelchairManual.TabType.Lotto then
+        index = 2
+    end
+
+    return self._Model:GetWheelchairManualConfigString("PanelAssetCountColor", index)
+end
+
+local function HasUnclaimedLimitedReward(rewardId, timeId, isReceived)
+    return not isReceived and XTool.IsNumberValid(rewardId) and XTool.IsNumberValid(timeId) and XMVCA.XWheelchairManual:CheckInTime(timeId)
+end
+
+function XWheelchairManualControl:HasPlanUnclaimedLimitedReward(planId)
+    local cfg = self._Model:GetWheelchairManualPlanCfg(planId)
+    if not cfg then
+        return false
+    end
+
+    if HasUnclaimedLimitedReward(cfg.RewardId, cfg.RewardTimeId, self._Model:CheckPlanIsGetReward(planId)) then
+        return true
+    end
+
+    local timeIds = cfg.AdditionRewardTimeIds or table.empty
+    for index, rewardId in ipairs(cfg.AdditionRewardIds or table.empty) do
+        if HasUnclaimedLimitedReward(rewardId, timeIds[index], self._Model:CheckPlanAdditionRewardIsGot(planId, rewardId)) then
+            return true
+        end
+    end
+
+    return false
+end
+
+function XWheelchairManualControl:HasManualUnclaimedLimitedReward(manualId)
+    if not XTool.IsNumberValid(manualId) then
+        return false
+    end
+
+    local manualCfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    if not manualCfg then
+        return false
+    end
+
+    for rewardCfgId = manualCfg.BpRewardConfig[1], manualCfg.BpRewardConfig[2] do
+        local cfg = self._Model:GetWheelchairManualBattlePassRewardCfg(rewardCfgId)
+        if cfg then
+            if HasUnclaimedLimitedReward(cfg.RewardId, cfg.RewardTimeId, self._Model:CheckManualRewardIsGet(rewardCfgId)) then
+                return true
+            end
+
+            local timeIds = cfg.AdditionRewardTimeIds or table.empty
+            for index, rewardId in ipairs(cfg.AdditionRewardIds or table.empty) do
+                if HasUnclaimedLimitedReward(rewardId, timeIds[index], self._Model:CheckManualAdditionRewardIsGot(rewardCfgId, rewardId)) then
+                    return true
+                end
+            end
+        end
+    end
+
+    return false
+end
+
+function XWheelchairManualControl:HasTabUnclaimedLimitedReward(tabType)
+    if tabType == XEnumConst.WheelchairManual.TabType.StepReward then
+        for _, planId in ipairs(self._Model:GetCurActivityPlanIds() or table.empty) do
+            if self:HasPlanUnclaimedLimitedReward(planId) then
+                return true
+            end
+        end
+
+    elseif tabType == XEnumConst.WheelchairManual.TabType.BPReward then
+        if self:HasManualUnclaimedLimitedReward(self._Model:GetCurActivityCommanManualId()) then
+            return true
+        end
+
+        for _, manualId in ipairs(self._Model:GetSeniorManualIds()) do
+            if XMVCA.XWheelchairManual:CheckSeniorManualRewardVisible(manualId) and self:HasManualUnclaimedLimitedReward(manualId) then
+                return true
+            end
+        end
+    end
+
+    return false
 end
 
 -- Plans
@@ -688,6 +848,76 @@ function XWheelchairManualControl:GetBPRewardIdById(id)
     end
 end
 
+function XWheelchairManualControl:GetBPRewardEntries(rewardConfigId)
+    if not XTool.IsNumberValid(rewardConfigId) then
+        return table.empty
+    end
+    local cfg = self._Model:GetWheelchairManualBattlePassRewardCfg(rewardConfigId)
+    if not cfg then
+        return table.empty
+    end
+    local agency = XMVCA.XWheelchairManual
+    local entries = {}
+    local function appendReward(rewardId, timeId, isReceived, isAddition)
+        if not XTool.IsNumberValid(rewardId) then
+            return
+        end
+        timeId = timeId or 0
+        entries[#entries + 1] = {
+            RewardId = rewardId,
+            TimeId = timeId,
+            IsReceived = isReceived,
+            IsInTime = agency:CheckInTime(timeId),
+            IsAddition = isAddition,
+        }
+    end
+    appendReward(cfg.RewardId, cfg.RewardTimeId, self._Model:CheckManualRewardIsGet(rewardConfigId), false)
+    local timeIds = cfg.AdditionRewardTimeIds or table.empty
+    for index, rewardId in ipairs(cfg.AdditionRewardIds or table.empty) do
+        appendReward(rewardId, timeIds[index], self._Model:CheckManualAdditionRewardIsGot(rewardConfigId, rewardId), true)
+    end
+    return entries
+end
+
+function XWheelchairManualControl:GetBPRewardTimeStates()
+    local states = {}
+    local agency = XMVCA.XWheelchairManual
+    
+    local function addTimeId(rewardId, timeId)
+        if XTool.IsNumberValid(rewardId) and XTool.IsNumberValid(timeId) and states[timeId] == nil then
+            states[timeId] = agency:CheckInTime(timeId)
+        end
+    end
+    
+    local function addManual(manualId)
+        if not XTool.IsNumberValid(manualId) then
+            return
+        end
+        
+        local manualCfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+        if not manualCfg then
+            return
+        end
+        for rewardCfgId = manualCfg.BpRewardConfig[1], manualCfg.BpRewardConfig[2] do
+            local cfg = self._Model:GetWheelchairManualBattlePassRewardCfg(rewardCfgId)
+            if cfg then
+                addTimeId(cfg.RewardId, cfg.RewardTimeId)
+                local timeIds = cfg.AdditionRewardTimeIds or table.empty
+                for index, rewardId in ipairs(cfg.AdditionRewardIds or table.empty) do
+                    addTimeId(rewardId, timeIds[index])
+                end
+            end
+        end
+    end
+    addManual(self._Model:GetCurActivityCommanManualId())
+
+    for _, manualId in ipairs(self._Model:GetSeniorManualIds()) do
+        addManual(manualId)
+    end
+
+    return states
+end
+
 function XWheelchairManualControl:GetBPIsDisplaysById(id)
     if XTool.IsNumberValid(id) then
         local cfg = self._Model:GetWheelchairManualBattlePassRewardCfg(id)
@@ -709,6 +939,24 @@ function XWheelchairManualControl:GetManualName(manualId)
     end
     
     return ''
+end
+
+function XWheelchairManualControl:GetManualBpName(manualId)
+    if not XTool.IsNumberValid(manualId) then
+        return ""
+    end
+
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    return cfg and cfg.BpName or ""
+end
+
+function XWheelchairManualControl:GetManualBpIcon(manualId)
+    if not XTool.IsNumberValid(manualId) then
+        return ""
+    end
+
+    local cfg = self._Model:GetWheelchairManualBattlePassManualCfg(manualId)
+    return cfg and cfg.BpIcon or ""
 end
 
 function XWheelchairManualControl:GetManualUnLockRewardId(manualId)
@@ -802,6 +1050,71 @@ function XWheelchairManualControl:GetWheelchairManualCoreRewardPreviewCfgs()
     return self._Model:GetWheelchairManualCoreRewardPreviewCfgs()
 end
 
+-- 只判断对应来源是否还有有效期内未领取的原奖励或新增奖励。
+-- 不判断任务完成、等级达标，也不使用 ShowReward 判断领取状态。
+function XWheelchairManualControl:HasMainEntranceUnclaimedReward(previewCfg)
+    local agency = XMVCA.XWheelchairManual
+
+    if XTool.IsNumberValid(previewCfg.RewardId) then
+        -- RewardId 是 BP 奖励配置行 ID。
+        local entries = self:GetBPRewardEntries(previewCfg.RewardId)
+        for _, entry in ipairs(entries) do
+            if entry.IsInTime and not entry.IsReceived then
+                return true
+            end
+        end
+
+    elseif XTool.IsNumberValid(previewCfg.PlanId) then
+        local planId = previewCfg.PlanId
+        local planCfg = self._Model:GetWheelchairManualPlanCfg(planId)
+        if not planCfg then
+            return false
+        end
+
+        -- 阶段原奖励。
+        if XTool.IsNumberValid(planCfg.RewardId) and agency:CheckInTime(planCfg.RewardTimeId) and not self._Model:CheckPlanIsGetReward(planId) then
+            return true
+        end
+
+        -- 阶段新增奖励，任意一个未领取即可。
+        local timeIds = planCfg.AdditionRewardTimeIds or table.empty
+        for index, rewardId in ipairs(planCfg.AdditionRewardIds or table.empty) do
+            if XTool.IsNumberValid(rewardId) and agency:CheckInTime(timeIds[index]) and not self._Model:CheckPlanAdditionRewardIsGot(
+                planId, rewardId
+            ) then
+                return true
+            end
+        end
+
+        -- 保持此前范围，不包含旧 ExtRewardId。
+    end
+
+    return false
+end
+
+-- 每行配置展示一个图标，ShowReward 只提供展示数据。
+function XWheelchairManualControl:GetMainEntranceRewardPreviewList()
+    local showList = {}
+
+    -- 尚未收到手册数据，暂不展示奖励预览。
+    if not XTool.IsNumberValid(self:GetCurActivityId()) then
+        return showList
+    end
+    
+    local cfgs = self:GetWheelchairManualCoreRewardPreviewCfgs()
+
+    for _, previewCfg in pairs(cfgs or table.empty) do
+        if XTool.IsNumberValid(previewCfg.ShowReward) and self:HasMainEntranceUnclaimedReward(previewCfg) then
+            local reward = XRewardManager.GetRewardInListNoCount(previewCfg.ShowReward)
+            if reward then
+                showList[#showList + 1] = reward
+            end
+        end
+    end
+
+    return showList
+end
+
 --endregion
 
 --region 活动关闭踢出
@@ -860,23 +1173,30 @@ function XWheelchairManualControl:ShowRewardList(rewardList)
 
         -- 先显示角色，再显示武器
         table.sort(weaponAndCharacterList, function(a, b)
-            if a.RewardType == XRewardManager.XRewardType.Character then
-                return true
-            else
-                return false
-            end
+            local aIsWeapon = a.RewardType == XRewardManager.XRewardType.Equip
+            local bIsWeapon = b.RewardType == XRewardManager.XRewardType.Equip
+
+            return not aIsWeapon and bIsWeapon
         end)
 
+        local customParams = {
+            OnRefreshGrid = function(grid, data)
+                local isPastReward = data.ExtraData and data.ExtraData.IsPastManualReward == true or false
+
+                grid:SetUiActive(grid.PanelPastReward, isPastReward)
+            end,
+        }
+        
         if not XTool.IsTableEmpty(weaponAndCharacterList) then
             -- 先展示成员、武器，最后再弹窗汇总
             XLuaUiManager.Open("UiWheelchairManualDrawShowNew", nil, weaponAndCharacterList, nil, 1, function()
-                XUiManager.OpenUiObtain(rewardList, nil, nil, nil)
+                XUiManager.OpenUiObtain(rewardList, nil, nil, nil, nil, customParams)
                 XDataCenter.ItemManager.SetAutoGiftRewardShowLock(false)
                 -- 领完奖要刷新下页签红点
                 XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
             end, true)
         else
-            XUiManager.OpenUiObtain(rewardList, nil, nil, nil)
+            XUiManager.OpenUiObtain(rewardList, nil, nil, nil, nil, customParams)
             XDataCenter.ItemManager.SetAutoGiftRewardShowLock(false)
             -- 领完奖要刷新下页签红点
             XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)

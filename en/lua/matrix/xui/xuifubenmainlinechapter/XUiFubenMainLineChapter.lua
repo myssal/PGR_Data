@@ -297,7 +297,18 @@ function XUiFubenMainLineChapter:EnterFight(stage)
             team:UpdateEntityIds(XTool.Clone(stage.RobotId))
             proxy = require("XUi/XUiFubenShortStory/BattleRole/XUiShortStoryBattleRoleRoom")
         end
-        XMVCA.XFuben:OpenUiBattleRoleRoom(stage.StageId, team, proxy)
+        -- 进编队房前先检查关卡角色表演(PerformanceCharId 填值且关卡未通关时先播表演, 否则直接开房)
+        -- 表演界面不自行关闭: 表演结束 closeCb 通知后先开编队房, 待编队房入栈完成再按 uiName Remove 表演界面(无缝切换)
+        local stageId = stage.StageId
+        local isStagePass = XMVCA.XFuben:CheckStageIsPass(stageId)
+        local isPlayingPerformance = (not isStagePass) and XMVCA.XFuben:TryPlayStagePerformance(stageId, function()
+            XMVCA.XFuben:OpenUiBattleRoleRoomWithCallback(function()
+                XLuaUiManager.Remove("UiRolePerformanceShow")
+            end, stageId, team, proxy)
+        end)
+        if not isPlayingPerformance then
+            XMVCA.XFuben:OpenUiBattleRoleRoom(stageId, team, proxy)
+        end
     end
 end
 
@@ -1111,29 +1122,28 @@ function XUiFubenMainLineChapter:CreateActivityTimer()
     local time = XTime.GetServerNowTimestamp()
     local endTime = XDataCenter.FubenMainLineManager.GetActivityEndTime()
     self.TxtLeftTime.text = XUiHelper.GetTime(endTime - time, XUiHelper.TimeFormatType.ACTIVITY)
-    self.ActivityTimer = XScheduleManager.ScheduleForever(function()
-        if XTool.UObjIsNil(self.TxtLeftTime) then
-            self:DestroyActivityTimer()
-            return
-        end
+    XScheduleManagerPro.ScheduleForever(XUiFubenMainLineChapter._OnActivityTimeScheduleCb, self, XScheduleManagerPro.SECOND)
+end
 
-        local leftTime = endTime - time
-        time = time + 1
+--- 定时器回调：活动剩余时间刷新
+function XUiFubenMainLineChapter:_OnActivityTimeScheduleCb()
+    if XTool.UObjIsNil(self.TxtLeftTime) then
+        self:DestroyActivityTimer()
+        return
+    end
 
-        if leftTime >= 0 then
-            self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
-        else
-            self:DestroyActivityTimer()
-            XDataCenter.FubenMainLineManager.OnActivityEnd()
-        end
-    end, XScheduleManager.SECOND, 0)
+    local leftTime = XDataCenter.FubenMainLineManager.GetActivityEndTime() - XTime.GetServerNowTimestamp()
+
+    if leftTime >= 0 then
+        self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+    else
+        self:DestroyActivityTimer()
+        XDataCenter.FubenMainLineManager.OnActivityEnd()
+    end
 end
 
 function XUiFubenMainLineChapter:DestroyActivityTimer()
-    if self.ActivityTimer then
-        XScheduleManager.UnSchedule(self.ActivityTimer)
-        self.ActivityTimer = nil
-    end
+    XScheduleManagerPro.UnSchedule(XUiFubenMainLineChapter._OnActivityTimeScheduleCb, self)
 end
 
 function XUiFubenMainLineChapter:GoToStage(stageId)
@@ -1452,7 +1462,7 @@ function XUiFubenMainLineChapter:OnBtnHardClick(IsAutoMove)
             end
 
             if XTool.IsNumberValid(chapterId) then
-                if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapterId) then
+                if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapterInfo.ChapterMainId) then
                     return false
                 end
             end
@@ -1475,7 +1485,7 @@ function XUiFubenMainLineChapter:OnBtnVtClick(IsAutoMove)
     .Chapter.OrderId)
         local chapterId = XDataCenter.FubenMainLineManager.GetChapterIdByChapterMain(chapterInfo.ChapterMainId, XDataCenter.FubenManager.DifficultVariations)
         if XTool.IsNumberValid(chapterId) then
-            if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapterId) then
+            if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapterInfo.ChapterMainId) then
                 return false
             end
         end

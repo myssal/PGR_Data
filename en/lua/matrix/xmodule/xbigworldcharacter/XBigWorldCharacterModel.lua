@@ -17,6 +17,9 @@ local TableCharacter = {
         CacheType = XConfigUtil.CacheType.Normal,
         DirPath = XConfigUtil.DirectoryType.Client,
     },
+    BigWorldUniverseTypeNpc = {
+        CacheType = XConfigUtil.CacheType.Normal,
+    },
 }
 
 local TableFashion = {
@@ -53,6 +56,9 @@ function XBigWorldCharacterModel:ResetData()
 
     ---@type table<number, XBigWorldCharacterUiEffectInfo[]>
     self._CharacterUiEffectMap = false
+
+    ---@type table<number, table<number, number>>|false [UniverseType][CharacterId] = NpcId，懒加载
+    self._UniverseTypeNpcDict = false
 end
 
 function XBigWorldCharacterModel:GetCurrentTeamId()
@@ -69,6 +75,32 @@ end
 --------------------------
 function XBigWorldCharacterModel:GetDlcCharacterTemplate(characterId)
     return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableCharacter.BigWorldCharacter, characterId)
+end
+
+--- 按宇宙类型 + 角色Id 取 NpcId（懒加载构建 [UniverseType][CharacterId] = NpcId 缓存）
+---@param universeType number
+---@param characterId number
+---@return number
+function XBigWorldCharacterModel:GetNpcIdByUniverseType(universeType, characterId)
+    if not self._UniverseTypeNpcDict then
+        local dict = {}
+        ---@type table<number, XTableBigWorldUniverseTypeNpc>
+        local templates = self._ConfigUtil:GetByTableKey(TableCharacter.BigWorldUniverseTypeNpc)
+        if not XTool.IsTableEmpty(templates) then
+            for _, template in pairs(templates) do
+                local byChar = dict[template.UniverseType]
+                if not byChar then
+                    byChar = {}
+                    dict[template.UniverseType] = byChar
+                end
+                byChar[template.CharacterId] = template.NpcId
+            end
+        end
+        self._UniverseTypeNpcDict = dict
+    end
+
+    local byChar = self._UniverseTypeNpcDict[universeType]
+    return byChar and byChar[characterId] or 0
 end
 
 function XBigWorldCharacterModel:IsCommandant(characterId)
@@ -237,14 +269,13 @@ end
 
 -- region 试用角色
 
-function XBigWorldCharacterModel:UpdateTrialCharacterIds(trialNpcConfigs, isCover, displayCharacterId)
+function XBigWorldCharacterModel:UpdateTrialCharacterIds(trialNpcConfigs, isCover, displayCharacterId, isDisplayPopup)
     self:ClearTrialCharacterIds()
 
     self._TrialCharacterData:SetIsTrialCoverTeam(isCover)
+    self._TrialCharacterData:SetIsDisplayPopup(isDisplayPopup)
 
     if trialNpcConfigs then
-        local displayCharacterId = 0
-
         XTool.LoopMap(trialNpcConfigs, function(characterId, isSelf)
             self._TrialCharacterData:AddTrialCharacterId(characterId)
 
@@ -255,7 +286,7 @@ function XBigWorldCharacterModel:UpdateTrialCharacterIds(trialNpcConfigs, isCove
 
         self._TrialCharacterData:SetDisplayCharacterId(displayCharacterId)
 
-        if self._TrialCharacterData:IsDisplayCharacter() then
+        if self._TrialCharacterData:IsDisplayPopup() and self._TrialCharacterData:IsDisplayCharacter() then
             displayCharacterId = self._TrialCharacterData:GetValidDisplayCharacterId()
 
             XMVCA.XBigWorldUI:Open("UiBigWorldTrialRolePopup", displayCharacterId)

@@ -88,6 +88,53 @@ function XDyeMergeGamingControl:GetCurStageId()
     return self._CurStageId
 end
 
+---@param colorId number
+---@return boolean
+function XDyeMergeGamingControl:GetIsColorDescUnlocked(colorId)
+    local stageId = self:GetTableDyeMergeColorMapper(colorId).UnlockedStageId
+    if not XTool.IsNumberValidEx(stageId) then
+        return false
+    end
+    local stageRecord = self._Model:GetStageRecord()
+    return stageRecord ~= nil and table.contains(stageRecord, stageId)
+end
+
+---@param colorId number
+---@return string
+function XDyeMergeGamingControl:GetColorDesc(colorId)
+    local cfg = self:GetTableDyeMergeColorMapper(colorId)
+    if self:GetIsColorDescUnlocked(colorId) then
+        return cfg.Desc or ""
+    end
+    return cfg.LockDesc or ""
+end
+
+---@param colorId number
+---@return string
+function XDyeMergeGamingControl:GetColorTitle(colorId)
+    return self:GetTableDyeMergeColorMapper(colorId).Title or ""
+end
+
+---@param colorId number
+---@return boolean
+function XDyeMergeGamingControl:GetIsColorDescFxNeeded(colorId)
+    return self:GetIsColorDescUnlocked(colorId) and not self._Model:GetColorDescFxShown(colorId)
+end
+
+---@param colorId number
+function XDyeMergeGamingControl:MarkColorDescFxShown(colorId)
+    if self:GetIsColorDescUnlocked(colorId) and not self._Model:GetColorDescFxShown(colorId) then
+        self._Model:MarkColorDescFxShown(colorId)
+    end
+end
+
+---@param colorId number
+function XDyeMergeGamingControl:MarkColorDescViewed(colorId)
+    if self:GetIsColorDescUnlocked(colorId) and not self._Model:GetColorDescIsViewed(colorId) then
+        self._Model:MarkColorDescViewed(colorId)
+    end
+end
+
 --- 检查当前是否允许玩家交互操作
 --- 集中管理所有锁定条件，OnUiGridClick / OnUiFloorClick 统一调用
 ---@return boolean isLocked true = 不可交互
@@ -199,6 +246,10 @@ function XDyeMergeGamingControl:InitGame(stageId)
     
     -- 提示窗小窗模式
     self._IsTipsSmallWindowOpen = nil
+
+    if not self._Model:GetStageIsEntered(stageId) then
+        self._Model:MarkStageEntered(stageId)
+    end
 end
 
 function XDyeMergeGamingControl:IsInitPhase()

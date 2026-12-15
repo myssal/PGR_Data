@@ -900,7 +900,12 @@ XFubenMainLineManagerCreator = function()
             XFubenMainLineManager.TeleportRewardCacheInfo(winData)
             XFubenMainLineManager.EnterTeleportFight(teleportFight)
         elseif teleportInfo then
-            XFubenMainLineManager.EnterTeleportFightNew(teleportInfo)
+            -- 速通模式保持原逻辑，非速通连战把上一关关卡Id传给跳转逻辑用于沿用编队
+            local beforeStageId = nil
+            if not speedrunStageId then
+                beforeStageId = winData.StageId
+            end
+            XFubenMainLineManager.EnterTeleportFightNew(teleportInfo, beforeStageId)
         else
             XLuaUiManager.Open("UiSettleWinMainLine", winData)
         end
@@ -929,15 +934,30 @@ XFubenMainLineManagerCreator = function()
         preFight.IsHasAssist = isAssist and true or false
         preFight.ChallengeCount = challengeCount or 1
         local isHideAction = XDataCenter.FubenManager.GetIsHideAction()
-        if not stage.RobotId or #stage.RobotId <= 0 or isHideAction then
+        -- 混编关卡（StageLineupType）：按玩家实际编队下发，自机位走 CardIds、机器人位走 RobotIds
+        -- 只对配了该表的关卡放开，其余带固定机器人的关卡维持原行为
+        local isRobotBlendStage = XMVCA.XFuben:GetConfigStageLineupType(stage.StageId)
+        if not stage.RobotId or #stage.RobotId <= 0 or isHideAction or isRobotBlendStage then
+            -- 连战直进可能传入临时队伍(关闭了 AutoSave, 不在 TeamDic 里), GetTeamData 内部已做回退
             local teamData = XDataCenter.TeamManager.GetTeamData(teamId)
-            for i, v in pairs(teamData) do
-                local isRobot = XEntityHelper.GetIsRobot(v)
-                preFight.RobotIds[i] = isRobot and v or 0
-                preFight.CardIds[i] = isRobot and 0 or v
+            if not XTool.IsTableEmpty(teamData) then
+                for i, v in pairs(teamData) do
+                    local isRobot = XEntityHelper.GetIsRobot(v)
+                    preFight.RobotIds[i] = isRobot and v or 0
+                    preFight.CardIds[i] = isRobot and 0 or v
+                end
+            else
+                XLog.Error("[XFubenMainLineManager] PreFight: team data is empty, stageId =", stage.StageId, "teamId =", teamId)
             end
-            preFight.CaptainPos = XDataCenter.TeamManager.GetTeamCaptainPos(teamId)
-            preFight.FirstFightPos = XDataCenter.TeamManager.GetTeamFirstFightPos(teamId)
+            -- 临时队伍不在 TeamDic 里, 队长/首发位置直接从队伍对象取, 否则会走 TeamTypeCfg 兜底报错
+            local tempTeam = XDataCenter.TeamManager.GetTempTeam(teamId)
+            if tempTeam then
+                preFight.CaptainPos = tempTeam:GetCaptainPos()
+                preFight.FirstFightPos = tempTeam:GetFirstFightPos()
+            else
+                preFight.CaptainPos = XDataCenter.TeamManager.GetTeamCaptainPos(teamId)
+                preFight.FirstFightPos = XDataCenter.TeamManager.GetTeamFirstFightPos(teamId)
+            end
         else
             for i, v in pairs(stage.RobotId) do
                 preFight.RobotIds[i] = v
@@ -1466,6 +1486,285 @@ XFubenMainLineManagerCreator = function()
     end
 
     ------------------------------------------------------------------ 活动主线副本探索玩法 end -------------------------------------------------------
+    local MAX_TEAM_POS = 3 -- 编队最多三个上阵槽位(与编队房 MAX_ROLE_COUNT 一致)
+
+    --- 槽位上阵规则(由 StageLineupType.Type 与 RobotPos/Stage.RobotId 归一化得出)
+    local LineupSlotKind = {
+        Any = 1, -- 不限
+        Locked = 2, -- 禁止上阵
+        Robot = 3, -- 只允许配置的机器人
+        RobotOrOwnCharacter = 4, -- 配置的机器人, 或玩家拥有的同角色自机
+    }
+
+    --- 关卡三个槽位的归一化上阵规则
+    --- Kinds[pos] 为槽位约束类型, RobotIds[pos] 为约束的机器人Id(无约束为 0)
+    ---@class XStageSlotRules
+    ---@field Kinds number[]
+    ---@field RobotIds number[]
+
+    --- 归一化关卡三个槽位的上阵规则, 未配 StageLineupType 的关卡视为三槽全不限
+    --- 规则口径与编队房一致: Lock 恒锁定; CharacterOnly 允许配置机器人或本人同角色自机;
+    --- RobotOnly 或 RobotPos 显式落位强制该机器人(未显式落位的机器人只作预填, 允许替换)
+    ---@param stageId number
+    ---@return XStageSlotRules
+    local function GetStageSlotRules(stageId)
+        local rules = { Kinds = {}, RobotIds = {} }
+        local isBlendStage, lineupCfg = XMVCA.XFuben:GetConfigStageLineupType(stageId)
+        local lineupTypes
+        local stageCfg
+        if isBlendStage then
+            lineupTypes = lineupCfg.Type
+            stageCfg = XDataCenter.FubenManager.GetStageCfg(stageId)
+        end
+        -- 槽位 -> 配置机器人, 以及该槽位是否由 RobotPos 显式指定
+        local slotRobotIds, slotIsExplicit = {}, {}
+        if stageCfg and not XTool.IsTableEmpty(stageCfg.RobotId) then
+            -- 与编队房落位规则一致: RobotPos 显式配置优先, 未配置时回退为 Stage.RobotId 下标, 0 表示不上阵
+            local robotTargetPos
+            if lineupCfg and not XTool.IsTableEmpty(lineupCfg.RobotIds) and not XTool.IsTableEmpty(lineupCfg.RobotPos) then
+                robotTargetPos = {}
+                for index, robotId in ipairs(lineupCfg.RobotIds) do
+                    local pos = lineupCfg.RobotPos[index]
+                    if pos ~= nil then
+                        robotTargetPos[robotId] = pos
+                    end
+                end
+            end
+            for index, robotId in ipairs(stageCfg.RobotId) do
+                local targetPos = index
+                local isExplicit = false
+                if robotTargetPos and robotTargetPos[robotId] ~= nil then
+                    targetPos = robotTargetPos[robotId]
+                    isExplicit = true
+                end
+                if targetPos >= 1 and targetPos <= MAX_TEAM_POS then
+                    slotRobotIds[targetPos] = robotId
+                    slotIsExplicit[targetPos] = isExplicit
+                end
+            end
+        end
+        for pos = 1, MAX_TEAM_POS do
+            local robotId = slotRobotIds[pos]
+            local lineupType = lineupTypes and lineupTypes[pos]
+            local kind = LineupSlotKind.Any
+            local ruleRobotId = 0
+            if lineupType == XEnumConst.FuBen.StageLineupType.Lock then
+                kind = LineupSlotKind.Locked
+            elseif XTool.IsNumberValid(robotId) then
+                if lineupType == XEnumConst.FuBen.StageLineupType.CharacterOnly then
+                    kind = LineupSlotKind.RobotOrOwnCharacter
+                    ruleRobotId = robotId
+                elseif lineupType == XEnumConst.FuBen.StageLineupType.RobotOnly or slotIsExplicit[pos] then
+                    kind = LineupSlotKind.Robot
+                    ruleRobotId = robotId
+                end
+            end
+            rules.Kinds[pos] = kind
+            rules.RobotIds[pos] = ruleRobotId
+        end
+        return rules
+    end
+
+    --- 判断两关归一化后的槽位规则是否完全一致
+    ---@param firstRules XStageSlotRules
+    ---@param secondRules XStageSlotRules
+    ---@return boolean
+    local function IsSameSlotRules(firstRules, secondRules)
+        for pos = 1, MAX_TEAM_POS do
+            if firstRules.Kinds[pos] ~= secondRules.Kinds[pos] or firstRules.RobotIds[pos] ~= secondRules.RobotIds[pos] then
+                return false
+            end
+        end
+        return true
+    end
+
+    --- 判断槽位上的实体是否满足该槽位规则(语义与编队房一致)
+    ---@param entityId number
+    ---@param kind number LineupSlotKind 值
+    ---@param robotId number 槽位约束的机器人Id
+    ---@return boolean
+    local function IsEntityMatchSlotRule(entityId, kind, robotId)
+        if kind == LineupSlotKind.Locked then
+            return not XTool.IsNumberValid(entityId)
+        end
+        if kind == LineupSlotKind.Robot then
+            return entityId == robotId
+        end
+        if kind == LineupSlotKind.RobotOrOwnCharacter then
+            if entityId == robotId then
+                return true
+            end
+            local characterId = XRobotManager.GetCharacterId(robotId)
+            return entityId == characterId and XMVCA.XCharacter:IsOwnCharacter(characterId)
+        end
+        return true
+    end
+
+    --- 判断整支队伍是否满足目标关卡的三个槽位规则
+    ---@param team XTeam
+    ---@param rules XStageSlotRules
+    ---@return boolean
+    local function IsTeamMatchSlotRules(team, rules)
+        for pos = 1, MAX_TEAM_POS do
+            if not IsEntityMatchSlotRule(team:GetEntityIdByTeamPos(pos), rules.Kinds[pos], rules.RobotIds[pos]) then
+                return false
+            end
+        end
+        return true
+    end
+
+    --- 把实体放到指定槽位
+    --- 实体已在别的槽位时先撤下, 避免 UpdateEntityTeamPos 的同角色查重把这次落位拦掉
+    ---@param team XTeam
+    ---@param entityId number
+    ---@param pos number
+    local function ForceTeamEntityPos(team, entityId, pos)
+        local inTeam, existPos = team:GetEntityIdIsInTeam(entityId)
+        if inTeam and existPos ~= pos then
+            team:UpdateEntityTeamPos(entityId, existPos, false)
+        end
+        if team:GetEntityIdByTeamPos(pos) ~= entityId then
+            team:UpdateEntityTeamPos(entityId, pos, true)
+        end
+    end
+
+    --- 按目标关卡的槽位规则矫正队伍
+    --- 连战直进不经过编队房, 锁定槽与机器人位必须在这里落实(编队房对未配机器人的锁定槽不清理, 靠界面置灰兜底)
+    ---@param team XTeam
+    ---@param rules XStageSlotRules
+    local function ApplyTeamSlotRules(team, rules)
+        for pos = 1, MAX_TEAM_POS do
+            local kind = rules.Kinds[pos]
+            local robotId = rules.RobotIds[pos]
+            local entityId = team:GetEntityIdByTeamPos(pos)
+            if kind == LineupSlotKind.Locked then
+                if XTool.IsNumberValid(entityId) then
+                    team:UpdateEntityTeamPos(entityId, pos, false)
+                end
+            elseif kind == LineupSlotKind.Robot then
+                if entityId ~= robotId then
+                    ForceTeamEntityPos(team, robotId, pos)
+                end
+            elseif kind == LineupSlotKind.RobotOrOwnCharacter then
+                if not IsEntityMatchSlotRule(entityId, kind, robotId) then
+                    ForceTeamEntityPos(team, robotId, pos)
+                end
+            end
+        end
+    end
+
+    --- 队长/首发槽位落在空槽时改到首个上阵槽位(连战直进没有编队房可重选)
+    ---@param team XTeam
+    local function EnsureTeamLeaderPosValid(team)
+        local validPos = 0
+        for pos = 1, MAX_TEAM_POS do
+            if XTool.IsNumberValid(team:GetEntityIdByTeamPos(pos)) then
+                validPos = pos
+                break
+            end
+        end
+        if validPos == 0 then
+            return
+        end
+        local captainPos = team:GetCaptainPos()
+        local firstFightPos = team:GetFirstFightPos()
+        local needUpdate = false
+        if not XTool.IsNumberValid(team:GetEntityIdByTeamPos(captainPos)) then
+            captainPos = validPos
+            needUpdate = true
+        end
+        if not XTool.IsNumberValid(team:GetEntityIdByTeamPos(firstFightPos)) then
+            firstFightPos = validPos
+            needUpdate = true
+        end
+        if needUpdate then
+            team:UpdateCaptainPosAndFirstFightPos(captainPos, firstFightPos)
+        end
+    end
+
+    --- 用基础队伍的阵容创建临时队伍, 供连战直进使用
+    --- 临时队伍关闭了 AutoSave, 后续对它做的任何矫正都只作用于本次战斗, 不会写回关卡存档
+    ---@param baseTeam XTeam
+    ---@return XTeam
+    local function CreateTempTeamFrom(baseTeam)
+        local team = XDataCenter.TeamManager.CreateTempTeam(XTool.Clone(baseTeam:GetEntityIds()))
+        team:UpdateCaptainPosAndFirstFightPos(baseTeam:GetCaptainPos(), baseTeam:GetFirstFightPos())
+        -- 队员一致时效应选择一并沿用, 避免跳关后的战斗缺少效应
+        team:UpdateSelectGeneralSkill(baseTeam:GetCurGeneralSkill())
+        -- 入场/结算动画角色自选与底料队伍保持一致
+        team:SetEnterCgIndex(baseTeam:GetEnterCgIndex())
+        team:SetSettleCgIndex(baseTeam:GetSettleCgIndex())
+        return team
+    end
+
+    --- 以本关为主准备混编关卡的连战队伍
+    --- 取本关存档队伍的阵容(只读), 为空时取主线默认队伍, 再按本关槽位规则矫正到临时队伍上
+    ---@param stageId number
+    ---@return XTeam
+    function XFubenMainLineManager.PrepareBlendStageTeam(stageId)
+        local savedTeam = XDataCenter.TeamManager.GetXTeamByStageIdEx(stageId)
+        local isSavedTeamEmpty = savedTeam:GetIsEmpty()
+        local baseTeam = savedTeam
+        if isSavedTeamEmpty then
+            baseTeam = XDataCenter.TeamManager.GetMainLineTeam()
+        end
+        local team = CreateTempTeamFrom(baseTeam)
+        if isSavedTeamEmpty then
+            -- 主线默认队伍的效应选择与本关阵容无关, 清空后按关卡配置重新推荐
+            team:UpdateSelectGeneralSkill(0)
+        end
+        ApplyTeamSlotRules(team, GetStageSlotRules(stageId))
+        if not XTool.IsNumberValid(team:GetCurGeneralSkill()) then
+            local generalSkillIds = XMVCA.XFuben:GetGeneralSkillIds(stageId)
+            if not XTool.IsTableEmpty(generalSkillIds) then
+                team:AutoSelectGeneralSkill(generalSkillIds)
+            end
+        end
+        EnsureTeamLeaderPosValid(team)
+        if team:GetIsEmpty() then
+            XLog.Error("[XFubenMainLineManager] PrepareBlendStageTeam: team is empty after applying lineup rules, stageId =", stageId)
+        end
+        return team
+    end
+
+    --- 连战跳关时准备下一关的混编队伍
+    --- 判定口径: 两关归一化后的槽位规则一致, 或上一关实际队伍满足下一关槽位规则 -> 沿用上一关编队;
+    --- 否则以本关为主(本关存档队伍 + 按本关规则矫正), 兼容前后两关编队约束不一致的情况
+    --- 结果统一放进临时队伍, 下一关的存档队伍始终保持原样
+    --- 下一关未配置 StageLineupType 时返回 nil, 调用方保持原有取队逻辑
+    ---@param beforeStageId number|nil 结算前的关卡Id(上一关)
+    ---@param nextStageId number 跳转的目标关卡Id(下一关)
+    ---@return XTeam|nil
+    function XFubenMainLineManager.PrepareTeleportBlendTeam(beforeStageId, nextStageId)
+        if not XTool.IsNumberValid(nextStageId) then
+            return nil
+        end
+
+        -- 仅处理下一关为混编关卡的情况
+        local isNextBlendStage = XMVCA.XFuben:GetConfigStageLineupType(nextStageId)
+        if not isNextBlendStage then
+            return nil
+        end
+
+        if XTool.IsNumberValid(beforeStageId) and beforeStageId ~= nextStageId then
+            -- 编队房按关卡Id存档队伍, 上一关实际出战队伍即该关卡队伍(Ex 接口, 不会清空存档)
+            local beforeTeam = XDataCenter.TeamManager.GetXTeamByStageIdEx(beforeStageId)
+            if not beforeTeam:GetIsEmpty() then
+                local nextRules = GetStageSlotRules(nextStageId)
+                local isSameRules = IsSameSlotRules(GetStageSlotRules(beforeStageId), nextRules)
+                if isSameRules or IsTeamMatchSlotRules(beforeTeam, nextRules) then
+                    local team = CreateTempTeamFrom(beforeTeam)
+                    -- 规则一致时也兜一次: 历史队伍可能在锁定槽留有越界实体
+                    ApplyTeamSlotRules(team, nextRules)
+                    EnsureTeamLeaderPosValid(team)
+                    return team
+                end
+            end
+        end
+
+        return XFubenMainLineManager.PrepareBlendStageTeam(nextStageId)
+    end
+
     ------------------------------------------------------------------ 超里剧情章节 Start -----------------------------------------------------------
     function XFubenMainLineManager.GetTeleportFight(curStageId, speedrunStageId)
         local eventSet = XMVCA.XFuben:GetCurFightResult().EventSet or {}
@@ -1496,10 +1795,14 @@ XFubenMainLineManagerCreator = function()
         if speedrunStageId then
             team = XDataCenter.TeamManager.GetXTeamSpeedrun(teleportStageId)
         else
-            team = XDataCenter.TeamManager.GetMainLineTeam()
+            -- 混编关卡沿用上一关实际出战队伍(不满足下一关规则时以本关为主), 非混编关卡保持原逻辑使用主线默认队伍
+            team = XFubenMainLineManager.PrepareTeleportBlendTeam(curStageId, teleportStageId)
+            if not team then
+                team = XDataCenter.TeamManager.GetMainLineTeam()
+            end
         end
         
-        local isAssist = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
+        local isAssist = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
         local challengeCount = 1
         return { StageCfg = stageCfg, TeamId = team:GetId(), IsAssist = isAssist, ChallengeCount = challengeCount }
     end
@@ -1514,6 +1817,8 @@ XFubenMainLineManagerCreator = function()
                 local title = XUiHelper.GetText("FubenMainLineActionPointLackTitle")
                 local content = XUiHelper.ReadTextWithNewLine("FubenMainLineActionPointLackContent")
                 XUiManager.DialogDragTip(title, content, XUiManager.DialogType.Normal)
+                -- 未进战, 清掉本次连战准备的临时队伍, 避免占用全局临时队伍槽位
+                XDataCenter.TeamManager.ClearTempTeam()
                 return
             end
         end
@@ -1528,15 +1833,23 @@ XFubenMainLineManagerCreator = function()
         end)
     end
 
-    function XFubenMainLineManager.EnterTeleportFightNew(teleportInfo)
+    ---@param teleportInfo {StageId: number, SkipStageId: number} 关卡跳转信息
+    ---@param beforeStageId number|nil 结算前的关卡Id，仅非速通连战时传入
+    function XFubenMainLineManager.EnterTeleportFightNew(teleportInfo, beforeStageId)
         ---@type XFubenAgency
         local fubenAgency = XMVCA:GetAgency(ModuleId.XFuben)
         -- 跳转下一关战斗
         -- 打开黑幕避免进入战斗前打开关卡界面
         XLuaUiManager.Open("UiBiancaTheatreBlack")
-        local team = XDataCenter.TeamManager.GetXTeamByStageId(teleportInfo.SkipStageId)
-        if team:GetIsEmpty() then
-            team = XDataCenter.TeamManager.GetMainLineTeam()
+        local team = XFubenMainLineManager.PrepareTeleportBlendTeam(beforeStageId, teleportInfo.SkipStageId)
+        if not team then
+            -- 非混编关卡: 取本关存档队伍的阵容(只读), 为空时用主线默认队伍, 打进临时队伍不写回存档
+            local savedTeam = XDataCenter.TeamManager.GetXTeamByStageIdEx(teleportInfo.SkipStageId)
+            local baseTeam = savedTeam
+            if baseTeam:GetIsEmpty() then
+                baseTeam = XDataCenter.TeamManager.GetMainLineTeam()
+            end
+            team = CreateTempTeamFrom(baseTeam)
         end
         fubenAgency:EnterFightByStageId(teleportInfo.SkipStageId, team:GetId(), nil, nil, nil, function()
             XLuaUiManager.Remove("UiBiancaTheatreBlack")
@@ -1576,8 +1889,8 @@ XFubenMainLineManagerCreator = function()
         return hardChapterInfo or isShowVtBtn
     end
 
-    local OpenChapterOrStageUi = function(closeLastStage, chapter, stageId)
-        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapter.ChapterId) then
+    local OpenChapterOrStageUi = function(closeLastStage, chapter, stageId, chapterMainId)
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapterMainId) then
             return
         end
         if closeLastStage then
@@ -1608,9 +1921,9 @@ XFubenMainLineManagerCreator = function()
             return
         end
         if openStageDetail then
-            OpenChapterOrStageUi(closeLastStage, chapter, stageId)
+            OpenChapterOrStageUi(closeLastStage, chapter, stageId, XFubenMainLineConfigs.GetStageMainId(stageId))
         else
-            OpenChapterOrStageUi(closeLastStage, chapter)
+            OpenChapterOrStageUi(closeLastStage, chapter, nil, XFubenMainLineConfigs.GetStageMainId(stageId))
         end
     end
 

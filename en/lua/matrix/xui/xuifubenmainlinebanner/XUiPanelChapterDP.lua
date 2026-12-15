@@ -51,6 +51,9 @@ function XUiPanelChapterDP:OnChapterCoverClick(chapterCfg)
     local hideDiffTog = XDataCenter.ShortStoryChapterManager.IsHaveHardDifficult(chapterMainId)
    
     if isUnlock then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ShortStory, chapterMainId) then
+            return
+        end
         self.ParentUi:PushUi(function()
             XLuaUiManager.Open("UiFubenMainLineChapterDP", chapterId, nil, not hideDiffTog)
         end)

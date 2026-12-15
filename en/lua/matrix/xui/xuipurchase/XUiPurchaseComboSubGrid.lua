@@ -48,6 +48,17 @@ function XUiPurchaseComboSubGrid:Update(data)
 
     self.TxtName.text = data.Name
 
+    -- 大背景图（PanelLbItemMain）：服务端下发 BaseMapAssetKey，未配置时隐藏
+    if self.RImgBg then
+        local bgUrl = XPurchaseConfigs.GetPurchaseUiAssetUrl(data.BaseMapAssetKey)
+        if string.IsNilOrEmpty(bgUrl) then
+            self.RImgBg.gameObject:SetActiveEx(false)
+        else
+            self.RImgBg.gameObject:SetActiveEx(true)
+            self.RImgBg:SetRawImage(bgUrl)
+        end
+    end
+
     local iconPath = XPurchaseConfigs.GetIconPathByIconName(data.Icon)
     if iconPath and iconPath.AssetPath then
         self.ImgIconLb:SetRawImage(iconPath.AssetPath, function()
@@ -145,9 +156,9 @@ function XUiPurchaseComboSubGrid:UpdateTime()
         if remainTime > 0 then
             self.TxtUnShelveTime.gameObject:SetActive(true)
             if self._Data.Discount then
-                self.TxtUnShelveTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
-                self.TxtUnShelveTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             end
         else
             self.TxtUnShelveTime.gameObject:SetActive(false)

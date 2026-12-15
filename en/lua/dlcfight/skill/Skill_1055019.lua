@@ -9,15 +9,12 @@ function XSkill_1055019:ScriptInit(isGainControl)
     -- 当前必须正在释放 whiteCombo4 的第 3 段
     self._whiteCombo4SkillIds = { 1055016, 1055017, 1055018, 1055019 }
     self._requiredWhiteComboIndex = 3
-    -- 只能在地面释放，2 表示地面
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
+    -- 只能在地面释放
     -- 检查当前动作里的技能时间类型 = 14
     self._requiredActionTimingType = 14
-    -- 属性 48 的最大值比例必须大于 0
+    -- 属性 48 的当前值必须大于等于 25
     self._attribType48 = 48
-    self._attribTargetZero = 0
-    self._attribValueTypeCurrent = 0
+    self._requiredEnergy = 25
 end
 
 function XSkill_1055019:IsCurrentActionMatched()
@@ -25,11 +22,7 @@ function XSkill_1055019:IsCurrentActionMatched()
 end
 
 function XSkill_1055019:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055019:IsActionTimingMatched()
@@ -37,17 +30,9 @@ function XSkill_1055019:IsActionTimingMatched()
 end
 
 function XSkill_1055019:IsAttribMatched()
-    local attribType48 = self._attribType48 or 48
-    local attribValueTypeCurrent = self._attribValueTypeCurrent or 0
-    local attribTargetZero = self._attribTargetZero or 0
-    local value = self._proxy:GetNpcAttribValue(self._uuid, attribType48) or attribValueTypeCurrent
-    local maxValue = self._proxy:GetNpcAttribMaxValue(self._uuid, attribType48) or attribValueTypeCurrent
-    if maxValue <= attribValueTypeCurrent then
-        value = attribValueTypeCurrent
-    else
-        value = value * 1000 / maxValue
-    end
-    return value > attribTargetZero
+    -- 白球4释放前检查本段25点属性48能量消耗是否充足。
+    local value = self._proxy:GetNpcAttribValue(self._uuid, self._attribType48) or 0
+    return value >= self._requiredEnergy
 end
 
 function XSkill_1055019:CheckCastCondition(actionId)
@@ -72,7 +57,7 @@ function XSkill_1055019:CheckCastCondition(actionId)
         return false
     end
 
-    -- 第五步：属性 48 的最大值比例必须大于 0
+    -- 第五步：属性 48 的当前值必须大于等于 25
     if not self:IsAttribMatched() then
         return false
     end

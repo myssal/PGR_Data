@@ -92,9 +92,9 @@ function XUiPurchaseBundle:UpdateTime()
         if remainTime > 0 then
             self.ImgTime.gameObject:SetActive(true)
             if self._Data.Discount then
-                self.TXtTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TXtTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
-                self.TXtTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TXtTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             end
         else
             self.ImgTime.gameObject:SetActive(false)

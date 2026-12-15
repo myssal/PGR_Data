@@ -14,7 +14,7 @@ local CsTool = CS.XTool
 local CsApplication = CS.XApplication
 local UnityApplication = CS.UnityEngine.Application
 local UnityRuntimePlatform = CS.UnityEngine.RuntimePlatform
--- local CSPlayerPrefs = CS.UnityEngine.PlayerPrefs
+-- local CSPlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 local DownloadType = DOWNLOAD_SOURCE.PRELOAD
 -- local DOWNLOADING = false
 
@@ -256,6 +256,8 @@ function XPreloadAgency:GetRecordDict()
         dict.file_count = 0
     end
     dict.file_size = self._CurDownloadSize
+    dict.cur_version = self:GetLocalDocVersion()
+    dict.target_version = self:GetPreloadVersion()
     return dict
 end
 
@@ -587,6 +589,7 @@ function XPreloadAgency:ResolvePreloadIndex()
                 self._AllDownloadSize = self._AllDownloadSize + patchInfo.Size
             end
             self._AllDownloadSizeMB = self._AllDownloadSize / 1024 / 1024
+            self._Model:SetDownloadSizeCache(self._AllDownloadSize)
 
             CsLog.Debug(string.format("[Preload] 预下载资源总数: %s (%sMB)", self._AllDownloadCount, self._AllDownloadSizeMB))
             -- 无需解析本地包体里有没有, preloadIndex已经过滤下个版本进包的资源了
@@ -782,8 +785,12 @@ function XPreloadAgency:PreloadComplete()
     self:ClearAllDownload()
 
     local costTime = self:CostTimer()
-    CsLog.Debug(string.format("[Preload] 预下载完成, 耗时: %s 秒", tostring(costTime)))
+    dict.costTime = costTime
+    local downloadSize = self._Model:GetDownloadSizeCache()
+    dict.downloadSize = downloadSize
     CS.XRecord.Record(dict, "88803", "PreloadComplete") --预下载完成埋点
+
+    CsLog.Debug(string.format("[Preload] 预下载完成, 耗时: %s 秒", tostring(costTime)))
 end
 
 function XPreloadAgency:Print()

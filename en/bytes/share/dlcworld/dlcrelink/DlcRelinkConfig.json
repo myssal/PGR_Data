@@ -28,45 +28,10 @@
         ]
     },
     {
-        "Key": "EquipSlotMaxNum",
-        "Desc": "Max Equipment Slots",
-        "Param": [
-            5
-        ]
-    },
-    {
-        "Key": "NormalEquipSlotMaxNum",
-        "Desc": "Max Normal Slots",
-        "Param": [
-            2
-        ]
-    },
-    {
-        "Key": "ExpandEquipSlotMaxNum",
-        "Desc": "Max Expansion Slots",
-        "Param": [
-            2
-        ]
-    },
-    {
         "Key": "EquipPresetBeginId",
         "Desc": "Preset Set IDs start from this value",
         "Param": [
             1
-        ]
-    },
-    {
-        "Key": "TargetingComposeConsumeId",
-        "Desc": "Targeted Synthesis Materials",
-        "Param": [
-            97072
-        ]
-    },
-    {
-        "Key": "TargetingComposeConsumeCount",
-        "Desc": "Targeted Synthesis Cost",
-        "Param": [
-            2000
         ]
     },
     {
@@ -80,7 +45,7 @@
         "Key": "TutorialLevelId",
         "Desc": "Tutorial Stage ID",
         "Param": [
-            9001
+            9021
         ]
     },
     {
@@ -116,6 +81,187 @@
         "Desc": "Boss HP threshold required to earn rewards upon failure",
         "Param": [
             15
+        ]
+    },
+    {
+        "Key": "RemoveFactorConsumeCounts",
+        "Desc": "不同品质装备移除词条需要消耗的物品数量",
+        "Param": [
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "Key": "RemoveFactorConsumeId",
+        "Desc": "删除词条时消耗的物品ID",
+        "Param": [
+            97072
+        ]
+    },
+    {
+        "Key": "AbsorbConsumeCounts",
+        "Desc": "不同品质装备吸收时需要消耗的物品数量",
+        "Param": [
+            0,
+            0,
+            0
+        ]
+    },
+    {
+        "Key": "FinalRankingOpenTimeId",
+        "Desc": "终盘 Rank 开放时间 TimeId",
+        "Param": [
+            52922
+        ]
+    },
+    {
+        "Key": "FinalRankingOpenCondition",
+        "Desc": "终盘 Rank开放通用条件 Id 列表",
+        "Param": [
+            864023
+        ]
+    },
+    {
+        "Key": "FinalRankingScoreUpperLimit",
+        "Desc": "终盘Rank账号积分上限",
+        "Param": [
+            9999
+        ]
+    },
+    {
+        "Key": "FinalRankingCrossLowWinReduceRate",
+        "Desc": "终盘Rank跨低段挑战：胜利减分 %/段差",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingCrossLowLoseAddRate",
+        "Desc": "终盘Rank跨低段挑战：失败加扣 %/段差",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingCrossHighWinAddRate",
+        "Desc": "终盘Rank跨高段挑战：胜利加分 %/段差",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingCrossHighLoseReduceRate",
+        "Desc": "终盘Rank跨高段挑战：失败减扣 %/段差",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingMidwayQuitAddRate",
+        "Desc": "终盘Rank逃跑（战斗中主动退出/掉线）加扣 %",
+        "Param": [
+            20
+        ]
+    },
+    {
+        "Key": "FinalRankingTeammateLackReduceRate",
+        "Desc": "终盘Rank缺队友少扣 %",
+        "Param": [
+            20
+        ]
+    },
+    {
+        "Key": "FinalRankingPrepQuitReduceRate",
+        "Desc": "终盘Rank备战/投票期离开少扣 %",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingVoteCountdownSeconds",
+        "Desc": "终盘Rank投票阶段总倒计时（匹配成功开投票起算，到点强制结束投票）",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingVoteDurationSeconds",
+        "Desc": "终盘Rank可投票时长",
+        "Param": [
+            7
+        ]
+    },
+    {
+        "Key": "FinalRankingBandStartDelaySeconds",
+        "Desc": "终盘Rank跨段放宽起始延迟",
+        "Param": [
+            5
+        ]
+    },
+    {
+        "Key": "FinalRankingBandStepSeconds",
+        "Desc": "终盘Rank跨段放宽后续延迟",
+        "Param": [
+            10
+        ]
+    },
+    {
+        "Key": "FinalRankingBandMax",
+        "Desc": "终盘Rank最大可跨段数",
+        "Param": [
+            1
+        ]
+    },
+    {
+        "Key": "FinalRankingVoteEnabled",
+        "Desc": "终盘Rank是否开启投票",
+        "Param": [
+            0
+        ]
+    },
+    {
+        "Key": "CasualDropUpTimes",
+        "Desc": "普通模式每周掉落Up次数",
+        "Param": [
+            20
+        ]
+    },
+    {
+        "Key": "FinalRankDropUpTimes",
+        "Desc": "终盘Rank模式每周掉落Up次数",
+        "Param": [
+            15
+        ]
+    },
+    {
+        "Key": "RelinkPrepCountdownSeconds",
+        "Desc": "备战倒计时",
+        "Param": [
+            30
+        ]
+    },
+    {
+        "Key": "RelinkPrepLockSeconds",
+        "Desc": "备战锁定倒计时(包含在备战时间内)",
+        "Param": [
+            25
+        ]
+    },
+    {
+        "Key": "RelinkOfflineKickSeconds",
+        "Desc": "Relink掉线踢出阈值（秒），<=0关闭",
+        "Param": [
+            6
+        ]
+    },
+    {
+        "Key": "CoreEquipExtraFactorSlotNum",
+        "Desc": "Additional weapon Trait slots",
+        "Param": [
+            1,
+            1,
+            1
         ]
     }
 ]

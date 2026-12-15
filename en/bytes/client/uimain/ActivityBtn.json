@@ -38,7 +38,8 @@
         "SkipId": 89042,
         "TimeId": 903,
         "Conditions": [
-            860748
+            860748,
+            100002
         ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainDownload.png",
         "RedPointConditions": [
@@ -83,10 +84,10 @@
     {
         "Id": 9,
         "Priority": 88,
-        "Name": "Heavenly Tailwind",
-        "NameEN": "Heavenly Tailwind",
+        "Name": "Fledged Perfection",
+        "NameEN": "Fledged Perfection",
         "SkipId": 89056,
-        "TimeId": 47301,
+        "TimeId": 52702,
         "Conditions": [
             774800
         ],
@@ -136,14 +137,15 @@
     {
         "Id": 13,
         "Priority": 98,
-        "Name": "Thunderbolt Manual",
+        "Name": "Firestorm Manual",
         "NameEN": "MANUAL",
         "ManagerName": "XWheelchairManual",
         "IsAgency": true,
         "SkipId": 89078,
         "TimeId": 906,
         "Conditions": [
-            770309
+            770310,
+            770308
         ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainWheelChair.png",
         "RedPointRefreshEventId": "EVENT_WHEELCHAIRMANUAL_REFRESH_MAINLEFTENTRANCE_REDDOT",
@@ -264,7 +266,6 @@
         "Name": "Novice Arsenal",
         "NameEN": "Novice Arsenal",
         "SkipId": 50050,
-        "TimeId": 24,
         "Conditions": [
             863105
         ],
@@ -321,6 +322,9 @@
         "Name": "Visitor from Afar",
         "SkipId": 50124,
         "TimeId": 50301,
+        "Conditions": [
+            100002
+        ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtnDALSign408.png",
         "RedPointConditions": [
             "CONDITION_DATEALIVE_MAIN"
@@ -336,7 +340,7 @@
         "Conditions": [
             845031
         ],
-        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainSpRegression0301.png",
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainSpRegression0401.png",
         "LeftTimeFun": "GetRegression4",
         "EventId": "EVENT_REGRESSION4_ACTIVITY_STATUS_CHANGE",
         "RedPointConditions": [
@@ -359,5 +363,25 @@
             "CONDITION_RECALL_H5_RED_POINT",
             "CONDITION_ACTIVITY_BTN_ONCE"
         ]
+    },
+    {
+        "Id": 31,
+        "Priority": 99,
+        "Name": "The Sword's Reflection",
+        "NameEN": "The Sword's Reflection",
+        "SkipId": 80341,
+        "TimeId": 52000,
+        "Conditions": [
+            774800
+        ],
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/Main5thImg.png"
+    },
+    {
+        "Id": 32,
+        "Priority": 99,
+        "Name": "赴序纪梦",
+        "SkipId": 90090,
+        "TimeId": 52112,
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtn7thImg.png"
     }
 ]

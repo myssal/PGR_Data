@@ -5,7 +5,9 @@
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab01.png",
         "MainTitle": "Phase Rewards",
         "SecondTitle": "Reward [Attacker] Character",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualStepReward.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualStepReward.prefab",
+        "LimitedRewardTimeId": 913,
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 2,
@@ -13,14 +15,17 @@
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab02.png",
         "MainTitle": "Meritorious Reward",
         "SecondTitle": "Reward [Amplifier] Character",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualPassport.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualPassport.prefab",
+        "LimitedRewardTimeId": 913,
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 3,
         "Type": 3,
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab09.png",
         "MainTitle": "Phase Mission",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTask.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTask.prefab",
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 4,
@@ -29,27 +34,50 @@
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab03.png",
         "MainTitle": "Thunderbolt Research",
         "SecondTitle": "Research Character",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualLotto.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualLotto.prefab",
+        "Params": [
+            15,
+            2014
+        ],
+        "LimitedRewardTimeId": 913,
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 5,
-        "Type": 5,
-        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab08.png",
-        "MainTitle": "Meritorious Supply",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGiftPack.prefab"
+        "Type": 4,
+        "Condition": 770402,
+        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab05.png",
+        "MainTitle": "Firestorm Research",
+        "SecondTitle": "Research Character",
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualLotto2.prefab",
+        "Params": [
+            24,
+            2015
+        ],
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 6,
-        "Type": 6,
-        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab04.png",
-        "MainTitle": "Thunderbolt Tutorial",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTeaching.prefab"
+        "Type": 5,
+        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab08.png",
+        "MainTitle": "Meritorious Supply",
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGiftPack.prefab",
+        "AssetCountColor": "FFFFFFFF"
     },
     {
         "Id": 7,
+        "Type": 6,
+        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab04.png",
+        "MainTitle": "Firestorm Training",
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTeaching.prefab",
+        "AssetCountColor": "FFFFFFFF"
+    },
+    {
+        "Id": 8,
         "Type": 7,
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab07.png",
         "MainTitle": "Event Guide",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGuide.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGuide.prefab",
+        "AssetCountColor": "FFFFFFFF"
     }
 ]

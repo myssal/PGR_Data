@@ -782,7 +782,7 @@ XFunctionalSkipManagerCreator = function()
             XUiManager.TipMsg(CS.XTextManager.GetText("FubenMainLineNoneOpen"))
             return
         end
-        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, stageInfo.ChapterId) then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XFubenMainLineConfigs.GetStageMainId(stageId)) then
             return
         end
         if openStageDetail then
@@ -832,6 +832,9 @@ XFunctionalSkipManagerCreator = function()
                 end
             end
         end
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XDataCenter.FubenMainLineManager.MainLine3DId) then
+            return false
+        end
         XLuaUiManager.Open("UiFubenMainLine3D", chapterIndex, stageIndex, stageId)
     end
 
@@ -846,7 +849,7 @@ XFunctionalSkipManagerCreator = function()
         -- end
 
         local result = XMVCA.XFavorability:OpenUiStory(charId, XEnumConst.Favorability.FavorabilityStoryEntranceType.Other)
-        return result
+        return result == 0
     end
 
     -- 狙击战跳转
@@ -876,9 +879,6 @@ XFunctionalSkipManagerCreator = function()
         end
 
         XDataCenter.GuildManager.EnterGuild(function()
-            if XDataCenter.GuildDormManager.GetIsRunning() then
-                XLuaUiManager.SafeClose("UiGuildDormMain")
-            end
             XFunctionManager.RecordSkip(skipCfg.SkipId)
         end)
         
@@ -1168,6 +1168,9 @@ XFunctionalSkipManagerCreator = function()
     end
 
     function XFunctionalSkipManager.SkipTRPGMain()
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XDataCenter.FubenMainLineManager.TRPGChapterId) then
+            return false
+        end
         XDataCenter.TRPGManager.SkipTRPGMain()
     end
 
@@ -1968,6 +1971,9 @@ XFunctionalSkipManagerCreator = function()
     end
     
     function XFunctionalSkipManager.SkipToCloudGame()
+        if not XMVCA.XSubPackage:CheckSubpackage() then
+            return
+        end
         XLuaUiManager.Open("UiCloudGamingPopupMain")
     end
 

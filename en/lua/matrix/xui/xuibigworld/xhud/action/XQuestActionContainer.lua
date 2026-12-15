@@ -4,6 +4,11 @@
 ---@field _RunningAction XQuestBaseAction
 local XQuestActionContainer = XClass(nil, "XQuestActionContainer")
 
+local XQuestBaseAction = require("XUi/XUiBigWorld/XHud/Action/XQuestBaseAction")
+
+--对外暴露行为类型(表现层枚举定义在XQuestBaseAction上，经容器转发给View层使用)
+XQuestActionContainer.ActionType = XQuestBaseAction.ActionType
+
 local State = {
     Ready = 1,
     Running = 2,
@@ -13,10 +18,11 @@ local State = {
 function XQuestActionContainer:Ctor(finishCb)
     self._Pool = {}
     self._RunningQueue = {}
+    local ActionType = XQuestBaseAction.ActionType
     self._ActionType2Cls = {
-        [XMVCA.XBigWorldQuest.ActionType.PlayAnimation] = require("XUi/XUiBigWorld/XHud/Action/XQuestPlayAnimationAction"),
-        [XMVCA.XBigWorldQuest.ActionType.Timer] = require("XUi/XUiBigWorld/XHud/Action/XQuestTimerAction"),
-        [XMVCA.XBigWorldQuest.ActionType.Func] = require("XUi/XUiBigWorld/XHud/Action/XQuestFuncAction"),
+        [ActionType.PlayAnimation] = require("XUi/XUiBigWorld/XHud/Action/XQuestPlayAnimationAction"),
+        [ActionType.Timer] = require("XUi/XUiBigWorld/XHud/Action/XQuestTimerAction"),
+        [ActionType.Func] = require("XUi/XUiBigWorld/XHud/Action/XQuestFuncAction"),
     }
     self._FinishCb = finishCb
     self:UpdateState(State.Ready)
@@ -112,13 +118,16 @@ end
 function XQuestActionContainer:Clear()
     for i = #self._RunningQueue, 1, -1 do
         local action = self._RunningQueue[i]
-        action:OnDestroy()
-        
-        self:RecycleAction(action)
+        action:Abort()
         table.remove(self._RunningQueue, i)
     end
+    --正在执行的行为同样中止回收(此前遗漏：Clear期间运行中的动画/定时器不回收，
+    --定时器继续跑且对象泄漏；Abort置完成态后迟到的异步回调会被IsFinished挡住)
+    if self._RunningAction then
+        self._RunningAction:Abort()
+        self._RunningAction = nil
+    end
     self:UpdateState(State.Ready)
-    self._RunningAction = nil
 end
 
 --- 回收Action

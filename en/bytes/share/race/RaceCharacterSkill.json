@@ -2,7 +2,7 @@
     {
         "Id": 1,
         "Name": "Emergency Cooling",
-        "Desc": "During the first half of the race, each time you collect a Red Orb, there is a chance to gain a small speed boost.",
+        "Desc": "During the first half of the race, gains a moderate speed boost upon collecting a Red Orb.",
         "Condition": 5,
         "Probability": 1000
     },
@@ -10,7 +10,7 @@
         "Id": 2,
         "Name": "Hyperspace Lag",
         "UltraShout": "Your speed is under my control!",
-        "Desc": "Significantly slows down all other characters.",
+        "Desc": "Significantly slows down opponents.",
         "SignalBallCosts": [
             3
         ],
@@ -19,7 +19,7 @@
     {
         "Id": 3,
         "Name": "Lulu Chef",
-        "Desc": "When gaining a Signal Orb, there is a chance to invite one random character ahead to a \"meal\" to slow them down.",
+        "Desc": "When gaining a Signal Orb, there is a chance to invite one random opponent ahead to a \"meal\" to slow them down.",
         "Condition": 6,
         "Probability": 500
     },
@@ -62,7 +62,7 @@
         "Id": 8,
         "Name": "Final Prayer",
         "UltraShout": "Hearken now... to the dirge of the engine!",
-        "Desc": "While in Dark Form, slows all other characters when triggered; while in Light Form, gains a speed boost instead.",
+        "Desc": "While in Dark Form, slows all opposing characters when triggered; while in Light Form, gains a speed boost instead.",
         "SignalBallCosts": [
             "",
             "",
@@ -73,7 +73,7 @@
     {
         "Id": 9,
         "Name": "Nanami Percent",
-        "Desc": "70% chance to gain 1 additional Signal Orb when gaining a Signal Orb.",
+        "Desc": "High chance to gain 1 additional Signal Orb when gaining a Signal Orb.",
         "Condition": 6,
         "Probability": 700
     },
@@ -81,7 +81,7 @@
         "Id": 10,
         "Name": "Let's Go!",
         "UltraShout": "Nanami charge! Let's roll!",
-        "Desc": "Gain a major speed boost, with a 70% chance to extend its duration by 2 seconds.",
+        "Desc": "Gains a large speed boost, with a high chance to extend its duration.",
         "SignalBallCosts": [
             "",
             2
@@ -119,7 +119,7 @@
         "Id": 14,
         "Name": "Center Stage",
         "UltraShout": "Spotlight, right here!",
-        "Desc": "Gain a major speed boost. Other characters gain a minor speed boost.",
+        "Desc": "Gains a large speed boost. All teammates gain a small speed boost.",
         "SignalBallCosts": [
             1,
             1
@@ -188,7 +188,7 @@
         "Id": 22,
         "Name": "Change of Plans!",
         "UltraShout": "Time for the backup plan.",
-        "Desc": "Removes all debuffs from all characters while granting yourself a large speed boost.",
+        "Desc": "Removes all debuffs from all allied characters while gaining a large speed boost.",
         "SignalBallCosts": [
             "",
             2
@@ -198,7 +198,7 @@
     {
         "Id": 23,
         "Name": "It's Mine!",
-        "Desc": "During the first half of the race, upon entering a curve, steals one random Signal Orb from a random character.",
+        "Desc": "During the first half of the race, upon entering a curve, steals one random Signal Orb from a random opponent ahead.",
         "Condition": 21,
         "Probability": 1000
     },
@@ -206,7 +206,7 @@
         "Id": 24,
         "Name": "Evernight Flame",
         "UltraShout": "The flames shall reveal the empty finish line I leave behind!",
-        "Desc": "Casts Evernight Flame, reducing the speed and acceleration of all other characters.",
+        "Desc": "Casts Evernight Flame, reducing the speed and acceleration of all opponents.",
         "SignalBallCosts": [
             2
         ],
@@ -223,7 +223,7 @@
         "Id": 26,
         "Name": "Ascension Calculation",
         "UltraShout": "This is the power of the Ascension-Network!",
-        "Desc": "Slows all characters ranked above you.",
+        "Desc": "Slows all higher-ranked opponents.",
         "SignalBallCosts": [
             2
         ],
@@ -240,7 +240,7 @@
         "Id": 28,
         "Name": "I'm here to help!",
         "UltraShout": "Can you keep up with my speed?",
-        "Desc": "Grants a speed boost and debuff immunity to yourself and one random racer ranked below you.",
+        "Desc": "Grants a speed boost and debuff immunity to both Rosetta and one random teammate ranked below her.",
         "SignalBallCosts": [
             "",
             1,
@@ -260,7 +260,7 @@
         "Id": 30,
         "Name": "Will of Kowloong",
         "UltraShout": "Face the combined will... of Kowloong!",
-        "Desc": "All characters gain a small speed boost, while you gain an additional large speed boost.",
+        "Desc": "All allies gain a small speed boost, while gaining an additional large speed boost.",
         "SignalBallCosts": [
             1,
             1
@@ -278,7 +278,7 @@
         "Id": 32,
         "Name": "Morning Grumpiness",
         "UltraShout": "Do not disturb my dreams!",
-        "Desc": "Locks onto 6 random targets ahead and launches an attack.",
+        "Desc": "Locks onto 6 random opponents ahead and launches an attack.",
         "SignalBallCosts": [
             "",
             "",
@@ -299,7 +299,7 @@
         "Id": 34,
         "Name": "Concerto",
         "UltraShout": "Come, let us perform this piece together.",
-        "Desc": "Gains a speed boost and has a chance to slow down 3 random characters ahead.",
+        "Desc": "Gains a speed boost and has a chance to slow down 3 random opponents ahead.",
         "SignalBallCosts": [
             1,
             "",
@@ -318,7 +318,7 @@
         "Id": 36,
         "Name": "Pursuer",
         "UltraShout": "Scents of my prey!",
-        "Desc": "Marks 3 random targets and steals their speed for a duration.",
+        "Desc": "Marks 3 random opponents ahead and steals their speed for a duration.",
         "SignalBallCosts": [
             2
         ],
@@ -372,7 +372,7 @@
         "Id": 42,
         "Name": "Siren Song",
         "UltraShout": "Sink to the bottom of this sea.",
-        "Desc": "Inflicts deceleration on a random number of other characters.",
+        "Desc": "Slows down a random number of opponents.",
         "SignalBallCosts": [
             "",
             1,
@@ -383,7 +383,7 @@
     {
         "Id": 43,
         "Name": "Wish-Mael",
-        "Desc": "When entering the second half of the race, grants yourself and the character in last place a brief large speed boost.",
+        "Desc": "When entering the second half of the race, grants Ishmael and the lowest-ranked racer on her team a brief large speed boost.",
         "Condition": 2,
         "Probability": 1000
     },
@@ -391,7 +391,7 @@
         "Id": 44,
         "Name": "Chaotic Dimension",
         "UltraShout": "Would you like to see something beyond the dimensions?",
-        "Desc": "Summons a strike from higher-dimensional energy, attacking a random number of other characters.",
+        "Desc": "Summons a strike from a higher dimension, attacking a random number of opponents.",
         "SignalBallCosts": [
             1,
             1
@@ -411,7 +411,7 @@
         "Id": 46,
         "Name": "Loaded Die",
         "UltraShout": "Guess your card.",
-        "Desc": "All characters, including Lilith, gain one random Signal Orb and immediately trigger its effect (will not trigger skill effects).",
+        "Desc": "All allied characters, including Lilith, gain one random Signal Orb and immediately trigger its effect (will not trigger skill effects).",
         "SignalBallCosts": [
             1,
             "",
@@ -430,9 +430,109 @@
         "Id": 48,
         "Name": "True Dragon Stance",
         "UltraShout": "Speed keeps me alive!",
-        "Desc": "\"1Enters Dragoon Mode. Can only trigger once per race. Afterward, gains a short-duration shield every set distance traveled.\"",
+        "Desc": "Enters Dragoon Mode. Can only trigger once per race. Afterward, gains a short-duration shield every set distance traveled.",
         "SignalBallCosts": [
             2
+        ],
+        "Times": 1,
+        "Probability": 1000
+    },
+    {
+        "Id": 49,
+        "Name": "Follow My Lead",
+        "Desc": "When overtaken in the first half of the race, gains 1 Signal Orb. When overtaken in the second half of the race, gains a small speed boost.",
+        "Condition": 80,
+        "Probability": 1000
+    },
+    {
+        "Id": 50,
+        "Name": "Predetermined Ending",
+        "UltraShout": "This is as far as you go.",
+        "Desc": "Slows opposing racers ahead and grants Nirvatia and teammates behind a moderate speed boost.",
+        "SignalBallCosts": [
+            "",
+            "",
+            2
+        ],
+        "Probability": 1000
+    },
+    {
+        "Id": 51,
+        "Name": "Friendly Greeting",
+        "Desc": "When affected by a debuff, gains 1 Signal Orb.",
+        "Condition": 49,
+        "Probability": 600
+    },
+    {
+        "Id": 52,
+        "Name": "Skilled Negotiator",
+        "UltraShout": "At your service.",
+        "Desc": "Moderately slows one opposing racer ahead of Helentine and one behind, while giving her a moderate speed boost.",
+        "SignalBallCosts": [
+            "",
+            2
+        ],
+        "Probability": 1000
+    },
+    {
+        "Id": 53,
+        "Name": "After-School Tutoring",
+        "Desc": "Each Signal Orb gained has a chance to grant a random teammate 1 random Signal Orb.",
+        "Condition": 6,
+        "Probability": 400
+    },
+    {
+        "Id": 54,
+        "Name": "Full Team Supply",
+        "UltraShout": "Stay with me! Don't fall behind!",
+        "Desc": "Gives every racer team 2 random Signal Orbs. Adelyde and 1 random teammate gain a speed boost and become immune to debuffs.",
+        "SignalBallCosts": "{0: 3}",
+        "Probability": 1000
+    },
+    {
+        "Id": 55,
+        "Name": "Carefree",
+        "Desc": "Throughout the race, there's a chance to gain a small speed boost or suffer a small slowdown.",
+        "Condition": 85,
+        "Probability": 300
+    },
+    {
+        "Id": 56,
+        "Name": "Mystery Box Party",
+        "UltraShout": "Come Play!",
+        "Desc": "Grants Leia and 2 other random characters one of the following: a large speed boost, a small speed boost, or a moderate slowdown.",
+        "SignalBallCosts": "{0: 2}",
+        "Probability": 1000
+    },
+    {
+        "Id": 57,
+        "Name": "Doom Ward",
+        "Desc": "Protects one teammate ahead and one behind throughout the race, making them immune to debuffs.",
+        "Condition": 85,
+        "Probability": 700
+    },
+    {
+        "Id": 58,
+        "Name": "Defiant Echoes",
+        "UltraShout": "I'm just a little behind. I'll catch up soon.",
+        "Desc": "Moderately reduces Chaos' speed and grants all teammates temporary immunity to debuffs. When the immunity ends, Chaos gains a large speed boost.",
+        "SignalBallCosts": "{0: 4}",
+        "Probability": 1000
+    },
+    {
+        "Id": 59,
+        "Name": "The Chosen Bear",
+        "Desc": "Each ball received has a moderate chance to grant 1 extra ball and a moderate chance to grant a small speed boost.",
+        "Condition": 6,
+        "Probability": 500
+    },
+    {
+        "Id": 60,
+        "Name": "Cheat Mode",
+        "UltraShout": "This one's in the bag!",
+        "Desc": "Gains a large speed boost once per race. If outside the top 3, gains a mega speed boost instead.",
+        "SignalBallCosts": [
+            3
         ],
         "Times": 1,
         "Probability": 1000
@@ -519,6 +619,30 @@
         "Id": 1012,
         "Name": "Veronica Signature Move Shield",
         "Condition": 75,
+        "Probability": 1000
+    },
+    {
+        "Id": 1013,
+        "Name": "Gains a small speed boost when overtaken in the second half.",
+        "Condition": 24,
+        "Probability": 1000
+    },
+    {
+        "Id": 1015,
+        "Name": "Teddy gains a small speed boost upon receiving a ball.",
+        "Condition": 6,
+        "Probability": 500
+    },
+    {
+        "Id": 1016,
+        "Name": "Teddy Signature Mega Boost",
+        "Condition": 90,
+        "Probability": 1000
+    },
+    {
+        "Id": 1017,
+        "Name": "Teddy Signature Major Boost",
+        "Condition": 91,
         "Probability": 1000
     },
     {

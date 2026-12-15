@@ -33,9 +33,7 @@ end
 function XBWMessageEntity:IsQuestFinish()
     if self:IsQuest() then
         local questId = self._Model:GetBigWorldMessageQuestIdById(self:GetMessageId())
-        local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
-
-        return questData and questData:IsFinish() or false
+        return XMVCA.XBigWorldQuest:CheckQuestFinish(questId)
     end
 
     return false

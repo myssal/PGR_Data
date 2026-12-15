@@ -4,10 +4,6 @@ local XBWCommanderDIYTypeEntity = require("XModule/XBigWorldCommanderDIY/XEntity
 ---@field private _Model XBigWorldCommanderDIYModel
 local XBigWorldCommanderDIYControl = XClass(XEntityControl, "XBigWorldCommanderDIYControl")
 
-local Protocol = {
-    BigWorldCommanderFashionUpdateRequest = "BigWorldCommanderFashionUpdateRequest"
-}
-
 function XBigWorldCommanderDIYControl:OnInit()
     -- 初始化内部变量
     ---@type XBWCommanderDIYTypeEntity[]
@@ -450,7 +446,7 @@ end
 -- region Other
 
 function XBigWorldCommanderDIYControl:GetCameraMoveRange()
-    return XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetFloat("DIYCameraMoveRange")
+    return CS.XGame.ClientConfig:GetFloat("DIYCameraMoveRange")
 end
 
 function XBigWorldCommanderDIYControl:ResetCommanderFashion()
@@ -706,33 +702,13 @@ end
 function XBigWorldCommanderDIYControl:GetDIYInfo()
     local info = {}
     local wearDataMap = self._Model:GetWearDataMap(self._CurrentModifiedIndex)
-    local suitData = wearDataMap[XEnumConst.PlayerFashion.PartType.Suit]
     for typeId, wearData in pairs(wearDataMap) do
         if wearData:IsWaeredPart() then
             info[typeId] = wearData:ToData()
         end
     end
 
-    if suitData and suitData:IsWaeredPart() then
-        local partId = suitData:GetPartId()
-        local incompatibleTypes = self._Model:GetIncompatibleTypeMap(partId)
-        local partIds = self._Model:GetDlcPlayerFashionPartPartsById(partId)
-
-        for typeId in pairs(incompatibleTypes) do
-            info[typeId] = nil
-        end
-        for _, suitPartId in pairs(partIds) do
-            local typeId = self._Model:GetDlcPlayerFashionPartTypeIdById(suitPartId)
-            local wearData = wearDataMap[typeId]
-            if wearData:GetPartId() == suitPartId then
-                info[typeId] = nil
-            end
-        end
-
-        info[suitData:GetTypeId()] = suitData:ToData()
-    end
-
-    return info
+    return self._Model:FilterFashionListBySuit(info)
 end
 
 function XBigWorldCommanderDIYControl:RecordPart(partId)
@@ -750,28 +726,12 @@ end
 -- region Protocol
 
 function XBigWorldCommanderDIYControl:RequestUpdate(outfitType, gender, fashionList, callback)
-    -- 发包前先校验拥有性，避免把未拥有部件发出去再被服务端 HasOwnPart 打回
-    if not self._Model:IsFashionListAllOwned(fashionList) then
-        -- XUiManager.TipCode(XCode.DlcFashionPartIdNotOwn)
-        return
-    end
-    XMessagePack.MarkAsTable(fashionList)
-    XNetwork.Call(Protocol.BigWorldCommanderFashionUpdateRequest, {
-        OutfitType = outfitType,
-        Gender = gender,
-        CommanderFashionList = fashionList
-    }, function(res)
-        if res.Code ~= XCode.Success then
-            XUiManager.TipCode(res.Code)
-        else
-            self._Model:DoSetCommanderFashionOutfitsData(fashionList, outfitType)
-            self._Model:SetCurrentOutfitType(outfitType)
+    self:GetAgency():RequestUpdate(outfitType, gender, fashionList, function(isSuccess)
+        if isSuccess then
             self:TemporaryFashionInfo(outfitType)
-            self:SetInitDiy(true)
-            XEventManager.DispatchEvent(XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_COMMANDER_DIY_MODEL_UPDATE)
-            if callback then
-                callback(res.Code == XCode.Success)
-            end
+        end
+        if callback then
+            callback(isSuccess)
         end
     end)
 end

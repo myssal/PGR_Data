@@ -771,6 +771,14 @@
         "Desc": "Own Omniframe Leia: Fortunaster"
     },
     {
+        "Id": 387,
+        "Type": 10102,
+        "Params": [
+            1441003
+        ],
+        "Desc": "拥有角色卡俄斯"
+    },
+    {
         "Id": 401,
         "Type": 11105,
         "Params": [
@@ -6879,6 +6887,14 @@
         "Desc": "Lucia: Pyroath reaches Lv.80"
     },
     {
+        "Id": 7342,
+        "Type": 13103,
+        "Params": [
+            80
+        ],
+        "Desc": "Ishmael: Parhelion reaches Lv.80"
+    },
+    {
         "Id": 18108001,
         "Type": 18108,
         "Params": [
@@ -9416,6 +9432,15 @@
             4
         ],
         "Desc": "Awaken Fortunaster's Ultima Rank"
+    },
+    {
+        "Id": 60486,
+        "Type": 11102,
+        "Params": [
+            1441003,
+            4
+        ],
+        "Desc": "Awaken Chaos' Ultima Rank"
     },
     {
         "Id": 60600,
@@ -12105,15 +12130,20 @@
     {
         "Id": 770308,
         "Type": 17438,
-        "Params": [
-            1
-        ],
-        "Desc": "Thunderbolt Manual completed"
+        "Desc": "Free portion of the Thunderbolt Manual not complete."
     },
     {
         "Id": 770309,
-        "Formula": "770303&770304&770308",
+        "Formula": "770310&770308",
         "Desc": "Conditions to unlock the entry displayed in the top left corner of the Thunderbolt Manual main interface."
+    },
+    {
+        "Id": 770310,
+        "Type": 10105,
+        "Params": [
+            10010003
+        ],
+        "Desc": "Complete Normal Story 0-3 to unlock"
     },
     {
         "Id": 770400,
@@ -12337,6 +12367,14 @@
         "Id": 770431,
         "Formula": "770430&770400",
         "Desc": "Unlocks at Commandant Lv.15 and after clearing Main Story 1-12"
+    },
+    {
+        "Id": 770432,
+        "Type": 17439,
+        "Params": [
+            1
+        ],
+        "Desc": "疾雷手册全完成"
     },
     {
         "Id": 770500,
@@ -12965,6 +13003,14 @@
         "Desc": "Requires unlocking the scene [Neon Flash]"
     },
     {
+        "Id": 775910,
+        "Type": 11117,
+        "Params": [
+            14000018
+        ],
+        "Desc": "需要解锁场景【一剑祇心】"
+    },
+    {
         "Id": 14000001,
         "Type": 11117,
         "Params": [
@@ -13026,7 +13072,7 @@
         "Params": [
             14000001
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776002,
@@ -13034,7 +13080,7 @@
         "Params": [
             14000002
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776003,
@@ -13042,7 +13088,7 @@
         "Params": [
             14000003
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776004,
@@ -13050,7 +13096,7 @@
         "Params": [
             14000004
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776005,
@@ -13058,7 +13104,7 @@
         "Params": [
             14000005
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776006,
@@ -13066,7 +13112,7 @@
         "Params": [
             14000006
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776007,
@@ -13074,7 +13120,7 @@
         "Params": [
             14000007
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 776008,
@@ -13082,7 +13128,7 @@
         "Params": [
             14000008
         ],
-        "Desc": "Scene owned"
+        "Desc": "Owned"
     },
     {
         "Id": 850000,
@@ -13653,6 +13699,27 @@
         "Id": 853030,
         "Formula": "853028|853029",
         "Desc": "Placeholder_生命树档案解锁莱亚·祈星使用"
+    },
+    {
+        "Id": 853031,
+        "Type": 10105,
+        "Params": [
+            10450101
+        ],
+        "Desc": "Placeholder_通关主线普通剧情后解锁"
+    },
+    {
+        "Id": 853032,
+        "Type": 10102,
+        "Params": [
+            1441003
+        ],
+        "Desc": "Placeholder_解锁成员卡俄斯"
+    },
+    {
+        "Id": 853033,
+        "Formula": "853031|853032",
+        "Desc": "Placeholder_生命树档案解锁卡俄斯使用"
     },
     {
         "Id": 10010100,
@@ -23433,6 +23500,14 @@
         "Desc": "Coating owned"
     },
     {
+        "Id": 6006106,
+        "Type": 11105,
+        "Params": [
+            6006106
+        ],
+        "Desc": "Coating owned"
+    },
+    {
         "Id": 6004806,
         "Type": 11105,
         "Params": [
@@ -23445,6 +23520,14 @@
         "Type": 11105,
         "Params": [
             6006204
+        ],
+        "Desc": "Coating owned"
+    },
+    {
+        "Id": 6006206,
+        "Type": 11105,
+        "Params": [
+            6006206
         ],
         "Desc": "Coating owned"
     },
@@ -23477,6 +23560,14 @@
         "Type": 11105,
         "Params": [
             6006604
+        ],
+        "Desc": "Coating owned"
+    },
+    {
+        "Id": 6006704,
+        "Type": 11105,
+        "Params": [
+            6006704
         ],
         "Desc": "Coating owned"
     },
@@ -23554,6 +23645,21 @@
         "Id": 7004516,
         "Formula": "770400&6004607",
         "Desc": "You do not own this Coating and have cleared 1-12."
+    },
+    {
+        "Id": 7004517,
+        "Formula": "770400&6006704",
+        "Desc": "You do not own this Coating and have cleared 1-12."
+    },
+    {
+        "Id": 7004518,
+        "Formula": "770400&6006206",
+        "Desc": "You do not own this Coating and have cleared 1-12."
+    },
+    {
+        "Id": 7004519,
+        "Formula": "770401&770402&6006106",
+        "Desc": "You do not own this Coating, have reached Lv.40, and have cleared 1-8."
     },
     {
         "Id": 30499,
@@ -25786,6 +25892,40 @@
             6005605
         ],
         "Desc": "Requires using Coating <color=#C14F38>Fluttering Ballet</color> and downloading the corresponding Coating resources"
+    },
+    {
+        "Id": 812111,
+        "Type": 13119,
+        "Params": [
+            6006106
+        ],
+        "Desc": "Requires using Coating <color=#C14F38>The Sword's Reflection</color> and downloading the corresponding Coating resources"
+    },
+    {
+        "Id": 812112,
+        "Type": 11101,
+        "Params": [
+            1207,
+            1
+        ],
+        "Desc": "Unlocks from owning \"Fortune's Cast\""
+    },
+    {
+        "Id": 812113,
+        "Type": 13120,
+        "Params": [
+            6006106,
+            14000018
+        ],
+        "Desc": "Requires using Coating <color=#C14F38>The Sword's Reflection</color> and the scene <color=#C14F38>The Sword Within</color> at the same time and downloading the corresponding Coating resources"
+    },
+    {
+        "Id": 812114,
+        "Type": 11104,
+        "Params": [
+            6006106
+        ],
+        "Desc": "Unlocks from owning \"The Sword's Reflection\""
     },
     {
         "Id": 841001,
@@ -31070,6 +31210,87 @@
             4
         ],
         "Desc": "Obtain 4"
+    },
+    {
+        "Id": 990434,
+        "Type": 15103,
+        "Params": [
+            13019746,
+            2
+        ],
+        "Desc": "Obtain 2"
+    },
+    {
+        "Id": 990435,
+        "Type": 15103,
+        "Params": [
+            13019746,
+            3
+        ],
+        "Desc": "Obtain 3"
+    },
+    {
+        "Id": 990436,
+        "Type": 15103,
+        "Params": [
+            13019746,
+            4
+        ],
+        "Desc": "Obtain 4"
+    },
+    {
+        "Id": 990440,
+        "Type": 15103,
+        "Params": [
+            13019748,
+            2
+        ],
+        "Desc": "Obtain 2"
+    },
+    {
+        "Id": 990441,
+        "Type": 15103,
+        "Params": [
+            13019748,
+            3
+        ],
+        "Desc": "Obtain 3"
+    },
+    {
+        "Id": 990442,
+        "Type": 15103,
+        "Params": [
+            13019748,
+            4
+        ],
+        "Desc": "Obtain 4"
+    },
+    {
+        "Id": 990443,
+        "Type": 15103,
+        "Params": [
+            13019749,
+            2
+        ],
+        "Desc": "Obtain 2"
+    },
+    {
+        "Id": 990444,
+        "Type": 15103,
+        "Params": [
+            13019749,
+            3
+        ],
+        "Desc": "Obtain 3"
+    },
+    {
+        "Id": 990445,
+        "Type": 15103,
+        "Params": [
+            13019749,
+            5
+        ],
+        "Desc": "Obtain 5"
     },
     {
         "Id": 84100101,
@@ -40028,6 +40249,254 @@
         "Desc": "Unlocks after clearing Main Story (Normal) 44-30"
     },
     {
+        "Id": 84103535,
+        "Type": 10105,
+        "Params": [
+            10450101
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-1"
+    },
+    {
+        "Id": 84103536,
+        "Type": 10105,
+        "Params": [
+            10450102
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-2"
+    },
+    {
+        "Id": 84103537,
+        "Type": 10105,
+        "Params": [
+            10450103
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-3"
+    },
+    {
+        "Id": 84103538,
+        "Type": 10105,
+        "Params": [
+            10450104
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-4"
+    },
+    {
+        "Id": 84103539,
+        "Type": 10105,
+        "Params": [
+            10450105
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-5"
+    },
+    {
+        "Id": 84103540,
+        "Type": 10105,
+        "Params": [
+            10450106
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-6"
+    },
+    {
+        "Id": 84103541,
+        "Type": 10105,
+        "Params": [
+            10450107
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-7"
+    },
+    {
+        "Id": 84103542,
+        "Type": 10105,
+        "Params": [
+            10450108
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-8"
+    },
+    {
+        "Id": 84103543,
+        "Type": 10105,
+        "Params": [
+            10450109
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-9"
+    },
+    {
+        "Id": 84103544,
+        "Type": 10105,
+        "Params": [
+            10450110
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-10"
+    },
+    {
+        "Id": 84103545,
+        "Type": 10105,
+        "Params": [
+            10450111
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-11"
+    },
+    {
+        "Id": 84103546,
+        "Type": 10105,
+        "Params": [
+            10450112
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-12"
+    },
+    {
+        "Id": 84103547,
+        "Type": 10105,
+        "Params": [
+            10450113
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-13"
+    },
+    {
+        "Id": 84103548,
+        "Type": 10105,
+        "Params": [
+            10450114
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-14"
+    },
+    {
+        "Id": 84103549,
+        "Type": 10105,
+        "Params": [
+            10450115
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-15"
+    },
+    {
+        "Id": 84103550,
+        "Type": 10105,
+        "Params": [
+            10450116
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-16"
+    },
+    {
+        "Id": 84103551,
+        "Type": 10105,
+        "Params": [
+            10450117
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-17"
+    },
+    {
+        "Id": 84103552,
+        "Type": 10105,
+        "Params": [
+            10450118
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-18"
+    },
+    {
+        "Id": 84103553,
+        "Type": 10105,
+        "Params": [
+            10450119
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-19"
+    },
+    {
+        "Id": 84103554,
+        "Type": 10105,
+        "Params": [
+            10450120
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-20"
+    },
+    {
+        "Id": 84103555,
+        "Type": 10105,
+        "Params": [
+            10450121
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-21"
+    },
+    {
+        "Id": 84103556,
+        "Type": 10105,
+        "Params": [
+            10450122
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-22"
+    },
+    {
+        "Id": 84103557,
+        "Type": 10105,
+        "Params": [
+            10450123
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-23"
+    },
+    {
+        "Id": 84103558,
+        "Type": 10105,
+        "Params": [
+            10450124
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-24"
+    },
+    {
+        "Id": 84103559,
+        "Type": 10105,
+        "Params": [
+            10450125
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-25"
+    },
+    {
+        "Id": 84103560,
+        "Type": 10105,
+        "Params": [
+            10450126
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-26"
+    },
+    {
+        "Id": 84103561,
+        "Type": 10105,
+        "Params": [
+            10450127
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-27"
+    },
+    {
+        "Id": 84103562,
+        "Type": 10105,
+        "Params": [
+            10450128
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-28"
+    },
+    {
+        "Id": 84103563,
+        "Type": 10105,
+        "Params": [
+            10450129
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-29"
+    },
+    {
+        "Id": 84103564,
+        "Type": 10105,
+        "Params": [
+            10450130
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-30"
+    },
+    {
+        "Id": 84103565,
+        "Type": 10105,
+        "Params": [
+            10450131
+        ],
+        "Desc": "Unlocks after clearing Main Story (Normal) 45-31"
+    },
+    {
         "Id": 84200101,
         "Type": 10105,
         "Params": [
@@ -42818,6 +43287,30 @@
             6004607
         ],
         "Desc": "Unlocks from owning the Coating \"Cradled Moonfrost\""
+    },
+    {
+        "Id": 84330042,
+        "Type": 11104,
+        "Params": [
+            6006106
+        ],
+        "Desc": "Unlocks from owning \"The Sword's Reflection\""
+    },
+    {
+        "Id": 84330043,
+        "Type": 11104,
+        "Params": [
+            6006704
+        ],
+        "Desc": "Unlocks from owning \"Odyssey of All Beings\""
+    },
+    {
+        "Id": 84330044,
+        "Type": 11104,
+        "Params": [
+            6006206
+        ],
+        "Desc": "Unlocks from owning \"Hardcore Service\""
     },
     {
         "Id": 84400101,
@@ -52239,6 +52732,62 @@
         "Desc": "Unlocks after clearing [Endeavorer's Charm - Night and...]"
     },
     {
+        "Id": 84602907,
+        "Type": 10105,
+        "Params": [
+            30130701
+        ],
+        "Desc": "Unlocks after clearing [The Sword Within - Origin]"
+    },
+    {
+        "Id": 84602908,
+        "Type": 10105,
+        "Params": [
+            30130702
+        ],
+        "Desc": "Unlocks after clearing [The Sword Within - Changwu]"
+    },
+    {
+        "Id": 84602909,
+        "Type": 10105,
+        "Params": [
+            30130703
+        ],
+        "Desc": "Unlocks after clearing [The Sword Within - Choice]"
+    },
+    {
+        "Id": 84602910,
+        "Type": 10105,
+        "Params": [
+            30130704
+        ],
+        "Desc": "Unlocks after clearing [The Sword Within - Inwardness]"
+    },
+    {
+        "Id": 84602911,
+        "Type": 10105,
+        "Params": [
+            30130705
+        ],
+        "Desc": "Unlocks after clearing [The Sword Within - Sharpness]"
+    },
+    {
+        "Id": 84602912,
+        "Type": 10105,
+        "Params": [
+            30130706
+        ],
+        "Desc": "Unlocks after clearing [The Sword Within - Closure]"
+    },
+    {
+        "Id": 84602913,
+        "Type": 10105,
+        "Params": [
+            13021706
+        ],
+        "Desc": "Unlocks after clearing [Dream Ferrier's Wish - Wish]"
+    },
+    {
         "Id": 84700101,
         "Type": 15104,
         "Params": [
@@ -53435,6 +53984,14 @@
         "Type": 11113,
         "Params": [
             12700001
+        ],
+        "Desc": "Coating owned"
+    },
+    {
+        "Id": 12710001,
+        "Type": 11113,
+        "Params": [
+            12710001
         ],
         "Desc": "Coating owned"
     },
@@ -57466,6 +58023,34 @@
         "Desc": "Total skill level of any Vulpecula reaches Lv.10"
     },
     {
+        "Id": 1000131,
+        "Type": 10136,
+        "Params": [
+            16450000,
+            0,
+            10
+        ],
+        "Desc": "Have any Tyammat reach Lv.10 (no Overclock)"
+    },
+    {
+        "Id": 1000132,
+        "Type": 10137,
+        "Params": [
+            16450000,
+            4
+        ],
+        "Desc": "Have any Tyammat reach SS-Rank"
+    },
+    {
+        "Id": 1000133,
+        "Type": 10138,
+        "Params": [
+            16450000,
+            10
+        ],
+        "Desc": "Total skill level of any Tyammat reaches Lv.10"
+    },
+    {
         "Id": 1001001,
         "Type": 10142,
         "Params": [
@@ -57800,6 +58385,14 @@
             16440000
         ],
         "Desc": "Unlock Vulpecula"
+    },
+    {
+        "Id": 1001043,
+        "Type": 10142,
+        "Params": [
+            16450000
+        ],
+        "Desc": "Unlock Tyammat"
     },
     {
         "Id": 1002001,
@@ -58152,6 +58745,14 @@
             16440000
         ],
         "Desc": "Combine CUB \"Vulpecula\" to unlock"
+    },
+    {
+        "Id": 1002154,
+        "Type": 10142,
+        "Params": [
+            16450000
+        ],
+        "Desc": "Combine CUB \"Tyammat\" to unlock"
     },
     {
         "Id": 94031,
@@ -64500,6 +65101,231 @@
         "Desc": "Clear Stage 14 to unlock"
     },
     {
+        "Id": 1006976,
+        "Type": 10210,
+        "Params": [
+            30165495,
+            6000
+        ],
+        "Desc": "Clear Stage 1 to unlock"
+    },
+    {
+        "Id": 1006977,
+        "Type": 10210,
+        "Params": [
+            30165496,
+            6000
+        ],
+        "Desc": "Clear Stage 2 to unlock"
+    },
+    {
+        "Id": 1006978,
+        "Type": 10210,
+        "Params": [
+            30165497,
+            6000
+        ],
+        "Desc": "Clear Stage 3 to unlock"
+    },
+    {
+        "Id": 1006979,
+        "Type": 10210,
+        "Params": [
+            30165498,
+            6000
+        ],
+        "Desc": "Clear Stage 4 to unlock"
+    },
+    {
+        "Id": 1006980,
+        "Type": 10210,
+        "Params": [
+            30165499,
+            6000
+        ],
+        "Desc": "Clear Stage 5 to unlock"
+    },
+    {
+        "Id": 1006981,
+        "Type": 10210,
+        "Params": [
+            30165500,
+            6000
+        ],
+        "Desc": "Clear Stage 6 to unlock"
+    },
+    {
+        "Id": 1006982,
+        "Type": 10210,
+        "Params": [
+            30165501,
+            6000
+        ],
+        "Desc": "Clear Stage 7 to unlock"
+    },
+    {
+        "Id": 1006983,
+        "Type": 10210,
+        "Params": [
+            30165502,
+            6000
+        ],
+        "Desc": "Clear Stage 8 to unlock"
+    },
+    {
+        "Id": 1006984,
+        "Type": 10210,
+        "Params": [
+            30165503,
+            6000
+        ],
+        "Desc": "Clear Stage 9 to unlock"
+    },
+    {
+        "Id": 1006985,
+        "Type": 10210,
+        "Params": [
+            30165504,
+            6000
+        ],
+        "Desc": "Clear Stage 10 to unlock"
+    },
+    {
+        "Id": 1006986,
+        "Type": 10210,
+        "Params": [
+            30165505,
+            6000
+        ],
+        "Desc": "Clear Stage 11 to unlock"
+    },
+    {
+        "Id": 1006987,
+        "Type": 10210,
+        "Params": [
+            30165506,
+            6000
+        ],
+        "Desc": "Clear Stage 12 to unlock"
+    },
+    {
+        "Id": 1006988,
+        "Type": 10210,
+        "Params": [
+            30165507,
+            120
+        ],
+        "Desc": "Clear Stage 13 within 120s to unlock"
+    },
+    {
+        "Id": 1006989,
+        "Type": 10210,
+        "Params": [
+            30165508,
+            6000
+        ],
+        "Desc": "Clear Stage 14 to unlock"
+    },
+    {
+        "Id": 1006990,
+        "Type": 10210,
+        "Params": [
+            30165510,
+            6000
+        ],
+        "Desc": "Clear Stage 1 to unlock"
+    },
+    {
+        "Id": 1006991,
+        "Type": 10210,
+        "Params": [
+            30165511,
+            6000
+        ],
+        "Desc": "Clear Stage 2 to unlock"
+    },
+    {
+        "Id": 1006992,
+        "Type": 10210,
+        "Params": [
+            30165512,
+            6000
+        ],
+        "Desc": "Clear Stage 3 to unlock"
+    },
+    {
+        "Id": 1006993,
+        "Type": 10210,
+        "Params": [
+            30165513,
+            6000
+        ],
+        "Desc": "Clear Stage 4 to unlock"
+    },
+    {
+        "Id": 1006994,
+        "Type": 10210,
+        "Params": [
+            30165514,
+            6000
+        ],
+        "Desc": "Clear Stage 5 to unlock"
+    },
+    {
+        "Id": 1006995,
+        "Type": 10210,
+        "Params": [
+            30165515,
+            6000
+        ],
+        "Desc": "Clear Stage 6 to unlock"
+    },
+    {
+        "Id": 1006996,
+        "Type": 10210,
+        "Params": [
+            30165516,
+            6000
+        ],
+        "Desc": "Clear Stage 7 to unlock"
+    },
+    {
+        "Id": 1006997,
+        "Type": 10210,
+        "Params": [
+            30165517,
+            6000
+        ],
+        "Desc": "Clear Stage 8 to unlock"
+    },
+    {
+        "Id": 1006998,
+        "Type": 10210,
+        "Params": [
+            30165518,
+            6000
+        ],
+        "Desc": "Clear Stage 9 to unlock"
+    },
+    {
+        "Id": 1006999,
+        "Type": 10210,
+        "Params": [
+            30165519,
+            6000
+        ],
+        "Desc": "Clear Stage 10 to unlock"
+    },
+    {
+        "Id": 1007000,
+        "Type": 10210,
+        "Params": [
+            30165520,
+            6000
+        ],
+        "Desc": "Clear Stage 11 to unlock"
+    },
+    {
         "Id": 1007001,
         "Type": 10105,
         "Params": [
@@ -65449,9 +66275,9 @@
         "Id": 1007125,
         "Type": 20112,
         "Params": [
-            905
+            904
         ],
-        "Desc": "下载活动视频资源包"
+        "Desc": "Download story video resources pack"
     },
     {
         "Id": 1007126,
@@ -65584,11 +66410,11 @@
     },
     {
         "Id": 1007142,
-        "Type": 10108,
+        "Type": 10101,
         "Params": [
-            10010304
+            200
         ],
-        "Desc": "The full asset download prompt will no longer appear after clearing Stage 1–12."
+        "Desc": "Hide the link to the resource download guide."
     },
     {
         "Id": 1007143,
@@ -65707,6 +66533,14 @@
             10420129
         ],
         "Desc": "Clear prerequisite Main Story [Hidden Story 43-29]"
+    },
+    {
+        "Id": 1007157,
+        "Type": 10105,
+        "Params": [
+            10430130
+        ],
+        "Desc": "Clear prerequisite Main Story [Normal Story 43-30]"
     },
     {
         "Id": 1007200,
@@ -66314,36 +67148,20 @@
         ]
     },
     {
-        "Id": 1008102,
-        "Type": 20114,
+        "Id": 1007274,
+        "Type": 10105,
         "Params": [
-            5010
+            10450111
         ],
-        "Desc": "Download story video resources pack"
+        "Desc": "Clear Main Stage 45-11"
     },
     {
-        "Id": 1008103,
-        "Type": 20114,
+        "Id": 1007275,
+        "Type": 10105,
         "Params": [
-            5011
+            10450206
         ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008104,
-        "Type": 20114,
-        "Params": [
-            5012
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008105,
-        "Type": 20114,
-        "Params": [
-            1004
-        ],
-        "Desc": "Download story video resources pack"
+        "Desc": "通关挑战关卡【45-EX-6】"
     },
     {
         "Id": 1008106,
@@ -66362,22 +67180,6 @@
         "Desc": "Download story video resources pack"
     },
     {
-        "Id": 1008108,
-        "Type": 20114,
-        "Params": [
-            5016
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008109,
-        "Type": 20114,
-        "Params": [
-            5017
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
         "Id": 1008110,
         "Type": 20114,
         "Params": [
@@ -66386,234 +67188,10 @@
         "Desc": "Download story video resources pack"
     },
     {
-        "Id": 1008111,
-        "Type": 20114,
-        "Params": [
-            1018
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008112,
-        "Type": 20114,
-        "Params": [
-            5020
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008113,
-        "Type": 20114,
-        "Params": [
-            5021
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
         "Id": 1008114,
         "Type": 20114,
         "Params": [
             1014
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008115,
-        "Type": 20114,
-        "Params": [
-            5023
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008116,
-        "Type": 20114,
-        "Params": [
-            1034
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008117,
-        "Type": 20114,
-        "Params": [
-            5025
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008118,
-        "Type": 20114,
-        "Params": [
-            5026
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008119,
-        "Type": 20114,
-        "Params": [
-            1044
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008120,
-        "Type": 20114,
-        "Params": [
-            5028
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008121,
-        "Type": 20114,
-        "Params": [
-            5029
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008122,
-        "Type": 20114,
-        "Params": [
-            5030
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008123,
-        "Type": 20114,
-        "Params": [
-            5031
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008124,
-        "Type": 20114,
-        "Params": [
-            5032
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008125,
-        "Type": 20114,
-        "Params": [
-            1025
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008126,
-        "Type": 20114,
-        "Params": [
-            5034
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008127,
-        "Type": 20114,
-        "Params": [
-            5500
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008128,
-        "Type": 20114,
-        "Params": [
-            1017
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008129,
-        "Type": 20114,
-        "Params": [
-            5502
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008130,
-        "Type": 20114,
-        "Params": [
-            5503
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008131,
-        "Type": 20114,
-        "Params": [
-            1030
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008132,
-        "Type": 20114,
-        "Params": [
-            5505
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008133,
-        "Type": 20114,
-        "Params": [
-            5506
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008134,
-        "Type": 20114,
-        "Params": [
-            5507
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008135,
-        "Type": 20114,
-        "Params": [
-            5508
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008136,
-        "Type": 20114,
-        "Params": [
-            5509
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008137,
-        "Type": 20114,
-        "Params": [
-            1073
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008138,
-        "Type": 20114,
-        "Params": [
-            1079
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008139,
-        "Type": 20114,
-        "Params": [
-            5512
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66630,30 +67208,6 @@
         "Type": 20114,
         "Params": [
             1041
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008142,
-        "Type": 20114,
-        "Params": [
-            6003
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008143,
-        "Type": 20114,
-        "Params": [
-            5014
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008144,
-        "Type": 20114,
-        "Params": [
-            6005
         ],
         "Desc": "Download story video resources pack"
     },
@@ -66682,22 +67236,6 @@
         "Desc": "Download story video resources pack"
     },
     {
-        "Id": 1008148,
-        "Type": 20114,
-        "Params": [
-            1084
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008149,
-        "Type": 20114,
-        "Params": [
-            5035
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
         "Id": 1008150,
         "Type": 20114,
         "Params": [
@@ -66715,635 +67253,30 @@
     },
     {
         "Id": 1008152,
-        "Type": 20114,
+        "Type": 10210,
         "Params": [
-            1089
+            30165521,
+            6000
         ],
-        "Desc": "Download story video resources pack"
+        "Desc": "Clear Stage 12 to unlock"
     },
     {
         "Id": 1008153,
-        "Type": 20114,
+        "Type": 10210,
         "Params": [
-            1091
+            30165522,
+            120
         ],
-        "Desc": "Download story video resources pack"
+        "Desc": "Clear Stage 13 within 120s to unlock"
     },
     {
         "Id": 1008154,
-        "Type": 20114,
+        "Type": 10210,
         "Params": [
-            1093
+            30165523,
+            6000
         ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008155,
-        "Type": 20114,
-        "Params": [
-            5039
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008156,
-        "Type": 20114,
-        "Params": [
-            5040
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008157,
-        "Type": 20114,
-        "Params": [
-            5515
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008158,
-        "Type": 20114,
-        "Params": [
-            5041
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008159,
-        "Type": 20114,
-        "Params": [
-            1099
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008160,
-        "Type": 20114,
-        "Params": [
-            5042
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008161,
-        "Type": 20114,
-        "Params": [
-            5043
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008162,
-        "Type": 20114,
-        "Params": [
-            1005
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008163,
-        "Type": 20114,
-        "Params": [
-            1006
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008164,
-        "Type": 20114,
-        "Params": [
-            1008
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008165,
-        "Type": 20114,
-        "Params": [
-            1020
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008166,
-        "Type": 20114,
-        "Params": [
-            1021
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008167,
-        "Type": 20114,
-        "Params": [
-            1024
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008168,
-        "Type": 20114,
-        "Params": [
-            1026
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008169,
-        "Type": 20114,
-        "Params": [
-            1027
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008170,
-        "Type": 20114,
-        "Params": [
-            1029
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008171,
-        "Type": 20114,
-        "Params": [
-            1036
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008172,
-        "Type": 20114,
-        "Params": [
-            1037
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008173,
-        "Type": 20114,
-        "Params": [
-            1038
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008174,
-        "Type": 20114,
-        "Params": [
-            1046
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008175,
-        "Type": 20114,
-        "Params": [
-            1047
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008176,
-        "Type": 20114,
-        "Params": [
-            1048
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008177,
-        "Type": 20114,
-        "Params": [
-            1050
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008178,
-        "Type": 20114,
-        "Params": [
-            1051
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008179,
-        "Type": 20114,
-        "Params": [
-            1053
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008180,
-        "Type": 20114,
-        "Params": [
-            1054
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008181,
-        "Type": 20114,
-        "Params": [
-            1061
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008182,
-        "Type": 20114,
-        "Params": [
-            1062
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008183,
-        "Type": 20114,
-        "Params": [
-            1063
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008184,
-        "Type": 20114,
-        "Params": [
-            1064
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008185,
-        "Type": 20114,
-        "Params": [
-            1066
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008186,
-        "Type": 20114,
-        "Params": [
-            1068
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008187,
-        "Type": 20114,
-        "Params": [
-            1069
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008188,
-        "Type": 20114,
-        "Params": [
-            1070
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008189,
-        "Type": 20114,
-        "Params": [
-            1071
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008190,
-        "Type": 20114,
-        "Params": [
-            1072
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008191,
-        "Type": 20114,
-        "Params": [
-            1076
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008192,
-        "Type": 20114,
-        "Params": [
-            1077
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008193,
-        "Type": 20114,
-        "Params": [
-            1078
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008194,
-        "Type": 20114,
-        "Params": [
-            1022
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008195,
-        "Type": 20114,
-        "Params": [
-            1032
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008196,
-        "Type": 20114,
-        "Params": [
-            1035
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008197,
-        "Type": 20114,
-        "Params": [
-            1055
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008198,
-        "Type": 20114,
-        "Params": [
-            1057
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008199,
-        "Type": 20114,
-        "Params": [
-            1059
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008200,
-        "Type": 20114,
-        "Params": [
-            1065
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008201,
-        "Type": 20114,
-        "Params": [
-            1074
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008202,
-        "Type": 20114,
-        "Params": [
-            1081
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008203,
-        "Type": 20114,
-        "Params": [
-            1082
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008204,
-        "Type": 20114,
-        "Params": [
-            1085
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008205,
-        "Type": 20114,
-        "Params": [
-            1086
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008206,
-        "Type": 20114,
-        "Params": [
-            1092
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008207,
-        "Type": 20114,
-        "Params": [
-            1095
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008208,
-        "Type": 20114,
-        "Params": [
-            1096
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008209,
-        "Type": 20114,
-        "Params": [
-            1102
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008210,
-        "Type": 20114,
-        "Params": [
-            1097
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008211,
-        "Type": 20114,
-        "Params": [
-            1098
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008212,
-        "Type": 20114,
-        "Params": [
-            1100
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008213,
-        "Type": 20114,
-        "Params": [
-            1101
-        ],
-        "Desc": "Download story video resources pack"
-    },
-    {
-        "Id": 1008215,
-        "Type": 20114,
-        "Params": [
-            2015
-        ],
-        "Desc": "Download Gameplay Video Resource Pack"
-    },
-    {
-        "Id": 1008216,
-        "Type": 20114,
-        "Params": [
-            2065
-        ],
-        "Desc": "Download Gameplay Video Resource Pack"
-    },
-    {
-        "Id": 1008217,
-        "Type": 20114,
-        "Params": [
-            1019
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008218,
-        "Type": 20114,
-        "Params": [
-            1023
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008219,
-        "Type": 20114,
-        "Params": [
-            1033
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008220,
-        "Type": 20114,
-        "Params": [
-            1028
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008221,
-        "Type": 20114,
-        "Params": [
-            1031
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008222,
-        "Type": 20114,
-        "Params": [
-            1049
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008223,
-        "Type": 20114,
-        "Params": [
-            1052
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008224,
-        "Type": 20114,
-        "Params": [
-            1056
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008225,
-        "Type": 20114,
-        "Params": [
-            1058
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008226,
-        "Type": 20114,
-        "Params": [
-            1060
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008227,
-        "Type": 20114,
-        "Params": [
-            1080
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008228,
-        "Type": 20114,
-        "Params": [
-            1075
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008229,
-        "Type": 20114,
-        "Params": [
-            1067
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008230,
-        "Type": 20114,
-        "Params": [
-            1083
-        ],
-        "Desc": "Download Cage Video Resource Pack"
-    },
-    {
-        "Id": 1008231,
-        "Type": 20114,
-        "Params": [
-            1090
-        ],
-        "Desc": "Download Cage Video Resource Pack"
+        "Desc": "Clear Stage 14 to unlock"
     },
     {
         "Id": 890002,
@@ -68531,6 +68464,31 @@
             53
         ],
         "Desc": "Clear Area 4 Dark Block to unlock"
+    },
+    {
+        "Id": 861138,
+        "Type": 23103,
+        "Params": [
+            10450127
+        ],
+        "Desc": "Unlocked after entering the [Phylotree]."
+    },
+    {
+        "Id": 861139,
+        "Type": 23801,
+        "Params": [
+            15
+        ],
+        "Desc": "Unlocked at max Combat Level."
+    },
+    {
+        "Id": 861141,
+        "Type": 10101003,
+        "Params": [
+            700101,
+            4
+        ],
+        "Desc": "Complete the corresponding Skill Tutorial."
     },
     {
         "Id": 1020001,
@@ -70442,6 +70400,108 @@
         "Desc": "Matrix - At the Collapse Point"
     },
     {
+        "Id": 1061001,
+        "Type": 10161,
+        "Params": [
+            53,
+            1
+        ],
+        "Desc": "Event Complete: Login S-Rank Choice Pack"
+    },
+    {
+        "Id": 1061002,
+        "Type": 10161,
+        "Params": [
+            42,
+            1
+        ],
+        "Desc": "Event Complete: Novice Arsenal"
+    },
+    {
+        "Id": 1061003,
+        "Type": 10161,
+        "Params": [
+            2,
+            1
+        ],
+        "Desc": "Event Complete: New Player Sign-in"
+    },
+    {
+        "Id": 1061004,
+        "Type": 10342,
+        "Params": [
+            1
+        ],
+        "Desc": "Event Complete: Insatiable Research"
+    },
+    {
+        "Id": 1061006,
+        "Type": 10195,
+        "Params": [
+            796
+        ],
+        "Desc": "Event Complete: Wrought in Crimson"
+    },
+    {
+        "Id": 1061007,
+        "Type": 10195,
+        "Params": [
+            801,
+            1
+        ],
+        "Desc": "Event Complete - Rapid Pursuit"
+    },
+    {
+        "Id": 1061008,
+        "Type": 10161,
+        "Params": [
+            122,
+            1
+        ],
+        "Desc": "Event Complete - Let There Be Tomorrow - Sign-in"
+    },
+    {
+        "Id": 1061009,
+        "Type": 10161,
+        "Params": [
+            123,
+            1
+        ],
+        "Desc": "Event Complete - Dawn of New Tidings"
+    },
+    {
+        "Id": 1061010,
+        "Type": 10161,
+        "Params": [
+            124,
+            1
+        ],
+        "Desc": "Event Complete - Chorale Through Time"
+    },
+    {
+        "Id": 1061011,
+        "Type": 10161,
+        "Params": [
+            125,
+            1
+        ],
+        "Desc": "Event Complete - Dream's Rebirth"
+    },
+    {
+        "Id": 1061012,
+        "Type": 10344,
+        "Desc": "Event Complete - Permanent Welcome Back 4"
+    },
+    {
+        "Id": 1061013,
+        "Type": 10161,
+        "Params": [
+            121,
+            1
+        ],
+        "Desc": "活动完成：五日馈赠"
+    },
+    {
         "Id": 861140,
         "Type": 10180,
         "Params": [
@@ -71548,25 +71608,25 @@
         "Id": 862419,
         "Type": 20112,
         "Params": [
-            202
+            9999
         ],
-        "Desc": "Download data pack 202"
+        "Desc": "下载全包"
     },
     {
         "Id": 862420,
         "Type": 20112,
         "Params": [
-            203
+            9999
         ],
-        "Desc": "Download data pack 203"
+        "Desc": "下载全包"
     },
     {
         "Id": 862421,
         "Type": 20112,
         "Params": [
-            204
+            9999
         ],
-        "Desc": "Download data pack 204"
+        "Desc": "下载全包"
     },
     {
         "Id": 862422,
@@ -82598,7 +82658,7 @@
         "Type": 10159,
         "Params": [
             1,
-            1968,
+            2203,
             1,
             2,
             2
@@ -82654,7 +82714,7 @@
         "Type": 10159,
         "Params": [
             1,
-            1968,
+            2203,
             0,
             1
         ],
@@ -82685,7 +82745,7 @@
         "Type": 10159,
         "Params": [
             1,
-            1968,
+            2203,
             1,
             3,
             3
@@ -83005,6 +83065,30 @@
         "Type": 23220,
         "Params": [
             1038
+        ],
+        "Desc": "Unlock after completing the previous chapter"
+    },
+    {
+        "Id": 1018104,
+        "Type": 23220,
+        "Params": [
+            2018
+        ],
+        "Desc": "Unlock after completing the previous chapter"
+    },
+    {
+        "Id": 1018105,
+        "Type": 23220,
+        "Params": [
+            2028
+        ],
+        "Desc": "Unlock after completing the previous chapter"
+    },
+    {
+        "Id": 1018106,
+        "Type": 23220,
+        "Params": [
+            2038
         ],
         "Desc": "Unlock after completing the previous chapter"
     },
@@ -84720,6 +84804,162 @@
         "Desc": "引导通天塔-已解锁第11层"
     },
     {
+        "Id": 863280,
+        "Type": 10108,
+        "Params": [
+            30163492
+        ],
+        "Desc": "Guide - Firestorm Manual - Pyroath Tutorial incomplete"
+    },
+    {
+        "Id": 863281,
+        "Type": 10105,
+        "Params": [
+            30163492
+        ],
+        "Desc": "Guide - Firestorm Manual - Pyroath Tutorial completed"
+    },
+    {
+        "Id": 863282,
+        "Type": 10108,
+        "Params": [
+            30163493
+        ],
+        "Desc": "Guide - Firestorm Manual - Geiravor Tutorial incomplete"
+    },
+    {
+        "Id": 863283,
+        "Type": 10105,
+        "Params": [
+            30163493
+        ],
+        "Desc": "Guide - Firestorm Manual - Geiravor Tutorial completed"
+    },
+    {
+        "Id": 863284,
+        "Type": 10164,
+        "Params": [
+            8013
+        ],
+        "Desc": "Guide - Mission 8013 incomplete (Manual Tutorial Stage 1)"
+    },
+    {
+        "Id": 863285,
+        "Type": 10164,
+        "Params": [
+            8016
+        ],
+        "Desc": "Guide - Mission 8016 incomplete"
+    },
+    {
+        "Id": 863286,
+        "Type": 10187,
+        "Params": [
+            1,
+            50613
+        ],
+        "Desc": "Guide - Guide 50613 completed"
+    },
+    {
+        "Id": 863287,
+        "Type": 10153,
+        "Params": [
+            1797368400,
+            1
+        ],
+        "Desc": "Register before 2026/12/16 at 05:00 (UTC)"
+    },
+    {
+        "Id": 863288,
+        "Type": 23001,
+        "Params": [
+            50962
+        ],
+        "Desc": "引导-跑马2.0赛程进行中"
+    },
+    {
+        "Id": 863289,
+        "Type": 10187,
+        "Params": [
+            1,
+            65222
+        ],
+        "Desc": "引导-跑马已完成引导65222"
+    },
+    {
+        "Id": 863290,
+        "Type": 10187,
+        "Params": [
+            1,
+            65223
+        ],
+        "Desc": "引导-跑马已完成引导65223"
+    },
+    {
+        "Id": 863291,
+        "Type": 23011,
+        "Params": [
+            1
+        ],
+        "Desc": "引导-relink判断玩家是否为房主"
+    },
+    {
+        "Id": 863292,
+        "Type": 23221,
+        "Params": [
+            2012
+        ],
+        "Desc": "引导-大染色2.0当前关卡1-2"
+    },
+    {
+        "Id": 863293,
+        "Type": 23221,
+        "Params": [
+            2013
+        ],
+        "Desc": "引导-大染色2.0当前关卡1-3"
+    },
+    {
+        "Id": 863294,
+        "Type": 23221,
+        "Params": [
+            2016
+        ],
+        "Desc": "引导-大染色2.0当前关卡1-6"
+    },
+    {
+        "Id": 863295,
+        "Type": 23221,
+        "Params": [
+            2021
+        ],
+        "Desc": "引导-大染色2.0当前关卡2-1"
+    },
+    {
+        "Id": 863296,
+        "Type": 23221,
+        "Params": [
+            2031
+        ],
+        "Desc": "引导-大染色2.0当前关卡3-1"
+    },
+    {
+        "Id": 863297,
+        "Type": 23221,
+        "Params": [
+            2041
+        ],
+        "Desc": "引导-大染色2.0当前关卡4-1"
+    },
+    {
+        "Id": 863298,
+        "Type": 23221,
+        "Params": [
+            2044
+        ],
+        "Desc": "引导-大染色2.0当前关卡4-4"
+    },
+    {
         "Id": 864000,
         "Type": 23002,
         "Params": [
@@ -84828,6 +85068,132 @@
     {
         "Id": 864013,
         "Formula": "864011|864012"
+    },
+    {
+        "Id": 864014,
+        "Type": 23002,
+        "Params": [
+            2,
+            0,
+            1
+        ],
+        "Desc": "Unlocks after clearing any Hard difficulty stage"
+    },
+    {
+        "Id": 864015,
+        "Type": 23002,
+        "Params": [
+            3,
+            0,
+            1
+        ],
+        "Desc": "Unlocks after clearing any Nightmare difficulty stage"
+    },
+    {
+        "Id": 864016,
+        "Type": 23002,
+        "Params": [
+            0,
+            9002,
+            1
+        ],
+        "Desc": "Unlocks after clearing all Normal difficulty stages"
+    },
+    {
+        "Id": 864017,
+        "Type": 23002,
+        "Params": [
+            0,
+            9013,
+            1
+        ],
+        "Desc": "Unlocks after clearing all Normal difficulty stages"
+    },
+    {
+        "Id": 864018,
+        "Formula": "864016&864017",
+        "Desc": "Unlocks after clearing all Normal difficulty stages"
+    },
+    {
+        "Id": 864019,
+        "Type": 23002,
+        "Params": [
+            0,
+            9004,
+            1
+        ],
+        "Desc": "Unlocks after clearing all Hard difficulty stages"
+    },
+    {
+        "Id": 864020,
+        "Type": 23002,
+        "Params": [
+            0,
+            9015,
+            1
+        ],
+        "Desc": "Unlocks after clearing all Hard difficulty stages"
+    },
+    {
+        "Id": 864021,
+        "Type": 23002,
+        "Params": [
+            0,
+            9023,
+            1
+        ],
+        "Desc": "Unlocks after clearing all Hard difficulty stages"
+    },
+    {
+        "Id": 864022,
+        "Formula": "864019&864020&864021",
+        "Desc": "Unlocks after clearing all Hard difficulty stages"
+    },
+    {
+        "Id": 864023,
+        "Type": 23002,
+        "Params": [
+            0,
+            9006,
+            1
+        ],
+        "Desc": "Unlocks after clearing Nightmare - Radiant Dragon"
+    },
+    {
+        "Id": 864024,
+        "Type": 23009,
+        "Params": [
+            3
+        ],
+        "Desc": "深数作战达到段位3"
+    },
+    {
+        "Id": 864025,
+        "Type": 23010,
+        "Params": [
+            1,
+            1
+        ],
+        "Desc": "首次通过任意难度关卡"
+    },
+    {
+        "Id": 864026,
+        "Type": 23003,
+        "Params": [
+            0,
+            20
+        ],
+        "Desc": "Level up any character to Lv.20"
+    },
+    {
+        "Id": 864027,
+        "Type": 23002,
+        "Params": [
+            0,
+            9021,
+            1
+        ],
+        "Desc": "通过教学关后解锁"
     },
     {
         "Id": 865000,
@@ -85760,5 +86126,56 @@
             912
         ],
         "Desc": "Not yet available"
+    },
+    {
+        "Id": 1008300,
+        "Type": 20116,
+        "Desc": "Download story video resources pack"
+    },
+    {
+        "Id": 1061005,
+        "Type": 10343,
+        "Params": [
+            3
+        ],
+        "Desc": "Anniversary select reward claimed"
+    },
+    {
+        "Id": 862427,
+        "Type": 10101,
+        "Params": [
+            20
+        ],
+        "Desc": "Requires Commandant Lv.20"
+    },
+    {
+        "Id": 862428,
+        "Type": 10153,
+        "Params": [
+            1797454740,
+            1
+        ],
+        "Desc": "12/17 04:59 前注册可解锁"
+    },
+    {
+        "Id": 862429,
+        "Formula": "862427&862428",
+        "Desc": "12/17 04:59 前注册可解锁"
+    },
+    {
+        "Id": 862430,
+        "Type": 23009,
+        "Params": [
+            2
+        ],
+        "Desc": "深数作战历史最高段位达到段位2"
+    },
+    {
+        "Id": 862431,
+        "Type": 23009,
+        "Params": [
+            3
+        ],
+        "Desc": "深数作战历史最高段位达到段位3"
     }
 ]

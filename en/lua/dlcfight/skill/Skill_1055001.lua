@@ -5,8 +5,7 @@ local XSkill_1055001 = XDlcScriptManager.RegSkillScript(1055001, "XSkill_1055001
 
 function XSkill_1055001:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
-    -- 条件1：只能在地面释放，2 表示地面
-    self._groundOnlyState = 2
+    -- 条件1：只能在地面释放
     -- 条件2/3：前闪或后闪
     self._frontDodgeId = 1055011
     self._backDodgeId = 1055012
@@ -19,12 +18,7 @@ function XSkill_1055001:ScriptInit(isGainControl)
 end
 
 function XSkill_1055001:IsGroundStateMatched()
-    -- 地面条件：当前不在空中时通过
-    if self._groundOnlyState == 2 then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055001:GetDodgeActionInProgress()

@@ -15,14 +15,21 @@ function XUiPanelWheelchairManualStepReward:OnStart()
     self.BtnTask.CallBack = handler(self, self.OnBtnGetClick)
     XMVCA.XWheelchairManual:SetSubActivityIsOld(XEnumConst.WheelchairManual.ReddotKey.StepRewardNew)
     self._IsRequestingPlanReward = false
+    
+    local agency = XMVCA.XWheelchairManual
+    self._RewardTipsText = agency:GetWheelchairManualConfigString("PlanLimitedRewardTips",1)
+    self._RewardTipsTimeId = agency:GetWheelchairManualConfigNum("PlanLimitedRewardTips",2)
 end
 
 function XUiPanelWheelchairManualStepReward:OnEnable()
     self:RefreshPlanShow()
     self:RefreshCharacterAndWeaponShow()
+    self:RefreshRewardTimeTips()
+    self:StartRewardTimeTimer()
 end
 
 function XUiPanelWheelchairManualStepReward:OnDisable()
+    self:StopRewardTimeTimer()
     self.DynamicTable:RecycleAllTableGrid()
 end
 
@@ -51,8 +58,8 @@ function XUiPanelWheelchairManualStepReward:RefreshPlanShow()
         self.DynamicTable:SetDataSource(planIds)
         self.DynamicTable:ReloadDataASync(currentPlanIndex)
     end
-    self._IsAllPlanRewardGot = XMVCA.XWheelchairManual:CheckAllPlanRewardIsGot()
-    self.BtnTask:SetButtonState(self._IsAllPlanRewardGot and CS.UiButtonState.Disable or CS.UiButtonState.Normal)
+    self._IsAllPlanRewardsReceived  = XMVCA.XWheelchairManual:CheckAllPlanRewardsReceived()
+    self.BtnTask:SetButtonState(self._IsAllPlanRewardsReceived and CS.UiButtonState.Disable or CS.UiButtonState.Normal)
 end
 
 function XUiPanelWheelchairManualStepReward:RefreshCharacterAndWeaponShow()
@@ -71,7 +78,7 @@ function XUiPanelWheelchairManualStepReward:OnDynamicTableEvent(event, index, gr
 end
 
 function XUiPanelWheelchairManualStepReward:OnBtnGetClick()
-    if self._IsAllPlanRewardGot then
+    if self._IsAllPlanRewardsReceived  then
         return
     end
     
@@ -98,11 +105,93 @@ function XUiPanelWheelchairManualStepReward:RequestPlanReward()
 
         if success then
             self:RefreshPlanShow()
+            self:RefreshCharacterAndWeaponShow()
             self._Control:ShowRewardList(rewardList)
         else
             XDataCenter.ItemManager.SetAutoGiftRewardShowLock(false)
         end
     end)
+end
+
+function XUiPanelWheelchairManualStepReward:StartRewardTimeTimer()
+    self:StopRewardTimeTimer()
+    self._RewardTimeStates = {}
+    local agency = XMVCA.XWheelchairManual
+    local planIds = self._Control:GetCurActivityPlanIds() or {}
+
+    for _, planId in ipairs(planIds) do
+        for _, entry in ipairs(agency:GetPlanRewardEntries(planId)) do
+            if entry.IsLimited then
+                self._RewardTimeStates[entry.TimeId] = entry.IsInTime
+            end
+        end
+    end
+
+    if XTool.IsTableEmpty(self._RewardTimeStates)  and not XTool.IsNumberValid(self._RewardTipsTimeId) then
+        return
+    end
+    
+    XScheduleManagerPro.ScheduleForever(XUiPanelWheelchairManualStepReward.OnRewardTimeTick, self, XScheduleManagerPro.SECOND)
+end
+
+function XUiPanelWheelchairManualStepReward:StopRewardTimeTimer()
+    XScheduleManagerPro.UnSchedule(XUiPanelWheelchairManualStepReward.OnRewardTimeTick,self)
+    self._RewardTimeStates = nil
+end
+
+function XUiPanelWheelchairManualStepReward:OnRewardTimeTick()
+    self:RefreshRewardTimeTips()
+    local agency = XMVCA.XWheelchairManual
+    local hasChanged = false
+
+    for timeId, oldInTime in pairs(self._RewardTimeStates or {}) do
+        local isInTime = agency:CheckInTime(timeId)
+        if oldInTime ~= isInTime then
+            self._RewardTimeStates[timeId] = isInTime
+            hasChanged = true
+        end
+    end
+
+    local planIds = self.DynamicTable.DataSource or {}
+    for index, grid in pairs(self.DynamicTable:GetGrids() or {}) do
+        local planId = planIds[index]
+        if planId then
+            if hasChanged then
+                -- 奖励开始或结束：更新道具列表、领取状态和倒计时
+                grid:RefreshData(planId, index)
+            else
+                -- 时间范围没变：只更新倒计时
+                grid:RefreshRewardTimes()
+            end
+        end
+    end
+
+    if hasChanged then
+        local isAllPlanRewardsReceived = agency:CheckAllPlanRewardsReceived()
+
+        if self._IsAllPlanRewardsReceived ~= isAllPlanRewardsReceived then
+            self._IsAllPlanRewardsReceived = isAllPlanRewardsReceived
+            self.BtnTask:SetDisable(isAllPlanRewardsReceived)
+        end
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_TABS_REDDOT)
+        XEventManager.DispatchEvent(XEventId.EVENT_WHEELCHAIRMANUAL_REFRESH_MAINLEFTENTRANCE_REDDOT)
+    end
+end
+
+function XUiPanelWheelchairManualStepReward:RefreshRewardTimeTips()
+    local timeId = self._RewardTipsTimeId
+    local showTips = not string.IsNilOrEmpty(self._RewardTipsText) and XTool.IsNumberValid(timeId) and XFunctionManager.CheckInTimeByTimeId(timeId, false)
+    
+    local leftTime = 0
+    if showTips then
+        leftTime = XFunctionManager.GetEndTimeByTimeId(timeId) - XTime.GetServerNowTimestamp()
+        showTips = leftTime > 0
+    end
+    self.TxtTipsTime.gameObject:SetActiveEx(showTips)
+    if showTips then
+        local timeText = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
+        self.TxtTipsTime.text = XUiHelper.FormatText(self._RewardTipsText,timeText)
+    end
 end
 
 return XUiPanelWheelchairManualStepReward

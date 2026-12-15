@@ -19,7 +19,8 @@ function XBigWorldInstanceAgency:OnInit()
 
     self.LevelSubType = {
         StoryInst = 1, -- 剧情副本
-        LevelPlayInst = 2 -- 玩法副本
+        LevelPlayInst = 2, -- 玩法副本
+        MainlineInst = 3, -- 主线副本
     }
 
     self.LevelSaveOption = {
@@ -62,10 +63,7 @@ end
 
 ---@return XBigWorldSettle
 function XBigWorldInstanceAgency:GetSettle()
-    if not self._Settle then
-        self._Settle = require("XModule/XBigWorldInstance/Settle/XBigWorldSettle").New()
-    end
-    return self._Settle
+    return XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetSettle()
 end
 
 function XBigWorldInstanceAgency:InitLevelPlayData(dataList)
@@ -84,18 +82,9 @@ function XBigWorldInstanceAgency:CheckLevelPlayCleared(levelPlayId)
     return self._Model:CheckLevelPlayCleared(levelPlayId)
 end
 
+---由当前玩法决定副本退出入口的界面。
 function XBigWorldInstanceAgency:ShowExitLevelPopup()
-    local levelId = XMVCA.XBigWorldGamePlay:GetCurrentLevelId()
-    ---@type StatusSyncFight.XTableLevel
-    local template = CsSyncFight.XLevelConfig.GetTemplate(levelId)
-    local levelSubType = template and template.LevelSubType or nil
-    if levelSubType == self.LevelSubType.StoryInst then
-        self:ShowExitStoryInstPopup(levelId)
-    elseif levelSubType == self.LevelSubType.LevelPlayInst then
-        self:ShowExitPlayInstPopup(levelId)
-    else
-        XLog.Error("打开二次确认弹窗失败 LevelId = " .. levelId .. " LevelSubType = " .. levelSubType)
-    end
+    XMVCA.XBigWorldGamePlay:GetCurrentAgency():ShowExitLevelPopup()
 end
 
 function XBigWorldInstanceAgency:ShowExitStoryInstPopup(levelId)
@@ -107,10 +96,10 @@ function XBigWorldInstanceAgency:ShowExitStoryInstPopup(levelId)
 
     confirmData:InitInfo(title, tips, true)
     confirmData:InitCancelClick(cancelText, function()
-        XMVCA.XBigWorldGamePlay:RequestLeaveInstLevel(self.LevelSaveOption.NoSaveExit)
+        XMVCA.XBigWorldGamePlay:GetCurrentAgency():RequestLeaveInstLevel(self.LevelSaveOption.NoSaveExit)
     end)
     confirmData:InitSureClick(sureText, function()
-        XMVCA.XBigWorldGamePlay:RequestLeaveInstLevel(self.LevelSaveOption.SaveExit)
+        XMVCA.XBigWorldGamePlay:GetCurrentAgency():RequestLeaveInstLevel(self.LevelSaveOption.SaveExit)
     end)
 
     XMVCA.XBigWorldUI:OpenQuitConfirmPopup(confirmData)
@@ -119,7 +108,7 @@ end
 function XBigWorldInstanceAgency:ShowExitPlayInstPopup(levelId)
     ---@type StatusSyncFight.XTableBigWorldLevelPlay
     local template = CsSyncFight.XLevelConfig.GetLevelPlayConfigByLevelId(levelId)
-    local levelPlayType = template.Type
+    local levelPlayType = CsSyncFight.XLevelConfig.GetLevelPlayTypeByLevelId(levelId)
     
     ---@type XBWPopupQuitConfirmData
     local confirmData
@@ -139,7 +128,7 @@ function XBigWorldInstanceAgency:ShowExitPlayInstPopup(levelId)
             XMVCA.XBigWorldGamePlay:RequestAgainChallengeInst()
         end)
         XMVCA.XBigWorldUI:OpenQuitConfirmPopup(confirmData)
-    elseif template.Type == self.LevelPlayType.Review then
+    elseif levelPlayType == self.LevelPlayType.Review then
         confirmData = XMVCA.XBigWorldCommon:GetPopupQuitConfirmData()
         confirmData:InitInfo(title, tips, true)
 

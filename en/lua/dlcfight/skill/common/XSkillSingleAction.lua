@@ -10,12 +10,6 @@ function XSkillSingleAction:Init() --初始化
     self.ScriptName = "XSkillSingleAction"
 end
 
-
-function XSkillSingleAction:Update(dt)
-    Base.Update(self, dt)
-end
-
-
 function XSkillSingleAction:TryCastStartAction()
     local nextAction = self.Template.ActionList1[1]
     if (nextAction == nil) then

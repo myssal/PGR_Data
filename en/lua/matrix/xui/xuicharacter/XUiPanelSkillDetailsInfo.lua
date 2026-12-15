@@ -139,9 +139,22 @@ function XUiPanelSkillDetailsInfo:RefreshSkillLevel(subSkill)
     self.SubSkillId  = subSkill.SubSkillId
     local levelStr = subSkill.Level
     
-    local addLevel = XMVCA.XCharacter:GetSkillPlusLevel(self.CharacterId, self.SubSkillId)
+    local addLevel = 0
+    local addLevelStr = ""
+    local resonanceLevel = self.CharacterAgency:GetResonanceSkillLevel(self.CharacterId, self.SubSkillId)
+    local assignLevel = XDataCenter.FubenAssignManager.GetSkillLevel(self.CharacterId, self.SubSkillId)
+
+    if (resonanceLevel and resonanceLevel > 0) then
+        addLevel = addLevel + resonanceLevel
+    end
+
+    if (assignLevel and assignLevel > 0) then
+        addLevel = addLevel + assignLevel
+    end
+
     if addLevel ~= 0 then
-        levelStr = levelStr .. CS.XTextManager.GetText("CharacterSkillLevelDetail", addLevel)
+        addLevelStr = addLevelStr .. CS.XTextManager.GetText("CharacterSkillLevelDetail", addLevel)
+        levelStr = levelStr .. addLevelStr
         self.BtnDetails.gameObject:SetActiveEx(true)
     else
         self.BtnDetails.gameObject:SetActiveEx(false)
@@ -228,7 +241,7 @@ function XUiPanelSkillDetailsInfo:SetTextInfo(txtType, index, info)
         txtSkillGo[index] = txtGo
     end
     txtGo:SetActiveEx(true)
-    local goTxt = txtGo:GetComponent(typeof(CS.UnityEngine.UI.Text))
+    local goTxt = txtGo:GetComponent("Text")
     goTxt.text = XUiHelper.ConvertLineBreakSymbol(info)
     txtGo.transform:SetAsLastSibling()
 end

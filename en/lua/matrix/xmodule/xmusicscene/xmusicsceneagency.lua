@@ -34,7 +34,7 @@ end
 
 ---是否音乐场景
 function XMusicSceneAgency:IsMusicScene(sceneId)
-    return XPhotographConfigs.GetBackgroundTypeById(sceneId) == XPhotographConfigs.BackGroundType.Music
+    return XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.Music)
 end
 
 ---是否音乐场景的专属CueId

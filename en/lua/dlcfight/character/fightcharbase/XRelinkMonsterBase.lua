@@ -1034,7 +1034,7 @@ function XRelinkMonsterBase:CheckTargetValidByNpc(npc)
         return false
     end
 
-    if self._proxy:CheckNpcFullActionState(npc,ENpcAction.Reboot,-1) then --复活中
+    if self._proxy:CheckNpcFullActionState(npc,ENpcAction.Revive,-1) then --复活中
         return false
     end
 

@@ -23,17 +23,13 @@ function XUiGridWheelchairManualStepRewardPlan:RefreshData(planId, index)
     
     
     -- 奖励领取情况
-    local isFinish = true
-    local isAchieved = false
-    if isProcessValid then
-        isFinish = passCount == allCount
-        isAchieved = self._Control:CheckPlanIsGetReward(self.PlanId)
-    end
+    local isFinish = XMVCA.XWheelchairManual:CheckPlanTasksFinished(self.PlanId)
+    local isAchieved = self._Control:CheckPlanIsGetReward(self.PlanId)
 
     self.PanelReceive.gameObject:SetActiveEx(false)
     self.Collect.gameObject:SetActiveEx(false)
 
-    self._CanReceive = isFinish and not isAchieved
+    self._CanReceive = XMVCA.XWheelchairManual:CheckPlanCanGetReward(self.PlanId)
     self.BtnClick:ShowReddot(self._CanReceive)
 
     -- 进度显示控制
@@ -46,78 +42,87 @@ function XUiGridWheelchairManualStepRewardPlan:RefreshData(planId, index)
     self.PanelOngoing.gameObject:SetActiveEx(isCurrent and not isFinish)
     self.Normal.gameObject:SetActiveEx(not isCurrent or isFinish)
     -- 刷新奖励道具
-    self:RefreshRewardGrids(isAchieved)
+    self:RefreshRewardGrids()
     
     self.BtnClick:SetNameByGroup(0, XUiHelper.FormatText(XMVCA.XWheelchairManual:GetWheelchairManualConfigString('PlanTitle'), self.Index))
     self.BtnClick:SetRawImage(self._Control:GetManualPlanTitleIcon(self.PlanId))
 end
 
-function XUiGridWheelchairManualStepRewardPlan:RefreshRewardGrids(isAchieved)
-    if self._RewardGrids == nil then
-        self._RewardGrids = {}
-    end
-
-    -- 隐藏旧格子
-    for _, grid in pairs(self._RewardGrids) do
+function XUiGridWheelchairManualStepRewardPlan:RefreshRewardGrids()
+    self._RewardGrids = self._RewardGrids or {}
+    self._RewardTimeEntries = {}
+    
+    -- 隐藏旧格子，后面按当前奖励列表重新使用
+    for _, grid in ipairs(self._RewardGrids) do
         grid.GameObject:SetActiveEx(false)
     end
+    local agency = XMVCA.XWheelchairManual
+    local rewardGoodList = {}
 
-    local rewardGoodsList = {}
-
-    -- 按顺序追加奖励
-    local function appendRewardList(rewardId)
-        if not XTool.IsNumberValid(rewardId) then
-            return
-        end
-
-        local rewards = XRewardManager.GetRewardList(rewardId)
-        if XTool.IsTableEmpty(rewards) then
-            return
-        end
-
-        for _, reward in ipairs(rewards) do
-            table.insert(rewardGoodsList, reward)
+    -- 奖励包展开成道具列表，每个道具保留所属奖励包的状态
+    for _, entry in ipairs(agency:GetPlanRewardEntries(self.PlanId)) do
+        if entry.IsInTime then
+            local rewards = XRewardManager.GetRewardList(entry.RewardId) or {}
+            for _, reward in ipairs(rewards) do
+                rewardGoodList[#rewardGoodList + 1] = {
+                    Reward = reward,
+                    Entry = entry,
+                }
+            end
         end
     end
 
-    -- 原奖励在前，新增奖励在后
-    appendRewardList(self._Control:GetManualPlanRewardId(self.PlanId))
-    appendRewardList(self._Control:GetManualPlanExtRewardId(self.PlanId))
-
-    for index, reward in ipairs(rewardGoodsList) do
-        ---@type XUiGridCommon
+    for index, item in ipairs(rewardGoodList) do
         local grid = self._RewardGrids[index]
-
         if not grid then
-            local go = CS.UnityEngine.GameObject.Instantiate(
-                self.Grid256New,
-                self.Grid256New.transform.parent
-            )
+            local go = CS.UnityEngine.GameObject.Instantiate(self.Grid256New,self.Grid256New.transform.parent)
             grid = XUiGridCommon.New(self.RootUi, go)
-            table.insert(self._RewardGrids, grid)
+            self._RewardGrids[index] = grid
         end
-
-        grid:Refresh(reward)
+        local entry = item.Entry
+        self._RewardTimeEntries[index] = entry
+        grid:Refresh(item.Reward)
         grid.GameObject:SetActiveEx(true)
-        grid.PanelEffect.gameObject:SetActiveEx(self._CanReceive)
-        grid:SetReceived(isAchieved)
-
+        
+        grid.PanelEffect.gameObject:SetActiveEx(entry.CanReceive)
+        grid:SetReceived(entry.IsReceived)
+        
+        local planId = self.PlanId
+        local rewardType = entry.RewardType
+        local rewardId = entry.RewardId
+        
         grid:SetProxyClickFunc(function()
-            if self._CanReceive then
-                self:OnClickEvent()
+            if agency:CheckPlanRewardEntryCanReceive(planId, rewardType, rewardId) then
+                self.Parent:RequestPlanReward()
                 return false
             end
-
             return true
         end)
+    end
+    
+    self:RefreshRewardTimes()
+end
+
+function XUiGridWheelchairManualStepRewardPlan:RefreshRewardTimes()
+    local now = XTime.GetServerNowTimestamp()
+    local agency = XMVCA.XWheelchairManual
+
+    for index, entry in ipairs(self._RewardTimeEntries or {}) do
+        local grid = self._RewardGrids[index]
+        local endTime = entry.IsLimited and XFunctionManager.GetEndTimeByTimeId(entry.TimeId) or 0
+        local showTime = endTime > now and agency:CheckInTime(entry.TimeId)
+        
+        grid.TagLimitedTimeReward.gameObject:SetActiveEx(showTime)
+        if showTime then
+            grid.TxtTime.text = XUiHelper.GetTime(endTime - now, XUiHelper.TimeFormatType.ACTIVITY)
+        end
     end
 end
 
 function XUiGridWheelchairManualStepRewardPlan:OnClickEvent()
-    if not self._CanReceive then
+    if not XMVCA.XWheelchairManual:CheckPlanCanGetReward(self.PlanId) then
         return
     end
-
     self.Parent:RequestPlanReward()
 end
 

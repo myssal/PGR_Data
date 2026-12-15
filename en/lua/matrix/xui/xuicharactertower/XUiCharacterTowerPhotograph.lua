@@ -16,6 +16,13 @@ function XUiCharacterTowerPhotograph:OnStart(signBoardActionId)
     self.SignBoardActionId = signBoardActionId
     local actionConfig = XMVCA.XFavorability:GetCharacterActionBySignBoardActionId(signBoardActionId)
     self.CurCharacterId = actionConfig.CharacterId
+    self._SpecialActionConfig = XMVCA.XFavorability:GetSignBoardSpecialActionConfig(signBoardActionId)
+    if self._SpecialActionConfig then
+        self._PreviewFashionId = self:_GetPreviewFashionId(actionConfig)
+        if not XMVCA.XSubPackage:CheckFashionDownloaded(self._PreviewFashionId) then
+            self._SpecialActionConfig = nil
+        end
+    end
     self:InitLoadScene()
     self.Parent = self
     
@@ -50,6 +57,9 @@ function XUiCharacterTowerPhotograph:Update()
 end
 
 function XUiCharacterTowerPhotograph:OnDisable()
+    if self._SpecialActionConfig then
+        self:_StopSpecialAction()
+    end
     XScheduleManagerPro.UnSchedule(XUiCharacterTowerPhotograph._OnUpdateScheduleCb, self)
 
     if self.SignBoardPlayer then
@@ -91,7 +101,7 @@ function XUiCharacterTowerPhotograph:InitSceneRoot()
 end
 
 function XUiCharacterTowerPhotograph:UpdateRoleModel(characterId)
-    XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, characterId)
+    XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, characterId, nil, self._PreviewFashionId)
     self.RoleAnimator = self.RoleModel:GetAnimator()
 end
 
@@ -117,13 +127,21 @@ function XUiCharacterTowerPhotograph:Replay()
     if not XTool.IsNumberValid(self.SignBoardActionId) then
         return
     end
-    self.SignBoardPlayer:Stop()
+    if self._SpecialActionConfig then
+        self:_StopSpecialAction()
+    else
+        self.SignBoardPlayer:Stop()
+    end
     self:ForcePlay(self.SignBoardActionId)
 end
 
 function XUiCharacterTowerPhotograph:PlayCross(element)
     if not element then
         return
+    end
+    if self._SpecialActionConfig then
+        self._IsSpecialActionWaiting = false
+        self.TxtActionName.text = element.SignBoardConfig.Content
     end
     self:RefreshAction(true, self.SignBoardActionId ~= nil)
     if element.SignBoardConfig.CvId and element.SignBoardConfig.CvId > 0 then
@@ -150,6 +168,10 @@ function XUiCharacterTowerPhotograph:OnStop(playingElement, force)
     if self.PlayingCv then
         self.PlayingCv:Stop()
         self.PlayingCv = nil
+    end
+    if self._SpecialActionConfig then
+        self:_OnSpecialActionStop(playingElement, force)
+        return
     end
     self:RefreshAction(false, self.SignBoardActionId ~= nil)
     if playingElement then
@@ -228,6 +250,53 @@ end
 
 function XUiCharacterTowerPhotograph:OnBtnAgainClick()
     self:Replay()
+end
+
+-- 特殊动作预览使用解锁条件里的目标涂装，不改变玩家实际穿戴。
+function XUiCharacterTowerPhotograph:_GetPreviewFashionId(actionConfig)
+    for _, conditionId in ipairs(actionConfig.UnlockCondition) do
+        local condition = XConditionManager.GetConditionTemplate(conditionId)
+        -- 13119：使用指定涂装且资源已下载，Params[1] 为目标涂装 Id。
+        if condition.Type == 13119 then
+            return condition.Params[1]
+        end
+    end
+    return 0
+end
+
+function XUiCharacterTowerPhotograph:_OnSpecialActionStop(playingElement, force)
+    self.SignBoardPlayer:SetInterruptDetection(false)
+    if playingElement and playingElement.Id == self.SignBoardActionId and not force then
+        -- 休怠自然结束，让状态机进入 stand2，保留镜头及暂停按钮。
+        self._IsSpecialActionWaiting = true
+        self:RefreshAction(true, true)
+        XLuaUiManager.Open("UiFullScreenSpecialActionTip", self._SpecialActionConfig,
+            handler(self, self.ForcePlay), false)
+        return
+    end
+
+    if playingElement then
+        self.RoleModel:StopAnima(playingElement.SignBoardConfig.ActionId, force)
+        self.RoleModel:LoadCurrentCharacterDefaultUiEffect()
+    end
+    self.RoleModel:PlayDefaultStandAnima()
+    local actionConfig = XMVCA.XFavorability:GetCharacterActionBySignBoardActionId(self.SignBoardActionId)
+    self.TxtActionName.text = actionConfig.Name
+    self:RefreshAction(false, true)
+end
+
+function XUiCharacterTowerPhotograph:_StopSpecialAction()
+    local isWaiting = self._IsSpecialActionWaiting
+    self:ChangeAnimationState(false)
+    self._IsSpecialActionWaiting = false
+    if XLuaUiManager.IsUiLoad("UiFullScreenSpecialActionTip") then
+        XLuaUiManager.Close("UiFullScreenSpecialActionTip")
+    end
+    self.SignBoardPlayer:Stop(true, true)
+    -- stand2 阶段已没有 PlayingElement，需要单独恢复镜头。
+    if isWaiting then
+        XMVCA.XFavorability:SceneAnimStop()
+    end
 end
 
 function XUiCharacterTowerPhotograph:_OnUpdateScheduleCb()

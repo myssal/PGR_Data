@@ -359,12 +359,14 @@
         "UiBackGround": "Assets/Product/Ui/ComponentPrefab/DrawBackGround/DrawBackGround01.prefab",
         "RuleHint": "Guaranteed to receive a <color=#fa8f26><size=28>Core Layer</size></color> within <color=#fa8f26><size=28>10 attempts</size></color>",
         "BaseRuleTitles": [
+            "Research Instructions",
             "Rewards Description",
             "Research Cost",
-            "Obtain Token",
+            "Obtain Tokens",
             "Probability"
         ],
         "BaseRules": [
+            "This banner has been changed to a limited-time Research. It will become unavailable once the event ends, so please research accordingly.",
             "All rewards are limited, and cannot be obtained again after drawing;\\nyou will be guaranteed to obtain the [S-Rank Omniframe Choice Pack] once you complete [10x] research.",
             "Each research needs to cost a [Galaxies R&D Ticket] and the research cost increases as follows: 100/250/400/750/1000/1500/2000/2500/3000/3500",
             "When the [Galaxies R&D Ticket] for research are inadequate, you can use Event Construct R&D Tickets or Black Cards to exchange for them. Both tokens can exchange for the same amount of [Galaxies R&D Ticket].",
@@ -669,6 +671,29 @@
             "When there is not enough [Order and Chaos] for research, you can use Black Cards or Rainbow Cards to exchange for it.\\nBlack Card: Equivalent, Rainbow Card: Discount\\nAfter the research event, the unused [Order and Chaos] will be converted into Black Cards at a ratio of 1:1.",
             "The probability of obtaining various rewards for each research is different, and there is a probability of obtaining the coating [Nightfall Finale] starting at the [5th] research. You can go to [Drop Details] to check the probability.",
             "When the [8th] research is reached, you will obtain an extra reward: [Nightfall Finale Portrait]."
+        ]
+    },
+    {
+        "Id": 24,
+        "Name": "Firestorm Research",
+        "Tag": 6,
+        "Priority": 24,
+        "UiType": 1,
+        "UiPrefab": "UiLotto",
+        "Banner": "Assets/Product/Ui/ComponentPrefab/DrawCoating/DrawCoating04.prefab",
+        "UiBackGround": "Assets/Product/Ui/ComponentPrefab/DrawBackGround/DrawBackGround01.prefab",
+        "RuleHint": "Guaranteed to receive a <color=#fa8f26><size=28>Core Layer</size></color> within <color=#fa8f26><size=28>10 attempts</size></color>",
+        "BaseRuleTitles": [
+            "Rewards Description",
+            "Research Cost",
+            "Obtain Tokens",
+            "Probability"
+        ],
+        "BaseRules": [
+            "All rewards are limited, and cannot be obtained again after drawing;\\nyou will be guaranteed to obtain the [S-Rank Omniframe Choice Pack] once you complete [10x] research.",
+            "Each research needs to cost a [Galaxies R&D Ticket] and the research cost increases as follows: 100/250/400/750/1000/1500/2000/2500/3000/3500",
+            "When the [Galaxies R&D Ticket] for research are inadequate, you can use Event Construct R&D Tickets or Black Cards to exchange for them. Both tokens can exchange for the same amount of [Galaxies R&D Ticket].",
+            "The probability of obtaining various rewards for each research is different, and there is a probability of obtaining the [S-Rank Omniframe Choice Pack] starting at the [5th] research. You can advance to [Drop Details] to check the probability."
         ]
     }
 ]

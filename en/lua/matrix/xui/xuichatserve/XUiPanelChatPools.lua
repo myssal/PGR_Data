@@ -22,6 +22,8 @@ function XUiPanelChatPools:AutoInitUi()
     self.PanelWorldChatSystemItem = self.Transform:Find("PanelWorldChatPublic")
     self.PanelWorldChatMyHelp = self.Transform:Find("PanelWorldChatMyHelp")
     self.PanelWorldChatOtherHelp = self.Transform:Find("PanelWorldChatOtherHelp")
+    self.PanelWorldChatMyRelinkItem = self.Transform:Find("PanelWorldChatMyRelinkItem")
+    self.PanelWorldChatOhterRelinkItem = self.Transform:Find("PanelWorldChatOhterRelinkItem")
 end
 
 function XUiPanelChatPools:GetAutoKey(uiNode,eventName)
@@ -65,6 +67,8 @@ function XUiPanelChatPools:InitData(dynamicList)
     dynamicList:AddObjectPools("system", self.PanelWorldChatSystemItem.gameObject)
     dynamicList:AddObjectPools("myHelp",self.PanelWorldChatMyHelp.gameObject)
     dynamicList:AddObjectPools("otherHelp",self.PanelWorldChatOtherHelp.gameObject)
+    dynamicList:AddObjectPools("myRelinkRecruitment", self.PanelWorldChatMyRelinkItem.gameObject)
+    dynamicList:AddObjectPools("otherRelinkRecruitment", self.PanelWorldChatOhterRelinkItem.gameObject)
 end
 
 

@@ -40,7 +40,7 @@ end
 function XUiBigWorldMessageTask:Refresh(questId)
     if XTool.IsNumberValid(questId) then
         self._QuestId = questId
-        self.TxtTitle.text = XMVCA.XBigWorldQuest:GetQuestText(questId)
+        self.TxtTitle.text = XMVCA.XBigWorldQuest:GetQuestName(questId)
         self.ImgIcon:SetSprite(XMVCA.XBigWorldQuest:GetQuestIcon(questId))
         self:_RefreshTaskState(questId)
         self:_RefreshTaskColor(questId)
@@ -57,9 +57,7 @@ end
 function XUiBigWorldMessageTask:RefreshState(questId)
     if self:IsNodeShow() then
         if self._QuestId and self._QuestId == questId then
-            local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
-
-            self:_RefreshTaskState(questData)
+            self:_RefreshTaskState(questId)
         end
     end
 end

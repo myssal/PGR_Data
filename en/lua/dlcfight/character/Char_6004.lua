@@ -86,6 +86,8 @@ function XCharKuroro:Update(dt)
     elseif self._followStep == 2 then
         self:FollowType2(self._destination)
     end
+
+    XLog.Error(self._uuid)
     if not self._proxy:CheckNpcDistance(self._uuid, self._playerNpcUUID, 10) then
         XScriptTool.DoTeleportNpcPos(self._proxy, self._uuid, self._proxy:TransformPointByActor(self._playerNpcUUID, Vector3(0.9, 0.5, 0)))
     end

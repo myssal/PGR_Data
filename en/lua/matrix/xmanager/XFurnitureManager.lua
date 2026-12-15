@@ -1,5 +1,5 @@
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 ---理器
----
 XFurnitureManagerCreator = function()
     ---@class XFurnitureManager 家具管理器
     local XFurnitureManager = {}
@@ -161,14 +161,14 @@ XFurnitureManagerCreator = function()
         local needSave = false
         for _, id in ipairs(ids) do
             local key = XPrefs.DormNewHint .. tostring(XPlayer.Id) .. id
-            if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                CS.UnityEngine.PlayerPrefs.DeleteKey(key)
+            if PlayerPrefs.HasKey(key) then
+                PlayerPrefs.DeleteKey(key)
                 needSave = true
             end
         end
 
         if needSave then
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.Save()
         end
     end
 
@@ -177,14 +177,14 @@ XFurnitureManagerCreator = function()
         local needSave = false
         for _, id in ipairs(ids) do
             local key = XPrefs.DormNewHint .. tostring(XPlayer.Id) .. id
-            if not CS.UnityEngine.PlayerPrefs.HasKey(key) then
-                CS.UnityEngine.PlayerPrefs.SetString(key, key)
+            if not PlayerPrefs.HasKey(key) then
+                PlayerPrefs.SetString(key, key)
                 needSave = true
             end
         end
 
         if needSave then
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.Save()
         end
     end
 
@@ -192,7 +192,7 @@ XFurnitureManagerCreator = function()
     -- 如果本地有存储 说明不需要显示
     function XFurnitureManager.CheckNewHint(id)
         local key = XPrefs.DormNewHint .. tostring(XPlayer.Id) .. id
-        return not CS.UnityEngine.PlayerPrefs.HasKey(key)
+        return not PlayerPrefs.HasKey(key)
     end
     
     --是否为首次获得

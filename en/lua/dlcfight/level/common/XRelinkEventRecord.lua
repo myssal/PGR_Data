@@ -5,6 +5,7 @@ function XRelinkEventRecord:Ctor(proxy)
     self._proxy = proxy --脚本代理对象，通过它来调用战斗程序开放的函数接口。
 end
 function XRelinkEventRecord:Init(Proxy, LevelName)
+    self._proxy = Proxy
     self._levelName = LevelName
     -- self._data ={
     --     MakeDamageData = {
@@ -39,7 +40,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         MakeDamageData = 133009,            --伤害  
         TakeOnDamageData = 133010,          --抗伤
         CureData = 133011,                  --治疗量
-        BreakCount = 133012,                --破韧次数
+        BreakCount = 133012,                --BOSS破韧次数
         Deaths = 133013,                    --死亡次数
         DeathTime = 133014,                 --死亡时长               --无
         RescueTime = 133015,                --救人时长               --无
@@ -70,7 +71,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         FullChain = {},                     --参与FC次数
         TeamWorkSkillTimes = {},              --极限技释放次数
         --团队项目
-        BreakCount = 0,                     --Break次数
+        BreakCount = 0,                     --BOSS破韧次数
         LinkTimes = 0,                      --破韧次数
         FullChain_2 = 0,                    --触发2人fullchain
         FullChain_3 = 0,                   --触发3人fullchain
@@ -82,25 +83,29 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
     }
 
     self._QteSkill = {
-        [105209]= true,
-        [105231]= true,
-        [105273]= true,
-        [105731]= true,
-        [105773]= true,
+        [1052031]= true,
+        [1052073]= true,
+        [1057031]= true,
+        [1057073]= true,
         [1051092]= true,
         [1051093]= true,
-        [105361]= true,
-        [105861]= true,
+        [1053061]= true,
+        [1054050]= true,
+        [1059028]= true,
+        [1055028]= true,
     }
 
     self._TeamWorkSkill = {
-        [105268]= true,
-        [105274]= true,
-        [105768]= true,
-        [105787]= true,
+        [1052068]= true,
+        [1052074]= true,
+        [1057068]= true,
+        [1057087]= true,
         [1051096]= true,
-        [105360]= true,
-        [105860]= true,
+        [1053060]= true,
+        [1054045]= true,
+        [1059031]= true,
+        [1055040]= true,
+        [1055035]= true,
     }
 
     self._playerIdDictionary = {}
@@ -111,7 +116,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
     Proxy:RegisterEvent(EWorldEvent.CastFullChainFinalSkill)                       --事件注册：Fullchain
     Proxy:RegisterEvent(EWorldEvent.NpcWrestleStart)                            --事件注册：角力成功
     Proxy:RegisterEvent(EWorldEvent.NpcMultiParrySucceed)                          --事件注册：多人弹刀成功
-    Proxy:RegisterEvent(EWorldEvent.NpcWaitReboot)                                 --事件注册：进入复活
+    Proxy:RegisterEvent(EWorldEvent.NpcWaitRevive)                                 --事件注册：进入复活
     Proxy:RegisterEvent(EWorldEvent.NpcODBreakAfter)                              --事件注册：怪物break
     Proxy:RegisterEvent(EWorldEvent.NpcBrokenAfter)                               --事件注册：怪物破韧
     Proxy:RegisterEvent(EWorldEvent.NpcAddBuff)                                    --事件注册：上buff 用于白龙DPS检测通过/单人弹刀事件广播
@@ -150,7 +155,7 @@ function XRelinkEventRecord:HandleEvent(eventType, eventArgs)
             self._data.CureData[eventArgs.LauncherId] = self._data.CureData[eventArgs.LauncherId] + eventArgs.Value
             XLog.Debug(self._data.CureData[eventArgs.LauncherId])
         end
-    elseif  eventType == EWorldEvent.NpcWaitReboot then    --死亡事件
+    elseif  eventType == EWorldEvent.NpcWaitRevive then    --死亡事件
         if self._data.Deaths[eventArgs.NpcId] ~= nil then
             self._data.Deaths[eventArgs.NpcId] = self._data.Deaths[eventArgs.NpcId] + 1
         end
@@ -175,8 +180,12 @@ function XRelinkEventRecord:HandleEvent(eventType, eventArgs)
         end
     elseif  eventType == EWorldEvent.NpcODBreakAfter then   --怪物break次数
         self._data.LinkTimes = self._data.LinkTimes + 1
-    elseif  eventType == EWorldEvent.NpcBrokenAfter then   --怪物破韧次数
-        self._data.BreakCount = self._data.BreakCount + 1
+    elseif  eventType == EWorldEvent.NpcBrokenAfter then   --只统计BOSS破韧次数
+        local targetUUID = eventArgs.TargetUUID
+        if targetUUID and targetUUID ~= 0 and self._proxy:CheckNpc(targetUUID)
+            and self._proxy:GetNpcKind(targetUUID) == ENpcKind.BossMonster then
+            self._data.BreakCount = self._data.BreakCount + 1
+        end
     elseif  eventType == EWorldEvent.NpcMultiParrySucceed then -- 多人弹刀成功
             self._data.MultiGuardTimes = self._data.MultiGuardTimes + 1
     elseif eventType == EWorldEvent.NpcAddBuff then  -- 白龙DPS检测
@@ -245,7 +254,7 @@ function XRelinkEventRecord:SetResultData(Proxy)
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain, fullchain) --133007 Fc参与
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.TeamWorkSkillTimes, teamWorkSkillTimes) --133022 极限技释放次数
         --团队项目
-        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.BreakCount, self._data.BreakCount) --133012 破韧
+        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.BreakCount, self._data.BreakCount) --133012 BOSS破韧
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.LinkTimes, self._data.LinkTimes) --133006 Break
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_2, self._data.FullChain_2) --无了
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_3, self._data.FullChain_3) --133020 3人Fc
@@ -278,7 +287,7 @@ function XRelinkEventRecord:SetResultData(Proxy)
         XLog.Debug("玩家"..playerId.."   极限技次数:"..teamWorkSkillTimes)
         XLog.Debug("玩家"..playerId.."   QTE次数:"..qte)
         XLog.Debug("玩家"..playerId.."   OD次数:"..self._data.OverDriveTimes)
-        XLog.Debug("玩家"..playerId.."   破韧次数:"..self._data.BreakCount)
+        XLog.Debug("玩家"..playerId.."   BOSS破韧次数:"..self._data.BreakCount)
         XLog.Debug("玩家"..playerId.."   Break次数:"..self._data.LinkTimes)
         XLog.Debug("玩家"..playerId.."   多人弹刀:"..self._data.MultiGuardTimes)
         

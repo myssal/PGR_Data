@@ -1,6 +1,6 @@
-local XUiMainLeftTop = require("XUi/XUiMain/XUiMainLeftTop")
+local XUiMainLeftTop = require("XUi/XUiMain/Panels/XUiMainLeftTop")
 local XUiMainAprilFoolsOther = require("XUi/XUiAprilFools/UiMainAprilFoolsV403/XUiMainAprilFoolsOther")
-local XUiMainBoardEffect = require("XUi/XUiMain/XUiMainBoardEffect")
+local XUiMainBoardEffect = require("XUi/XUiMain/Legacy/XUiMainBoardEffect")
 
 --- 愚人节假看板界面
 ---@class XUiMainAprilFoolsV403: XLuaUi
@@ -74,7 +74,7 @@ function XUiMainAprilFoolsV403:OnDisable()
     
     -- 防止ui动画被打断没人开启射线检测
     if not XTool.UObjIsNil(self.SafeAreaContentPane) then
-        local cvgp = self.SafeAreaContentPane.transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+        local cvgp = self.SafeAreaContentPane.transform:GetComponent("CanvasGroup")
         if not XTool.UObjIsNil(cvgp) then
             cvgp.blocksRaycasts = true
         end
@@ -296,10 +296,10 @@ function XUiMainAprilFoolsV403:UpdateActivityCheckTimer()
         XLuaUiManager.RunMain()
     end
 end
---endregion
 
 function XUiMainAprilFoolsV403:_OnActivityCheckScheduleCb()
     self:UpdateActivityCheckTimer()
 end
+--endregion
 
 return XUiMainAprilFoolsV403

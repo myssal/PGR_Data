@@ -3,7 +3,7 @@
 ---@field _Model XRaceModel
 local XRacePointsRaceData = XClass(XEntity, "XRacePointsRaceData")
 
-local PointsRaceRoleCount = 6
+local PointsRaceRoleCount = 8
 
 function XRacePointsRaceData:OnInit()
     ---@type table<number,RaceRoundResult>
@@ -104,11 +104,28 @@ function XRacePointsRaceData:GetRoundId()
 end
 
 ---组内所有轮次是否都已结束
+---比赛按顺序进行，故以最后一轮是否有数据代表整组完成
+---晋升与淘汰只在整组结束后才判定得出，相关展示须用本方法而非IsAnyMatchEnd
+---@return boolean
 function XRacePointsRaceData:IsGroupEnd()
     local lastRoundId = self._RoundIds[#self._RoundIds]
     return self:IsMatchEnd(lastRoundId)
 end
 
+---组内是否已有任意一轮结束
+---已结束的轮次即可查看该轮战绩，不必等整组打完
+---@return boolean
+function XRacePointsRaceData:IsAnyMatchEnd()
+    for _, roundId in ipairs(self._RoundIds) do
+        if self:IsMatchEnd(roundId) then
+            return true
+        end
+    end
+    return false
+end
+
+---@param roundId number 轮次编号
+---@return boolean
 function XRacePointsRaceData:IsMatchEnd(roundId)
     return not XTool.IsTableEmpty(self._BaseDatas[roundId])
 end

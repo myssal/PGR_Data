@@ -7,8 +7,8 @@ function XUiCharacterAttributeDetail:OnAwake()
     self:InitTab()
 end
 
-function XUiCharacterAttributeDetail:OnStart(characterId, tabIndex, initGeneralSkillIndex)
-    self:RefreshByCharacterId(characterId, tabIndex, initGeneralSkillIndex)
+function XUiCharacterAttributeDetail:OnStart(characterId, tabIndex, initGeneralSkillIndex, transformElement)
+    self:RefreshByCharacterId(characterId, tabIndex, initGeneralSkillIndex, transformElement)
 end
 
 function XUiCharacterAttributeDetail:OnEnable()
@@ -57,7 +57,8 @@ function XUiCharacterAttributeDetail:OnTabBtnClick(index)
     self:RefreshGeneralSkill()
 end
 
-function XUiCharacterAttributeDetail:RefreshByCharacterId(characterId, tabIndex, initGeneralSkillIndex)
+function XUiCharacterAttributeDetail:RefreshByCharacterId(characterId, tabIndex, initGeneralSkillIndex, transformElement)
+    self.TransformElement = transformElement or 0
     if XTool.IsNumberValid(characterId) then
         if XRobotManager.CheckIsRobotId(characterId) then
             self.RobotId = characterId
@@ -100,7 +101,7 @@ function XUiCharacterAttributeDetail:RefreshElementDetail()
 
     if self.CurSelectTabIndex == XEnumConst.UiCharacterAttributeDetail.BtnTab.Element then
         self.PanelElementDetail:Open()
-        self.PanelElementDetail:Refresh(self.CharacterId)
+        self.PanelElementDetail:Refresh(self.RobotId or self.CharacterId, self.TransformElement)
     else
         self.PanelElementDetail:Close()
     end

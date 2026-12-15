@@ -419,44 +419,36 @@ function XBigWorldMapModel:RemoveVirtualMapPin(levelId, referPinId)
 end
 
 function XBigWorldMapModel:TrackQuestMapPins(questId)
-    local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
+    if XMVCA.XBigWorldQuest:CheckQuestReady(questId) then
+        self:TrackReadyQuestMapPin(questId)
+    else
+        local questPinDatas = self:GetQuestPinDatasByQuestId(questId, true)
 
-    if questData then
-        if questData:IsReady() then
-            self:TrackReadyQuestMapPin(questId)
-        else
-            local questPinDatas = self:GetQuestPinDatasByQuestId(questId, true)
-
-            self._TrackTemplateQuestIds[questId] = true
-            self:_TrackQuestMapPins(questPinDatas)
-        end
+        self._TrackTemplateQuestIds[questId] = true
+        self:_TrackQuestMapPins(questPinDatas)
     end
 end
 
 function XBigWorldMapModel:CancelTrackQuestMapPins(questId)
-    local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
+    if XMVCA.XBigWorldQuest:CheckQuestReady(questId) then
+        if questId == self._CurrentTrackReadyQuestId then
+            self:CancelTrackReadyQuestMapPin()
+        end
+    else
+        local questPinDatas = self:GetQuestPinDatasByQuestId(questId, true)
 
-    if questData then
-        if questData:IsReady() then
-            if questId == self._CurrentTrackReadyQuestId then
-                self:CancelTrackReadyQuestMapPin()
-            end
-        else
-            local questPinDatas = self:GetQuestPinDatasByQuestId(questId, true)
+        self._TrackTemplateQuestIds[questId] = nil
+        if not XTool.IsTableEmpty(questPinDatas) then
+            for _, pinData in pairs(questPinDatas) do
+                local virtualDatas = self:GetVirtualPinDatasByReferId(pinData.PinId, true)
 
-            self._TrackTemplateQuestIds[questId] = nil
-            if not XTool.IsTableEmpty(questPinDatas) then
-                for _, pinData in pairs(questPinDatas) do
-                    local virtualDatas = self:GetVirtualPinDatasByReferId(pinData.PinId, true)
-
-                    if not XTool.IsTableEmpty(virtualDatas) then
-                        for _, virtualData in pairs(virtualDatas) do
-                            self:TryCancelQuestTrackPins(virtualData.LevelId, virtualData.PinId)
-                        end
+                if not XTool.IsTableEmpty(virtualDatas) then
+                    for _, virtualData in pairs(virtualDatas) do
+                        self:TryCancelQuestTrackPins(virtualData.LevelId, virtualData.PinId)
                     end
-
-                    self:TryCancelQuestTrackPins(pinData.LevelId, pinData.PinId)
                 end
+
+                self:TryCancelQuestTrackPins(pinData.LevelId, pinData.PinId)
             end
         end
     end

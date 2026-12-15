@@ -835,15 +835,8 @@ function XFubenBossSingleAgency:GetBossSectionId(stageId)
     end
 end
 
-function XFubenBossSingleAgency:GetFightStageType()
-    return self._Model:GetFightStageType()
-end
-
 function XFubenBossSingleAgency:CheckPreFight(stage)
-    local stageType = self:GetFightStageType()
-    if stageType == XEnumConst.BossSingle.StageType.Challenge
-        or stageType == XEnumConst.BossSingle.StageType.Bestiary
-        or stageType == XEnumConst.BossSingle.StageType.Trial then
+    if self._Model:GetFightStageType() == XEnumConst.BossSingle.StageType.Challenge then
         return true
     end
 
@@ -907,8 +900,8 @@ function XFubenBossSingleAgency:PreFight(stage, teamId, isAssist, challengeCount
         -- 如果是普通区，保存编队到服务端
         local bossSingleStageType = self._Model:GetFightStageType()
         if bossSingleStageType == XEnumConst.BossSingle.StageType.Normal then
-            local sectionId = self:GetBossSectionId(stage.StageId)
-            if sectionId then
+            local bossId = self:GetBossSectionId(stage.StageId)
+            if bossId then
                 -- 提取角色ID列表（排除0和机器人）
                 local characterIds = {}
                 for _, entityId in ipairs(teamData) do
@@ -918,7 +911,7 @@ function XFubenBossSingleAgency:PreFight(stage, teamId, isAssist, challengeCount
                 end
                 
                 if #characterIds > 0 then
-                    self:SaveNormalStageTeamInfo(sectionId, characterIds)
+                    self:SaveNormalStageTeamInfo(bossId, characterIds)
                 end
             end
         end
@@ -1221,10 +1214,30 @@ function XFubenBossSingleAgency:RequestGetAllRankReward(cb)
             return
         end
 
+        self:AddAllClaimedScoreRewardIds()
+
         if cb then
             cb(res.RewardGoodsList)
         end
     end)
+end
+
+---一键领取回包只带奖励列表，不返回已领取档位；本地补齐后档位列表/活动中心入口计数才能同步成已领取
+---（单档领取由 RequestGetRankReward 自行回写，这里只处理一键领取漏掉的批量档位）
+function XFubenBossSingleAgency:AddAllClaimedScoreRewardIds()
+    local data = self:GetBossSingleData()
+    local configs = self:GetScoreRewardConfig(data:GetBossSingleLevelType())
+    local totalScore = data:GetBossSingleTotalScore()
+    local gotMap = {}
+    for _, rewardId in pairs(data:GetBossSingleRewardIdList() or table.empty) do
+        gotMap[rewardId] = true
+    end
+
+    for _, config in ipairs(configs) do
+        if not gotMap[config.Id] and totalScore >= config.Score then
+            data:AddBossSingleRewardId(config.Id)
+        end
+    end
 end
 
 function XFubenBossSingleAgency:RequestRankData(callback, levelType, isForce)

@@ -1,6 +1,8 @@
 ---@class XUiSceneTip:XLuaUi
 local XUiSceneTip = XLuaUiManager.Register(XLuaUi, "UiSceneTip")
 
+local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+
 local UiMainMenuType = {
     Main = 1,
     Second = 2,
@@ -14,9 +16,9 @@ function XUiSceneTip:OnStart(sceneId,openType)
     self.SceneId = sceneId
     self.OpenType = openType
     ---@type XUiPanelSwitchableSceneAnim
-    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New()
-    ---@type XUiPanelMusicScene
-    self.MusicScene = require("XUi/XUiMusicScene/XUiPanelMusicScene").New(self)
+    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New(self)
+    -- 平静/风云在详情页禁用陀螺仪，画面状态与大厅分开；选项仍即时保存。
+    self.SwitchableScene:SetCalmStormOptions({ DisableGyro = true, UsePreview = true })
 
     if self.PanelDropDown then
         ---@type XScenePanelDropDown
@@ -29,14 +31,25 @@ function XUiSceneTip:OnStart(sceneId,openType)
                 handler(self, self.OnClickDropEnvMusic),
                 handler(self, self.OnClickDropSceneMusic))
     end
-    
+
     local sceneTemplate = XDataCenter.PhotographManager.GetSceneTemplateById(self.SceneId)
     local scenePath, modelPath = XSceneModelConfigs.GetSceneAndModelPathById(sceneTemplate.SceneModelId)
     self:LoadUiScene(scenePath, modelPath, function()
-        self:SetBatteryUi() 
+        self:SetBatteryUi()
         self:RefreshEvnirmentSoundControl()
     end, false)
     self:AutoSetUi()
+
+    -- 主题包物品格列表仅主题包入口展示（GridItem1=场景 GridItem2=配套UI皮肤，通用物品格）
+    self.PanelGrid.gameObject:SetActiveEx(openType == XPhotographConfigs.PreviewOpenType.ThemePack)
+
+    -- 02 主题包模式（D1：主题包=场景+LinkMainUiSkin 派生；入口 XMainUiSkinAgency:ExOpenThemePackPreview）
+    if openType == XPhotographConfigs.PreviewOpenType.ThemePack then
+        self:InitThemePackUi()
+    end
+
+    -- 应用主题界面：仅装配系统预览链（场景页→效果预览）显示
+    self:InitLinkApplyUi()
 end
 
 function XUiSceneTip:OnEnable()
@@ -51,7 +64,6 @@ end
 function XUiSceneTip:OnDisable()
     self:RemoveEventListener()
     self.SwitchableScene:Stop()
-    self.MusicScene:Stop()
     -- 关闭时钟
     if self.ClockTimer then
         XUiHelper.StopClockTimeTempFun(self, self.ClockTimer)
@@ -61,7 +73,6 @@ end
 
 function XUiSceneTip:OnDestroy()
     self.SwitchableScene:OnDestory()
-    self.MusicScene:OnDestroy()
 end
 
 function XUiSceneTip:Refresh()
@@ -109,12 +120,10 @@ function XUiSceneTip:SetBatteryUi()
     -- 场景虚拟相机
     self.CamFarMain = self:FindVirtualCamera("CamFarMain")
     if self.CamFarMain then self.CamFarMain.gameObject:SetActive(true) end
-    self.MusicScene:SetForbidSwitch()
-    self.MusicScene:DontSaveData()
-    self.MusicScene:Play(self.SceneId, self.UiSceneInfo.Transform)
+    self.SwitchableScene:SetMusicOptions({ ForbidSwitch = true, DontSaveData = true })
+    self.SwitchableScene:Play(self.SceneId, self.UiSceneInfo.Transform)
     --判断是否开启陀螺仪动画
     if XMVCA.XSwitchableScene:IsSceneGyro(self.SceneId) then
-        self.SwitchableScene:Play(self.SceneId, self.UiSceneInfo.Transform)
         return
     end
     -- 场景动画
@@ -211,18 +220,24 @@ end
 function XUiSceneTip:AddClickListener()
     self:RegisterClickEvent(self.BtnBack, self.OnBtnBackClick)
     self:RegisterClickEvent(self.TogPreview, self.OnTogPreview)
+    -- 应用主题界面勾选走 Toggle 型 XUiButton 的 CallBack（InitLinkApplyUi 注册）：
+    -- RegisterClickEvent 回调参数是 PointerEventData 而非勾选态，不能承载该分支
 end
 
 function XUiSceneTip:OnBtnBackClick()
+    self:ClearThemePackPreview()
     -- 清除预览场景Id避免返回主界面场景未恢复原有场景
     XDataCenter.PhotographManager.ClearPreviewSceneId()
     XLuaUiManager.Remove("UiSceneMainPreview")
     XDataCenter.GuideManager.SetDisableGuide(false)
-    if self.OpenType==XPhotographConfigs.PreviewOpenType.SceneSetting then
+    -- 收主界面只限开过它的入口：SceneSetting（场景页预览链）与 ThemePack（主题包预览，ExOpenThemePackPreview 开的 UiMain）；
+    -- nil 入口（获得弹窗普通场景预览）未开主界面，不收（参考 XUiSceneUiTip:OnBtnBackClick 同构收口）
+    if self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting
+            or self.OpenType == XPhotographConfigs.PreviewOpenType.ThemePack then
         XLuaUiManager.RemoveTopOne('UiMain')
     end
     self:Close()
-    
+
 end
 
 function XUiSceneTip:OnTogPreview()
@@ -233,6 +248,7 @@ function XUiSceneTip:OnTogPreview()
             XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UIMAIN_RIGHTMIDTYPE_CHANGE, UiMainMenuType.Main)
             self:Close()
         else
+            self:ClearThemePackPreview()
             XLuaUiManager.RemoveTopOne('UiSceneTip')
             XDataCenter.PhotographManager.OpenScenePreview(self.SceneId)
         end
@@ -295,11 +311,98 @@ function XUiSceneTip:OnClickDropSceneMusic(index)
 end
 
 function XUiSceneTip:RefreshHintText()
+    if not self.PanelHintText then
+        return
+    end
+
     local hintText = XPhotographConfigs.GetBackgroundHintText(self.SceneId)
     if string.IsNilOrEmpty(hintText) then
         self.PanelHintText.gameObject:SetActiveEx(false)
     else
         self.PanelHintText.gameObject:SetActiveEx(true)
         self.HintText.text = XUiHelper.ReplaceTextNewLine(hintText)
+    end
+end
+
+--region 02 主题包模式
+function XUiSceneTip:InitThemePackUi()
+    local sceneTemplate = XDataCenter.PhotographManager.GetSceneTemplateById(self.SceneId)
+    if self.SceneName then
+        self.SceneName.text = sceneTemplate.Name
+    end
+    if self.BtnUiAwake then
+        self.BtnUiAwake.gameObject:SetActiveEx(false)
+    end
+    self:InitThemePackGrid()
+end
+
+---主题包物品格：GridItem1=场景、GridItem2=配套UI皮肤，通用物品格（XUiGridCommon）按 ID 段自动分发展示。
+---主题包入口必有配套皮肤（ExGetThemePackSceneIdByItemId 判定 sceneId+hasSkin 才放行），skinId=0 属配置错误应暴露。
+function XUiSceneTip:InitThemePackGrid()
+    local skinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId)
+    self.GridScene = XUiGridCommon.New(self, self.GridItem1)
+    self.GridSkin = XUiGridCommon.New(self, self.GridItem2)
+    self.GridScene:Refresh(self.SceneId)
+    self.GridSkin:Refresh(skinId)
+    self.GridScene:SetBtnActive(false)
+    self.GridSkin:SetBtnActive(false)
+end
+--endregion
+
+--region 应用主题界面（仅装配系统预览链显示）
+---勾选=亮起 + 主界面换成与场景配套的 UI 皮肤；取消=清预览态，恢复玩家当前皮肤。
+---仅装配系统场景预览且已拥有配套皮肤时显示。
+function XUiSceneTip:InitLinkApplyUi()
+    local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId)
+    local isShow = self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting
+        and XTool.IsNumberValid(linkSkinId)
+        and XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(linkSkinId)
+
+    self.ToggleSyncMainScene.gameObject:SetActiveEx(isShow)
+    if not isShow then
+        return
+    end
+
+    -- 标准绑定：AddLuaEventListener(类级方法, self) 池化回调零 GC、随节点销毁自动回收；Toggle 回调参数为 0/1
+    self.BtnLinkApply = self.ToggleSyncMainScene:GetComponent(typeof(CS.XUiComponent.XUiButton))
+    self.BtnLinkApply:AddLuaEventListener(self.OnToggleSyncMainSceneClick, self)
+    self:RefreshLinkApplyState()
+    -- 进面板时按共享勾选态补预览：视觉亮起与主界面皮肤一致
+    self:ApplyLinkSkinPreview(XMVCA.XMainUiSkin:ExIsLinkApply())
+end
+
+function XUiSceneTip:RefreshLinkApplyState()
+    self.BtnLinkApply:SetButtonState(XMVCA.XMainUiSkin:ExIsLinkApply()
+        and CS.UiButtonState.Select or CS.UiButtonState.Normal)
+end
+
+function XUiSceneTip:OnToggleSyncMainSceneClick(state)
+    local isOn = state == 1
+    XMVCA.XMainUiSkin:ExSetLinkApply(isOn)
+    self:RefreshLinkApplyState()
+    self:ApplyLinkSkinPreview(isOn)
+end
+
+---@param isOn boolean 勾选=预览场景配套皮肤；取消=清预览态回玩家当前皮肤
+function XUiSceneTip:ApplyLinkSkinPreview(isOn)
+    local linkSkinId = isOn and XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId) or 0
+    if XTool.IsNumberValid(linkSkinId) then
+        XMVCA.XMainUiSkin:ExSetPreviewMainUiSkinId(linkSkinId)
+    else
+        XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
+    end
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, XMVCA.XMainUiSkin:ExGetCurMainUiSkinId())
+end
+--endregion
+
+---退出时清掉本面板设过的皮肤预览态（主题包预览 / 装配系统预览共用）
+function XUiSceneTip:ClearThemePackPreview()
+    if self.OpenType ~= XPhotographConfigs.PreviewOpenType.ThemePack
+            and self.OpenType ~= XPhotographConfigs.PreviewOpenType.SceneSetting then
+        return
+    end
+    if XMVCA.XMainUiSkin:ExGetPreviewMainUiSkinId() ~= 0 then
+        XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
+        XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, XMVCA.XMainUiSkin:ExGetCurMainUiSkinId())
     end
 end

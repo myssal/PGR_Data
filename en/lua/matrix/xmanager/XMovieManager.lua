@@ -552,13 +552,24 @@ XMovieManagerCreator = function()
                 if cb then cb() end
                 return
             end
-            XMovieManager.RecordStorylineStart(movieId)
             movieId = tostring(movieId)
             XMVCA.XMovie:RequestMovieOptions(movieId)
+            -- 1.0
             if XMovieConfigs.CheckMovieConfigExist(movieId) then
+                -- 仅在明确的1.0入口进行埋点
+                XMovieManager.RecordStorylineStart(movieId)
                 PlayNewMovie(movieId, cb, yieldCb, hideSkipBtn, isRelease, startActionId, optionDic, stageId, is2D)
             else
-                PlayOldMovie(movieId, cb)
+                -- 2.0
+                local XLuaUiDramaNavigator = require("XCommon/XLuaUiDramaNavigator")
+                if XLuaUiDramaNavigator.Exists(movieId) then
+                    XLuaUiDramaNavigator.Open(movieId, cb, startActionId, stageId, optionDic, isRelease)
+                else
+                    -- 仅在明确的1.0入口进行埋点
+                    XMovieManager.RecordStorylineStart(movieId)
+                    -- old movie
+                    PlayOldMovie(movieId, cb)
+                end
             end
         end
 
@@ -799,13 +810,10 @@ XMovieManagerCreator = function()
         return StageId
     end
     
-    -- 是否显示书签
+    -- 是否显示书签：与书签跳转共用有效目标解析，缺少章节归属时不显示。
     function XMovieManager.IsShowBookmark()
-        if not StageId then return false end
-        
-        local stageType = XMVCA.XFuben:GetStageType(StageId)
-        return stageType == XEnumConst.FuBen.StageType.Mainline or stageType == XEnumConst.FuBen.StageType.Mainline2 
-                or stageType == XEnumConst.FuBen.StageType.ShortStory or stageType == XEnumConst.FuBen.StageType.ExtraChapter
+        local stageInfo = XMVCA.XMovie:GetBookmarkStageInfo(StageId)
+        return stageInfo ~= nil
     end
     
     -- 缓存选项数据

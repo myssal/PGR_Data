@@ -2,21 +2,22 @@
 ---@field _Control XBigWorldQuestControl
 local XUiGridBWObjective = XClass(XUiNode, "XUiGridBWObjective")
 
----@param data XBigWorldQuestObjective | XBigWorldQuestStep
-function XUiGridBWObjective:Refresh(data, isStep)
+--- 刷新为目标节点
+---@param node XBWQuestNodeViewData
+function XUiGridBWObjective:Refresh(node)
+    self:RefreshView(node:GetTitle(), node:IsFinished())
+end
+
+--- 刷新为步骤标题(展示的是激活中的步骤，必未完成)
+function XUiGridBWObjective:RefreshAsStep(text)
+    self:RefreshView(text, false)
+end
+
+---@private
+function XUiGridBWObjective:RefreshView(title, isFinish)
     self:Open()
-    local title, progress, isFinish
-    if isStep then
-        title = self._Control:GetStepText(data:GetId())
-        progress = ""
-        isFinish = data:IsFinish()
-    else
-        title = self._Control:GetObjectiveProgressDesc(data:GetId(), data:GetProgress(), data:GetMaxProgress())
-        progress = ""
-        isFinish = data:IsFinish()
-    end
     self.UiGroup:SetTextWithGroup(0, title)
-    self.UiGroup:SetTextWithGroup(1, progress)
+    self.UiGroup:SetTextWithGroup(1, "")
     local hasTitle = not string.IsNilOrEmpty(title)
     if self.PanelOff then
         self.PanelOff.gameObject:SetActiveEx(hasTitle and not isFinish)
@@ -72,23 +73,28 @@ end
 
 function XUiPanelBWTaskContent:RefreshView(questId)
     self._QuestId = questId
-    self.TxtTitle.text = self._Control:GetQuestName(questId)
-    local stepData = self._Control:GetActiveStepData(questId)
+    local agency = XMVCA.XBigWorldQuest
+    self.TxtTitle.text = agency:GetQuestName(questId)
+    --快照制：Spawn当前状态快照渲染，用完即回池；缓存未建立(未进战斗)时详情区为空
+    local viewData = agency:SpawnCurrentQuestViewData(agency.BTreeClassification.Quest, questId)
+    self:RefreshDetail(viewData)
+    if viewData then
+        agency:DespawnQuestViewData(viewData)
+    end
     self:RefreshReward(questId)
-    self:RefreshDetail(stepData)
     self:RefreshBtn()
-    local isFavorableQuestType = XMVCA.XBigWorldQuest:IsFavorableQuestType(questId)
+    local isFavorableQuestType = agency:GetQuestType(questId) == agency.QuestClassification.HeartWhisper
     self.ImgRoot.gameObject:SetActiveEx(isFavorableQuestType)
     self.PanelImg.gameObject:SetActiveEx(isFavorableQuestType)
     if isFavorableQuestType then
-        self.RImgBanner:SetRawImage(XMVCA.XBigWorldQuest:GetQuestBanner(questId))
+        self.RImgBanner:SetRawImage(agency:GetQuestBanner(questId))
     end
 end
 
 function XUiPanelBWTaskContent:RefreshBtn()
     local questId = self._QuestId
     local isOccupy = XMVCA.XBigWorldQuest:IsQuestOccupied(questId)
-    local isTrack = self._Control:IsTrackQuest(questId)
+    local isTrack = XMVCA.XBigWorldQuest:IsTrackQuest(questId)
     self.ImgTips.gameObject:SetActiveEx(isOccupy)
     self.BtnOccupy.gameObject:SetActiveEx(isOccupy)
     self.BtnGo.gameObject:SetActiveEx(not isOccupy and isTrack)
@@ -100,7 +106,7 @@ end
 function XUiPanelBWTaskContent:RefreshReward(questId)
     local count = 0
     if questId and questId > 0 then
-        local rewardId = self._Control:GetQuestRewardId(questId)
+        local rewardId = XMVCA.XBigWorldQuest:GetQuestRewardId(questId)
         if rewardId and rewardId > 0 then
             local rewardList = XRewardManager.GetRewardList(rewardId)
             self.PanelRewardRoot.gameObject:SetActiveEx(true)
@@ -128,50 +134,46 @@ function XUiPanelBWTaskContent:RefreshReward(questId)
     end
 end
 
----@param step XBigWorldQuestStep
-function XUiPanelBWTaskContent:RefreshDetail(step)
-    if step then
-        local objectiveList = XMVCA.XBigWorldQuest:GetObjectiveListWithStep(step, false)
-        self:RefreshObjective(objectiveList)
-    end
-    self:RefreshStep(step)
+---@param viewData XBWQuestViewData 任务当前状态快照
+function XUiPanelBWTaskContent:RefreshDetail(viewData)
+    self:RefreshStep(viewData)
+    self:RefreshObjective(viewData and viewData:GetDisplayChildren())
 end
 
----@param step XBigWorldQuestStep
-function XUiPanelBWTaskContent:RefreshStep(step)
-    local count = 0
-    self.StepRoot.gameObject:SetActiveEx(true)
-    if step then
-        local stepDesc = self._Control:GetStepText(step:GetId())
-        if not string.IsNilOrEmpty(stepDesc) then
-            count = count + 1
-            local grid = self._StepGrid
-            if not grid then
-                grid = XUiGridBWObjective.New(self.GridStep, self)
-                self._StepGrid = grid
-            end
-            grid:Refresh(step, true)
+--- 刷新步骤标题(快照的组合节点文本)
+---@param viewData XBWQuestViewData
+function XUiPanelBWTaskContent:RefreshStep(viewData)
+    local stepDesc = viewData and viewData:GetCompositeText()
+    local hasStep = not string.IsNilOrEmpty(stepDesc)
+    self.StepRoot.gameObject:SetActiveEx(hasStep)
+    if hasStep then
+        local grid = self._StepGrid
+        if not grid then
+            grid = XUiGridBWObjective.New(self.GridStep, self)
+            self._StepGrid = grid
         end
+        grid:RefreshAsStep(stepDesc)
     end
-    self.StepRoot.gameObject:SetActiveEx(count > 0)
 end
 
-function XUiPanelBWTaskContent:RefreshObjective(objectiveList)
+--- 刷新目标列表(快照的子节点)
+---@param children XBWQuestNodeViewData[]
+function XUiPanelBWTaskContent:RefreshObjective(children)
     local count = 0
     local desc = ""
     self.ObjectiveRoot.gameObject:SetActiveEx(true)
-    if not XTool.IsTableEmpty(objectiveList) then
-        for i, objective in pairs(objectiveList) do
+    if not XTool.IsTableEmpty(children) then
+        for i = 1, #children do
             local grid = self._ObjectiveGrids[i]
             if not grid then
                 local ui = i == 1 and self.GridObjective or XUiHelper.Instantiate(self.GridObjective, self.ObjectiveRoot.transform)
                 grid = XUiGridBWObjective.New(ui, self.Parent)
                 self._ObjectiveGrids[i] = grid
             end
-            grid:Refresh(objective, false)
+            grid:Refresh(children[i])
             count = i
         end
-        desc = self._Control:GetObjectiveDescription(objectiveList[1]:GetId())
+        desc = children[1]:GetDescription()
     end
     for i = count + 1, #self._ObjectiveGrids do
         local grid = self._ObjectiveGrids[i]
@@ -189,7 +191,7 @@ end
 
 function XUiPanelBWTaskContent:OnBtnTrackClick()
     local questId = self._QuestId
-    XMVCA.XBigWorldQuest:TrackQuest(questId, function()
+    XMVCA.XBigWorldQuest:TrackQuest(XMVCA.XBigWorldQuest.BTreeClassification.Quest, questId, function()
         self:RefreshBtn()
         self.Parent:RefreshTabButton()
         local data = XMVCA.XBigWorldQuest:GetQuestSkipInfo(questId)
@@ -211,7 +213,7 @@ function XUiPanelBWTaskContent:OnBtnTrackClick()
 end
 
 function XUiPanelBWTaskContent:OnBtnUntrackClick()
-    XMVCA.XBigWorldQuest:UnTrackQuest(self._QuestId, function()
+    XMVCA.XBigWorldQuest:UnTrackQuest(XMVCA.XBigWorldQuest.BTreeClassification.Quest, self._QuestId, function()
         self:RefreshBtn()
         self.Parent:RefreshTabButton()
     end)

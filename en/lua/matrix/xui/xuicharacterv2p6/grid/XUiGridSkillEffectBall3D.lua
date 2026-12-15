@@ -1,5 +1,6 @@
 ---@class XUiGridSkillEffectBall3D:XUiNode
 ---@field _Control XCharacterControl
+---@field PanelAvatarReward UnityEngine.Component @终点品质球(SSS+)头像奖励3D空锚点:只摆在SSS+小珠预制上;由 XUiPanelModelV2P6 读取,供 UI 层头像奖励面板逐帧同步世界坐标
 local XUiGridSkillEffectBall3D = XClass(XUiNode, "XUiGridSkillEffectBall3D")
 
 function XUiGridSkillEffectBall3D:OnStart()
@@ -112,6 +113,7 @@ function XUiGridSkillEffectBall3D:Refresh(characterId, curQuality, isEvo)
         -- self.TempV3.y = 1.0251 * UiCamUiQuality.transform.position.y - 0.272 - 0.005 - self.BOffsetData[curQuality]
         -- self.EffectBallSmallBtnBg.transform.position = self.TempV3
     end
+
 end
 
 function XUiGridSkillEffectBall3D:RefreshByEvoPerform(characterId, curQuality)

@@ -80,7 +80,13 @@ function XUiGridFashion:Refresh(fashionId, characterId, rootUi)
     self.CharacterId = characterId
     self.OpenUiType = rootUi.OpenUiType
     local template = XDataCenter.FashionManager.GetFashionTemplate(fashionId)
+
+    self.RImgIcon.gameObject:SetActiveEx(true)
     self.RImgIcon:SetRawImage(template.Icon)
+
+    if self.RoleHeadV2P0 then
+        self.RoleHeadV2P0.gameObject:SetActiveEx(false)
+    end
 
     self:UpdateStatus()
     self:RefreshColorDot(template.FashionColorIds)

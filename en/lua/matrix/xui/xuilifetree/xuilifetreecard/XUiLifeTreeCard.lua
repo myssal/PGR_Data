@@ -25,6 +25,7 @@ local XUiLifeTreeCardGridRegularCard = require("XUi/XUiLifeTree/XUiLifeTreeCard/
 ---@field GridDivineCard UiObject
 ---@field GridRegularCard UiObject
 ---@field GridBasicCard UiObject
+---@field GridCards table<number, XUiLifeTreeCardGridDivineCard|XUiLifeTreeCardGridRegularCard>
 ---@field DivineCard1 UnityEngine.RectTransform
 ---@field DivineCard2 UnityEngine.RectTransform
 ---@field RegularCard1 UnityEngine.RectTransform
@@ -121,6 +122,28 @@ function XUiLifeTreeCard:PlayEnableAnim()
     end
 end
 
+---创建尚未激活的卡牌 Grid，专属预制体加载失败时使用当前卡型的默认模板。
+---@param parent UnityEngine.RectTransform
+---@param defaultTemplate UiObject
+---@param catalogConfig XTableLifeTreeCharacterCatalog
+---@return UnityEngine.GameObject
+local function CreateCardGridObject(parent, defaultTemplate, catalogConfig)
+    local prefabPath = catalogConfig.UiLifeTreeCardGridPrefab
+    if not string.IsNilOrEmpty(prefabPath) then
+        -- Grid 登记到 GridCards 后才执行 OnStart。
+        local gridObject = parent:LoadPrefabEx(prefabPath, true, false)
+        if not XTool.UObjIsNil(gridObject) then
+            return gridObject
+        end
+
+        local message = string.format("UiLifeTreeCard 加载卡牌 Grid 失败，Id=%s，Prefab=%s", catalogConfig.Id, prefabPath)
+        XLog.Error(message)
+    end
+
+    return CSInstantiate(defaultTemplate.gameObject, parent)
+end
+
+---创建卡牌详情页的 Grid，并将它们放到各自的挂点下。
 function XUiLifeTreeCard:InitCards()
     self.GridDivineCard.gameObject:SetActiveEx(false)
     self.GridRegularCard.gameObject:SetActiveEx(false)
@@ -133,8 +156,13 @@ function XUiLifeTreeCard:InitCards()
         childGo.gameObject:SetActiveEx(false)
     end
 
-    -- 卡牌跟随的3D点位
-    ---@type (XUiLifeTreeCardGridDivineCard|XUiLifeTreeCardGridRegularCard)[]
+    local cardTypes = XMVCA.XLifeTree.EnumConst.CARD_TYPE
+    local gridDefinitions = {
+        [cardTypes.DIVINE] = { Template = self.GridDivineCard, Class = XUiLifeTreeCardGridDivineCard },
+        [cardTypes.REGULAR] = { Template = self.GridRegularCard, Class = XUiLifeTreeCardGridRegularCard },
+        [cardTypes.BASIC] = { Template = self.GridBasicCard, Class = XUiLifeTreeCardGridRegularCard },
+    }
+
     self.GridCards = {}
     local constellationConfig = self._Control:GetLifeTreeConstellationConfigById(self.ConstellationId)
     for _, catalogId in ipairs(constellationConfig.CharacterCatalogIds) do
@@ -154,18 +182,11 @@ function XUiLifeTreeCard:InitCards()
             parent.transform:SetLocalScale(scale, scale, scale)
         end
 
-        if catalogConfig.CardType == XMVCA.XLifeTree.EnumConst.CARD_TYPE.DIVINE then
-            local go = CSInstantiate(self.GridDivineCard, parent)
-            self.GridCards[catalogId] = XUiLifeTreeCardGridDivineCard.New(go, self, catalogId)
-        elseif catalogConfig.CardType == XMVCA.XLifeTree.EnumConst.CARD_TYPE.REGULAR then
-            local go = CSInstantiate(self.GridRegularCard, parent)
-            self.GridCards[catalogId] = XUiLifeTreeCardGridRegularCard.New(go, self, catalogId)
-        elseif catalogConfig.CardType == XMVCA.XLifeTree.EnumConst.CARD_TYPE.BASIC then
-            local go = CSInstantiate(self.GridBasicCard, parent)
-            -- 逻辑不同，但未进行注释，需要注意是否为特殊处理
-            self.GridCards[catalogId] = XUiLifeTreeCardGridRegularCard.New(go, self, catalogId)
-        end
-        self.GridCards[catalogId]:Open()
+        local gridDefinition = gridDefinitions[catalogConfig.CardType]
+        local gridObject = CreateCardGridObject(parent, gridDefinition.Template, catalogConfig)
+        local card = gridDefinition.Class.New(gridObject, self, catalogId)
+        self.GridCards[catalogId] = card
+        card:Open()
     end
 
     -- 旁白

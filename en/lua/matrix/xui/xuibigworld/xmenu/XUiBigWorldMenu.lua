@@ -6,6 +6,7 @@ local XUiBigWorldMenu = XMVCA.XBigWorldUI:Register(nil, "UiBigWorldMenu")
 
 function XUiBigWorldMenu:OnAwake()
     XMVCA.XBigWorldUI:Remove("UiBigWorldTeachTips")
+    XMVCA.XBigWorldUI:Remove("UiMainLineBWTeachTips")
     self:InitUi()
     self:InitCb()
 end

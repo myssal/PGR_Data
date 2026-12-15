@@ -6,7 +6,8 @@ local XBuffScript8060028 = XDlcScriptManager.RegBuffScript(8060028, "XBuffScript
 
 function XBuffScript8060028:Ctor()
     self.magicId=8060029 --复活BUFF
-    self.rebornCds={300,280,260,240,220,210,200,190,180,170,160,150,140,130,120,100} --秒
+    -- 各等级复活冷却（秒），30 级
+    self.rebornCds={320,305,290,275,260,245,235,225,215,205,195,190,185,180,180,176,172,168,164,160,158,156,154,152,150,148,146,144,142,140} --秒
 end
 
 function XBuffScript8060028:ScriptInit(isGainControl)

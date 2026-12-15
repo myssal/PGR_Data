@@ -3,6 +3,8 @@ local ipairs = ipairs
 local ChatChannelType = ChatChannelType
 local CSTime = CS.UnityEngine.Time
 local XDynamicFaceManager = CS.XDynamicFaceManager
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
+local XChatActivityChannel = require("XEntity/XChat/XChatActivityChannel")
 
 XChatManagerCreator = function()
     local XChatManager = {}
@@ -18,6 +20,7 @@ XChatManagerCreator = function()
     local ONE_DAY_SECONDS = 60 * 60 * 24
 
     local WorldChatList = {}    --保存世界聊天记录
+    local ActivityChatList = {} --保存活动频道聊天记录
     local PrivateChatMap = {}   --保存私聊的聊天纪录
     local GuildChatList = {}    --保存公会聊天纪录
     local RoomChatList = {}     --保存房间聊天记录
@@ -45,6 +48,9 @@ XChatManagerCreator = function()
     local MentorChatContent = ""
     local MentorSaveCount = 0
     local SubManager = {}
+    ---@type XChatActivityChannel 活动频道订阅状态机
+    local ActivityChannel = nil
+    local ResetActivityChannelOnLogout
 
     local dynamicFaceDict = {}   -- 动态表情c#对象字典，统一管理
     local dynamicFaceId = 0      -- 动态表情自增id，返回给使用者
@@ -73,6 +79,7 @@ XChatManagerCreator = function()
         ChatList[ChatChannelType.Guild] = GuildChatList
         ChatList[ChatChannelType.Room] = RoomChatList
         ChatList[ChatChannelType.Mentor] = MentorChatList
+        ChatList[ChatChannelType.Activity] = ActivityChatList
 
         for _, type in pairs(ChatChannelType) do
             local key = string.format("%s%d", XChatConfigs.KEY_LAST_READ_CHAT_TIME, type)
@@ -88,6 +95,9 @@ XChatManagerCreator = function()
             -- 登录完成后直接获取所有频道信息
             XChatManager.GetWorldChannelInfos()
         end)
+        --登出/强制登出时丢弃活动频道的本地订阅状态，不发Leave包
+        XEventManager.AddEventListener(XEventId.EVENT_USER_LOGOUT, ResetActivityChannelOnLogout)
+        XEventManager.AddEventListener(XEventId.EVENT_FORCE_LOGOUT, ResetActivityChannelOnLogout)
 
         -- 聊天播放特效功能
         local effectTemplates = XChatConfigs.GetEffectTemplates()
@@ -154,6 +164,9 @@ XChatManagerCreator = function()
         local WorldChatLoop = function(item)
             if item ~= nil then
                 XChatManager.ProcessExtraContent(item)
+                if #WorldChatList >= CLIENT_WORLD_CHAT_MAX_SIZE then
+                    table.remove(WorldChatList, #WorldChatList)
+                end
                 tableInsert(WorldChatList, 1, item)
             end
         end
@@ -177,6 +190,13 @@ XChatManagerCreator = function()
         --TODO Handle System Chat
     end
 
+    --region 世界消息接收
+
+    local function notifyWorldChat(chatData)
+        XEventManager.DispatchEvent(XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, chatData)
+        CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, chatData)
+    end
+
     --处理世界消息
     local function HandleWorldChat(chatData, isNotify)
         --黑名单的聊天数据不加入
@@ -190,10 +210,37 @@ XChatManagerCreator = function()
         tableInsert(WorldChatList, 1, chatData)
 
         if isNotify then
-            XEventManager.DispatchEvent(XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, chatData)
-            CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, chatData)
+            notifyWorldChat(chatData)
         end
     end
+
+    --endregion 世界消息接收
+
+    --region 活动消息接收
+
+    local function NotifyActivityChatEvent(chatData)
+        XEventManager.DispatchEvent(XEventId.EVENT_CHAT_RECEIVE_ACTIVITY_MSG, chatData)
+        CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_RECEIVE_ACTIVITY_MSG, chatData)
+    end
+
+    --处理活动消息，与世界消息各自独立，缓存上限沿用世界配置
+    local function HandleActivityChat(chatData, isNotify)
+        --黑名单的聊天数据不加入
+        if XDataCenter.SocialManager.GetBlackData(chatData.SenderId) then
+            return
+        end
+
+        if #ActivityChatList >= CLIENT_WORLD_CHAT_MAX_SIZE then
+            table.remove(ActivityChatList, #ActivityChatList)
+        end
+        tableInsert(ActivityChatList, 1, chatData)
+
+        if isNotify then
+            NotifyActivityChatEvent(chatData)
+        end
+    end
+
+    --endregion 活动消息接收
 
     --处理公会消息
     local function HandleGuildChat(chatData, isNotify)
@@ -286,6 +333,8 @@ XChatManagerCreator = function()
             XChatManager.SaveGuildChatContent()
         elseif chatMsg.ChannelType == ChatChannelType.Mentor then
             HandleMentorChat(chatData, true)
+        elseif chatMsg.ChannelType == ChatChannelType.Activity then
+            HandleActivityChat(chatData, true)
         end
 
         --接收到礼物时增加一条tip提示
@@ -624,8 +673,8 @@ XChatManagerCreator = function()
     --读取指定好友的聊天内容
     function XChatManager.ReadSpecifyFriendsChatContent(friendId)
         local key = string.format(ChatRecordTag, friendId, XPlayer.Id)
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            local chatRecord = CS.UnityEngine.PlayerPrefs.GetString(key)
+        if PlayerPrefs.HasKey(key) then
+            local chatRecord = PlayerPrefs.GetString(key)
             local msgTab = string.Split(chatRecord, '\n')
             if msgTab ~= nil and #msgTab > 0 then
                 for index = 1, #msgTab do
@@ -683,9 +732,9 @@ XChatManagerCreator = function()
         GuildChatList = {}
         ChatList[ChatChannelType.Guild] = GuildChatList
         local key = XDataCenter.GuildManager.GetGuildChannelKey(guildId)
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            CS.UnityEngine.PlayerPrefs.DeleteKey(key)
-            CS.UnityEngine.PlayerPrefs.Save()
+        if PlayerPrefs.HasKey(key) then
+            PlayerPrefs.DeleteKey(key)
+            PlayerPrefs.Save()
         end
     end
 
@@ -694,17 +743,17 @@ XChatManagerCreator = function()
         if not XDataCenter.GuildManager.IsJoinGuild() then return end
         local guildId = XDataCenter.GuildManager.GetGuildId()
         local key = XDataCenter.GuildManager.GetGuildChannelKey(guildId)
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
+        if PlayerPrefs.HasKey(key) then
             GuildChatList = {}
             ChatList[ChatChannelType.Guild] = GuildChatList
-            local chatRecord = CS.UnityEngine.PlayerPrefs.GetString(key)
+            local chatRecord = PlayerPrefs.GetString(key)
             local allLines = string.Split(chatRecord, '\n')
             if allLines ~= nil and #allLines > 0 then
                 for i = 1, #allLines do
                     local content = allLines[i]
                     if (not string.IsNilOrEmpty(content)) then
                         local tab = string.Split(content, '\t')
-                        if tab ~= nil then
+                        if tab ~= nil and tonumber(tab[5]) ~= ChatMsgType.DlcRoomRecruit then
                             ---@type XChatData
                             local chatData = XChatData.New()
                             chatData.SenderId = tonumber(tab[1])
@@ -805,7 +854,7 @@ XChatManagerCreator = function()
         for i = #GuildChatList - GuildSaveCount, 1, -1 do
             local chat = GuildChatList[i]
             local list = {}
-            if chat ~= nil and type(chat) == 'table' and i <= XGuildConfig.GuildChatCacheCount then
+            if chat ~= nil and type(chat) == 'table' and i <= XGuildConfig.GuildChatCacheCount and chat.MsgType ~= ChatMsgType.DlcRoomRecruit then
                 tableInsert(list, chat.SenderId)
                 tableInsert(list, chat.TargetId)
                 tableInsert(list, chat.CreateTime)
@@ -831,8 +880,8 @@ XChatManagerCreator = function()
         if GuildChatContent ~= nil and GuildChatContent ~= '' then
             local guildId = XDataCenter.GuildManager.GetGuildId()
             local key = XDataCenter.GuildManager.GetGuildChannelKey(guildId)
-            CS.UnityEngine.PlayerPrefs.SetString(key, GuildChatContent)
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.SetString(key, GuildChatContent)
+            PlayerPrefs.Save()
         end
     end
 
@@ -967,9 +1016,9 @@ XChatManagerCreator = function()
             if guildId == lastGuildId then return end
             end
         local lastGuildKey = XDataCenter.GuildManager.GetGuildChannelKey(lastGuildId)
-        if CS.UnityEngine.PlayerPrefs.HasKey(lastGuildKey) then
-            CS.UnityEngine.PlayerPrefs.DeleteKey(lastGuildKey)
-            CS.UnityEngine.PlayerPrefs.Save()
+        if PlayerPrefs.HasKey(lastGuildKey) then
+            PlayerPrefs.DeleteKey(lastGuildKey)
+            PlayerPrefs.Save()
         end
     end
 
@@ -997,8 +1046,8 @@ XChatManagerCreator = function()
         end
         if saveContent ~= nil and saveContent ~= '' then
             local key = string.format(ChatRecordTag, friendId, XPlayer.Id)
-            CS.UnityEngine.PlayerPrefs.SetString(key, saveContent)
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.SetString(key, saveContent)
+            PlayerPrefs.Save()
         end
     end
 
@@ -1006,9 +1055,9 @@ XChatManagerCreator = function()
     function XChatManager.ClearFriendChatContent(friendId)
         local key = string.format(ChatRecordTag, friendId, XPlayer.Id)
         PrivateChatMap[friendId] = nil
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            CS.UnityEngine.PlayerPrefs.DeleteKey(key)
-            CS.UnityEngine.PlayerPrefs.Save()
+        if PlayerPrefs.HasKey(key) then
+            PlayerPrefs.DeleteKey(key)
+            PlayerPrefs.Save()
         end
     end
 
@@ -1048,7 +1097,9 @@ XChatManagerCreator = function()
             if response.Code ~= XCode.Success then
                 XUiManager.TipCode(response.Code)
 
-                if chatData.ChannelType == ChatChannelType.World then
+                --世界与活动频道有发言冷却显示，失败时也要回传冷却时间
+                if chatData.ChannelType == ChatChannelType.World
+                    or chatData.ChannelType == ChatChannelType.Activity then
                     if cb then
                         cb(CHAT_INTERVAL_TIME + LastChatCoolTime - XTime.GetServerNowTimestamp(), response.ChatData)
                     end
@@ -1222,16 +1273,16 @@ XChatManagerCreator = function()
         if messageId > MessageId then
             MessageId = messageId
             local key = string.format("%s%s", OfflineMessageTag, tostring(XPlayer.Id))
-            CS.UnityEngine.PlayerPrefs.SetInt(key, MessageId)
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.SetInt(key, MessageId)
+            PlayerPrefs.Save()
         end
 
     end
 
     function XChatManager.GetLocalOfflineRecord()
         local key = string.format("%s%s", OfflineMessageTag, tostring(XPlayer.Id))
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            MessageId = CS.UnityEngine.PlayerPrefs.GetInt(key, MessageId)
+        if PlayerPrefs.HasKey(key) then
+            MessageId = PlayerPrefs.GetInt(key, MessageId)
         end
         return MessageId
     end
@@ -1285,7 +1336,7 @@ XChatManagerCreator = function()
             local lastIndex = #ChatChannelInfos
             
             local inviteChannelId = XMVCA.XReCallActivity:GetCurReCallChatChannelId()
-            
+
             for index, v in pairs(ChatChannelInfos) do
                 -- 招募频道优先，随限时活动开启的回归频道不可覆盖常驻的招募频道
                 if index == lastIndex then
@@ -1316,6 +1367,103 @@ XChatManagerCreator = function()
     function XChatManager.GetRecruitChannelId()
         return RecruitChannelId
     end
+
+    --region 活动频道消息
+
+    function XChatManager.GetActivityChatList()
+        return ActivityChatList
+    end
+
+    ---@return XChatActivityChannel
+    local function GetActivityChannel()
+        if not ActivityChannel then
+            ActivityChannel = XChatActivityChannel.New(function()
+                --与世界分片一致，切子频道不清聊天记录；
+                --列表里只会有已订阅频道的消息，由NotifyActivityChat按订阅状态过滤保证
+                CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_ACTIVITY_CHANNEL_CHANGED)
+                XEventManager.DispatchEvent(XEventId.EVENT_CHAT_ACTIVITY_CHANNEL_CHANGED)
+            end)
+        end
+        return ActivityChannel
+    end
+
+    ---登出/强制登出时丢弃活动频道的本地订阅状态，不发Leave包。
+    ---直接判空而不经GetActivityChannel()取值，避免登出时反而把单例构造出来
+    function ResetActivityChannelOnLogout()
+        if ActivityChannel then
+            ActivityChannel:Reset()
+        end
+    end
+
+    ---定向激活某个活动频道分组的订阅。
+    ---由活动模块在确认活动已开启、并从自身配置取到分组Id后调用；
+    ---"该不该加入这个分组"由活动模块判断，聊天模块不代为决定。多余的调用无副作用。
+    ---@param groupId number 活动模块指派的频道分组Id
+    function XChatManager.ActivateActivityChannelGroup(groupId)
+        GetActivityChannel():ActivateGroup(groupId)
+    end
+
+    ---解除某个活动频道分组的订阅，由活动模块确认活动已结束时调用
+    ---@param groupId number 待解除的频道分组Id
+    function XChatManager.DeactivateActivityChannelGroup(groupId)
+        GetActivityChannel():DeactivateGroup(groupId)
+    end
+
+    ---取当前已订阅的全部活动频道分组Id
+    ---@return number[]
+    function XChatManager.GetSubscribedActivityGroupIds()
+        return GetActivityChannel():GetSubscribedGroupIds()
+    end
+
+    ---玩家手动选择活动子频道
+    ---@param groupId number 频道分组Id
+    ---@param channelId string 频道Id
+    ---@param failedCb function 被驳回时回调，参数为错误码，本地驳回时为nil
+    function XChatManager.JoinActivityChatChannel(groupId, channelId, failedCb)
+        GetActivityChannel():JoinManual(groupId, channelId, failedCb)
+    end
+
+    ---取某分组当前订阅的频道Id
+    ---@return string|nil
+    function XChatManager.GetActivityChatChannelId(groupId)
+        return GetActivityChannel():GetChannelId(groupId)
+    end
+
+    ---是否存在任意已订阅的活动频道
+    function XChatManager.HasSubscribedActivityChannel()
+        return GetActivityChannel():HasAnySubscribed()
+    end
+
+    ---收到服务端的频道关闭通知
+    function XChatManager.OnActivityChatChannelClose(channelId)
+        GetActivityChannel():OnChannelClose(channelId)
+    end
+
+    ---接收活动频道聊天消息，只认当前已订阅的频道
+    function XChatManager.NotifyActivityChat(chatData)
+        if not chatData or not chatData.ChatMessages then
+            return
+        end
+        --频道刚切换时服务器可能还有在途的旧频道消息，按订阅状态过滤
+        if not GetActivityChannel():IsSubscribed(chatData.ChannelId) then
+            return
+        end
+
+        local lastChatMsg
+        for _, chatMsg in ipairs(chatData.ChatMessages) do
+            if not XDataCenter.SocialManager.GetBlackData(chatMsg.SenderId) then
+                XChatManager.ProcessExtraContent(chatMsg)
+                lastChatMsg = XChatData.New(chatMsg)
+                HandleActivityChat(lastChatMsg)
+            end
+        end
+
+        if lastChatMsg then
+            NotifyActivityChatEvent(lastChatMsg)
+        end
+    end
+
+    --endregion 活动频道消息
 
     function XChatManager.GetAllChannelInfos()
         return ChatChannelInfos
@@ -1434,6 +1582,19 @@ XChatManagerCreator = function()
         elseif chatChannelType == ChatChannelType.Mentor then
             local mentorData = XDataCenter.MentorSystemManager.GetMentorData()
             return mentorData:CheckCanUseChat(isNeedTips)
+        elseif chatChannelType == ChatChannelType.Activity then
+            --活动没开直接关闭，当前活动为星间飞驰
+            local isOpenActivity = XMVCA.XRace:GetIsOpen(true)
+            if not isOpenActivity then
+                return false
+            end
+            --活动频道沿用世界聊天的功能开关，另需配置表里存在处于开放时间的频道
+            local worldChatFunctionName = XFunctionManager.FunctionName.SocialChatWorld
+            if not XFunctionManager.DetectionFunction(worldChatFunctionName, false, not isNeedTips) then
+                return false
+            end
+            --判据只看配置表开放时间，与订阅状态机保持同一套标准
+            return XChatConfigs.CheckHasOpenActivityChannel()
         end
 
         return true
@@ -1444,7 +1605,7 @@ XChatManagerCreator = function()
         if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.SocialChat, false, true) then
             return false
         end
-        
+
         return XChatManager.CheckChatChannelOpenByType(ChatChannelType.World) or
                 XChatManager.CheckChatChannelOpenByType(ChatChannelType.Guild) or
                 XChatManager.CheckChatChannelOpenByType(ChatChannelType.Mentor)
@@ -1509,8 +1670,7 @@ XChatManagerCreator = function()
         end
 
         if lastChatMsg then
-            XEventManager.DispatchEvent(XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, lastChatMsg)
-            CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, lastChatMsg)
+            notifyWorldChat(lastChatMsg)
         end
     end
 
@@ -1813,6 +1973,16 @@ end
 
 XRpc.NotifyMentorChat = function(chatData)
     XDataCenter.ChatManager.NotifyMentorChat(chatData)
+end
+
+-- 活动频道聊天消息
+XRpc.NotifyActivityChat = function(chatData)
+    XDataCenter.ChatManager.NotifyActivityChat(chatData)
+end
+
+-- 活动聊天频道关闭，玩家已被服务器移出该频道
+XRpc.NotifyActivityChatChannelClose = function(notifyData)
+    XDataCenter.ChatManager.OnActivityChatChannelClose(notifyData.ChannelId)
 end
 
 -- 聊天频道切换

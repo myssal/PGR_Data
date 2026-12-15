@@ -11,11 +11,12 @@ function XLevelScript9007:Ctor(proxy)
 end
 
 -- 初始化
-function XLevelScript9007:Init()
+function XLevelScript9007:Init() -- 初始化黑辉关事件、点位和阶段表现状态。
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
     self._proxy:RegisterEvent(EWorldEvent.ActorTrigger)                 --事件注册：触发区碰撞
 
-    self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
+    -- self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npc
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
     self._spawnPoint = {} 
     self._ShowPhaseUiOff = false
     self._levelTime = 0
@@ -28,11 +29,9 @@ function XLevelScript9007:Init()
     self._initWinDelayPhase = false
     self._initWinDialogPhase = false
     self._initEndPhase = false
-    self._limitTimeToEnd = false
-    self.LimitTime = 1170
     self._deathZoneId = 1        -- 1为死区的PlacedID
     self.levelId = self._proxy:GetCurrentLevelId()  --当前关卡ID
-    self._localPlayerID = self._proxy:GetPlayerIdByNpc(self._localPlayerNpc)
+    -- self._localPlayerID = self._proxy:GetPlayerIdByNpc(self._localPlayerNpc)
     for i = 1, 5 do
         self._spawnPoint[i] = self._proxy:GetSpot(i)    --获取关卡编辑器中配置好的点，1为BOSS出生点，2为场地中心，3~5是玩家出生点
     end
@@ -42,6 +41,10 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript9007:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.EnterLevel then
+        self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         --获取本端玩家npc
+        self._localPlayerID = self._proxy:GetPlayerIdByNpc(self._localPlayerNpc)
+    end
     if eventType == EWorldEvent.ActorTrigger then
         if eventArgs.HostSceneObjectPlaceId == self._deathZoneId and eventArgs.TriggerState == 1 then 
             if eventArgs.EnteredActorUUID == self._proxy:GetLocalPlayerNpcId() then   --是本端玩家就会重置并提示
@@ -132,7 +135,7 @@ function XLevelScript9007:ControlLevelUI(SwitchType)    --关卡内，控制UI�
 end
 -- 每帧执行
 ---@param dt number @ delta time
-function XLevelScript9007:Update(dt)
+function XLevelScript9007:Update(dt) -- 按同步阶段更新入场、战斗、胜利和失败表现。
     self._timer:Update(dt)
     self._levelTime = self._levelTime + dt
     if self._proxy:CheckLevelMemoryInt(40001) then 
@@ -172,23 +175,10 @@ function XLevelScript9007:Update(dt)
         elseif self.haruCore == 100 and self._initLosedStartPhase == false then 
             XLog.Debug("检测到所有玩家死亡,关闭所有UI")
             self:ControlLevelUI(UIControl.Off)
-            self._proxy:SetLevelUiState(EFightUiType.CommonReborn,self._localPlayerNpc,3)
+            self._proxy:SetLevelUiState(EFightUiType.CommonRevive,self._localPlayerNpc,3)
             self._proxy:CloseTip(90203)
             self._initLosedStartPhase = true
             self._proxy:StopAudioByUid(self._backGrounSoundUid)--停止环境音
-        elseif self.haruCore == 200 and self._limitTimeToEnd == false then 
-            self._limitTimeToEnd = true
-        end
-        if self._limitTimeToEnd == true then 
-            if self._proxy:CheckLevelMemoryInt(60001) then
-                self.mainLevelTime = self._proxy:GetLevelMemoryInt(60001)
-                self.timeToEnd = self.LimitTime - self.mainLevelTime 
-                if self.timeToEnd <= 1 then
-                    self._proxy:CloseTip(90202)
-                elseif self.timeToEnd >= 2 then 
-                    self._proxy:ShowTip(90202, math.floor(self.timeToEnd)-1 )
-                end
-            end
         end
     end
 end

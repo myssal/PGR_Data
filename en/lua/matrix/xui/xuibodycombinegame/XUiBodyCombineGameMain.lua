@@ -125,6 +125,7 @@ end
 local XUiBodyCombineGameMain = XLuaUiManager.Register(XLuaUi, "UiBodyCombineGameMain")
 
 local Stage_Members = 4 -- 关卡数量
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 
 function XUiBodyCombineGameMain:OnAwake()
@@ -141,12 +142,18 @@ function XUiBodyCombineGameMain:OnStart()
     self.TreasureRedDot = self:AddRedPointEvent(self.BtnTreasure, self.OnCheckTreasureRedPoint, self, {
         XRedPointConditions.Types.CONDITION_BODYCOMBINEGAME_REWARD,
     })
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
 end
 
 function XUiBodyCombineGameMain:OnEnable()
 
     self:RefreshStageButton()
     self:RefreshTaskProgress()
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XDataCenter.BodyCombineGameManager.GetActivityId(), XEnumConst.PreHeatingTask.GameType.BodyCombine)
+    end
 
     self.TxtTime.text = XDataCenter.BodyCombineGameManager.GetActivityLeftTime()
     

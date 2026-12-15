@@ -6,6 +6,8 @@ local CONDITION_COLOR = {
 }
 
 ---@class XUiGridCommon
+---@field HeadV2P0 UnityEngine.Component @格子prefab按需摆放的通用玩家头像预制节点(InitUiObject反射, 缺席时头像奖励沿用旧静态图路径)
+---@field _PlayerHead XUiCommonPlayerHead @通用玩家头像组件实例(懒创建, 头像奖励走组件显示时持有)
 local XUiGridCommon = XClass(nil, "XUiGridCommon")
 local XUiPanelNameplate = require("XUi/XUiNameplate/XUiPanelNameplate")
 ---@param rootUi XLuaUi
@@ -124,6 +126,17 @@ function XUiGridCommon:OnBtnClickClick()
         end
     end
 
+    -- 7.0 主题包：礼包item 展开同时含场景+UI皮肤（组合包规格）→ 进主题包预览（02），不落通用物品Tip
+    local themePackSceneId = XMVCA.XMainUiSkin:ExGetThemePackSceneIdByItemId(self.TemplateId)
+    if themePackSceneId ~= 0 then
+        --从Tips的ui跳转需要关闭Tips的UI
+        if self.RootUi and self.RootUi.Ui.UiData.UiType == CsXUiType.Tips then
+            self.RootUi:Close()
+        end
+        XMVCA.XMainUiSkin:ExOpenThemePackPreview(themePackSceneId)
+        return
+    end
+
     if self.GoodsShowParams.RewardType == XRewardManager.XRewardType.Character then
         --从Tips的ui跳转需要关闭Tips的UI
         if self.RootUi and self.RootUi.Ui.UiData.UiType == CsXUiType.Tips then
@@ -134,7 +147,7 @@ function XUiGridCommon:OnBtnClickClick()
         XDataCenter.AutoWindowManager.StopAutoWindow()
         XLuaUiManager.Open("UiCharacterDetail", self.TemplateId)
     elseif self.GoodsShowParams.RewardType == XRewardManager.XRewardType.Equip then
-        XMVCA.XEquip:OpenUiEquipPreview(self.TemplateId)
+        XMVCA:GetAgency(ModuleId.XEquip):OpenUiEquipPreview(self.TemplateId)
         --从Tips的ui跳转需要关闭Tips的UI
         if self.RootUi and self.RootUi.Ui.UiData.UiType == CsXUiType.Tips then
             self.RootUi:Close()
@@ -179,6 +192,8 @@ function XUiGridCommon:OnBtnClickClick()
         XLuaUiManager.Open("UiMeadalDetail", self.GoodsShowParams.Config, XDataCenter.MedalManager.Preview)
     elseif self.GoodsShowParams.RewardType == XRewardManager.XRewardType.Background then    -- v1.29 场景预览
         XLuaUiManager.Open("UiSceneTip", self.TemplateId)
+    elseif self.GoodsShowParams.RewardType == XRewardManager.XRewardType.MainUiSkin then    -- 7.0 UI皮肤预览（04，商店入口不显示联动勾选）
+        XMVCA.XMainUiSkin:ExOpenMainUiSkinPreview(self.TemplateId, "UiSceneUiTip", XMVCA.XMainUiSkin.PreviewOpenType.Shop)
     elseif self.GoodsShowParams.RewardType == XRewardManager.XRewardType.DlcHuntChip then    -- DLC
         local itemId = self.TemplateId
         if XDlcHuntChipConfigs.IsExist(itemId) then
@@ -238,6 +253,12 @@ function XUiGridCommon:ResetUi()
     self:SetUiActive(self.ImgNone, false)
     self:SetUiActive(self.ImgServerGiveMaxCount, false)
     self:SetUiActive(self.PanelSuit, false)
+    -- 头像奖励组件对称收起(Refresh 内走组件时 Open, ResetUi 收; 直调 ResetUi 的外部消费方同样覆盖防残留)
+    if self._PlayerHead then
+        self._PlayerHead:Close()
+    else
+        self:SetUiActive(self.HeadV2P0, false)
+    end
 end
 
 -- data支持数据结构： XEquipData XItemData XCharacterData
@@ -307,13 +328,46 @@ function XUiGridCommon:Refresh(data, params, isBigIcon, hideSkipBtn, curCount)
     end
 
     -- 图标
+    -- 头像奖励接通用头像组件(HeadV2P0 为格子prefab按需摆放的头像预制节点): 组件内部出静态图/特效/spine
+    -- 走组件则旧图标路径让位(不再写 RImgIcon/HeadIconEffect), 表现收敛在头像预制内部
+    local isHeadPortraitByDisplay = not XTool.UObjIsNil(self.HeadV2P0)
+        and self.GoodsShowParams.RewardType == XRewardManager.XRewardType.HeadPortrait
+    if isHeadPortraitByDisplay then
+        local headCfg = XHeadPortraitConfigs.GetHeadPortraitsCfgById(self.TemplateId)
+        local headPortraitId = nil
+        local headFrameId = nil
+
+        if headCfg then
+            if headCfg.Type == XHeadPortraitConfigs.HeadType.HeadPortrait then
+                headPortraitId = self.TemplateId
+            else
+                headFrameId = self.TemplateId    
+            end            
+        end
+        
+        -- 奖励场景无"本人头像"语义, isNotSelf 固定 true 强制动态(低配/战斗/空花园的默认限制不适用, 出性能问题再收口径)
+        self._PlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self._PlayerHead, headPortraitId, headFrameId, true)
+        -- Open 复活预制根节点(else 分支 Close 过则根已隐藏, RefreshShow 只切子节点), 幂等
+        self._PlayerHead:Open()
+        self:SetUiActive(self.RImgIcon, false)
+        self:SetUiActive(self.HeadIconEffect, false)
+    else
+        -- 池化复用: 非头像奖励时对称收起组件, 防上次头像内容残留; 组件未创建时收预制根节点(兜底prefab默认激活态)
+        if self._PlayerHead then
+            self._PlayerHead:Close()
+        else
+            self:SetUiActive(self.HeadV2P0, false)
+        end
+    end
+
     if self.RImgIcon then
         local icon = self.GoodsShowParams.Icon
         if isBigIcon and self.GoodsShowParams.BigIcon then
             icon = self.GoodsShowParams.BigIcon
         end
 
-        if icon and #icon > 0 and self.GoodsShowParams.RewardType ~= XRewardManager.XRewardType.Nameplate then
+        if not isHeadPortraitByDisplay
+            and icon and #icon > 0 and self.GoodsShowParams.RewardType ~= XRewardManager.XRewardType.Nameplate then
             --self.RootUi:SetUiSprite(self.RImgIcon, icon)
             self.RImgIcon:SetRawImage(icon)
             self:SetUiActive(self.RImgIcon, true)
@@ -326,7 +380,7 @@ function XUiGridCommon:Refresh(data, params, isBigIcon, hideSkipBtn, curCount)
     end
 
     -- 特效
-    if self.HeadIconEffect then
+    if self.HeadIconEffect and not isHeadPortraitByDisplay then
         local effect = self.GoodsShowParams.Effect
         if effect then
             self.HeadIconEffect.gameObject:LoadPrefab(effect)
@@ -337,17 +391,7 @@ function XUiGridCommon:Refresh(data, params, isBigIcon, hideSkipBtn, curCount)
     end
 
     -- 品质底图
-    if self.ImgQuality and self.GoodsShowParams.Quality then
-        local qualityIcon = self.GoodsShowParams.QualityIcon
-
-        if self.RootUi and qualityIcon then
-            self.RootUi:SetUiSprite(self.ImgQuality, qualityIcon)
-        else
-            XUiHelper.SetQualityIcon(self.RootUi, self.ImgQuality, self.SyncQuality or self.GoodsShowParams.Quality)
-        end
-
-        self:SetUiActive(self.ImgQuality, true)
-    end
+    self:RefreshQualityIcon(self.GoodsShowParams.Quality, self.GoodsShowParams.QualityIcon)
 
     -- 品质底图（大）
     if self.ImgIconQuality and self.GoodsShowParams.Quality then
@@ -435,7 +479,7 @@ function XUiGridCommon:Refresh(data, params, isBigIcon, hideSkipBtn, curCount)
 
     --DIY套装
     if self.PanelSuit then
-        local isSuit = XMVCA.XBigWorldCommanderDIY:CheckTemplateIsSuit(self.TemplateId)
+        local isSuit = XMVCA.XBigWorldCommanderDIY:GetPartIsSuit(self.TemplateId)
         self.PanelSuit.gameObject:SetActiveEx(isSuit)
     end
     self:RefreshLabel()
@@ -452,6 +496,19 @@ function XUiGridCommon:Refresh(data, params, isBigIcon, hideSkipBtn, curCount)
 
     --清除临时的同步数据
     self:ClearSynData()
+end
+
+---@param quality number
+---@param qualityIcon string
+function XUiGridCommon:RefreshQualityIcon(quality, qualityIcon)
+    if self.ImgQuality and quality then
+        if self.RootUi and qualityIcon then
+            self.RootUi:SetUiSprite(self.ImgQuality, qualityIcon)
+        else
+            XUiHelper.SetQualityIcon(self.RootUi, self.ImgQuality, self.SyncQuality or quality)
+        end
+        self:SetUiActive(self.ImgQuality, true)
+    end
 end
 
 function XUiGridCommon:ShowIcon(icon)

@@ -82,7 +82,7 @@ function XRelinkLevelAudioPlayer:Init(cvKind)
     self._proxy:RegisterEvent(EWorldEvent.NpcBrokenAfter)
     self._proxy:RegisterEvent(EWorldEvent.NpcEnterOverDrive)
     self._proxy:RegisterEvent(EWorldEvent.NpcODBreakAfter)
-    self._proxy:RegisterEvent(EWorldEvent.NpcWaitReboot)
+    self._proxy:RegisterEvent(EWorldEvent.NpcWaitRevive)
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
     self._proxy:RegisterEvent(EWorldEvent.CastFullChainFinalSkill)
     self._proxy:RegisterEvent(EWorldEvent.FullChainShowStart)
@@ -154,8 +154,8 @@ function XRelinkLevelAudioPlayer:HandleEvent(eventType, eventArgs)
     if eventType == EWorldEvent.NpcODBreakAfter then
         self:OnNpcODBreakAfter(eventArgs.TargetUUID)
     end
-    if eventType == EWorldEvent.NpcWaitReboot then
-        self:OnNpcWaitRebootEvent(eventArgs.NpcId, eventArgs.NpcPlaceId, eventArgs.NpcKind, eventArgs.IsPlayer, eventArgs.KillerUUID, eventArgs.MagicId, eventArgs.DeathType, eventArgs.DeathId, eventArgs.RebootType, eventArgs.RebootId)
+    if eventType == EWorldEvent.NpcWaitRevive then
+        self:OnNpcWaitReviveEvent(eventArgs.NpcId, eventArgs.NpcPlaceId, eventArgs.NpcKind, eventArgs.IsPlayer, eventArgs.KillerUUID, eventArgs.MagicId, eventArgs.DeathType, eventArgs.DeathId, eventArgs.ReviveType, eventArgs.ReviveId)
     end
     if eventType == EWorldEvent.NpcAddBuff then
         self:OnNpcAddBuffEvent(eventArgs.CasterUUID, eventArgs.NpcUUID, eventArgs.BuffTableId, eventArgs.BuffKinds, eventArgs.BuffId)
@@ -200,7 +200,7 @@ end
 ---@param deathId number
 ---@param rebootType number
 ---@param rebootId number
-function XRelinkLevelAudioPlayer:OnNpcWaitRebootEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
+function XRelinkLevelAudioPlayer:OnNpcWaitReviveEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
     -- 存货玩家大于1时才考虑播放
     if #self:GetValidPlayers(true, nil) <= 1 then
         return

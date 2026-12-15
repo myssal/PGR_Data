@@ -65,6 +65,11 @@ local GoodsName = {
     [XArrangeConfigs.Types.Background] = function(templateId)
         return XPhotographConfigs.GetBackgroundNameById(templateId)
     end,
+
+    [XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+        local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(templateId)
+        return row and row.Name or ""
+    end,
     
     [XArrangeConfigs.Types.Partner] = function(templateId)
         return XPartnerConfigs.GetPartnerTemplateName(templateId)
@@ -102,6 +107,17 @@ local GoodsName = {
         local template = XMVCA.XBigWorldAlbum:GetFilterConfigById(templateId)
         if not template then return "" end
         return template.Name
+    end,
+    [XArrangeConfigs.Types.RelinkItem] = function(templateId)
+        local template = XMVCA.XDlcRelink:GetItemConfig(templateId)
+        return template and template.Name or ""
+    end,
+    [XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+        return XMVCA.XMainLineBWItem:GetNameByIdFromDlcMainlineQuestItem(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function(templateId)
+        local template = XMVCA.XCommander:GetCommanderItemConfigById(templateId)
+        return template and template.Name or ""
     end,
     [XArrangeConfigs.Types.SkyTower] = function(templateId)
         local template = XMVCA.XSkyTower:GetItemConfig(templateId)
@@ -158,6 +174,11 @@ local GoodsQuality = {
     [XArrangeConfigs.Types.Background] = function(templateId)
         return XPhotographConfigs.GetBackgroundQualityById(templateId)
     end,
+
+    [XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+        local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(templateId)
+        return row and row.Quality or 0
+    end,
     
     [XArrangeConfigs.Types.Partner] = function(templateId)
         return XPartnerConfigs.GetPartnerTemplateQuality(templateId)
@@ -186,13 +207,27 @@ local GoodsQuality = {
     [XArrangeConfigs.Types.SgDormFurniture] = function(templateId)
         return XMVCA.XSkyGardenDorm:GetFurnitureQuality(templateId)
     end,
-    [XArrangeConfigs.Types.FashionColor] = function(templateId)
-        return XMVCA.XFashion:GetFashionColorQuality(templateId)
+
+    [XArrangeConfigs.Types.RelinkItem] = function(templateId)
+        local template = XMVCA.XDlcRelink:GetItemConfig(templateId)
+        return template and template.Quality or 0
     end,
+
+    [XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+        return XMVCA.XMainLineBWItem:GetQualityByIdFromDlcMainlineQuestItem(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function()
+        return 0
+    end,
+
     [XArrangeConfigs.Types.SkyTower] = function(templateId)
         local template = XMVCA.XSkyTower:GetItemConfig(templateId)
         return template and template.Quality or ""
     end,
+
+    [XArrangeConfigs.Types.FashionColor] = function(templateId)
+        return XMVCA.XFashion:GetFashionColorQuality(templateId)
+    end
 }
 
 local GoodsIcon = {
@@ -248,6 +283,11 @@ local GoodsIcon = {
     [XArrangeConfigs.Types.Background] = function(templateId)
         return XPhotographConfigs.GetBackgroundBigIconById(templateId)
     end,
+
+    [XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+        local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(templateId)
+        return row and row.Icon or ""
+    end,
     
     [XArrangeConfigs.Types.Partner] = function(templateId)
         return XPartnerConfigs.GetPartnerTemplateIcon(templateId)
@@ -286,13 +326,24 @@ local GoodsIcon = {
         if not template then return "" end
         return template.Icon
     end,
-    [XArrangeConfigs.Types.FashionColor] = function(templateId)
-        return XMVCA.XFashion:GetFashionColorIcon(templateId)
+    [XArrangeConfigs.Types.RelinkItem] = function(templateId)
+        local template = XMVCA.XDlcRelink:GetItemConfig(templateId)
+        return template and template.Icon or ""
+    end,
+    [XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+        return XMVCA.XMainLineBWItem:GetIconByIdFromDlcMainlineQuestItem(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function(templateId)
+        local template = XMVCA.XCommander:GetCommanderItemConfigById(templateId)
+        return template and template.Icon or ""
     end,
     [XArrangeConfigs.Types.SkyTower] = function(templateId)
         local template = XMVCA.XSkyTower:GetItemConfig(templateId)
         return template and template.Icon or ""
     end,
+    [XArrangeConfigs.Types.FashionColor] = function(templateId)
+        return XMVCA.XFashion:GetFashionColorIcon(templateId)
+    end
 }
 
 local GoodsDescription = {
@@ -353,6 +404,11 @@ local GoodsDescription = {
     [XArrangeConfigs.Types.Background] = function(templateId)
         return XPhotographConfigs.GetBackgroundDescriptionById(templateId)
     end,
+
+    [XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+        local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(templateId)
+        return row and row.Description or ""
+    end,
     
     [XArrangeConfigs.Types.Partner] = function(templateId)
         return XPartnerConfigs.GetPartnerTemplateGoodsDesc(templateId)
@@ -405,13 +461,25 @@ local GoodsDescription = {
         if not template then return "" end
         return template.Desc
     end,
-    [XArrangeConfigs.Types.FashionColor] = function(templateId)
-        return XMVCA.XFashion:GetFashionColorDescription(templateId)
+
+    [XArrangeConfigs.Types.RelinkItem] = function(templateId)
+        local template = XMVCA.XDlcRelink:GetItemConfig(templateId)
+        return template and template.Desc or ""
+    end,
+    [XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+        return XMVCA.XMainLineBWItem:GetDescriptionByIdFromDlcMainlineQuestItem(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function(templateId)
+        local template = XMVCA.XCommander:GetCommanderItemConfigById(templateId)
+        return template and template.Desc or ""
     end,
     [XArrangeConfigs.Types.SkyTower] = function(templateId)
         local template = XMVCA.XSkyTower:GetItemConfig(templateId)
         return template and template.Description or ""
     end,
+    [XArrangeConfigs.Types.FashionColor] = function(templateId)
+        return XMVCA.XFashion:GetFashionColorDescription(templateId)
+    end
 }
 
 local GoodsWorldDesc = {
@@ -449,6 +517,11 @@ local GoodsWorldDesc = {
 
     [XArrangeConfigs.Types.Background] = function(templateId)
         return XPhotographConfigs.GetBackgroundWorldDescriptionById(templateId)
+    end,
+
+    [XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+        local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(templateId)
+        return row and row.WorldDescription or ""
     end,
     
     [XArrangeConfigs.Types.Partner] = function(templateId)
@@ -497,13 +570,19 @@ local GoodsWorldDesc = {
         if not template then return "" end
         return template.WorldDesc
     end,
-    [XArrangeConfigs.Types.FashionColor] = function(templateId)
-        return XMVCA.XFashion:GetFashionColorWorldDescription(templateId)
+    [XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+        return XMVCA.XMainLineBWItem:GetWorldDescriptionByIdFromDlcMainlineQuestItem(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function()
+        return ""
     end,
     [XArrangeConfigs.Types.SkyTower] = function(templateId)
         local template = XMVCA.XSkyTower:GetItemConfig(templateId)
         return template and template.WorldDesc or ""
     end,
+    [XArrangeConfigs.Types.FashionColor] = function(templateId)
+        return XMVCA.XFashion:GetFashionColorWorldDescription(templateId)
+    end
 }
 
 local GoodsSkipIdParams = {
@@ -525,6 +604,9 @@ local GoodsSkipIdParams = {
 
     [XArrangeConfigs.Types.FashionColor] = function(templateId)
         return XMVCA.XFashion:GetFashionColorSkipIdParams(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function()
+        return {}
     end
 }
 
@@ -573,6 +655,10 @@ local GoodsCurrentCount = {
 
     [XArrangeConfigs.Types.Background] = function(templateId)
         return XDataCenter.PhotographManager.CheckSceneIsHaveById(templateId) and 1 or 0
+    end,
+
+    [XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+        return XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(templateId) and 1 or 0
     end,
     
     [XArrangeConfigs.Types.HeadPortrait] = function(templateId)
@@ -633,16 +719,25 @@ local GoodsCurrentCount = {
     [XArrangeConfigs.Types.Filter] = function(templateId)
         return XMVCA.XBigWorldAlbum:IsUnlockFilterId(templateId) and 1 or 0
     end,
+    [XArrangeConfigs.Types.RelinkItem] = function(templateId)
+        return XMVCA.XDlcRelink:GetItemCount(templateId)
+    end,
+    [XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+        return XMVCA.XMainLineBWItem:GetItemCurrentCount(templateId)
+    end,
+    [XArrangeConfigs.Types.CommanderItem] = function()
+        return 0
+    end,
+    [XArrangeConfigs.Types.SkyTower] = function(templateId)
+        return XMVCA.XSkyTower:GetItemCount(templateId)
+    end,
     [XArrangeConfigs.Types.FashionColor] = function(templateId)
         if XMVCA.XFashion:IsFashionColorHas(templateId) then
             return 1
         else
             return 0
         end
-    end,
-    [XArrangeConfigs.Types.SkyTower] = function(templateId)
-        return XMVCA.XSkyTower:GetItemCount(templateId)
-    end,
+    end
 }
 
 --==============================--
@@ -932,6 +1027,18 @@ GoodsShowParams[XArrangeConfigs.Types.Background] = function(templateId)
     }
 end
 
+GoodsShowParams[XArrangeConfigs.Types.MainUiSkin] = function(templateId)
+    local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(templateId)
+    return {
+        RewardType = XRewardManager.XRewardType.MainUiSkin,
+        TemplateId = templateId,
+        Name = row and row.Name or "",
+        Quality = row and row.Quality or 0,
+        Icon = row and row.Icon or "",
+        BigIcon = row and row.BigIcon or "",
+    }
+end
+
 GoodsShowParams[XArrangeConfigs.Types.Partner] = function(templateId)
     local quality = XPartnerConfigs.GetPartnerTemplateQuality(templateId)
     return {
@@ -1064,17 +1171,42 @@ GoodsShowParams[XArrangeConfigs.Types.Filter] = function(templateId)
     return XMVCA.XBigWorldAlbum:GetFilterParams(templateId)
 end
 
-GoodsShowParams[XArrangeConfigs.Types.FashionColor] = function(templateId)
-    local fashionColorConf = XMVCA.XFashion:GetFashionColorById(templateId)
-
+GoodsShowParams[XArrangeConfigs.Types.RelinkItem] = function(templateId)
+    local template = XMVCA.XDlcRelink:GetItemConfig(templateId)
     return {
-        RewardType = XRewardManager.XRewardType.FashionColor,
+        RewardType = XRewardManager.XRewardType.RelinkItem,
         TemplateId = templateId,
-        Name = fashionColorConf.FashionName,
-        Icon = fashionColorConf.FashionIcon,
-        Quality = fashionColorConf.Quality
+        Name = template.Name,
+        Quality = template.Quality,
+        QualityIcon = XMVCA.XDlcRelink:GetEquipQualityAssets(template.Quality),
+        Icon = template.Icon,
+        Description = template.Desc,
     }
+end
 
+GoodsShowParams[XArrangeConfigs.Types.BigWorldMainlineItem] = function(templateId)
+    return {
+        RewardType = XRewardManager.XRewardType.BigWorldMainlineItem,
+        TemplateId = templateId,
+        Name = XMVCA.XMainLineBWItem:GetNameByIdFromDlcMainlineQuestItem(templateId),
+        Quality = XMVCA.XMainLineBWItem:GetQualityByIdFromDlcMainlineQuestItem(templateId),
+        Icon = XMVCA.XMainLineBWItem:GetIconByIdFromDlcMainlineQuestItem(templateId),
+        WorldDesc = XMVCA.XMainLineBWItem:GetWorldDescriptionByIdFromDlcMainlineQuestItem(templateId),
+        Description = XMVCA.XMainLineBWItem:GetDescriptionByIdFromDlcMainlineQuestItem(templateId),
+        IsShowMaxTag = XMVCA.XMainLineBWItem:GetIsShowMaxCountByIdFromDlcMainlineQuestItem(templateId),
+        MaxCount = XMVCA.XMainLineBWItem:GetMaxCountByIdFromDlcMainlineQuestItem(templateId),
+    }
+end
+
+GoodsShowParams[XArrangeConfigs.Types.CommanderItem] = function(templateId)
+    local template = XMVCA.XCommander:GetCommanderItemConfigById(templateId)
+    return {
+        RewardType = XRewardManager.XRewardType.CommanderItem,
+        TemplateId = templateId,
+        Name = template.Name,
+        Icon = template.Icon,
+        Description = template.Desc,
+    }
 end
 
 GoodsShowParams[XArrangeConfigs.Types.SkyTower] = function(templateId)
@@ -1089,6 +1221,19 @@ GoodsShowParams[XArrangeConfigs.Types.SkyTower] = function(templateId)
         WorldDesc = template.WorldDesc,
         Description = template.Description,
     }
+end
+
+GoodsShowParams[XArrangeConfigs.Types.FashionColor] = function(templateId)
+    local fashionColorConf = XMVCA.XFashion:GetFashionColorById(templateId)
+
+    return {
+        RewardType = XRewardManager.XRewardType.FashionColor,
+        TemplateId = templateId,
+        Name = fashionColorConf.FashionName,
+        Icon = fashionColorConf.FashionIcon,
+        Quality = fashionColorConf.Quality
+    }
+
 end
 
 --==============================--

@@ -4,19 +4,22 @@ local XPlayerNpcContainer = require("Level/Common/XPlayerNpcContainer")
 local XRelinkEventRecord = require("Level/Common/XRelinkEventRecord")
 local Timer = require("Level/Common/XTaskScheduler")
 local XRelinkLevelAudioPlayer = require("Tools/Audio/XRelinkLevelAudioPlayer")
+local XRelinkPlayerDefeat = require("Level/Common/XRelinkPlayerDefeat")
 
 ---@param proxy XDlcCSharpFuncs
-function XLevelScript9007:Ctor(proxy) --构造函数，用于执行与外部无关的内部构造逻辑（例如：创建内部变量等）
+function XLevelScript9007:Ctor(proxy) -- 构造计时器、玩家容器、每关掉线累计及原有关卡依赖实例。
     self._proxy = proxy --脚本代理对象，通过它来调用战斗程序开放的函数接口。
     self._timer = Timer.New()
     self._playerNpcContainer = XPlayerNpcContainer.New(proxy)
+    self._playerDefeat = XRelinkPlayerDefeat.New(proxy)
     self._eventRecord = XRelinkEventRecord.New()
     self._dataRecord = require("Level/Common/XRelinkEventRecord")
     ---@type XRelinkLevelAudioPlayer
     self._audioPlayer = XRelinkLevelAudioPlayer.New(proxy)
 end
 
-function XLevelScript9007:Init() --初始化逻辑
+function XLevelScript9007:Init() --初始化逻辑 每关重置玩家累计掉线时间。
+    self._playerDefeat:Init()
     self._eventRecord:Init(self._proxy, "XLevelScript9007")
     --事件注册
     self._audioPlayer:Init(1200)--默认是塞利卡
@@ -36,7 +39,6 @@ function XLevelScript9007:Init() --初始化逻辑
     self._currentPhase = 0                                                              --当前阶段
     self._lastPhase = 0                                                                  --上一阶段
     self._playerNpcList = {}                                                            --玩家列表
-    self.LimitTime = 1170
     self._proxy:SetLevelMemoryInt(40001, 0)                                             --初始化关卡
     self.soloWinPlayerId = 0                                                --初始化一个人胜利条件的玩家id
     --拿到玩家列表和关卡编辑器中的所有点位
@@ -115,7 +117,8 @@ local Phase = {
 }
 
 ---@param dt number @ delta time
-function XLevelScript9007:Update(dt) --每帧更新逻辑
+function XLevelScript9007:Update(dt) --每帧更新逻辑 先按未缩放时间累计玩家掉线时长，再执行原流程。
+    self._playerDefeat:Update()
     self._timer:Update(dt)
     self._levelTime = self._levelTime + dt       --记录关卡已进行时间
     self._audioPlayer:Update(dt)
@@ -193,7 +196,7 @@ function XLevelScript9007:OnEnterPhase(phase)
 end
 
 ---@param dt number @ delta time
-function XLevelScript9007:OnUpdatePhase(dt)
+function XLevelScript9007:OnUpdatePhase(dt) -- 推进入场、战斗与结算阶段；战斗胜负仅按敌人击杀和玩家败北条件判断。
     --当前关卡阶段需要一直执行的逻辑在这里实现（一般在这里跳转关卡阶段
     if self._currentPhase == Phase.Start then  
 
@@ -222,25 +225,6 @@ function XLevelScript9007:OnUpdatePhase(dt)
             end)
         end
     elseif self._currentPhase == Phase.Battle then
-        ------超时判负---------------
-        if self._levelTime >= (self.LimitTime) then        
-            XLog.Debug("战斗超时，判负处理")
-            self._isPlayerWin = false
-            self._isFinishFight = true
-            self._proxy:SetLevelMemoryInt(133027,0)  --是否胜利黑板值传值
-            if self._proxy:CheckNpc(self.monster_UUID) == true then
-                self:SetMonsterHasLostLife(self.monster_UUID)
-                self._proxy:ApplyMagic(self.monster_UUID,self.monster_UUID,9001022)--玩家死了BOSS锁血
-            end
-            self._audioPlayer:PlayAudioFightLose()
-            self._eventRecord:SetResultData(self._proxy)
-            self._proxy:SettleFight(self._isPlayerWin)          --后端结算通知API
-            self._proxy:DispatchLuaEvent(ELuaEventTarget.Npc,EFightLuaEvent.RelinkSetAIActivate, {NpcUUid=self.monster_UUID,IsActivated=false})                  --关闭白龙AI
-            self:SetPhase(Phase.LosedStart)                                     --失败流程
-        elseif self._levelTime >= (self.LimitTime - 11) then 
-            self._proxy:SetLevelMemoryInt(60001,math.floor(self._levelTime))
-            self._proxy:SetLevelMemoryInt(40001,200)
-        end
         ------正常胜负判断---------------
         self:CheckLevelEnd()                                                        --检测关卡结束
         if self._isFinishFight then                                                 --是否已经完成战斗的判断
@@ -303,22 +287,11 @@ function XLevelScript9007:HandleEvent(eventType, eventArgs) --事件响应逻辑
         end)
      end
 end
-function XLevelScript9007:CheckPlayerRebornChance(uuid) --检查NPC是否有复活甲，包括单人复活机会和局外装备复活次数
-    if self._proxy:CheckBuffByKind(uuid,1000495) or self._proxy:CheckBuffByKind(uuid,1000516) or
-    self._proxy:CheckBuffByKind(uuid,8060029) then --装备的和单人模式的
-        return true
-    end
-    return false 
+function XLevelScript9007:CheckPlayerRebornChance(uuid) -- 复用公共模块查询单人或装备复活机会，保留原接口。
+    return XRelinkPlayerDefeat.CheckPlayerRebornChance(self._proxy, uuid)
 end
-function XLevelScript9007:CheckAllPlayerDead() --检查是否所有玩家都死亡了
-    for i = 1,#self._playerNpcList do      --全死且无复活甲且都不在复活中状态
-        if not (self._proxy:CheckNpcFullActionState(self._playerNpcList[i],ENpcAction.Reboot,ENpcRebootSubState.WaitReboot) == true and 
-            self._proxy:CheckNpcFullActionState(self._playerNpcList[i],ENpcAction.Reboot,ENpcRebootSubState.Rebooting) == false and 
-            self:CheckPlayerRebornChance(self._playerNpcList[i]) == false)   then
-            return false --如果任意不满足死亡条件就返回false
-        end
-    end
-    return true--死光光
+function XLevelScript9007:CheckAllPlayerDead() -- 在线及累计掉线不超过15秒的玩家均参与生死和复活检查；超时且当前离线才忽略，全员无法继续战斗时判负。
+    return XRelinkPlayerDefeat.CheckAllPlayersDefeated(self._proxy, self._playerDefeat)
 end
 function XLevelScript9007:IsSoloWin() --检查是否只有一个玩家存活，其他玩家都倒下时获得胜利
     local alivePlayer = #self._playerNpcList --暂定全员存活
@@ -327,7 +300,7 @@ function XLevelScript9007:IsSoloWin() --检查是否只有一个玩家存活，�
     else
         for i = 1,#self._playerNpcList do   
             if self._proxy:IsNpcDead(self._playerNpcList[i]) == true and 
-                self._proxy:CheckNpcFullActionState(self._playerNpcList[i],ENpcAction.Reboot,ENpcRebootSubState.Rebooting) == false and 
+                self._proxy:CheckNpcFullActionState(self._playerNpcList[i],ENpcAction.Revive,ENpcReviveSubState.Reviving) == false and 
                 self:CheckPlayerRebornChance(self._playerNpcList[i]) == false   then
                 alivePlayer = alivePlayer - 1 --死了一个
             else

@@ -15,16 +15,16 @@ local XChar3503 = XDlcScriptManager.RegCharScript(3503, "XChar3503", Base)
 
 function XChar3503:SkillCastConfig()
     self.isOverDriveActive = false --关闭OD
-    self.isBreakGaugeActive = false --关闭韧性
+    self.isBreakGaugeActive = true --开启韧性
     self.basicDistanceReference = {5,15,20}
     self.isOpenChase = true --开启追随
     ---------游荡配置---------
     self.haveWander = true --开启游荡逻辑(包括发呆)
     self.wanderSkills = { --前后左右的游荡技能
-        front = 350390,
-        back = 350391,
-        left = 350392,
-        right = 350393,
+        front = 3503090,
+        back = 3503091,
+        left = 3503092,
+        right = 3503093,
     }
     self.wanderWeights = { --游荡判断权重
         near = { --近距离攻击或游荡
@@ -61,10 +61,10 @@ function XChar3503:SkillCastConfig()
         --中距离：8
         --近距离：5
         {--普通释放组
-            [350301]=10, --狙击射击
-            [350302]=10, --后跳下落
-            [350303]=10, --闪避反击（左滚）
-            [350304]=10, --闪避反击（右滚）
+            [3503001]=10, --狙击射击
+            [3503002]=10, --后跳下落
+            [3503003]=10, --闪避反击（左滚）
+            [3503004]=10, --闪避反击（右滚）
         },
     }
     self.isOpenChase = true
@@ -88,7 +88,7 @@ end
 --    --self.skillTestType = Base.SkillTestType.CustomFuc --开启了就会只执行这个函数里面的内容
 --    --self:InitSkillCd(805201,0,0) --格挡
 --    
---    self.skillTestId = 350303
+--    self.skillTestId = 3503003
 --    self.skillTestInitialCd = 10--测试初始CD
 --    --self.skillTestInitialCd = 1.5--测试初始CD
 --    self.skillTestCd = 5

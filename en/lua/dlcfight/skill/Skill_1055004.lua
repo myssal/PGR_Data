@@ -15,9 +15,9 @@ function XSkill_1055004:ScriptInit(isGainControl)
     -- Offset branch: offset buff -> attack4.
     self._attack3ToAttack4OffsetBuff = 105501119
     self._buffStackEqualOne = 1
+    self._npcId1055 = 1055
+    self._dodgeKeepAtkComboTalentBuff = 105501701
     -- Ground only.
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
     -- Attack4 form 1055004 requires stick input.
     self._stickExpectedHasInput = 1
     self._stickStateHasInput = 1
@@ -36,11 +36,9 @@ function XSkill_1055004:IsBuffStackEqual(buffId, stackCount)
 end
 
 function XSkill_1055004:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    -- 临时屏蔽普攻空中状态检测；恢复时改回下面的 CheckNpcOnAir 判断。
+    return true
+    -- return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055004:IsActionTimingMatched()
@@ -63,6 +61,29 @@ end
 
 function XSkill_1055004:HasAttackOffsetBuff()
     return self:IsBuffStackEqual(self._attack3ToAttack4OffsetBuff, self._buffStackEqualOne)
+end
+
+-- 对应天赋105501701：仅1055未解锁时禁止使用 offset Buff 续接普攻4。
+function XSkill_1055004:IsCasterNpc1055()
+    if self.Template and self.Template.NpcId == self._npcId1055 then
+        return true
+    end
+
+    if not self._proxy.GetNpcTemplate then
+        return false
+    end
+
+    local npcTemplate = self._proxy:GetNpcTemplate(self._uuid)
+    if not npcTemplate then
+        return false
+    end
+
+    local npcId = npcTemplate.Id or npcTemplate.NpcId or npcTemplate.TemplateId
+    return npcId == self._npcId1055
+end
+
+function XSkill_1055004:HasDodgeKeepAtkComboTalent()
+    return self._proxy:CheckBuffByKind(self._uuid, self._dodgeKeepAtkComboTalentBuff)
 end
 
 function XSkill_1055004:IsNormalBranchSourceMatched()
@@ -119,7 +140,12 @@ function XSkill_1055004:CheckCastCondition(actionId)
         return self:CheckNormalBranch()
     end
 
-    -- Step 5: offset branch.
+    -- Step 5: 1055 needs talent 105501701 before the offset branch can continue the combo.
+    if self:IsCasterNpc1055() and not self:HasDodgeKeepAtkComboTalent() then
+        return false
+    end
+
+    -- Step 6: offset branch.
     return self:CheckOffsetBranch()
 end
 

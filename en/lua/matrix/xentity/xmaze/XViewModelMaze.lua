@@ -25,7 +25,7 @@ function XViewModelMaze:IsPlayMovie()
 end
 
 function XViewModelMaze:SetHasPlayMovie()
-    CS.UnityEngine.PlayerPrefs.SetInt(self:GetPlayerPrefsKey(), 0)
+    HaruPlayerPrefs.SetInt(self:GetPlayerPrefsKey(), 0)
 end
 
 function XViewModelMaze:GetRemainTimeActivity()

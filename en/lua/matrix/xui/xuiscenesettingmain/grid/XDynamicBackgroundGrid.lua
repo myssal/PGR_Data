@@ -19,10 +19,8 @@ function XDynamicBackgroundGrid:RefreshDisplay(backgroundId)
     end
 
     -- 使用中
-    if self.TagUse then
-        local curShowSceneId = XDataCenter.PhotographManager.GetCurSceneId()
-        self.TagUse.gameObject:SetActiveEx(backgroundId == curShowSceneId)
-    end
+    local curShowSceneId = XDataCenter.PhotographManager.GetCurSceneId()
+    self.TagUse.gameObject:SetActiveEx(backgroundId == curShowSceneId)
 
     -- 随机中
     if self.TagRandom then

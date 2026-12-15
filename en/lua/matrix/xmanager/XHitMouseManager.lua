@@ -69,6 +69,19 @@ XHitMouseManagerCreator = function()
         end
     end
 
+    ---指定活动的积分进度，最大值取最高奖励档位。
+    function HitMouseManager.GetActivityScoreProgress(activityId)
+        if HitMouseManager.GetActivityId() ~= activityId then
+            return 0, 0
+        end
+        local scores = HitMouseManager.GetRewardScores()
+        return HitMouseManager.GetCurrentScores(), scores[#scores] or 0
+    end
+
+    function HitMouseManager.GetActivityId()
+        return ActivityId or 0
+    end
+
     function HitMouseManager.GetGameConfig()
         if not ActivityId then
             return

@@ -9,18 +9,21 @@ local XUiShopFashionDiscountActivity = require("XUi/XUiShop/XUiShopFashionDiscou
 ---@class XUiShop: XLuaUi
 local XUiShop = XLuaUiManager.Register(XLuaUi, "UiShop")
 local type = type
+local Dropdown = CS.UnityEngine.UI.Dropdown
 local ShopFunctionOpenIdDic = {
     [XShopManager.ShopType.Common] = XFunctionManager.FunctionName.ShopCommon,
     [XShopManager.ShopType.Activity] = XFunctionManager.FunctionName.ShopActive,
     [XShopManager.ShopType.Points] = XFunctionManager.FunctionName.ShopPoints,
-    [XShopManager.ShopType.Recharge] = XFunctionManager.FunctionName.ShopRecharge
+    [XShopManager.ShopType.Recharge] = XFunctionManager.FunctionName.ShopRecharge,
+    [XShopManager.ShopType.Skin] = XFunctionManager.FunctionName.ShopCommon,
 }
 
 local ShopTypeDic = {
     [1] = XShopManager.ShopType.Common,
     [2] = XShopManager.ShopType.Points,
-    [3] = XShopManager.ShopType.Activity,
-    [4] = XShopManager.ShopType.Recharge
+    [3] = XShopManager.ShopType.Skin,
+    [4] = XShopManager.ShopType.Activity,
+    [5] = XShopManager.ShopType.Recharge,
 }
 
 local PanelConfigs = {
@@ -48,9 +51,10 @@ local PanelConfigs = {
 
 local ShopIndexDic = {
     [XShopManager.ShopType.Common] = 1,
-    [XShopManager.ShopType.Activity] = 3,
     [XShopManager.ShopType.Points] = 2,
-    [XShopManager.ShopType.Recharge] = 4
+    [XShopManager.ShopType.Skin] = 3,
+    [XShopManager.ShopType.Activity] = 4,
+    [XShopManager.ShopType.Recharge] = 5,
 }
 
 local SelectType = {
@@ -58,12 +62,31 @@ local SelectType = {
     Weapon = 3
 }
 
+-- 涂装商店下子页的配置
+local skinShopGroupConfigs = {
+    {
+        ShopIds = { 501, 502 },
+        SecondTagType = XShopManager.SecondTagType.Top,
+    },
+    {
+        ShopIds = { 503, 504 },
+        SecondTagType = XShopManager.SecondTagType.Mid,
+    },
+    {
+        ShopIds = { 505, 506 },
+        SecondTagType = XShopManager.SecondTagType.Btm,
+    },
+}
+
+local SkinExchangeShopId = 110
+
 function XUiShop:OnAwake()
     self.TabBtnGroupSelectIndex = nil
     self._MainUiShopTypeList = XShopConfigs.GetConfigValues("MainUiShopTypeList")
     self:InitAutoScript()
 end
 
+-- 跳转打开商店时configShopId为对应Id，其他情况为nil
 function XUiShop:OnStart(typeId, cb, configShopId, screenId)
     if type(typeId) == "function" then
         cb = typeId
@@ -86,7 +109,7 @@ function XUiShop:OnStart(typeId, cb, configShopId, screenId)
     self.AssetActivityPanel = XUiPanelActivityAsset.New(self.PanelActivityAsset, self, nil, self)
     -- 实例化面板
     for _, config in pairs(PanelConfigs) do
-        self[config.Ui] = config.Class.New(self[config.UiPanel], self)
+        self[config.Ui] = config.Class.New(self[config.UiPanel], self, nil, nil, nil, true)
     end
     self.ShopPeriod = XUiPanelShopPeriod.New(self.PanelShopPeriod, self)
     self.RefreshTips = require("XUi/XUiShop/XUiShopRefreshTips").New(self.PanelSkillDetails)
@@ -111,10 +134,14 @@ function XUiShop:OnStart(typeId, cb, configShopId, screenId)
 
     self.BtnFirst.gameObject:SetActiveEx(false)
     self.BtnSecond.gameObject:SetActiveEx(false)
+    self.BtnExchange.gameObject:SetActiveEx(false)
+    self.PanelFashionNone.gameObject:SetActiveEx(false)
 
     self.ScreenGroupIDList = {}
     self.ScreenNum = 1
     self.IsHasScreen = false
+    self.SkinCurrencyFilterIndex = XShopManager.SkinCurrencyType.All
+    self:_InitSkinCurrencyDropdown()
     self.RefreshBuyTime = 0
 
     self.TagBtnShopGroup = {}
@@ -128,7 +155,7 @@ function XUiShop:OnStart(typeId, cb, configShopId, screenId)
     --     self:UpdateTog()
     -- end)
 
-    self:SetTitleName(typeId)
+    self:SetTitleName(self.Type)
 
 end
 
@@ -190,8 +217,8 @@ function XUiShop:AutoAddListener()
     -- self.BtnScreenGroup.CallBack = function()
     --     self:OnBtnScreenGroupClick()
     -- end
-    self.BtnScreenWords.onValueChanged:AddListener(function()
-        self:UpdateList(self.CurShopId, false)
+    self.BtnScreenWords.onValueChanged:AddListener(function(index)
+        self:OnBtnScreenWordsValueChanged(index)
     end)
     XUiHelper.RegisterClickEvent(self, self.BtnDetails, function()
         self.RefreshTips:Show()
@@ -206,6 +233,7 @@ function XUiShop:AutoAddListener()
     self.BtnFilterSuit:AddEventListener(handler(self, self.OpenSuitSelect))
     self.BtnFilterWeapon:AddEventListener(handler(self, self.OpenWeaponSelect))
     self.BtnFilter:AddEventListener(handler(self, self.OnBtnFilterClick))
+    self.BtnExchange:AddEventListener(handler(self, self.OnBtnExchangeClick))
 
     self.BtnScreening:ShowReddot(false)
 end
@@ -267,17 +295,23 @@ function XUiShop:SetShopBtn(shopType)
         if not isOptionalOpen and shopType == XShopManager.ShopType.Recharge then
             shopType = XShopManager.ShopType.Common
         end
-        btnList = {self.BtnEcerdayShop, self.BtnPointsShop, self.BtnActivityShop, self.BtnOptionalShop}
+        btnList = {self.BtnEcerdayShop, self.BtnPointsShop, self.BtnSkinShop, self.BtnActivityShop,
+            self.BtnOptionalShop}
     else
-        btnList = {self.BtnEcerdayShop, self.BtnPointsShop, self.BtnActivityShop}
+        btnList = {self.BtnEcerdayShop, self.BtnPointsShop, self.BtnSkinShop, self.BtnActivityShop}
     end
 
     self.ShopBtnGroup:Init(btnList, function(index)
         self:OnSelectedShopBtn(index)
     end)
 
-    for index, bth in ipairs(btnList) do
-        self:CheckBtnState(ShopTypeDic[index], bth)
+    local showIndex = 0
+    for index, btn in ipairs(btnList) do
+        self:CheckBtnState(ShopTypeDic[index], btn)
+        if btn.gameObject.activeSelf then
+            showIndex = showIndex + 1
+            btn:SetNameByGroup(2, string.format("%02d", showIndex))
+        end
     end
 
     if shopType == XShopManager.ShopType.Common then
@@ -287,6 +321,9 @@ function XUiShop:SetShopBtn(shopType)
         self.ShopBtnGroup.gameObject:SetActiveEx(true)
         self.ShopBtnGroup:SelectIndex(ShopIndexDic[shopType])
     elseif shopType == XShopManager.ShopType.Points then
+        self.ShopBtnGroup.gameObject:SetActiveEx(true)
+        self.ShopBtnGroup:SelectIndex(ShopIndexDic[shopType])
+    elseif shopType == XShopManager.ShopType.Skin then
         self.ShopBtnGroup.gameObject:SetActiveEx(true)
         self.ShopBtnGroup:SelectIndex(ShopIndexDic[shopType])
     elseif self.BtnOptionalShop and shopType == XShopManager.ShopType.Recharge then
@@ -300,15 +337,14 @@ end
 function XUiShop:CheckBtnState(shopType, btn)
     -- 检查功能是否开启
     local functionOpenId = ShopFunctionOpenIdDic[shopType]
-
     if XTool.IsNumberValidEx(functionOpenId) and not XFunctionManager.DetectionFunction(functionOpenId, true, true) then
-        btn:SetButtonState(CS.UiButtonState.Disable)
+        btn.gameObject:SetActiveEx(false)
         return
     end
 
     local togActlist = self:GetShopBaseInfoByTypeAndTag(shopType)
     if #togActlist <= 0 then
-        btn:SetButtonState(CS.UiButtonState.Disable)
+        btn.gameObject:SetActiveEx(false)
     end
 end
 
@@ -427,7 +463,7 @@ function XUiShop:UpdateTog()
         self.ShopIndex2IdDic[index] = info.Id
         self.TagBtnShopGroup[uiButton] = info
 
-        if shopId and info.Id == shopId then
+        if shopId and self:_IsShopInfoContainsId(info, shopId) then
             selectIndex = index
         end
     end
@@ -441,6 +477,11 @@ function XUiShop:UpdateTog()
         self:OnSelectedTog(index)
     end)
     self.TabBtnGroup:SelectIndex(selectIndex)
+    local selectButton = self.BtnGoList[selectIndex]
+    if shopId and selectButton then
+        local scrollRect = self.TabBtnContent:GetComponentInParent(typeof(CS.UnityEngine.UI.ScrollRect))
+        XUiHelper.ScrollTo(scrollRect, selectButton.transform)
+    end
     self.UiShopFashionDiscountActivity:ResetDiscountActivityTag()
 end
 
@@ -496,24 +537,43 @@ function XUiShop:GetRechargeTagIndex(infoList, rechargeType)
 end
 
 function XUiShop:SetTitleName(typeId)
-    if typeId ~= XShopManager.ShopType.Common and typeId ~= XShopManager.ShopType.Activity and typeId ~=
-        XShopManager.ShopType.Points then
-        self.BtnTitle.gameObject:SetActiveEx(true)
-    else
-        self.BtnTitle.gameObject:SetActiveEx(false)
-    end
-    self.BtnEcerdayShop:SetNameByGroup(0, XShopManager.GetShopTypeDataById(XShopManager.ShopType.Common).TypeName)
-    self.BtnActivityShop:SetNameByGroup(0, XShopManager.GetShopTypeDataById(XShopManager.ShopType.Activity).TypeName)
-    self.BtnPointsShop:SetNameByGroup(0, XShopManager.GetShopTypeDataById(XShopManager.ShopType.Points).TypeName)
-    self.BtnTitle:SetNameByGroup(0, XShopManager.GetShopTypeDataById(typeId).TypeName)
+    local isMainShop = typeId == XShopManager.ShopType.Common
+        or typeId == XShopManager.ShopType.Points
+        or typeId == XShopManager.ShopType.Skin
+        or typeId == XShopManager.ShopType.Activity
+    self.BtnTitle.gameObject:SetActiveEx(not isMainShop)  -- 非通过UiMain打开商店界面的情况
 
-    self.BtnEcerdayShop:SetNameByGroup(1, XShopManager.GetShopTypeDataById(XShopManager.ShopType.Common).Desc)
-    self.BtnActivityShop:SetNameByGroup(1, XShopManager.GetShopTypeDataById(XShopManager.ShopType.Activity).Desc)
-    self.BtnPointsShop:SetNameByGroup(1, XShopManager.GetShopTypeDataById(XShopManager.ShopType.Points).Desc)
-    self.BtnTitle:SetNameByGroup(1, XShopManager.GetShopTypeDataById(typeId).Desc)
+    local commonTypeData = XShopManager.GetShopTypeDataById(XShopManager.ShopType.Common)
+    self.BtnEcerdayShop:SetNameByGroup(0, commonTypeData.TypeName)
+    self.BtnEcerdayShop:SetNameByGroup(1, commonTypeData.Desc)
+
+    local pointsTypeData = XShopManager.GetShopTypeDataById(XShopManager.ShopType.Points)
+    self.BtnPointsShop:SetNameByGroup(0, pointsTypeData.TypeName)
+    self.BtnPointsShop:SetNameByGroup(1, pointsTypeData.Desc)
+
+    local skinTypeData = XShopManager.GetShopTypeDataById(XShopManager.ShopType.Skin)
+    self.BtnSkinShop:SetNameByGroup(0, skinTypeData.TypeName)
+    self.BtnSkinShop:SetNameByGroup(1, skinTypeData.Desc)
+
+    local activityTypeData = XShopManager.GetShopTypeDataById(XShopManager.ShopType.Activity)
+    self.BtnActivityShop:SetNameByGroup(0, activityTypeData.TypeName)
+    self.BtnActivityShop:SetNameByGroup(1, activityTypeData.Desc)
+
+    local typeData = XShopManager.GetShopTypeDataById(typeId)
+    self.BtnTitle:SetNameByGroup(0, typeData.TypeName)
+    self.BtnTitle:SetNameByGroup(1, typeData.Desc)
 end
 
 function XUiShop:ShowShop(shopId)
+    -- 显示涂装商店因为存在多个shopId所以需要发GetFixedShopListRequest协议
+    local skinShopIds = self:_GetSkinShopIds(shopId)
+    if self.Type == XShopManager.ShopType.Skin and skinShopIds then
+        XShopManager.GetShopInfoList(skinShopIds, function()
+            self:UpdateInfo(shopId)
+        end, shopId)
+        return
+    end
+
     XShopManager.GetShopInfo(shopId, function()
         self:UpdateInfo(shopId)
     end)
@@ -536,10 +596,97 @@ function XUiShop:OnSelectedTog(index)
     self.TabBtnGroupSelectIndex = self.TabBtnGroupSelectIndex or {}
     self.TabBtnGroupSelectIndex[self.Type] = index
     shopId = self.ShopTables[index].Id
+    if self.Type == XShopManager.ShopType.Skin and self.CurShopId ~= shopId then
+        self.SkinCurrencyFilterIndex = XShopManager.SkinCurrencyType.All
+        self.BtnScreenWords:SetValueWithoutNotify(self.SkinCurrencyFilterIndex)
+    end
     self.LastShopId = self.CurShopId
     self.CurShopId = shopId
     self:ShowShop(shopId)
+    self:_RefreshSkinExchange() -- 角色涂装商店要显示兑换涂装设计图的按钮
     self:PlayAnimation("AnimQieHuan")
+end
+
+function XUiShop:_IsCurrentCharacterSkinShop()
+    return self.Type == XShopManager.ShopType.Skin
+            and table.contains(skinShopGroupConfigs[1].ShopIds, self.CurShopId)
+end
+
+
+function XUiShop:_RefreshSkinExchange()
+    self.BtnExchange.gameObject:SetActiveEx(false)
+    self.BtnExchange:ShowReddot(false)
+    -- 如果此时在涂装的角色涂装页面下，且ShapBase发了110这个设计图兑换商店（40级以下不会发），才会显示这个按钮
+    if not self:_IsCurrentCharacterSkinShop()
+            or not XShopManager.IsShopExist(SkinExchangeShopId) then
+        return
+    end
+
+    XShopManager.GetShopInfo(SkinExchangeShopId, function()
+        if not self:_IsCurrentCharacterSkinShop() then
+            return
+        end
+
+        local goodsList = XShopManager.GetShopGoodsList(SkinExchangeShopId)
+        local goodsData = goodsList[1]
+        if not goodsData then
+            return
+        end
+
+        local consume = goodsData.ConsumeList[1]
+        if consume and not self._IsSkinExchangeCountListenerAdded then
+            self._IsSkinExchangeCountListenerAdded = true
+            XDataCenter.ItemManager.AddCountUpdateListener(consume.Id, function()
+                self:_RefreshSkinExchangeCount()
+            end, self.Ui)
+        end
+
+        self.BtnExchange.gameObject:SetActiveEx(true)
+        self:_RefreshSkinExchangeCount()
+    end)
+end
+
+function XUiShop:_RefreshSkinExchangeCount()
+    local goodsData = XShopManager.GetShopGoodsList(SkinExchangeShopId)[1]
+    if not goodsData then
+        return
+    end
+    local consume = goodsData.ConsumeList[1]
+    if consume then
+        local itemCount = XDataCenter.ItemManager.GetCount(consume.Id)
+        local canExchange = itemCount >= consume.Count
+        local color = canExchange and CS.UnityEngine.Color.white
+                or XUiHelper.Hexcolor2Color(CS.XGame.ClientConfig:GetString("ShopCanNotBuyColor"))
+        self.BtnExchange:SetNameAndColorByGroup(0, tostring(itemCount), color)
+        self.BtnExchange:ShowReddot(canExchange)
+    end
+end
+
+function XUiShop:OnBtnExchangeClick()
+    local goodsData = XShopManager.GetShopGoodsList(SkinExchangeShopId)[1]
+    if not goodsData then
+        return
+    end
+
+    local consume = goodsData.ConsumeList[1]
+    if not consume then
+        return
+    end
+
+    if XDataCenter.ItemManager.GetCount(consume.Id) < consume.Count then -- 草稿不足显示UiSkip
+        XLuaUiManager.Open("UiSkip", consume.Id)
+    else
+        XLuaUiManager.Open("UiShopPopupExchange", self, SkinExchangeShopId, goodsData, function()
+            self:_RefreshSkinExchangeCount()
+        end, nil, nil, true)
+    end
+end
+
+function XUiShop:OnBtnScreenWordsValueChanged(index)
+    if self.Type == XShopManager.ShopType.Skin then
+        self.SkinCurrencyFilterIndex = index
+    end
+    self:UpdateList(self.CurShopId, false)
 end
 
 function XUiShop:GetCurShopId()
@@ -568,7 +715,23 @@ function XUiShop:InitScreen(shopId)
     else
         self.IsHasScreen = false
     end
-    self.PanelShaixuan.gameObject:SetActiveEx(self.IsHasScreen)
+    self.PanelShaixuan.gameObject:SetActiveEx(self.IsHasScreen or self.Type == XShopManager.ShopType.Skin)
+end
+
+function XUiShop:_InitSkinCurrencyDropdown()
+    self.BtnScreenWords:ClearOptions()
+    local textKeys = {
+        "FashionShopFilterAll",
+        "FashionShopFilterRainbowCard",
+        "FashionShopFilterBlueprint",
+    }
+    for _, textKey in ipairs(textKeys) do
+        local option = Dropdown.OptionData()
+        option.text = CS.XTextManager.GetText(textKey)
+        self.BtnScreenWords.options:Add(option)
+    end
+    self.BtnScreenWords:SetValueWithoutNotify(self.SkinCurrencyFilterIndex)
+    self.BtnScreenWords:RefreshShownValue()
 end
 
 function XUiShop:UpdateList(shopId, is4RequestRefresh)
@@ -587,13 +750,20 @@ function XUiShop:UpdateList(shopId, is4RequestRefresh)
     end
     -- 显示匹配的面板
     local shopShowTypeCfg = XShopConfigs.GetShopShowTypeTemplateById(shopId)
-    if shopShowTypeCfg and self.PanelLists[shopShowTypeCfg.ShowType] then
-        self.PanelLists[shopShowTypeCfg.ShowType]:ShowScreenPanel(shopId, self.ScreenGroupIDList[self.ScreenNum],
-            selectTag, isKeepOrder)
+    local skinShopIds = self.Type == XShopManager.ShopType.Skin and self:_GetSkinShopIds(shopId)
+    local skinCurrencyFilterIndex = skinShopIds and self.SkinCurrencyFilterIndex
+    local panelList = shopShowTypeCfg and self.PanelLists[shopShowTypeCfg.ShowType]
+            or self.PanelLists[XShopConfigs.ShowType.Normal]
+    if skinShopIds then
+        panelList:ShowScreenPanel(shopId, self.ScreenGroupIDList[self.ScreenNum], selectTag, isKeepOrder, skinShopIds,
+            skinCurrencyFilterIndex)
     else
-        self.PanelLists[XShopConfigs.ShowType.Normal]:ShowScreenPanel(shopId, self.ScreenGroupIDList[self.ScreenNum],
-            selectTag, isKeepOrder)
+        panelList:ShowScreenPanel(shopId, self.ScreenGroupIDList[self.ScreenNum], selectTag, isKeepOrder)
     end
+    local isFashionListEmpty = self.Type == XShopManager.ShopType.Skin
+            and panelList == self.FashionList
+            and XTool.IsTableEmpty(panelList.GoodsList)
+    self.PanelFashionNone.gameObject:SetActiveEx(isFashionListEmpty)
     self:UpdateRefreshTips(shopId)
 end
 
@@ -629,9 +799,102 @@ function XUiShop:UpdateRefreshTipsContent()
     end
 end
 
-function XUiShop:UpdateBuy(data, cb, proxy)
-    XLuaUiManager.Open("UiShopItem", self, data, cb, nil, proxy)
-    self:PlayAnimation("AnimTanChuang")
+function XUiShop:UpdateBuy(data, cb, proxy, shopId, purchaseOptionList)
+    local templateId = data.RewardGoods.TemplateId
+    local arrangeType = XArrangeConfigs.GetType(templateId)
+    local sceneId = arrangeType == XArrangeConfigs.Types.Background and templateId
+            or XMVCA.XMainUiSkin:ExGetThemePackSceneIdByItemId(templateId)
+    local isMainUiSkin = arrangeType == XArrangeConfigs.Types.MainUiSkin
+    -- 主题包/场景进入场景详情，单独UI皮肤直接进入主界面预览
+    if XTool.IsNumberValid(sceneId) or isMainUiSkin then
+        purchaseOptionList = purchaseOptionList or {
+            {
+                ShopId = shopId or self.CurShopId,
+                GoodsData = data,
+            }
+        }
+        local sceneData = {
+            ShopPurchaseOptionList = {},
+        }
+        sceneData.ShopBuyCb = function(currencyIndex, closeCb)
+            local purchaseOption = sceneData.ShopPurchaseOptionList[currencyIndex]
+            self:_BuySceneGoods(purchaseOption.ShopId, purchaseOption.GoodsData,
+                    purchaseOption.ItemCount, cb, closeCb)
+        end
+        for _, purchaseOption in ipairs(purchaseOptionList) do
+            local goodsData = purchaseOption.GoodsData
+            local consume = goodsData.ConsumeList[1]
+            local sales = 100
+            local sortedKeys = {}
+            for buyTimes in pairs(goodsData.OnSales) do
+                table.insert(sortedKeys, buyTimes)
+            end
+            table.sort(sortedKeys)
+            for _, buyTimes in ipairs(sortedKeys) do
+                if goodsData.TotalBuyTimes >= buyTimes - 1 then
+                    sales = goodsData.OnSales[buyTimes]
+                end
+            end
+            local activityIsOpen = XShopManager.GetShopActivityIsOpen(purchaseOption.ShopId)
+            local itemCount = activityIsOpen and goodsData.ActivityConsumeCount
+                    or math.floor(consume.Count * sales / 100)
+            table.insert(sceneData.ShopPurchaseOptionList, {
+                ShopId = purchaseOption.ShopId,
+                GoodsData = goodsData,
+                ConsumeId = consume.Id,
+                ItemCount = itemCount,
+            })
+        end
+        if isMainUiSkin then
+            sceneData.IsMainUiSkinPreview = true
+            XMVCA.XMainUiSkin:ExSetPreviewMainUiSkinId(templateId)
+            XDataCenter.PhotographManager.OpenScenePreview(
+                    XDataCenter.PhotographManager.GetCurSceneId(),
+                    "UiPurchaseSceneMainPreview", nil, sceneData)
+        else
+            XLuaUiManager.Open("UiPurchaseSceneTip", sceneId, nil, sceneData)
+        end
+    else
+        XLuaUiManager.Open("UiShopPopupExchange", self, self.CurShopId, data, cb, nil, proxy, false)  -- 用7.0新的通用兑换界面
+        self:PlayAnimation("AnimTanChuang")
+    end
+end
+
+function XUiShop:_BuySceneGoods(shopId, goodsData, price, cb, closeCb)
+    local consumeId = goodsData.ConsumeList[1].Id
+    if goodsData.BuyTimesLimit > 0 and goodsData.TotalBuyTimes >= goodsData.BuyTimesLimit then
+        XUiManager.TipText("ShopHaveNotBuyCount")
+        return
+    end
+    if consumeId == XDataCenter.ItemManager.ItemId.HongKa then
+        if not XDataCenter.ItemManager.CheckItemCountById(consumeId, price) then
+            XUiManager.TipText("ShopItemHongKaNotEnough")
+            local payCount = price - XDataCenter.ItemManager.GetCount(consumeId)
+            XMVCA.XFashionSuit:OnMoneyNotEnough(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
+            return
+        end
+    elseif consumeId == XDataCenter.ItemManager.ItemId.PaidGem then
+        if not XDataCenter.ItemManager.CheckItemCountById(consumeId, price) then
+            XUiManager.TipText("ShopItemPaidGemNotEnough")
+            XLuaUiManager.Open("UiPurchase", XPurchaseConfigs.TabsConfig.HK)
+            return
+        end
+    elseif not XDataCenter.ItemManager.CheckItemCountById(consumeId, price) then
+        XLuaUiManager.Open("UiSkip", consumeId)
+        return
+    end
+
+    local buy = function()
+        XShopManager.BuyShop(shopId, goodsData.Id, 1, function()
+            if cb then
+                cb(1)
+            end
+            XUiManager.TipText("BuySuccess")
+            self:RefreshBuy()
+            closeCb()
+        end)
+    end
+    XShopManager.OpenBuySecondConfirm(consumeId, price, 1, goodsData.RewardGoods.TemplateId, nil, buy)
 end
 
 function XUiShop:RefreshBuy(is4RequestRefresh)
@@ -647,12 +910,60 @@ function XUiShop:GetShopBaseInfoByTypeAndTag(shopType)
         for _, sType in ipairs(self._MainUiShopTypeList) do
             local shopList = XShopManager.GetShopBaseInfoByTypeAndTag(tonumber(sType))
             for _, shopInfo in pairs(shopList) do
-                table.insert(mergeArray, shopInfo)
+                -- 兑换设计图商店换了一种显示的方法，这里组按钮中不显示
+                if shopInfo.Id ~= SkinExchangeShopId then
+                    table.insert(mergeArray, shopInfo)
+                end
             end
         end
+        self:_MoveShopGroupToEnd(mergeArray, XShopManager.ShopSecondType.Decomposition)
+        self:_MoveShopGroupToEnd(mergeArray, XShopManager.ShopSecondType.Exchange)
         return mergeArray
+    elseif shopType == XShopManager.ShopType.Skin then
+        return self:_GetSkinShopBaseInfoList()
     end
     return XShopManager.GetShopBaseInfoByTypeAndTag(shopType)
+end
+
+function XUiShop:_GetSkinShopBaseInfoList()
+    local shopInfoDic = {}
+    local shopInfoList = XShopManager.GetShopBaseInfoByTypeAndTag(XShopManager.ShopType.Skin)
+    for _, shopInfo in ipairs(shopInfoList) do
+        if not XShopManager.GetShopIsHide(shopInfo.Id) then
+            shopInfoDic[shopInfo.Id] = shopInfo
+        end
+    end
+
+    local result = {}
+    for _, groupConfig in ipairs(skinShopGroupConfigs) do
+        local visibleShopIds = {}
+        local firstShopInfo
+        for _, shopId in ipairs(groupConfig.ShopIds) do
+            local shopInfo = shopInfoDic[shopId]
+            if shopInfo then
+                firstShopInfo = firstShopInfo or shopInfo
+                table.insert(visibleShopIds, shopId)
+            end
+        end
+
+        if firstShopInfo then
+            -- 深拷贝去改写合并后的商店子页，不去改服务端下发的数据
+            local displayInfo = XTool.Clone(firstShopInfo)
+            displayInfo.ShopIds = visibleShopIds
+            displayInfo.SecondTagType = groupConfig.SecondTagType
+            table.insert(result, displayInfo)
+        end
+    end
+    table.insert(result, 1, shopInfoDic[0])  -- key is 0 ,not index
+    return result
+end
+
+-- 用来判断一个“合并后的页签”是否包含某个真实 ShopId
+function XUiShop:_IsShopInfoContainsId(shopInfo, shopId)
+    if not shopInfo or not XTool.IsNumberValid(shopId) then
+        return false
+    end
+    return shopInfo.Id == shopId or table.contains(shopInfo.ShopIds or {}, shopId)
 end
 
 -- region v1.29 优化当前分解商店-意识商店的筛选功能
@@ -872,12 +1183,19 @@ function XUiShop:OnBtnFilterClick()
             end
         end
     end
-    local goodsList = XShopManager.GetShopGoodsList(self.CurShopId, true, true)
+    local goodsList
+    local skinShopIds = self.Type == XShopManager.ShopType.Skin and self:_GetSkinShopIds(shopId)
+    if skinShopIds then
+        goodsList = XShopManager.GetSkinShopGoodsList(skinShopIds, nil, nil, true)
+    else
+        goodsList = XShopManager.GetShopGoodsList(shopId, true, true)
+    end
     local dataProvider = {}
     -- 获取商品里对应的角色Id
     if not XTool.IsTableEmpty(goodsList) then
         for i, goods in pairs(goodsList) do
-            local characterId = XDataCenter.FashionManager.GetCharacterId(goods.RewardGoods.TemplateId)
+            local goodsData = skinShopIds and goods[1].GoodsData or goods
+            local characterId = XDataCenter.FashionManager.GetCharacterId(goodsData.RewardGoods.TemplateId)
             dataProvider[#dataProvider + 1] = {
                 characterId = characterId
             }
@@ -915,10 +1233,22 @@ function XUiShop:RefreshSelectFilter(shopId)
     self.BtnFilter.gameObject:SetActiveEx(false)
     self.BtnSwitch.gameObject:SetActiveEx(false)
     self.BtnScreening.gameObject:SetActiveEx(false)
+    self.BtnScreenWords.gameObject:SetActiveEx(false)
     for id, _ in pairs(self.FilterResult) do
         if id ~= shopId then
             self.FilterResult[id] = nil
         end
+    end
+    if self.Type == XShopManager.ShopType.Skin and self:_GetSkinShopIds(shopId) then
+        self.BtnScreenWords:SetValueWithoutNotify(self.SkinCurrencyFilterIndex)
+        self.BtnScreenWords:RefreshShownValue()
+        self.BtnScreenWords.gameObject:SetActiveEx(true)
+        if self:_IsCurrentCharacterSkinShop() then
+            self.BtnFilter.gameObject:SetActiveEx(true)
+            local isFilter = self.FilterResult[shopId] and XTool.IsNumberValid(self.FilterResult[shopId].TagId)
+            self.BtnFilter:SetButtonState(isFilter and CS.UiButtonState.Select or CS.UiButtonState.Normal)
+        end
+        return
     end
     if self.ScreenGroupIDList == nil then
         return
@@ -936,6 +1266,7 @@ function XUiShop:RefreshSelectFilter(shopId)
             self.BtnFilterWeapon:SetName(self.FilterResult[shopId].TagText or CS.XTextManager.GetText("ScreenAll"))
         end
     elseif self.ScreenGroupIDList[self.ScreenNum] == SelectType.Suit then
+        local currentSuitBtn = nil
         if self:IsShowSuitScreen(shopId) then
             local tagOfOthers = XShopManager.GetTagScreenOther()
             local others = XShopManager.GetScreenGoodsListByTagEx(shopId, self.ScreenNum, tagOfOthers)
@@ -943,27 +1274,77 @@ function XUiShop:RefreshSelectFilter(shopId)
                 self.BtnSwitch.gameObject:SetActiveEx(false)
                 self.BtnScreening.gameObject:SetActiveEx(true)
                 self.BtnFilterSuit.gameObject:SetActiveEx(false)
+                currentSuitBtn = self.BtnScreening
             else
                 self.BtnSwitch.gameObject:SetActiveEx(true)
                 self.BtnScreening.gameObject:SetActiveEx(false)
                 self.BtnFilterSuit.gameObject:SetActiveEx(false)
+                currentSuitBtn = self.BtnSwitch
             end
         else
             self.BtnSwitch.gameObject:SetActiveEx(false)
             self.BtnScreening.gameObject:SetActiveEx(false)
             self.BtnFilterSuit.gameObject:SetActiveEx(true)
+            currentSuitBtn = self.BtnFilterSuit
+        end
+        if currentSuitBtn then
             if not self.FilterResult[shopId] then
-                self.BtnFilterSuit:SetName(CS.XTextManager.GetText("ScreenAll"))
+                currentSuitBtn:SetName(CS.XTextManager.GetText("ScreenAll"))
             else
-                self.BtnFilterSuit:SetName(self.FilterResult[shopId].TagText)
+                currentSuitBtn:SetName(self.FilterResult[shopId].TagText)
             end
         end
     else
         self.BtnFilter.gameObject:SetActiveEx(true)
-        if not self.FilterResult[shopId] then
-            self.BtnFilter:SetName(CS.XTextManager.GetText("ScreenAll"))
-        else
-            self.BtnFilter:SetName(self.FilterResult[shopId].TagText or CS.XTextManager.GetText("ScreenAll"))
+        local isFilter = self.FilterResult[shopId] and XTool.IsNumberValid(self.FilterResult[shopId].TagId)
+        self.BtnFilter:SetButtonState(isFilter and CS.UiButtonState.Select or CS.UiButtonState.Normal)
+    end
+
+
+end
+
+-- 这里改变商店子页的排序不能靠改表，因为102,103,301单独作为一个type拼接在type1的后面
+-- 无法依靠改表SecondType来调序，同时，也不应该为了调序而新增type，故客户端做额外处理
+function XUiShop:_MoveShopGroupToEnd(shopList, secondType)
+    local groupStartIndex
+    local groupEndIndex
+
+    for index, shopInfo in ipairs(shopList) do
+        if shopInfo.SecondType == secondType then
+            -- 父页签由客户端插入，位于第一个子商店之前
+            local groupTitle = shopList[index - 1]
+            if not groupTitle or groupTitle.Id ~= 0 or not groupTitle.IsHasSnd then
+                return
+            end
+
+            -- 获取当前 SecondType 对应的完整分组范围（包含父页签）
+            groupStartIndex = index - 1
+            groupEndIndex = index
+            for nextIndex = index + 1, #shopList do
+                if shopList[nextIndex].SecondType ~= secondType then
+                    break
+                end
+                groupEndIndex = nextIndex
+            end
+            break
+        end
+    end
+
+    if not groupStartIndex then
+        return
+    end
+
+    -- 将整个分组移动到列表末尾
+    local moveCount = groupEndIndex - groupStartIndex + 1
+    for _ = 1, moveCount do
+        table.insert(shopList, table.remove(shopList, groupStartIndex))
+    end
+end
+
+function XUiShop:_GetSkinShopIds(shopId)
+    for _, shopInfo in ipairs(self.ShopTables) do
+        if self:_IsShopInfoContainsId(shopInfo, shopId) then
+            return shopInfo.ShopIds
         end
     end
 end

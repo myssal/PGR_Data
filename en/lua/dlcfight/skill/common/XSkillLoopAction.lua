@@ -18,19 +18,6 @@ function XSkillLoopAction:Init() --初始化
     self.CurrntState = LoopActionState.None; --当前循环状态
 end
 
-
-function XSkillLoopAction:Update(dt)
-    Base.Update(self, dt)
-    --检查当前状态释放的Action有没有被打断
-    if self.CurrntState == LoopActionState.Start or self.CurrntState == LoopActionState.Looping then
-        --当前释放的动作并非该技能释放的
-        local curSkillId = self._proxy:TryGetCurrentActionSubscribeSkill(self._uuid);
-        if not curSkillId == self.SkillId then
-            self.CurrntState = LoopActionState.None;
-        end
-    end
-end
-
 function XSkillLoopAction:TryCastStartAction(CastContext)
     local nextAction = self:GetStartAction()
     if (nextAction == nil) then

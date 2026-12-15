@@ -3510,7 +3510,7 @@
     },
     {
         "Key": "PurchaseFirstPayTips",
-        "Text": "Gain an extra {0} {1} in your first purchase"
+        "Text": "First Purchase\\nBonus: {0} {1}s"
     },
     {
         "Key": "PurchaseYKDes",
@@ -3562,7 +3562,7 @@
     },
     {
         "Key": "PurchaseSetOffTime",
-        "Text": "Available for {0}"
+        "Text": "Time left: {0}"
     },
     {
         "Key": "PurchaseSetOnTime",
@@ -3810,7 +3810,7 @@
     },
     {
         "Key": "PurchasePayGetText",
-        "Text": "Purchase for extra {0} {1}"
+        "Text": "Purchase for extra\\n{0} {1}"
     },
     {
         "Key": "BossSingleAutoSuccess",
@@ -4801,6 +4801,14 @@
         "Text": "Limited storage space. Purchases left:"
     },
     {
+        "Key": "CanShopBuyText",
+        "Text": "还可兑换"
+    },
+    {
+        "Key": "MaxCanShopBuyText",
+        "Text": "仓库位置有限，还可兑换"
+    },
+    {
         "Key": "GuildGiftBtnDes",
         "Text": "Filter"
     },
@@ -5665,6 +5673,18 @@
     {
         "Key": "UiFashionBtnNameCharacter",
         "Text": "Character"
+    },
+    {
+        "Key": "UiFashionHuluOwnedTip",
+        "Text": "The number written in ink shows how many Signature Moves you've used."
+    },
+    {
+        "Key": "UiFashionHuluUnownedTip",
+        "Text": "Obtain the Coating to unlock a counter on its accessory. It shows how many Signature Moves you've used."
+    },
+    {
+        "Key": "UiFashionHuluUltimateUseCount",
+        "Text": "Current Attempts: <color=#0365AB>{0}</color>"
     },
     {
         "Key": "GuildNameMinNameLengthTips",
@@ -6896,7 +6916,7 @@
     },
     {
         "Key": "GuildBossTopPlayerScoreName",
-        "Text": "Pt：{0}"
+        "Text": "Pt: {0}"
     },
     {
         "Key": "GuildBossBuffActive",
@@ -7708,7 +7728,7 @@
     },
     {
         "Key": "PhotoModeChangeSuccess",
-        "Text": "Synced to Main Screen"
+        "Text": "Applied successfully"
     },
     {
         "Key": "PhotoModeNotChooseText",
@@ -11859,6 +11879,10 @@
     {
         "Key": "UiFashionHeadPortraitConditionFashion",
         "Text": "Unlocks after obtaining Coating <{0}>."
+    },
+    {
+        "Key": "UiFashionHeadPortraitCondition3SMax",
+        "Text": "Unlocks when a member reaches SSS+ rank"
     },
     {
         "Key": "PartnerLongPressLevelUpSkillMax",
@@ -17277,8 +17301,16 @@
         "Text": "Energy Details"
     },
     {
+        "Key": "CharacterElementTransformDescription",
+        "Text": "<color=#298BDA>(Elemental conversion has changed the current energy type to {0})</color>"
+    },
+    {
         "Key": "FashionHeadLiberation",
         "Text": "Generic - Final"
+    },
+    {
+        "Key": "FashionHeadEvolutionDynamic",
+        "Text": "Generic - Evolved"
     },
     {
         "Key": "FilterAwarenessEmpty",
@@ -23430,7 +23462,7 @@
     },
     {
         "Key": "RaceMainCountDown",
-        "Text": "Remaining Time: <color=#FFE800>{0}</color>"
+        "Text": "Remaining time: {0}"
     },
     {
         "Key": "RaceRoundTimeTip1",
@@ -23466,7 +23498,7 @@
     },
     {
         "Key": "RaceOneGuessState1",
-        "Text": "Predict This Match"
+        "Text": "Match Prediction"
     },
     {
         "Key": "RaceOneGuessState2",
@@ -23494,7 +23526,7 @@
     },
     {
         "Key": "RaceGuessSuccessTip",
-        "Text": "Prediction Successful"
+        "Text": "Selection confirmed."
     },
     {
         "Key": "RaceGuessFailTip",
@@ -23870,7 +23902,7 @@
     },
     {
         "Key": "NecessaryResourcesNotDownloaded",
-        "Text": "Required resources not downloaded"
+        "Text": "Required resources have not been downloaded."
     },
     {
         "Key": "MainLineEventBoardInferredAllSuccess",
@@ -25617,6 +25649,81 @@
         "Text": "Clear all Peak Calculation stages to qualify for the Peak Ranking"
     },
     {
+        "Key": "UiLoginRepairTitleScanConfirm",
+        "Text": "Scan & Repair Info"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanning",
+        "Text": "Scan Progress"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanResult",
+        "Text": "Scan Results"
+    },
+    {
+        "Key": "UiLoginRepairTitleRepairing",
+        "Text": "Repair Client"
+    },
+    {
+        "Key": "UiLoginRepairTitleRepairDone",
+        "Text": "Repair Complete"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanConfirm",
+        "Text": "Game files will be scanned and repaired. The time required depends on file size and hardware performance. Please wait."
+    },
+    {
+        "Key": "UiLoginRepairInfoNoTraffic"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanning",
+        "Text": "Scanning... (%s/%s)"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanClean",
+        "Text": "All files are intact. No repairs needed."
+    },
+    {
+        "Key": "UiLoginRepairInfoScanDirty",
+        "Text": "File issues detected"
+    },
+    {
+        "Key": "UiLoginRepairInfoFileCount",
+        "Text": "Files to Repair: %s files"
+    },
+    {
+        "Key": "UiLoginRepairInfoDownloadSize",
+        "Text": "Download Size: %s"
+    },
+    {
+        "Key": "UiLoginRepairInfoRepairing",
+        "Text": "Downloading and repairing files. Please wait..."
+    },
+    {
+        "Key": "UiLoginRepairInfoRepairDone",
+        "Text": "All files repaired successfully."
+    },
+    {
+        "Key": "UiLoginRepairInfoDownloadingSize",
+        "Text": "Downloading: %s"
+    },
+    {
+        "Key": "UiLoginRepairInfoMerging",
+        "Text": "Organizing Files... (%s/%s)"
+    },
+    {
+        "Key": "UiLoginRepairInfoRemainTime",
+        "Text": "Estimated Time Remaining: %s"
+    },
+    {
+        "Key": "UiLoginRepairBtnGiveUp",
+        "Text": "Repair Later"
+    },
+    {
+        "Key": "UiLoginRepairBtnRepair",
+        "Text": "Confirm Repair"
+    },
+    {
         "Key": "ItemChoose",
         "Text": "Picked"
     },
@@ -25765,20 +25872,240 @@
         "Text": "This weight must be selected."
     },
     {
+        "Key": "ActivityPermanent",
+        "Text": "Permanent"
+    },
+    {
+        "Key": "ActivityWeeklyReward",
+        "Text": "Weekly Reward"
+    },
+    {
+        "Key": "MainPendingMailText",
+        "Text": "You have unread mails"
+    },
+    {
+        "Key": "MainPendingNoticeText",
+        "Text": "You have new notifications"
+    },
+    {
+        "Key": "CommanderPtNextProgress",
+        "Text": "Next Tactical Ration: {0}/{1}"
+    },
+    {
+        "Key": "CommanderPtDetailDesc",
+        "Text": "Increase your Tactical Specialist level to earn Tactical Rations, then spend them to enhance Preparation Modules."
+    },
+    {
+        "Key": "CommanderSupplyDetailDesc",
+        "Text": "Excess Tactical Merit is converted into extra supplies at a fixed rate. Earn an item reward each time you accumulate enough extra supplies."
+    },
+    {
+        "Key": "CommanderBonusSkillActivateSuccess",
+        "Text": "Successfully activated"
+    },
+    {
+        "Key": "CommanderBonusSkillStage",
+        "Text": "Stage {0}"
+    },
+    {
+        "Key": "CommanderBonusSkillActivated",
+        "Text": "<color=#0F70BC>Activated</color>"
+    },
+    {
+        "Key": "CommanderBonusSkillPendingActivation",
+        "Text": "Unactivated"
+    },
+    {
+        "Key": "CommanderBonusSkillUnlockLevel",
+        "Text": "Unlocks at Command Terminal Lv.{0}"
+    },
+    {
+        "Key": "CommanderPeakSkillUnlockLevel",
+        "Text": "战术特化Lv.{0}后激活"
+    },
+    {
+        "Key": "CommanderPtAssignExitUnsaved",
+        "Text": "You have unsaved point changes. Leave anyway?"
+    },
+    {
+        "Key": "CommanderPtAssignSaveSuccess",
+        "Text": "Saved"
+    },
+    {
+        "Key": "CommanderPtAssignRemainAvailable",
+        "Text": "<color=#747474>{0}</color>"
+    },
+    {
+        "Key": "CommanderPtAssignRemainEmpty",
+        "Text": "<color=#CBCBCB>{0}</color>"
+    },
+    {
+        "Key": "CommanderPtMax",
+        "Text": "MAX"
+    },
+    {
+        "Key": "MainUiSkinApplySuccess",
+        "Text": "Applied successfully"
+    },
+    {
+        "Key": "MainUiSkinThemeApplySuccess",
+        "Text": "Applied successfully"
+    },
+    {
+        "Key": "SceneThemeApplySuccess",
+        "Text": "Applied successfully"
+    },
+    {
+        "Key": "SceneSettingSkinObtain",
+        "Text": "Obtained the {0} Interface Coating"
+    },
+    {
+        "Key": "SkinSettingApply",
+        "Text": "Apply"
+    },
+    {
+        "Key": "SkinSettingUsing",
+        "Text": "In Use"
+    },
+    {
+        "Key": "SkinSettingLock",
+        "Text": "Locked"
+    },
+    {
+        "Key": "SkinSettingGet",
+        "Text": "Obtain"
+    },
+    {
+        "Key": "RemainReviveCount",
+        "Text": "Revives Remaining: {0}"
+    },
+    {
         "Key": "TransfiniteTowerBattleCoreNotFit",
         "Text": "Requirements not met to use Hypertune Core"
+    },
+    {
+        "Key": "FashionShopFilterAll",
+        "Text": "All Coatings"
+    },
+    {
+        "Key": "FashionShopFilterBlueprint",
+        "Text": "Blueprint Purchase"
+    },
+    {
+        "Key": "FashionShopFilterRainbowCard",
+        "Text": "Rainbow Card Purchase"
+    },
+    {
+        "Key": "BWRewardSidebarMax",
+        "Text": "(MAX)"
+    },
+    {
+        "Key": "FashionDetailWear",
+        "Text": "Equip Now"
+    },
+    {
+        "Key": "FashionDetailSuitWear",
+        "Text": "Equip Set"
+    },
+    {
+        "Key": "PurchaseHKExchangeConfirmTips",
+        "Text": "Spend <color=#6283E0>{0}</color> to buy <color=#6283E0>[{1}]</color>?"
+    },
+    {
+        "Key": "TaskNewbieEXP",
+        "Text": "EXP+{0}"
     },
     {
         "Key": "ReformBalanceBubbleHigh",
         "Text": "High Difficulty: Cost Mass at {0} or higher"
     },
     {
+        "Key": "CommanderAttrIncreaseFormat",
+        "Text": "<color=#72B772>+{0}</color>"
+    },
+    {
+        "Key": "CommanderAttrDecreaseFormat",
+        "Text": "<color=#F61010>-{0}</color>"
+    },
+    {
+        "Key": "CommanderPtActiveCount",
+        "Text": "{0} Tactical Ration activated."
+    },
+    {
+        "Key": "CommanderSupplyIssuedCount",
+        "Text": "Distributed: {0}"
+    },
+    {
+        "Key": "CommanderBaseAttrRuleDesc",
+        "Text": "Base stats scale automatically with level."
+    },
+    {
+        "Key": "CommanderBaseLevelFormat",
+        "Text": "Lv.{0}"
+    },
+    {
+        "Key": "CommanderTotalPointsFormat",
+        "Text": "Enhancement: {0}"
+    },
+    {
+        "Key": "SelectChapterToUninstall",
+        "Text": "Select the Chapter resources to uninstall"
+    },
+    {
+        "Key": "SelectChapterToDownload",
+        "Text": "Select the Chapter resources to download"
+    },
+    {
+        "Key": "ChapterAlreadyDownloaded",
+        "Text": "Selected Chapter Resources Downloaded"
+    },
+    {
+        "Key": "UninstallChapterConfirm",
+        "Text": "Uninstall the selected chapter resources?"
+    },
+    {
         "Key": "ReformLockHardDifficulty",
         "Text": "Clear normal mode to unlock"
     },
     {
+        "Key": "ChapterDownloadTitle",
+        "Text": "Story Resource Pack - {0}"
+    },
+    {
         "Key": "LessThanOneHour",
         "Text": "Less than 1 hour"
+    },
+    {
+        "Key": "DynamicPortraitOffTips",
+        "Text": "This is an animated portrait. Animation is currently disabled on some screens, where it appears as a still image. Go to Settings to enable it?"
+    },
+    {
+        "Key": "EvolutionHeadPortraitRewardTitle",
+        "Text": "Evolution Reward — {0}"
+    },
+    {
+        "Key": "EvolutionHeadPortraitRewardWearName",
+        "Text": "Swap Now"
+    },
+    {
+        "Key": "EvolutionRewardUnlocked",
+        "Text": "Animated Portrait Unlocked"
+    },
+    {
+        "Key": "EvolutionRewardLocked",
+        "Text": "Complete to unlock Animated Portrait"
+    },
+    {
+        "Key": "DynamicPortraitOffBtnEquip",
+        "Text": "Use Directly"
+    },
+    {
+        "Key": "DynamicPortraitOffBtnSetting",
+        "Text": "To Settings"
+    },
+    {
+        "Key": "UseDynamicPortraitSuccess",
+        "Text": "Equipped"
     },
     {
         "Key": "Regression4BoostDoubleNumPrefix",
@@ -25815,5 +26142,253 @@
     {
         "Key": "PacMan2CountdownDescription",
         "Text": "1. You can choose to <color=#5968fd>swipe the screen or tap buttons to steer, or use WASD on PC.</color>\\n 2. After rescuing enough Pixel Beans, exit through the Circuit Beacon!"
+    },
+    {
+        "Key": "DynamicPortraitEnableSetText1",
+        "Text": "Enable portrait animations on the battle screen. This increases system load and may cause lag on some devices."
+    },
+    {
+        "Key": "DynamicPortraitEnableSetText2",
+        "Text": "Enable portrait animations in Babylonia. This increases system load and may cause lag on some devices."
+    },
+    {
+        "Key": "ActivityCenterTimeLimitTask",
+        "Text": "Limited Mission"
+    },
+    {
+        "Key": "MainLineBWCurrentStage",
+        "Text": "Current Stage: %s-%s"
+    },
+    {
+        "Key": "QualityMaxHeadPreview",
+        "Text": "Go to Preview"
+    },
+    {
+        "Key": "QualityMaxHeadUsing",
+        "Text": "In Use"
+    },
+    {
+        "Key": "QualityMaxHeadToUse",
+        "Text": "Use"
+    },
+    {
+        "Key": "Alpha700PreviewStateOne",
+        "Text": "Status Preview - 1/Zero"
+    },
+    {
+        "Key": "Alpha700PreviewStateTwo",
+        "Text": "Status Preview - 2/100"
+    },
+    {
+        "Key": "Alpha700PreviewStateThree",
+        "Text": "Status Preview - 3/100000"
+    },
+    {
+        "Key": "RaceChatTabName",
+        "Text": "Race"
+    },
+    {
+        "Key": "PlayerInfoChallengeRecentPeriods3",
+        "Text": "Last 3 Periods"
+    },
+    {
+        "Key": "ActivityCenterSeasonMissions",
+        "Text": "Current Missions"
+    },
+    {
+        "Key": "ActivityCenterSpecialShop1",
+        "Text": "Game Mode Shop"
+    },
+    {
+        "Key": "ActivityCenterSpecialShop2",
+        "Text": "Game Mode Shop"
+    },
+    {
+        "Key": "ActivityCenterNormalMissions",
+        "Text": "Event Mission"
+    },
+    {
+        "Key": "ActivityCenterPreHeatingStageProgress",
+        "Text": "Stage Progress:"
+    },
+    {
+        "Key": "ActivityCenterPreHeatingScoreProgress",
+        "Text": "Point Progress:"
+    },
+    {
+        "Key": "ActivityCenterPreHeatingViewedProgress",
+        "Text": "Viewed:"
+    },
+    {
+        "Key": "ActivityCenterNormalShop",
+        "Text": "Event Shop"
+    },
+    {
+        "Key": "PlayerInfoUse",
+        "Text": "Use"
+    },
+    {
+        "Key": "PlayerInfoGoToGain",
+        "Text": "Obtain"
+    },
+    {
+        "Key": "PlayerInfoNoGainWay",
+        "Text": "Cannot be obtained at this time"
+    },
+    {
+        "Key": "PlayerInfoSaveLockedTip",
+        "Text": "You can't save a preview that includes locked content."
+    },
+    {
+        "Key": "PlayerInfoSaveAutoRemoveTip",
+        "Text": "Saved. Items you don't own have been unequipped."
+    },
+    {
+        "Key": "CanReceiveCheckInAward",
+        "Text": "Sign-in reward ready to claim"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipTitle",
+        "Text": "Commandant Appearance Notice"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipContent",
+        "Text": "This chapter features the Commandant in combat and cutscenes.\\nYou will now be redirected to set the Commandant's appearance."
+    },
+    {
+        "Key": "MainLineCommanderFashionTipGoSetting",
+        "Text": "To Settings"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipNotUse",
+        "Text": "Cancel"
+    },
+    {
+        "Key": "ChatActivityMsg",
+        "Text": "Event Channel"
+    },
+    {
+        "Key": "PlayerInfoStickerLimitTip",
+        "Text": "Sticker limit reached"
+    },
+    {
+        "Key": "PlayerInfoStickerCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoChallengeAtLeastOneTip",
+        "Text": "Must display at least one record"
+    },
+    {
+        "Key": "ActivityEntryExperimentLevelShopName",
+        "Text": "Shop"
+    },
+    {
+        "Key": "PurchaseSeasonCardDesc",
+        "Text": "Receive 680 Black Cards immediately and extend your Black Card Monthly Pass by 90 days.\\nThe extension stacks with the existing Monthly Pass duration and is not affected by the purchase limit of Monthly Passes.\\nAfter the Monthly Pass extension, you may claim Black Card x100 and Serum Bundle β (M) x1 daily at 05:00 (UTC) while the pass is active. The Quarterly Special Offer shares the daily claim with the Monthly Pass, and rewards can only be claimed once per day.\\nThe Quarterly Special Offer can only be purchased once during this event."
+    },
+    {
+        "Key": "PurchaseSeasonCardADesc",
+        "Text": "Purchase Quarterly Special Offer A to immediately receive 680 Black Cards and have your Black Card Monthly Pass A extended by 90 days.\\nThe additional validity period granted by Quarterly Special Offer A stacks with your existing Black Card Monthly Pass A validity period and is not subject to the purchase limit for Black Card Monthly Pass A.\\nDuring the extended validity period of your Black Card Monthly Pass A, you can claim Black Card ×100 and Serum Bundle β (M) ×1 each day from 05:00 UTC. Quarterly Special Offer A and Black Card Monthly Pass A share a daily claim limit, so rewards can only be claimed once per day.\\nQuarterly Special Offer A can only be purchased once during this event."
+    },
+    {
+        "Key": "PurchaseSeasonCardCDesc",
+        "Text": "Purchase Quarterly Special Offer C to immediately receive 640 Black Cards and have your Black Card Monthly Pass C extended by 90 days.\\nThe additional validity period granted by Quarterly Special Offer C stacks with your existing Black Card Monthly Pass C validity period and is not subject to the purchase limit for Black Card Monthly Pass C.\\nDuring the extended validity period of your Black Card Monthly Pass C, you can claim Black Card ×90 and Serum Bundle β (M) ×1 each day from 05:00 UTC. Quarterly Special Offer C and Black Card Monthly Pass C share a daily claim limit, so rewards can only be claimed once per day.\\nQuarterly Special Offer C can only be purchased once during this event."
+    },
+    {
+        "Key": "SeasonCardBuyDesc1",
+        "Text": "Stackable with existing Monthly Pass duration and is not affected by the purchase limit of Monthly Passes."
+    },
+    {
+        "Key": "SeasonCardBuyDesc2",
+        "Text": "Receive 680 Black Cards immediately for a total of 9680 Black Cards and 90 Serum Bundle β (M)."
+    },
+    {
+        "Key": "PlayerInfoMemberShowLimitTip",
+        "Text": "Display up to 3 members."
+    },
+    {
+        "Key": "PlayerInfoMemberEditShow",
+        "Text": "Edit Display {0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoMemberChooseCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoFashionShowLimitTip",
+        "Text": "Display up to 3 coatings."
+    },
+    {
+        "Key": "PlayerInfoFashionEditShow",
+        "Text": "Edit Display {0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoFashionMemberTitle",
+        "Text": "Construct Coatings:"
+    },
+    {
+        "Key": "PlayerInfoFashionWeaponTitle",
+        "Text": "Weapon Coatings:"
+    },
+    {
+        "Key": "PlayerInfoFashionChooseCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "ActivityCenterMainLineProgress",
+        "Text": "Story Mode: {0}/{1}"
+    },
+    {
+        "Key": "ActivityCenterMainLineChallengeProgress",
+        "Text": "Challenge Mode: {0}/{1}"
+    },
+    {
+        "Key": "CommanderExpConvertToEnhance",
+        "Text": "Converted to Tactical Merit +{0}"
+    },
+    {
+        "Key": "CommanderEnhanceExpTitle",
+        "Text": "Tactical Merit"
+    },
+    {
+        "Key": "CommanderEnhancePointGain",
+        "Text": "战术配额+{0}"
+    },
+    {
+        "Key": "MainLineCommanderDiyTipContent",
+        "Text": "Default appearance is recommended for story cutscenes"
+    },
+    {
+        "Key": "CommanderAttrResultIncreaseFormat",
+        "Text": "<color=#72B772>{0}</color>"
+    },
+    {
+        "Key": "CommanderAttrResultDecreaseFormat",
+        "Text": "<color=#F61010>{0}</color>"
+    },
+    {
+        "Key": "CommanderTrainingInCombatTip",
+        "Text": "Cannot open the Command Terminal during battle"
+    },
+    {
+        "Key": "SubpackageDownloadBusyConfirm",
+        "Text": "Another resource pack is currently being downloaded. Adding this will place it in the download queue. Continue?"
+    },
+    {
+        "Key": "AnniversaryCommonActivityNotStart",
+        "Text": "Event not yet available"
+    },
+    {
+        "Key": "Alpha700UpgradePreviewTip",
+        "Text": "酒壶随释放必杀技次数改变外观表现"
+    },
+    {
+        "Key": "Alpha700SceneSwitchName",
+        "Text": "Shifting Winds"
+    },
+    {
+        "Key": "Alpha700UpgradePreviewName",
+        "Text": "Advanced Preview"
     }
 ]

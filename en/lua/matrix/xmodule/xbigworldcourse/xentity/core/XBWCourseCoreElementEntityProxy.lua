@@ -205,7 +205,7 @@ function XBWCourseCoreElementEntityFavorQuestProxy:GetProgressTipData()
         return
     end
     local title = XMVCA.XBigWorldService:GetText("BigWorldCourseCoreProgressTitle")
-    local questText = XMVCA.XBigWorldQuest:GetQuestText(self._QuestId)
+    local questText = XMVCA.XBigWorldQuest:GetQuestName(self._QuestId)
     local progress = XMVCA.XBigWorldService:GetText("BigWorldCourseCoreQuestProgress", questText)
 
     return {

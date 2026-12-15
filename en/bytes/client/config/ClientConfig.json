@@ -2247,7 +2247,7 @@
     {
         "Key": "MaintainerActionIconInTaskUI",
         "Type": "string",
-        "Value": "Assets/Product/Texture/Atlas/UiTask/TaskBtn3.png"
+        "Value": "Assets/Product/Texture/Atlas/UiTask/TaskBtn4.png"
     },
     {
         "Key": "MaxNameLength",
@@ -2755,6 +2755,16 @@
         "Value": "Assets/Product/Texture/Atlas/UiPokemon/UiPokemonIconAll.png"
     },
     {
+        "Key": "PlayerFemaleCharacterId",
+        "Type": "int",
+        "Value": 2011002
+    },
+    {
+        "Key": "PlayerMaleCharacterId",
+        "Type": "int",
+        "Value": 2011001
+    },
+    {
         "Key": "PracticeStageMaxCount",
         "Type": "int",
         "Value": 7
@@ -2928,6 +2938,11 @@
         "Key": "Paltform_RenderConst",
         "Type": "string",
         "Value": "Assets/Product/Common/Paltform_RenderConst.asset"
+    },
+    {
+        "Key": "ShaderManifest_Pipeline",
+        "Type": "string",
+        "Value": "Assets/Product/Common/ShaderManifest/ShaderManifest_Pipeline.asset"
     },
     {
         "Key": "RestaurantData",
@@ -4000,9 +4015,34 @@
         "Value": 0
     },
     {
+        "Key": "UiLoginStartVideoId",
+        "Type": "int",
+        "Value": 40002
+    },
+    {
+        "Key": "UiLoginLoopVideoId",
+        "Type": "int",
+        "Value": 0
+    },
+    {
+        "Key": "UiLoginStartTransitionTime",
+        "Type": "float",
+        "Value": 0
+    },
+    {
+        "Key": "UiLoginLoopStartTime",
+        "Type": "float",
+        "Value": 3.5
+    },
+    {
         "Key": "UiLoginSpineAnimPath",
         "Type": "string",
         "Value": "Assets/Product/Ui/Spine/SpineLogin.prefab"
+    },
+    {
+        "Key": "UiLoginSpineStartAnim",
+        "Type": "string",
+        "Value": "Enable"
     },
     {
         "Key": "UiLoginSpineLoopAnim",
@@ -4010,14 +4050,19 @@
         "Value": "idle"
     },
     {
-        "Key": "UiLoginSpineStartAnim",
-        "Type": "string",
-        "Value": "enable"
+        "Key": "UiLoginForceSkipSpineStartAnim",
+        "Type": "int",
+        "Value": 0
     },
     {
-        "Key": "UiLoginTimeLineAnim",
-        "Type": "string",
-        "Value": null
+        "Key": "UiLoginScreenOffect_V_0.00",
+        "Type": "int",
+        "Value": 0
+    },
+    {
+        "Key": "UiLoginScreenOffect_H_0.00",
+        "Type": "int",
+        "Value": 0
     },
     {
         "Key": "UiMainLowPowerValue",
@@ -5340,6 +5385,11 @@
         "Value": 206
     },
     {
+        "Key": "PurchaseIshmaelRecommendId",
+        "Type": "int",
+        "Value": 291
+    },
+    {
         "Key": "PurchaseCompanyPackRecommendId",
         "Type": "int",
         "Value": 207
@@ -5348,6 +5398,21 @@
         "Key": "PurchaseComboPackRecommendId",
         "Type": "int",
         "Value": 210
+    },
+    {
+        "Key": "PurchaseSeasonCardRecommendId",
+        "Type": "int",
+        "Value": 292
+    },
+    {
+        "Key": "PurchaseBaselineSequenceRecommendId",
+        "Type": "int",
+        "Value": 301
+    },
+    {
+        "Key": "PurchaseTacticalGatheringRecommendId",
+        "Type": "int",
+        "Value": 294
     },
     {
         "Key": "DrawCanLiverWeekTaskGroupIdIndex",
@@ -5525,6 +5590,16 @@
         "Value": "Assets/Product/Common/ProductMaterialSVC.asset"
     },
     {
+        "Key": "RenderPipelineDummyMaterialSVC_Ref",
+        "Type": "string",
+        "Value": "Assets/Product/Common/RenderPipelineDummyMaterialSVC_Ref.asset"
+    },
+    {
+        "Key": "ProductMaterialSVC_Ref",
+        "Type": "string",
+        "Value": "Assets/Product/Common/ProductMaterialSVC_Ref.asset"
+    },
+    {
         "Key": "MusicPlayerRandomPlayListMaxCount",
         "Type": "int",
         "Value": 200
@@ -5613,5 +5688,55 @@
         "Key": "PurchaseUiStayReportCd",
         "Type": "float",
         "Value": 3
+    },
+    {
+        "Key": "EvolutionNormalBg",
+        "Type": "string",
+        "Value": "Assets/Product/Texture/Image/UiCharacter/PanelCharBtnBg6.png"
+    },
+    {
+        "Key": "Evolution3SBg",
+        "Type": "string",
+        "Value": "Assets/Product/Texture/Image/UiCharacter/PanelCharBtnBg601.png"
+    },
+    {
+        "Key": "Evolution3SPlusBg",
+        "Type": "string",
+        "Value": "Assets/Product/Texture/Image/UiCharacter/PanelCharBtnBg602.png"
+    },
+    {
+        "Key": "SeasonCardBuyPrefab",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiPurchase/UiPurchaseV700/PanelJKPlusBuy.prefab"
+    },
+    {
+        "Key": "SeasonCardTotalReward",
+        "Type": "int",
+        "Value": 9680
+    },
+    {
+        "Key": "SeasonCardItemId",
+        "Type": "int",
+        "Value": 95009
+    },
+    {
+        "Key": "SeasonCardCBuyPrefab",
+        "Type": "string",
+        "Value": "Assets/Product/Ui/ComponentPrefab/UiPurchase/UiPurchaseV700/PanelJKPlusBuyEN.prefab"
+    },
+    {
+        "Key": "SeasonCardCTotalReward",
+        "Type": "int",
+        "Value": 8740
+    },
+    {
+        "Key": "SeasonCardCItemId",
+        "Type": "int",
+        "Value": 95010
+    },
+    {
+        "Key": "ShowAffixName",
+        "Type": "bool",
+        "Value": 0
     }
 ]

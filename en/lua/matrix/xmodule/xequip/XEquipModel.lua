@@ -30,10 +30,6 @@ local TableKey =
     EquipResonanceEffect = { DirPath = XConfigUtil.DirectoryType.Client, CacheType = XConfigUtil.CacheType.Normal },
 }
 
-local EquipRecommendTableKey =
-{
-    EquipRecommend = { CacheType = XConfigUtil.CacheType.Normal }
-}
 
 local AWARENESS_ENHANCE_MAIN_AUTO_EXCHANGE_KEY = "AwarenessEnhanceMainAutoExchange"
 local AWARENESS_STRENGTHEN_AUTO_EXCHANGE_KEY = "AwarenessStrengthenAutoExchange"
@@ -1405,7 +1401,6 @@ end
 
 function XEquipModel:InitConfig()
     self._ConfigUtil:InitConfigByTableKey("Equip", TableKey)
-    self._ConfigUtil:InitConfigByTableKey("Equip/EquipGuide", EquipRecommendTableKey)
 
     self:InitEquipLevelUpConfig()
     self:InitWeaponSkillPoolConfig()
@@ -2991,18 +2986,6 @@ end
 ---------------------------------------- #region EquipResByFool ----------------------------------------
 
 
-function XEquipModel:GetEquipRecommend(id)
-    local cfgs = self._ConfigUtil:GetByTableKey(EquipRecommendTableKey.EquipRecommend)
-    if id then
-        if cfgs[id] then
-            return cfgs[id]
-        else
-            XLog.Error("请检查配置表Client/Equip/EquipGuide/EquipRecommend.tab，未配置行Lv = " .. tostring(id))
-        end
-    else
-        return cfgs
-    end
-end
 
 
 ---------------------------------------- #region WeaponOverrun ----------------------------------------

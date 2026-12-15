@@ -100,7 +100,7 @@ function XUiPanelSocialMyMsgGiftItem:Refresh(chatData)
     self.CreateTime = chatData.CreateTime
     self.SenderId = chatData.SenderId
     self.TxtName.text = XDataCenter.SocialManager.GetPlayerRemark(chatData.SenderId, chatData.NickName)
-    XUiPlayerHead.InitPortrait(chatData.Icon, chatData.HeadFrameId, self.Head)
+    self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.Head, self, self.CommonPlayerHead, chatData.Icon, chatData.HeadFrameId, chatData.SenderId ~= XPlayer.Id)
     
     if chatData:CheckIsSelfChat() then
         self.ImgGet.gameObject:SetActive(false)

@@ -18,7 +18,13 @@ function XUiGridBWRewardBar:RefreshCount(count)
         return
     end
 
-    self:_RefreshText(self.TxtCount, "x" .. tostring(count))
+    local currentCount = XGoodsCommonManager.GetGoodsCurrentCount(self:GetTemplateId()) or 0
+
+    if self._GoodsParams.IsShowMaxTag and currentCount >= (self._GoodsParams.MaxCount or 0) then
+        self:_RefreshText(self.TxtCount, "x" .. tostring(count) .. XUiHelper.GetText("BWRewardSidebarMax"))
+    else
+        self:_RefreshText(self.TxtCount, "x" .. tostring(count))
+    end
 end
 
 function XUiGridBWRewardBar:RefreshQuality(qualityIcon)

@@ -1,5 +1,6 @@
 ---@class XUiPanelOtherSet : XUiNode
 local XUiPanelOtherSet = XClass(XUiNode, "XUiPanelOtherSet")
+local XUiPanelAnimatedAvatarSet = require("XUi/XUiSet/ChildItem/XUiPanelAnimatedAvatarSet")
 local XUiSafeAreaAdapter = CS.XUiSafeAreaAdapter
 
 function XUiPanelOtherSet:OnStart()
@@ -98,6 +99,16 @@ function XUiPanelOtherSet:InitUi()
         self:ShowAgreement()
     end
     self:InitFightVibration()
+
+    --region 头像动态效果
+
+    if self.AnimatedAvatar then
+        self._AnimatedAvatarSet = XUiPanelAnimatedAvatarSet.New(self.AnimatedAvatar, self)
+        --节点在预制里可能非激活，显式 Open 保证 OnStart 跑过(Toggle 引用与监听就绪)，GetCache 才能安全铺值
+        self._AnimatedAvatarSet:Open()
+    end
+    
+    --endregion
 end
 
 function XUiPanelOtherSet:AddListener()
@@ -322,6 +333,13 @@ function XUiPanelOtherSet:GetCache()
 
     self.FightCameraVibration = XDataCenter.SetManager.FightCameraVibration
     self:SetUIVibrationSliderValue(self.FightCameraVibration)
+
+    --region 头像动态效果
+    if self._AnimatedAvatarSet then
+        self._AnimatedAvatarSet:Refresh(XMVCA.XHeadPortrait:GetMainlineBattleDynamicEnableLocal(),
+                XMVCA.XHeadPortrait:GetSkyGardenDynamicEnableLocal())
+    end
+    --endregion
 end
 
 function XUiPanelOtherSet:ResetToDefault()
@@ -373,6 +391,13 @@ function XUiPanelOtherSet:ResetToDefault()
     self.TGroupWeaponTransType:SelectIndex(self.WeaponTransType)
 
     self:SetUIVibrationSliderValue(self.SetConfigs.DefaultFightCameraVibration)
+
+    --region 头像动态效果
+    if self._AnimatedAvatarSet then
+        --默认值：战斗界面关、空中花园开
+        self._AnimatedAvatarSet:Refresh(false, true)
+    end
+    --endregion
 end
 
 function XUiPanelOtherSet:SaveChange()
@@ -411,7 +436,14 @@ function XUiPanelOtherSet:SaveChange()
     XDataCenter.SetManager.SetCaptionType(self.CaptionType)
     
     XDataCenter.SetManager.SetFightCameraVibration(self.FightCameraVibration)
-    
+
+    --region 头像动态效果
+    if self._AnimatedAvatarSet then
+        XMVCA.XHeadPortrait:SetMainlineBattleDynamicEnableLocal(self._AnimatedAvatarSet:GetMainlineBattleEnable())
+        XMVCA.XHeadPortrait:SetSkyGardenDynamicEnableLocal(self._AnimatedAvatarSet:GetSkyGardenEnable())
+    end
+    --endregion
+
     local dict = {}
     dict["screen_off_value"] = math.floor(self.ScreenOffValue * 100)
     dict["custom_load_state"] = self.CustomLoadState
@@ -440,7 +472,19 @@ function XUiPanelOtherSet:CheckDataIsChange()
             --endregion focus dlcHunt
             self.InviteButton ~=XDataCenter.SetManager.InviteButton or
             self.WeaponTransType ~= XDataCenter.SetManager.WeaponTransType or
-            self.FightCameraVibration ~= XDataCenter.SetManager.FightCameraVibration
+            self.FightCameraVibration ~= XDataCenter.SetManager.FightCameraVibration or
+            self:IsAnimatedAvatarChanged()
+end
+
+--- 头像动态效果开关是否被改动(子面板当前开关态 vs 本地缓存)
+---@return boolean
+function XUiPanelOtherSet:IsAnimatedAvatarChanged()
+    if self._AnimatedAvatarSet then
+        return self._AnimatedAvatarSet:GetMainlineBattleEnable() ~= XMVCA.XHeadPortrait:GetMainlineBattleDynamicEnableLocal()
+                or self._AnimatedAvatarSet:GetSkyGardenEnable() ~= XMVCA.XHeadPortrait:GetSkyGardenDynamicEnableLocal()
+    else
+        return false    
+    end
 end
 
 function XUiPanelOtherSet:IsFocusButtonChanged()

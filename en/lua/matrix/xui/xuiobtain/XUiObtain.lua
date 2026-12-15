@@ -143,6 +143,11 @@ function XUiObtain:Refresh(rewardGoodsList, horizontalNormalizedPosition)
                 grid:SetPanelYKTag(true)
             end
         end
+        
+        local onRefreshGrid = self.CustomParams.OnRefreshGrid
+        if onRefreshGrid then
+            onRefreshGrid(grid, data)
+        end
     end)
 
     if horizontalNormalizedPosition then
@@ -176,11 +181,21 @@ function XUiObtain:PlayAnimationAniObtain()
     self:PlayAnimation("AniObtain")
 end
 
+--- 可穿戴奖励的默认快捷使用处理：打开既有快捷穿戴弹窗（未传 QuickUseCallback 时的兜底，保持既有调用方行为不变）
+---@param wearableRewards table
+local function DefaultQuickUseCallback(wearableRewards)
+    XLuaUiManager.Open("UiCommonPopupNewFashion", wearableRewards)
+end
+
 function XUiObtain:CheckOpenFashionTip()
     if XTool.IsTableEmpty(self._RewardGoodsList) then
         return
     end
     local rewards = {}
+    
+    local hasFashion = false
+    local hasPlayerHead = false
+    
     for _, reward in pairs(self._RewardGoodsList) do
         local id, characterId
         if reward.RewardType == XRewardManager.XRewardType.Fashion then
@@ -194,12 +209,29 @@ function XUiObtain:CheckOpenFashionTip()
         --判断玩家是否拥有该涂装的角色,如果没有则不弹新涂装穿戴的弹窗
         if characterId and XMVCA.XCharacter:IsOwnCharacter(characterId) then
             rewards[id] = reward
+            hasFashion = true
+        end
+
+        if reward.RewardType == XRewardManager.XRewardType.HeadPortrait then
+            rewards[reward.TemplateId] = reward
+            hasPlayerHead = true
+
         end
     end
     if XTool.IsTableEmpty(rewards) then
         return
     end
-    XLuaUiManager.Open("UiCommonPopupNewFashion", rewards)
+
+    -- 有玩家头像的只能走自定义
+    if hasPlayerHead then
+        if not self.CustomParams.QuickUseCallback then
+            return
+        end
+    end
+    
+    --快捷使用的打开方式交由调用方回调决定，通用路径不自带快捷使用界面逻辑；未传回调时兜底走默认弹窗
+    local onQuickUse = self.CustomParams.QuickUseCallback or DefaultQuickUseCallback
+    onQuickUse(rewards)
 end
 
 local RewardGoodsExtraDataMarkedAsShowYKTag = { IsShowYKTag = true }
@@ -220,3 +252,5 @@ return XUiObtain
 ---@field IsShowGridCommonPanelTag boolean 显示特殊标签
 ---@field IsShowRandomDrawPanelTag boolean 显示随机抽取的标签
 ---@field IsIgnoreOpenFashionTipCheck boolean 是否检查并弹出穿戴涂装弹窗
+---@field QuickUseCallback fun(rewards:table)|nil 可穿戴奖励(涂装/武器涂装)的快捷使用处理回调，由调用方自行决定打开方式；不传=默认打开 UiCommonPopupNewFashion
+---@field OnRefreshGrid fun(grid:XUiGridCommon, data:table)|nil 默认刷新后调用，data 为最终展示的奖励数据

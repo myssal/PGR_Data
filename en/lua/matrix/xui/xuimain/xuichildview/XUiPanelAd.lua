@@ -55,7 +55,9 @@ function XUiPanelAd:Update()
         return
     end
 
-    local nowPosX = self.Panelpicture.anchoredPosition.x
+    -- 广告位由 C# 侧 XUiCenterScroll 移动，Lua 无从数字跟踪，须读实时位置；
+    -- anchoredPosition 属性链读每帧分配新 userdata，改走 GetAnchoredPosition(out) 零分配（占位参数同 XTool 惯例）
+    local nowPosX = self.Panelpicture:GetAnchoredPosition(0, 0)
     local targetPosX = -self.ChildPosXs[self.CurIndex]
 
     if self.CurIndex == 1 and math.abs(nowPosX - targetPosX) <= MISTAKE_DISTANCE then

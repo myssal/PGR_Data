@@ -10,10 +10,6 @@ function XSkillDodge:Init() --初始化
     self.ScriptName = "XSkillDodge"
 end
 
-function XSkillDodge:Update(dt)
-    Base.Update(self, dt)
-end
-
 ---@desc 获取下一连段ActionId
 function XSkillDodge:GetDodgeActionId()
     local joystickValue = self._proxy:GetMoveNormalizedDist()

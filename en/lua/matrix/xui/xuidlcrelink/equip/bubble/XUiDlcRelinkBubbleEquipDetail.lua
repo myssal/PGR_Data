@@ -5,36 +5,40 @@ local XUiDlcRelinkBubbleEquipDetail = XLuaUiManager.Register(XLuaUi, "UiDlcRelin
 
 local CSVector2 = CS.UnityEngine.Vector2
 local CSVector3 = CS.UnityEngine.Vector3
-local EquipSlotIndex = XEnumConst.DlcRelink.EquipSlotIndex
 
 function XUiDlcRelinkBubbleEquipDetail:OnAwake()
     self:RegisterUiEvents()
     -- 偏移值
     self.Offset = CSVector2(5, 0)
+    self:InitDetailScroll()
+end
+
+function XUiDlcRelinkBubbleEquipDetail:InitDetailScroll()
+    self.ViewportLayout.ChildControlWidth = false
+    self.ViewportLayout.ChildControlHeight = false
+    -- 整个底板的最大高度，包含上下留白
+    self.MaxDetailHeight = self._Control:GetTonumberClientConfig("EquipDetailBubbleMaxHeight")
 end
 
 ---@param targetTransform UnityEngine.RectTransform
 ---@param equipUid number 装备Uid
 ---@param targetTransform UnityEngine.RectTransform 目标节点
 ---@param callBack function 关闭回调
----@param extraData { SlotIndex:number, MainEquipUid:number, IsNotSelf:boolean, IsEventPass:boolean } 额外数据
+---@param extraData { IsNotSelf:boolean, IsEventPass:boolean } 额外数据
 function XUiDlcRelinkBubbleEquipDetail:OnStart(equipUid, targetTransform, callBack, extraData)
     self.EquipUid = equipUid
     self.TargetTransform = targetTransform
     self.CallBack = callBack
-    self.SlotIndex = extraData and extraData.SlotIndex or 0
-    self.MainEquipUid = extraData and extraData.MainEquipUid or 0
     self.IsNotSelf = extraData and extraData.IsNotSelf or false
     self.IsEventPass = extraData and extraData.IsEventPass or false
 
     self:RefreshEquipDetail()
-    self:RefreshPanelSkill()
 
     -- 设置锚点与枢轴并进行布局
     self:SetAnchorAndPivot()
 
     -- 以SafeAreaContentPane节点为根节点进行位置计算
-    self.Root = self.EquipDetailNode.Transform.parent
+    self.Root = self.PanelDetail.transform.parent
 
     if self.IsEventPass then
         self.BtnClose.IsEventPass = true
@@ -45,23 +49,50 @@ function XUiDlcRelinkBubbleEquipDetail:OnEnable()
     if self.CanvasGroupDetail then
         self.CanvasGroupDetail.alpha = 0
     end
-    if self.CanvasGroupSkill then
-        self.CanvasGroupSkill.alpha = 0
-    end
-
     --异形屏适配需要
     XScheduleManagerPro.ScheduleOnce(self._OnLayoutEquipDetailNodeScheduleCb, self, 1)
 end
 
+function XUiDlcRelinkBubbleEquipDetail:_OnLayoutEquipDetailNodeScheduleCb()
+    self:RefreshDetailHeight()
+    self:LayoutPanelDetail()
+    if self.CanvasGroupDetail then
+        self.CanvasGroupDetail.alpha = 1
+    end
+end
+
+-- 折叠后先同步内容尺寸，再重算详情面板位置。
+function XUiDlcRelinkBubbleEquipDetail:OnEquipDetailLayoutChanged()
+    self:RefreshDetailHeight()
+    self:LayoutPanelDetail()
+end
+
+-- 短内容随内容增高，长内容限制整个底板高度并开启滚动。
+function XUiDlcRelinkBubbleEquipDetail:RefreshDetailHeight()
+    local viewport = self.DetailScrollRect.viewport
+    local content = self.DetailScrollRect.content
+    local panel = self.PanelDetail.transform
+    local axis = CS.UnityEngine.RectTransform.Axis
+
+    self.DetailScrollRect:StopMovement()
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(content)
+    viewport:SetSizeWithCurrentAnchors(axis.Horizontal, content.rect.width)
+    viewport:SetSizeWithCurrentAnchors(axis.Vertical, content.rect.height)
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(panel)
+
+    -- 用自然底板高度计算超出量，不能直接把视口设为高度上限，否则会多出外层留白。
+    local panelHeight = panel.rect.height
+    if panelHeight > self.MaxDetailHeight then
+        viewport:SetSizeWithCurrentAnchors(axis.Vertical, viewport.rect.height - (panelHeight - self.MaxDetailHeight))
+        CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(panel)
+    end
+end
+
 function XUiDlcRelinkBubbleEquipDetail:SetAnchorAndPivot()
     -- 统一采用中心锚点 + 左下枢轴，便于以左下角作为定位参考
-    self.EquipDetailNode.Transform.anchorMin = CSVector2(0.5, 0.5)
-    self.EquipDetailNode.Transform.anchorMax = CSVector2(0.5, 0.5)
-    self.EquipDetailNode.Transform.pivot = CSVector2(0, 0)
-
-    self.PanelSkill.transform.anchorMin = CSVector2(0.5, 0.5)
-    self.PanelSkill.transform.anchorMax = CSVector2(0.5, 0.5)
-    self.PanelSkill.transform.pivot = CSVector2(0, 0)
+    self.PanelDetail.transform.anchorMin = CSVector2(0.5, 0.5)
+    self.PanelDetail.transform.anchorMax = CSVector2(0.5, 0.5)
+    self.PanelDetail.transform.pivot = CSVector2(0, 0)
 end
 
 -- 计算 target 在本 UI 根节点坐标空间中的边界（左、右、上、下）
@@ -120,16 +151,17 @@ function XUiDlcRelinkBubbleEquipDetail:GetRootLimits()
     return minX, maxX, maxY, minY
 end
 
--- 计算并设置 EquipDetailNode 的位置
-function XUiDlcRelinkBubbleEquipDetail:LayoutEquipDetailNode()
-    local nodeRt = self.EquipDetailNode.Transform
+-- 按目标边界定位面板，保持右侧优先和顶部对齐规则。
+---@param nodeRt UnityEngine.RectTransform
+---@param targetTransform UnityEngine.RectTransform
+function XUiDlcRelinkBubbleEquipDetail:LayoutPanelByTarget(nodeRt, targetTransform)
     local nodeRect = nodeRt.rect
     local nodeW, nodeH = nodeRect.width, nodeRect.height
 
     local minX, maxX, maxY, minY = self:GetRootLimits()
-    local tLeft, tRight, tTop, tBottom = self:GetBoundsInRoot(self.TargetTransform)
+    local tLeft, tRight, tTop, tBottom = self:GetBoundsInRoot(targetTransform)
 
-    -- 水平方向：默认放在目标右侧；若越界则放在目标左侧
+    -- 水平方向：默认放在目标右侧；若越界则放在左侧
     local x = tRight + self.Offset.x
     if x + nodeW > maxX then
         x = tLeft - nodeW - self.Offset.x
@@ -138,11 +170,10 @@ function XUiDlcRelinkBubbleEquipDetail:LayoutEquipDetailNode()
         end
     end
 
-    -- 垂直方向：默认“顶部对齐”；若底部越界则“底部对齐”
-    local y = tTop - nodeH - self.Offset.y -- 顶部对齐：node 顶 = target 顶
+    -- 垂直方向：默认顶部对齐；若底部越界则底部对齐
+    local y = tTop - nodeH - self.Offset.y
     if y < minY then
-        y = tBottom + self.Offset.y -- 底部对齐：node 底 = target 底
-        -- 若顶部也越界则做边界钳制
+        y = tBottom + self.Offset.y
         if y + nodeH > maxY then
             y = math.max(minY, math.min(y, maxY - nodeH))
         end
@@ -151,68 +182,44 @@ function XUiDlcRelinkBubbleEquipDetail:LayoutEquipDetailNode()
     nodeRt.anchoredPosition = CSVector2(x, y)
 end
 
--- 计算并设置 PanelSkill 的位置（以 EquipDetailNode 为目标）
-function XUiDlcRelinkBubbleEquipDetail:LayoutPanelSkill()
-    local skillRt = self.PanelSkill.transform
-    local skillRect = skillRt.rect
-    local sW, sH = skillRect.width, skillRect.height
-
-    local minX, maxX, maxY, minY = self:GetRootLimits()
-    local tLeft, tRight, tTop, tBottom = self:GetBoundsInRoot(self.EquipDetailNode.Transform)
-
-    -- 水平方向：默认放在 EquipDetailNode 右侧；若越界则放在左侧
-    local x = tRight + self.Offset.x
-    if x + sW > maxX then
-        x = tLeft - sW - self.Offset.x
-        if x < minX then
-            x = math.max(minX, math.min(x, maxX - sW))
-        end
-    end
-
-    -- 垂直方向：默认“顶部对齐”；若底部越界则“底部对齐”
-    local y = tTop - sH - self.Offset.y
-    if y < minY then
-        y = tBottom + self.Offset.y
-        if y + sH > maxY then
-            y = math.max(minY, math.min(y, maxY - sH))
-        end
-    end
-
-    skillRt.anchoredPosition = CSVector2(x, y)
-end
-
-function XUiDlcRelinkBubbleEquipDetail:CheckExtendSlotAndMainSlotWearEquip()
-    return self.SlotIndex >= EquipSlotIndex.NormalExpandBegin and self.SlotIndex < EquipSlotIndex.NormalSlotBegin
+-- 计算并设置 PanelDetail 的位置
+function XUiDlcRelinkBubbleEquipDetail:LayoutPanelDetail()
+    self:LayoutPanelByTarget(self.PanelDetail.transform, self.TargetTransform)
 end
 
 function XUiDlcRelinkBubbleEquipDetail:RefreshEquipDetail()
     if not self.EquipDetailNode then
         ---@type XUiPanelDlcRelinkEquipDetail
-        self.EquipDetailNode = XUiPanelDlcRelinkEquipDetail.New(self.PanelDetail, self, self.IsNotSelf)
+        self.EquipDetailNode = XUiPanelDlcRelinkEquipDetail.New(self.PanelEquipDetail, self, self.IsNotSelf)
     end
     self.EquipDetailNode:Open()
     self.EquipDetailNode:Refresh(self.EquipUid)
 end
 
-function XUiDlcRelinkBubbleEquipDetail:RefreshPanelSkill()
-    local templateId = self._Control:GetEquipTemplateIdByEquipUid(self.EquipUid, self.IsNotSelf)
-    local equipType = self._Control:GetEquipType(templateId)
-
-    local isMainEquip = equipType == XEnumConst.DlcRelink.EquipType.Main
-    if not isMainEquip then
-        self.PanelSkill.gameObject:SetActiveEx(false)
-        return
+-- 条件词条解锁判定（气泡场景：他人按成员当前穿戴判定；自己按装备穿戴者当前穿戴判定，未穿戴无角色上下文恒解锁）
+---@param attribute XDlcRelinkEquipAttribute
+---@return boolean, string 是否解锁, 未解锁时的描述
+function XUiDlcRelinkBubbleEquipDetail:CheckEquipFactorIsUnlock(attribute)
+    if not XTool.IsNumberValid(self.EquipUid) then
+        return true, ""
+    end
+    if not self._Control:CheckFactorIsConditionalFactor(attribute.FactorId) then
+        return true, ""
     end
 
-    local mainSkillAttr = self._Control:GetEquipMainFactorByUid(self.EquipUid, true, self.IsNotSelf)
-    if not mainSkillAttr then
-        self.PanelSkill.gameObject:SetActiveEx(false)
-        return
+    if not self.IsNotSelf then
+        -- 自己：按该装备当前穿戴者的整套穿戴判定
+        return self._Control:CheckEquipFactorIsUnlockByWearer(attribute.FactorId, self.EquipUid)
     end
 
-    self.PanelSkill.gameObject:SetActiveEx(true)
-    self.TxtName.text = self._Control:GetEquipSkillFactorName(mainSkillAttr.FactorId)
-    self.TxtDesc.text = self._Control:GetEquipSkillFactorDescription(mainSkillAttr.FactorId)
+    ---@type XDlcRelinkOtherDataProvider
+    local provider = self._Control:GetDataProvider(true)
+    local characterId = provider:GetCharacterId()
+    local equipUids = provider:GetWearEquipUids()
+    if not XTool.IsNumberValid(characterId) or XTool.IsTableEmpty(equipUids) then
+        return true, ""
+    end
+    return self._Control:CheckEquipFactorIsUnlock(attribute.FactorId, characterId, equipUids, true)
 end
 
 function XUiDlcRelinkBubbleEquipDetail:RegisterUiEvents()
@@ -224,18 +231,6 @@ function XUiDlcRelinkBubbleEquipDetail:OnBtnCloseClick()
         self.CallBack()
     end
     self:Close()
-end
-
-function XUiDlcRelinkBubbleEquipDetail:_OnLayoutEquipDetailNodeScheduleCb()
-    self:LayoutEquipDetailNode()
-    self:LayoutPanelSkill()
-
-    if self.CanvasGroupDetail then
-        self.CanvasGroupDetail.alpha = 1
-    end
-    if self.CanvasGroupSkill then
-        self.CanvasGroupSkill.alpha = 1
-    end
 end
 
 return XUiDlcRelinkBubbleEquipDetail

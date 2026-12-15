@@ -25,17 +25,18 @@ function XBigWorldSetAgency:_OnAfterEnterGame()
     end
 end
 
+---获取当前玩法设置界面的默认页签类型。
+---@return number[]
 function XBigWorldSetAgency:GetDefaultSetTypes()
-    return {
-        XEnumConst.BWSetting.SetType.Voice,
-        XEnumConst.BWSetting.SetType.Graphics,
-        XEnumConst.BWSetting.SetType.Other,
-        XEnumConst.BWSetting.SetType.Input,
-    }
+    return XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDefaultSetTypes()
+end
+
+function XBigWorldSetAgency:IsMainLineWorld()
+    return XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDataBelongType() == XEnumConst.BWDataBelong.MainLine
 end
 
 function XBigWorldSetAgency:OpenSettingUi()
-    XMVCA.XBigWorldUI:Open("UiBigWorldSet")
+    XMVCA.XBigWorldUI:Open(self:IsMainLineWorld() and "UiMainLineBWSet" or "UiBigWorldSet")
 end
 
 function XBigWorldSetAgency:SetSpecialScreenOff(value)

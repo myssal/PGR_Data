@@ -1,5 +1,6 @@
 --- 关卡详情基类
 ---@class XUiPanelStoryDetailBase: XUiNode
+---@field _Control XFavorabilityControl
 local XUiPanelStoryDetailBase = XClass(XUiNode, 'XUiPanelStoryDetailBase')
 
 function XUiPanelStoryDetailBase:OnStart()
@@ -31,7 +32,7 @@ function XUiPanelStoryDetailBase:Refresh(cfg)
             self.IsUnlock = self._Control:IsStoryUnlock(characterId, self.Cfg.Id)
             self.CanUnlock = self._Control:IsStorySatisfyUnlock(characterId, self.Cfg.Id)
         elseif self._IsStage then
-            self.IsUnlock = XMVCA.XFuben:CheckStageIsUnlock(self.Cfg.StageId)
+            self.IsUnlock = self._Control:IsStageUnlock(self.Cfg.StageId)
         end
     end
     
@@ -68,6 +69,33 @@ function XUiPanelStoryDetailBase:OnEnterClickEvent()
         if self._IsSimpleStory then
             XDataCenter.MovieManager.PlayMovie(self.Cfg.StoryId, nil)
         elseif self._IsStage then
+            -- DLC大世界关卡按IsStory区分：纯AVG剧情关直接通关并播放剧情；战斗关通过DLC战斗框架进入Level
+            if self._Control:IsBigWorldStage(self.Cfg.StageId) then
+                -- 进入DLC关卡前关闭进入关卡提示，避免关卡或剧情结束后残留
+                self:Close()
+                local playStory = function(storyId)
+                    XDataCenter.MovieManager.PlayMovie(storyId, function()
+                        -- 剧情播放结束后同步最新通关进度
+                        self.Parent:RefreshProgress()
+                    end)
+                end
+                if self._Control:IsBigWorldStoryStage(self.Cfg.StageId) then
+                    local beginStoryId = XMVCA.XBigWorldGamePlay:GetBeginStoryId(self.Cfg.StageId)
+                    if XMVCA.XBigWorldGamePlay:IsStagePassed(self.Cfg.StageId) then
+                        playStory(beginStoryId)
+                    else
+                        XMVCA.XBigWorldGamePlay:RequestCompleteStoryStage(self.Cfg.StageId, function()
+                            playStory(beginStoryId)
+                        end)
+                    end
+                else
+                    -- 大好感战斗关没有章节，共用DIY前置处理和进关请求，开场剧情由大世界框架播放。
+                    local chapterId = 0
+                    XMVCA.XBigWorldGamePlay:RequestEnterStage(self.Cfg.StageId, nil, nil, chapterId)
+                end
+                return
+            end
+
             ---@type XTableStage
             local stageCfg = XMVCA.XFuben:GetStageCfg(self.Cfg.StageId)
 

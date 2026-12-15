@@ -1006,18 +1006,18 @@ function XRogueSimScene:OnLoadSceneComplete()
     -- 修改虚拟摄像机参数
     local enumStage = CS.Cinemachine.CinemachineCore.Stage.Body
     local typeFramingTransposer = typeof(CS.Cinemachine.CinemachineFramingTransposer)
-    local virtuaUiFarCamera = sceneRoot:Find("UiFarRoot/VirtuaUiFarCamera"):GetComponent("CinemachineVirtualCamera")
-    local camFarOverlook = sceneRoot:Find("UiFarRoot/CamFarOverlook"):GetComponent("CinemachineVirtualCamera")
+    local virtuaUiFarCamera = sceneRoot:Find("UiFarRoot/VirtuaUiFarCamera"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
+    local camFarOverlook = sceneRoot:Find("UiFarRoot/CamFarOverlook"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     self.farCamBody = virtuaUiFarCamera:GetCinemachineComponent(enumStage, typeFramingTransposer)
     self.farCamOverlookBody = camFarOverlook:GetCinemachineComponent(enumStage, typeFramingTransposer)
 
-    local virtuaUiNearCamera = sceneRoot:Find("UiNearRoot/VirtuaUiNearCamera"):GetComponent("CinemachineVirtualCamera")
-    local camNearOverlook = sceneRoot:Find("UiNearRoot/CamNearOverlook"):GetComponent("CinemachineVirtualCamera")
+    local virtuaUiNearCamera = sceneRoot:Find("UiNearRoot/VirtuaUiNearCamera"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
+    local camNearOverlook = sceneRoot:Find("UiNearRoot/CamNearOverlook"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     self.neraCamBody = virtuaUiNearCamera:GetCinemachineComponent(enumStage, typeFramingTransposer)
     self.neraCamOverlookBody = camNearOverlook:GetCinemachineComponent(enumStage, typeFramingTransposer)
 
-    local virtuaUiCamera = sceneRoot:Find("UiNearRoot/VirtuaUiCamera"):GetComponent("CinemachineVirtualCamera")
-    local camUiOverlook = sceneRoot:Find("UiNearRoot/CamUiOverlook"):GetComponent("CinemachineVirtualCamera")
+    local virtuaUiCamera = sceneRoot:Find("UiNearRoot/VirtuaUiCamera"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
+    local camUiOverlook = sceneRoot:Find("UiNearRoot/CamUiOverlook"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
     self.uiCamBody = virtuaUiCamera:GetCinemachineComponent(enumStage, typeFramingTransposer)
     self.uiCamOverlookBody = camUiOverlook:GetCinemachineComponent(enumStage, typeFramingTransposer)
 

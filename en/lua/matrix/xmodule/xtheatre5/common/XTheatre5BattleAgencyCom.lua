@@ -512,7 +512,7 @@ function XTheatre5BattleAgencyCom:_GetXWorldData(worldData, levelId)
     csWorldData.WorldId = worldData.WorldId
     csWorldData.LevelId = worldData.LevelId
     csWorldData.MissionId = worldData.MissionId
-    csWorldData.RebootId = worldData.RebootId
+    csWorldData.ReviveId = worldData.ReviveId
     csWorldData.IsTeaching = worldData.IsTeaching
     csWorldData.IsLocalDebug = worldData.IsLocalDebug
     csWorldData.WorldType = worldData.WorldType

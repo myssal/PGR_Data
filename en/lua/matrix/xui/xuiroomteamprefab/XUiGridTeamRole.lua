@@ -63,10 +63,13 @@ function XUiGridTeamRole:SetHave(chrId)
         if partner then
             self.PanelPartner.RImgType.gameObject:SetActiveEx(true)
             self.PanelPartner.RImgType:SetRawImage(partner:GetIcon())
-            self.PanelPartner.ImgPlus.gameObject:SetActiveEx(false)
         else
             self.PanelPartner.RImgType.gameObject:SetActiveEx(false)
-            self.PanelPartner.ImgPlus.gameObject:SetActiveEx(true)
+        end
+        -- 资源构建滞后兼容：旧资源节点名 Img+，新资源改名 ImgPlus
+        local imgPlus = self.PanelPartner.ImgPlus or self.PanelPartner["Img+"]
+        if imgPlus then
+            imgPlus.gameObject:SetActiveEx(partner == nil)
         end
     end
     

@@ -1,10 +1,11 @@
 ---@class XRaceConfig : XModel
+---@field private _TitleConfigDict table<number,table<number,XTableRaceTitle>> 按头衔Id和等级索引的配置
 local XRaceConfig = XClass(XModel, "XRaceConfig")
 
 local TableKey = {
     RaceActivity = { CacheType = XConfigUtil.CacheType.Normal },
     RaceBroadcast = { CacheType = XConfigUtil.CacheType.Normal },
-    RaceRoundClient = { DirPath = XConfigUtil.DirectoryType.Client },
+    RaceRoundClient = { CacheType = XConfigUtil.CacheType.Normal, DirPath = XConfigUtil.DirectoryType.Client },
     RaceGuess = { CacheType = XConfigUtil.CacheType.Normal },
     RaceGuessOption = {},
     RaceCharacter = {},
@@ -18,6 +19,7 @@ local TableKey = {
     RaceMap = {},
     RacePoint = {},
     RaceGuessType = { CacheType = XConfigUtil.CacheType.Normal },
+    RaceTitle = { CacheType = XConfigUtil.CacheType.Normal },
 }
 
 function XRaceConfig:OnInit()
@@ -28,9 +30,32 @@ function XRaceConfig:ClearPrivate()
 end
 
 function XRaceConfig:ResetAll()
+    self._TitleConfigDict = nil
 end
 
 ----------config start----------
+
+function XRaceConfig:GetActivityConfigs()
+    return self._ConfigUtil:GetByTableKey(TableKey.RaceActivity)
+end
+
+---服务器TitleId不是RaceTitle表的唯一Id，必须同时用等级定位。
+---@return XTableRaceTitle|nil
+function XRaceConfig:GetTitleConfig(titleId, level)
+    if not self._TitleConfigDict then
+        self._TitleConfigDict = {}
+        for _, config in pairs(self._ConfigUtil:GetByTableKey(TableKey.RaceTitle)) do
+            local levels = self._TitleConfigDict[config.TitleId]
+            if not levels then
+                levels = {}
+                self._TitleConfigDict[config.TitleId] = levels
+            end
+            levels[config.Level] = config
+        end
+    end
+    local levels = self._TitleConfigDict[titleId]
+    return levels and levels[level]
+end
 
 ---@return XTableRaceActivity
 function XRaceConfig:GetActivityById(id)

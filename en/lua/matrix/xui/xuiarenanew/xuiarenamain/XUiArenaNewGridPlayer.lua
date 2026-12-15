@@ -86,8 +86,12 @@ function XUiArenaNewGridPlayer:_Refresh()
     self.TxtName.text = XDataCenter.SocialManager.GetPlayerRemark(self._PlayerData:GetId(), self._PlayerData:GetName())
     self.TxtRank.text = XUiHelper.GetText("ArenaRank", self._Rank) 
     self.TxtScoreNum.text = self._PlayerData:GetPoint()
-    XUiPlayerHead.InitPortraitWithoutStandIcon(self._PlayerData:GetCurrentHeadPortraitId(),
-        self._PlayerData:GetCurrentHeadFrameId(), self.HeadObject)
+
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.CommonPlayerHead, self._PlayerData:GetCurrentHeadPortraitId(), self._PlayerData:GetCurrentHeadFrameId(), self._PlayerData:GetId() ~= XPlayer.Id)
+    elseif self.HeadObject then
+        XUiPlayerHead.InitPortraitWithoutStandIcon(self._PlayerData:GetCurrentHeadPortraitId(), self._PlayerData:GetCurrentHeadFrameId(), self.HeadObject)
+    end
 
     self:_RefreshUpIcon()
 end

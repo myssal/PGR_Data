@@ -13,9 +13,8 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage16.png"
         ],
         "Desc": [
-            "- After you cast a <color=#ffdd93>Signature Move</color>, Signature Moves cast by other commandants within a <color=#ffdd93>limited time</color> can trigger <color=#ffdd93>Hyperlink Co-Strike</color>.\\n- Casting Signature Moves provides <color=#ffdd93>bonus Signature Energy</color> to other members. Use this mechanic to trigger Hyperlink Co-Strike more quickly.",
-            "- Other members' <color=#ffdd93>Signature Energy</color> is displayed beneath their HP bars in the upper-left corner.",
-            "- <color=#ffdd93>Hyperlink Co-Strike</color> can deal massive DMG and <color=#ffdd93>interrupt most enemy</color> moves."
+            "·释放<color=#ffdd93>必杀</color>后，若其他玩家在<color=#ffdd93>限定时间</color>内施放<color=#ffdd93>必杀</color>，即可展开<color=#ffdd93>超链协议</color>。\\n·同时，施放<color=#ffdd93>必杀</color>将为全队其他成员提供<color=#ffdd93>必杀</color>充能，利用此机制可更快速展开<color=#ffdd93>超链协议</color>。",
+            "·<color=#ffdd93>超链协议</color>期间，敌人会进入瘫痪。\\n·一定时间后，敌人会挣脱并受到大量伤害，伤害量取决于成员的<color=#ffdd93>必杀</color>伤害和在<color=#ffdd93>超联协议</color>造成的伤害。\\n·敌人在释放部分强力攻击时，有可能无法进入瘫痪状态。"
         ]
     },
     {
@@ -30,8 +29,8 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage02.png"
         ],
         "Desc": [
-            "- Performing coordinated team actions during battle generates <color=#ffdd93>Ultimate Energy</color>.\\n- Ultimate Energy is a shared team resource. When one segment is full, <color=#ffdd93>tap a character portrait</color> to consume Ultimate Energy and cast an <color=#ffdd93>Ultimate Skill</color>.",
-            "- The entire team shares <color=#ffdd93>Ultimate Energy</color>.\\n- Each member can only cast their <color=#ffdd93>Ultimate Skill</color> <color=#ffdd93>once</color> per battle. Use them strategically based on the combat situation."
+            "·在战斗过程中完成团队配合会不断累积<color=#ffdd93>极限技能量</color>，<color=#ffdd93>极限技能量</color>为团队共用资源，满一格后即可<color=#ffdd93>点击头像</color>消耗能量释放<color=#ffdd93>极限技</color>。",
+            "·三名成员共用<color=#ffdd93>极限技能量</color>；\\n·<color=#ffdd93>极限技</color>每名成员每场战斗只能发动一次，需要根据战场情况灵活使用。"
         ]
     },
     {
@@ -43,8 +42,8 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage04.png"
         ],
         "Desc": [
-            "- Certain enemy attacks display warning indicators before striking.\\n- <color=#efcb74>Block Warning</color>: Using <color=#ffdd93>Block</color> or <color=#ffdd93>Counter</color> can trigger <color=#ffdd93>Flash Block</color>. The attack can also be avoided by dodging.\\n- <color=#74cbef>Convergence Warning</color>: Using <color=#74cbef>Block</color> or <color=#74cbef>Counter</color> can trigger <color=#74cbef>Flash Block</color>. Triggering Flash Block initiates <color=#74cbef>Convergence Counter</color>. The attack can also be avoided by dodging.",
-            "- <color=#de4650>Penetration Warning</color>: Flash Block is ineffective. Blocking triggers DMG Reduction. Can be avoided by dodging.\\n- <color=#9978d7>Guaranteed Hit Warning</color>: Flash Block is ineffective. Blocking triggers DMG Reduction. <color=#9978d7>Cannot be avoided by dodging</color>."
+            "·敌人的攻击预警分为4种\\n·<color=#efcb74>格挡预警</color>：释放前会有黄色闪光提示，<color=#ffdd93>格挡</color>或<color=#ffdd93>迎击</color>招式可触发<color=#ffdd93>瞬击格挡</color>；\\n·<color=#74cbef>合锋预警</color>：释放前会有蓝色闪光提示，<color=#74cbef>格挡</color>或<color=#74cbef>迎击</color>招式可触发<color=#ffdd93>瞬击格挡</color>，装甲型成员触发<color=#ffdd93>瞬击格挡</color>时，会开启<color=#ffdd93>对决</color>流程。",
+            "·<color=#de4650>贯穿预警</color>：释放前会有红色闪光提示，无法触发瞬击格挡，格挡时会触发减伤，可以通过闪避化解；\\n·<color=#9978d7>必中预警</color>：释放前会有紫色闪光提示，一般手段无法处理，需要根据敌人的机制进行特殊对策"
         ]
     },
     {
@@ -55,7 +54,8 @@
             31007
         ],
         "Desc": [
-            "- When members <color=#ffdd93>block</color> or use <color=#ffdd93>melee attacks to counter</color> certain enemy moves, triggers <color=#ffdd93>Flash Block</color>, reducing incoming DMG and interrupting enemy actions."
+            "·成员精准<color=#ffdd93>格挡</color>或迎击到敌人的部分招式时，会触发<color=#ffdd93>瞬击格挡</color>，削减敌人<color=#ffdd93>平衡值</color>的同时打断敌人的动作。",
+            "·使用普攻迎击或普通<color=#ffdd93>格挡</color>时，<color=#ffdd93>瞬击格挡</color>的效果会下降，且无法打断敌人的动作。"
         ]
     },
     {
@@ -67,8 +67,9 @@
             31003
         ],
         "Desc": [
-            "- Certain enemy moves display <color=#74cbef>blue warnings</color>. Triggering <color=#74cbef>Flash Block</color> during these warnings initiates <color=#74cbef>Convergence Counter</color>.\\n- When <color=#ffdd93>Tank member</color> triggers <color=#ffdd93>Flash Block</color>, enters <color=#ffdd93>Duel State</color>.\\n- Duel State <color=#ffdd93>extends</color> the duration of Convergence Counter. Continuously tap the <color=#ffdd93>QTE button</color> to deal multiple instances of DMG.",
-            "- When a member enters <color=#ffdd93>Convergence Counter</color>, the <color=#ffdd93>first member to tap the QTE button</color> will assist teammates in <color=#ffdd93>interrupting enemy attacks</color>.\\n- The <color=#ffdd93>second member to tap the QTE button</color> will launch a <color=#ffdd93>secondary follow-up attack</color> against the enemy."
+            "·敌人的特定招式会出现<color=#ffdd93>合锋预警</color>，此时若<color=#ffdd93>装甲型成员</color>触发<color=#ffdd93>瞬击格挡</color>，则会开始<color=#ffdd93>对决</color>流程；",
+            "·进入<color=#ffdd93>对决</color>状态的成员会持续受到伤害，连续点击<color=#ffdd93>QTE按钮</color>即可化解敌人的攻势，<color=#ffdd93>对决</color>成功后所有成员可点击<color=#ffdd93>QTE按钮</color>使用<color=#ffdd93>对决</color>追击技造成大量伤害\\n·若被敌人压制，则<color=#ffdd93>对决</color>失败，敌人会根据自身特性释放强力招式。",
+            "·进攻型或增幅型成员迎击到敌人<color=#ffdd93>合锋预警</color>的招式时，会扣除敌人的<color=#ffdd93>合锋值</color>，当<color=#ffdd93>合锋值</color>为0时，也视为<color=#ffdd93>对决</color>成功。"
         ]
     },
     {
@@ -79,7 +80,7 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage05.png"
         ],
         "Desc": [
-            "- Enemies continuously gain <color=#ffdd93>Fury</color> when taking DMG. At full Fury, they enter <color=#ffdd93>Wrath Form</color>.\\n- Enemies in Wrath Form attack more ferociously. During this time, <color=#ffdd93>attacking</color> enemies reduces their <color=#ffdd93>Fury</color>. When their Fury is cleared, enemies enter <color=#ffdd93>Imbalanced Disruption</color> state."
+            "·敌人受到伤害时会不断累积<color=#ffdd93>狂怒值</color>，<color=#ffdd93>狂怒值</color>满后会进入<color=#ffdd93>过载状态</color>；\\n·<color=#ffdd93>过载状态</color>下的敌人<color=#ffdd93>攻击</color>会更加凶猛，此时<color=#ffdd93>攻击</color>命中能有效削减敌人的<color=#ffdd93>狂怒值</color>，<color=#ffdd93>狂怒值</color>清空后会进入<color=#ffdd93>失衡紊乱</color>状态。"
         ]
     },
     {
@@ -90,7 +91,7 @@
             31005
         ],
         "Desc": [
-            "- Enemies in <color=#ffdd93>Wrath Form</color> enter <color=#ffdd93>Imbalanced Disruption</color> when their <color=#ffdd93>Fury</color> is depleted.\\n- Enemies cannot act for a certain duration in this state.\\n- All members simultaneously enter <color=#ffdd93>Inverse Matrix</color> state, gaining a <color=#ffdd93>time-stop effect</color> for a certain duration."
+            "·<color=#ffdd93>过载状态</color>下的敌人<color=#ffdd93>狂怒值</color>清空后会进入<color=#ffdd93>失衡紊乱</color>状态，一段时间内无法行动。"
         ]
     },
     {
@@ -106,8 +107,8 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage06.png"
         ],
         "Desc": [
-            "- Dealing DMG reduces enemy <color=#ffdd93>Balance</color>.\\n- When Balance is depleted, enemies enter <color=#ffdd93>Imbalanced State</color> and cannot act for a short time.\\n- <color=#ffdd93>While in Imbalanced State</color>, Balance slowly recovers and <color=#ffdd93>cannot be reduced for a short time</color>.",
-            "- When an enemy enters the <color=#ffdd93>Imbalanced State</color>, nearby members can <color=#ffdd93>tap the QTE button</color> to launch <color=#ffdd93>Follow-Up Skills</color>."
+            "·造成伤害可削减敌人的<color=#ffdd93>平衡值</color>。\\n·<color=#ffdd93>平衡值</color>清空时，敌人会进入<color=#ffdd93>失衡</color>状态，短时间内无法行动，<color=#ffdd93>失衡后</color><color=#ffdd93>平衡值</color>会缓慢恢复，且<color=#ffdd93>短时间内无法削减</color>。",
+            "·敌人进入<color=#ffdd93>失衡</color>状态时，周围的成员可以<color=#ffdd93>点击QTE按钮</color>发动一次<color=#ffdd93>追击技</color>。"
         ]
     },
     {
@@ -119,8 +120,8 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage07.png"
         ],
         "Desc": [
-            "- Attacking enemies generates <color=#ffdd93>Aggro</color>. <color=#ffdd93>Tank</color> members generate Aggro faster.\\n- Enemies prioritize targeting the unit with the highest Aggro. Some <color=#ffdd93>special moves</color> can forcibly change the current <color=#ffdd93>Aggro target</color>.",
-            "- Targeted members display an <color=#ffdd93>Aggro marker</color> on their portrait in the upper-left corner.\\n- When an enemy switches its <color=#ffdd93>Aggro target</color>, a brief <color=#ffdd93>red line</color> appears on the new target."
+            "·攻击敌人时会累积<color=#ffdd93>仇恨值</color>，<color=#ffdd93>装甲型</color>成员更容易累积<color=#ffdd93>仇恨值</color>；\\n·敌人的大部分攻击会锁定<color=#ffdd93>仇恨值</color>最高的单位，部分<color=#ffdd93>特殊招式</color>会强制改变当前锁定的<color=#ffdd93>仇恨目标</color>。",
+            "·被锁定的成员左上角头像处将会有仇恨图标；\\n·当敌人锁定的<color=#ffdd93>仇恨目标</color>发生改变时，将会出现仇恨线。"
         ]
     },
     {
@@ -131,7 +132,33 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage08.png"
         ],
         "Desc": [
-            "- When members reach <color=#ffdd93>0 HP</color>, they enter Maintenance State and cannot act.\\n- After a certain duration, tap <color=#ffdd93>Reboot</color> to act again.\\n- Standing near <color=#ffdd93>teammates under maintenance</color> helps them reboot faster."
+            "·成员<color=#ffdd93>生命值为0</color>时，会进入维修状态，期间无法行动，一定时间后点击<color=#ffdd93>重启</color>按钮即可再次行动；\\n·在维修中的<color=#ffdd93>队友附近</color>，可协助其更快<color=#ffdd93>重启</color>。"
+        ]
+    },
+    {
+        "Id": 111,
+        "Type": 1,
+        "Name": "Break Parts",
+        "Desc": [
+            "·个别强力的敌人拥有多个部位，重复攻击同一部位，即可造成<color=#ffdd93>部位破坏</color>；\\n·<color=#ffdd93>部位破坏</color>成功后会削减大量<color=#ffdd93>平衡值</color>，且根据敌人的特性产生不同的效果。",
+            "·装备和部分角色的天赋树效果可以有效提升玩家对于敌人部位的破坏效率。"
+        ]
+    },
+    {
+        "Id": 112,
+        "Type": 1,
+        "Name": "锁定/锁定轮盘",
+        "Desc": [
+            "·点击<color=#ffdd93>锁定按钮</color>会根据<color=#ffdd93>距离</color>和<color=#ffdd93>角度</color>锁定敌人，锁定期间再次点击<color=#ffdd93>锁定按钮</color>可以切换锁定的目标，<color=#ffdd93>长按</color>则会<color=#ffdd93>取消锁定</color>；",
+            "·个别强力的敌人拥有多个部位，此时拖动锁定按钮（键盘默认为O键，手柄默认为十字键左键）即可呼出锁定轮盘，精准锁定想要打击的部位。"
+        ]
+    },
+    {
+        "Id": 113,
+        "Type": 1,
+        "Name": "数据统计面板",
+        "Desc": [
+            "·在该面板下，可以查看队伍内成员的<color=#ffdd93>各项数据</color>，分别对应<color=#ffdd93>造成的伤害</color>、<color=#ffdd93>承受的伤害</color>、和<color=#ffdd93>团队贡献度</color>。"
         ]
     },
     {
@@ -142,62 +169,51 @@
             "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage17.png"
         ],
         "Desc": [
-            "- Every character skill and attack has a preset <color=#ffdd93>max DMG</color>.\\n- Player DMG dealt in battle <color=#ffdd93>cannot exceed</color> the preset max DMG.\\n- Max DMG can be increased by upgrading <color=#ffdd93>Research Level</color> or <color=#ffdd93>gear traits</color>."
+            "·成员的技能都有独立的<color=#ffdd93>伤害上限</color>，触及<color=#ffdd93>伤害上限</color>，造成的伤害将无法再提升，且造成伤害时，伤害数字会有明显的<color=#ffdd93>闪光特效</color>。\\n·额外<color=#ffdd93>伤害增幅</color>和对敌人的<color=#ffdd93>易伤</color>易伤不受<color=#ffdd93>伤害上限</color>影响，即使触及上限增幅效果依然生效。"
         ]
     },
     {
         "Id": 202,
         "Type": 2,
-        "Name": "Class Gear",
+        "Name": "Gear Type",
         "ImageUrl": [
-            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage10.png"
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage18.png"
         ],
         "Desc": [
-            "- When <color=#ffdd93>Research Level</color> meets requirements, equipping <color=#ffdd93>class gear</color> unlocks two <color=#ffdd93>special module slots</color> (left and right).\\n- When gear in the left and right slots is the <color=#ffdd93>same class</color> as the class gear, gains a <color=#ffdd93>Trait Level bonus</color>.\\n- When the bonus is triggered, the <color=#ffdd93>first trait</color> of the module gear receives an additional level increase."
+            "- Gear types include <color=#ffdd93>Core</color>, <color=#ffdd93>Reactor Core</color>, <color=#ffdd93>Composite Armor</color>, <color=#ffdd93>Loop Nexus</color>, and <color=#ffdd93>Synchroscale</color>.\\n- Only one piece of each gear type can be equipped."
         ]
     },
     {
         "Id": 203,
         "Type": 2,
-        "Name": "Unique Trait",
+        "Name": "特性等级",
         "ImageUrl": [
-            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage11.png"
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage10.png"
         ],
         "Desc": [
-            "- A trait marked as <color=#ffdd93>Unique</color>. When carried in duplicates, only the trait with the <color=#ffdd93>highest level</color> will take effect."
+            "·每个特性生成时有固定等级\\n·<color=#ffdd93>相同特性</color>等级叠加，特性根据<color=#ffdd93>总等级</color>获得对应效果。\\n·特性等级达到<color=#ffdd93>上限</color>时，溢出等级不生效。"
         ]
     },
     {
         "Id": 204,
         "Type": 2,
-        "Name": "Trait Level",
+        "Name": "Gear Level",
         "ImageUrl": [
-            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage12.png"
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage11.png"
         ],
         "Desc": [
-            "- Each trait is generated with a fixed level.\\n- <color=#ffdd93>Identical traits</color> stack their levels, and traits gain corresponding effects based on their <color=#ffdd93>total level</color>.\\n- After Trait Level reaches the <color=#ffdd93>cap</color>, exceeding levels have no effect."
+            "·用于评估<color=#ffdd93>装备强度</color>。\\n·单件装备的等级为所有<color=#ffdd93>特性</color>等级相加。\\n·通过<color=#ffdd93>印写</color>嵌入更多特性可提升<color=#ffdd93>装备等级</color>。"
         ]
     },
     {
         "Id": 205,
         "Type": 2,
-        "Name": "Gear Level",
+        "Name": "Gear Imprinting",
         "ImageUrl": [
-            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage13.png"
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage12.png"
         ],
         "Desc": [
-            "- Used to evaluate gear strength and <color=#ffdd93>matchmaking</color> threshold requirements for stages.\\n- A piece's Gear Level equals <color=#ffdd93>Quality</color> plus <color=#ffdd93>Trait</color> levels combined.\\n- <color=#ffdd93>Gear Level</color> can be increased by embedding more traits through <color=#ffdd93>Enhancement</color>."
-        ]
-    },
-    {
-        "Id": 206,
-        "Type": 2,
-        "Name": "Gear Enhancement",
-        "ImageUrl": [
-            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage14.png"
-        ],
-        "Desc": [
-            "- Extraction consumes <color=#ffdd93>other gear</color> to embed their <color=#ffdd93>traits</color> into <color=#ffdd93>empty trait slots</color> of the gear being enhanced.\\n- When the extracted gear has <color=#ffdd93>multiple traits</color>, one will be <color=#ffdd93>randomly selected</color> for embedding."
+            "- Extraction consumes <color=#ffdd93>gear of the same type</color> to imprint its <color=#ffdd93>Traits</color> into <color=#ffdd93>empty Trait slots</color> of the gear being enhanced.\\n- When the extracted gear has <color=#ffdd93>multiple Traits</color>, one will be <color=#ffdd93>randomly selected</color>."
         ]
     },
     {
@@ -205,7 +221,7 @@
         "Type": 3,
         "Name": "Character Forms",
         "ImageUrl": [
-            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage09.png"
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage13.png"
         ],
         "Desc": [
             "- Characters have multiple <color=#ffdd93>forms</color>, each with different <color=#ffdd93>skills</color> and <color=#ffdd93>combat focus</color>.\\n- Tap to switch freely between forms."
@@ -214,18 +230,40 @@
     {
         "Id": 301,
         "Type": 3,
+        "Name": "Character Level",
+        "ImageUrl": [
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage14.png"
+        ],
+        "Desc": [
+            "·完成关卡或消耗道具可提升<color=#ffdd93>角色等级</color>。\\n·提升等级后可提高角色<color=#ffdd93>基础属性</color>并获得<color=#ffdd93>激发点</color>。"
+        ]
+    },
+    {
+        "Id": 302,
+        "Type": 3,
+        "Name": "角色潜能",
+        "ImageUrl": [
+            "Assets/Product/Texture/Image/UiDlcRelink/DlcRelinkWikiImage15.png"
+        ],
+        "Desc": [
+            "·分配<color=#ffdd93>激发点</color>以激活角色专属<color=#ffdd93>潜能</color>。\\n·合理分配<color=#ffdd93>激发点</color>会为作战提供更有利的帮助。"
+        ]
+    },
+    {
+        "Id": 350,
+        "Type": 3,
         "Name": "Crimson Weave: Phantom Cavalry",
         "VideoConfigIds": [
             31008,
             31008
         ],
         "Desc": [
-            "- <color=#ffdd93>Crimson Weave</color>'s <color=#ffdd93>Phantom Cavalry</color> excels at <color=#ffdd93>burst DPS</color>.\\n- In this form, most attacks can generate <color=#ffdd93>Wildfire Value</color>.\\n- At max Wildfire Value, <color=#ffdd93>press and hold Basic Attack</color> to cast <color=#ffdd93>Wildfire Slash</color>, dealing massive DMG to enemies.\\n- In <color=#ffdd93>Odachi Mode</color>, Wildfire Slash deals higher DMG.",
-            "- <color=#ffdd93>Kodachi Mode</color>: Cast Skill 2 <color=#ffdd93>Sundered Delusion</color> to gain large amounts of <color=#ffdd93>Wildfire Value.</color>\\n- Combine Skill 2's <color=#ffdd93>Swordwave Attack</color> and Skill 1 <color=#ffdd93>Whirling Thrash</color> combos to rapidly fill up Wildfire Value.\\n- <color=#ffdd93>Basic Attack</color> and <color=#ffdd93>Swordwave Attack</color> in <color=#ffdd93>Odachi Mode</color> can quickly generate Wildfire Value for burst DMG."
+            "·<color=#ffdd93>阿尔法·深红囚影</color>的<color=#ffdd93>瞬影铁骑</color>形态拥有强大的<color=#ffdd93>爆发输出能力</color>；\\n·该形态下，<color=#ffdd93>深红囚影</color>的大部分攻击能积攒<color=#ffdd93>燎荒值</color>；\\n·<color=#ffdd93>燎荒值</color>到达上限时，<color=#ffdd93>长按普攻</color>可释放<color=#ffdd93>燎荒斩</color>，对敌人造成大量伤害；\\n·<color=#ffdd93>大太刀模式</color>下，<color=#ffdd93>燎荒斩</color>造成的伤害会更高。",
+            "·在<color=#ffdd93>小太刀模式</color>下，释放二技能<color=#ffdd93>无妄不斩</color>可获得大量<color=#ffdd93>燎荒值</color>；\\n·配合二技能派生的<color=#ffdd93>剑气攻击</color>和一技能<color=#ffdd93>溯轮杀</color>连段可快速攒满<color=#ffdd93>燎荒值</color>；\\n·<color=#ffdd93>大太刀模式</color>下<color=#ffdd93>普攻</color>和<color=#ffdd93>剑气攻击</color>都可以高效积攒<color=#ffdd93>燎荒值</color>打出爆发伤害。"
         ]
     },
     {
-        "Id": 302,
+        "Id": 351,
         "Type": 3,
         "Name": "Crimson Weave: Resonance Edge",
         "VideoConfigIds": [
@@ -233,12 +271,12 @@
             31010
         ],
         "Desc": [
-            "- <color=#ffdd93>Crimson Weave</color>'s <color=#ffdd93>Resonance Edge</color> form excels at <color=#ffdd93>team buffs</color> and <color=#ffdd93>sustained DPS</color>.\\n- In this form, most attacks grant <color=#ffdd93>Swordwave Energy</color>.\\n- When Swordwave Energy exceeds <color=#ffdd93>20</color>, perform a <color=#ffdd93>Dodge</color> or the <color=#ffdd93>4th hit of Basic Attack</color>, then <color=#ffdd93>rapidly tap Basic Attack</color>, to consume Swordwave Energy and unleash <color=#ffdd93>Swordwave Attack</color>, dealing DMG and applying <color=#ffdd93>Bladebreak</color> to enemies.\\n- Enemies affected by Bladebreak take increased DMG.",
-            "- <color=#ffdd93>Kodachi Mode</color>: Use Skill 1 <color=#ffdd93>Whirling Thrash</color> combos and Skill 2 <color=#ffdd93>Sundered Delusion</color> to quickly fill up <color=#ffdd93>Swordwave Energy</color>.\\n- <color=#ffdd93>Odachi Mode</color>: Completing <color=#ffdd93>Basic Attack cycles</color> can also fully fill up Swordwave Energy."
+            "·<color=#ffdd93>阿尔法·深红囚影</color>的<color=#ffdd93>协振刀锋</color>形态拥有<color=#ffdd93>团队增益</color>和<color=#ffdd93>持续输出能力</color>；\\n·该形态下，<color=#ffdd93>深红囚影</color>的大部分攻击能积攒<color=#ffdd93>剑气值</color>；\\n·<color=#ffdd93>剑气值</color>大于<color=#ffdd93>20</color>时，<color=#ffdd93>闪避</color>或<color=#ffdd93>普攻第4段</color>后<color=#ffdd93>连点普攻</color>可消耗<color=#ffdd93>剑气值</color>释放<color=#ffdd93>剑气攻击</color>，造成伤害同时给敌人添加<color=#ffdd93>剑损</color>效果；\\n·拥有<color=#ffdd93>剑损</color>的敌人受到的伤害提升。",
+            "·<color=#ffdd93>小太刀模式</color>下释放一技能<color=#ffdd93>溯轮杀</color>连段和二技能<color=#ffdd93>无妄不斩</color>，即可攒满<color=#ffdd93>剑气值</color>；\\n·在<color=#ffdd93>大太刀模式</color>下完成<color=#ffdd93>基础攻击循环</color>也可攒满<color=#ffdd93>剑气值</color>。"
         ]
     },
     {
-        "Id": 303,
+        "Id": 352,
         "Type": 3,
         "Name": "Startrail: Iron Bastion",
         "VideoConfigIds": [
@@ -246,12 +284,12 @@
             31012
         ],
         "Desc": [
-            "- <color=#ffdd93>Startrail</color>'s <color=#ffdd93>Iron Bastion</color> form excels at <color=#ffdd93>survivability</color> and building <color=#ffdd93>Aggro</color>.\\n- In this form, <color=#ffdd93>defensive actions</color> and most attacks grant <color=#ffdd93>Starcore Value</color>.\\n- When wielding Sword Shield, <color=#ffdd93>press and hold Basic Attack</color> to consume <color=#ffdd93>100</color> Starcore Value and cast <color=#ffdd93>Jump Cleave</color>.\\n- When wielding Shield Axe and Starcore Value exceeds <color=#ffdd93>400</color>, <color=#ffdd93>press and hold Basic Attack</color> to cast <color=#ffdd93>Meteoric Doom</color>.",
-            "- When <color=#ffdd93>switching weapon</color> forms, gains a shield based on the current <color=#ffdd93>Starcore Value</color>.\\n- When wielding Sword Shield and <color=#ffdd93>using skills</color>, gains a <color=#ffdd93>DMG bonus</color> and a <color=#ffdd93>shield</color>.\\n- Using Skill 2 <color=#ffdd93>Golden Roar</color> can also <color=#ffdd93>taunt enemies</color>, drawing their attacks.\\n- Use skills strategically to stay safe while also safeguarding other players."
+            "·<color=#ffdd93>七实·芒星之迹</color>的<color=#ffdd93>铁壁御卫</color>形态拥有强悍的<color=#ffdd93>生存</color>和<color=#ffdd93>防御</color>反击能力；\\n·该形态下，<color=#ffdd93>芒星之迹</color>可通过攻击和格挡积攒<color=#ffdd93>星芯值</color>，并利用技能获得<color=#ffdd93>护盾</color>、嘲讽敌人；\\n·长按闪避可持续举盾，成功格挡能获得<color=#ffdd93>星芯值</color>，精确格挡获得更多；\\n·在盾斧模式下，<color=#ffdd93>星芯值</color>达到<color=#ffdd93>400点</color>时，<color=#ffdd93>长按普攻</color>可消耗全部<color=#ffdd93>星芯值</color>释放<color=#ffdd93>坠星崩殛</color>，造成爆发伤害。",
+            "·剑盾模式下，通过普攻、一技能<color=#ffdd93>奔星突烁</color>连段和二技能<color=#ffdd93>金辉怒嚎</color>积攒<color=#ffdd93>星芯值</color>；\\n·面对敌人攻击时长按闪避举盾，通过格挡加速积攒资源；\\n·<color=#ffdd93>星芯值</color>充足后，释放三技能<color=#ffdd93>遥穹合斩</color>切换为盾斧，再<color=#ffdd93>长按普攻</color>释放<color=#ffdd93>坠星崩殛</color>。"
         ]
     },
     {
-        "Id": 304,
+        "Id": 353,
         "Type": 3,
         "Name": "Startrail: Mad Dissection",
         "VideoConfigIds": [
@@ -259,12 +297,12 @@
             31014
         ],
         "Desc": [
-            "- <color=#ffdd93>Startrail</color>'s <color=#ffdd93>Mad Dissection</color> form excels at <color=#ffdd93>Toughness Break</color>.\\n- In this form, most attacks with Sword Shield grant <color=#ffdd93>Sharpness Value</color>.\\n- When wielding Shield Axe, <color=#ffdd93>Basic Attacks</color> consume Sharpness Value to generate <color=#ffdd93>Infinitas Value</color>, and <color=#ffdd93>using skills</color> also generates Infinitas Value.\\n- When Infinitas Value exceeds <color=#ffdd93>300</color>, <color=#ffdd93>press and hold Basic Attack</color> to consume all Infinitas Value and cast <color=#ffdd93>Meteoric Doom</color>. Additional effects are triggered when <color=#ffdd93>600</color> or <color=#ffdd93>900</color> Infinitas Value are consumed.",
-            "- While wielding Sword Shield, use Skill 1 <color=#ffdd93>Comet Burst</color> combos, Skill 2 <color=#ffdd93>Lightning Blade Slash</color> combos, and a full <color=#ffdd93>Basic Attack</color> chain to rapidly build <color=#ffdd93>Sharpness Value</color>.\\n- After switching to Shield Axe form, <color=#ffdd93>Basic Attack</color> converts Sharpness Value into <color=#ffdd93>Infinitas Value</color>. Then, <color=#ffdd93>press and hold</color> Skill 1 <color=#ffdd93>Inferno Cyclone</color> and Skill 2 <color=#ffdd93>Lightning Sweep</color> combos to gain a total of <color=#ffdd93>600</color> Infinitas Value.\\n- When combined with the <color=#ffdd93>300</color> Infinitas Value gained while <color=#ffdd93>enemies are Imbalanced</color>, you can spend <color=#ffdd93>900</color> Infinitas Value to unleash the most powerful <color=#ffdd93>Meteoric Doom</color>."
+            "·<color=#ffdd93>七实·芒星之迹</color>的<color=#ffdd93>狂锯崩解</color>形态拥有持续输出和较强的<color=#ffdd93>破韧</color>能力；\\n·剑盾模式下，<color=#ffdd93>芒星之迹</color>通过<color=#ffdd93>普攻</color>和技能积攒<color=#ffdd93>锋锐值</color>；\\n·释放三技能切换为盾斧时获得<color=#ffdd93>烈刃</color>，切换时的<color=#ffdd93>锋锐值</color>越高，获得的伤害加成越高；\\n·盾斧模式下，攻击可消耗<color=#ffdd93>锋锐值</color>积攒<color=#ffdd93>超解值</color>；\\n·<color=#ffdd93>超解值</color>达到<color=#ffdd93>900点</color>时，<color=#ffdd93>长按普攻</color>可释放<color=#ffdd93>坠星崩殛</color>，造成爆发伤害并留下持续攻击敌人的电圈。",
+            "·剑盾模式下，用<color=#ffdd93>普攻</color>配合一技能<color=#ffdd93>奔星突烁</color>连段和二技能<color=#ffdd93>耀雷风暴</color>连段积攒<color=#ffdd93>锋锐值</color>，再释放三技能<color=#ffdd93>遥穹合斩</color>获得<color=#ffdd93>烈刃</color>并切换为盾斧；\\n·盾斧模式下，通过<color=#ffdd93>普攻</color>及一、二技能积攒<color=#ffdd93>超解值</color>，达到<color=#ffdd93>900点</color>后<color=#ffdd93>长按普攻</color>释放<color=#ffdd93>坠星崩殛</color>；\\n·<color=#ffdd93>锋锐值</color>不足时，切回剑盾补充资源，继续攻击循环。"
         ]
     },
     {
-        "Id": 305,
+        "Id": 354,
         "Type": 3,
         "Name": "Empyrea: Chant Weaver",
         "VideoConfigIds": [
@@ -272,12 +310,12 @@
             31016
         ],
         "Desc": [
-            "- <color=#ffdd93>Empyrea</color>'s <color=#ffdd93>Chant Weaver</color> form excels at <color=#ffdd93>team healing</color> and <color=#ffdd93>DMG Reduction</color>.\\n- In this form, Skill 1 <color=#ffdd93>Holywings Mass</color>, Skill 2 <color=#ffdd93>Zodiacal Grace</color> combos, and the <color=#ffdd93>final hit of Basic Attack</color> can grant <color=#ffdd93>Chant Stacks</color>, up to <color=#ffdd93>12 stacks</color>.\\n- At max Chant Stacks, <color=#ffdd93>press and hold Basic Attack</color> to cast <color=#ffdd93>Divine Prayer</color> and clear all stacks to enter <color=#ffdd93>Empyrea Form</color>.\\n- In Empyrea Form, Skill 3 is replaced with <color=#ffdd93>Azure Firmament</color>; can <color=#ffdd93>press and hold Basic Attack</color> to perform 2 hits with <color=#ffdd93>Radiant Judgment I</color> and <color=#ffdd93>Radiant Judgment II</color>.\\n- Azure Firmament can <color=#ffdd93>heal</color> all allied units on the field and provide substantial <color=#ffdd93>DMG Reduction</color> for allies <color=#ffdd93>within range</color>.",
-            "- Skill 1 or Skill 2 can grant <color=#ffdd93>Chant Stacks</color>, which are key to maintaining battle rhythm and resource cycling.\\n- Skill 3 <color=#ffdd93>Nighttime Prayer</color> can <color=#ffdd93>heal</color> all allied units. When used at the right moment, it provides strong tactical value beyond simple recovery.\\n- The <color=#ffdd93>Empyrea Form</color> exclusive skill <color=#ffdd93>Azure Firmament</color> offers powerful protection but has a <color=#ffdd93>long cooldown</color>. It's recommended to use it to precisely counter <color=#ffdd93>high-threat enemy Signatures</color> or <color=#ffdd93>burst attacks</color>.\\n- Skill 4 <color=#ffdd93>Crimson Crown</color> provides an <color=#ffdd93>ATK boost</color> for the entire team. Best to use it when enemies enter <color=#ffdd93>Imbalanced state</color>, or just before your main damage dealer characters <color=#ffdd93>activate burst skills</color>, to maximize team damage output."
+            "·<color=#ffdd93>丽芙·极昼</color>的<color=#ffdd93>祈咏奏者</color>形态拥有强大的<color=#ffdd93>团队治疗</color>和<color=#ffdd93>减伤</color>能力；\\n·该形态下，<color=#ffdd93>极昼</color>的一技能<color=#ffdd93>光羽弥撒</color>、二技能<color=#ffdd93>黄道恩典</color>连段和<color=#ffdd93>普攻最后一段</color>可以积攒<color=#ffdd93>颂奏层数</color>，共<color=#ffdd93>12层</color>；\\n·当<color=#ffdd93>颂奏层数</color>累计满层时，<color=#ffdd93>长按普攻</color>释放<color=#ffdd93>颂歌祷告</color>清空<color=#ffdd93>颂奏层数</color>进入<color=#ffdd93>极昼形态</color>，同时获得两段核心普攻<color=#ffdd93>裁决辉迹I</color>和<color=#ffdd93>裁决辉迹II</color>；",
+            "·<color=#ffdd93>丽芙·极昼</color>的一技能和二技能主要用于积累<color=#ffdd93>颂奏层数</color>，是维持战斗节奏与资源循环的核心手段；\\n·<color=#ffdd93>治疗</color>能力是<color=#ffdd93>极昼</color>最突出的能力之一，可使用三技能<color=#ffdd93>长夜祈光</color>可大幅<color=#ffdd93>治疗</color>所有友方单位，战斗中请时刻注意队友血线；\\n·四技能<color=#ffdd93>苍色穹壁</color>是强大的防御技能，位于其中的友方单位获得大量<color=#ffdd93>伤害减免</color>，建议用于抵御敌人高威胁的必杀技或<color=#ffdd93>爆发性攻击</color>；"
         ]
     },
     {
-        "Id": 306,
+        "Id": 355,
         "Type": 3,
         "Name": "Empyrea: Dawnhymn Angel",
         "VideoConfigIds": [
@@ -285,8 +323,60 @@
             31017
         ],
         "Desc": [
-            "- <color=#ffdd93>Empyrea</color>'s <color=#ffdd93>Dawnhymn Angel</color> form has <color=#ffdd93>weakened support abilities</color> but <color=#ffdd93>enhanced damage output</color>.\\n- In this form, Skill 1 <color=#ffdd93>Holywings Mass</color> combos, Skill 2 <color=#ffdd93>Zodiacal Grace</color> combos, and the <color=#ffdd93>final hit of Basic Attack</color> grant <color=#ffdd93>Chant Stacks</color>, up to <color=#ffdd93>12 stacks</color>.\\n- Skill 3 <color=#ffdd93>Nighttime Prayer</color> and Skill 4 <color=#ffdd93>Crimson Crown</color> consume <color=#ffdd93>4 Chant Stacks</color>.\\n- At <color=#ffdd93>8 Chant Stacks</color>, <color=#ffdd93>press and hold Basic Attack</color> to cast <color=#ffdd93>Divine Prayer</color>, clearing all Chant Stacks to enter <color=#ffdd93>Empyrea Form</color> and replacing Skill 3 with <color=#ffdd93>Azure Firmament</color>; can <color=#ffdd93>press and hold Basic Attack</color> to perform 2 hits with <color=#ffdd93>Radiant Judgment I</color> and <color=#ffdd93>Radiant Judgment II</color>.\\n- <color=#ffdd93>Radiant Judgment</color> deals increased DMG while in Dawnhymn Angel form.",
-            "- Use Skill 1 <color=#ffdd93>Holywings Mass</color> combos and Skill 2 <color=#ffdd93>Zodiacal Grace</color> combos to quickly accumulate <color=#ffdd93>Chant Stacks</color> and enter <color=#ffdd93>Empyrea Form</color>.\\n- After entering Empyrea Form, <color=#ffdd93>press and hold Basic Attack</color> to cast <color=#ffdd93>Radiant Judgment</color> for massive burst damage.\\n- Skill 3 <color=#ffdd93>Nighttime Prayer</color> and Skill 4 <color=#ffdd93>Crimson Crown</color> both consume Chant Stacks when cast.\\n- During combat, adjust how you allocate and prioritize Chant Stacks based on the battlefield situation."
+            "·<color=#ffdd93>丽芙·极昼</color>的<color=#ffdd93>颂昼天使</color>形态在有一定治疗能力的同时，兼具增强团队输出的能力；\\n·该形态下，<color=#ffdd93>极昼</color>的一技能<color=#ffdd93>光羽弥撒</color>连段、二技能<color=#ffdd93>黄道恩典</color>连段和<color=#ffdd93>普攻最后一段</color>可以积攒<color=#ffdd93>颂奏层数</color>，共<color=#ffdd93>12层</color>；\\n·当<color=#ffdd93>颂奏层数</color>累计满层时，<color=#ffdd93>长按普攻</color>释放<color=#ffdd93>颂歌祷告</color>清空<color=#ffdd93>颂奏层数</color>进入<color=#ffdd93>极昼形态</color>，同时获得两段核心普攻<color=#ffdd93>裁决辉迹I</color>和<color=#ffdd93>裁决辉迹II</color>；\\n·每消耗<color=#ffdd93>12层</color><color=#ffdd93>颂奏层数</color>或每经过30秒获得一层<color=#ffdd93>祈光</color>，<color=#ffdd93>祈光</color>大于等于1层时，解锁<color=#ffdd93>长夜祈光</color>和<color=#ffdd93>赤染棘冠</color>，消耗1层<color=#ffdd93>祈光</color>可释放以上两个技能。",
+            "·<color=#ffdd93>丽芙·极昼</color>的一技能和二技能主要用于积累<color=#ffdd93>颂奏层数</color>，是维持战斗节奏与资源循环的核心手段；\\n·三技能<color=#ffdd93>长夜祈光</color>与四技能<color=#ffdd93>赤染棘冠</color>要消耗一层<color=#ffdd93>祈光</color>才可释放。\\n·请在战斗中根据战场局势，合理规划<color=#ffdd93>祈光</color>的分配与使用优先级。\\n·四技能<color=#ffdd93>赤染棘冠</color>可为全队提供强大的输出能力，尝试在敌人进入“失衡”状态，或应对需要短时间对BOSS造成大量伤害时使用该技能，以最大化团队伤害输出。"
+        ]
+    },
+    {
+        "Id": 356,
+        "Type": 3,
+        "Name": "晖暮·辉光守御",
+        "VideoConfigIds": [
+            31015,
+            31016
+        ],
+        "Desc": [
+            "·<color=#ffdd93>比安卡·晖暮</color>的<color=#ffdd93>辉光守御</color>形态兼具正面防御和反击能力；\\n·该形态下,长按闪避可进入<color=#ffdd93>逆守蓄力</color>，释放后的技能命中后都可以获得护盾并具有闪避判定；\\n·二技能<color=#ffdd93>辉光守誓</color>后，可以嘲讽敌人并加速下一次<color=#ffdd93>逆守蓄力</color>；\\n·三技能<color=#ffdd93>律断天陨</color>可以获得护盾，再次点按三技能可以释放<color=#ffdd93>碎穹</color>造成大量伤害。",
+            "·使用普攻、一技能<color=#ffdd93>刑晖</color>、二技能<color=#ffdd93>辉光守誓</color>、长按闪避<color=#ffdd93>逆守蓄力</color>都可以获得<color=#ffdd93>戒律值</color>；\\n·使用三技能<color=#ffdd93>律断天陨</color>可以进入<color=#ffdd93>剑舞模式</color>，点按普攻可以持续消剑舞消耗<color=#ffdd93>戒律值</color>，消耗<color=#ffdd93>戒律值</color>可以强化<color=#ffdd93>剑舞连斩</color>。"
+        ]
+    },
+    {
+        "Id": 357,
+        "Type": 3,
+        "Name": "晖暮·蚀影裁决",
+        "VideoConfigIds": [
+            31017,
+            31017
+        ],
+        "Desc": [
+            "·<color=#ffdd93>比安卡·晖暮</color>的<color=#ffdd93>蚀影裁决</color>形态有强大的输出能力:\\n·该形态下，<color=#ffdd93>晖暮</color>的二技能<color=#ffdd93>洄棘</color>会给所有命中的敌人附加<color=#ffdd93>缚罪刻印</color>；\\n·拥有<color=#ffdd93>缚罪刻印</color>的敌人受到<color=#ffdd93>蚀影裁决</color>攻击时，有概率额外触发一段伤害，二技能二段<color=#ffdd93>叠罪</color>会根据<color=#ffdd93>缚罪刻印</color>触发的次数造成更高伤害。",
+            "·使用普攻、一技能<color=#ffdd93>瞬棘</color>、二技能<color=#ffdd93>洄棘</color>、二技能二段<color=#ffdd93>叠罪</color>都可以获得戒律值；\\n·使用三技能<color=#ffdd93>链蚀</color>可以进入<color=#ffdd93>鞭舞模式</color>，<color=#ffdd93>长按普攻</color>可以持续消耗戒律值，在<color=#ffdd93>鞭舞模式</color>累积消耗100戒律值即可解锁<color=#ffdd93>展渊领域</color>，使用后造成大量伤害。"
+        ]
+    },
+    {
+        "Id": 358,
+        "Type": 3,
+        "Name": "霁梦·莲华涤镜",
+        "VideoConfigIds": [
+            31015,
+            31016
+        ],
+        "Desc": [
+            "·<color=#ffdd93>丽芙·霁梦</color>的<color=#ffdd93>莲华涤镜</color>形态拥有持续<color=#ffdd93>治疗</color>的能力；\\n·该形态下，<color=#ffdd93>霁梦</color>在三技能<color=#ffdd93>照梦成庭</color>生成的<color=#ffdd93>愿光之庭</color>中使用一技能<color=#ffdd93>彻无名</color>和二技能<color=#ffdd93>散无妄</color>，会在场上生成<color=#ffdd93>凝愿莲</color>，友方单位靠近<color=#ffdd93>凝愿莲</color>时会获得<color=#ffdd93>治疗</color>效果。",
+            "·使用一技能<color=#ffdd93>彻无名</color>和二技能<color=#ffdd93>散无妄</color>还会获得<color=#ffdd93>飞刃</color>，当<color=#ffdd93>飞刃</color>累计4把时，长按闪避即可释放<color=#ffdd93>天闪霆光</color>并进入<color=#ffdd93>潜梦</color>状态，并将一技能替换为消耗流影值的<color=#ffdd93>镜华于飞</color>，二技能替换为获取流影值的<color=#ffdd93>定幻</color>，消耗100流影值后，<color=#ffdd93>长按普攻</color>可释放<color=#ffdd93>惊觉梦</color>和<color=#ffdd93>觅光时</color>，造成大量伤害同时给敌人附加<color=#ffdd93>易伤</color>效果。"
+        ]
+    },
+    {
+        "Id": 359,
+        "Type": 3,
+        "Name": "霁梦·殛矢破穹",
+        "VideoConfigIds": [
+            31017,
+            31017
+        ],
+        "Desc": [
+            "·<color=#ffdd93>丽芙·霁梦</color>的<color=#ffdd93>殛矢破穹</color>形态拥有强大的输出能力，以及少量治疗能力；\\n·该形态下，<color=#ffdd93>霁梦</color>在三技能<color=#ffdd93>照梦成庭</color>生成的<color=#ffdd93>愿光之庭</color>中使用一技能<color=#ffdd93>彻无名</color>和二技能<color=#ffdd93>散无妄</color>后，会在场上生成<color=#ffdd93>飞刃</color>，如果场上已存在<color=#ffdd93>飞刃</color>，还会根据<color=#ffdd93>飞刃</color>数量造成更高伤害；\\n·此外，处于<color=#ffdd93>愿光之庭</color>内长按第5段普通攻击<color=#ffdd93>碎映</color>还可进行最多两级蓄力，当释放二级蓄力时，也会在场上生成<color=#ffdd93>飞刃</color>，如果场上已存在<color=#ffdd93>飞刃</color>，则会直接跳过蓄力，每把<color=#ffdd93>飞刃</color>可跳过1级。",
+            "·使用一技能<color=#ffdd93>彻无名</color>、二技能<color=#ffdd93>散无妄</color>和二级<color=#ffdd93>碎映</color>后还会获得<color=#ffdd93>凝愿</color>，当<color=#ffdd93>凝愿</color>累计6层时，长按闪避即可释放<color=#ffdd93>天闪霆光</color>并进入<color=#ffdd93>潜梦</color>状态，并将一技能替换为消耗流影值的<color=#ffdd93>镜华于飞</color>，二技能替换为获取流影值的<color=#ffdd93>定幻</color>，消耗100流影值后，<color=#ffdd93>长按普攻</color>可释放<color=#ffdd93>惊觉梦</color>和<color=#ffdd93>觅光时</color>，造成大量伤害同时给敌人附加<color=#ffdd93>易伤</color>效果。"
         ]
     }
 ]

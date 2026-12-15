@@ -82,16 +82,6 @@ function XBigWorldServiceModel:OnInit()
     self._ItemMap = {}
     self._RecoveryItemIds = {}
     self._ItemTemplateMap = {}
-
-    self._QualityPathKey = {
-        [1] = "BigWorldSkyGardenQuality1",
-        [2] = "BigWorldSkyGardenQuality2",
-        [3] = "BigWorldSkyGardenQuality3",
-        [4] = "BigWorldSkyGardenQuality4",
-        [5] = "BigWorldSkyGardenQuality5",
-        [6] = "BigWorldSkyGardenQuality6",
-        [7] = "BigWorldSkyGardenQuality7",
-    }
     
     self.IsHaruDebug = CS.XApplication.Debug
 end
@@ -309,14 +299,6 @@ function XBigWorldServiceModel:GetItemTemplateObject(itemId)
     end
 
     return template
-end
-
--- endregion
-
--- region QualityPath
-
-function XBigWorldServiceModel:GetQualityPathKey(quality)
-    return self._QualityPathKey[quality] or ""
 end
 
 -- endregion

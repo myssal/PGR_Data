@@ -2,6 +2,14 @@
 ---@field private _Model XBigWorldMessageModel
 local XBigWorldMessageAgency = XClass(XAgency, "XBigWorldMessageAgency")
 
+---空花 UI 名 -> 主线（v7.0 Haru2）UI 名：主线短信界面走独立 UI，避免落到空花行携带的 IsHideFightUi 把战斗 UI 一并隐藏/不恢复。
+local MainLineUiNameMap = {
+    UiBigWorldMessage = "UiMainLineBWMessage",
+    UiBigWorldMessageTips = "UiMainLineBWMessageTips",
+    UiBigWorldPopupMessage = "UiMainLineBWPopupMessage",
+    UiBigWorldPopupMessageSingle = "UiMainLineBWPopupMessageSingle",
+}
+
 function XBigWorldMessageAgency:OnInit()
     -- 初始化一些变量
     self.OperatorType = {
@@ -84,13 +92,28 @@ function XBigWorldMessageAgency:UpdateAllMessageData(data)
     self._Model:UpdateAllMessageData(data)
 end
 
+---短信是否允许在当前世界查看（数据表 BelongType：留空不限制，1仅空花，2仅主线）。
+---@param messageId number
+---@return boolean
+function XBigWorldMessageAgency:CheckMessageCanViewInCurrentWorld(messageId)
+    local belongType = self._Model:GetBigWorldMessageBelongTypeById(messageId)
+
+    if belongType == XEnumConst.BWDataBelong.BigWorld or belongType == XEnumConst.BWDataBelong.MainLine then
+        return belongType == XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDataBelongType()
+    end
+
+    return true
+end
+
 function XBigWorldMessageAgency:CheckCanPlayMessageTip()
     local isMessageShield = XMVCA.XBigWorldFunction:CheckFunctionShield(XMVCA.XBigWorldFunction.FunctionType.Message)
     local isMessageTipShield = self._Model:GetIsShieldMessageTip()
+    local messageData = self._Model:PeekForceMessageData()
+    local isForceMessageViewable = messageData ~= nil and self:CheckMessageCanViewInCurrentWorld(messageData.MessageId)
 
     XLog.Debug("[短信][功能屏蔽] : 短信Tip屏蔽 => " .. tostring(isMessageTipShield) .. ", 短信屏蔽 => " .. tostring(isMessageShield))
 
-    return self._Model:HasForceMessageData() and XMVCA.XBigWorldGamePlay:IsInGame() and not isMessageTipShield and not isMessageShield
+    return isForceMessageViewable and XMVCA.XBigWorldGamePlay:IsInGame() and not isMessageTipShield and not isMessageShield
 end
 
 function XBigWorldMessageAgency:CheckHaveForceMessage()
@@ -100,7 +123,15 @@ end
 function XBigWorldMessageAgency:CheckUnReadMessage()
     local messages = self._Model:GetUnReadMessageList()
 
-    return not XTool.IsTableEmpty(messages)
+    if not XTool.IsTableEmpty(messages) then
+        for _, message in pairs(messages) do
+            if self:CheckMessageCanViewInCurrentWorld(message.MessageId) then
+                return true
+            end
+        end
+    end
+
+    return false
 end
 
 function XBigWorldMessageAgency:CheckMessageUnRecord()
@@ -108,7 +139,8 @@ function XBigWorldMessageAgency:CheckMessageUnRecord()
 
     if not XTool.IsTableEmpty(messages) then
         for _, message in pairs(messages) do
-            if not self._Model:GetMessageReadRecord(message.MessageId) then
+            if self:CheckMessageCanViewInCurrentWorld(message.MessageId)
+                    and not self._Model:GetMessageReadRecord(message.MessageId) then
                 return true
             end
         end
@@ -118,6 +150,10 @@ function XBigWorldMessageAgency:CheckMessageUnRecord()
 end
 
 function XBigWorldMessageAgency:CheckHasMessage(messageId)
+    if not self:CheckMessageCanViewInCurrentWorld(messageId) then
+        return false
+    end
+
     local messageDatas = self._Model:GetMessageMap()
 
     if not XTool.IsTableEmpty(messageDatas) then
@@ -149,10 +185,10 @@ function XBigWorldMessageAgency:TryOpenMessageTipUi()
     local uiName
     local param1
     if messageType == XEnumConst.BWMessage.MessageType.Send then
-        uiName = "UiBigWorldPopupMessageSingle"
+        uiName = self:GetUiName("UiBigWorldPopupMessageSingle")
         param1 = messageId
     else
-        uiName = "UiBigWorldMessageTips"
+        uiName = self:GetUiName("UiBigWorldMessageTips")
         param1 = messageData
     end
     if not uiName then
@@ -192,7 +228,7 @@ function XBigWorldMessageAgency:TryOpenMessageSingle(messageId)
         
         if XTool.IsNumberValid(id) then
             XMVCA.XBigWorldCommon:AddSequentialJobBehavior(id, function()
-                XMVCA.XBigWorldUI:Open("UiBigWorldPopupMessageSingle", messageId, id)
+                XMVCA.XBigWorldUI:Open(self:GetUiName("UiBigWorldPopupMessageSingle"), messageId, id)
             end)
 
             return true
@@ -202,11 +238,27 @@ function XBigWorldMessageAgency:TryOpenMessageSingle(messageId)
     return false
 end
 
+---按当前世界归属解析短信 UI 名：主线返回主线专属 UI，其余保持空花 UI 名。
+---@param sgUiName string 空花侧 UI 名
+---@return string
+function XBigWorldMessageAgency:GetUiName(sgUiName)
+    if XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetDataBelongType() == XEnumConst.BWDataBelong.MainLine then
+        return MainLineUiNameMap[sgUiName] or sgUiName
+    end
+
+    return sgUiName
+end
+
+---打开短信列表界面（按归属路由，主线走 Haru2 版）。
+function XBigWorldMessageAgency:OpenMessageUi()
+    XMVCA.XBigWorldUI:Open(self:GetUiName("UiBigWorldMessage"))
+end
+
 function XBigWorldMessageAgency:OpenUnReadMessageUi()
-    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldFunction.FunctionId.BigWorldMessage) then
+    if not XMVCA.XBigWorldFunction:DetectionFunction(XMVCA.XBigWorldGamePlay:GetCurrentAgency():GetBelongFunctionId(XMVCA.XBigWorldFunction.FunctionId.BigWorldMessage)) then
         return
     end
-    XMVCA.XBigWorldUI:Open("UiBigWorldPopupMessage")
+    XMVCA.XBigWorldUI:Open(self:GetUiName("UiBigWorldPopupMessage"))
 end
 
 function XBigWorldMessageAgency:OnReceiveMessage(message)

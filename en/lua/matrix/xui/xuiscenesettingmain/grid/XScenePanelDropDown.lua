@@ -8,12 +8,14 @@ function XScenePanelDropDown:OnStart(dropDateHandler, dropPowerHandler, dropGyro
     ---下拉列表（昼夜/电量的默认文本，per-scene 自定义时按 SwitchDesc 覆盖档2/档3）
     self._DropDateWords = XMVCA.XSwitchableScene:GetClientConfig("DropData")
     self._DropPowerWords = XMVCA.XSwitchableScene:GetClientConfig("DropPower")
-    local op4 = XMVCA.XSwitchableScene:GetClientConfig("DropGyro")
     local op5 = XMVCA.XMusicScene:GetClientConfigValues("DropMusic")
 
     self:InitDrop(self.DropDate, self._DropDateWords, dropDateHandler)
     self:InitDrop(self.DropPower, self._DropPowerWords, dropPowerHandler)
-    self:InitDrop(self.DropGyro, op4, dropGyroHandler)
+    -- DropGyro 的选项随选中场景变化，在 Refresh 中填充；这里仅绑定一次回调。
+    if self.DropGyro then
+        self.DropGyro.onValueChanged:AddListener(dropGyroHandler)
+    end
     self:InitDrop(self.DropMusic, op5, dropSceneMusicHandler)
 
     XUiHelper.RegisterClickEvent(self, self.DropEnvMusic, dropEnvMusicHandler)
@@ -82,12 +84,20 @@ function XScenePanelDropDown:Refresh(sceneId)
         self:RefreshDropTextsBySwitchDesc(self.DropPower, self._DropPowerWords, sceneId)
         self:SetDropValue(self.DropPower, ops[1])
     elseif type == XPhotographConfigs.BackGroundType.Gyro then
+        -- 同一个 DropGyro 在旧场景显示两项，在平静/风云场景显示三项。
+        local words = XMVCA.XSwitchableScene:GetGyroOptions(sceneId)
+        if not self._DropGyroWords or self._DropGyroWords ~= words then
+            self:SetDropOptions(self.DropGyro, words)
+            self._DropGyroWords = words
+        end
         self:SetDropValue(self.DropGyro, ops[3])
 
         -- 根据不同模式显示陀螺仪操作提示
         local tips = XMVCA.XSwitchableScene:GetCfgSwitchableSceneSettingsTipsById(sceneId)
 
-        self.TxtTip.text = tips
+        if self.TxtTip then
+            self.TxtTip.text = tips
+        end
     elseif type == XPhotographConfigs.BackGroundType.Music then
         self:SetDropValue(self.DropMusic, XMVCA.XMusicScene:GetCurPlayMode(sceneId) - 1)
     end
@@ -107,15 +117,22 @@ function XScenePanelDropDown:SetDropValue(node, value)
 end
 
 function XScenePanelDropDown:GetDropMusicIsOn()
+    if not self.DropEnvMusic then
+        return false
+    end
     return self.DropEnvMusic.isOn
 end
 
 function XScenePanelDropDown:SetDropMusicState(isOn)
-    self.DropEnvMusic.isOn = isOn
+    if self.DropEnvMusic then
+        self.DropEnvMusic.isOn = isOn
+    end
 end
 
 function XScenePanelDropDown:SetDropMusicShow(isShow)
-    self.DropEnvMusic.gameObject:SetActiveEx(isShow)
+    if self.DropEnvMusic then
+        self.DropEnvMusic.gameObject:SetActiveEx(isShow)
+    end
 end
 
 return XScenePanelDropDown

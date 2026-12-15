@@ -30,6 +30,7 @@ XFashionManagerCreator = function()
     local ResToFashionTab = {} -- 资源Id对应时装表
     local FashionHeadPortraitDic = {} -- 涂装头像Dic
     local RandomFashionRequestCount = 0
+    local FashionActionCounts = {} -- 涂装累计行为次数
     
     
     --- 获取时装配置
@@ -38,6 +39,12 @@ XFashionManagerCreator = function()
     --------------------------
     function XFashionManager.GetFashionTemplate(id)
         return XFashionConfigs.GetFashionTemplate(id)
+    end
+
+    ---@param fashionId number
+    ---@return XTableFashionAccessory[]
+    function XFashionManager.GetFashionAccessoryConfigsByFashionId(fashionId)
+        return XFashionConfigs.GetFashionAccessoryConfigsByFashionId(fashionId)
     end
 
     function XFashionManager.IsFashionInTime(id)
@@ -83,6 +90,90 @@ XFashionManagerCreator = function()
 
     function XFashionManager.GetOwnFashionDataById(fashionId)
         return XTool.Clone(OwnFashionDataDic[fashionId])
+    end
+
+    --- 更新涂装累计行为次数
+    ---@param fashionActionCounts table<number, number>
+    function XFashionManager.UpdateFashionActionCounts(fashionActionCounts)
+        FashionActionCounts = fashionActionCounts or {}
+    end
+
+    --- 获取涂装记录的必杀技使用次数
+    ---@param fashionId number 涂装Id
+    ---@return number
+    function XFashionManager.GetSkillTimes(fashionId)
+        if not XTool.IsNumberValid(fashionId) then
+            return 0
+        end
+
+        return FashionActionCounts[fashionId] or 0
+    end
+
+    --- 根据必杀技使用次数组合涂装附件特效路径
+    ---@param effectPathConfig string[] 角色或独立挂件的特效路径配置
+    ---@param skillTimes number
+    ---@return string[]
+    function XFashionManager.GetFashionAccessoryEffectPath(effectPathConfig, skillTimes)
+        if XTool.IsTableEmpty(effectPathConfig) or skillTimes <= 0 then
+            return table.empty
+        end
+
+        -- 1-10为上部壹到拾，11-14为下部拾、佰、仟、萬
+        local upperEffectCount = 10
+        local maxUnitIndex = 4 -- 最高单位为萬
+        local leadingDigit = skillTimes
+        local unitIndex = 0
+        while leadingDigit >= upperEffectCount and unitIndex <= maxUnitIndex do
+            leadingDigit = leadingDigit // upperEffectCount
+            unitIndex = unitIndex + 1
+        end
+
+        if unitIndex > maxUnitIndex then
+            -- 十万及以上固定组合上部拾和下部萬
+            leadingDigit = upperEffectCount
+            unitIndex = maxUnitIndex
+        elseif unitIndex == 1 and leadingDigit == 1 then
+            -- 10-19只显示上部拾，不显示壹拾
+            leadingDigit = upperEffectCount
+            unitIndex = 0
+        end
+
+        local effectPaths = { effectPathConfig[leadingDigit] }
+        if unitIndex > 0 then
+            effectPaths[2] = effectPathConfig[upperEffectCount + unitIndex]
+        end
+        XLog.Debug("当前特效idx", leadingDigit, unitIndex > 0 and upperEffectCount + unitIndex or 0)
+        return effectPaths
+    end
+
+    --- 获取本地玩家涂装附件特效的模型挂点和特效路径，当前取该涂装的第一条附件配置
+    --- 供C#战斗和空花界面共用
+    ---@param fashionId number 涂装Id
+    ---@return string, string[], string 模型挂点名、特效路径列表、单个特效的局部位置配置
+    function XFashionManager.GetFashionAccessoryEffectInfo(fashionId)
+        local accessoryConfig = XFashionManager.GetFashionAccessoryConfigsByFashionId(fashionId)[1]
+        if not accessoryConfig or string.IsNilOrEmpty(accessoryConfig.ModelEffectRootName) then
+            return nil, table.empty
+        end
+
+        local skillTimes = XFashionManager.GetSkillTimes(fashionId)
+        local effectPaths = XFashionManager.GetFashionAccessoryEffectPath(accessoryConfig.ModelEffectPath, skillTimes)
+        if XTool.IsTableEmpty(effectPaths) then
+            return nil, table.empty
+        end
+
+        return accessoryConfig.ModelEffectRootName, effectPaths, accessoryConfig.ModelEffectPosition
+    end
+
+    --- 获取涂装附件特效需要设置的局部位置
+    ---@param effectPaths string[] 特效路径列表
+    ---@param effectPosition string 局部位置配置
+    ---@return UnityEngine.Vector3|nil 不需要设置位置时返回nil
+    function XFashionManager.GetFashionAccessoryEffectLocalPosition(effectPaths, effectPosition)
+        if not effectPaths or #effectPaths ~= 1 or string.IsNilOrEmpty(effectPosition) then
+            return nil
+        end
+        return XTool.ConvertStringToVector3(effectPosition)
     end
 
     --==============================--
@@ -225,6 +316,15 @@ XFashionManagerCreator = function()
                     HeadFashionType = XFashionConfigs.HeadPortraitType.Fashion,
                 }
             end
+            
+            local spineAsset = template.EvolutionSpineAssets
+
+            if spineAsset and not headDic[spineAsset] then
+                headDic[spineAsset] = {
+                    HeadFashionId = XMVCA.XCharacter:GetCharacterTemplate(characterId).DefaultNpcFashtionId,
+                    HeadFashionType = XFashionConfigs.HeadPortraitType.EvolutionDynamic,
+                }
+            end
         end
 
         for charId, v in pairs(FashionHeadPortraitDic) do
@@ -257,17 +357,28 @@ XFashionManagerCreator = function()
         return FashionHeadPortraitDic[characterId] or {}
     end
 
+    ---@return FashionRoleHeadViewData[]
     function XFashionManager.GetFashionHeadPortraitList(characterId)
         local headList = {}
 
         local headDic = FashionHeadPortraitDic[characterId] or {}
-        for iconPath, oHeadInfo in pairs(headDic) do
+        for assetPath, oHeadInfo in pairs(headDic) do
             if XFashionManager.IsFashionInTime(oHeadInfo.HeadFashionId) then
-                tableInsert(headList, {
-                    Icon = iconPath,
+                local isEvolutionDynamic = oHeadInfo.HeadFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic
+
+                ---@class FashionRoleHeadViewData
+                ---@field Icon
+                ---@field HeadFashionId
+                ---@field HeadFashionType
+                ---@field SpineAsset
+                local viewData = {
+                    Icon = isEvolutionDynamic and '' or assetPath,
                     HeadFashionId = oHeadInfo.HeadFashionId,
                     HeadFashionType = oHeadInfo.HeadFashionType,
-                })
+                    SpineAsset = isEvolutionDynamic and assetPath or ''
+                }
+                
+                tableInsert(headList, viewData)
             end
 
             -- 头像
@@ -315,6 +426,8 @@ XFashionManagerCreator = function()
             return XDataCenter.ExhibitionManager.IsAchieveLiberation(characterId, XEnumConst.CHARACTER.GrowUpLevel.Higher)
         elseif headFashionType == XFashionConfigs.HeadPortraitType.Fashion then
             return XFashionManager.CheckHasFashion(headFashionId)
+        elseif headFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
+            return XMVCA.XHeadPortrait:GetIsCharacterUnlockEvolutionDynamicHead(characterId)  
         end
 
         return false
@@ -338,6 +451,8 @@ XFashionManagerCreator = function()
         elseif headFashionType == XFashionConfigs.HeadPortraitType.Fashion then
             local fashionName = XFashionManager.GetFashionName(headFashionId)
             return CsXTextManagerGetText("UiFashionHeadPortraitConditionFashion", fashionName)
+        elseif headFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
+            return CsXTextManagerGetText("UiFashionHeadPortraitCondition3SMax")
         end
         return ""
     end
@@ -386,7 +501,8 @@ XFashionManagerCreator = function()
     --@return 时装对应的人物角色小图像图标
     --==============================--
     function XFashionManager.GetFashionSmallHeadIcon(fashionId, headFashionType)
-        if headFashionType == XFashionConfigs.HeadPortraitType.Liberation then
+        -- 对于取静态头像图片而言，动态头像类型显示和终解一致
+        if headFashionType == XFashionConfigs.HeadPortraitType.Liberation or headFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
             return XFashionManager.GetFashionSmallHeadIconLiberation(fashionId)
         elseif headFashionType == XFashionConfigs.HeadPortraitType.Fashion then
             return XFashionManager.GetFashionSmallHeadIconFashion(fashionId)
@@ -426,7 +542,7 @@ XFashionManagerCreator = function()
     --@return 时装对应的人物角色大图像图标
     --==============================--
     function XFashionManager.GetFashionBigHeadIcon(fashionId, headFashionType)
-        if headFashionType == XFashionConfigs.HeadPortraitType.Liberation then
+        if headFashionType == XFashionConfigs.HeadPortraitType.Liberation or headFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
             return XFashionManager.GetFashionBigHeadIconLiberation(fashionId)
         elseif headFashionType == XFashionConfigs.HeadPortraitType.Fashion then
             return XFashionManager.GetFashionBigHeadIconFashion(fashionId)
@@ -473,6 +589,23 @@ XFashionManagerCreator = function()
     function XFashionManager.GetFashionBigRoundnessHeadIcon(fashionId)
         local tab = XFashionConfigs.GetFashionTemplate(fashionId)
         return tab.BigRoundnessHeadIcon
+    end
+
+    --==============================--
+    --desc: 获取时装头像的动态展示信息（动静态统一入口，未配动态列返回非动态信息）
+    --@fashionId: 时装id
+    --@headFashionType: 头像类型 XFashionConfigs.HeadPortraitType
+    --@return table {IsDynamic, MainSpineSrc, FrontSpineSrc, StaticIcon}
+    --==============================--
+    function XFashionManager.GetFashionHeadDynamicInfo(fashionId, headFashionType)
+        local mainSpineSrc = XFashionConfigs.GetFashionHeadMainSpineSrc(fashionId, headFashionType)
+        local staticIcon = XFashionManager.GetFashionSmallHeadIcon(fashionId, headFashionType)
+
+        return {
+            IsDynamic = XFashionConfigs.CheckFashionHeadIsDynamic(fashionId, headFashionType),
+            MainSpineSrc = mainSpineSrc,
+            StaticIcon = staticIcon,
+        }
     end
 
     --==============================--

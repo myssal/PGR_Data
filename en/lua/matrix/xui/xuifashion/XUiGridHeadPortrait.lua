@@ -42,10 +42,24 @@ function XUiGridHeadPortrait:SetRedPoint(isSelect)
     end
 end
 
+---@param headInfo FashionRoleHeadViewData
 function XUiGridHeadPortrait:Refresh(headInfo, characterId)
     self:CheckAnimationFinish()
 
-    self.RImgIcon:SetRawImage(headInfo.Icon)
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(
+                self.RoleHeadV2P0, 
+                self, 
+                self.CommonRoleHead, 
+                characterId, 
+                nil, 
+                nil,
+                headInfo.HeadFashionId,
+                headInfo.HeadFashionType
+                )
+    else
+        self.RImgIcon:SetRawImage(headInfo.Icon)
+    end
 
     local isUnLock = XDataCenter.FashionManager.IsFashionHeadUnLock(headInfo.HeadFashionId, headInfo.HeadFashionType, characterId)
     local isUsing = XDataCenter.FashionManager.IsFashionHeadUsing(headInfo.HeadFashionId, headInfo.HeadFashionType, characterId)

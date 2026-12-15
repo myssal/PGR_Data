@@ -1,4 +1,4 @@
-local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+local XUiDlcRelinkGridCommon = require("XUi/XUiDlcRelink/Common/XUiDlcRelinkGridCommon")
 ---@class XUiDlcRelinkPopupEquipDecomposeResult : XLuaUi
 ---@field private _Control XDlcRelinkControl
 local XUiDlcRelinkPopupEquipDecomposeResult = XLuaUiManager.Register(XLuaUi, "UiDlcRelinkPopupEquipDecomposeResult")
@@ -6,7 +6,7 @@ local XUiDlcRelinkPopupEquipDecomposeResult = XLuaUiManager.Register(XLuaUi, "Ui
 function XUiDlcRelinkPopupEquipDecomposeResult:OnAwake()
     self.GridReward.gameObject:SetActiveEx(false)
     self:RegisterUiEvents()
-    ---@type XUiGridCommon[]
+    ---@type XUiDlcRelinkGridCommon[]
     self.RewardGridList = {}
 end
 
@@ -28,13 +28,10 @@ function XUiDlcRelinkPopupEquipDecomposeResult:Refresh(rewardGoodsList)
         local grid = self.RewardGridList[index]
         if not grid then
             local go = XUiHelper.Instantiate(self.GridReward, self.PanelContent)
-            grid = XUiGridCommon.New(self, go)
+            grid = XUiDlcRelinkGridCommon.New(self, go)
             self.RewardGridList[index] = grid
         end
         grid:Refresh(rewardGoods)
-        grid:SetProxyClickFunc(function()
-            XLuaUiManager.Open("UiDlcRelinkPopupItemDetail", grid.TemplateId)
-        end)
         grid.GameObject:SetActiveEx(true)
     end
 

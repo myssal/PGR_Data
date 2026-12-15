@@ -193,6 +193,9 @@ function XUiTask:InitTabByCfg(cfg, isParent, subIndex, curFirstTabCount)
         uiButton.SubGroupIndex = curFirstTabCount
     end
     uiButton:SetName(cfg.TagName)
+    if not string.IsNilOrEmpty(cfg.Icon) then
+        uiButton:SetSprite(cfg.Icon)
+    end
 
     self._TabGridDict[cfg.Id] = uiButton
     go.name = cfg.Id
@@ -501,6 +504,17 @@ function XUiTask:GetAutoKey(uiNode, eventName)
         return
     end
     return eventName .. uiNode:GetHashCode()
+end
+
+-- 7.0任务迭代，部分任务不需要显示任务底图了
+function XUiTask:HideTaskItemType(grid)
+    grid.RImgTaskType.gameObject:SetActiveEx(false)
+end
+
+-- 7.0任务迭代，部分任务不需要显示任务底图和标题了
+function XUiTask:HideTaskItemTypeAndName(grid)
+    self:HideTaskItemType(grid)
+    grid.TxtTaskName.gameObject:SetActiveEx(false)
 end
 
 function XUiTask:OnBtnMoneyRewardClick()

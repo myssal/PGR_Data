@@ -404,36 +404,34 @@ function XUiBigWorldDIY:_InitUi()
 end
 
 function XUiBigWorldDIY:OnOutfitTabChanged(tabIndex)
-    if self.currentOutfitTab ~= tabIndex then
-        if self._Control:CheckNeedSyncInfo() then
-            self._Control:OpenConfirmDiscardChangesPopup(nil, function(isSaveSuccess, isCancel)
-                self:_OnOutfitTabSwitch(tabIndex, isSaveSuccess, isCancel)
-            end)
-        else
-            self:_OnOutfitTabSwitch(tabIndex, true, false)
-        end
+    if self.currentOutfitTab == tabIndex then
+        return
+    end
 
+    if self._Control:CheckNeedSyncInfo() then
+        self._Control:OpenConfirmDiscardChangesPopup(nil, function(_, isCancel)
+            self:_OnOutfitTabSwitch(tabIndex, isCancel)
+        end)
+    else
+        self:_OnOutfitTabSwitch(tabIndex, false)
     end
 end
 
--- AskSaveAndFinishCallBack 结束后的分支：处理搭配页签切换结果。
--- @param tabIndex number 玩家意图切换到的搭配页签下标
--- @param _ 占位：保存是否成功，与 Control 回调签名对齐，当前逻辑未使用
--- @param isCancel boolean 用户是否取消；为 true 时仅恢复页签 UI，不改动搭配数据
-function XUiBigWorldDIY:_OnOutfitTabSwitch(tabIndex, _, isCancel)
+---确认放弃未保存修改后继续切换目标页签，取消时恢复原页签。
+---@param tabIndex number 玩家意图切换到的搭配页签下标
+---@param isCancel boolean 是否取消切换
+function XUiBigWorldDIY:_OnOutfitTabSwitch(tabIndex, isCancel)
     if isCancel then
-        -- 取消切换，恢复原来的页签
-        self.PanelOutfitTab:SelectIndex(self.currentOutfitTab)
-    else
-        -- 真正执行页签切换逻辑，并更新当前记录的搭配页签
-        self:_HandleOutfitTabChanged(tabIndex)
-        self.currentOutfitTab = tabIndex
-        -- 在切换完成后，再次执行保存逻辑，确保最新的搭配信息已落盘
-        self._Control:SaveFashionInfo(function()
-            -- 提示玩家：搭配切换成功
-            XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("OutfitSwitchedSuccessfully"))
-        end)
+        self.PanelOutfitTab:SelectIndex(self.currentOutfitTab, false)
+        return
     end
+
+    self.currentOutfitTab = tabIndex
+    self.PanelOutfitTab:SelectIndex(tabIndex, false)
+    self:_HandleOutfitTabChanged(tabIndex)
+    self._Control:SaveFashionInfo(function()
+        XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("OutfitSwitchedSuccessfully"))
+    end)
 end
 
 function XUiBigWorldDIY:_HandleOutfitTabChanged(tabIndex)

@@ -48,21 +48,9 @@ function XSkillBase:InitSkillTemplate()
     Template.CustomActionList = XTool.CsList2LuaTable(template.CustomActionList);
     Template.CustomParamList = XTool.CsList2LuaTable(template.CustomParamList);
     Template.SearchConfigId = template.SearchConfigId
+    Template.IsotropicSearchConfigId = template.IsotropicSearchConfigId
     self.Template = Template
     return self.Template
-end
-
----@desc Update基函数
----@param dt number @ delta time
-function XSkillBase:Update(dt)
-    Base.Update(self, dt)
-    self:CheckInputCacheValid()
-    if self:CheckInputCacheAndTryCastAction() then
-        self.MainInputCache = nil
-    end
-    if not (self.MainInputCache == nil) then
-        self.MainInputCache.OperateTime = self.MainInputCache.OperateTime + dt
-    end
 end
 
 ---@desc 输入启用时
@@ -92,6 +80,7 @@ end
 ---
 ---}
 function XSkillBase:OnInputEvent(eventArgs)
+    if not self:CanRunPlayerInput() then return end
     --缓存输入
     local inputCache = XSkillInputParam.InitInputEvent(eventArgs)
     --输入类型:按键按下
@@ -263,8 +252,10 @@ end
 
 ---@desc 检查释放动作的条件
 ---@param actionId number 动作ID
+---@param timingId number 打断时机；不传时为0
+---@param searchTargetId number 明确指定检查目标；不传时沿用原动作条件
 ---@return boolean 是否通过
-function XSkillBase:CheckCastCondition(actionId, timingId)
+function XSkillBase:CheckCastCondition(actionId, timingId, searchTargetId)
     --默认TimingId为0
     timingId = timingId or 0
 
@@ -275,7 +266,7 @@ function XSkillBase:CheckCastCondition(actionId, timingId)
     end
 
     --判断动作条件
-    if not self._proxy:CheckNpcActionCondition(self._uuid, actionId) then
+    if not self._proxy:CheckNpcActionCondition(self._uuid, actionId, searchTargetId or 0) then
         --XLog.Error("动作条件不通过")
         return false
     end
@@ -300,20 +291,31 @@ function XSkillBase:CheckCastCondition(actionId, timingId)
     return true
 end
 
-function XSkillBase:SearchTarget(actionId, startTime, endTime)
+function XSkillBase:SearchTarget()
     local locktargettype = self._proxy:GetCurLockTargetType()
     local LauncherId = self._uuid
-    local curTarId = self._proxy:GetLockTarget()
+    local curTarId, curTarNpcId = self._proxy:GetLockTarget()
 
     if locktargettype ~= ELockTargetType.SoftLock and locktargettype ~= ELockTargetType.None then return curTarId end
 
-    local searchConfigId = self.Template.SearchConfigId
-    self._proxy:SwitchSearchMode(LauncherId, searchConfigId)
-    local searchId = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy)
+    -- 当且仅当无锁或软锁下, 才执行下面的索敌刷新逻辑
 
-    if searchId == curTarId then return curTarId end
+    local HasDirInput = self._proxy:GetMoveNormalizedDist() > 1e-10
+    local searchConfigId
+    if HasDirInput then searchConfigId = self.Template.SearchConfigId else searchConfigId = self.Template.IsotropicSearchConfigId end
+    local searchId = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy, searchConfigId, 2)
 
-    if searchId == 0 then return 0 end
+    if searchId == curTarId then
+        self:TrySetFocus(curTarNpcId)
+        return curTarId
+    end
+
+    -- 软锁模式下索敌刷新后得到的新结果是无目标, 解除当前软锁目标
+    if searchId == 0 then 
+        self._proxy:CancelSoftLockTarget(self._uuid)
+        self:TryRemoveFocus()
+        return 0 
+    end
     --[[local locktargettype = self._proxy:GetCurLockTargetType()]]
     --[[            if locktargettype == ELockTargetType.HardLock then
                     ]]--[[self._proxy:SetAllPlayerForceLockToPart(self._uuid, searchId)]]--[[
@@ -322,10 +324,23 @@ function XSkillBase:SearchTarget(actionId, startTime, endTime)
             end]]
 
     self._proxy:SetSoftLock(self._uuid, searchId) --直接使用新索敌获得目标设置为软锁目标，新索敌获得的id不可读，为组合生成内容
+    
 
     local targetId, npcId = self._proxy:GetLockTarget()     --转换新索敌目标为搜索目标id，npcuuid
-    self._proxy:SetNpcFocusTarget(LauncherId, npcId) --镜头锁定
+    self:TrySetFocus(npcId)
     return searchId
+end
+
+-- 镜头锁定目标
+function XSkillBase:TrySetFocus(targetNpcId)
+    if self._proxy:IsCameraControlInFreeDragMode() then return end
+    self._proxy:SetNpcFocusTarget(self._uuid, targetNpcId) --镜头锁定
+end
+
+-- 取消镜头锁定
+function XSkillBase:TryRemoveFocus()
+    if self._proxy:IsCameraControlInFreeDragMode() then return end
+    self._proxy:RemoveNpcFocusTarget(self._uuid)
 end
 
 ---@desc 刷新索敌并对索敌目标(敌人)释放技能，若无索敌目标，则对Npc面前10米处释放
@@ -346,7 +361,7 @@ end
 ---@desc 对已有目标释放技能,若无目标,则对Npc面前10米处释放
 function XSkillBase:CastActionToOldTarget(actionId, startTime, endTime)
     local LauncherId = self._uuid
-    local curTarId = self._proxy:GetLockTarget(LauncherId)
+    local curTarId = self._proxy:GetLockTarget()
 
     local actionTemplate = self._proxy:GetSkillActionTemplate(actionId)
     startTime = startTime or (actionTemplate and actionTemplate.StartTime)
@@ -364,12 +379,21 @@ function XSkillBase:CastActionToFront(actionId, startTime, endTime)
     local actionTemplate = self._proxy:GetSkillActionTemplate(actionId)
     startTime = startTime or (actionTemplate and actionTemplate.StartTime)
     endTime = endTime or (actionTemplate and actionTemplate.EndTime)
+    
+    local hasInput, inputDir = self._proxy:TryGetQueryStickAxis()
+    
+    -- 左摇杆没有输入时, 向角色当前面朝向释放
+    if not hasInput then
+        return self._proxy:CastSkillActionNotCheck(self._uuid, actionId,startTime, endTime)         
+    end
 
-
+    -- 左摇杆有输入时, 向左摇杆方向释放
+    local dist = actionTemplate.DistNoTarget
     local pos = self._proxy:GetNpcPosition(self._uuid)
-    local facing = self._proxy:GetNpcRotation(self._uuid)
-    local tarPos = pos + facing * 10
-    return self._proxy:CastSkillActionToPositionNotCheck(self._uuid, actionId, tarPos, startTime, endTime)
+    pos.x = pos.x + dist * inputDir.x;
+    pos.z = pos.z + dist * inputDir.y;
+
+    return self._proxy:CastSkillActionToPositionNotCheck(self._uuid, actionId, pos, startTime, endTime)
 end
 
 ---@desc 检查输入是否通过

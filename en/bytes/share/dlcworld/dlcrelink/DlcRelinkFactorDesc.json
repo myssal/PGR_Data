@@ -1,17 +1,17 @@
 [
     {
-        "Id": 11000,
+        "Id": 10001,
         "AttributeName": "Life",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "HP",
         "Desc": "Increases Base HP",
-        "MaxLevel": 13,
-        "Order": 102
+        "MaxLevel": 60,
+        "Order": 1
     },
     {
-        "Id": 12001,
+        "Id": 10002,
         "AttributeName": "Life",
         "AttributeType": 4,
         "LevelOverlyingType": 1,
@@ -19,34 +19,34 @@
         "Name": "HP Buff",
         "Desc": "HP Bonus",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 103
+        "MaxLevel": 60,
+        "Order": 2
     },
     {
-        "Id": 11001,
+        "Id": 10003,
         "AttributeName": "Attack",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
-        "Name": "Attack",
+        "Name": "ATK",
         "Desc": "Increases Base ATK",
-        "MaxLevel": 39,
-        "Order": 101
+        "MaxLevel": 60,
+        "Order": 3
     },
     {
-        "Id": 11005,
+        "Id": 10004,
         "AttributeName": "CritP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
-        "Name": "Critical",
+        "Name": "CRIT",
         "Desc": "CRIT chance when dealing damage",
         "IsPercent": 1,
-        "MaxLevel": 24,
-        "Order": 105
+        "MaxLevel": 60,
+        "Order": 4
     },
     {
-        "Id": 11007,
+        "Id": 10005,
         "AttributeName": "CritDmgRateP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -54,11 +54,11 @@
         "Name": "CRIT DMG",
         "Desc": "CRIT DMG multiplier when dealing damage",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 106
+        "MaxLevel": 45,
+        "Order": 5
     },
     {
-        "Id": 11010,
+        "Id": 10006,
         "AttributeName": "ShieldAmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -66,23 +66,23 @@
         "Name": "Shield Bonus",
         "Desc": "Shield Bonus",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 108
+        "MaxLevel": 45,
+        "Order": 6
     },
     {
-        "Id": 11014,
-        "AttributeName": "Attack1AmpP",
+        "Id": 10007,
+        "AttributeName": "Attack2AmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
-        "Name": "DMG Bonus Buff",
+        "Name": "DMG Bonus",
         "Desc": "DMG Bonus",
         "IsPercent": 1,
-        "MaxLevel": 26,
-        "Order": 110
+        "MaxLevel": 60,
+        "Order": 7
     },
     {
-        "Id": 11029,
+        "Id": 10008,
         "AttributeName": "SignalSkillDmgAmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -90,11 +90,11 @@
         "Name": "Skill DMG Increase",
         "Desc": "Regular Skill DMG Bonus",
         "IsPercent": 1,
-        "MaxLevel": 26,
-        "Order": 112
+        "MaxLevel": 45,
+        "Order": 8
     },
     {
-        "Id": 11030,
+        "Id": 10009,
         "AttributeName": "CoreSkillDmgAmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -102,11 +102,11 @@
         "Name": "Core DMG Bonus",
         "Desc": "Core Skill DMG Bonus",
         "IsPercent": 1,
-        "MaxLevel": 26,
-        "Order": 113
+        "MaxLevel": 45,
+        "Order": 9
     },
     {
-        "Id": 11031,
+        "Id": 10010,
         "AttributeName": "NormalAtkDmgAmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -114,11 +114,11 @@
         "Name": "Basic Attack DMG Increase",
         "Desc": "Basic Attack DMG Bonus",
         "IsPercent": 1,
-        "MaxLevel": 26,
-        "Order": 111
+        "MaxLevel": 45,
+        "Order": 10
     },
     {
-        "Id": 11032,
+        "Id": 10011,
         "AttributeName": "ExSkillDmgAmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -126,11 +126,11 @@
         "Name": "Signature DMG Increase",
         "Desc": "Signature Move DMG Bonus",
         "IsPercent": 1,
-        "MaxLevel": 26,
-        "Order": 114
+        "MaxLevel": 45,
+        "Order": 11
     },
     {
-        "Id": 11067,
+        "Id": 10012,
         "AttributeName": "DmgReduction",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -138,23 +138,11 @@
         "Name": "DMG Reduction",
         "Desc": "Reduces DMG taken",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 104
+        "MaxLevel": 30,
+        "Order": 12
     },
     {
-        "Id": 11072,
-        "AttributeName": "Attack3AmpP",
-        "AttributeType": 1,
-        "LevelOverlyingType": 1,
-        "DetailShowType": 1,
-        "Name": "ATK Up",
-        "Desc": "Increases DMG dealt.",
-        "IsPercent": 1,
-        "MaxLevel": 26,
-        "Order": 115
-    },
-    {
-        "Id": 11077,
+        "Id": 10014,
         "AttributeName": "DmgLimitP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -162,11 +150,11 @@
         "Name": "Max DMG",
         "Desc": "Increases character's max DMG.",
         "IsPercent": 1,
-        "MaxLevel": 39,
-        "Order": 107
+        "MaxLevel": 75,
+        "Order": 14
     },
     {
-        "Id": 11083,
+        "Id": 10015,
         "AttributeName": "HealAmpP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -174,22 +162,23 @@
         "Name": "Healing Efficiency Buff",
         "Desc": "Healing Boost",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 109
+        "MaxLevel": 30,
+        "Order": 15
     },
     {
-        "Id": 11084,
-        "AttributeName": "BreakDmg",
+        "Id": 10016,
+        "AttributeName": "BreakDmgP",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Imbalance Buff",
         "Desc": "Increases balance damage against bosses",
-        "MaxLevel": 13,
-        "Order": 116
+        "IsPercent": 1,
+        "MaxLevel": 30,
+        "Order": 16
     },
     {
-        "Id": 11096,
+        "Id": 10017,
         "AttributeName": "CauseDamageThreatCoe",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -197,11 +186,11 @@
         "Name": "Aggro Focus",
         "Desc": "<color=#ffdd93>Increases</color> <color=#ffdd93>Aggro Multiplier</color> when dealing DMG.",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 117
+        "MaxLevel": 30,
+        "Order": 17
     },
     {
-        "Id": 13096,
+        "Id": 10018,
         "AttributeName": "CauseDamageThreatCoe",
         "AttributeType": 1,
         "LevelOverlyingType": 1,
@@ -209,357 +198,193 @@
         "Name": "Aggro Concealment",
         "Desc": "<color=#ffdd93>Decreases</color> <color=#ffdd93>Aggro Multiplier</color> when dealing DMG.",
         "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 118
+        "MaxLevel": 30,
+        "Order": 18
     },
     {
-        "Id": 21001,
+        "Id": 10019,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Starting Energy",
         "Desc": "Gains <color=#ffdd93>Signature Energy</color> upon entering battle.",
-        "MaxLevel": 13,
-        "Order": 1001
+        "MaxLevel": 30,
+        "Order": 19
     },
     {
-        "Id": 21006,
-        "AttributeType": 1,
-        "LevelOverlyingType": 1,
-        "DetailShowType": 1,
-        "Name": "Follow-Up Skill DMG Increase",
-        "Desc": "Follow-Up Skill DMG Bonus",
-        "MaxLevel": 26,
-        "Order": 1006
-    },
-    {
-        "Id": 21007,
-        "AttributeName": "RelinkChainSkillAmpP",
-        "AttributeType": 1,
-        "LevelOverlyingType": 1,
-        "DetailShowType": 1,
-        "Name": "Chain DMG Increase",
-        "Desc": "Hyperlink Co-Strike DMG Bonus",
-        "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 1007
-    },
-    {
-        "Id": 21008,
+        "Id": 10020,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Bloodburn Bonus",
-        "Desc": "Lower <color=#ffdd93>remaining HP</color> grants a greater <color=#ffdd93>total DMG Bonus</color>.",
-        "MaxLevel": 13,
-        "Order": 1008
+        "Desc": "<color=#ffdd93>DMG Bonus</color> increases while <color=#ffdd93>remaining HP</color> is below 40%.",
+        "MaxLevel": 45,
+        "Order": 20
     },
     {
-        "Id": 21009,
+        "Id": 10021,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Healing Assault",
-        "Desc": "<color=#ffdd93>Extra DMG Bonus</color> increases for 20s after <color=#ffdd93>healing</color> other players.",
-        "MaxLevel": 13,
-        "Order": 1009
+        "Desc": "<color=#ffdd93>DMG Bonus</color> increases for 20s after <color=#ffdd93>healing</color> other players.",
+        "MaxLevel": 45,
+        "Order": 21
     },
     {
-        "Id": 21010,
+        "Id": 10022,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Shield Slam Boost",
-        "Desc": "Increases <color=#ffdd93>Extra DMG Bonus</color> while <color=#ffdd93>shielded</color> and for 3 seconds after <color=#ffdd93>the shield disappears</color>.",
-        "MaxLevel": 13,
-        "Order": 1010
+        "Desc": "Increases <color=#ffdd93>DMG Bonus</color> while <color=#ffdd93>shielded</color> and for 3 seconds after <color=#ffdd93>the shield disappears</color>.",
+        "MaxLevel": 45,
+        "Order": 22
     },
     {
-        "Id": 21011,
+        "Id": 10023,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Support DMG Reduction",
         "Desc": "<color=#ffdd93>DMG Reduction</color> increases while <color=#ffdd93>reviving other players</color>.",
-        "MaxLevel": 13,
-        "Order": 1011
+        "MaxLevel": 30,
+        "Order": 23
     },
     {
-        "Id": 21012,
-        "AttributeName": "CritDmgRateP",
-        "AttributeType": 1,
-        "LevelOverlyingType": 1,
-        "DetailShowType": 1,
-        "Name": "CRIT DMG Buff",
-        "Desc": "When ATK Amplification ≥50%, <color=#ffdd93>CRIT DMG</color> increases.",
-        "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 1012,
-        "Condition": [
-            866475
-        ]
-    },
-    {
-        "Id": 21013,
-        "AttributeName": "CritDmgRateP",
-        "AttributeType": 1,
-        "LevelOverlyingType": 1,
-        "DetailShowType": 1,
-        "Name": "Absolute Advantage",
-        "Desc": "When HP ≥16000, <color=#ffdd93>CRIT DMG</color> increases.",
-        "IsPercent": 1,
-        "MaxLevel": 13,
-        "Order": 1013,
-        "Condition": [
-            866476
-        ]
-    },
-    {
-        "Id": 21014,
+        "Id": 10026,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Wrath Strike",
         "Desc": "Deals more <color=#ffdd93>Extra DMG</color> against enemies in <color=#ffdd93>Wrath</color> state.",
-        "MaxLevel": 26,
-        "Order": 1014
+        "MaxLevel": 30,
+        "Order": 26
     },
     {
-        "Id": 21015,
-        "AttributeType": 1,
-        "LevelOverlyingType": 1,
-        "DetailShowType": 1,
-        "Name": "Imbalance Specialist",
-        "Desc": "Deals more <color=#ffdd93>Extra DMG</color> against enemies in <color=#ffdd93>Imbalanced</color> state.",
-        "MaxLevel": 26,
-        "Order": 1015
-    },
-    {
-        "Id": 21016,
+        "Id": 10027,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Miraculous Survival",
         "Desc": "Triggers <color=#ffdd93>Auto Revival</color> when dying. Can trigger again after <color=#ffdd93>cooldown</color> ends.",
-        "MaxLevel": 16,
-        "Order": 1016
+        "MaxLevel": 30,
+        "Order": 27
     },
     {
-        "Id": 21017,
+        "Id": 10028,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Bloodburn Assault",
-        "Desc": "Increases <color=#ffdd93>ATK Amplification</color> but reduces Max HP by 20%.",
-        "MaxLevel": 13,
-        "Order": 1017
+        "Desc": "Increases <color=#ffdd93>DMG Bonus</color> but reduces max HP by 30%.",
+        "MaxLevel": 30,
+        "Order": 28
     },
     {
-        "Id": 21018,
+        "Id": 10029,
         "AttributeType": 1,
         "LevelOverlyingType": 1,
         "DetailShowType": 1,
         "Name": "Victory Pursuit",
-        "Desc": "Higher <color=#ffdd93>remaining HP</color> grants a greater <color=#ffdd93>total DMG Bonus</color>.",
-        "MaxLevel": 13,
-        "Order": 1018
+        "Desc": "<color=#ffdd93>DMG Bonus</color> increases while <color=#ffdd93>remaining HP</color> is above 80%.",
+        "MaxLevel": 45,
+        "Order": 29
     },
     {
-        "Id": 31001,
+        "Id": 10030,
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Thunder Brand",
-        "Desc": "[Crimson Weave]'s [Wildfire Slash], [Shadow Strike], and [Thunderous Bash] all gain a <color=#ffdd93>DMG bonus</color>. [Lucia: Crimson Weave]'s attacks have a chance to leave [Wounds] on enemies. Up to 5 [Wounds] can exist. When [Wildfire Slash] deals DMG, detonates all [Wounds] to call down <color=#ffdd93>lightning strikes that deal Extra DMG</color>.",
-        "MaxLevel": 2,
-        "Order": 1,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR5Luxiya1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Emergency Handling",
+        "Desc": "<color=#ffdd93>Survives a lethal hit</color>. Can trigger again after the <color=#ffdd93>cooldown</color> ends.",
+        "MaxLevel": 30,
+        "Order": 30
     },
     {
-        "Id": 31002,
+        "Id": 10031,
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Ashen Memory",
-        "Desc": "[Crimson Weave]'s [swordwaves] and [Swordwave Attack] gain a <color=#ffdd93>DMG bonus</color>. When casting [Swordwave Attack], heals for 0.5% Max HP. When attacking targets with [Swordbreak Marks], deals additional Swordbreak DMG without consuming [Swordbreak Mark stacks]. This effect can trigger once every 0.5s.",
-        "MaxLevel": 2,
-        "Order": 2,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR5Luxiya1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Reinforced Armor",
+        "Desc": "Taking DMG temporarily <color=#ffdd93>increases Tenacity</color>.",
+        "MaxLevel": 15,
+        "Order": 31
     },
     {
-        "Id": 31003,
+        "Id": 10032,
+        "AttributeName": "CooldownReduction",
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Chain Blaze",
-        "Desc": "When casting [Whirling Thrash], [Crimson Weave] gains interruption resistance. When [Whirling Thrash] deals DMG, gains a <color=#ffdd93>DMG bonus</color> and increases the <color=#ffdd93>max DMG</color>.",
-        "MaxLevel": 1,
-        "Order": 7,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR5Luxiya1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Cooldown Reduction",
+        "Desc": "Reduces skill cooldowns.",
+        "MaxLevel": 30,
+        "Order": 32
     },
     {
-        "Id": 31004,
+        "Id": 10033,
+        "AttributeName": "PartDestructionAmpP",
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Void Sheath",
-        "Desc": "When [Crimson Weave] casts [Iaido Slash β] while holding a movement button, triggers [Dash Iaido] and returns to the original casting position. When [Iaido Slash β] is cast, gains a <color=#ffdd93>DMG bonus</color>.",
-        "MaxLevel": 1,
-        "Order": 8,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR5Luxiya1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Weakpoint Break",
+        "Desc": "Increases Part Break Efficiency against enemies.",
+        "IsPercent": 1,
+        "MaxLevel": 30,
+        "Order": 33
     },
     {
-        "Id": 31005,
+        "Id": 10034,
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Void Silence",
-        "Desc": "When [Crimson Weave] casts [Splashing Thunder], <color=#ffdd93>DMG bonus</color> and <color=#ffdd93>Extra DMG Reduction</color> gained are enhanced.",
-        "MaxLevel": 1,
-        "Order": 9,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR5Luxiya1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Domain Resonance",
+        "Desc": "Max DMG greatly increases when activating Hyperlink Protocol.",
+        "MaxLevel": 30,
+        "Order": 34
     },
     {
-        "Id": 31006,
+        "Id": 10035,
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Arc Scar",
-        "Desc": "When casting [Thunderous Bash], [Alpha: Crimson] Weave leaves fissures on the ground. <color=#ffdd93>Fissures</color> deal DMG to targets within range once per second for 8s.",
-        "MaxLevel": 1,
-        "Order": 10,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR5Luxiya1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Long Range",
+        "Desc": "Long-range DMG increases.",
+        "MaxLevel": 45,
+        "Order": 35
     },
     {
-        "Id": 31007,
+        "Id": 10036,
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Radiant Guard",
-        "Desc": "When [Startrail] performs a Block Counter, she gains increased <color=#ffdd93>Extra DMG Reduction</color>, and the Block Counter gains a <color=#ffdd93>DMG bonus</color>. When a Perfect Block is performed in [Sword & Shield] State and [Starcore Value] is full, press and hold Basic Attack to cast [Meteoric Doom].",
-        "MaxLevel": 2,
-        "Order": 3,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR6Yongyechao1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Close Quarters",
+        "Desc": "Close quarter DMG increases.",
+        "MaxLevel": 45,
+        "Order": 36
     },
     {
-        "Id": 31008,
+        "Id": 10037,
+        "AttributeName": "DodgeEnergyRegen",
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Stellar Focus",
-        "Desc": "While in [Shield & Axe State], [Startrail] gains interruption resistance, <color=#ffdd93>Extra DMG Reduction</color>, and an increased <color=#ffdd93>Imbalance buff</color>. When enemies are Imbalanced, gains a <color=#ffdd93>DMG bonus</color> for 15s. If in <color=#ffdd93>[Mad Dissection] Form</color>, extends the duration of the bonus to 60s.",
-        "MaxLevel": 2,
-        "Order": 4,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR6Yongyechao1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Dodge Recharge",
+        "Desc": "Dodge Energy recovers faster.",
+        "MaxLevel": 30,
+        "Order": 37
     },
     {
-        "Id": 31009,
+        "Id": 10038,
+        "AttributeName": "ExSkillPointRecoveryP",
         "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Jet Boost",
-        "Desc": "When [Startrail] casts [Comet Burst], increases [Comet Burst]'s movement distance, and activates Block detection during the cast. Can be cast using the joystick.",
-        "MaxLevel": 1,
-        "Order": 11,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR6Yongyechao1.png"
-    },
-    {
-        "Id": 31010,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Cosmic Edge",
-        "Desc": "For 10s after [Startrail] casts [Aetherstrike] or [Prismatic Thrust], increases the efficiency of gaining [Starcore Value], [Infinitas Value], and [Sharpness Value], and gains <color=#ffdd93>DMG Bonus</color>. Reduces the <color=#ffdd93>cooldown</color> of [Aetherstrike] and [Prismatic Thrust]. While casting either skill, gains interruption resistance and <color=#ffdd93>Extra DMG Reduction</color>.",
-        "MaxLevel": 1,
-        "Order": 12,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR6Yongyechao1.png"
-    },
-    {
-        "Id": 31011,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Guided Focus",
-        "Desc": "After [Startrail] casts [Splashing Thunder], <color=#ffdd93>Aggro Focus</color> increases whenever she deals DMG. For a period of time, attacking taunted enemies deals <color=#ffdd93>one additional instance of DMG</color>. This effect can trigger at most once per second.",
-        "MaxLevel": 1,
-        "Order": 13,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR6Yongyechao1.png"
-    },
-    {
-        "Id": 31012,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Unfurled Stars",
-        "Desc": "When [Startrail] performs the 3rd hit of [Wandering Starburst] while in [Sword & Shield] state, tap [Thunderflare Storm] to gain an Enhanced Combo Strike and a large amount of [Sharpness Value].",
-        "MaxLevel": 1,
-        "Order": 14,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR6Yongyechao1.png"
-    },
-    {
-        "Id": 31013,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Sacred Hymn",
-        "Desc": "At max [Chant Stacks], [Empyrea] enhances the next [Nighttime Prayer] and [Azure Firmament]. Enhanced [Nighttime Prayer] and [Azure Firmament] will heal other players while <color=#ffdd93>additionally restoring HP to all players</color>.",
-        "MaxLevel": 2,
-        "Order": 5,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu1.png"
-    },
-    {
-        "Id": 31014,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Divine Decree",
-        "Desc": "When [Empyrea]'s [Radiant Judgment II] strikes an enemy with its final hit, creates an additional <color=#ffdd93>explosion</color> and gains 2 [Chant Stacks].",
-        "MaxLevel": 2,
-        "Order": 6,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu1.png"
-    },
-    {
-        "Id": 31015,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Final Verdict",
-        "Desc": "After casting [Crimson Crown], [Empyrea] enters [Empyreal Form].",
-        "MaxLevel": 1,
-        "Order": 15,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu1.png"
-    },
-    {
-        "Id": 31016,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Sacred Dawn",
-        "Desc": "After casting [Empyreal Oath], [Empyrea] gains a <color=#ffdd93>healing buff</color> for 20s and casts [Nighttime Prayer] once.",
-        "MaxLevel": 1,
-        "Order": 16,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu1.png"
-    },
-    {
-        "Id": 31017,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Absolution Turn",
-        "Desc": "When a boss in [Wrath Form] casts high-threat skills, immediately refreshes [Azure Firmament] and gains 12 [Chant Stacks].",
-        "MaxLevel": 1,
-        "Order": 17,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu1.png"
-    },
-    {
-        "Id": 31018,
-        "AttributeType": 1,
-        "LevelOverlyingType": 2,
-        "DetailShowType": 3,
-        "Name": "Devout Chant",
-        "Desc": "When [Empyrea] enters [Empyreal Form], reduces cooldown by 33% for [Nighttime Prayer], [Azure Firmament], and [Crimson Crown].",
-        "MaxLevel": 1,
-        "Order": 18,
-        "CharacterIcon": "Assets/Product/Texture/Image/RoleCharacter/RoleHeadR4Lifu1.png"
+        "LevelOverlyingType": 1,
+        "DetailShowType": 1,
+        "Name": "Signature Charge",
+        "Desc": "Signature Energy acquisition efficiency increases.",
+        "IsPercent": 1,
+        "MaxLevel": 45,
+        "Order": 38
     }
 ]

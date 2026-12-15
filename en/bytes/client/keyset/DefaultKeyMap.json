@@ -1818,8 +1818,8 @@
     {
         "Id": 11018,
         "OperationKey": 13,
-        "XboxKeyCode": "JoystickButton0",
-        "PsKeyCode": "JoystickButton1",
+        "XboxKeyCode": "JoystickButton2",
+        "PsKeyCode": "JoystickButton0",
         "KeyboardKeyCode": "F",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1853,6 +1853,7 @@
         "OperationKey": 68,
         "XboxKeyCode": "JoystickButton5",
         "PsKeyCode": "JoystickButton5",
+        "KeyboardKeyCode": "A",
         "InputMapId": 11,
         "KeyCodeType": 2,
         "OperationType": 7,
@@ -1863,6 +1864,7 @@
         "OperationKey": 70,
         "XboxKeyCode": "JoystickButton3",
         "PsKeyCode": "JoystickButton3",
+        "KeyboardKeyCode": "S",
         "InputMapId": 11,
         "KeyCodeType": 2,
         "OperationType": 7,
@@ -1934,6 +1936,8 @@
     {
         "Id": 11029,
         "OperationKey": 81,
+        "XboxKeyCode": "Axis3M&Axis7P",
+        "PsKeyCode": "JoystickButton6&Axis8P",
         "KeyboardKeyCode": "Alpha1",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1943,6 +1947,8 @@
     {
         "Id": 11030,
         "OperationKey": 82,
+        "XboxKeyCode": "Axis3M&Axis6P",
+        "PsKeyCode": "JoystickButton6&Axis7P",
         "KeyboardKeyCode": "Alpha2",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1952,6 +1958,8 @@
     {
         "Id": 11031,
         "OperationKey": 83,
+        "XboxKeyCode": "Axis3M&Axis7M",
+        "PsKeyCode": "JoystickButton6&Axis8M",
         "KeyboardKeyCode": "Alpha3",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1961,6 +1969,8 @@
     {
         "Id": 11032,
         "OperationKey": 84,
+        "XboxKeyCode": "Axis3M&Axis6M",
+        "PsKeyCode": "JoystickButton6&Axis7M",
         "KeyboardKeyCode": "Alpha4",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1970,6 +1980,8 @@
     {
         "Id": 11033,
         "OperationKey": 85,
+        "XboxKeyCode": "Axis3P&Axis7P",
+        "PsKeyCode": "JoystickButton7&Axis8P",
         "KeyboardKeyCode": "Alpha5",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1979,6 +1991,8 @@
     {
         "Id": 11034,
         "OperationKey": 86,
+        "XboxKeyCode": "Axis3P&Axis6P",
+        "PsKeyCode": "JoystickButton7&Axis7P",
         "KeyboardKeyCode": "Alpha6",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1988,6 +2002,8 @@
     {
         "Id": 11035,
         "OperationKey": 87,
+        "XboxKeyCode": "Axis3P&Axis7M",
+        "PsKeyCode": "JoystickButton7&Axis8M",
         "KeyboardKeyCode": "Alpha7",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -1997,6 +2013,8 @@
     {
         "Id": 11036,
         "OperationKey": 88,
+        "XboxKeyCode": "Axis3P&Axis6M",
+        "PsKeyCode": "JoystickButton7&Axis7M",
         "KeyboardKeyCode": "Alpha8",
         "InputMapId": 11,
         "KeyCodeType": 2,
@@ -2028,6 +2046,20 @@
     {
         "Id": 11039,
         "OperationKey": 100,
+        "XboxKeyCode": "JoystickButton6&Axis6M",
+        "PsKeyCode": "JoystickButton8&Axis7M",
+        "KeyboardKeyCode": "V",
+        "InputMapId": 11,
+        "KeyCodeType": 2,
+        "OperationType": 7,
+        "InputMapSectionId": 112
+    },
+    {
+        "Id": 11040,
+        "OperationKey": 94,
+        "XboxKeyCode": "JoystickButton6&Axis6P",
+        "PsKeyCode": "JoystickButton8&Axis7P",
+        "KeyboardKeyCode": "N",
         "InputMapId": 11,
         "KeyCodeType": 2,
         "OperationType": 7,
@@ -2169,6 +2201,15 @@
         "KeyCodeType": 2,
         "OperationType": 7,
         "InputMapSectionId": 112
+    },
+    {
+        "Id": 11300,
+        "OperationKey": 102,
+        "KeyboardKeyCode": "Q",
+        "InputMapId": 11,
+        "KeyCodeType": 2,
+        "OperationType": 7,
+        "InputMapSectionId": 117
     },
     {
         "Id": 11501,
@@ -3796,7 +3837,59 @@
     {
         "Id": 16035,
         "OperationKey": 101,
-        "KeyboardKeyCode": "X",
+        "KeyboardKeyCode": "LeftBracket",
+        "InputMapId": 16,
+        "OperationType": 7
+    },
+    {
+        "Id": 16037,
+        "OperationKey": 113,
+        "XboxKeyCode": "JoystickButton6",
+        "PsKeyCode": "JoystickButton8",
+        "InputMapId": 16,
+        "OperationType": 7
+    },
+    {
+        "Id": 16038,
+        "OperationKey": 114,
+        "KeyboardKeyCode": "RightBracket",
+        "InputMapId": 16,
+        "OperationType": 7
+    },
+    {
+        "Id": 16036,
+        "OperationKey": 112,
+        "XboxKeyCode": "Axis6M",
+        "PsKeyCode": "Axis7M",
+        "KeyboardKeyCode": "O",
+        "InputMapId": 16,
+        "KeyCodeType": 2,
+        "OperationType": 7
+    },
+    {
+        "Id": 16039,
+        "OperationKey": 107,
+        "XboxKeyCode": "JoystickButton3",
+        "PsKeyCode": "JoystickButton3",
+        "KeyboardKeyCode": "Q",
+        "InputMapId": 16,
+        "OperationType": 7
+    },
+    {
+        "Id": 16040,
+        "OperationKey": 108,
+        "XboxKeyCode": "JoystickButton3",
+        "PsKeyCode": "JoystickButton3",
+        "KeyboardKeyCode": "Q",
+        "InputMapId": 16,
+        "OperationType": 7
+    },
+    {
+        "Id": 16041,
+        "OperationKey": 109,
+        "XboxKeyCode": "JoystickButton3",
+        "PsKeyCode": "JoystickButton3",
+        "KeyboardKeyCode": "Q",
         "InputMapId": 16,
         "OperationType": 7
     },

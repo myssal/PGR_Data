@@ -16,7 +16,7 @@ end
 function XUiFubenBossSingle:OnStart()
     local bossSingleData = self._Control:GetBossSingleData()
     local bossList = bossSingleData:GetBossSingleBossList()
-    
+
     self._IsShowMainPanel = true
     ---@type XUiPanelBossStage
     self._BossList = XUiPanelBossStage.New(self.PanelBossStgae, self, bossList)

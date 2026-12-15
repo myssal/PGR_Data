@@ -208,8 +208,8 @@ function XUiAreaWarMain:InitUi()
             Type = CameraType.Normal,
 
             Camera = {
-                root:FindTransform("UiCamFarMain1"):GetComponent("CinemachineVirtualCamera"),
-                root:FindTransform("UiCamNearMain1"):GetComponent("CinemachineVirtualCamera")
+                root:FindTransform("UiCamFarMain1"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+                root:FindTransform("UiCamNearMain1"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
             }
 
         },
@@ -218,8 +218,8 @@ function XUiAreaWarMain:InitUi()
             Type = CameraType.Detail,
 
             Camera = {
-                root:FindTransform("UiCamFarMain2"):GetComponent("CinemachineVirtualCamera"),
-                root:FindTransform("UiCamNearMain2"):GetComponent("CinemachineVirtualCamera")
+                root:FindTransform("UiCamFarMain2"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera)),
+                root:FindTransform("UiCamNearMain2"):GetComponent(typeof(CS.Cinemachine.CinemachineVirtualCamera))
             }
         }
     }

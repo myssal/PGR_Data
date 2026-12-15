@@ -128,7 +128,18 @@ function XUiPanelMainLineExhibition:OnBtnBookmarkClick()
 end
 
 function XUiPanelMainLineExhibition:OnBtnCharacterStoryClick()
-    XMVCA.XPlotExhibition:OpenMain()
+    -- 先按当前书签目标章检查，再打开图鉴总览。
+    XMVCA.XMovie:RequestGetStageBookmark(function(bookmarkData)
+        if not self.IsEnable then return end
+
+        if bookmarkData then
+            local stageInfo = XMVCA.XMovie:GetBookmarkStageInfo(bookmarkData.StageId)
+            if stageInfo and not XMVCA.XSubPackage:CheckSubpackage(stageInfo.FunctionType, stageInfo.MainId) then
+                return
+            end
+        end
+        XMVCA.XPlotExhibition:OpenMain()
+    end)
 end
 
 function XUiPanelMainLineExhibition:OnBtnGoLastPassedChapter()

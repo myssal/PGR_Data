@@ -11,7 +11,12 @@ local XUiPanelStart = require("XUi/XUiMineSweeping/XUiPanelStart")
 local CSTextManagerGetText = CS.XTextManager.GetText
 local Disable = CS.UiButtonState.Disable
 local Normal = CS.UiButtonState.Normal
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
+
 function XUiMineSweepingMain:OnStart()
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
     self:SetButtonCallBack()
     self:Init()
 end
@@ -21,6 +26,9 @@ function XUiMineSweepingMain:OnDestroy()
 end
 
 function XUiMineSweepingMain:OnEnable()
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XDataCenter.MineSweepingManager.GetMineSweepingActivityId(), XEnumConst.PreHeatingTask.GameType.MineSweeping)
+    end
     self:CheckTime()
     self:CreatrTimer()
     self:CheckHitFaceHelp()

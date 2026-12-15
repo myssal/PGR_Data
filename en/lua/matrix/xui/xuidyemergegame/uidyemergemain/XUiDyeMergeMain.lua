@@ -24,6 +24,7 @@ function XUiDyeMergeMain:OnStart()
     self:InitRewardPreviewShow()
     self:InitChapterTabs()
     self:InitReddots()
+    XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.DyeMergeGame)
 end
 
 function XUiDyeMergeMain:OnEnable()
@@ -43,6 +44,10 @@ end
 
 function XUiDyeMergeMain:OnDisable()
     self._Control:RemoveEventListener(XMVCA.XDyeMergeGame.EventIds.EVENT_DYEMERGE_INNER_ACTIVITY_TIMER_UPDATE, self._OnActivityTimeTickEvent, self)
+end
+
+function XUiDyeMergeMain:OnDestroy()
+    XMVCA.XFunction:ExitFunction(XFunctionManager.FunctionName.DyeMergeGame)
 end
 
 --endregion
@@ -320,6 +325,8 @@ function XUiDyeMergeMain:_OnActivityTimeTickEvent(timeId)
     if self.TxtTime then
         self.TxtTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
     end
+
+    self:RefreshChapterUnlockShows()
 end
 
 --region 红点响应

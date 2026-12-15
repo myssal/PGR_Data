@@ -1,4 +1,6 @@
 local IncId = 0
+---@type Haru.Sqlite.Storage.PlayerPrefs
+HaruPlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
 XGlobalVar = {
     ScrollViewScrollDir = {
@@ -49,10 +51,10 @@ XGlobalVar = {
         BtnUiMainBtnMember          = 31, --主界面点击成员
         BtnUiMainBtnBag             = 32, --主界面点击仓库
         BtnUiMainBtnSocial          = 33, --主界面点击好友
-        BtnUiMainBtnWelfare         = 34, --主界面点击福利
+        -- BtnUiMainBtnWelfare      = 34, --已删除：7.0 起福利入口并入「活动集合」(BtnUiMainBtnActivityBrief=13)→活动中心，原 id 不再上报
         BtnUiMainBtnMentor          = 35, --主界面点击指导
         BtnUiMainBtnTeamRecommend   = 36, --主界面点击队伍养成推荐
-        BtnUiMainBtnKuJieQu         = 37, --主界面点击库街区
+        -- BtnUiMainBtnKuJieQu       = 37, --已废弃：库街区入口在终端二级菜单 GroupBtnLayout2，点击改由 200016 事件上报(id/title/jump_type/jump_addr)，原 id 不再上报
         BtnUiMainBtnCalendar        = 38, --主界面点击新周历
 
         DragAnimPanelRightMidSecond = 39, --主界面拖拽展开【宿舍、公会】

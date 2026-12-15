@@ -220,6 +220,46 @@ end
 function XGachaCanLiverAgency:CheckGachaIsSellOutRare(gachaId)
     return self._Model:CheckGachaIsSellOutRare(gachaId)
 end
+
+--- 指定可肝活动是否全部完成（服务端口径，见 Model:CheckActivityIsCloseById），供 Condition 10342 使用
+---@param canLiverId number 可肝Id（GachaCanLiver.tab）
+function XGachaCanLiverAgency:CheckCanLiverIsComplete(canLiverId)
+    return self._Model:CheckActivityIsCloseById(canLiverId)
+end
+--endregion
+
+--region 活动中心通用按钮 -- 口径对齐卡池任务界面/关闭页按钮，供 Entry 推 FuncBtnTask/FuncBtnShop 三态
+
+--- Control 只在界面上用到时按需取：直接引用会触发跨模块 control ref 检查（界面关掉后 control 已释放）
+---@return XGachaCanLiverControl
+function XGachaCanLiverAgency:_GetControl()
+    return XMVCA:_GetOrRegisterControl(ModuleId.XGachaCanLiver)
+end
+
+--- 当前活动的任务数据列表（常驻任务 + 限时任务，与 UiGachaCanLiverTask 列表同源）
+---@return table[]
+function XGachaCanLiverAgency:GetCurActivityTaskDataList()
+    return self:_GetControl():GetCurActivityTaskIds()
+end
+
+--- 剩余可领取的免费次数：<=0 即任务按钮不可点（与 UiGachaCanLiverTask:CheckAndRefreshFreeItemCanGet 同口径）
+---@return number
+function XGachaCanLiverAgency:GetLeftCanGetFreeItemCount()
+    return self:_GetControl():GetLeftCanGetFreeItemCount()
+end
+
+--- 当前活动的商店Id列表（ignoreClosed=true 时剔除已关闭的限时商店）
+---@param ignoreClosed boolean|nil
+---@return number[]
+function XGachaCanLiverAgency:GetCurActivityShopIds(ignoreClosed)
+    return self:_GetControl():GetCurActivityShopIds(ignoreClosed)
+end
+
+--- 当前活动的商店入口奖励预览Id（GachaCanLiverShow.ShopShowRewardId）
+---@return number|nil
+function XGachaCanLiverAgency:GetCurActivityShopShowRewardId()
+    return self:_GetControl():GetCurActivityShopShowRewardId()
+end
 --endregion
 
 --region ActivityData-Config -- 基于服务端数据的配置表读取逻辑
@@ -263,6 +303,9 @@ function XGachaCanLiverAgency:OnNotifyGachaCanLiverData(data)
             end
         end
     end
+
+    -- 可肝数据变化即活动中心完成态的变化点，按既有模块惯例广播活动数据事件
+    XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_INFO_UPDATE)
 end
 --endregion
 

@@ -24,6 +24,52 @@ end
 
 XHotReload.ReloadFunc = updateFunc
 
+-- 热重载完成后的可选监听：长生命周期对象（如打开的 UI）可注册，在相关文件重载后自行重建子内容，
+-- 不必关面板再开。按 (obj, 方法名) 登记、调用时从 obj 上实时取方法——Lua 热重载换了 class 表后仍然对得上。
+-- 挂在模块表上（而不是文件内 local）：重载 XHotReload.lua 时 updateTable 会合并到旧表，已注册的监听得以保留
+XHotReload._ReloadListeners = XHotReload._ReloadListeners or {}
+
+---@param obj any 回调首参（一般传 self）
+---@param methodName string 方法名，调用时按 obj[methodName] 解析
+function XHotReload.AddReloadListener(obj, methodName)
+    if not obj or not methodName then return end
+    for _, item in ipairs(XHotReload._ReloadListeners) do
+        if item.obj == obj and item.methodName == methodName then
+            return
+        end
+    end
+    XHotReload._ReloadListeners[#XHotReload._ReloadListeners + 1] = { obj = obj, methodName = methodName }
+end
+
+---@param obj any
+---@param methodName string
+function XHotReload.RemoveReloadListener(obj, methodName)
+    local listeners = XHotReload._ReloadListeners
+    for i = #listeners, 1, -1 do
+        local item = listeners[i]
+        if item.obj == obj and item.methodName == methodName then
+            table.remove(listeners, i)
+            return
+        end
+    end
+end
+
+---@param fileName string
+local function NotifyReloadListeners(fileName)
+    local listeners = XHotReload._ReloadListeners
+    -- 倒序遍历：回调里注销自己也不会跳过元素
+    for i = #listeners, 1, -1 do
+        local item = listeners[i]
+        local fn = item.obj and item.obj[item.methodName]
+        if fn then
+            local ok, err = pcall(fn, item.obj, fileName)
+            if not ok then
+                XLog.Error("[XHotReload] reload listener err: " .. tostring(err))
+            end
+        end
+    end
+end
+
 local updateTable
 function updateTable(newTable, oldTable)
     if "table" ~= type(oldTable) then return end
@@ -141,6 +187,7 @@ function XHotReload.Reload(fileName)
     end
     TryReplaceMVCA(fileName, oldModule, newModule)
     package.loaded[fileName] = oldModule
+    NotifyReloadListeners(fileName)
     XLog.Debug("kkkttt XHotReload.Reload suc, fileName is: ", fileName)
 end
 

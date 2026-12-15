@@ -182,9 +182,13 @@ function XUiCharacterQualitySystemV2P6:OnUpgradeCloseCb(nextQuality)
     -- 关闭大球展示
     self.ParentUi.PanelModel:SetPanelEffectBallBigActive(false)
     self.ParentUi.PanelModel:PlayAnimation("UpgradeDetailToQuality")
+    -- 先取角色Id:完成回调可能晚于界面状态变化,避免回调里再读实时角色
+    local characterId = self.ParentUi.CurCharacter.Id
     self.ParentUi.PanelModel:RefreshDynamicTable3DByEvoPerform(nextQuality, function ()
         self.IsEvoPerform = false
         CS.XUiManager.Instance:SetMask(false)
+        -- 演出结束后才点亮 3S+ 头像奖励的可领取态(演出期间在 XPanelQualityWholeV2P6:OnEnable 中被延迟)
+        self[PanelName.XPanelQualityWholeV2P6]:RefreshAvatarRewardAfterEvoPerform(characterId)
     end)
 end
 

@@ -224,12 +224,42 @@
     {
         "Id": 7,
         "ConstellationId": 3,
+        "CharacterId": 1441003,
         "CardType": 1,
         "DivineUnlockProcessType": 1,
         "SceneFollowPoint": "UiArea3/GridCard1",
         "UiLifeTreeCardLink": "DivineCard1",
-        "LinkPos": 1,
-        "Name": "Placeholder_卡厄斯神卡占位"
+        "UiLifeTreeCardGridPrefab": "Assets/Product/Ui/ComponentPrefab/UiLifeCard/GridDivineCardChaos.prefab",
+        "CardIcons": [
+            "Assets/Product/Texture/Image/UiLifeTree/UiLifeTreeCardV700.png"
+        ],
+        "Name": "Chaos",
+        "Descs": [
+            [
+                "Understanding"
+            ]
+        ],
+        "SkipIds1": [
+            20424,
+            20423
+        ],
+        "SkipDescs1": [
+            "Complete Main Story 45-1",
+            "Obtain Member - Chaos"
+        ],
+        "SkipIcons1": [
+            "Assets/Product/Texture/Image/UiFubenMainTabChapter/InstanceIconPic44.png",
+            "Assets/Product/Texture/Image/RoleCharacterBig/RoleCharacterBigR3ChaosNormal01.png"
+        ],
+        "UnlockSkipIds": [
+            20424
+        ],
+        "UnlockSkipDescs": [
+            "45 - Let There Be Tomorrow"
+        ],
+        "UnlockSkipIcons": [
+            "Assets/Product/Texture/Image/UiFubenMainTabChapter/InstanceIconPic44.png"
+        ]
     },
     {
         "Id": 8,

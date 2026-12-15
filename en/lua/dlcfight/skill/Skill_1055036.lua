@@ -32,7 +32,7 @@ function XSkill_1055036:CheckCastCondition(actionId)
         return false
     end
 
-    -- Step 3: all conditions passed.
+    -- 1055/1061终结技允许空中释放，实际贴地由Char_R5LivBase在动作开始前处理。
     return true
 end
 

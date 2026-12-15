@@ -404,7 +404,7 @@ local ReadWithContext = function(context, tableConfig, keyType, identifier, path
                             end
                         end
 
-                        if value then
+                        if value ~= nil then
                             local len = #elems[name]
                             rawset(elems[name], len + 1, value)
                         end
@@ -418,7 +418,7 @@ local ReadWithContext = function(context, tableConfig, keyType, identifier, path
                             end
                         end
 
-                        if value then
+                        if value ~= nil then
                             local key = keys[i2]
                             rawset(elems[name], key, value)
                         end

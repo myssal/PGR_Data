@@ -8,7 +8,6 @@ end
 
 function XUiRaceProjectChose:OnStart()
     self._ActivityConfig = self._Control:GetCurrentConfig()
-    self._MatchData = self._Control:GetMatchGuessData()
     ---@type XUiGridRaceMatchProject[]
     self._ProjectGrids = {}
 
@@ -55,7 +54,7 @@ function XUiRaceProjectChose:UpdateProject(matchState)
     
     local guessId = self._ActivityConfig.MatchGuess[1]
     local isGuessEnd = matchState == XEnumConst.Race.MatchState.GuessEnd
-    local isWaitOpen = self._MatchData:IsWaitOpen(guessId)
+    local isWaitOpen = self._Control:IsPredictWaitOpen(nil, guessId)
     
     if isGuessEnd and isWaitOpen then
         self.TxtTimeLeft.text = XUiHelper.GetText("RaceMatchTimePlaying")

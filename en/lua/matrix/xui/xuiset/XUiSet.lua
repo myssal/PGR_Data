@@ -38,8 +38,23 @@ local DisableInstructionStageType = {
     [XEnumConst.FuBen.StageType.FpsGame] = true,
     [XEnumConst.FuBen.StageType.FavorabilityStory] = true,
 }
+--当前是否为大好感DLC关卡
+local function IsFavorStoryFight()
+    if not XMVCA.XBigWorldGamePlay:IsInGame() then
+        return false
+    end
+
+    local levelId = XMVCA.XBigWorldGamePlay:GetCurrentLevelId()
+    return XMVCA.XFavorability:IsFavorStoryLevel(levelId)
+end
+
 --检查是否需要显示角色说明面板
 local function CheckInstructionEnable(stageType)
+    -- 大好感DLC关卡沿用原大好感设置，仅显示设置页签
+    if IsFavorStoryFight() then
+        return false
+    end
+
     if CS.XFightInterface.IsDLC then
         return false
     end
@@ -62,6 +77,11 @@ local function CheckInstructionEnable(stageType)
 end
 
 local function CheckGeneralSkillEnable()
+    -- 大好感DLC关卡无传统战斗EventIds，不显示通用技能页签
+    if IsFavorStoryFight() then
+        return false
+    end
+
     if CS.XFightInterface.IsDLC then
         return false
     end
@@ -92,7 +112,10 @@ function XUiSet:OnAwake()
 end
 
 -- 注意：海外配表参数位与国服对齐，新参数一律追加在签名末尾，禁止插入到已有参数位中间
-function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount)
+function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount, inputBinder)
+    -- 保存同一实例，供保存、重开和退出确认弹窗使用。
+    self._inputBinder = inputBinder or CS.XUiManager.Instance.InputBinder
+    self:InitInputBinder(self._inputBinder)
     self.IsFight = isFight == true
     self.SecondIndex = secondIndex
 
@@ -136,7 +159,8 @@ function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount)
     self:InitPanelAsset(self.IsFight)
     local defaultIndex
     if self.IsFight then
-        if XFightUtil.IsDlcOnline() then
+        -- 大好感DLC关卡跳过BOSS详情默认页，落到声音设置
+        if XFightUtil.IsDlcOnline() and not IsFavorStoryFight() then
             defaultIndex = XTool.IsNumberValid(panelIndex) and panelIndex or PANEL_INDEX.DlcHunt
         elseif not CheckInstructionEnable(stageType) then
             defaultIndex = XTool.IsNumberValid(panelIndex) and panelIndex or PANEL_INDEX.Sound
@@ -155,6 +179,18 @@ function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount)
     self.TipContent = CS.XTextManager.GetText("SettingCheckSave")
 
     self:AddRedPointEvent(self.BtnFight, self.OnCheckFightSetNews, self, { XRedPointConditions.Types.CONDITION_MAIN_SET })
+end
+
+-- 菜单传入专用绑定器；其他入口继续使用原有 UI 绑定器。
+function XUiSet:InitInputBinder(inputBinder)
+    self._closeInputBinder = CS.XLuaInputBinder()
+    self._closeInputBinder:Init(inputBinder)
+    self._closeInputBinder:BindAction(CS.EnhancedInput.EInputActionKind.IA_UiClose,
+        function() self:Close() end, function()
+            -- 只允许当前可操作的界面响应，避免被覆盖时处理返回键。
+            local uiProperty = self.Ui.GameObject:GetComponent(typeof(CS.XUiExtensionProperty))
+            return uiProperty and uiProperty.Enabled and not CS.XUiManagerExtension.Masked
+        end)
 end
 
 function XUiSet:OnEnable()
@@ -204,6 +240,9 @@ function XUiSet:OnDisable()
 end
 
 function XUiSet:OnDestroy()
+    self._closeInputBinder:Dispose()
+    self._closeInputBinder = nil
+    self._inputBinder = nil
     if self.Timer ~= nil then
         XScheduleManager.UnSchedule(self.Timer)
         self.Timer = nil
@@ -251,7 +290,8 @@ end
 function XUiSet:GetRetreatTitleAndContent()
     local title = CS.XTextManager.GetText("TipTitle")
     local content = CS.XTextManager.GetText("FightExitMsg")
-    if CS.XFightInterface.IsDLC then
+    -- 大好感DLC关卡不走传统战斗数据，撤退提示与原大好感一致
+    if IsFavorStoryFight() or CS.XFightInterface.IsDLC then
         return title, content
     end
     local stageId = CS.XFight.Instance.FightData.StageId
@@ -468,7 +508,8 @@ function XUiSet:InitLeftTagPanel(isFight, stageType)
         else
             self.BtnSpecialTrain.gameObject:SetActiveEx(false)
         end
-        if XFightUtil.IsDlcOnline() then
+        -- 大好感DLC关卡不显示BOSS详情页签
+        if XFightUtil.IsDlcOnline() and not IsFavorStoryFight() then
             self.BtnDlcHunt.gameObject:SetActiveEx(true)
         else
             self.BtnDlcHunt.gameObject:SetActiveEx(false)
@@ -707,7 +748,7 @@ end
 
 --region Ui - Tip
 function XUiSet:TipDialog(cancelCb, confirmCb)
-    XLuaUiManager.Open("UiDialog", self.TipTitle, self.TipContent, XUiManager.DialogType.Normal, cancelCb, confirmCb)
+    XLuaUiManager.Open("UiDialog", self.TipTitle, self.TipContent, XUiManager.DialogType.Normal, cancelCb, confirmCb, { InputBinder = self._inputBinder })
 end
 --endregion
 
@@ -732,7 +773,7 @@ function XUiSet:OnBtnRestart()
             XDataCenter.FightWordsManager.Stop(true)
         end
     end
-    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb)
+    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb, { InputBinder = self._inputBinder })
 end
 
 function XUiSet:OnBtnDefaultClick()
@@ -747,12 +788,22 @@ end
 function XUiSet:OnBtnRetreat()
     local title, content = self:GetRetreatTitleAndContent()
     local confirmCb = function()
+        -- 大好感DLC关卡撤退与主线走同一退出接口，中途退出不保存
+        if IsFavorStoryFight() then
+            self.Super.Close(self)
+            local gamePlayAgency = XMVCA.XMainLineBW:GetBigWorldGamePlayAgency()
+            gamePlayAgency:RequestLeaveInstLevel()
+            -- 与传统大好感一致，撤退后显示失败结算界面
+            XLuaUiManager.Open("UiSettleLose")
+            return
+        end
+
         self:CsRecord(XSetConfigs.RecordOperationType.Retreat)
         XMVCA.XDlcRoom:RecordFightQuit(3)
         CS.XFightInterface.Exit(true)
         self.Super.Close(self)
     end
-    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb)
+    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb, { InputBinder = self._inputBinder })
 end
 
 function XUiSet:OnBtnInfoTip()

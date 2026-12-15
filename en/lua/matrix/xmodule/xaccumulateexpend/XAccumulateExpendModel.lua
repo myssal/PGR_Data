@@ -70,6 +70,13 @@ function XAccumulateExpendModel:GetActivityConditionIdsById(id)
     return config.ConditionIds
 end
 
+---关联的溢出记录 Id（ExpendOverflow 表主键），未配置返回 0
+function XAccumulateExpendModel:GetActivityExpendOverflowIdById(id)
+    local config = self:GetActivityConfigById(id)
+
+    return config.ExpendOverflowId or 0
+end
+
 function XAccumulateExpendModel:GetActivityBaseRuleTitlesById(id)
     local config = self:GetActivityConfigById(id)
 

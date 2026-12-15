@@ -43,6 +43,10 @@ function XAnniversaryAgency:GetAnniversaryMainSkipId()
     return AnniversaryMainSkipId
 end
 
+function XAnniversaryAgency:GetActivityConfig(activityId)
+    return self._Model:GetAnniversaryActivity()[activityId]
+end
+
 function XAnniversaryAgency:GetHadInDrawkey()
     return 'Anniversary4_had_into_draw_'..tostring(self._Model:GetActivityId())..'_'.. XPlayer.Id
 end
@@ -166,7 +170,7 @@ function XAnniversaryAgency:CheckHasActivityInTime()
     if self:HasActivityInTime() then
         return true, ''
     else
-        return false, XUiHelper.GetText('CommonActivityNotStart')
+        return false, XUiHelper.GetText('AnniversaryCommonActivityNotStart')
     end
 end
 
