@@ -150,7 +150,7 @@ function XUiPurchaseLB:SetFilterFunc(filterFunc)
 end
 
 -- 更新数据
-function XUiPurchaseLB:OnRefresh(uiType)
+function XUiPurchaseLB:OnRefresh(uiType, isPlayGridEnable)
     local data = XDataCenter.PurchaseManager.GetDatasByUiType(uiType)
     if not data then
         return
@@ -176,7 +176,7 @@ function XUiPurchaseLB:OnRefresh(uiType)
     self.DynamicTable:SetDataSource(self.ListData)
     if self._PlayGridEnable then
         -- 先同步排好首屏格子，再按实际位置隐藏和播放，避免逐列加载造成顺序错误。
-        self._GridEnablePending = true
+        self._GridEnablePending = isPlayGridEnable ~= false
         self.DynamicTable:ReloadDataSync(1)
     else
         self.DynamicTable:ReloadDataASync(1)
@@ -195,7 +195,7 @@ function XUiPurchaseLB:OnUpdate(rewardList)
         return
     end
     if self.CurUiType then
-        self:OnRefresh(self.CurUiType)
+        self:OnRefresh(self.CurUiType, false)
     end
 end
 
@@ -281,6 +281,9 @@ function XUiPurchaseLB:PlayGridEnable()
     end
     self._GridEnableItems = grids
     self._GridEnableIndex = 0
+    self._GridEnablePlayingAnimationCount = 0
+    self._IsGridEnableInputMasked = true
+    XLuaUiManager.SetMask(true)
     for _, item in ipairs(grids) do
         item.Grid.GameObject:SetActiveEx(false)
     end
@@ -302,21 +305,46 @@ function XUiPurchaseLB:ShowNextGridEnable()
         and not XTool.UObjIsNil(item.Grid.GameObject) then
         item.Grid.GameObject:SetActiveEx(true)
         if not XTool.UObjIsNil(item.Animation) and item.Animation.gameObject.activeInHierarchy then
-            item.Animation:PlayTimelineAnimation()
+            self._GridEnablePlayingAnimationCount = self._GridEnablePlayingAnimationCount + 1
+            item.Animation:PlayTimelineAnimation(function()
+                self:OnGridEnableAnimationFinished()
+            end)
         end
     end
     if self._GridEnableIndex >= #items then
         XScheduleManagerPro.UnSchedule(self.ShowNextGridEnable, self)
         self._GridEnableItems = nil
         self._GridEnableIndex = nil
+        self:TryReleaseGridEnableInputMask()
+    end
+end
+
+function XUiPurchaseLB:OnGridEnableAnimationFinished()
+    self._GridEnablePlayingAnimationCount = self._GridEnablePlayingAnimationCount - 1
+    self:TryReleaseGridEnableInputMask()
+end
+
+function XUiPurchaseLB:TryReleaseGridEnableInputMask()
+    if self._GridEnableItems or self._GridEnablePlayingAnimationCount > 0 then
+        return
+    end
+    self:ReleaseGridEnableInputMask()
+end
+
+function XUiPurchaseLB:ReleaseGridEnableInputMask()
+    if self._IsGridEnableInputMasked then
+        self._IsGridEnableInputMasked = false
+        XLuaUiManager.SetMask(false)
     end
 end
 
 function XUiPurchaseLB:StopGridEnable()
     XScheduleManagerPro.UnSchedule(self.ShowNextGridEnable, self)
+    self._GridEnablePlayingAnimationCount = 0
     local items = self._GridEnableItems
     self._GridEnableItems = nil
     self._GridEnableIndex = nil
+    self:ReleaseGridEnableInputMask()
     if not items then
         return
     end

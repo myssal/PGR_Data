@@ -4,8 +4,9 @@ local XUiGridDlcRelinkLoadingCharacter = XClass(XUiNode, "XUiGridDlcRelinkLoadin
 
 ---@param playerData XDlcPlayerData
 function XUiGridDlcRelinkLoadingCharacter:Refresh(playerData)
+    local characterId = playerData:GetCharacterId()
     -- 职业图标
-    local occupationIcon = self._Control:GetCharacterOccupationIconTwo(playerData:GetCharacterId(), playerData:GetStyleType())
+    local occupationIcon = self._Control:GetCharacterOccupationIconTwo(characterId, playerData:GetStyleType())
     if not string.IsNilOrEmpty(occupationIcon) and self.RImgIconCareer then
         self.RImgIconCareer:SetRawImage(occupationIcon)
     end
@@ -21,8 +22,7 @@ function XUiGridDlcRelinkLoadingCharacter:Refresh(playerData)
     end
 
     -- 角色图标
-    local characterId = playerData:GetCharacterId()
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(characterId).DefaultNpcFashtionId
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(characterId)
     local characterIcon = XDataCenter.FashionManager.GetRoleCharacterBigImage(fashionId)
     if not string.IsNilOrEmpty(characterIcon) and self.RImgCharacter then
         self.RImgCharacter:SetRawImage(characterIcon)

@@ -195,10 +195,12 @@ function XUiGridRaceFightPredictSettlement:_BuildViewData(info, resultRoundId, i
 
     local isPropertyRank = guessTypeCfg.PropertyType == RankPropertyType
     local isParallel
-    if isPropertyRank then
+    if guessCfg.GuessType == XMVCA.XRace.Enum.GuessType.RoleRank then
         isParallel = info.IsGuessRoleRankParallel == true
-    else
+    elseif guessTypeCfg.NeedCharacter == true then
         isParallel = self._Control:IsGuessProjectMultiRole(resultRoundId, guessId)
+    else
+        isParallel = self._Control:IsGuessProjectMultiOption(resultRoundId, guessId)
     end
 
     return {

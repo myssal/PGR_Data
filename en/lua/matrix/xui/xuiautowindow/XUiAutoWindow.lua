@@ -11,8 +11,8 @@ end
 function XUiAutoWindow:AddListener()
     self:RegisterClickEvent(self.BtnBack, self.OnBtnCloseClick)
     self:RegisterClickEvent(self.BtnGoto, self.OnBtnSkipClick)
-    self.BtnBigSkin.CallBack = function() self:OnBtnSkipClick() end
-    self.BtnSpineSkin.CallBack = function() self:OnBtnSkipClick() end
+    self.BtnBigSkin:AddEventListener(function() self:OnBtnSkipClick() end)
+    self.BtnSpineSkin:AddEventListener(function() self:OnBtnSkipClick() end)
 end
 
 function XUiAutoWindow:OnBtnCloseClick()
@@ -31,12 +31,26 @@ function XUiAutoWindow:OnBtnSkipClick()
         return
     end
 
-    if self.Config.SkipURL and self.Config.SkipURL ~= nil then
+    -- 仅浏览器跳转（内置 H5 / 外置浏览器）保留本界面，由玩家点击空白处关闭后续队
+    local isBrowserJump = false
+    if not string.IsNilOrEmpty(self.Config.SkipURL) then
         CS.UnityEngine.Application.OpenURL(self.Config.SkipURL)
+        isBrowserJump = true
     elseif XTool.IsNumberValidEx(self.Config.SkipId) then
+        local skipCfg = XFunctionConfig.GetSkipFuncCfg(self.Config.SkipId)
+        local origin = skipCfg and skipCfg.Origin
+        isBrowserJump = origin == XFunctionManager.SkipOrigin.Webpage
+            or origin == XFunctionManager.SkipOrigin.ActivityUrl
         XFunctionManager.SkipInterface(self.Config.SkipId)
-        self.IsSkip = true
+        if not isBrowserJump then
+            self.IsSkip = true
+        end
     end
+
+    if isBrowserJump then
+        return
+    end
+
     XDataCenter.AutoWindowManager.StopAutoWindow()
     self:Close()
 end

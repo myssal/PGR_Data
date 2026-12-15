@@ -82,10 +82,18 @@ function XUiPanelWorldChatMyRelinkItem:RegisterUiEvents()
 end
 
 function XUiPanelWorldChatMyRelinkItem:OnBtnEnterClick()
-    XMVCA.XDlcRelink:RequestJoinRecruitment(self.RecruitmentData)
+    XMVCA.XDlcRelink:RequestJoinRecruitment(self.RecruitmentData, function()
+        if XDataCenter.GuildDormManager.GetIsRunning() then
+            XLuaUiManager.SafeClose("UiGuildDormMain")
+        end
+        XLuaUiManager.SafeClose("UiChatServeMain")
+    end)
 end
 
 function XUiPanelWorldChatMyRelinkItem:OnBtnViewClick()
+    if not XMVCA.XDlcRelink:CheckCanOpenOtherFunction() then
+        return
+    end
     XDataCenter.PersonalInfoManager.ReqShowInfoPanel(self.SenderId, nil, nil, self.ChatContent)
 end
 --endregion

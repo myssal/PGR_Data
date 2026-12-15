@@ -22,12 +22,9 @@
 -- ======== AUTO FIELDS END ========
 ---@field Parent UnityEngine.RectTransform|XLuaUi 宿主（弹框壳或页签壳）
 ---@field _Control XRaceControl
----@field private _MaxValue number 评级上限
 local XUiRaceCharDetailView = XClass(XUiNode, "XUiRaceCharDetailView")
 
 function XUiRaceCharDetailView:OnStart()
-    self._MaxValue = self._Control:GetMaxCharacterGrade()
-
     --四维属性说明（静态多语言文案，初始化一次）
     self.TxtSpeed.text = XUiHelper.ReplaceTextNewLine(XUiHelper.GetText("RaceSpeed"))
     self.TxtAcc.text = XUiHelper.ReplaceTextNewLine(XUiHelper.GetText("RaceAcc"))
@@ -66,10 +63,10 @@ function XUiRaceCharDetailView:SetRoleId(roleId)
     self.ImgAcc:SetSprite(self._Control:GetCharacterGradeIcon(roleCfg.ShowAcc))
     self.ImgLuck:SetSprite(self._Control:GetCharacterGradeIcon(roleCfg.ShowLuck))
 
-    self.ImgSpeedProgress.fillAmount = self:_GetProgress(roleCfg.ShowSpeed)
-    self.ImgDriftProgress.fillAmount = self:_GetProgress(roleCfg.ShowDrift)
-    self.ImgAccProgress.fillAmount = self:_GetProgress(roleCfg.ShowAcc)
-    self.ImgLuckProgress.fillAmount = self:_GetProgress(roleCfg.ShowLuck)
+    self.ImgSpeedProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowSpeed)
+    self.ImgDriftProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowDrift)
+    self.ImgAccProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowAcc)
+    self.ImgLuckProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowLuck)
 
     self.TxtNormalName.gameObject:SetActiveEx(false)
     self.TxtNormalSkillDetail.gameObject:SetActiveEx(false)
@@ -123,18 +120,6 @@ function XUiRaceCharDetailView:SetRoleId(roleId)
         local cell = XUiRaceCharDetailBallCellView.New(go, self)
         cell:Update(balls[i])
     end)
-end
-
---endregion
-
---region 私有
-
----评级数值→进度条填充比例
-function XUiRaceCharDetailView:_GetProgress(value)
-    if not value or value <= 0 or self._MaxValue <= 0 then
-        return 0
-    end
-    return math.min(value / self._MaxValue, 1)
 end
 
 --endregion

@@ -151,10 +151,22 @@ function XUiDlcRelinkCharacter:RefreshModel()
         self.RoleModel = XUiPanelRoleModel.New(self.PanelRoleModel1, self.Name, nil, true)
     end
     self.RoleModel:ShowRoleModel()
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(self.CurSelectCharacterId).DefaultNpcFashtionId
-    self.RoleModel:UpdateCharacterModel(self.CurSelectCharacterId, self.PanelRoleModel1, self.Name, function(model)
+    self.LevelUpEffectAnchor = nil
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(self.CurSelectCharacterId)
+    local weaponId = XMVCA.XDlcRelink:GetCharacterWeaponId(self.CurSelectCharacterId)
+    self.RoleModel:UpdateRobotModel(nil, self.CurSelectCharacterId, nil, fashionId, weaponId, function(model)
         self.PanelDrag.Target = model.transform
-    end, nil, fashionId, nil, nil, true)
+        self.LevelUpEffectAnchor = model.transform:FindTransform("Bip001Pelvis")
+    end, nil, self.PanelRoleModel1, self.Name)
+end
+
+function XUiDlcRelinkCharacter:SyncLevelUpEffectPosition(effect)
+    -- 起播时模型仍在加载，就用展示挂点定位。
+    local anchor = self.LevelUpEffectAnchor
+    if XTool.UObjIsNil(anchor) then
+        anchor = self.PanelRoleModel1
+    end
+    XUiHelper.SetUiObjectPositionTo3D(nil, effect, self.UiModel.UiNearCamera, anchor)
 end
 
 -- 选中角色后刷新养成区（养成模块页签：详情/装备/天赋）

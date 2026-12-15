@@ -119,7 +119,7 @@ function XBuffScript7100524:ScriptInit(isGainControl)
     self._singleDamage = SingleTargetDamage.New(self, FLASH_DAMAGE_MAGIC, TEMP_FLASH_TARGET_DAMAGE_MAGIC)
     self:RegisterLuaEvent(EXECUTE_SUCCESS_LUA_EVENT)
     local template = self._proxy:GetNpcTemplate(self._uuid)
-    self:Debug("脚本初始化，版本=旧投技收尾与一秒接续，持有者=" .. tostring(self._uuid)
+    self:Debug("脚本初始化，版本=20261202_女指适配，持有者=" .. tostring(self._uuid)
         .. "，本地角色=" .. tostring(self._proxy:GetLocalPlayerNpcId())
         .. "，单位配置=" .. tostring(template and template.Id)
         .. "，基础单位=" .. tostring(template and template.BaseNpcId))
@@ -238,7 +238,9 @@ function XBuffScript7100524:IsLocalCommander()
     local npc = self._proxy.Level:GetActor(self._uuid)
     if not npc or not npc.IsLocalControl then return false end
     local template = self._proxy:GetNpcTemplate(self._uuid)
-    return template ~= nil and (template.Id == 7000 or template.BaseNpcId == 7000)
+    -- 男女指的基础模板现在分别为7000/7101；7000脚本编号不能代替单位编号判断。
+    return template ~= nil and (template.Id == 7000 or template.Id == 7101
+        or template.BaseNpcId == 7000 or template.BaseNpcId == 7101)
 end
 
 function XBuffScript7100524:HasQualification()

@@ -101,10 +101,32 @@ end
 
 --region 普通逻辑
 
----Fight 在帧回调尾部调用：仅做选中角色状态边沿轮询（受击/冲线/完赛机位切换的唯一触发源）。
----镜头切换全部事件驱动：时间轴到点（EVENT_TIMELINE_CAMERA）/选择变化/排名展示，跳帧后不重建镜头状态，
----保持当前机位直到下一个切换事件；跟拍目标为具体角色Id（排名已在烘焙时冻结成角色Id），随帧数据自动纠正。
-function XRaceFightCameraControl:OnFrameTick()
+---倒查首帧之前最近的有效导播镜头。
+---@param frameIndex number
+function XRaceFightCameraControl:_RestoreDirectorCameraBeforeFrame(frameIndex)
+    local model = self._MainControl:GetFightModel()
+    local ids = model:GetTimelineModel():GetCameraIds()
+    local configControl = self._MainControl:GetRootControl():GetConfigControl()
+    for i = #ids, 1, -1 do
+        local co = configControl:GetRaceTimelineById(ids[i])
+        if co and co.Time < frameIndex and self:_CheckTimelineCameraISGood(co) then
+            model:SetCameraTimelineId(co.Id)
+            if model:GetSelectedIndex() == -1 then
+                self:_ApplyCurrentCamera()
+            end
+            return
+        end
+    end
+end
+
+---当前帧时间轴处理后，补齐直播首帧缺失的导播状态，再检查选中角色的机位。
+function XRaceFightCameraControl:OnFrameTick(frameIndex, isFirstFrame)
+    if isFirstFrame then
+        local model = self._MainControl:GetFightModel()
+        if model:GetSceneType() == XEnumConst.Race.GameMode.LiveStream and not model:GetCameraTimelineId() then
+            self:_RestoreDirectorCameraBeforeFrame(frameIndex)
+        end
+    end
     self:_CheckActorCameraState()
 end
 

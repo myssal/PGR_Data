@@ -1,4 +1,4 @@
---v2
+--v3
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 ---@diagnostic disable: param-type-mismatch, unnecessary-if, undefined-field
@@ -20,7 +20,6 @@ local Base = require("Character/FightCharBase/XRelinkCharBase")
 ---@field _sk2Id number
 ---@field _sk3Id number
 ---@field _ultimateActionId number
----@field _ultimateGroundRayDistance number
 ---@field _airInterruptSourceActionIds table
 ---@field _airInterruptTargetActionIds table
 ---@field _phase1CoreSkId number
@@ -58,6 +57,7 @@ local Base = require("Character/FightCharBase/XRelinkCharBase")
 ---@field _teamHealBuff number
 ---@field _teamHealEffectBuff number
 ---@field _limitRebornEffectMagicIds table
+---@field _limitRevivedTargets table<number, boolean>
 ---@field _core2MarkBuff number
 ---@field _core2VulnBuff number
 ---@field _core2HiddenMarkBuff number
@@ -150,6 +150,13 @@ local Enemy = ENpcTargetType.Enemy
 local Ball4 = ENpcOperationKey.Ball4
 local Dodge = ENpcOperationKey.Dodge
 
+--------------------------------------------------------------------常量定义--------------------------------------------------------------------
+
+local POISE_BREAK_ACTION_ID = 1055028
+local GROUND_RAY_DISTANCE = 200
+local LIMIT_ACTION_ID = 1055040
+local LIMIT_HEAL_MAGIC_ID = 105501048
+
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 
 -- 初始化两名丽芙共用的动作、Buff、子弹和运行状态，再由子类补齐差异配置并挂载默认技能组。
@@ -168,7 +175,6 @@ function CharR5LivBase:ScriptInit(isGainControl)
     self._sk2Id = 1055008
     self._sk3Id = 1055009
     self._ultimateActionId = 1055036
-    self._ultimateGroundRayDistance = 200
     self._airInterruptSourceActionIds = {
         [self._atk4Id] = true,
         [self._atk4stId] = true,
@@ -224,6 +230,7 @@ function CharR5LivBase:ScriptInit(isGainControl)
     self._teamHealBuff = 105501027
     self._teamHealEffectBuff = 105501222
     self._limitRebornEffectMagicIds = { 1000477, 1000478 }
+    self._limitRevivedTargets = {}
     self._core2MarkBuff = 105501108
     self._core2VulnBuff = 105501109
     self._core2HiddenMarkBuff = 105501207
@@ -396,7 +403,7 @@ function CharR5LivBase:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buff
         return
     end
 
-    -- 对应空中打断闪避隐藏结束：恢复角色显示时补播出现特效。
+    -- 对应空闪或空中破韧的隐藏结束：恢复角色显示时补播出现特效。
     if buffId == self._airInterruptHideSelfBuff then
         self._proxy:AddBuff(self._uuid, self._airInterruptAppearEffectBuff)
     end
@@ -446,6 +453,13 @@ function CharR5LivBase:OnNpcExitActionEvent(skillId, launcherId, targetId, targe
     end
 
     self._lastEndedSkId = skillId
+
+    -- 两帧之间被打断时，也不能把本次复活目标带到下次极限技。
+    if skillId == LIMIT_ACTION_ID then
+        for uuid in pairs(self._limitRevivedTargets) do
+            self._limitRevivedTargets[uuid] = nil
+        end
+    end
 
     self:TryRemoveSceneCircleWeakSuperArmorOnBasicAttackEnd(skillId)
 
@@ -593,7 +607,13 @@ function CharR5LivBase:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, sk
     end
 
     if eventName == "limitReborn" then
+        if IsDebug then
+            Warning("[R5LimitHeal] limitReborn caster=", launcher, " action=", skillActionId)
+        end
         self:RebornDeadTeammatesByLimit()
+        return
+    elseif eventName == "limitHeal" then
+        self:ApplyLimitTeamHeal()
         return
     end
 
@@ -727,7 +747,7 @@ function CharR5LivBase:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, 
     end
 end
 
--- 新动作开始前处理终结技贴地、空中打断残影、圈内普攻弱霸体，并兜底清除被打断的普攻4镜头。
+-- 新动作开始前处理终结技与破韧技贴地、空中打断残影、圈内普攻弱霸体，并兜底清除被打断的普攻4镜头。
 ---@param SkillId number
 ---@param LauncherId number
 ---@param TargetId number
@@ -739,7 +759,7 @@ function CharR5LivBase:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId,
         return
     end
 
-    self:TrySnapToGroundBeforeUltimate(SkillId)
+    self:TrySnapToGroundBeforeAction(SkillId)
     self:TryAddAirAttackInterruptAfterimageBuff(SkillId)
 
     if self:IsAtk4Sk(self._lastEndedSkId) and not self:IsAtk4Sk(SkillId) and not self:ShouldSkipAtk4CamClearOnNextSk(SkillId) then
@@ -812,6 +832,10 @@ end
 ---@param skillId number
 function CharR5LivBase:OnNpcCureEvent(launcherId, targetId, magicId, kind, value, skillId)
     Base.OnNpcCureEvent(self, launcherId, targetId, magicId, kind, value, skillId)
+    -- 此回调的 value 是引擎结算的治疗量，不等于血条实际增加量（可能溢出）。
+    if IsDebug and magicId == LIMIT_HEAL_MAGIC_ID and launcherId == self._uuid then
+        Warning("[R5LimitHeal] result target=", targetId, " magic=", magicId, " value=", value)
+    end
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
@@ -838,49 +862,62 @@ function CharR5LivBase:InitEventCallBackRegister()
     self._proxy:RegisterEventByTarget(NpcChangeDamageBeforeCalc, self._uuid)
 end
 
--- 对应1055/1061终结技：空中施放前寻找安全地面并清除空中动量；找地失败时保留原位继续施放。
+-- 终结技和破韧技在空中起手时贴地；找地失败则在原位继续，只有破韧技在瞬移前播放空闪特效。
 ---@param skillId number
-function CharR5LivBase:TrySnapToGroundBeforeUltimate(skillId)
-    if skillId ~= self._ultimateActionId or not self._proxy:CheckNpcOnAir(self._uuid) then
+function CharR5LivBase:TrySnapToGroundBeforeAction(skillId)
+    local isPoiseBreak = skillId == POISE_BREAK_ACTION_ID
+    if (not isPoiseBreak and skillId ~= self._ultimateActionId) or not self._proxy:CheckNpcOnAir(self._uuid) then
         return
     end
 
     local positionX, positionY, positionZ = self._proxy:GetNpcPositionOptimise(self._uuid)
-    local success, groundX, groundY, groundZ = self._proxy:FixGroundPosByNpcOptimise(positionX, positionY, positionZ, positionX, positionY, positionZ, self._uuid, self._ultimateGroundRayDistance, false)
+    local success, groundX, groundY, groundZ = self._proxy:FixGroundPosByNpcOptimise(positionX, positionY, positionZ, positionX, positionY, positionZ, self._uuid, GROUND_RAY_DISTANCE, false)
     if not success then
         return
     end
 
+    if isPoiseBreak then
+        self:PlayAirInterruptEffects()
+    end
     self._proxy:SetNpcPositionOptimise(self._uuid, groundX, groundY, groundZ, false)
     self._proxy:TeleportResetNpcOnGround(self._uuid)
 end
 
--- 对应 limitReborn：清空团队极限技次数，并延迟1秒复活含濒死状态的死亡队友及补充复活表现。
+-- 对应 limitReborn：在复活帧立即救起队友并播放复活表现，不在此处施加治疗 Magic。
 function CharR5LivBase:RebornDeadTeammatesByLimit()
-    self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
-
-    -- 该次代理返回的独立列表由本次延迟回调独占，原地筛选后持有至复活结束。
-    local deadTeammateList = self._proxy:GetPlayerNpcList()
-    local originalCount = #deadTeammateList
-    local deadCount = 0
-    for _, uuid in ipairs(deadTeammateList) do
-        if uuid and uuid ~= 0 and uuid ~= self._uuid and (self._proxy:CheckNpcFullActionState(uuid, Dying, -1) or self._proxy:CheckNpcFullActionState(uuid, Revive, -1) or self._proxy:CheckNpcFullActionState(uuid, Death, -1)) then
-            deadCount = deadCount + 1
-            deadTeammateList[deadCount] = uuid
-        end
-    end
-
-    for index = deadCount + 1, originalCount do
-        deadTeammateList[index] = nil
-    end
-    self._proxy:AddTimerTask(1, function()
-        for _, uuid in ipairs(deadTeammateList) do
+    local teamList = self._proxy:GetPlayerNpcList()
+    for _, uuid in ipairs(teamList) do
+        if uuid ~= self._uuid and self._proxy:CheckNpc(uuid)
+            and (self._proxy:CheckNpcFullActionState(uuid, Dying, -1)
+                or self._proxy:CheckNpcFullActionState(uuid, Revive, -1)
+                or self._proxy:CheckNpcFullActionState(uuid, Death, -1)) then
+            self._limitRevivedTargets[uuid] = true
             self._proxy:ReviveNpc(self._uuid, uuid)
             for _, magicId in ipairs(self._limitRebornEffectMagicIds) do
                 self._proxy:ApplyMagic(self._uuid, uuid, magicId, 1, 0, 0)
             end
         end
-    end)
+    end
+end
+
+-- 对应 limitHeal：治疗当前存活队员（含自己），即使远端状态尚未同步，也要包含本次已发起复活的队友。
+function CharR5LivBase:ApplyLimitTeamHeal()
+    local teamList = self._proxy:GetPlayerNpcList()
+    if IsDebug then
+        Warning("[R5LimitHeal] limitHeal caster=", self._uuid, " teamCount=", #teamList)
+    end
+    for _, uuid in ipairs(teamList) do
+        if self._proxy:CheckNpc(uuid) and (self._limitRevivedTargets[uuid] or not self._proxy:IsNpcDead(uuid)) then
+            if IsDebug then
+                local hp = self._proxy:GetNpcAttribValueOptimise(uuid, ENpcAttrib.Life)
+                local maxHp = self._proxy:GetNpcAttribMaxValueOptimise(uuid, ENpcAttrib.Life)
+                Warning("[R5LimitHeal] apply target=", uuid, " magic=", LIMIT_HEAL_MAGIC_ID, " hp=", hp, "/", maxHp)
+            end
+            self._proxy:ApplyMagic(self._uuid, uuid, LIMIT_HEAL_MAGIC_ID, 1)
+        elseif IsDebug then
+            Warning("[R5LimitHeal] skip target=", uuid, " (missing or dead)")
+        end
+    end
 end
 
 -- 对应 sk3TalentHeal：按共享天赋等级治疗全队存活角色（包括自己），并播放独立治疗特效。
@@ -940,6 +977,11 @@ function CharR5LivBase:TryAddAirAttackInterruptAfterimageBuff(skillId)
         return
     end
 
+    self:PlayAirInterruptEffects()
+end
+
+-- 空中打断和空中破韧共用残影、消失和短暂隐藏；隐藏结束时再播放出现特效。
+function CharR5LivBase:PlayAirInterruptEffects()
     self._proxy:AddBuff(self._uuid, self._airInterruptAfterimageBuff)
     self._proxy:AddBuff(self._uuid, self._airInterruptDisappearEffectBuff)
     self._proxy:AddBuff(self._uuid, self._airInterruptHideSelfBuff)

@@ -54,11 +54,9 @@ function XMainUiSkinAgency:ExHandlerAddMainUiSkin(data)
     self:ExMarkSkinNew(data.MainUiSkinId)
     XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_COUNT_CHANGE)
 
-    -- 05：单独获得 UI 皮肤 → 快捷装配弹窗（抽卡等 IGNORE_UI_ON_DRAW 界面不弹，由展示界面主动弹，Q7 方案）
-    for _, uiName in pairs(XDataCenter.PhotographManager.GetIgnoreUiOnDraw()) do
-        if XLuaUiManager.IsUiShow(uiName) then
-            return
-        end
+    -- 05：单独获得 UI 皮肤 → 快捷装配弹窗；卡池 Passport 展示的场景及配套皮肤不重复弹。
+    if XDataCenter.PhotographManager.IsIgnoreSceneObtainOnDraw(self:ExGetLinkBackground(data.MainUiSkinId)) then
+        return
     end
 
     -- 场景获得弹窗已包含配套UI皮肤时，不再重复打开皮肤获得弹窗
@@ -320,9 +318,6 @@ function XMainUiSkinAgency:ExOpenThemePackPreview(sceneId)
     if not XMVCA.XSubPackage:CheckSubpackage() then
         return
     end
-    XDataCenter.PhotographManager.SetPreviewSceneId(sceneId)
-    XDataCenter.GuideManager.SetDisableGuide(true)
-    XLuaUiManager.Open("UiMain")
     XLuaUiManager.Open("UiSceneTip", sceneId, XPhotographConfigs.PreviewOpenType.ThemePack)
 end
 

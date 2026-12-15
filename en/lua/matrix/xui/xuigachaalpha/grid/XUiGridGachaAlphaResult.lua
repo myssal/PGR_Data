@@ -85,7 +85,15 @@ function XUiGridGachaAlphaResult:SetData(rewardInfo)
         self.GridChip:Refresh(self.Reward)
     end
     self.TxtCount.text = "x" .. self.Reward.Count
-    local showTable = XGachaConfigs.GetGachaShowByGroupId(self.Parent._GachaCfg.GachaShowGroupId)[Type]
+    local showGroup = XGachaConfigs.GetGachaShowByGroupId(self.Parent._GachaCfg.GachaShowGroupId)
+    local rewardConfig = XGachaConfigs.GetGachaShowRewardConfigById(id)
+    local showType = Type
+
+    if rewardConfig and rewardConfig.ShowType and rewardConfig.ShowType > 0 then
+        showType = rewardConfig.ShowType
+    end
+
+    local showTable = showGroup[showType] or showGroup[Type]
 
     if XDataCenter.ItemManager.IsWeaponFashion(id) then
         Type = XArrangeConfigs.Types.WeaponFashion

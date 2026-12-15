@@ -1,6 +1,6 @@
 -- 7.0时序初值暂沿用4.5，待策划按正式素材本地手调。
 local Video1HideOffset = 0            -- 第一段隐藏：第一段时长 + 此偏移（秒）
-local Video2StartOffset = -0.8        -- 第二段开始：第一段时长 + 此偏移（秒）
+local Video2StartOffset = -0.01        -- 第二段开始：第一段时长 + 此偏移（秒）
 local FadeStartOffset = -1           -- 第一段淡出/第二段淡入：第一段时长 + 此偏移（秒）
 local Video2TriggerVideo3Time = 2     -- 点击前往后，第二段循环内触发第三段的时刻（秒）
 local AlphaFadeDuration = 0          -- 两次视频透明度过渡的时长（秒）

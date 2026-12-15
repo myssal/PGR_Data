@@ -203,7 +203,7 @@ function XUiGridDlcRelinkEquipment:SetHead(characterId)
         return
     end
     self.PanelHead.gameObject:SetActiveEx(true)
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(characterId).DefaultNpcFashtionId
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(characterId)
     self.Head:SetRawImage(XDataCenter.FashionManager.GetFashionRoundnessHeadIcon(fashionId))
 end
 

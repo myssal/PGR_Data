@@ -1,10 +1,11 @@
---v2
+--v3
 ---@type XFightBase
 local Base = require("Common/XFightBase")
 
 ---Relink-公共NPC脚本
 ---@class XChar1200 : XFightBase
 ---@field _isFullChainHyperComputeActive boolean 当前是否处于FullChain超算领域
+---@field _twoChainSlowTargets number[] 本次TwoChain新增顿帧Buff的敌方NPC列表
 local XChar1200 = XDlcScriptManager.RegCharScript(1200, "XChar1200", Base)
 
 local FullChainFinalSkillBuffMagics = {
@@ -17,6 +18,7 @@ local FullChainFieldBuffKind = 12000
 local FullChainFinalSkillActionId = 1200001
 local FullChainFieldDebugScreenEffectMagic = 1200020
 local FullChainParalysisBuffKind = 1200028
+local TWO_CHAIN_SLOW_BUFF = 1200029
 local FullChainFieldMissileLaunchId = 12000107
 local FullChainFieldMissileId = 12000107
 local FullChainFieldMissileLevel = 1
@@ -29,6 +31,7 @@ local ipairs = ipairs
 
 function XChar1200:Ctor(proxy)
     self._proxy = proxy
+    self._twoChainSlowTargets = {}
     self._fullChainFinalSkillTarget = nil
     self._fullChainFieldMisUuid = nil
     self._isFullChainHyperComputeActive = false
@@ -130,7 +133,19 @@ end
 -- TC结算：直接复用FC碎镜终结动作的演出和伤害。
 function XChar1200:OnCastTwoChainSkill(chainLevel, chainNpcList)
     Base.OnCastTwoChainSkill(self, chainLevel, chainNpcList)
-    self:CastFullChainFinalSkillAction()
+    if not self:CastFullChainFinalSkillAction() then
+        return
+    end
+
+    -- TC碎屏起手只顿帧存活敌人，不加瘫痪；已有同类Buff不刷新，也不纳入本次清理。
+    local targets = self._twoChainSlowTargets
+    for _, npc in ipairs(self._proxy:GetNpcList()) do
+        if self._proxy:CheckNpc(npc) and self._proxy:GetNpcCamp(npc) == ENpcCampType.Camp2
+            and not self._proxy:IsNpcDead(npc) and not self._proxy:CheckBuffByKind(npc, TWO_CHAIN_SLOW_BUFF) then
+            targets[#targets + 1] = npc
+            self._proxy:ApplyMagic(self._uuid, npc, TWO_CHAIN_SLOW_BUFF, 1)
+        end
+    end
 end
 
 -- FullChain领域开始：事件负责领域真实生命周期；重连只恢复表现，不重复发放已同步的增益。
@@ -325,6 +340,16 @@ end
 
 -- 对应FullChain碎镜结束/动作退出/脚本回收：恢复时间缩放并清理领域和终结缓存。
 function XChar1200:FinishFullChainFinalSkillShow()
+    -- TC碎屏播完、中断或强退时解除本轮敌方顿帧，不改敌人原本的动作和速率。
+    local targets = self._twoChainSlowTargets
+    for i = #targets, 1, -1 do
+        local npc = targets[i]
+        targets[i] = nil
+        if self._proxy:CheckNpc(npc) then
+            self._proxy:RemoveBuff(npc, TWO_CHAIN_SLOW_BUFF)
+        end
+    end
+
     -- 碎镜结束、动作中断或脚本回收：立即解除本次演出时停，并移除公共NPC白名单。
     if self._isFullChainFinalSkillTimeStopped then
         self._isFullChainFinalSkillTimeStopped = false
@@ -371,6 +396,7 @@ function XChar1200:ApplyMagicsToAllPlayer(magicIds, level)
     end
 end
 
+---@return boolean 是否成功释放碎镜终结动作
 function XChar1200:CastFullChainFinalSkillAction()
     -- TC结算或FullChain领域结束：重新搜索目标并释放终结动作，碎镜帧负责最终表现收尾。
     self._fullChainFinalSkillTarget = nil
@@ -378,22 +404,21 @@ function XChar1200:CastFullChainFinalSkillAction()
 
     if not self._proxy:CheckNpc(self._uuid) then
         self:FinishFullChainFinalSkillShow()
-        return
+        return false
     end
 
     local targetNpc = self._proxy:SearchNpc(self._uuid, ENpcCampType.Camp2, 4, 999, -1)
     if (targetNpc == 0) or (not targetNpc) then
         XLog.Warning("无目标释放爆炸")
         self._isFullChainFinalSkillActionActive = true
-        self._proxy:CastAction(self._uuid, FullChainFinalSkillActionId)
-        return
+        return self._proxy:CastAction(self._uuid, FullChainFinalSkillActionId)
     end
 
     local targetPos = self._proxy:GetNpcPosition(targetNpc)
     XLog.Warning("有目标释放爆炸")
     self._fullChainFinalSkillTarget = targetNpc
     self._isFullChainFinalSkillActionActive = true
-    self._proxy:CastActionToPosition(self._uuid, FullChainFinalSkillActionId, targetPos)
+    return self._proxy:CastActionToPosition(self._uuid, FullChainFinalSkillActionId, targetPos)
 end
 --endregion
 

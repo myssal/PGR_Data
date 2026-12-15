@@ -490,46 +490,39 @@
         "HelpCourseId": 7010203,
         "Index": 1,
         "Name": "Interrealm Sync",
-        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldTeachBeamCannonControl/UiBigWorldTeachBeamCannonControl01.png",
+        "Image": "Assets/Product/Texture/Image/Haru2/Common/UiHaru2TeachPicture/UiBigWorldTeachStorySkill01.png",
         "Desc": "Maintain consciousness sync with the Commandant through the Mind Beacon. When Energy is full, unleash a joint attack.\\nThe attack sends out a powerful shockwave, dealing massive DMG to all enemies on the field."
     },
     {
         "Id": 701020112,
         "HelpCourseId": 7010204,
         "Index": 1,
-        "Name": "精英战特殊机制教学（占位）",
-        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldFightScanPlusAbility01.png",
-        "Desc": "When Mosasaurus uses the fish cart skill, insert a mission tutorial explaining the Commandant's special fish cart head-stomp mechanic."
-    },
-    {
-        "Id": 701020113,
-        "HelpCourseId": 7010204,
-        "Index": 2,
-        "Name": "精英战特殊机制教学（占位）",
-        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldFightScanPlusAbility02.png",
-        "Desc": "When Mosasaurus uses the fish cart skill, insert a mission tutorial explaining the Commandant's special fish cart head-stomp mechanic."
-    },
-    {
-        "Id": 701020114,
-        "HelpCourseId": 7010204,
-        "Index": 3,
-        "Name": "精英战特殊机制教学（占位）",
-        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldFightScanPlusAbility03.png",
-        "Desc": "When Mosasaurus uses the fish cart skill, insert a mission tutorial explaining the Commandant's special fish cart head-stomp mechanic."
+        "Name": "Red Thread Bind",
+        "Desc": "Activate the Mind Beacon to have Chaos bind enemies and restrict their movement.",
+        "VideoId": 30075
     },
     {
         "Id": 701020501,
         "HelpCourseId": 7010205,
         "Index": 1,
-        "Name": "Phase Exchange",
-        "Desc": "Use spatial powers to shift the Phylotree between tangible and intangible states, opening a path ahead."
+        "Name": "Resonance Assist",
+        "Desc": "Strengthen the Mind Beacon's link and let Chaos take over with a powerful assault.",
+        "VideoId": 30077
+    },
+    {
+        "Id": 701020502,
+        "HelpCourseId": 7010205,
+        "Index": 2,
+        "Name": "Weak Point Shot",
+        "Desc": "When an enemy uses a blue-light skill, shoot its weak point to briefly paralyze it.",
+        "VideoId": 30076
     },
     {
         "Id": 701010101,
         "HelpCourseId": 7010101,
         "Index": 1,
-        "Name": "PT教学",
-        "Desc": "PT能量充满后，点击PT按钮，进入PT状态，期间角色所有攻击无视并打断敌人【色球状态】，期间造成的伤害和弱点伤害获得提升15%，UT无需精准输入也能快速UT，UT斩杀敌人能掉落更多能量。",
+        "Name": "[Overload Protocol] Tutorial",
+        "Desc": "When the Overload Gauge is full, tap the Overload Protocol button to enter Overload State. While active, all attacks ignore and interrupt enemies' <color=#D91414>Stance</color> while ATK and Break Power increase. Beacon Momentum Protocol no longer requires precise timing to cast.",
         "VideoId": 33101
     },
     {
@@ -563,5 +556,29 @@
         "Name": "Ranged Weapon Tutorial",
         "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldTeachCombat05.png",
         "Desc": "Press and hold a Blue Orb to switch to Gun Form, then aim and fire."
+    },
+    {
+        "Id": 701010501,
+        "HelpCourseId": 7010105,
+        "Index": 1,
+        "Name": "Enemy Parry Stance",
+        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldTeachGuard.png",
+        "Desc": "In this state, the enemy blocks incoming attacks. After several blocks, it launches a powerful counterattack.\\nUse [Red Orb Skill - Strike Protocol], [Press and Hold Basic Attack - Beacon Burst], or [Activate Overload Protocol] to interrupt its parry stance."
+    },
+    {
+        "Id": 701010502,
+        "HelpCourseId": 7010105,
+        "Index": 2,
+        "Name": "Enemy Dodge State",
+        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldTeachDodge.png",
+        "Desc": "In this state, the enemy dodges incoming attacks. After several dodges, it triggers Matrix and launches a powerful counterattack.\\nUse [Blue Orb Skill - Lock-On Protocol], [Press and Hold Basic Attack - Beacon Burst], or [Activate Overload Protocol] to interrupt its dodge state."
+    },
+    {
+        "Id": 701010503,
+        "HelpCourseId": 7010105,
+        "Index": 3,
+        "Name": "Enemy Super Armor State",
+        "Image": "Assets/Product/Texture/Image/BigWorld/Common/UiBigWorldTeachPicture/UiBigWorldTeachSuperArmor.png",
+        "Desc": "The enemy charges up with Super Armor, then performs 3 powerful attacks marked by yellow flashes.\\nCounter these attacks by [parrying with the Red Orb Skill - Strike Protocol], [pressing and holding Dodge to trigger Glimpse], [pressing and holding Basic Attack - Beacon Burst], or [activating Overload Protocol]."
     }
 ]

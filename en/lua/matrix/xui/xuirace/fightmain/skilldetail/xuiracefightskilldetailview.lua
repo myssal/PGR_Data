@@ -1,3 +1,5 @@
+local XUiGridRaceScheduleHead = require("XUi/XUiRace/Grid/XUiGridRaceScheduleHead")
+
 -- ======== AUTO FIELDS BEGIN ========
 ---@class XUiRaceFightSkillDetailView : XUiNode 技能详情面板视图（折叠开关 + 角色信息 + 内容面板持有）
 ---@field BtnClose XUiComponent.XUiButtonExt 折叠按钮（收起态）
@@ -8,10 +10,11 @@
 ---@field TxtNum UnityEngine.UI.Text 赛道名
 ---@field ImgBg01 UnityEngine.UI.Image 底板
 ---@field ImgBg UnityEngine.UI.Image 队伍换色底板（红/蓝）
----@field RImgHead UnityEngine.UI.RawImage 头像
+---@field PanelHead UiObject 头像
 -- ======== AUTO FIELDS END ========
 ---@field Parent XUiRaceFightMain
 ---@field _Control XRaceControl
+---@field private _HeadCell XUiGridRaceScheduleHead|nil 内嵌赛程头像格
 local XUiRaceFightSkillDetailView = XClass(XUiNode, "XUiRaceFightSkillDetailView")
 
 --region 根动画名收敛（主界面只传语义 Key，动画名变化只改这里）
@@ -34,6 +37,10 @@ function XUiRaceFightSkillDetailView:OnStart()
     --折叠状态（初始 false=收起，BtnClose 显示/BtnClose02 隐藏靠 prefab 默认值）
     self._IsExpanded = false
     self.BtnCloseMask.gameObject:SetActive(false)
+    --内嵌赛程头像格：禁用点击防局内误弹局外详情，关闭归零保持 prefab 摆位
+    if not XTool.UObjIsNil(self.PanelHead) then
+        self._HeadCell = XUiGridRaceScheduleHead.New(self.PanelHead, self, false, false, false)
+    end
     --内容面板懒创建（首次展开时构建，保持原有时机）
     self._SkillDetailLayoutView = nil
 end
@@ -47,6 +54,7 @@ function XUiRaceFightSkillDetailView:OnDisable()
 end
 
 function XUiRaceFightSkillDetailView:OnDestroy()
+    self._HeadCell = nil
 end
 
 ---region ui event
@@ -107,7 +115,9 @@ function XUiRaceFightSkillDetailView:UpdateSkillInfo(characterId, index)
     end
     --角色信息（头像/名字/赛道/队伍换色，prefab 引用挂 View 层）
     local config = self._Control:GetConfigControl():GetRaceCharacterById(characterId)
-    self.RImgHead:SetRawImage(config.Icon)
+    if self._HeadCell then
+        self._HeadCell:SetRoleId(characterId)
+    end
     self.TxtName.text = config.Name
     self.TxtNum.text = self._Control:GetRoadNameByIndex(index)
     self:_RefreshTeamColor(characterId)
@@ -120,10 +130,19 @@ function XUiRaceFightSkillDetailView:UpdateSkillInfo(characterId, index)
     self._SkillDetailLayoutView:SetRaceId(characterId, index)
 end
 
----队伍换色：按角色所属队伍刷 ImgBg（红/蓝；无队伍不动）
+---队伍换色：按角色所属队伍同步刷 TxtName 与 ImgBg01（红/蓝；无队伍不动）
 ---@param characterId number
 function XUiRaceFightSkillDetailView:_RefreshTeamColor(characterId)
-
+    local teamColor = self._Control:GetTeamColorByCharacterId(characterId)
+    if not teamColor then
+        return
+    end
+    if not XTool.UObjIsNil(self.TxtName) then
+        self.TxtName.color = teamColor
+    end
+    if not XTool.UObjIsNil(self.ImgBg01) then
+        self.ImgBg01.color = teamColor
+    end
 end
 
 ---查询当前展开状态（主界面埋点 Record(4/5) 分支判断用）

@@ -45,6 +45,16 @@ function XUiRaceMain:OnStart()
     XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.Race)
 end
 
+function XUiRaceMain:OnGetEvents()
+    return { CS.XEventId.EVENT_UI_ALLOWOPERATE }
+end
+
+function XUiRaceMain:OnNotify(evt, ui)
+    if evt == CS.XEventId.EVENT_UI_ALLOWOPERATE and ui == self.Ui then
+        self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_VIEW_MAIN_ALLOW_OPERATE)
+    end
+end
+
 function XUiRaceMain:OnEnable()
     self._IsMainEnabled = true
     self:_RefreshFinishShowNodes()
@@ -52,7 +62,7 @@ function XUiRaceMain:OnEnable()
         self._3DCamera:ShowRoundRole()
         self:_PlayPlatformDown()
     end
-    self:_CheckGameStartPopup()
+    self._Control:TryOpenGameStartPopup(1)
     self:_CheckLastRound()
     --首次进入查未看过的竞猜结算，自动结算关闭回到本界面时接着查赛后小报，判定都在Control里
     self._Control:CheckMainAutoPopup()
@@ -60,6 +70,7 @@ end
 
 function XUiRaceMain:OnDisable()
     self._IsMainEnabled = false
+    self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_VIEW_MAIN_DISABLE)
 end
 
 function XUiRaceMain:OnDestroy()
@@ -111,31 +122,7 @@ function XUiRaceMain:_CountDown()
             self._Control:HandleActivityEnd()
             return
         end
-        self:_CheckGameStartPopup()
     end)
-    self:_CheckGameStartPopup()
-end
-
----开场弹窗检查：进界面/倒计时秒级复查（比赛已开始且未弹过则弹开始弹窗；防重 _CheckOpenStartGamePopup）
-function XUiRaceMain:_CheckGameStartPopup()
-    local roundInfo = self._Control:GetCurRoundInfo()
-
-    local isOpenUiRacePopupGameStart = false
-    -- 进入活动主界面时比赛已经开始了，则弹比赛开始弹框
-    if self._Control:CheckShowGameStart() then
-        if not self._CheckOpenStartGamePopup then
-            if roundInfo.State == XEnumConst.Race.RoundState.InProgress then
-                XLuaUiManager.Open("UiRacePopupGameStart")
-                isOpenUiRacePopupGameStart = false
-            end
-            self._CheckOpenStartGamePopup = true
-        end
-    end
-    if isOpenUiRacePopupGameStart and roundInfo.State == XEnumConst.Race.RoundState.InProgress then
-        if not XMVCA.XRace:IsRunninghMatch() then
-            self._Control:OpenSettlePanel()
-        end
-    end
 end
 
 function XUiRaceMain:_PlayPlatformDown()

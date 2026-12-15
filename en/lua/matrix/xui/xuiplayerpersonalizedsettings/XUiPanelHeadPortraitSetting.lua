@@ -78,10 +78,13 @@ function XUiPanelHeadPortraitSetting:InitHeadPortraitDynamicTable()
     self.Parent.GridHeadPortrait.gameObject:SetActiveEx(false)
 end
 
-function XUiPanelHeadPortraitSetting:ShowPreviewHeadPortrait()
+---@param headId number|nil 指定预览头像, 缺省沿用临时选中/当前穿戴
+function XUiPanelHeadPortraitSetting:ShowPreviewHeadPortrait(headId)
     self.Parent.CurrHeadPortraitId = XPlayer.CurrHeadPortraitId or 0
     self.Parent.OldPortraitSelectGrig = nil
-    local IsTrueHeadPortrait = self:SetHeadPortraitImgRole(self.Parent.TempHeadPortraitId ~= 0 and self.Parent.TempHeadPortraitId or self.Parent.CurrHeadPortraitId)
+    local previewHeadId = headId
+            or (self.Parent.TempHeadPortraitId ~= 0 and self.Parent.TempHeadPortraitId or self.Parent.CurrHeadPortraitId)
+    local IsTrueHeadPortrait = self:SetHeadPortraitImgRole(previewHeadId)
     return IsTrueHeadPortrait
 end
 
@@ -102,8 +105,9 @@ function XUiPanelHeadPortraitSetting:ShowPreviewHeadPortraitInPreviewPanelOnly()
     end
 end
 
-function XUiPanelHeadPortraitSetting:ShowHeadPortraitPanel()
-    local isTrueHeadPortrait = self:ShowPreviewHeadPortrait()
+---@param headId number|nil 点击指定头像时直传, 避免先 SetHeadPortraitImgRole 再 Show 造成预览二次刷新
+function XUiPanelHeadPortraitSetting:ShowHeadPortraitPanel(headId)
+    local isTrueHeadPortrait = self:ShowPreviewHeadPortrait(headId)
     
 
     if not isTrueHeadPortrait then
@@ -223,6 +227,21 @@ end
 function XUiPanelHeadPortraitSetting:RefreshHeadPortraitDynamicTable()
     self.Parent.CurrHeadPortraitId = XPlayer.CurrHeadPortraitId or 0
     self._HeadPortraitDynamicTable:ReloadDataSync()
+end
+
+--- 点击后只重算锁定/限时、选中、红点等轻量状态
+--- 不重刷 CommonPlayerHead 头像资源(UpdateGrid 中最重的一步), 也不整表 ReloadDataSync;
+--- 数据源/穿戴态变更仍走 RefreshHeadPortraitDynamicTable
+function XUiPanelHeadPortraitSetting:RefreshHeadPortraitSelectState()
+    local grids = self._HeadPortraitDynamicTable:GetGrids()
+    for _, grid in pairs(grids) do
+        if grid.Base then
+            -- 限时过期会改变锁定态, 每次点击按当前时间重算
+            grid:ShowLock(XDataCenter.HeadPortraitManager.IsHeadPortraitValid(grid.HeadPortraitId))
+            grid:SetSelectShow(self)
+            self:SetHeadPortraitRedPoint(grid)
+        end
+    end
 end
 
 function XUiPanelHeadPortraitSetting:OnDynamicTableEvent(event, index, grid)

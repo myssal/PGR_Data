@@ -348,18 +348,21 @@ XPurchaseManagerCreator = function()
             --来自服务端的 XPurchaseComboDataForClient
             local comboData = comboDatas[i]
 
+            -- price/originalPrice 只累计还能买的子礼包（半买状态显示剩余部分）
             local price = 0
             local originalPrice = 0
+            -- 全量合计，售罄后没有可买子礼包时用它兜底展示
+            local fullPrice = 0
+            local fullOriginalPrice = 0
             local subPackageDiscounts = comboData.SubPackageDiscounts
             for id, discountPrice in pairs(subPackageDiscounts) do
                 local purchaseInfo = XPurchaseManager.GetPurchaseInfoDataById(id)
                 if purchaseInfo then
-                    if purchaseInfo.BuyLimitTimes and purchaseInfo.BuyLimitTimes > 0 then
-                        if purchaseInfo.BuyTimes < purchaseInfo.BuyLimitTimes then
-                            price = price + discountPrice
-                            originalPrice = originalPrice + purchaseInfo.ConsumeCount
-                        end
-                    else
+                    fullPrice = fullPrice + discountPrice
+                    fullOriginalPrice = fullOriginalPrice + purchaseInfo.ConsumeCount
+                    local isSubSoldOut = purchaseInfo.BuyLimitTimes and purchaseInfo.BuyLimitTimes > 0
+                            and purchaseInfo.BuyTimes >= purchaseInfo.BuyLimitTimes
+                    if not isSubSoldOut then
                         price = price + discountPrice
                         originalPrice = originalPrice + purchaseInfo.ConsumeCount
                     end
@@ -416,6 +419,11 @@ XPurchaseManagerCreator = function()
             end
             if soldOutAmount == totalAmount then
                 uiDataCombo.IsSoldOut = true
+            end
+            -- 售罄后没有可买的子礼包，价格回退到上架时的全量合计，避免显示 0
+            if uiDataCombo.IsSoldOut then
+                uiDataCombo.Price = fullPrice
+                uiDataCombo.OriginalPrice = fullOriginalPrice
             end
 
             for id, discountPrice in pairs(subPackageDiscounts) do
@@ -1970,6 +1978,14 @@ XPurchaseManagerCreator = function()
         XPurchaseManager.RequestUpdateDataByTabType(XPurchaseConfigs.TabsConfig.YK, callback)
     end
 
+    -- 通用购买弹窗：奖励数量大于3时使用原界面，否则使用大奖励展示界面
+    function XPurchaseManager.OpenPurchaseBuyTips(data, ...)
+        local rewardGoodsList = data and data.RewardGoodsList
+        local rewardCount = rewardGoodsList and #rewardGoodsList or 0
+        local uiName = rewardCount > 3 and "UiPurchaseBuyTips" or "UiPurchaseBuyTipsLbBig"
+        XLuaUiManager.Open(uiName, data, ...)
+    end
+
     -- v7.0添加fashionCardListData用于显示涂装详情里的海报列表
     ---@param data XPurchasePackage
     function XPurchaseManager.OpenPurchaseBuyUiByPurchasePackage(data, notEnoughCb, beforeBuyCb, buyFinishedCb, fashionCardListData)
@@ -2012,7 +2028,7 @@ XPurchaseManagerCreator = function()
             if isSingleScene and XTool.IsNumberValid(sceneId) and data:GetUiType() == XPurchaseConfigs.UiType.Scene then
                 XLuaUiManager.Open('UiPurchaseSceneTip', sceneId, nil, data.Data, mergeCheckBuy, mergeBuyFinishedCb, mergeBeforeBuyCb)
             else
-                XLuaUiManager.Open("UiPurchaseBuyTips", data:GetRawData(), mergeCheckBuy
+                XPurchaseManager.OpenPurchaseBuyTips(data:GetRawData(), mergeCheckBuy
                 , mergeBuyFinishedCb, mergeBeforeBuyCb, data:GetUiTypes())
             end
 
@@ -2044,7 +2060,7 @@ XPurchaseManagerCreator = function()
         end
 
         -- 通用界面
-        XLuaUiManager.Open("UiPurchaseBuyTips", data, checkCb, finishCb, beforeBuyCb, uiTypes)
+        XPurchaseManager.OpenPurchaseBuyTips(data, checkCb, finishCb, beforeBuyCb, uiTypes)
     end
 
     function XPurchaseManager.RequestUpdateDataByTabType(tabType, callback)

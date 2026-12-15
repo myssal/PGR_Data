@@ -17,6 +17,7 @@ local PRE_HEATING_PROGRESS_GETTERS = {
     [gameType.HitMouse] = "GetHitMousePreHeatingProgress",
     [gameType.DiceGame] = "GetDicePreHeatingProgress",
     [gameType.BodyCombine] = "GetBodyCombinePreHeatingProgress",
+    [gameType.Anniversary] = "GetAnniversaryPreHeatingProgress",
 }
 
 local TableKey = {
@@ -108,16 +109,29 @@ end
 ---@return number total
 function XPreHeatingTaskAgency:GetPreHeatingProgress(configId)
     local config = self:GetConfigByTabKeyAndIdKey(TableKey.PreHeatingActivityTask, configId, true)
-    if not config or not XTool.IsNumberValid(config.GameActivityId) then
+    if not config then
+        return "", 0, 0
+    end
+    return self:GetPreHeatingProgressByGameType(config.GameType, config.GameActivityId)
+end
+
+---按玩法类型与活动Id取进度，不读取任务配置。
+---@param activityGameType number XEnumConst.PreHeatingTask.GameType
+---@param gameActivityId number 对应玩法活动表的Id
+---@return string textKey
+---@return number current
+---@return number total
+function XPreHeatingTaskAgency:GetPreHeatingProgressByGameType(activityGameType, gameActivityId)
+    if not XTool.IsNumberValid(gameActivityId) then
         return "", 0, 0
     end
 
-    local getterName = PRE_HEATING_PROGRESS_GETTERS[config.GameType]
+    local getterName = PRE_HEATING_PROGRESS_GETTERS[activityGameType]
     if not getterName then
         return "", 0, 0
     end
 
-    return self[getterName](self, config.GameActivityId)
+    return self[getterName](self, gameActivityId)
 end
 
 function XPreHeatingTaskAgency:GetPuzzlePreHeatingProgress(gameActivityId)
@@ -165,8 +179,8 @@ function XPreHeatingTaskAgency:GetBodyCombinePreHeatingProgress(gameActivityId)
     return STAGE_PROGRESS_TEXT, current, total
 end
 
-function XPreHeatingTaskAgency:GetAnniversaryPreHeatingProgress()
-    local current, total = XMVCA.XAnniversaryPreHeating:GetActivityReadProgress()
+function XPreHeatingTaskAgency:GetAnniversaryPreHeatingProgress(gameActivityId)
+    local current, total = XMVCA.XAnniversaryPreHeating:GetActivityReadProgress(gameActivityId)
     return VIEWED_PROGRESS_TEXT, current, total
 end
 

@@ -1,6 +1,5 @@
 local XUiActivityEntryBase = require("XUi/XUiActivityCenter/Entry/XUiActivityEntryBase")
-local XUiSignPrefabContent = require("XUi/XUiSignIn/XUiSignPrefabContent")
-local XUiSClassConstructWelfare = require("XUi/XUiSClassConstructWelfare/XUiSClassConstructWelfare")
+local XUiActivitySignContentView = require("XUi/XUiActivityCenter/Content/XUiActivitySignContentView")
 
 -- 签到轮次面板最大数量（与 XUiSignPrefabContent.MAX_COUNT 及子 Prefab 结构对齐）
 local MAX_PANEL_ROUND_COUNT = 10
@@ -26,27 +25,29 @@ function XUiActivityEntryWelfareSignIn:OnInitContent()
     self:GetCommonComp("GotoBtn"):RegisterClick(self, self._OnGotoClick)
 end
 
----子 Prefab 内容驱动按 Welfare.FunctionType 分派：
----普通签到（Sign）轮次节点分布在 PanelRound1~N 子级，委托 XUiSignPrefabContent；
----S 级新手礼包（SClassConstructNovice）是单礼包领取面板、没有 PanelRound，委托 XUiSClassConstructWelfare
+---子 Prefab 内容驱动按 Welfare.FunctionType 从注册表取（普通签到轮次 / S 级礼包 / 三日卡…），
+---各形态如何构造、如何释放由 XUiActivitySignContentView 一处收敛
 function XUiActivityEntryWelfareSignIn:OnInitExtra()
-    if self.GameObject then
-        if self:_IsSClassConstruct() then
-            self._SClassWelfare = XUiSClassConstructWelfare.New(self.GameObject, self.RootUi)
-        else
-            self._SignPrefabContent = XUiSignPrefabContent.New(self.GameObject, self.RootUi)
-        end
+    if not self.GameObject then
+        return
     end
+
+    -- 同基类 _AddComp：单个驱动创建失败只落日志，不连坐整个面板
+    local ok, content = xpcall(XUiActivitySignContentView.NewByFunctionType, debug.traceback,
+        self.GameObject, self, self:_GetFunctionType())
+    if not ok then
+        XLog.Error("[XUiActivityEntryWelfareSignIn] 创建签到内容驱动失败: " .. tostring(content))
+        return
+    end
+    self._Content = content
 end
 
 function XUiActivityEntryWelfareSignIn:OnRefreshExtra()
     local signInId = self:_GetSignInId()
     if not XTool.IsNumberValid(signInId) then return end
 
-    if self._SClassWelfare then
-        self._SClassWelfare:Refresh(signInId)
-    elseif self._SignPrefabContent then
-        self._SignPrefabContent:Refresh(signInId, true)
+    if self._Content then
+        self._Content:Refresh(signInId)
     end
 
     -- 加载签到全屏背景图（SignIn.tab FullScreenBg → Bg Comp SetFullScreenBg）
@@ -85,11 +86,13 @@ function XUiActivityEntryWelfareSignIn:_GetWelfareRow()
     return control:GetSubTableRow(self.Config.SubTablePath, welfareKey, "XTableWelfare")
 end
 
----@return boolean
-function XUiActivityEntryWelfareSignIn:_IsSClassConstruct()
+---@return number 内容驱动类型，缺配置行时按普通签到兜底
+function XUiActivityEntryWelfareSignIn:_GetFunctionType()
     local welfareRow = self:_GetWelfareRow()
-    return welfareRow ~= nil
-        and welfareRow.FunctionType == XAutoWindowConfigs.AutoFunctionType.SClassConstructNovice
+    if not welfareRow then
+        return XAutoWindowConfigs.AutoFunctionType.Sign
+    end
+    return welfareRow.FunctionType
 end
 
 --endregion
@@ -97,19 +100,15 @@ end
 --region 生命周期
 
 function XUiActivityEntryWelfareSignIn:OnHideContent()
-    self:GetCommonComp("GotoBtn"):UnregisterClick()
-    if self._SClassWelfare then
-        self._SClassWelfare:OnHide()
-    elseif self._SignPrefabContent then
-        self._SignPrefabContent:OnHide()
+    self:GetCommonComp("GotoBtn"):UnregisterClick(self)
+    if self._Content then
+        self._Content:Hide()
     end
 end
 
 function XUiActivityEntryWelfareSignIn:OnShowContent()
-    if self._SClassWelfare then
-        self._SClassWelfare:OnShow()
-    elseif self._SignPrefabContent then
-        self._SignPrefabContent:OnShow()
+    if self._Content then
+        self._Content:Show()
     end
 end
 
@@ -122,8 +121,10 @@ function XUiActivityEntryWelfareSignIn:OnDisposeExtra()
             end
         end
     end
-    self._SignPrefabContent = nil
-    self._SClassWelfare = nil
+    if self._Content then
+        self._Content:Dispose()
+        self._Content = nil
+    end
 end
 
 --endregion

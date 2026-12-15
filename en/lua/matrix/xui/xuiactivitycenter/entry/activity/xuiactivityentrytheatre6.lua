@@ -170,10 +170,11 @@ end
 
 --region 任务/商店按钮刷新（限时/常驻二态切换）
 
----计算某行任务的完成进度：Achieved(完成未领) 或 Finish(已领) 都算完成
+---计算某行任务的完成进度：默认 Achieved(完成未领) 或 Finish(已领) 都算完成
 ---@param cfg table Theatre6Reward 行配置（含 TaskTimeLimitId）
+---@param claimedOnly boolean|nil true=只数已领取(Finish)，完成态压黑打勾按此口径判
 ---@return number done, number total
-function XUiActivityEntryTheatre6:_CalcTaskProgress(cfg)
+function XUiActivityEntryTheatre6:_CalcTaskProgress(cfg, claimedOnly)
     local done, total = 0, 0
     if not cfg then return done, total end
     local tlCfg = XTaskConfig.GetTimeLimitTaskCfg(cfg.TaskTimeLimitId)
@@ -183,12 +184,22 @@ function XUiActivityEntryTheatre6:_CalcTaskProgress(cfg)
             total = total + 1
             local st = XDataCenter.TaskManager.GetTaskDataById(taskId)
             st = st and st.State
-            if st == TaskState.Achieved or st == TaskState.Finish then
+            local isCounted = st == TaskState.Finish or (not claimedOnly and st == TaskState.Achieved)
+            if isCounted then
                 done = done + 1
             end
         end
     end
     return done, total
+end
+
+---常驻任务是否已全部领取：压黑打勾只认 Finish，完成未领(Achieved)不算
+---@param cfg table|nil 常驻任务行配置
+---@return boolean
+function XUiActivityEntryTheatre6:_IsTaskAllClaimed(cfg)
+    if not cfg then return false end
+    local claimed, total = self:_CalcTaskProgress(cfg, true)
+    return total > 0 and claimed >= total
 end
 
 ---同组多行的择优：Priority 大者优先（表规范「大的排前」），Priority 相同取 Id 大者
@@ -230,7 +241,8 @@ function XUiActivityEntryTheatre6:_GetPermanentTaskCfg(taskCfgByRow)
     return permanentCfg
 end
 
----限时/常驻切换：有限时任务行在有效期内 → 限时态（该行名/进度 + 任务组 TimeId 倒计时），否则 → 常驻态
+---限时/常驻/完成三态：限时任务组在期内且奖励未领完 → 限时态（该行名/进度 + 该组 TimeId 倒计时）；
+---限时奖励全部领完 或 已不在期 → 常驻态；常驻任务全部领取后 → 完成态（压黑打勾）
 ---@param taskComp XUiActivityFuncBtnTaskComponent
 ---@param taskCfgByRow table [Id]=cfg
 function XUiActivityEntryTheatre6:_RefreshTaskBtn(taskComp, taskCfgByRow)
@@ -238,7 +250,8 @@ function XUiActivityEntryTheatre6:_RefreshTaskBtn(taskComp, taskCfgByRow)
     -- 组件每次 ShowXxxState 都会重设它，不推实时值会盖掉红点树刚点亮的状态
     local reddot = XMVCA.XTheatre6:CheckTaskRedPoint() and true or false
     local inTimeCfg = self:_GetInTimeTimeLimitTaskCfg(taskCfgByRow)
-    if inTimeCfg then
+    -- 转常驻的时机是「该期限时奖励全部领完」，不是倒计时结束：领完了不必继续挂限时态
+    if inTimeCfg and not self:_IsTaskAllClaimed(inTimeCfg) then
         local done, total = self:_CalcTaskProgress(inTimeCfg)
         local timeId = XTaskConfig.GetTimeLimitTaskTimeId(inTimeCfg.TaskTimeLimitId)
         taskComp:ShowTimeLimitState(inTimeCfg.Name, done, total, timeId, reddot)
@@ -246,8 +259,14 @@ function XUiActivityEntryTheatre6:_RefreshTaskBtn(taskComp, taskCfgByRow)
     end
 
     local permanentCfg = self:_GetPermanentTaskCfg(taskCfgByRow)
+    local permanentName = permanentCfg and permanentCfg.Name
     local permanentDone, permanentTotal = self:_CalcTaskProgress(permanentCfg)
-    taskComp:ShowPermanentState(permanentCfg and permanentCfg.Name, permanentDone, permanentTotal, reddot)
+    if self:_IsTaskAllClaimed(permanentCfg) then
+        taskComp:ShowCompletedState(permanentName, permanentDone, permanentTotal, reddot)
+        return
+    end
+
+    taskComp:ShowPermanentState(permanentName, permanentDone, permanentTotal, reddot)
 end
 
 ---筛选在开放期且配了结束时间的限时商店行：EndTime 有效即限时商店（与 XUiTheatre6RewardShop 的常驻判定同口径）；多行时按同组择优取当期
@@ -345,10 +364,16 @@ end
 
 ---任务按钮点击 → 打开奖励商店（Theatre6 任务/商店合一）
 function XUiActivityEntryTheatre6:_OnTaskClick()
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.Theatre6) then
+        return
+    end
     XLuaUiManager.Open("UiTheatre6RewardShop")
 end
 
 function XUiActivityEntryTheatre6:_OnShopClick()
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.Theatre6) then
+        return
+    end
     XLuaUiManager.Open("UiTheatre6RewardShop")
 end
 

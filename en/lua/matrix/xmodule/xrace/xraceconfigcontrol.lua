@@ -129,6 +129,24 @@ function XRaceConfigControl:GetNarrateMinTalkTime()
     return self:_GetRaceConfigNumber("DefaultMinimumTalkTime", 0)
 end
 
+--- 战斗头像炫彩效果停留时长（毫秒，暂定）
+---@return number
+function XRaceConfigControl:GetFightAvatarColorfulDuration()
+    return self:_GetRaceConfigNumber("FightAvatarColorfulDuration", 1500)
+end
+
+--- 成员弹窗首次入场动效延迟（毫秒）
+---@return number
+function XRaceConfigControl:GetMemberEnterDelay()
+    return self:_GetRaceConfigNumber("MemberEnterDelay", 300)
+end
+
+--- 成员弹窗格子错帧间隔（毫秒）
+---@return number
+function XRaceConfigControl:GetMemberEnterInterval()
+    return self:_GetRaceConfigNumber("MemberEnterInterval", 50)
+end
+
 --- 赛中排名展示持续时长（秒；UE 规格"N秒后自动消失"暂定值，待配置表落地后替换）
 ---@return number
 function XRaceConfigControl:GetTimelineRankShowDuration()
@@ -246,6 +264,7 @@ function XRaceConfigControl:GetRaceCharacterById(id)
     return self._Model:GetRaceCharacterById(id)
 end
 
+---通过外部角色Id反查赛事角色Id；玩家看板角色可能未参加本期赛事，未命中属合法空态直接返回nil
 ---@param outCharId number 外部角色Id
 ---@return number|nil 赛事角色Id
 function XRaceConfigControl:GetRaceCharidByOutCharID(outCharId)
@@ -259,11 +278,7 @@ function XRaceConfigControl:GetRaceCharidByOutCharID(outCharId)
             end
         end
     end
-    local raceCharId = self._RaceCharIdByOutCharID[outCharId]
-    if not raceCharId then
-        XLog.Error("RaceCharacter.OutCharID 未配置外部角色Id：" .. tostring(outCharId))
-    end
-    return raceCharId
+    return self._RaceCharIdByOutCharID[outCharId]
 end
 
 ---@return XTableRaceCharacter[]
@@ -459,7 +474,7 @@ end
 
 ---region 时间轴配置
 
---时间轴仅读取 NotifyRaceTimelineConfig 推送到 Model 的数据，不读本地表。
+--时间轴读取入场前主动请求并写入 Model 的本轮数据，不读本地表。
 --本局帧索引由 FightControl + XRaceFightTimelineModel 构建。
 
 ---@return table<number,XRaceTimeLineConfigProtocol>

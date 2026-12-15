@@ -9,11 +9,14 @@
 ---@field private _JumpToPointGroupId number|nil 待选中的积分赛分组
 ---@field private _JumpToRoundId number|nil 待选中的淘汰赛场次
 ---@field private _IsEliminatorOpen boolean 淘汰赛是否开启
+---@field private _TopTabButtons XUiComponent.XUiButton[] 顶部页签按钮列表
+---@field private _IsPendingReturnFromReview boolean 是否从本页进入竞猜结算待返回重播动效
 local XUiRaceCourse = XLuaUiManager.Register(XLuaUi, "UiRaceCourse")
 
 local TabAll = 1
 local TabPointsRace = 2
 local TabEliminator = 3
+local SwitchAnimName = "QieHuan"
 
 function XUiRaceCourse:OnAwake()
     self._SortRound = handler(self, self.SortRound)
@@ -29,23 +32,35 @@ function XUiRaceCourse:OnStart(restoreState)
     
     self:InitComponent()
     self:CountDown()
+    local isRestored = false
     if restoreState == true then
-        self:_RestoreCourseState()
+        isRestored = self:_RestoreCourseState()
     else
         self._Control:ClearCourseUiState()
+    end
+    if not isRestored then
+        self.PanelTopTags:SelectIndex(TabAll)
     end
 end
 
 function XUiRaceCourse:OnEnable()
-
+    if self._IsPendingReturnFromReview then
+        self._IsPendingReturnFromReview = false
+        self:PlayAnimationWithMask(SwitchAnimName)
+        if self._CurIndex == TabPointsRace or self._CurIndex == TabEliminator then
+            self._ScheduleRank:PlayRankEnter()
+        end
+    end
 end
 
 function XUiRaceCourse:InitComponent()
-    local buttons = { self.GridTags1, self.GridTags2, self.GridTags3 }
-    self.PanelTopTags:Init(buttons, function(index)
+    self._TopTabButtons = { self.GridTags1, self.GridTags2, self.GridTags3 }
+    for _, btn in ipairs(self._TopTabButtons) do
+        btn.enabled = true
+    end
+    self.PanelTopTags:Init(self._TopTabButtons, function(index)
         self:OnSelectTab(index)
     end)
-    self.PanelTopTags:SelectIndex(TabAll)
     XUiHelper.NewPanelTopControl(self, self.TopControlWhite)
 end
 
@@ -78,7 +93,20 @@ function XUiRaceCourse:InitData()
 end
 
 function XUiRaceCourse:OnSelectTab(index)
+    local hasJumpTarget = (index == TabPointsRace and self._JumpToPointGroupId ~= nil)
+        or (index == TabEliminator and self._JumpToRoundId ~= nil)
+    if self._CurIndex == index and not hasJumpTarget then
+        return
+    end
+    if index == TabEliminator and not self._IsEliminatorOpen then
+        local startTime = self._Control:GetEliminatorOpenTime()
+        local timeStr = XTime.TimestampToGameDateTimeString(startTime, XUiHelper.GetText("RaceTimeFormat"))
+        self._Control:OpenTip("RaceRoundStartTime", timeStr)
+        return
+    end
+
     self._CurIndex = index
+    self:_RefreshTopTabInteractable(index)
     if index == TabAll then
         self._ScheduleTable:Open()
         self._ScheduleRank:Close()
@@ -87,12 +115,6 @@ function XUiRaceCourse:OnSelectTab(index)
         self._ScheduleRank:Open()
         self._ScheduleRank:Switch(XEnumConst.Race.Format.PointsRace, self._JumpToPointGroupId)
     elseif index == TabEliminator then
-        if not self._IsEliminatorOpen then
-            local startTime = self._Control:GetEliminatorOpenTime()
-            local timeStr = XTime.TimestampToGameDateTimeString(startTime, XUiHelper.GetText("RaceTimeFormat"))
-            self._Control:OpenTip("RaceRoundStartTime", timeStr)
-            return
-        end
         self._ScheduleTable:Close()
         self._ScheduleRank:Open()
         self._ScheduleRank:Switch(XEnumConst.Race.Format.Eliminator, self._JumpToRoundId)
@@ -100,7 +122,15 @@ function XUiRaceCourse:OnSelectTab(index)
     self:UpdateState()
     self._JumpToPointGroupId = nil
     self._JumpToRoundId = nil
-    self:PlayAnimationWithMask("QieHuan")
+    self:PlayAnimationWithMask(SwitchAnimName)
+end
+
+---选中态顶部页签禁用点击，其余页签保持可点击
+---@param selectedIndex number
+function XUiRaceCourse:_RefreshTopTabInteractable(selectedIndex)
+    for i, btn in ipairs(self._TopTabButtons) do
+        btn.enabled = i ~= selectedIndex
+    end
 end
 
 function XUiRaceCourse:SortRound(aId, bId)
@@ -151,27 +181,36 @@ function XUiRaceCourse:SaveReviewState(roundId)
     local state = self._ScheduleRank:GetViewState()
     state.TabIndex = self._CurIndex
     state.ReviewRoundId = roundId
-    return self._Control:SaveCourseUiState(state)
+    local saved = self._Control:SaveCourseUiState(state)
+    if saved then
+        self._IsPendingReturnFromReview = true
+    end
+    return saved
 end
 
+---@return boolean 是否成功直达恢复的目标页签
 function XUiRaceCourse:_RestoreCourseState()
     local state = self._Control:GetCourseUiState()
     if not state then
-        return
+        return false
     end
+    local isRestored = false
     if state.TabIndex == TabPointsRace and table.contains(self._PointGroupIds, state.PointGroupId) then
         self:JumpToPointsRace(state.PointGroupId)
         self._ScheduleRank:RestoreViewState(state)
+        isRestored = true
     elseif state.TabIndex == TabEliminator and self._IsEliminatorOpen
         and table.contains(self._EliminatorIds, state.SelectedRoundId) then
         local data = self._Control:GetEliminatorData(state.SelectedRoundId)
         if data and data:IsOpen() then
             self:JumpToEliminator(state.SelectedRoundId)
             self._ScheduleRank:RestoreViewState(state)
+            isRestored = true
         end
     end
     -- 无效目标保留初始化的总览页签；快照只使用一次。
     self._Control:ConsumeCourseUiState(state)
+    return isRestored
 end
 
 --endregion 赛程返回状态

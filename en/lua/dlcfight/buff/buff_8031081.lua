@@ -1,4 +1,4 @@
---v0
+--v1
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -8,10 +8,10 @@ local XBuffScript8031081 = XDlcScriptManager.RegBuffScript(8031081, "XBuffScript
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local SUMMON_NPC_ID = 8038
--- 固定世界坐标，不随 Buff 持有者的位置或朝向变化。
-local SUMMON_POSITION_X = 49.12
-local SUMMON_POSITION_Y = 7
-local SUMMON_POSITION_Z = 74.35
+-- 100108关卡PB1点位加偏移(49.12, 160, 74.35)换算后的固定世界坐标，不随持有者移动。
+local SUMMON_POSITION_X = 1703.5
+local SUMMON_POSITION_Y = 450
+local SUMMON_POSITION_Z = 6826
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---@param isGainControl boolean

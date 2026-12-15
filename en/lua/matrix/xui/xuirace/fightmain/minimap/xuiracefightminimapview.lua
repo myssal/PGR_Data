@@ -190,19 +190,19 @@ function XUiRaceFightMiniMapView:UpdateMap()
         end
     end
 
-    -- 事件区域格仅在落后者与领先者之间显示，领先者尚未到达或落后者已经跑过时隐藏。
+    -- 事件点进入小地图右边缘即显示，落后者到达后隐藏。
     local areaCount = #self._AreaDistances
     if areaCount > 0 then
         local areaDistances = self._AreaDistances
         local totalDistance = self._TotalDistance
+        local rightEdgeDist = startDist + (realGap + maxGap) * 0.5
         for i = 1, areaCount do
             local dist = areaDistances[i]
-            local offset = math.max(0, math.min(dist - startDist, realGap))
-            local posX = startPos + offset / realGap * trackLength
-            local isShow = dist > startDist and dist <= endDist and dist < totalDistance
+            local isShow = dist > startDist and dist <= rightEdgeDist and dist < totalDistance
             local go = self._AreaTips[i]
             go:SetActive(isShow)
             if isShow then
+                local posX = startPos + (dist - startDist) / realGap * trackLength
                 local tr = go.transform
                 local _, y, z = tr:GetLocalPosition(0, 0, 0)
                 tr:SetLocalPosition(posX, y, z)

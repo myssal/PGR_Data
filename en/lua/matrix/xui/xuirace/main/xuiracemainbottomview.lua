@@ -62,9 +62,19 @@ end
 function XUiRaceMainBottomView:_OnBtnGoVoteClick()
     local dontGainRoundId = self._Control:GetDontViewedRoundId()
     if dontGainRoundId then
-        -- 领取预测奖励
-        self._Control:SetSettleParam(false)
-        XLuaUiManager.Open("UiRaceFightPredictSettlement", dontGainRoundId)
+        -- 领取预测奖励；若较早场次尚未拉过单场明细，先补拉结果再打开结算界面
+        if self._Control:IsExistGuessResultData(dontGainRoundId) then
+            self._Control:SetSettleParam(false)
+            XLuaUiManager.Open("UiRaceFightPredictSettlement", dontGainRoundId)
+        else
+            self._Control:RequestGuessSingleRoundResult(dontGainRoundId, function()
+                if XTool.UObjIsNil(self.GameObject) or not self:IsNodeShow() then
+                    return
+                end
+                self._Control:SetSettleParam(false)
+                XLuaUiManager.Open("UiRaceFightPredictSettlement", dontGainRoundId)
+            end)
+        end
         return
     end
     local state = self._Control:GetCurRoundInfo().State
@@ -159,25 +169,24 @@ end
 function XUiRaceMainBottomView:_Refresh()
     self._TaskReward:Update()
 
+    local roundState = XEnumConst.Race.RoundState
     local state = self._Control:GetCurRoundInfo().State
-    if state == XEnumConst.Race.RoundState.InProgress then
+    local unclaimedRoundId = self._Control:GetDontViewedRoundId()
+    local isShowGuessProgress = false
+    if unclaimedRoundId then
+        -- 优先领奖/查看未看结算，与 _OnBtnGoVoteClick 点击顺序保持一致
+        self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState3"))
+    elseif state == roundState.InProgress then
         self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState2"))
-    else
-        local unclaimedsRoundId = self._Control:GetDontViewedRoundId()
-        if unclaimedsRoundId then
-            -- 有预测奖励没领取
-            self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState3"))
-        else
-            if state == XEnumConst.Race.RoundState.Guess then
-                local cur, total = self._Control:GetCurRoundGuessProgress()
-                self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState1"))
-                self.BtnGoVote:SetNameByGroup(1, string.format("%s/%s", cur, total))
-            elseif state == XEnumConst.Race.RoundState.End then
-                self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState4"))
-            end
-        end
+    elseif state == roundState.Guess then
+        local cur, total = self._Control:GetCurRoundGuessProgress()
+        self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState1"))
+        self.BtnGoVote:SetNameByGroup(1, string.format("%s/%s", cur, total))
+        isShowGuessProgress = true
+    elseif state == roundState.End then
+        self.BtnGoVote:SetNameByGroup(0, XUiHelper.GetText("RaceOneGuessState4"))
     end
-    self.BtnGoVote:SetSpriteVisible(state == XEnumConst.Race.RoundState.Guess)
+    self.BtnGoVote:SetSpriteVisible(isShowGuessProgress)
 
     local isTaskRed = XMVCA.XRace:CheckTaskRedPoint()
     self.BtnShop:ShowReddot(isTaskRed)

@@ -389,8 +389,8 @@ end
 --endregion
 
 function XUiPanelDlcRelinkCharacterTalent:RegisterUiEvents()
-    self.BtnActivateAll:AddEventListener(handler(self, self.OnBtnActivateAllClick), true, true, 0.5)
-    self.BtnResetAll:AddEventListener(handler(self, self.OnBtnResetAllClick), true, true, 0.5)
+    self.BtnActivateAll:AddEventListener(handler(self, self.OnBtnActivateAllClick), true, true, 0.3)
+    self.BtnResetAll:AddEventListener(handler(self, self.OnBtnResetAllClick), true, true, 0.3)
 end
 
 function XUiPanelDlcRelinkCharacterTalent:OnBtnActivateAllClick()

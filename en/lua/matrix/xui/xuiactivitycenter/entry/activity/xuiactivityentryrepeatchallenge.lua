@@ -10,6 +10,7 @@ local XUiActivityEntryRepeatChallenge = XClass(XUiActivityEntryBase, "XUiActivit
 
 function XUiActivityEntryRepeatChallenge:_InitComponents()
     self:_AddComp("TitleTag", XUiActivityTagComponent, true, self.GroupTag)
+    self.TitleTag:SetTimeProvider(handler(self, self._GetLimitedShopRemainTime))
     self.TxtActivityInfo.gameObject:SetActiveEx(true)
 
     self._TaskGroupId = tonumber(self.Config.SubTableKey) or 0
@@ -42,6 +43,10 @@ end
 
 --endregion
 
+function XUiActivityEntryRepeatChallenge:_GetLimitedShopRemainTime()
+    return XTimeUtil.GetLeftTimeByTimeId(self.Config.TemporaryShowTime)
+end
+
 --region 预热多倍奖励
 
 function XUiActivityEntryRepeatChallenge:_RefreshMultiReward()
@@ -54,8 +59,9 @@ function XUiActivityEntryRepeatChallenge:_RefreshMultiReward()
     end
 
     self.TxtTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.RPG_MAKER_GAME)
-    self.TxtProgress.text = XUiHelper.GetText("FubenRepeatChallengeDoubleRewardTimes",
-        manager.GetMultiRewardRemainCount(), cfg.DailyMultiRewardCount)
+    local remainCount = manager.GetMultiRewardRemainCount()
+    self.TxtProgress.text = remainCount == 0 and "0"
+        or XUiHelper.GetText("FubenRepeatChallengeDoubleRewardTimes", remainCount, cfg.DailyMultiRewardCount)
 end
 
 --endregion

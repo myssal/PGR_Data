@@ -138,7 +138,7 @@
         "Id": 13,
         "Priority": 98,
         "Name": "Firestorm Manual",
-        "NameEN": "MANUAL",
+        "NameEN": "Firestorm Manual",
         "ManagerName": "XWheelchairManual",
         "IsAgency": true,
         "SkipId": 89078,
@@ -361,7 +361,7 @@
         "LeftTimeFun": "GetReCall",
         "RedPointConditions": [
             "CONDITION_RECALL_H5_RED_POINT",
-            "CONDITION_ACTIVITY_BTN_ONCE"
+            "CONDITION_RECALL_H5_ONCE"
         ]
     },
     {
@@ -372,16 +372,29 @@
         "SkipId": 80341,
         "TimeId": 52000,
         "Conditions": [
-            774800
+            1050115
         ],
-        "BtnIcon": "Assets/Product/Texture/Image/UiMain/Main5thImg.png"
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainGacha700.png",
+        "RedPointConditions": [
+            "CONDITION_GACHA_DRAW_OR_STORY"
+        ]
     },
     {
         "Id": 32,
         "Priority": 99,
-        "Name": "赴序纪梦",
+        "Name": "The Ordained Dream",
         "SkipId": 90090,
         "TimeId": 52112,
-        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtn7thImg.png"
+        "Conditions": [
+            850301
+        ],
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtn7thImg.png",
+        "RedPointConditions": [
+            "CONDITION_ANNIVERSARY_REPEATCHALLENGE",
+            "CONDITION_ANNIVERSARY_DRAW",
+            "CONDITION_ANNIVERSARY_SIGN_IN_REWARD_ANY",
+            "CONDITION_RECALL_H5_RED_POINT",
+            "CONDITION_RECALL_H5_ONCE"
+        ]
     }
 ]

@@ -46,6 +46,7 @@ end
 
 function XUiMainLineBackpack:OnEnable()
     self:RefreshType()
+    self:_RefreshTagReddot()
     self:_RegisterSchedules()
     self:_RegisterListeners()
     self:_RegisterRedPointEvents()
@@ -97,7 +98,11 @@ function XUiMainLineBackpack:OnItemGridClick(index, itemParams, goodParams)
     end
 
     self._CurrentSelectItemIndex = index
-    self:_RefreshTagReddot()
+    -- 列表刷新会模拟点击默认选中格，只有玩家主动点击才清除未读蓝点
+    if not self._IsRefreshingDynamicTable then
+        self._UnreadItemIds[itemParams.TemplateId] = nil
+        self:_RefreshTagReddot()
+    end
     self._DetailUi:Open()
     self._DetailUi:Refresh(itemParams, goodParams)
     -- 切换选择不同道具时，播放右侧详情展开动画
@@ -144,6 +149,16 @@ function XUiMainLineBackpack:OnRefresh()
     self:_RefreshDynamicTable()
 end
 
+function XUiMainLineBackpack:OnBackpackUpdate()
+    -- 保留本次打开时尚未点击的蓝点，同时合并界面打开期间新获得的道具
+    for itemId in pairs(XMVCA.XMainLineBWItem:GetUnreadItemIds()) do
+        self._UnreadItemIds[itemId] = true
+    end
+
+    self:_RefreshTagReddot()
+    self:_RefreshDynamicTable()
+end
+
 -- endregion
 
 -- region 私有方法
@@ -165,11 +180,13 @@ end
 function XUiMainLineBackpack:_RegisterListeners()
     -- 在此处注册事件监听
     XEventManager.AddEventListener(XMVCA.XBigWorldService.DlcEventId.EVENT_MAIN_LINE_BACKPACK_EQUIP_REFRESH, self.OnRefresh, self)
+    XEventManager.AddEventListener(XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_BACKPACK_UPDATE, self.OnBackpackUpdate, self)
 end
 
 function XUiMainLineBackpack:_RemoveListeners()
     -- 在此处移除事件监听
     XEventManager.RemoveEventListener(XMVCA.XBigWorldService.DlcEventId.EVENT_MAIN_LINE_BACKPACK_EQUIP_REFRESH, self.OnRefresh, self)
+    XEventManager.RemoveEventListener(XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_BACKPACK_UPDATE, self.OnBackpackUpdate, self)
 end
 
 function XUiMainLineBackpack:_RegisterRedPointEvents()
@@ -190,7 +207,20 @@ function XUiMainLineBackpack:RefreshType(isForce)
 end
 
 function XUiMainLineBackpack:_RefreshTagReddot()
-    
+    for index, button in pairs(self._TagList) do
+        local tabId = self._IndexTypeMap[index]
+        local items = self._Control:GetCurrentBackpackItemsByTabId(tabId) or table.empty
+        local hasUnread = false
+
+        for _, item in pairs(items) do
+            if self._UnreadItemIds[item.Id] then
+                hasUnread = true
+                break
+            end
+        end
+
+        button:ShowReddot(hasUnread)
+    end
 end
 
 function XUiMainLineBackpack:_InitUi()
@@ -243,7 +273,9 @@ function XUiMainLineBackpack:_RefreshDynamicTable()
         self.PaneNothing.gameObject:SetActiveEx(false)
         self._DynamicTable:SetActive(true)
         self._DynamicTable:SetDataSource(items)
+        self._IsRefreshingDynamicTable = true
         self._DynamicTable:ReloadDataSync()
+        self._IsRefreshingDynamicTable = false
     else
         self._DynamicTable:SetActive(false)
         self.PaneNothing.gameObject:SetActiveEx(true)

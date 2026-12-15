@@ -75,9 +75,18 @@ function XUiGridWheelchairManualStepRewardPlan:RefreshRewardGrids()
     for index, item in ipairs(rewardGoodList) do
         local grid = self._RewardGrids[index]
         if not grid then
-            local go = CS.UnityEngine.GameObject.Instantiate(self.Grid256New,self.Grid256New.transform.parent)
+            local go = CS.UnityEngine.GameObject.Instantiate(self.Grid256New, self.Grid256New.transform.parent)
             grid = XUiGridCommon.New(self.RootUi, go)
             self._RewardGrids[index] = grid
+
+            grid:SetProxyClickFunc(function()
+                local currentEntry = self._RewardTimeEntries[index]
+                if currentEntry and XMVCA.XWheelchairManual:CheckPlanRewardEntryCanReceive(self.PlanId, currentEntry.RewardType, currentEntry.RewardId) then
+                    self.Parent:RequestPlanReward()
+                    return false
+                end
+                return true
+            end)
         end
         local entry = item.Entry
         self._RewardTimeEntries[index] = entry
@@ -86,18 +95,6 @@ function XUiGridWheelchairManualStepRewardPlan:RefreshRewardGrids()
         
         grid.PanelEffect.gameObject:SetActiveEx(entry.CanReceive)
         grid:SetReceived(entry.IsReceived)
-        
-        local planId = self.PlanId
-        local rewardType = entry.RewardType
-        local rewardId = entry.RewardId
-        
-        grid:SetProxyClickFunc(function()
-            if agency:CheckPlanRewardEntryCanReceive(planId, rewardType, rewardId) then
-                self.Parent:RequestPlanReward()
-                return false
-            end
-            return true
-        end)
     end
     
     self:RefreshRewardTimes()
@@ -124,6 +121,10 @@ function XUiGridWheelchairManualStepRewardPlan:OnClickEvent()
         return
     end
     self.Parent:RequestPlanReward()
+end
+
+function XUiGridWheelchairManualStepRewardPlan:SetRootCanvasGroupAlpha(alpha)
+    self.CanvasGroup.alpha = alpha
 end
 
 return XUiGridWheelchairManualStepRewardPlan

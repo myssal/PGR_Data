@@ -496,10 +496,11 @@ end
 ---普通页签注册 tab.<TabType>；庆典按钮注册当前庆典活动 id，复用活动红点机制
 ---@return boolean autoSwitched 当前页签无效且已自动切换时为 true
 function XUiPanelActivityList:RefreshTabRedPoints()
+    local agency = XMVCA.XActivityCenter
+    agency:ExSyncTabRedPointOwnership()
     local autoSwitched = self:_RefreshTabVisibility()
 
     local control = self.Parent:GetControl()
-    local agency = XMVCA.XActivityCenter
     self._TabRedPointKeys = self._TabRedPointKeys or {}
 
     for i, tab in ipairs(self._Tabs) do

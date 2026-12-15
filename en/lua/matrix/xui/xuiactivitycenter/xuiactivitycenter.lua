@@ -22,7 +22,108 @@ local XUiActivityEntryFestivalBase = XUiActivityEntryLoader.GetFestivalBase()
 -- 切换活动列表项时播放的面板级切换动画节点名（界面根节点下的 Animation/QieHuan）
 local ACTIVITY_SWITCH_ANIMATION_NAME = "QieHuan"
 
+-- 子 Prefab 加载缓存策略（A/B 对比开关，结论确定后收敛为单一策略）：
+--   None  = 现状：切活动即销毁实例；Prefab 资源靠 XLoaderUtil 在面板存活期内按 url 缓存
+--   Asset = 只缓存资源：面板销毁时保留模块加载器，已加载的 Prefab 跨面板常驻，实例仍每次重建
+--   Go    = 缓存实例：切活动只隐藏不销毁，切回直接复用实例（省 Instantiate 与组件重建）
+local LoadCacheMode = {
+    None = 0,
+    Asset = 1,
+    Go = 2,
+}
+
+-- 对比实验期间默认沿用现状，避免未经数据验证就改变线上内存画像
+local DEFAULT_LOAD_CACHE_MODE = LoadCacheMode.None
+local SUB_PREFAB_LOADER_MODULE = "UiActivityCenter"
+
+-- Entry 缓存档位（现状/对比开关）：0=不缓存（切走即 Release + 销毁子 Prefab）；
+-- 正数=最多保留几个隐藏 Entry（超出按装入顺序驱逐最旧）；math.huge=本次面板存续期全留。
+-- 缓存的 Entry 走 Close 隐藏、不 Release：省掉切回的 cls.New + 组件构建 + 子 Prefab 加载，
+-- 代价是这些 Entry 的 Lua 表、GO/组件与贴图引用常驻到面板关闭。
+-- 取 3：常见玩法是 3 个页签来回切，3 页签恰好被覆盖（实测切页签均值 131ms → 73ms）；
+-- 内存代价实测可忽略（贴图零增量、Lua 稳态差 <200KB，峰值无抬升），见 README 第 16 条。
+local DEFAULT_ENTRY_CACHE_LIMIT = 3
+
+-- XLoaderUtil 自带按 url 的引用计数（LoadAsync 加一、Unload 减一，减到 0 才释放），
+-- 这里只补两件事：Unload 推到下一帧（缓存命中时回调先于计数），以及记住每个 loader
+-- 还有多少未释放请求，避免面板关闭时把别人还在用的 loader 一起清掉。
+local prefabUnloadQueue = {}
+local prefabLoaderUsers = {}
+local prefabLoaderRetained = {}
+local prefabLoadersPendingClear = {}
+local prefabUnloadScheduled = false
+
+local function ChangePrefabLoaderCount(map, loader, delta)
+    local count = (map[loader] or 0) + delta
+    if count > 0 then
+        map[loader] = count
+    else
+        map[loader] = nil
+    end
+end
+
+local function FlushPrefabUnloadQueue()
+    prefabUnloadScheduled = false
+    local queue = prefabUnloadQueue
+    prefabUnloadQueue = {}
+    for i = 1, #queue do
+        local item = queue[i]
+        if CS.XLoaderUtil.HasModuleLoader(SUB_PREFAB_LOADER_MODULE)
+            and CS.XLoaderUtil.GetModuleLoader(SUB_PREFAB_LOADER_MODULE) == item.Loader then
+            item.Loader:Unload(item.Path)
+        end
+    end
+    for loader in pairs(prefabLoadersPendingClear) do
+        if (prefabLoaderUsers[loader] or 0) <= 0 and (prefabLoaderRetained[loader] or 0) <= 0 then
+            prefabLoadersPendingClear[loader] = nil
+            if CS.XLoaderUtil.HasModuleLoader(SUB_PREFAB_LOADER_MODULE)
+                and CS.XLoaderUtil.GetModuleLoader(SUB_PREFAB_LOADER_MODULE) == loader then
+                CS.XLoaderUtil.ClearModuleLoader(SUB_PREFAB_LOADER_MODULE)
+            end
+        end
+    end
+end
+
+local function QueuePrefabUnload(loader, path)
+    prefabUnloadQueue[#prefabUnloadQueue + 1] = { Loader = loader, Path = path }
+    if not prefabUnloadScheduled then
+        prefabUnloadScheduled = true
+        XScheduleManagerPro.ScheduleNextFrame(FlushPrefabUnloadQueue)
+    end
+end
+
+local function ReleasePrefabRequest(request)
+    if request.Released then return end
+    request.Released = true
+    local owner = request.Owner
+    if owner then
+        owner._PrefabRequests[request] = nil
+        if owner._SubPrefabRequests[request.Id] == request then
+            owner._SubPrefabRequests[request.Id] = nil
+        end
+    end
+    request.Owner = nil
+    request.OnLoaded = nil
+    request.Anchor = nil
+    if not request.Retained then
+        ChangePrefabLoaderCount(prefabLoaderUsers, request.Loader, -1)
+    end
+    if request.Acquired then
+        QueuePrefabUnload(request.Loader, request.Path)
+    end
+end
+
+local function NewPrefabRequest(owner, loader, path, id, token, onLoaded)
+    local request = { Owner = owner, Loader = loader, Path = path, Id = id, Token = token, OnLoaded = onLoaded }
+    owner._PrefabRequests[request] = true
+    ChangePrefabLoaderCount(prefabLoaderUsers, loader, 1)
+    return request
+end
+
 local XUiActivityCenter = XLuaUiManager.Register(XLuaUi, "UiActivityCenter")
+
+-- 加载缓存策略枚举：对比探针与外部显式清理按此传值
+XUiActivityCenter.LoadCacheMode = LoadCacheMode
 
 --region 初始化
 
@@ -32,16 +133,19 @@ function XUiActivityCenter:OnAwake()
     self._SelectToken = 0   -- SelectActivity 异步竞态防护：每次选中递增，回调据 token 判过期
 end
 
----打开活动中心入口（双参）
+---打开活动中心入口
 ---@param tabType number|nil 页签类型(1/2/3)，跳具体活动时可传 nil
 ---@param activityId number|nil 活动 id，传入则反查页签并跳转具体 Entry
-function XUiActivityCenter:OnStart(tabType, activityId)
+---@param entryParams table|nil
+function XUiActivityCenter:OnStart(tabType, activityId, entryParams)
     self:_InitComponents()
 
     self._CurSelectActivityId = nil
     self._CurEntry = nil
     self._CurEntryId = nil
     self._SubPrefabMap = {}
+    self._PrefabRequests = {}
+    self._SubPrefabRequests = {}
     -- Entry 创建失败的 activityId：失败后不再自动重试，避免切页签/数据刷新反复重建同一个坏 Entry（每次都报错）
     -- 用户主动点击该活动时清除标记，允许重试（重打 AB/修好预制体后不必重开面板）
     self._FailedEntryIds = {}
@@ -49,8 +153,14 @@ function XUiActivityCenter:OnStart(tabType, activityId)
     self._FestivalEntry = nil
     self._CurFestivalId = nil
     self._CurTab = nil
+    self._LoadCacheMode = DEFAULT_LOAD_CACHE_MODE
+    self._EntryCacheLimit = DEFAULT_ENTRY_CACHE_LIMIT
+    self._CachedEntries = {}      -- activityId → 隐藏的 Entry（未 Release）
+    self._EntryCacheOrder = {}    -- 装入顺序（驱逐时取最旧）
 
     local targetTab
+    local resumeState = self._ResumeState
+    self._ResumeState = nil
     if XTool.IsNumberValid(activityId) then
         -- 显式 activityId 优先：反查页签，庆典行会反查到庆典页签
         local resolvedTabType = self._Control:GetTabTypeByActivityId(activityId)
@@ -63,12 +173,19 @@ function XUiActivityCenter:OnStart(tabType, activityId)
     elseif XTool.IsNumberValid(tabType) then
         targetTab = self.ListPanel:GetTabByType(tabType) or self.ListPanel:GetInitialTab()
     else
-        --- 无显式目标：默认进初始页签
+        --- 无显式目标：优先还原战斗前页签
         --- 显式 tabType / activityId 入口各自按其目标走
-        targetTab = self.ListPanel:GetInitialTab()
+        if resumeState and XTool.IsNumberValid(resumeState.TabType) then
+            targetTab = self.ListPanel:GetTabByType(resumeState.TabType)
+            if targetTab and XTool.IsNumberValid(resumeState.ActivityId) then
+                activityId = resumeState.ActivityId
+            end
+        end
+        targetTab = targetTab or self.ListPanel:GetInitialTab()
     end
 
     self._CurActivityId = activityId
+    self._InitialEntryParams = activityId and entryParams and { [activityId] = entryParams }
     if targetTab then
         self.ListPanel:SelectTab(targetTab, activityId)
     else
@@ -90,12 +207,27 @@ function XUiActivityCenter:OnDisable()
     self:_StopTimer()
 end
 
+
+---@return table|nil
+function XUiActivityCenter:OnReleaseInst()
+    if not self.ListPanel then return nil end
+    return { TabType = self.ListPanel:GetCurTabType(), ActivityId = self._CurSelectActivityId }
+end
+
+---@param value table|nil OnReleaseInst 的返回值
+function XUiActivityCenter:OnResume(value)
+    self._ResumeState = value
+end
+
 function XUiActivityCenter:OnDestroy()
     self._IsDisposed = true
     self:_StopTimer()
+    self:_InvalidatePendingPrefabRequests()
 
     -- Entry 已是 XUiNode child，挂 self._ChildNodes，由 XLuaUi:OnDestroyUi → DestroyChildNodes
     -- 与 XLuaUi:OnReleaseUi → ReleaseChildNodes 级联清理；这里只清理当前 Entry 引用
+    -- 缓存里的隐藏 Entry 要在销毁子 Prefab GO 之前先 Release，否则它们的 Close/Release 会摸到已销毁节点
+    self:_ClearEntryCache()
     self._CurEntry = nil
     self._CurEntryId = nil
     self._FestivalEntry = nil
@@ -105,6 +237,23 @@ function XUiActivityCenter:OnDestroy()
     -- Destroy sub prefabs（独立 GO，非 XUiNode child）
     for id, go in pairs(self._SubPrefabMap) do
         if go then CS.UnityEngine.Object.Destroy(go) end
+        if self._LoadCacheMode ~= LoadCacheMode.Asset then
+            self:_ReleaseSubPrefabRequest(id)
+        else
+            local request = self._SubPrefabRequests and self._SubPrefabRequests[id]
+            if request then
+                -- Asset 档：请求不再算在用，资源留在 loader 里等显式 ClearLoadCache
+                request.Retained = true
+                request.Released = true
+                request.Owner = nil
+                request.OnLoaded = nil
+                request.Anchor = nil
+                self._PrefabRequests[request] = nil
+                self._SubPrefabRequests[id] = nil
+                ChangePrefabLoaderCount(prefabLoaderUsers, request.Loader, -1)
+                ChangePrefabLoaderCount(prefabLoaderRetained, request.Loader, 1)
+            end
+        end
     end
     self._SubPrefabMap = {}
 
@@ -118,8 +267,17 @@ function XUiActivityCenter:OnDestroy()
     self._UpdateableComps = nil
 
     -- 释放异步子 Prefab 加载器模块（XLoaderUtil 模块加载器常驻，需显式清理避免资源积压）
-    if CS.XLoaderUtil.HasModuleLoader("UiActivityCenter") then
-        CS.XLoaderUtil.ClearModuleLoader("UiActivityCenter")
+    -- Asset 缓存模式例外：故意保留加载器，让已加载的 Prefab 资源跨面板常驻（下次开面板命中缓存）
+    if self._LoadCacheMode ~= LoadCacheMode.Asset then
+        local loader = CS.XLoaderUtil.HasModuleLoader(SUB_PREFAB_LOADER_MODULE)
+            and CS.XLoaderUtil.GetModuleLoader(SUB_PREFAB_LOADER_MODULE)
+        if loader then
+            if (prefabLoaderUsers[loader] or 0) > 0 or (prefabLoaderRetained[loader] or 0) > 0 then
+                prefabLoadersPendingClear[loader] = true
+            else
+                self:ClearLoadCache()
+            end
+        end
     end
 end
 
@@ -208,8 +366,7 @@ end
 ---职责：防抖（同选中态不重复处理）+ 委托 _EnsureSelected
 ---注意：仅供 UI 点击入口调用；内部/系统触发的自动定位一律走 _EnsureSelected，避免防抖误伤
 ---@param activityId number
----Entry 创建失败的活动 id 集合（懒初始化：Lua 热重载后旧面板实例不会重跑 OnStart，
----直接索引 self._FailedEntryIds 会 nil 崩，所有读写都统一走这里）
+---Entry 创建失败的活动 id 集合（读写统一走这里，避免散落索引时 nil 崩）
 ---@return table<number, boolean>
 function XUiActivityCenter:_GetFailedEntryIds()
     if not self._FailedEntryIds then
@@ -249,6 +406,8 @@ function XUiActivityCenter:_EnsureSelected(activityId)
     -- 否则每次切页签/数据刷新都会重新加载并构造同一个坏 Entry，日志与开销都反复出现。
     if self:_GetFailedEntryIds()[activityId] then
         self._CurSelectActivityId = activityId
+        self._SelectToken = (self._SelectToken or 0) + 1
+        self:_InvalidatePendingPrefabRequests()
         self.ListPanel:RefreshSelectState(activityId)
         self:ShowEntryEmptyContent()
         return
@@ -259,6 +418,7 @@ function XUiActivityCenter:_EnsureSelected(activityId)
     if activityId == self._CurEntryId then
         self._CurSelectActivityId = activityId
         self._SelectToken = (self._SelectToken or 0) + 1   -- 让进行中的过期加载回调作废
+        self:_InvalidatePendingPrefabRequests()
         self.ListPanel:RefreshSelectState(activityId)
         self:_RefreshCurrent(true)
         return
@@ -267,16 +427,21 @@ function XUiActivityCenter:_EnsureSelected(activityId)
     -- 异活动 or Entry 尚未就绪：走完整的异步创建/切换流程
     self._CurSelectActivityId = activityId
     self._SelectToken = (self._SelectToken or 0) + 1
+    self:_InvalidatePendingPrefabRequests()
     local token = self._SelectToken
 
     -- 选中态立即落一次，不等 Entry 异步就绪：Entry（子 Prefab）加载要一两帧以上，
     -- 期间旧行仍亮、新行不亮 = 点击像没反应；慢入口（签到/抽卡这类大 Prefab）尤其明显
     self.ListPanel:RefreshSelectState(activityId)
 
-    -- 保留旧 Entry 引用，待新 Entry 就绪后再切换（避免加载空窗）
-    local oldEntry = self._CurEntry
-    local oldId = self._CurEntryId
+    -- Entry 缓存命中：同步复用隐藏实例，省掉 cls.New + 组件构建 + 子 Prefab 加载
+    local cachedEntry = self:_TakeCachedEntry(activityId)
+    if cachedEntry then
+        self:_SwitchToEntry(cachedEntry, activityId)
+        return
+    end
 
+    -- 保留旧 Entry 引用，待新 Entry 就绪后再切换（避免加载空窗）
     self:_CreateEntryAsync(activityId, token, function(entry)
         -- 过期/销毁：丢弃本次 Entry（其子 Prefab go 由 LoadSubPrefab 的 token 校验保证未实例化，不在此销毁）
         if self._IsDisposed or token ~= self._SelectToken then
@@ -284,51 +449,64 @@ function XUiActivityCenter:_EnsureSelected(activityId)
             return
         end
 
-        -- 切换：先 Close 走 OnHideContent 反注册共享按钮，再 Release 从 Center._ChildNodes 摘除（私有 Comp 级联清理）+ 清背景
-        self:_ReleaseEntry(oldEntry)
-        -- 仅当新旧活动不同才销毁旧子 Prefab（切回同活动时 go 被复用，不能销毁）
-        if oldId and oldId ~= activityId then
-            self:UnloadSubPrefab(oldId)
-        end
-        self:GetComp("Bg"):ClearFullScreenBg()
-
         if not entry then
+            -- Entry 创建失败：旧 Entry 仍是有效内容，按缓存档位收起（切回可复用），只清右侧内容区
+            self:_StashEntry(self._CurEntry, self._CurEntryId)
             self._CurEntry = nil
             self._CurEntryId = nil
+            self:GetComp("Bg"):ClearFullScreenBg()
             -- 只清右侧内容区：左侧列表必须保留（否则列表项/选中态都不再刷新）
             self:ShowEntryEmptyContent()
             return
         end
 
-        self._CurEntryId = activityId
-        self._CurEntry = entry
-        self:_RestoreRightContent()
-        -- 内容层必须在这里兜底切一次：Entry 所在层可能仍是上一个活动/庆典模式留下的关闭态，
-        -- 而 Entry 构造（cls.New → InitNode 见 GO 已激活即 Open）与 Show 都在本回调内发生，
-        -- 父层没先亮就会出现「子节点 X 显示后 activeInHierarchy 依旧为 false」（_CheckUIActive 误报）
-        self:_ActivateContentLayer(activityId)
-        entry:Show()
-        -- 跳过 ListPanel：切活动的列表变化（选中态/NEW 标）已由 RefreshSelectState/RefreshActivityTag 定点处理，
-        -- 这里全量刷只会把可视列表行整体重设一遍（名称/图标/限时标签/红点换绑），点击时表现为整列闪一下
-        self:_RefreshCurrent(true)
-
-        -- 已读标记只影响红点/NEW 标，不改变活动数据：不做第二次全量刷新（上面刚刷过共享组件与 Entry，
-        -- 列表侧只走定点刷新）。页签红点需重算（tab 聚合受本活动影响），NEW 标只刷当前这一个活动，
-        -- 不做全列表重算
-        local isNewActivityReadChanged = XMVCA.XActivityCenter:ExMarkNewActivityRead(activityId)
-        if isNewActivityReadChanged then
-            self.ListPanel:RefreshTabRedPoints()
-            self.ListPanel:RefreshActivityTag(activityId)
-        end
-
-        -- 刷新列表选中态
-        self.ListPanel:RefreshSelectState(activityId)
-        -- 仅在“已有旧活动 -> 切到另一个活动”时播切换动效：
-        -- 首开进界面走根 AnimEnable，切回同一活动不重复播；等新 Entry Show/Refresh 完再播，避免旧内容先闪再切换
-        if oldId and oldId ~= activityId then
-            self:PlayAnimation(ACTIVITY_SWITCH_ANIMATION_NAME)
-        end
+        self:_SwitchToEntry(entry, activityId)
     end)
+end
+
+---把目标 Entry 亮出来，旧 Entry 按缓存档位收起或释放
+---@param entry XUiActivityEntryBase 目标 Entry（新建完成或从缓存取回）
+---@param activityId number
+function XUiActivityCenter:_SwitchToEntry(entry, activityId)
+    local oldEntry = self._CurEntry
+    local oldId = self._CurEntryId
+    self._CurEntry = nil
+    self._CurEntryId = nil
+
+    -- 切换：旧 Entry 先 Close 走 OnHideContent 反注册共享按钮，再按缓存档位收起（或 Release 级联清理）+ 清背景
+    if oldId and oldId ~= activityId then
+        self:_StashEntry(oldEntry, oldId)
+    end
+    self:GetComp("Bg"):ClearFullScreenBg()
+
+    self._CurEntryId = activityId
+    self._CurEntry = entry
+    self:_RestoreRightContent()
+    -- 内容层必须在这里兜底切一次：Entry 所在层可能仍是上一个活动/庆典模式留下的关闭态，
+    -- 而 Entry 构造（cls.New → InitNode 见 GO 已激活即 Open）与 Show 都在本回调内发生，
+    -- 父层没先亮就会出现「子节点 X 显示后 activeInHierarchy 依旧为 false」（_CheckUIActive 误报）
+    self:_ActivateContentLayer(activityId)
+    entry:Show()
+    -- 跳过 ListPanel：切活动的列表变化（选中态/NEW 标）已由 RefreshSelectState/RefreshActivityTag 定点处理，
+    -- 这里全量刷只会把可视列表行整体重设一遍（名称/图标/限时标签/红点换绑），点击时表现为整列闪一下
+    self:_RefreshCurrent(true)
+
+    -- 已读标记只影响红点/NEW 标，不改变活动数据：不做第二次全量刷新（上面刚刷过共享组件与 Entry，
+    -- 列表侧只走定点刷新）。页签红点需重算（tab 聚合受本活动影响），NEW 标只刷当前这一个活动，
+    -- 不做全列表重算
+    local isNewActivityReadChanged = XMVCA.XActivityCenter:ExMarkNewActivityRead(activityId)
+    if isNewActivityReadChanged then
+        self.ListPanel:RefreshTabRedPoints()
+        self.ListPanel:RefreshActivityTag(activityId)
+    end
+
+    -- 刷新列表选中态
+    self.ListPanel:RefreshSelectState(activityId)
+    -- 仅在“已有旧活动 -> 切到另一个活动”时播切换动效：
+    -- 首开进界面走根 AnimEnable，切回同一活动不重复播；等新 Entry Show/Refresh 完再播，避免旧内容先闪再切换
+    if oldId and oldId ~= activityId then
+        self:PlayAnimation(ACTIVITY_SWITCH_ANIMATION_NAME)
+    end
 end
 
 ---标记活动已查看（首亮 + 配置红点 + 业务红点已读）并刷新该 Grid 的 NEW 标；红点 GO 由红点树重算直接驱动
@@ -418,6 +596,65 @@ end
 --region RootUi 方法（SubPrefab + 空状态）
 
 -- 子 Prefab
+function XUiActivityCenter:_InvalidatePendingPrefabRequests()
+    if not self._PrefabRequests then return end
+    for request in pairs(self._PrefabRequests) do
+        if not request.IsAttached then
+            ReleasePrefabRequest(request)
+        end
+    end
+end
+
+function XUiActivityCenter:_ReleaseSubPrefabRequest(id)
+    if not self._SubPrefabRequests then return end
+    local request = self._SubPrefabRequests[id]
+    if request then ReleasePrefabRequest(request) end
+end
+
+local function OnSubPrefabLoaded(request, asset)
+    if request.Released then return end
+    local owner = request.Owner
+    local callback = request.OnLoaded
+    local anchor = request.Anchor
+    local id = request.Id
+    if owner._IsDisposed or not anchor or request.Token ~= owner._SelectToken then
+        ReleasePrefabRequest(request)
+        callback(nil)
+        return
+    end
+    if not asset then
+        XLog.Error("XUiActivityCenter:LoadSubPrefab 加载失败, path=" .. request.Path)
+        ReleasePrefabRequest(request)
+        callback(nil)
+        return
+    end
+    if not owner._SubPrefabMap[id] then
+        owner:_ActivateContentLayer(id)
+        if request.Released or owner._IsDisposed or request.Token ~= owner._SelectToken then
+            ReleasePrefabRequest(request)
+            callback(nil)
+            return
+        end
+        local go = CS.UnityEngine.Object.Instantiate(asset, anchor.transform)
+        if request.Released or owner._IsDisposed or request.Token ~= owner._SelectToken then
+            CS.UnityEngine.Object.Destroy(go)
+            ReleasePrefabRequest(request)
+            callback(nil)
+            return
+        end
+        go.name = "SubPrefab_" .. id .. "[" .. go.name .. "]"
+        if request.PutAtBottom then go.transform:SetAsFirstSibling() end
+        owner._SubPrefabMap[id] = go
+        request.IsAttached = true
+        owner._SubPrefabRequests[id] = request
+    else
+        ReleasePrefabRequest(request)
+    end
+    request.OnLoaded = nil
+    request.Anchor = nil
+    callback(owner._SubPrefabMap[id])
+end
+
 ---加载子 Prefab（异步）：加载完成通过 onLoaded(go) 回调
 ---无路径/缓存命中/加载失败/面板已销毁/token 过期均回调 nil
 ---@param id number 活动 id（用作子 Prefab 缓存 key）
@@ -430,8 +667,13 @@ function XUiActivityCenter:LoadSubPrefab(id, prefabPath, token, onLoaded, layer)
     if not prefabPath or prefabPath == "" then onLoaded(nil); return end
 
     -- 缓存命中：直接回调复用（go 已存在，无需 token 校验）
-    if self._SubPrefabMap[id] then
-        onLoaded(self._SubPrefabMap[id])
+    -- Go 模式下切走的活动实例只是隐藏，复用前必须重新拉亮，否则 Entry 构造跑在未激活节点上
+    local cachedGo = self._SubPrefabMap[id]
+    if cachedGo then
+        if not XTool.UObjIsNil(cachedGo) then
+            cachedGo:SetActiveEx(true)
+        end
+        onLoaded(cachedGo)
         return
     end
 
@@ -455,32 +697,26 @@ function XUiActivityCenter:LoadSubPrefab(id, prefabPath, token, onLoaded, layer)
     end
 
     -- XLoaderUtil 模块加载器：支持自动释放，OnDestroy 时 ClearModuleLoader 统一清理
-    local loader = CS.XLoaderUtil.GetModuleLoader("UiActivityCenter")
+    local loader = CS.XLoaderUtil.GetModuleLoader(SUB_PREFAB_LOADER_MODULE)
+    self._PrefabRequests = self._PrefabRequests or {}
+    self._SubPrefabRequests = self._SubPrefabRequests or {}
+    local request = NewPrefabRequest(self, loader, prefabPath, id, token, onLoaded)
+    request.Anchor = anchor
+    request.PutAtBottom = putAtBottom
     loader:LoadAsync(prefabPath, function(asset)
-        -- 加载期间面板可能已销毁
-        if self._IsDisposed or not anchor then onLoaded(nil); return end
-        if not asset then
-            XLog.Error("XUiActivityCenter:LoadSubPrefab 加载失败, path=" .. prefabPath)
-            onLoaded(nil)
-            return
+        local ok, err = xpcall(OnSubPrefabLoaded, debug.traceback, request, asset)
+        if not ok then
+            local owner = request.Owner
+            if owner and request.IsAttached then owner:_DestroySubPrefab(request.Id) end
+            ReleasePrefabRequest(request)
+            XLog.Error("XUiActivityCenter 子 Prefab 加载回调异常:\n" .. tostring(err))
         end
-        -- token 过期：不实例化，避免过期 go 进缓存后被后续切换误销毁或残留
-        if token ~= self._SelectToken then onLoaded(nil); return end
-        -- 二次确认缓存（并发加载可能已填充）
-        if not self._SubPrefabMap[id] then
-            -- 实例化前先亮内容层：Entry 在加载回调里构造（cls.New → InitNode 见 GO 已激活即 Open），
-            -- 父层仍关闭时整棵 Entry 子树会在未激活父链上 Enable，框架 _CheckUIActive 随即报错
-            self:_ActivateContentLayer(id)
-            local go = CS.UnityEngine.Object.Instantiate(asset, anchor.transform)
-            go.name = "SubPrefab_" .. id .. "[" .. go.name .. "]"
-            -- 常规内容层由整个活动中心承载底图，须压到 PanelFullContent 最底层，避免盖住 GroupFuncBtn/PanelRightContent
-            if putAtBottom then
-                go.transform:SetAsFirstSibling()
-            end
-            self._SubPrefabMap[id] = go
-        end
-        onLoaded(self._SubPrefabMap[id])
     end)
+    request.Acquired = true
+    -- Asset 档在同步回调里可能已经把请求转成保留态，这种不能再补一次 Unload
+    if request.Released and not request.Retained then
+        QueuePrefabUnload(request.Loader, request.Path)
+    end
 end
 
 ---按活动的内容层点亮 FullScreenBackground 下三层之一（其余两层关闭）
@@ -502,12 +738,21 @@ function XUiActivityCenter:_ActivateContentLayer(activityId)
     self:GetComp("Help"):Refresh(activityId)
 end
 
+---卸载（或按缓存策略隐藏）活动的子 Prefab
+---Go 缓存模式下只隐藏实例并留在缓存里，切回时 LoadSubPrefab 直接命中复用；其余模式销毁并释放
+---@param id number
 function XUiActivityCenter:UnloadSubPrefab(id)
     local go = self._SubPrefabMap[id]
-    if go then
-        CS.UnityEngine.Object.Destroy(go)
+    if not go then return end
+    if self._LoadCacheMode == LoadCacheMode.Go then
+        if not XTool.UObjIsNil(go) then
+            go:SetActiveEx(false)
+        end
+        return
     end
+    CS.UnityEngine.Object.Destroy(go)
     self._SubPrefabMap[id] = nil
+    self:_ReleaseSubPrefabRequest(id)
 end
 
 function XUiActivityCenter:GetSubPrefab(id)
@@ -515,11 +760,58 @@ function XUiActivityCenter:GetSubPrefab(id)
     return self._SubPrefabMap[id]
 end
 
+---无条件销毁活动子 Prefab（Entry 缓存驱逐/清空用：缓存档自己管复用，不再叠加 LoadCacheMode 的隐藏复用）
+---@param id number
+function XUiActivityCenter:_DestroySubPrefab(id)
+    local go = self._SubPrefabMap[id]
+    self._SubPrefabMap[id] = nil
+    if go and not XTool.UObjIsNil(go) then
+        CS.UnityEngine.Object.Destroy(go)
+    end
+    self:_ReleaseSubPrefabRequest(id)
+end
+
+---切换 Entry 缓存档位（对比探针用；正常流程取 DEFAULT_ENTRY_CACHE_LIMIT）
+---@param limit number 0=不缓存；正数=最多保留几个隐藏 Entry；math.huge=全留
+function XUiActivityCenter:SetEntryCacheLimit(limit)
+    self._EntryCacheLimit = limit
+    self:_TrimEntryCache()
+end
+
+---切换子 Prefab 加载缓存策略（A/B 对比探针用；正常流程取 DEFAULT_LOAD_CACHE_MODE）
+---@param mode number 取值见 XUiActivityCenter.LoadCacheMode
+function XUiActivityCenter:SetLoadCacheMode(mode)
+    self._LoadCacheMode = mode
+end
+
+---释放模块加载器里缓存的 Prefab 资源（Asset 缓存模式跨面板常驻，需要外部显式回收）
+function XUiActivityCenter.ClearLoadCache()
+    if not CS.XLoaderUtil.HasModuleLoader(SUB_PREFAB_LOADER_MODULE) then
+        return
+    end
+    local loader = CS.XLoaderUtil.GetModuleLoader(SUB_PREFAB_LOADER_MODULE)
+    if (prefabLoaderUsers[loader] or 0) > 0 then
+        XLog.Warning("XUiActivityCenter 加载器仍有活动使用，跳过清理")
+        return
+    end
+    for i = #prefabUnloadQueue, 1, -1 do
+        if prefabUnloadQueue[i].Loader == loader then
+            table.remove(prefabUnloadQueue, i)
+        end
+    end
+    prefabLoaderUsers[loader] = nil
+    prefabLoaderRetained[loader] = nil
+    prefabLoadersPendingClear[loader] = nil
+    CS.XLoaderUtil.ClearModuleLoader(SUB_PREFAB_LOADER_MODULE)
+end
+
 -- 空状态
 ---空状态：关闭 PanelRightContent；同时把当前 Entry Close 掉，让 Entry _StateFlag 与父链 active 状态对齐
 ---（否则 Entry 保持 Enable + 父链 activeInHierarchy=false，下次面板 OnEnable 触发 _CheckUIActive 会报错）
 function XUiActivityCenter:ShowEmptyContent()
     if not self:_Guard() then return end
+    self._SelectToken = (self._SelectToken or 0) + 1
+    self:_InvalidatePendingPrefabRequests()
     if self._FestivalEntry then
         self:_ReleaseEntry(self._FestivalEntry)
         self._FestivalEntry = nil
@@ -535,6 +827,7 @@ function XUiActivityCenter:ShowEmptyContent()
     self.PaneNothing.gameObject:SetActiveEx(true)
     self.PanelRightContent.gameObject:SetActiveEx(false)
     self.GroupCategoryTab.gameObject:SetActiveEx(true)
+    self:_SetActivityTitle()
     self.ListPanel:SetListVisible(false)
     self:GetComp("Help"):Hide()
 end
@@ -563,11 +856,18 @@ end
 
 --region 内容模式（列表 / 庆典整页）
 
+function XUiActivityCenter:_SetActivityTitle(text)
+    self.TxtActivityTitle.text = text or ""
+    self.PanelActivityTitle.gameObject:SetActiveEx(not string.IsNilOrEmpty(text))
+end
+
 ---进入列表模式：显示二级列表与右侧共享区，释放庆典页
 ---@param tab table 页签实例
 function XUiActivityCenter:EnterListMode(tab)
     self._IsFestivalMode = false
     self._CurTab = tab
+    local cfg = XMVCA.XActivityCenter:GetTabCfgById(tab:GetTabType())
+    self:_SetActivityTitle(cfg and cfg.TitleText)
     self.ListPanel:SetListVisible(true)
     self.PanelRightContent.gameObject:SetActiveEx(true)
     self.PanelFullContent.gameObject:SetActiveEx(true)
@@ -599,6 +899,7 @@ function XUiActivityCenter:EnterFestivalMode(cfg)
     local oldFestivalId = self._CurFestivalId
     local oldActivityId = self._CurEntryId
     self._CurFestivalId = cfg.Id
+    self:_SetActivityTitle()
     self.ListPanel:SetListVisible(false)
     self.PanelFullContent.gameObject:SetActiveEx(false)
     self.PanelFullContent2.gameObject:SetActiveEx(false)
@@ -609,6 +910,8 @@ function XUiActivityCenter:EnterFestivalMode(cfg)
         self:_ReleaseEntry(self._CurEntry)
         self._CurEntry = nil
     end
+    -- 庆典整页不需要列表 Entry：缓存一并清掉，别让隐藏 Entry 常驻到庆典结束
+    self:_ClearEntryCache()
     self._CurEntryId = nil
     self._CurSelectActivityId = nil
 
@@ -631,6 +934,7 @@ end
 ---@param cfg table
 function XUiActivityCenter:_CreateFestivalEntryAsync(cfg)
     self._SelectToken = (self._SelectToken or 0) + 1
+    self:_InvalidatePendingPrefabRequests()
     local token = self._SelectToken
 
     if self._FestivalEntry then
@@ -656,19 +960,22 @@ end
 --region 定时器驱动
 
 ---启动每帧定时器，驱动 Update 列表
+---走 XScheduleManagerPro：键是 (handler, handlerObj)，不再为定时器建闭包、也不用记 id；
+---interval=0 即每帧触发（注册帧不触发，下一帧起生效）
 function XUiActivityCenter:_StartTimer()
-    if not self._TimerId then
-        self._TimerId = XScheduleManager.ScheduleForever(function()
-            self:_OnUpdate(CS.UnityEngine.Time.deltaTime)
-        end, 0, 0)
+    if XScheduleManagerPro.HasSchedule(self._OnTimerTick, self) then
+        return
     end
+    XScheduleManagerPro.ScheduleForever(self._OnTimerTick, self, 0, 0)
 end
 
 function XUiActivityCenter:_StopTimer()
-    if self._TimerId then
-        XScheduleManager.UnSchedule(self._TimerId)
-        self._TimerId = nil
-    end
+    XScheduleManagerPro.UnSchedule(self._OnTimerTick, self)
+end
+
+---定时器回调：Pro 只把 handlerObj 传给 handler，dt 在回调内现取
+function XUiActivityCenter:_OnTimerTick()
+    self:_OnUpdate(CS.UnityEngine.Time.deltaTime)
 end
 
 ---每帧心跳入口：驱动参与心跳的共享组件 + 下沉到当前 Entry（节流内聚在组件 TryUpdate）
@@ -777,6 +1084,7 @@ function XUiActivityCenter:_DiscardFailedEntry(activityId, childCountBefore)
             CS.UnityEngine.Object.Destroy(go)
         end
     end
+    self:_ReleaseSubPrefabRequest(activityId)
 end
 
 ---@param activityId number
@@ -802,7 +1110,9 @@ function XUiActivityCenter:_CreateEntryAsync(activityId, token, onCreated)
         -- 抛出去会掀断整条选中/刷新链，并把半初始化的 Entry 留在 _ChildNodes 上（关面板时再炸一次）。
         -- 统一 xpcall 兜住：回收半初始化节点 + 销毁该活动子 Prefab，按空内容降级。
         local childCountBefore = self._ChildNodes and #self._ChildNodes or 0
-        local ok, entry = xpcall(cls.New, debug.traceback, anchorGo.transform, self, cfg, subPrefabGo)
+        local ok, entry = xpcall(cls.New, debug.traceback, anchorGo.transform, self, cfg, subPrefabGo,
+            self._InitialEntryParams and self._InitialEntryParams[activityId])
+        self._InitialEntryParams = nil
         if not ok then
             XLog.Error(string.format(
                 "[ActivityCenter] Entry 创建失败，已回收该活动内容并降级为空：activityId=%s, cls=%s, err=%s",
@@ -820,6 +1130,64 @@ function XUiActivityCenter:_CreateEntryAsync(activityId, token, onCreated)
 
         onCreated(entry)
     end, layer)
+end
+
+--region Entry 缓存
+
+---收起一个 Entry：缓存档位内走 Close 保留实例，档位为 0 时按现状 Release + 卸载子 Prefab
+---@param entry XUiActivityEntryBase|nil
+---@param activityId number|nil
+function XUiActivityCenter:_StashEntry(entry, activityId)
+    if not entry then return end
+    if self._EntryCacheLimit <= 0 or not XTool.IsNumberValid(activityId) then
+        self:_ReleaseEntry(entry)
+        if XTool.IsNumberValid(activityId) then
+            self:UnloadSubPrefab(activityId)
+        end
+        return
+    end
+    -- Close 反注册共享按钮/停私有定时器，但实例及其子 Prefab 留在 _ChildNodes 与 _SubPrefabMap 里复用
+    entry:Close()
+    self._CachedEntries[activityId] = entry
+    self._EntryCacheOrder[#self._EntryCacheOrder + 1] = activityId
+    self:_TrimEntryCache()
+end
+
+---从缓存取出 Entry（命中后即从缓存移除，避免同时存在两份引用）
+---@param activityId number
+---@return XUiActivityEntryBase|nil
+function XUiActivityCenter:_TakeCachedEntry(activityId)
+    local entry = self._CachedEntries[activityId]
+    if not entry then return nil end
+    self._CachedEntries[activityId] = nil
+    local index = table.indexof(self._EntryCacheOrder, activityId)
+    if index then
+        table.remove(self._EntryCacheOrder, index)
+    end
+    return entry
+end
+
+---按档位驱逐最旧的缓存 Entry（连同其子 Prefab 一起真正销毁）
+function XUiActivityCenter:_TrimEntryCache()
+    local limit = self._EntryCacheLimit or 0
+    while #self._EntryCacheOrder > limit do
+        local evictId = table.remove(self._EntryCacheOrder, 1)
+        local evictEntry = self._CachedEntries[evictId]
+        self._CachedEntries[evictId] = nil
+        self:_ReleaseEntry(evictEntry)
+        self:_DestroySubPrefab(evictId)
+    end
+end
+
+---清空缓存（空态/庆典整页/面板销毁时调用：这些场景不需要保留列表 Entry）
+function XUiActivityCenter:_ClearEntryCache()
+    if not self._CachedEntries then return end
+    for activityId, entry in pairs(self._CachedEntries) do
+        self:_ReleaseEntry(entry)
+        self:_DestroySubPrefab(activityId)
+    end
+    self._CachedEntries = {}
+    self._EntryCacheOrder = {}
 end
 
 --endregion
@@ -861,6 +1229,7 @@ function XUiActivityCenter:_SelectFirstActivity()
     self._CurSelectActivityId = nil
     -- 让尚未完成的异步 Entry 加载作废，避免页签清空后又被回调把已隐藏活动显示出来
     self._SelectToken = (self._SelectToken or 0) + 1
+    self:_InvalidatePendingPrefabRequests()
     self:ShowEntryEmptyContent()
 end
 

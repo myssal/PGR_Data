@@ -2,6 +2,7 @@ local XUiActivityEntryBase = require("XUi/XUiActivityCenter/Entry/XUiActivityEnt
 local XUiActivityTagComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityTagComponent")
 
 local RED_POINT_CHILD_KEY = ".FuncBtnTask"
+local RED_POINT_GOTO_KEY = ".GotoBtn"
 
 ---@class XUiActivityEntryDyeMerge : XUiActivityEntryBase
 local XUiActivityEntryDyeMerge = XClass(XUiActivityEntryBase, "XUiActivityEntryDyeMerge")
@@ -21,7 +22,8 @@ function XUiActivityEntryDyeMerge:OnInitFuncBtn()
 end
 
 function XUiActivityEntryDyeMerge:OnRefreshExtra()
-    self:GetCommonComp("GotoBtn"):ShowReddot(false)
+    -- 共享 GotoBtn 组件的 Refresh 会按活动节点写一次 Reddot，托管给红点树后必须再按 GotoBtn 子节点纠正
+    self:_RegisterGotoRedPointGO()
 
     ---@type XUiActivityFuncBtnTaskComponent
     local taskComp = self:GetCommonComp("FuncBtnTask")
@@ -36,7 +38,7 @@ function XUiActivityEntryDyeMerge:OnRefreshExtra()
     taskComp:Show(true)
     self:_RegisterRedPointGO()
 
-    local name = CS.XTextManager.GetText("ActivityCenterTimeLimitTask")
+    local name = CS.XTextManager.GetText("ActivityCenterNormalMissions")
     local reddot = agency:GetHasAnyTaskAchieved() and true or false
     if agency:GetCurTaskRewardedCount() >= total then
         taskComp:ShowCompletedState(name, done, total, reddot)
@@ -55,6 +57,7 @@ end
 function XUiActivityEntryDyeMerge:OnHideContent()
     XUiActivityEntryBase.OnHideContent(self)
     self:_UnregisterRedPointGO()
+    self:_UnregisterGotoRedPointGO()
 end
 
 ---XUiNode:InitNode 在 Ctor 期就取事件列表，那时 self.Config 还是 nil，列表必须静态
@@ -92,6 +95,23 @@ function XUiActivityEntryDyeMerge:_UnregisterRedPointGO()
     if not self._ReddotObj or not self.Config then return end
     XMVCA.XActivityCenter:UnregisterRedPointGO(self.Config.Id .. RED_POINT_CHILD_KEY, self._ReddotObj)
     self._ReddotObj = nil
+end
+
+function XUiActivityEntryDyeMerge:_RegisterGotoRedPointGO()
+    if self._GotoReddotObj or not self.Config then return end
+    local btn = self:GetCommonComp("GotoBtn"):GetBtn()
+    if not btn or not btn.ReddotObj then return end
+
+    local agency = XMVCA.XActivityCenter
+    self._GotoReddotObj = btn.ReddotObj
+    agency:RegisterRedPointGO(self.Config.Id .. RED_POINT_GOTO_KEY, self._GotoReddotObj)
+    agency:ForceRefreshActivity(self.Config.Id)
+end
+
+function XUiActivityEntryDyeMerge:_UnregisterGotoRedPointGO()
+    if not self._GotoReddotObj or not self.Config then return end
+    XMVCA.XActivityCenter:UnregisterRedPointGO(self.Config.Id .. RED_POINT_GOTO_KEY, self._GotoReddotObj)
+    self._GotoReddotObj = nil
 end
 
 --endregion

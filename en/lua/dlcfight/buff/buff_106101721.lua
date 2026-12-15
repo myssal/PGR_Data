@@ -42,7 +42,9 @@ function XBuffScript106101721:OnNpcCastActionBeforeEvent(skillActionId, launcher
     local flyingBladeEnhanceTalentLevel = self:GetFlyingBladeEnhanceTalentLevel()
     for uuid in pairs(self:GetTeamTargetUuids()) do
         self:ApplySharedFlyingBladeBuffs(uuid, flyingBladeStacks, talentLevel, flyingBladeEnhanceTalentLevel)
-        self:LaunchSharedFlyingBladeVisuals(uuid, flyingBladeStacks)
+        if uuid == self._uuid then
+            self:LaunchSharedFlyingBladeVisuals(uuid, flyingBladeStacks)
+        end
     end
 
     -- 719和720分别监听823的移除事件，自动清理跟随表现与1061自身的824/825派生Buff。
@@ -62,7 +64,7 @@ function XBuffScript106101721:ApplySharedFlyingBladeBuffs(targetUuid, flyingBlad
     end
 end
 
--- 强化极限技共享表现：1061自身和队友都按第1/2/3把飞刃依次生成904/905/906。
+-- 强化极限技只在施放者自身生成飞刃表现；队友只获得共享增益。
 function XBuffScript106101721:LaunchSharedFlyingBladeVisuals(targetUuid, flyingBladeStacks)
     for index = 1, flyingBladeStacks do
         local visualMisId = SharedFlyingBladeVisualMisIds[index]

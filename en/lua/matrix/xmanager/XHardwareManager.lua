@@ -534,8 +534,36 @@ function XHardwareManager.CheckGpuAndroid(gpuName)
     return XRenderQuality.High
 end
 
+local IsLowMemoryDeviceLua = nil
+local LowMemoryLimitMB = 1024 * 4
+
 function XHardwareManager.GetIsLowMemoryDevice()
-    return CSXHardwareManager.LowMemoryDevice
+    -- 非debug环境只算一次就行，debug可能会有测试过程重载，所以每次重算
+    if not XMain.IsEditorDebug then
+        if IsLowMemoryDeviceLua ~= nil then
+            return IsLowMemoryDeviceLua
+        end
+    end
+    
+    -- 热更修复：移动端低内存设备计算单独算
+    if not XMain.IsWindowsEditor then
+        if CS.UnityEngine.Application.platform == CS.UnityEngine.RuntimePlatform.Android or CS.UnityEngine.Application.platform == CS.UnityEngine.RuntimePlatform.IPhonePlayer then
+            local memorySize = CS.UnityEngine.SystemInfo.systemMemorySize
+
+            -- 取不到内存信息，或者内存值不超过阈值，都属于低内存设备环境
+            if not XTool.IsNumberValidEx(memorySize) or memorySize <= LowMemoryLimitMB then
+                IsLowMemoryDeviceLua = true
+            else
+                IsLowMemoryDeviceLua = false
+            end
+            
+            return IsLowMemoryDeviceLua
+        end
+    end
+
+    IsLowMemoryDeviceLua = CSXHardwareManager.LowMemoryDevice
+    
+    return IsLowMemoryDeviceLua
 end
 
 function XHardwareManager.GetDriveTotalSize()

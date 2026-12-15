@@ -78,6 +78,14 @@ end
 function XUiActivityEntryWeekCard:OnRefreshExtra()
     if not self:IsValid() then return end
 
+    local signInId = self:_GetSignInId()
+    if XTool.IsNumberValid(signInId) then
+        local signCfg = XSignInConfigs.GetSignInConfig(signInId)
+        if signCfg and not string.IsNilOrEmpty(signCfg.FullScreenBg) then
+            self:GetCommonComp("Bg"):SetFullScreenBg(signCfg.FullScreenBg)
+        end
+    end
+
     local data = self:_GetWeekCardData()
     self._WeekCardData = data
 

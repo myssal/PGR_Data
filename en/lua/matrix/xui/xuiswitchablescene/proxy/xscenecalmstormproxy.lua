@@ -39,6 +39,9 @@ function XSceneCalmStormProxy:OnActivate(sceneTran)
         end
         self._Timelines[name] = node
     end
+    -- 预览手动切换可选用专用 Timeline，目前仅风云场景配置；未配置时沿用原切换逻辑。
+    self._Timelines.PreviewSwitch_CalmToStorm = root and root:Find("PreviewSwitch_CalmToStorm")
+    self._Timelines.PreviewSwitch_StormToCalm = root and root:Find("PreviewSwitch_StormToCalm")
     self._AudioSender = sceneTran and sceneTran:GetComponent(typeof(CS.XTimeLine.XTimeLineAnimEventSender))
     if not self._Gyro then
         local agency = XMVCA.XSwitchableScene
@@ -99,6 +102,8 @@ function XSceneCalmStormProxy:RefreshState()
     if not self._Ready then return end
     local mode = self:GetMode()
     if mode ~= self._Mode then
+        local isPreviewSwitch = self._Mode ~= nil and mode ~= Mode.Auto
+            and self._Options.UsePreview and XDataCenter.PhotographManager.IsInScenePreview()
         self._Mode = mode
         local state
         if mode == Mode.Calm then
@@ -108,7 +113,13 @@ function XSceneCalmStormProxy:RefreshState()
         else
             state = self:GetRuntime().State
         end
-        self:ShowState(state, false)
+        -- 首次进入直接显示目标 Phase，只在预览切档时播专属过渡。
+        local node = isPreviewSwitch and self._Timelines[state == State.Storm and "PreviewSwitch_CalmToStorm" or "PreviewSwitch_StormToCalm"]
+        if node then
+            self:ShowState(state, true, nil, node)
+        else
+            self:ShowState(state, false)
+        end
     end
 end
 
@@ -158,7 +169,7 @@ function XSceneCalmStormProxy:OnGyroDirectionChanged()
     self:ShowState(runtime.State, true)
 end
 
-function XSceneCalmStormProxy:ShowState(state, transition, onFinished)
+function XSceneCalmStormProxy:ShowState(state, transition, onFinished, node)
     self:StopTimelines()
     self._ShownState = state
     if not transition then
@@ -167,7 +178,7 @@ function XSceneCalmStormProxy:ShowState(state, transition, onFinished)
     end
     local playback = {}
     self._Playback = playback
-    local node = self._Timelines[state == State.Storm and "ChargeTimeline_1" or "ChargeTimeline_2"]
+    node = node or self._Timelines[state == State.Storm and "ChargeTimeline_1" or "ChargeTimeline_2"]
     node.gameObject:SetActiveEx(true)
     node:PlayTimelineAnimation(function(isFinished)
         if self._Playback ~= playback then return end

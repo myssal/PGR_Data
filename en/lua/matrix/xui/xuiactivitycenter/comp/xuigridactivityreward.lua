@@ -14,11 +14,23 @@ function XUiGridActivityReward:InitRootUi(rootUi)
 end
 
 ---刷新单个奖励
----@param reward {TemplateId:number, Count:number}
+---@param reward {TemplateId:number, Count:number, CurCount:number|nil}
 function XUiGridActivityReward:Refresh(reward)
     if not self._GridCommon then return end
     self._GridCommon:Refresh(reward)
     self._GridCommon:ShowCount(not reward.HideCount)
+    self:_RefreshStock(reward.CurCount)
+end
+
+---TextKuCun 仅可肝卡池的 GridReward 模板注册，其余活动无此节点
+---@param curCount number|nil 剩余库存，nil 不显示
+function XUiGridActivityReward:_RefreshStock(curCount)
+    if not self.TextKuCun then return end
+    local isShow = curCount ~= nil
+    self.TextKuCun.gameObject:SetActiveEx(isShow)
+    if isShow then
+        self.TextKuCun.text = XUiHelper.GetText("ResidueStockText", curCount)
+    end
 end
 
 return XUiGridActivityReward

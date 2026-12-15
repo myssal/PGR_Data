@@ -189,6 +189,23 @@ function XMainLineBWChapterControl:TakeMainReleaseData(mainId)
     return self._Model.RuntimeModel:TakeMainReleaseData(mainId)
 end
 
+--- 胜利结算退出时登记实际关卡，训练场和非超难关不创建地图播放请求。
+---@param stageId number
+function XMainLineBWChapterControl:MarkPendingChallengeClearStage(stageId)
+    local configModel = self._Model.ConfigModel
+    if not XMVCA.XMainLineBW:IsChallengeStage(stageId) or configModel:IsTrainingStage(stageId) then
+        return
+    end
+    self._Model.RuntimeModel:SetPendingChallengeClearStageId(stageId)
+end
+
+--- 首次回到对应章节时，把待播关卡交给该地图。
+---@param chapterId number
+---@return number pendingStageId 0 表示当前章节没有待播关卡
+function XMainLineBWChapterControl:TakePendingChallengeClearStageId(chapterId)
+    return self._Model.RuntimeModel:TakePendingChallengeClearStageId(chapterId)
+end
+
 --- 获取章节上次记录的最大解锁关卡下标。
 ---@param chapterId number
 ---@return number|nil

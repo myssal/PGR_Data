@@ -1,10 +1,12 @@
---v1
+--v3
 local Timer = require("Level/Common/XTaskScheduler")
 local XRelinkLevelSettlement = require("Level/Common/XRelinkLevelSettlement")
 local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
 
 ---@class XRelinkLevelUI Relink关卡公共UI表现，仅供Present脚本使用
 ---@field _hiddenPortalPlayerNames number[] @开始传送淡出时在本端隐藏名称的玩家NPC UUID，离关时逐项释放。
+---@field _outOfBoundsTipSilentDuration number @每次关卡初始化后屏蔽越界文本的秒数，传送逻辑不受影响。
+---@field _outOfBoundsTipElapsed number @本端关卡Update累计的越界提示保护计时，不使用整场继承时间。
 local XRelinkLevelUI = XClass(nil, "XRelinkLevelUI")
 
 -- 接入方式：Ctor中New(proxy)，Init中Init()，Update中Update(dt)。
@@ -65,7 +67,11 @@ function XRelinkLevelUI:Ctor(proxy)
     self._hiddenPortalPlayerNames = {}
 end
 
-function XRelinkLevelUI:Init(enterTimelineConfig, playerBornSpotNames) -- 初始化入场配置、运镜、起播延迟及胜利UI状态，出生点默认使用PB1～PB3。
+---@param enterTimelineConfig table|nil @可选的BOSS入场动作配置。
+---@param playerBornSpotNames string[]|nil @玩家出生点名称，默认PB1～PB3。
+function XRelinkLevelUI:Init(enterTimelineConfig, playerBornSpotNames) -- 初始化入场配置、运镜及胜利UI状态，每次初始化重置前三秒越界文本保护。
+    self._outOfBoundsTipSilentDuration = 3 -- 仅屏蔽入场初期的90204文本，不拦截关卡死区传送。
+    self._outOfBoundsTipElapsed = 0 -- 首次Update前也保持静默，之后按本关dt累计。
     self._enterTimingOverride = nil
     self._enterCameraConfig = nil -- 仅显式接入的关卡启用两段Buff运镜。
     self._enterCameraStage = 0 -- 0无镜头Buff，1初始镜头，2屏幕特效期间的移动镜头。
@@ -111,7 +117,11 @@ function XRelinkLevelUI:SetLocalPlayerNpc(npcId)
 end
 
 ---@param dt number @delta time
-function XRelinkLevelUI:Update(dt) -- 分别推进入场、UI计时器及传送淡出，避免新启动的动画提前消耗本帧时间。
+function XRelinkLevelUI:Update(dt) -- 累计本关前三秒越界文本保护，再推进入场、UI计时器及传送淡出，保留原有表现顺序。
+    local tipElapsed = self._outOfBoundsTipElapsed
+    if tipElapsed < self._outOfBoundsTipSilentDuration then
+        self._outOfBoundsTipElapsed = tipElapsed + dt
+    end
     self._timer:Update(dt)
     self:UpdateEnterPresentation(dt)
     self:UpdatePortalPlayerFade(dt)
@@ -370,7 +380,7 @@ function XRelinkLevelUI:UpdateEnterPresentation(dt)
     end
 end
 
--- 仅控制本端角色的入场显隐、数码构建Magic和本地淡入；沿用全队列表序号计算延迟，队友显隐由其所属客户端同步。
+-- 仅控制本端角色的入场显隐与淡入，同帧触发数码构建及全端音效Magic一次；沿用全队序号错开淡入，队友声音由Magic广播。
 function XRelinkLevelUI:UpdateEnterPlayers()
     local timing = self._enterTiming
     for index, npcId in ipairs(self._proxy:GetPlayerNpcList() or {}) do
@@ -384,6 +394,7 @@ function XRelinkLevelUI:UpdateEnterPlayers()
                 self._enterPlayerStates[npcId] = "FadingIn"
                 self._proxy:SetRLNpcActive(npcId, true) -- 先恢复模型与装备，隐藏状态会中止底层淡入。
                 self._proxy:ApplyMagic(npcId, npcId, XRelinkLevelEntry.PlayerFadeMagicId, 1) -- 淡入起始帧播放数码构建特效。
+                self._proxy:ApplyMagic(npcId, npcId, XRelinkLevelEntry.PlayerFadeSoundMagicId, 1) -- 仅所属端触发一次；PlaySound Magic的全端参数使队友也能听到。
                 self._proxy:SetNpcFade(npcId, true, timing.playerFadeDuration)
             elseif not shouldFadeIn and not state then
                 self._enterPlayerStates[npcId] = "Hidden"
@@ -517,8 +528,11 @@ function XRelinkLevelUI:StopEnterScreenEffect()
     end
 end
 
--- 显示越界回传提示；位置修正和触发区判断由关卡负责。
+-- 本关Update累计不足三秒时跳过越界文本，之后正常显示；静默期间不补播提示，关卡位置修正始终照常执行。
 function XRelinkLevelUI:ShowOutOfBoundsTip()
+    if self._outOfBoundsTipElapsed < self._outOfBoundsTipSilentDuration then
+        return
+    end
     self._proxy:ShowTip(90204)
 end
 

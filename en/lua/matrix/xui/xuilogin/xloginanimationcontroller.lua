@@ -26,12 +26,6 @@ end
 --   不会注册进 XUi 的 Animation 表，下面按 Animation/ 查找会落空，也就不会重复播。
 local UI_ENTER_ANIM_NAME = "AnimLoginEnable"
 
--- 登录 BGM 由 UiLogin 根上的 XPlayMusic 起播，而曲目登记到 XAudioManager.CurrentMusicAudioInfo1 是
--- C# 播放协程里做的（冷启动要等 Acb 加载，实测约 1.6s），面板 OnEnable 当帧看不到；
--- 用短轮询等它出现，再谈停播/重播。轮询次数设上限，避免组件异常时一直空转。
-XLoginAnimationController.BGM_RESOLVE_POLL_MS = 50
-XLoginAnimationController.BGM_RESOLVE_MAX_POLLS = 100
-
 ---@param owner XUiLogin 宿主登录界面
 function XLoginAnimationController:Ctor(owner)
     self._Owner = owner
@@ -48,10 +42,7 @@ function XLoginAnimationController:Ctor(owner)
     self._ShouldShowSkipButton = false
     self._SkipButtonInitialized = false
     self._HasEnteredLoop = false
-    self._BgmCueId = 0 -- 登录 BGM 曲目（0=未取到），B 段起播时从头重播用
-    self._IsBgmSyncPending = false -- 是否等 B 段起播来重播 BGM
-    self._IsBgmPlayPending = false -- B 段已起播、在等曲目登记后补播
-    self._BgmResolvePollCount = nil -- 轮询等曲目登记的已轮次数（nil=没在轮询）
+    self._BgmCueId = self._Config.BgmCueId -- 登录 BGM 曲目（0=不播），B 段起播时从曲目头播放
 end
 
 -- 宿主 OnStart 调用：判断播放模式、切换场景并驱动播放
@@ -71,13 +62,6 @@ function XLoginAnimationController:Start()
         " shouldShowButton=",
         tostring(self._ShouldShowSkipButton)
     )
-
-    -- 登录 BGM 由 UiLogin 根上的 XPlayMusic 在面板 OnEnable 起播。走 A 段时它会被视频静音但进度照走，
-    -- 到 B 段已播到曲目中段，所以这里先停掉，等 B 段真正起播再从曲目头重播（见 _OnLoopMediaStarted）。
-    -- 不走 A 段（仅循环/跳过）时 B 段与面板同帧起播，BGM 本就在第 0 秒，不动。
-    if playFull and self._Config:HasStartResource() then
-        self:_PrepareBgmSync()
-    end
 
     -- 场景切换：隐藏背景、显示并定位 spine 容器；跳过按钮先隐藏
     owner.BackGround.gameObject:SetActiveEx(false)
@@ -161,109 +145,16 @@ function XLoginAnimationController:_BindPlayerLoopStarted(player)
     end
 end
 
--- 取 XPlayMusic 本次选中的曲目（含时间窗选曲，不在 Lua 重复实现 C# 的选择规则）。
--- 只认组件曲目表里存在的 cue，避免把别的系统正在播的 BGM 当成登录 BGM。
----@return number 0=没取到
-function XLoginAnimationController:_ResolveBgmCueId()
-    local playMusic = self._Owner.Transform:GetComponent(typeof(CS.XPlayMusic))
-    if not playMusic then
-        return 0
-    end
-    local currentMusic = CS.XAudioManager.CurrentMusicAudioInfo1
-    if not currentMusic then
-        return 0
-    end
-    local cueId = currentMusic.CueId
-    for i = 0, playMusic.Music.Count - 1 do
-        if playMusic.Music[i].CueId == cueId then
-            return cueId
-        end
-    end
-    return 0
-end
-
--- 停止提前起播的登录 BGM 并记下曲目：等 B 段起播时从头重播，两段时间轴对齐
-function XLoginAnimationController:_PrepareBgmSync()
-    self._IsBgmSyncPending = true
-    self._IsBgmPlayPending = false
-    self:_StopPollBgmResolve()
-    self._BgmCueId = self:_ResolveBgmCueId()
-    if self._BgmCueId ~= 0 then
-        self:_StopEarlyBgm()
-        return
-    end
-    self:_StartPollBgmResolve()
-end
-
-function XLoginAnimationController:_StartPollBgmResolve()
-    self._BgmResolvePollCount = 0
-    XScheduleManagerPro.ScheduleForever(self._OnPollBgmResolve, self, XLoginAnimationController.BGM_RESOLVE_POLL_MS)
-end
-
--- 轮询等登录 BGM 登记到 CurrentMusicAudioInfo1：停播或补播都等它出现再动手
-function XLoginAnimationController:_OnPollBgmResolve()
-    if not self._BgmResolvePollCount then
-        return
-    end
-    self._BgmCueId = self:_ResolveBgmCueId()
-    if self._BgmCueId ~= 0 then
-        self:_StopPollBgmResolve()
-        if self._IsBgmPlayPending then
-            self._IsBgmPlayPending = false
-            self:_PlayBgmFromStart()
-        else
-            self:_StopEarlyBgm()
-        end
-        return
-    end
-    self._BgmResolvePollCount = self._BgmResolvePollCount + 1
-    if self._BgmResolvePollCount >= XLoginAnimationController.BGM_RESOLVE_MAX_POLLS then
-        self:_StopPollBgmResolve()
-        if self._IsBgmPlayPending then
-            XLog.Error("[登录动态漫][BGM] B 段已起播但登录 BGM 曲目始终未登记，登录界面无 BGM")
-        else
-            Trace("登录 BGM 曲目超时未登记，放弃提前停播")
-        end
-    end
-end
-
-function XLoginAnimationController:_StopPollBgmResolve()
-    if not self._BgmResolvePollCount then
-        return
-    end
-    self._BgmResolvePollCount = nil
-    XScheduleManagerPro.UnSchedule(self._OnPollBgmResolve, self)
-end
-
-function XLoginAnimationController:_StopEarlyBgm()
-    CS.XAudioManager.StopMusic()
-    XLog.Debug("[登录动态漫][BGM] 停掉提前起播的登录 BGM，等 B 段起播从头播 cueId=" .. tostring(self._BgmCueId))
-end
-
-function XLoginAnimationController:_PlayBgmFromStart()
-    CS.XAudioManager.PlayMusic(self._BgmCueId, true)
-    XLog.Debug("[登录动态漫][BGM] BGM 从曲目头重播 cueId=" .. tostring(self._BgmCueId))
-end
-
--- B 段媒体真正起播（含重播）：BGM 从曲目头重播，与 B 段同一刻起跑
+-- B 段媒体真正起播：BGM 与 B 段同一刻从曲目头起跑。
+-- 不判"本次是否走过 A 段"：跳过开场（LoopOnly）时 B 段与面板同帧起播，同样要在这里播 BGM。
 ---@param isLoopStarted boolean B 段资源是否真的播起来了
 function XLoginAnimationController:_OnLoopMediaStarted(isLoopStarted)
-    if not self._IsBgmSyncPending then
+    if self._BgmCueId == 0 then
+        Trace("未配置登录 BGM（UiLoginBgmCueId=0），B 段起播时跳过 BGM")
         return
     end
-    self._IsBgmSyncPending = false
-    if self._BgmCueId == 0 then
-        self._BgmCueId = self:_ResolveBgmCueId()
-    end
-    if self._BgmCueId == 0 then
-        -- 曲目登记晚于 B 段起播（A 段起播失败等极端情况）：交给轮询继续等，登记后立刻补播
-        self._IsBgmPlayPending = true
-        self:_StartPollBgmResolve()
-        return
-    end
-    self:_StopPollBgmResolve()
-    self:_PlayBgmFromStart()
-    XLog.Debug("[登录动态漫][BGM] B 段起播 loopStarted=" .. tostring(isLoopStarted))
+    XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.Music, self._BgmCueId)
+    Trace("B 段起播，BGM 从曲目头播放 cueId=", self._BgmCueId, " loopStarted=", tostring(isLoopStarted))
 end
 
 -- B 段显示 UI 时播放入场动画。美术没挂该节点时静默跳过（可选资源，未配置属合法空态）
@@ -365,7 +256,6 @@ end
 -- 销毁：断开所有内部引用，释放子组件。
 -- 调用后实例不可再用；宿主 OnDisable 调用后置 self.AnimationController = nil。
 function XLoginAnimationController:Dispose()
-    self:_StopPollBgmResolve()
     if self._Player then
         self._Player:Dispose()
     end
@@ -378,9 +268,6 @@ function XLoginAnimationController:Dispose()
     self._SkipButtonInitialized = false
     self._HasEnteredLoop = false
     self._BgmCueId = 0
-    self._IsBgmSyncPending = false
-    self._IsBgmPlayPending = false
-    self._BgmResolvePollCount = nil
 end
 
 return XLoginAnimationController

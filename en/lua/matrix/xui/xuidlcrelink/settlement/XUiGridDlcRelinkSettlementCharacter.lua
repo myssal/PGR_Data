@@ -52,8 +52,8 @@ function XUiGridDlcRelinkSettlementCharacter:Refresh(playerSettleResult, fixedSc
     -- 角色评分
     self.TxtLv.text = playerSettleResult.TotalScore
     -- 角色图标
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(playerSettleResult.CharacterId).DefaultNpcFashtionId
-    local characterIcon = XDataCenter.FashionManager.GetRoleCharacterBigImage(fashionId)    
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(playerSettleResult.CharacterId)
+    local characterIcon = XDataCenter.FashionManager.GetRoleCharacterBigImage(fashionId)
     self.RImgCharacter:SetRawImageEx(characterIcon)
     -- 分数
     self.TxtNum.text = fixedScore
@@ -128,11 +128,12 @@ function XUiGridDlcRelinkSettlementCharacter:RefreshTag(customData)
         grid.gameObject:SetActiveEx(true)
         local tagName = self._Control:GetMedalTagName(tagId)
         grid:GetObject("BtnTag"):SetNameByGroup(0, tagName)
-        grid:GetObject("BtnTag"):AddEventListener(function()
-            if self.Parent and self.Parent.Parent and self.Parent.Parent.OnShowPanelDetail then
-                self.Parent.Parent:OnShowPanelDetail(grid.transform, tagId)
-            end
-        end)
+        grid:GetObject("BtnTag").enabled = false
+        --grid:GetObject("BtnTag"):AddEventListener(function()
+        --    if self.Parent and self.Parent.Parent and self.Parent.Parent.OnShowPanelDetail then
+        --        self.Parent.Parent:OnShowPanelDetail(grid.transform, tagId)
+        --    end
+        --end)
     end
 
     local tagCount = XTool.GetTableCount(tagIds)

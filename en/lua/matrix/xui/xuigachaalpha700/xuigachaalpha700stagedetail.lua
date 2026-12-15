@@ -45,7 +45,7 @@ function XUiGachaAlpha700StageDetail:RefreshRewards()
             local ui = XUiHelper.Instantiate(self.GridRewards, self.GridRewards.parent)
             grid = XUiGridCommon.New(self, ui)
             grid:SetCustomItemTip(function(data, hideSkipBtn, rootUiName, lackNum)
-                XLuaUiManager.Open("UiGachaAlphaTip", data, hideSkipBtn, rootUiName, lackNum)
+                XLuaUiManager.Open("UiGachaAlpha700Tip", data, hideSkipBtn, rootUiName, lackNum)
             end)
             self._RewardGrids[index] = grid
         end

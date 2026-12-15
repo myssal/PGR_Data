@@ -75,8 +75,10 @@ function XUiPanelStoryDetailBase:OnEnterClickEvent()
                 self:Close()
                 local playStory = function(storyId)
                     XDataCenter.MovieManager.PlayMovie(storyId, function()
-                        -- 剧情播放结束后同步最新通关进度
-                        self.Parent:RefreshProgress()
+                        -- 剧情播放期间界面可能已释放，仅在父节点有效时同步最新通关进度
+                        if self.Parent then
+                            self.Parent:RefreshProgress()
+                        end
                     end)
                 end
                 if self._Control:IsBigWorldStoryStage(self.Cfg.StageId) then

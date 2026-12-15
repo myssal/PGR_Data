@@ -1,9 +1,6 @@
 local CSXTextManagerGetText = CS.XTextManager.GetText
 local DefaultType = 1
 local tableInsert = table.insert
-local CsXUGuiDragProxy = CS.XUguiDragProxy
-
-local MinDragYDistance = CS.XGame.ClientConfig:GetFloat("MinDragYDistance")
 
 local XUiMainPanelBase = require("XUi/XUiMain/XUiMainPanelBase")
 ---@class XUiMainRightMid:XUiMainPanelBase
@@ -48,26 +45,22 @@ local RedPointConditionGroup = {
     Recharge = {
         XRedPointConditions.Types.CONDITION_PURCHASE_RED
     },
+    --商店
+    Store = {
+        XRedPointConditions.Types.CONDITION_MAIN_STORE
+    },
+    --研发/抽卡
+    Reward = {
+        XRedPointConditions.Types.CONDITION_DEVILMAYCRY_CAN_RECEIVE_CHARACTER,
+        XRedPointConditions.Types.CONDITION_DRAW_CAN_LIVER_JOURNEY_REWARD,
+    },
     --背包
     Bag = {
         -- XRedPointConditions.Types.CONDITION_ITEM_COLLECTION_ENTRANCE
     },
-    --展开按钮
+    --展开按钮（仅绑定二级菜单下按钮的红点聚合）
     Open = {
-        XRedPointConditions.Types.CONDITION_DORM_RED,
-        XRedPointConditions.Types.CONDITION_GUILD_APPLYLIST,
-        XRedPointConditions.Types.CONDITION_GUILD_ACTIVEGIFT,
-        XRedPointConditions.Types.CONDITION_GUILD_NEWS,
-        XRedPointConditions.Types.CONDITION_GUILDBOSS_BOSSHP,
-        XRedPointConditions.Types.CONDITION_GUILDBOSS_SCORE,
-        XRedPointConditions.Types.CONDITION_GUILDWAR_TASK,
-        XRedPointConditions.Types.CONDITION_GUILDWAR_SUPPLY,
-        XRedPointConditions.Types.CONDITION_GUILDWAR_ASSISTANT,
-        XRedPointConditions.Types.CONDITION_GUILD_SIGN_REWARD,
-        XRedPointConditions.Types.CONDITION_PARTNER_COMPOSE_RED,
-        XRedPointConditions.Types.CONDITION_PARTNER_NEWSKILL_RED,
-        XRedPointConditions.Types.CONDITION_MAIN_STORE,
-        -- XRedPointConditions.Types.CONDITION_ITEM_COLLECTION_ENTRANCE,
+        XRedPointConditions.Types.CONDITION_MAIN_TERMINAL
     },
 }
 
@@ -110,7 +103,7 @@ function XUiMainRightMid:OnStart(rootUi)
     self._FuncBtnStore = XUiHelper.XUiFunctionShowBtn(self.BtnStore, self)
     self._FuncBtnStore:SetId(XFunctionConfig.FunctionalShowId.UiMainBtnStore)
     self._FuncBtnStore:AddButtonClickEvent(handler(self, self.OnBtnStore))
-    self._FuncBtnStore:AddAdditionRedPointEvent({ XRedPointConditions.Types.CONDITION_MAIN_STORE })
+    self._FuncBtnStore:AddAdditionRedPointEvent(RedPointConditionGroup.Store)
     
     if XUiManager.IsHideFunc then
         self.BtnActivityBrief.gameObject:SetActiveEx(false)
@@ -120,7 +113,6 @@ function XUiMainRightMid:OnStart(rootUi)
 
     --Filter
     self:CheckFilterFunctions()
-    self:InitDragProxy()
 end
 
 -- 回到主界面（压栈重入/重开）一律回到一级菜单态（需求：非二级展开态）。
@@ -172,10 +164,7 @@ function XUiMainRightMid:OnEnable()
                 if not self:IsValid() then return end
                 self:CheckDrawDiscountTag()
                 self:AddRedPointEvent(self.BtnReward, self.OnCheckDrawFreeTicketTag, self, { XRedPointConditions.Types.CONDITION_DRAW_FREE_TAG })
-                self:AddRedPointEvent(self.BtnReward.ReddotObj, self.OnCheckARewardNews, self, {
-                    XRedPointConditions.Types.CONDITION_DEVILMAYCRY_CAN_RECEIVE_CHARACTER,
-                    XRedPointConditions.Types.CONDITION_DRAW_CAN_LIVER_JOURNEY_REWARD 
-                })
+                self:AddRedPointEvent(self.BtnReward.ReddotObj, self.OnCheckARewardNews, self, RedPointConditionGroup.Reward)
             end)
         end
     else
@@ -478,41 +467,7 @@ end
 -------------活动中心总入口 End-------------------
 -------------回归活动入口 Begin-------------
 
-function XUiMainRightMid:InitDragProxy()
-    if not self.PanelFirst then
-        return
-    end
-    
-    local dragProxy = self.PanelFirst:GetComponent(typeof(CsXUGuiDragProxy))
-    if not dragProxy then
-        dragProxy = self.PanelFirst.gameObject:AddComponent(typeof(CsXUGuiDragProxy))
-    end
-    dragProxy:RegisterHandler(handler(self, self.OnDragSwitch))
-end
-
-function XUiMainRightMid:OnDragSwitch(state, eventData)
-    if state == CsXUGuiDragProxy.BEGIN_DRAG then
-        self.DragY = eventData.position.y
-    elseif state == CsXUGuiDragProxy.END_DRAG then
-        local tmpY = eventData.position.y
-        local subY = tmpY - self.DragY
-        if math.abs(subY) < MinDragYDistance then
-            return
-        end
-        local isShow = tmpY > self.DragY
-        -- 拖拽展开/收起与点击同链路（SetSubPanelShown：解锁不通过时静默忽略，不弹提示）
-        self:SetSubPanelShown(isShow)
-
-        -- 埋点
-        if isShow then
-            XUiHelper.RecordBuriedSpotTypeLevelOne(XGlobalVar.BtnBuriedSpotTypeLevelOne.DragAnimPanelRightMidSecond)
-        else
-            XUiHelper.RecordBuriedSpotTypeLevelOne(XGlobalVar.BtnBuriedSpotTypeLevelOne.DragAnimPanelRightMid)
-        end
-    end
-end
-
--- 用户交互（点击/拖拽/大弹窗关闭）展开/收起二级面板的统一入口，恢复旧版完整过渡：
+-- 用户交互（点击/大弹窗关闭）展开/收起二级面板的统一入口，恢复旧版完整过渡：
 -- 本面板只管存档、IsShowSubPanel 与一级按钮区显隐；
 -- 过渡动画（RightMidSecondEnable/Disable + Left/Right UiEnable/Disable）、Terminal 开关、菜单态、相机推近归 MenuState System 编排
 -- 返回 isUnlock, desc（仅展开方向判定解锁；拖拽等静默入口可忽略返回值不提示）
@@ -635,6 +590,12 @@ function XUiMainRightMid:SetRightMidButtonsVisible(visible)
     local rightMid = self.Transform:Find("RightMid")
     rightMid.gameObject:SetActiveEx(visible)
     if visible then
+        -- 旁路恢复路径（OnMenuTypeSync / SetSubPanelTerminal）不播 RightEnable，需停掉残留 RightDisable 并复位透明度
+        self.Parent:StopAnimation("RightDisable", true, false)
+        local rightMidCg = rightMid:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+        if not XTool.UObjIsNil(rightMidCg) then
+            rightMidCg.alpha = 1
+        end
         local bottom = self.Transform:Find("PanelRightBottom")
         if bottom then
             bottom.gameObject:SetActiveEx(true)

@@ -94,6 +94,10 @@ XChatManagerCreator = function()
             XChatManager.InitChatChannel()
             -- 登录完成后直接获取所有频道信息
             XChatManager.GetWorldChannelInfos()
+            -- 长时间断线静默重登后不走Logout，需在此清理旧会话的活动频道缓存并重连
+            if ActivityChannel then
+                ActivityChannel:OnRelogin()
+            end
         end)
         --登出/强制登出时丢弃活动频道的本地订阅状态，不发Leave包
         XEventManager.AddEventListener(XEventId.EVENT_USER_LOGOUT, ResetActivityChannelOnLogout)
@@ -1092,10 +1096,20 @@ XChatManagerCreator = function()
 
     --发送聊天
     function XChatManager.SendChat(chatData, cb)
+        if chatData.ChannelType == ChatChannelType.Activity and string.IsNilOrEmpty(chatData.ChannelId) then
+            XLog.Warning("XChatManager.SendChat 拦截空的活动频道Id发送")
+            return
+        end
         XNetwork.Call(MethodName.SendChat, { ChatData = chatData, TargetIdList = chatData.TargetIds }, function(response)
             LastChatCoolTime = response.RefreshTime
             if response.Code ~= XCode.Success then
                 XUiManager.TipCode(response.Code)
+
+                if chatData.ChannelType == ChatChannelType.Activity
+                    and response.Code == XCode.ChatActivityChannelNotJoined
+                    and ActivityChannel then
+                    ActivityChannel:OnNotJoinedError(chatData.ChannelId)
+                end
 
                 --世界与活动频道有发言冷却显示，失败时也要回传冷却时间
                 if chatData.ChannelType == ChatChannelType.World
@@ -1323,7 +1337,7 @@ XChatManagerCreator = function()
             CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_CHANNEL_CHANGED)
         end)
     end
-    local RecruitChannelId = -1
+
     -- 获取频道消息
     function XChatManager.GetWorldChannelInfos(cb)
         XNetwork.Call(MethodName.GetWorldChannelInfoRequest, {}, function(response)
@@ -1347,17 +1361,7 @@ XChatManagerCreator = function()
 
                 v.ChannelId = v.ChannelId + 1
             end
-            
-            
-            if not XOverseaManager.IsOverSeaRegion() then
-                --收到市网信办举报特殊处理 频道5移除，所有后续频道顺延显示 + 1
-                RecruitChannelId = lastIndex + 1
-            else
-                RecruitChannelId = lastIndex
-            end
-          
-         
-          
+
             if cb then
                 cb(ChatChannelInfos)
             end
@@ -1365,7 +1369,12 @@ XChatManagerCreator = function()
     end
 
     function XChatManager.GetRecruitChannelId()
-        return RecruitChannelId
+        for _, channelInfo in pairs(ChatChannelInfos or table.empty) do
+            if channelInfo.IsRecruitChannel then
+                return channelInfo.ChannelId
+            end
+        end
+        return -1
     end
 
     --region 活动频道消息
@@ -1398,9 +1407,20 @@ XChatManagerCreator = function()
     ---定向激活某个活动频道分组的订阅。
     ---由活动模块在确认活动已开启、并从自身配置取到分组Id后调用；
     ---"该不该加入这个分组"由活动模块判断，聊天模块不代为决定。多余的调用无副作用。
+    ---【新活动接入方法】
+    ---  1. 在 Share/Chat/ChatActivityChannel.tab 配置新活动同 GroupId 的子频道与开放 TimeId；
+    ---  2. 新活动开启/收到活动数据时调用本接口激活分组，结束或换期时调用 DeactivateActivityChannelGroup；
+    ---  3. 聊天页签显隐、子频道选单、房间序号与消息收发自动生效，无需修改 XChatManager 判定逻辑。
     ---@param groupId number 活动模块指派的频道分组Id
     function XChatManager.ActivateActivityChannelGroup(groupId)
         GetActivityChannel():ActivateGroup(groupId)
+    end
+
+    ---幂等按需补连当前已激活的活动频道（已订阅或在途时无额外发包）
+    function XChatManager.EnsureActivityChannelJoined()
+        if ActivityChannel then
+            ActivityChannel:EnsureCurrentJoined()
+        end
     end
 
     ---解除某个活动频道分组的订阅，由活动模块确认活动已结束时调用
@@ -1415,7 +1435,7 @@ XChatManagerCreator = function()
         return GetActivityChannel():GetSubscribedGroupIds()
     end
 
-    ---玩家手动选择活动子频道
+    ---玩家手动选择活动子频道（指定分组）
     ---@param groupId number 频道分组Id
     ---@param channelId string 频道Id
     ---@param failedCb function 被驳回时回调，参数为错误码，本地驳回时为nil
@@ -1423,10 +1443,45 @@ XChatManagerCreator = function()
         GetActivityChannel():JoinManual(groupId, channelId, failedCb)
     end
 
+    ---玩家在当前激活的活动分组内手动选择子频道
+    ---@param channelId string 频道Id
+    ---@param failedCb function|nil 被驳回时回调，参数为错误码，本地驳回时为nil
+    function XChatManager.JoinCurrentActivityChatChannel(channelId, failedCb)
+        GetActivityChannel():JoinCurrentManual(channelId, failedCb)
+    end
+
     ---取某分组当前订阅的频道Id
     ---@return string|nil
     function XChatManager.GetActivityChatChannelId(groupId)
         return GetActivityChannel():GetChannelId(groupId)
+    end
+
+    ---取当前激活活动分组已订阅且仍开放的频道Id
+    ---@return string|nil
+    function XChatManager.GetCurrentActivityChannelId()
+        if not ActivityChannel then
+            return nil
+        end
+        return ActivityChannel:GetCurrentChannelId()
+    end
+
+    ---取指定分组（缺省为当前激活分组）仍开放且未被服务端关闭的子频道配置列表
+    ---@param groupId number|nil
+    ---@return table[]
+    function XChatManager.GetOpenActivityChannels(groupId)
+        if not ActivityChannel then
+            return {}
+        end
+        return ActivityChannel:GetOpenChannels(groupId)
+    end
+
+    ---是否存在已激活且仍有未关闭开放子频道的活动分组
+    ---@return boolean
+    function XChatManager.HasOpenActivityChannel()
+        if not ActivityChannel then
+            return false
+        end
+        return ActivityChannel:HasOpenActiveChannel()
     end
 
     ---是否存在任意已订阅的活动频道
@@ -1583,18 +1638,14 @@ XChatManagerCreator = function()
             local mentorData = XDataCenter.MentorSystemManager.GetMentorData()
             return mentorData:CheckCanUseChat(isNeedTips)
         elseif chatChannelType == ChatChannelType.Activity then
-            --活动没开直接关闭，当前活动为星间飞驰
-            local isOpenActivity = XMVCA.XRace:GetIsOpen(true)
-            if not isOpenActivity then
-                return false
-            end
-            --活动频道沿用世界聊天的功能开关，另需配置表里存在处于开放时间的频道
+            --活动频道沿用世界聊天的功能开关
             local worldChatFunctionName = XFunctionManager.FunctionName.SocialChatWorld
             if not XFunctionManager.DetectionFunction(worldChatFunctionName, false, not isNeedTips) then
                 return false
             end
-            --判据只看配置表开放时间，与订阅状态机保持同一套标准
-            return XChatConfigs.CheckHasOpenActivityChannel()
+            --新活动接入只需在对应活动模块调用 ActivateActivityChannelGroup(groupId) 激活分组，
+            --此处由状态机统一结合配表 TimeId 与服务端关闭通知判定，不硬编码依赖具体活动模块
+            return XChatManager.HasOpenActivityChannel()
         end
 
         return true

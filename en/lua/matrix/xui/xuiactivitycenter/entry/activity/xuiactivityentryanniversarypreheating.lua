@@ -18,6 +18,7 @@ function XUiActivityEntryAnniversaryPreHeating:_InitComponents()
     -- Offset 是 Content 向左移动的距离；CanScroll 等布局尺寸就绪后再确定。
     self._Offset = 0
     self._CanScroll = false
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self.PanelTitle)
 end
 
 function XUiActivityEntryAnniversaryPreHeating:OnShowContent()

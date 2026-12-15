@@ -1,4 +1,4 @@
---v19
+--v46
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Common/XFightBase")
 local OpeningMissileDebug = require("Common/XOpeningMissileDebug")
@@ -29,10 +29,28 @@ local DEBUG_OPENING_MISSILE = true -- 临时调试，关闭后不监听额外子
 ---@field _enemyTargetUUID number|false
 ---@field _combatSignalNpcUUID number 当前订阅战斗信号的3510运行时UUID，0表示未订阅
 ---@field _flyForwardMoveStopped boolean 阶段结束停飞，切距离时保持到下次进入空战
+---@field _forwardFlightPhase number|false 当前持续前飞阶段
+---@field _forwardFlightStartedAt number|false 当前场前飞开始时刻
+---@field _forwardFlightSpeed number|false 本场已应用前飞速度，仅递增
+---@field _forwardFlightAfterExplosion boolean 当前场已发生大恒星爆炸，保持连续前飞
+---@field _forwardFlightExplosionAt number|false 爆炸后加速开始时刻
+---@field _forwardFlightNextUpdate number|false 前飞速度下次更新时间
+---@field _forwardFlightParam table|false 复用的前飞增量参数
+---@field _battleKnockbackCameraState table|false 专用击退临时跟随、后拉和FOV恢复时钟
+---@field _battleKnockbackState table|false 专用吹飞起点、时长和减速参数，使用NPC时间
+---@field _forwardFlightRecoveryActive boolean|nil 爆炸后吹飞结束，按Boss剩余流程补回至原近处附近
+---@field _interactionNoiseStates table<string, table>|nil 交互噪声分组请求及持续时间
+---@field _interactionNoiseActive boolean|nil 是否占用相机噪声通道
+---@field _interactionNoiseGain number|nil 当前平滑噪声增益
+---@field _interactionNoiseLastAt number|nil 上次噪声包络更新时间
 ---@field _flightCameraNoiseActive boolean
 ---@field _flightCameraNoiseNextTime false|number
 ---@field _flightCameraNoiseMagicId number
 ---@field _flightCameraNoiseMoveUntil false|number 操控停止后的气流尾留时间
+---@field _flightCameraCompositionReleased boolean|nil 收尾Timeline已接管，不重挂空战构图
+---@field _flightCameraDownActive boolean|nil 爆炸后的下移构图补偿已启用
+---@field _flightCameraDownKnockbackFinished boolean|nil 本阶段专用击退和临时镜头恢复已结束
+---@field _nearFlightCameraLookUp boolean 本场爆炸后开始上仰，停飞/换场清理
 ---@field _flightCameraSwayBuffId number
 ---@field _flyCameraFollowActive boolean
 ---@field _flySwayHandleId number
@@ -52,6 +70,30 @@ local DEBUG_OPENING_MISSILE = true -- 临时调试，关闭后不监听额外子
 ---@field _targetSearchDebugTime number
 local XChar3508 = XDlcScriptManager.RegCharScript(3508, "XChar3508", Base)
 
+local INTERACTION_NOISE_PROFILE = "AirCombatInteractionNoise"
+local INTERACTION_NOISE_URL = "Assets/Product/Camera/DLCNoise/Noise/AirCombatInteractionNoise.asset"
+local CONFIG_NOISE_BUFF_DURATIONS = {
+    [3510204] = 0.1,
+    [3510205] = 0.4,
+    [3510206] = 3.4,
+    [3510207] = 1.9,
+    [3510208] = 0.45,
+    [3510209] = 1.9,
+    [3510216] = 3.2,
+    [3510219] = 0.25,
+    [3510220] = 0.2,
+    [3510222] = 0.3,
+    [3510210] = 0.45,
+    [3510211] = 3,
+    [3510217] = 0.45,
+    [3510218] = 3,
+}
+local INTERACTION_NOISE_CONFIG = {} -- 交互震动已改由Buff配置触发CameraNoise
+
+-- 3510204同时供吼叫与激光使用，仅16/17的范围子弹使用低强度持续段。
+
+
+
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local Camp2 = ENpcCampType.Camp2
 local NormalMonster = ENpcKind.NormalMonster
@@ -66,6 +108,7 @@ local cos = math.cos
 local pi = math.pi
 local sqrt = math.sqrt
 local max = math.max
+local min = math.min
 local ceil = math.ceil
 local remove = table.remove
 local Death = ENpcAction.Death
@@ -86,11 +129,7 @@ local tostring = tostring
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 
-local FOV_MAGIC = {
-    CAMERA_FOV50_MAGIC = 3508111, -- 默认 50fov
-    CAMERA_FOV45_MAGIC = 3508112, -- 近处 45fov
-    CAMERA_FOV40_MAGIC = 3508113, -- 近处 40fov
-}
+-- 距离档只切角色位置；相机使用基础3508配置，不额外挂距离偏移/FOV Buff。
 local PLAYER_POSITION_BY_DISTANCE_INDEX = {
     [1] = { x = 5177.5, y = 1365, z = 9000 }, -- 近
     [2] = { x = 5177.5, y = 1365, z = 8900 }, -- 中，一阶段默认位置
@@ -106,16 +145,6 @@ local PLAYER_DISTANCE_INDEX_BY_BUFF_ID = {
     [3508009] = 1,
     [3508010] = 2,
     [3508011] = 3,
-}
-local PLAYER_POSITION_OFFSET_MAGIC_LIST = {
-    [1] = 3508101,
-    [2] = 3508102,
-    [3] = 3508103,
-}
-local PLAYER_POSITION_FOV_MAGIC_LIST = {
-    [1] = FOV_MAGIC.CAMERA_FOV40_MAGIC,
-    [2] = FOV_MAGIC.CAMERA_FOV45_MAGIC,
-    [3] = FOV_MAGIC.CAMERA_FOV50_MAGIC,
 }
 local MISSILE_LAUNCH_CONFIG_LIST = {
     { LAUNCH_ID = 350800405, DEPTH = "outer", HEIGHT = "top", SIDE = "left" }, -- 上外左
@@ -158,7 +187,7 @@ local MISSILE_TEMPLATE_ID = 35080000
 --玩家发射出去的子弹
 -- 开场独立使用 New 配置；出生点和散射角度由开场发射器表控制。
 local OPENING_MISSILE_TEMPLATE_ID = 350800501
-local OPENING_TRACK_MISSILE_TEMPLATE_ID = 350800502 -- 插值追踪试用；普通追踪对照为350800504。
+local OPENING_TRACK_MISSILE_TEMPLATE_ID = 350800502 -- 仅出生时判断目标在镜头内；追踪4→30、5度内收拢；不由Lua回收。
 local OPENING_MISSILE_LAUNCH_CONFIG_LIST = {}
 for index, config in ipairs(MISSILE_LAUNCH_CONFIG_LIST) do
     OPENING_MISSILE_LAUNCH_CONFIG_LIST[index] = {
@@ -169,13 +198,13 @@ for index, config in ipairs(MISSILE_LAUNCH_CONFIG_LIST) do
     }
 end
 local OPENING_TARGET_BUFF_ID = 3510001
-local OPENING_TRACK_MAX_DISTANCE = 1000
-local OPENING_TRACK_HALF_ANGLE = 35
-local OPENING_TRACK_MIN_FORWARD_DOT = cos(rad(OPENING_TRACK_HALF_ANGLE))
 
 -- 当前导弹目标，后续确认其来源后替换
 local INPUT_COOLDOWN = 0.15
 local ATTACK_BUFFER_TIME = 0.1
+local BATTLE_FIRE_COOLDOWN = 0.12
+local BATTLE_ATTACK_BUFFER_TIME = 0.25
+local BATTLE_BUFFERED_CLICK_LIMIT = 2
 local DODGE_BUFFER_TIME = 0.1
 -- 闪避冷却中的输入缓存时长
 local DODGE_ACTION_ID = 3508001
@@ -207,50 +236,47 @@ local OPENING_FLY_COMBAT_PARAM = {
     InputDeceleration = 85,
     FlyBlendSpeed = 2.5,
     FlyBlendStopSpeed = 3,
-    BounceDistance = 2,
-    BounceSpeed = 2,
-    BounceLockDuration = 1,
+    BounceDistance = 0,
+    BounceSpeed = 0,
+    BounceLockDuration = 0,
     CollisionRetriggerCooldown = 0,
 }
 
 local FLY_COMBAT_STOP_PARAM = { ForwardMoveSpeed = 0 }
 local BATTLE_SIGNAL_NPC_ID = 3510
+local BATTLE_AI_PHASE_BUFF_ID_BY_PHASE = { [1] = 3510001, [2] = 3510002 }
 local NUCLEAR_QTE_MISSILE_ID = 350800601
 local NUCLEAR_QTE_LAUNCH_ID = 350800601
-local FORWARD_FLIGHT_MAX_SPEED = 6 -- 动态追赶的最高速度，米/秒
 local FORWARD_FLIGHT_REFRESH_INTERVAL = 0.1
 local FORWARD_FLIGHT_PHASE_CONFIG = {
-    [1] = { teleportZ = 8950 }, -- 爆炸前不越过8950，爆炸后飞到近处
-    [2] = { teleportZ = 8900 }, -- 爆炸前不越过中处，爆炸后飞到近处
+    [1] = { StartSpeed = 2.4, CruiseSpeed = 2.5, CruiseRampSeconds = 35, PostExplosionAcceleration = 0.4, FinishTolerance = 10 },
+    [2] = { StartSpeed = 2.5, CruiseSpeed = 2.6, CruiseRampSeconds = 35, PostExplosionAcceleration = 0.4, FinishTolerance = 10 },
 }
 local FLY_COMBAT_PARAM = {
-    ForwardMoveSpeed = 0, -- 等待3510实际技能轴，速度由UpdateForwardFlightSpeed动态设置
-    MaxOffsetLeft = 18, -- 偏移宽（左）
-    MaxOffsetRight = 12, -- 偏移宽（右）
-    MaxOffsetUp = 20, -- 偏移高（上）
-    MaxOffsetDown = 8, -- 偏移高（下）
+    MaxOffsetLeft = 8, -- 紧凑横向面板，三个距离档共用。
+    MaxOffsetRight = 8,
+    MaxOffsetUp = 2.5, -- 上移最大4米，相机上下统一跟随。
+    MaxOffsetDown = 1,
     OffsetMoveSpeed = 8.5, -- 满舵偏移移动速度
     OffsetReturnSpeed = 4, -- 松手回中速度
     InputAcceleration = 105, -- 输入加速度
     InputDeceleration = 85, -- 输入减速度
     FlyBlendSpeed = 2.5, -- 方向动画混合加速速率
     FlyBlendStopSpeed = 3, -- 方向动画混合回正速率
-    BounceDistance = 2, -- 碰撞反弹距离
-    BounceSpeed = 2, -- 碰撞反弹速度
-    BounceLockDuration = 1, -- 反弹锁定时长
+    BounceDistance = 0, -- 碰撞反弹距离
+    BounceSpeed = 0, -- 碰撞反弹速度
+    BounceLockDuration = 0, -- 反弹锁定时长
     CollisionRetriggerCooldown = 0, -- 反弹后再触发碰撞的冷却
 }
 -- 通过现有相机属性效果添加死区缓跟；退出时移除并恢复原配置。
 local FLY_CAMERA_FOLLOW_BUFF_ID = 3508110
-local NEAR_FLIGHT_CAMERA_BUFF_ID = 3508114
-local NEAR_FLIGHT_CAMERA_BASE_HEIGHT_BUFF_ID = 3508116
--- 基础高度上仰，不占用旋转偏移层
+-- 上下共用基础相机跟随参数，不按面板区域切换。
 local NEAR_FLY_COMBAT_PARAM = {
-    MaxOffsetLeft = 30,
-    MaxOffsetRight = 20,
-    MaxOffsetUp = 5,
-    MaxOffsetDown = 7,
-    OffsetMoveSpeed = 20,
+    MaxOffsetLeft = 8,
+    MaxOffsetRight = 8,
+    MaxOffsetUp = 2.5,
+    MaxOffsetDown = 1,
+    OffsetMoveSpeed = 8.5,
 }
 ---八方向组合倾斜：相机旋转偏移只采用一条有效配置，斜向需使用组合Buff。
 local FLY_CAMERA_SWAY_BUFF_BY_AXIS = {
@@ -266,8 +292,18 @@ local BATTLE_FLY_CAMERA_SWAY_BUFF_BY_AXIS = {
     [0] = { [-1] = 3508175, [0] = 0, [1] = 3508174 },
     [1] = { [-1] = 3508179, [0] = 3508173, [1] = 3508177 },
 }
+-- 爆炸后前飞到近处时，使用独立组合效果平滑上仰；不改变相机Y跟随和角色移动范围。
+local NEAR_FLIGHT_LOOK_UP_BASE_BUFF_ID = 3508115
+local EXPLOSION_CAMERA_DOWN_BUFF_ID = 3508188
+local BATTLE_KNOCKBACK_CAMERA_RETURN_DOWN_BUFF_ID = 3508189
+local NEAR_FLIGHT_LOOK_UP_SWAY_BUFF_BY_AXIS = {
+    [-1] = { [-1] = 3508148, [0] = 3508142, [1] = 3508146 },
+    [0] = { [-1] = 3508145, [0] = 0, [1] = 3508144 },
+    [1] = { [-1] = 3508149, [0] = 3508143, [1] = 3508147 },
+}
 local BATTLE_MOVE_SHAKE_BUFF_ID = 3508170
 local BATTLE_FLY_CAMERA_NOISE_MAGIC_ID = 3508180
+local BATTLE_LONG_HIT_NOISE_BUFF_ID = 3510261
 local BATTLE_FLY_CAMERA_TURN_LEFT_MAGIC_ID = 3508181
 local BATTLE_FLY_CAMERA_TURN_RIGHT_MAGIC_ID = 3508182
 local BATTLE_BREATHING_SWAY_ID = 3508001
@@ -289,21 +325,53 @@ local ENABLE_FLIGHT_BREATHING_SWAY = true
 local MOVE_SHAKE_DEAD_ZONE = 0.15
 local MOVE_SHAKE_RELEASE_DEAD_ZONE = 0.08
 -- G013 的移动微震 Buff 持续到松手，内部间隔触发，不再轮询补挂。
----开火阶段：一阶段单发/长按蓄力齐射，二阶段每次点击攻击发射三颗。
+---结尾开火阶段：一阶段每次点击2颗，二阶段4颗；开场独立保留原蓄力。
 local NORMAL_FIRE_PHASE = 1
 local BURST_FIRE_PHASE = 2
 local OPENING_FLY_COMBAT_MODE = 1
 local BATTLE_FLY_COMBAT_MODE = 2
 local BATTLE_KNOCKBACK_MISSILE_ID = 3510128
+local LASER_MISSILE_IDS = {
+    [3510130] = true, [3510131] = true, [3510132] = true,
+    [3510133] = true, [3510134] = true, [3510135] = true,
+    [3510109] = true, [3510110] = true,
+    [351010910] = true, [351010911] = true, [351010912] = true,
+    [351010913] = true, [351010914] = true, [351010915] = true,
+    [351010916] = true, [351010917] = true, [351010918] = true, [351010919] = true,
+}
+local BATTLE_KNOCKBACK_IMPACT_SHAKE_MAGIC_ID = 3510210
+local BATTLE_KNOCKBACK_AFTER_SHAKE_MAGIC_ID = 3510211
+local BATTLE_HIT_SHIELD_BUFF_ID = 3508014
+local BATTLE_KNOCKBACK_DISTANCE = 50
+local BATTLE_LIGHT_KNOCKBACK_DISTANCE = 15
+local BATTLE_LIGHT_KNOCKBACK_DURATION = 1.2
+local BATTLE_LIGHT_KNOCKBACK_CAMERA_FOLLOW_BUFF_ID = 3508195
+local BATTLE_LIGHT_KNOCKBACK_CAMERA_OFFSET_BUFF_ID = 3508196
+local BATTLE_LIGHT_KNOCKBACK_CAMERA_FOV_BUFF_ID = 3508197
+local BATTLE_KNOCKBACK_CAMERA_FOLLOW_BUFF_ID = 3508183
+local BATTLE_KNOCKBACK_CAMERA_OFFSET_BUFF_ID = 3508184
+local BATTLE_KNOCKBACK_CAMERA_FOV_BUFF_ID = 3508185
+local BATTLE_KNOCKBACK_CAMERA_RETURN_OFFSET_BUFF_ID = 3508186
+local BATTLE_KNOCKBACK_CAMERA_RETURN_FOV_BUFF_ID = 3508187
+local BATTLE_KNOCKBACK_CAMERA_RETURN_START_BEFORE_END = 0 -- 后退结束才恢复，避免镜头提前反向回拉。
+local BATTLE_KNOCKBACK_CAMERA_RETURN_SECONDS = 3
+local BATTLE_FORWARD_RECOVERY_MAX_SPEED = 12 -- 异常晚受击时也不瞬间高速冲回。
+local BATTLE_KNOCKBACK_ZERO_PARAM = { ForwardMoveSpeed = 0 }
 -- 范围表现弹也会上报MissileHit，只播放其配置Magic，不触发角色受击/命中反馈/污染计数。
+-- 大恒星保持命中/爆炸反馈，只不播放玩家受击动作。
+local GIANT_MISSILE_NO_HIT_ACTION_IDS = { [3510107] = true, [3510108] = true }
 local MISSILE_FEEDBACK_ONLY_IDS = {
+    [3510163] = true, -- 第一挥剑延迟余震
+    [3510136] = true, -- 配置震动范围弹，不触发通用受击反馈
+    [3510152] = true, [3510153] = true, [3510154] = true, [3510155] = true, [3510156] = true, [3510157] = true, [3510158] = true, [3510159] = true, [3510160] = true, -- 3510023震屏范围弹
+
+    [3510139] = true, [3510140] = true, [3510141] = true, -- 激光外围噪声，不触发受击/顿帧/污染
     [3510121] = true, -- 大恒星接近震屏：远
     [3510122] = true, -- 大恒星接近震屏：中
     [3510123] = true, -- 大恒星接近震屏：近
     [3510124] = true, -- 死亡余震
     [3510125] = true, -- 一阶段爆炸范围检测
     [3510126] = true, -- 二阶段爆炸范围检测
-    [3510127] = true, -- 激光期间持续震屏
 }
 local OPENING_FLY_COMBAT_BUFF_ID = 3508012
 local MODE_BUFF_IDS = { 3508002, 3508001, OPENING_FLY_COMBAT_BUFF_ID }
@@ -316,8 +384,8 @@ local PHASE_BUFF_IDS = {
     [3508001] = NORMAL_FIRE_PHASE,
     [3508002] = BURST_FIRE_PHASE,
 }
----二阶段点击齐射数量；输入冷却和缓存与一阶段共用。
-local BURST_FIRE_COUNT = 3
+---结尾两阶段点击齐射数量；共用0.12秒冷却、0.25秒缓存，最多排队两次点击。
+local NORMAL_FIRE_COUNT, BURST_FIRE_COUNT = 2, 4
 -- 发射震屏配置在 G013 效果表中；一轮齐射只播放一次。
 local FIRE_CAMERA_SHAKE_MAGIC = {
     NORMAL = 3508150,
@@ -376,7 +444,6 @@ local AIR_COMBAT_DIALOGUE = {
     [65] = { npc = 3508, cv = 100024062, duration = 4.550 },
     [66] = { npc = 3508, cv = 100024063, duration = 2.250 },
     [67] = { npc = 3510, cv = 100024064, duration = 3.939 },
-    [68] = { npc = 3510, cv = 100024065, duration = 11.219 },
     [69] = { npc = 3508, cv = 100024066, duration = 2.500 },
     [70] = { npc = 3508, cv = 100024067, duration = 7.400 },
     [71] = { npc = 3508, cv = 100024068, duration = 9.840 },
@@ -401,6 +468,7 @@ local _targetSearchParts = {}
 ---@param isGainControl boolean
 ---@return nil
 function XChar3508:ScriptInit(isGainControl)
+    self._openingTrackedMissiles, self._openingTrackedMissileNextCheck = nil, nil
     Base.ScriptInit(self, isGainControl)
     self._openingMissileDebug = nil
     self._haveCharInitialized = false
@@ -436,7 +504,20 @@ function XChar3508:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
         end
         return
     end
+    if CONFIG_NOISE_BUFF_DURATIONS[buffId] then
+        local now = self._proxy:GetFightTime()
+        self._configuredNoiseUntil = math.max(self._configuredNoiseUntil or 0, now + CONFIG_NOISE_BUFF_DURATIONS[buffId])
+    end
+    if INTERACTION_NOISE_CONFIG[buffId] then
+        self:RequestInteractionNoise(buffId)
+        return
+    end
+    if buffId == 3508230 then
+        self:OnContaminationHit()
+        return
+    end
     if buffId == OPENING_FLY_COMBAT_BUFF_ID then
+        self:ClearContamination()
         self._phase = NORMAL_FIRE_PHASE
         self:ApplyPhaseExtraBuffs(nil)
         self:EnterFlyCombatMode(OPENING_FLY_COMBAT_MODE)
@@ -463,6 +544,7 @@ end
 ---收到亚利乌斯本次3510024第4秒通知后，自己向自己发射根节点绑定弹。
 function XChar3508:HandleLuaEvent(eventType, args)
     Base.HandleLuaEvent(self, eventType, args)
+    if eventType == EFightLuaEvent.AriusNuclearQTE then return end -- 暂停9秒绑定护盾外观。
     if eventType ~= EFightLuaEvent.AriusNuclearQTE or not self._haveCharInitialized
         or self._uuid ~= self._proxy:GetLocalPlayerNpcId() or args.TargetNpcUUID ~= self._uuid
         or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE or self._phase ~= BURST_FIRE_PHASE
@@ -475,6 +557,13 @@ function XChar3508:HandleLuaEvent(eventType, args)
     if self._proxy:LaunchMissile(self._uuid, self._uuid, NUCLEAR_QTE_LAUNCH_ID, NUCLEAR_QTE_MISSILE_ID, 1) then
         self._nuclearQteSourceUUID, self._nuclearQteCastId = args.SourceNpcUUID, args.CastId
     end
+end
+
+---二阶段护盾存在时不进入受击动作；只看现有Buff，不把护盾外观当免疫标记。
+---@return boolean
+function XChar3508:HasBattleHitShield()
+    return self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and self._phase == BURST_FIRE_PHASE
+        and self._proxy:TryQueryBuffLevel(self._uuid, BATTLE_HIT_SHIELD_BUFF_ID)
 end
 
 ---真实攻击弹命中自己时随机受击；范围表现弹不触发，普通受击不缓存。
@@ -500,15 +589,25 @@ function XChar3508:OnMissileHitEvent(missileUUID, targetNpcUUID, launcherNpcUUID
         return
     end
     local hasMissileTemplate, missileTemplateId = self._proxy:MissileUUIDToTemplateId(missileUUID)
+    if hasMissileTemplate and (missileTemplateId == 3510161 or missileTemplateId == 3510162) then
+        self:PlayBattleLightKnockback(true, missileTemplateId == 3510161 and 2 or 4,
+            missileTemplateId == 3510161 and 3508241 or 3508240, 0.6)
+        return
+    end
     if not hasMissileTemplate or MISSILE_FEEDBACK_ONLY_IDS[missileTemplateId] then
         return
     end
     if missileTemplateId == BATTLE_KNOCKBACK_MISSILE_ID then
-        self:PlayBattleKnockbackHitAction()
+        self:PlayBattleKnockbackHitAction(missileUUID)
         return
     end
-    self:PlayMissileHitFeedback(self._uuid, true)
+    -- 激光用子弹自身的 3510200/3510251 处理高频镜头震动与顿帧，不叠加通用受击镜头反馈；
+    -- 仍继续下方的激光命中计数与受击动作逻辑。
+    if not LASER_MISSILE_IDS[missileTemplateId] then
+        self:PlayMissileHitFeedback(self._uuid, true)
+    end
     if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE
+        and self._phase ~= BURST_FIRE_PHASE and not LASER_MISSILE_IDS[missileTemplateId]
         and not (self._airCombatDialogueSeen and self._airCombatDialogueSeen[65])
         and not self._airCombatDialogueHitMissiles[missileUUID] then
         self._airCombatDialogueHitMissiles[missileUUID] = true
@@ -517,7 +616,27 @@ function XChar3508:OnMissileHitEvent(missileUUID, targetNpcUUID, launcherNpcUUID
             self:QueueAirCombatDialogueRows({ 65 }, self._phase)
         end
     end
-    if not self._proxy:CheckNpcCurActionIsDone(self._uuid) or not self._proxy:CheckCanCastSkill(self._uuid) then
+    if LASER_MISSILE_IDS[missileTemplateId] then
+        self:PlayLaserMissileHitAction()
+        return
+    end
+    if GIANT_MISSILE_NO_HIT_ACTION_IDS[missileTemplateId]
+        or self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and self._phase == BURST_FIRE_PHASE then return end -- 大恒星与二阶段都保留命中/爆炸，不播放受击动作。
+    if self:HasBattleHitShield() or not self._proxy:CheckNpcCurActionIsDone(self._uuid)
+        or not self._proxy:CheckCanCastSkill(self._uuid) then
+        return
+    end
+    local actionId = HIT_ACTION_IDS[self._proxy:Random(1, #HIT_ACTION_IDS)]
+    self._proxy:CastAction(self._uuid, actionId)
+end
+
+---激光命中沿用角色受击动作，但与通用镜头/顿帧反馈分开处理；震屏和顿帧由激光自己的命中 Magic 控制。
+---@return nil
+function XChar3508:PlayLaserMissileHitAction()
+    if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and self._phase == BURST_FIRE_PHASE
+        or self:HasBattleHitShield() or not self._proxy:CheckNpcCurActionIsDone(self._uuid)
+        or not self._proxy:CheckCanCastSkill(self._uuid)
+        or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
         return
     end
     local actionId = HIT_ACTION_IDS[self._proxy:Random(1, #HIT_ACTION_IDS)]
@@ -532,6 +651,7 @@ function XChar3508:Update(dt)
         self:CharInit()
     end
     self:UpdateAirCombatDialogue(dt)
+    self:UpdateContamination()
     if not self._flyCombatMode then return end
     local currentTime = self._proxy:GetNpcTime(self._uuid) --攻击间隔CD
     self:UpdateMoveShake()
@@ -540,6 +660,7 @@ function XChar3508:Update(dt)
     self:UpdateFlightCameraNoise(cameraTime)
     self:UpdateEnemyTarget(currentTime)
     self:UpdateForwardFlightSpeed(dt)
+    self:UpdateBattleKnockbackCamera()
     self:DebugTargetSearch(currentTime)
     self:UpdateAttackInput(currentTime)
 
@@ -551,14 +672,167 @@ function XChar3508:Update(dt)
 end
 
 ---@return nil
-function XChar3508:ClearFlyCombatMode()
+-- Only explicitly configured hit Magic 3508230 accumulates contamination.
+local CONTAMINATION_HITS_PER_LEVEL = 3
+local CONTAMINATION_DECAY_SECONDS = 5
+
+function XChar3508:IsContaminationEnabled()
+    return self._uuid == self._proxy:GetLocalPlayerNpcId()
+        and self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and self._phase == NORMAL_FIRE_PHASE
+end
+
+function XChar3508:SetContaminationLevel(level)
+    local previous = self._contaminationLevel or 0
+    if previous == level then return end
+    if previous > 0 then self._proxy:RemoveBuff(self._uuid, 3508230 + previous) end
+    self._contaminationLevel = level
+    if level > 0 then self._proxy:ApplyMagic(self._uuid, self._uuid, 3508230 + level, 1, 0, 0) end
+end
+
+function XChar3508:ClearContamination()
+    self._contaminationHits, self._contaminationDecayAt = 0, nil
+    self._contaminationLevel = 0
+    for id = 3508231, 3508233 do self._proxy:RemoveBuff(self._uuid, id) end
+end
+
+function XChar3508:OnContaminationHit()
+    if not self:IsContaminationEnabled() then return end
+    self._contaminationDecayAt = self._proxy:GetNpcTime(self._uuid) + CONTAMINATION_DECAY_SECONDS
+    local level = self._contaminationLevel or 0
+    if level >= 3 then return end
+    self._contaminationHits = (self._contaminationHits or 0) + 1
+    if self._contaminationHits >= CONTAMINATION_HITS_PER_LEVEL then
+        self._contaminationHits = 0
+        self:SetContaminationLevel(level + 1)
+    end
+end
+
+function XChar3508:UpdateContamination()
+    if not self._contaminationDecayAt then return end
+    if not self:IsContaminationEnabled() then self:ClearContamination(); return end
+    local now = self._proxy:GetNpcTime(self._uuid)
+    while self._contaminationDecayAt and now >= self._contaminationDecayAt do
+        self._contaminationHits = 0
+        local level = max(0, (self._contaminationLevel or 0) - 1)
+        self:SetContaminationLevel(level)
+        self._contaminationDecayAt = level > 0 and self._contaminationDecayAt + CONTAMINATION_DECAY_SECONDS or nil
+    end
+end
+
+function XChar3508:RequestInteractionNoise(buffId)
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE
+        or self._flyForwardMoveStopped or self._flightCameraCompositionReleased then return end
+    local config = INTERACTION_NOISE_CONFIG[buffId]
+    if not config then return end
+    local now = self._proxy:GetFightTime()
+    self._interactionNoiseStates = self._interactionNoiseStates or {}
+    local previous = self._interactionNoiseStates[config.group]
+    -- Repeated proximity notifications extend duration without restarting the attack envelope.
+    local startTime = previous and now < previous.endTime and previous.startTime or now
+    self._interactionNoiseStates[config.group] = {config=config,startTime=startTime,endTime=now+config.duration}
+end
+
+function XChar3508:ClearInteractionNoiseGroup(prefix)
+    for group in pairs(self._interactionNoiseStates or {}) do
+        if string.sub(group,1,#prefix)==prefix then self._interactionNoiseStates[group]=nil end
+    end
+end
+
+---只查询已完成的战斗资源；避免GetAsset未加载时每帧报错。
+function XChar3508:IsInteractionNoiseResourceReady()
+    local fight = CS.StatusSyncFight.XFightClient.FightInstance
+    local manager = fight and fight.FightResourceManager
+    return manager and manager.CompletedFightResources:ContainsKey(INTERACTION_NOISE_URL) or false
+end
+
+function XChar3508:ClearInteractionNoise()
+    if self._interactionNoiseActive and self._uuid == self._proxy:GetLocalPlayerNpcId()
+        and self:IsInteractionNoiseResourceReady() then
+        local camera = CS.StatusSyncFight.XFightRLManager.Camera
+        if camera then camera:Noise(INTERACTION_NOISE_PROFILE,0,0,0) end
+    end
+    self._interactionNoiseStates = nil
+    self._interactionNoiseMissingWarned = false
+    self._interactionNoiseActive = false
+    self._interactionNoiseGain = 0
+    self._interactionNoiseFrequency = nil
+    self._interactionNoiseLastAt = nil
+    self._flightCameraNoiseMagicId, self._flightCameraNoiseNextTime = 0, false
+end
+
+function XChar3508:UpdateInteractionNoise(now)
+    local targetGain = 0
+    local targetFrequency = self._interactionNoiseFrequency or 1
+    for group,state in pairs(self._interactionNoiseStates or {}) do
+        if now >= state.endTime then
+            self._interactionNoiseStates[group] = nil
+        else
+            local config = state.config
+            local attack = math.min(1,math.max(0,(now-state.startTime)/math.max(.001,config.attack)))
+            local release = math.min(1,math.max(0,(state.endTime-now)/math.max(.001,config.release)))
+            attack = attack*attack*(3-2*attack)
+            release = release*release*(3-2*release)
+            local candidateGain = config.gain*attack*release
+            if candidateGain > targetGain then
+                targetGain = candidateGain
+                targetFrequency = config.frequency or 1
+            end
+        end
+    end
+    local gain = self._interactionNoiseGain or 0
+    local dt = math.min(.1,math.max(0,now-(self._interactionNoiseLastAt or now-.016)))
+    local tau = targetGain > gain and .035 or .10
+    gain = gain+(targetGain-gain)*(1-math.exp(-dt/tau))
+    self._interactionNoiseGain = gain
+    self._interactionNoiseLastAt = now
+    local frequency = self._interactionNoiseFrequency or targetFrequency
+    frequency = frequency+(targetFrequency-frequency)*(1-math.exp(-dt/.12))
+    self._interactionNoiseFrequency = frequency
+    if targetGain > 0 or gain > .00005 then
+        if not self:IsInteractionNoiseResourceReady() then
+            if not self._interactionNoiseMissingWarned then
+                XLog.Warning("[3508] 交互噪声资源未预加载，保留原操控镜头；请重新进入关卡加载资源。")
+                self._interactionNoiseMissingWarned = true
+            end
+            return false
+        end
+        self._interactionNoiseMissingWarned = false
+        local camera = CS.StatusSyncFight.XFightRLManager.Camera
+        if not camera then return false end
+        camera:Noise(INTERACTION_NOISE_PROFILE,.15,gain,frequency)
+        self._interactionNoiseActive = true
+        return true
+    end
+    if self._interactionNoiseActive then
+        if self:IsInteractionNoiseResourceReady() then
+            local camera = CS.StatusSyncFight.XFightRLManager.Camera
+            if camera then camera:Noise(INTERACTION_NOISE_PROFILE,0,0,0) end
+        end
+        self._interactionNoiseActive = false
+        self._interactionNoiseGain = 0
+        self._interactionNoiseFrequency = nil
+    end
+    return false
+end
+
+function XChar3508:ClearFlyCombatMode(skipGameplayCleanup)
+    self:ClearInteractionNoise()
+    self:ClearContamination()
+    self._openingTrackedMissiles, self._openingTrackedMissileNextCheck = nil, nil
+    self:ClearFlightCameraPositionOffset()
     self:ClearBattleCombatSignalListener()
     self._flyForwardMoveStopped = false
+    self:ClearExplosionCameraDown()
+    self:ClearBattleKnockbackShake()
+    self:ClearBattleKnockbackCamera()
+    self._battleKnockbackState = false
+    self._forwardFlightRecoveryActive = false
     self._airCombatDialogueQueue = {}
     self._airCombatDialogueFinishTime = false
     self._attackPressTime = false
     self._attackCharged = false
     self._bufferedFireExpireTime = false
+    self._bufferedFireClicks = 0
     self._bufferedFireCharged = false
     self._burstFireCameraShakeNextTime = false
     self._turnCameraShakeNextTime = false
@@ -586,7 +860,7 @@ function XChar3508:ClearFlyCombatMode()
         self._flySwayPlaying = false
     end
     if self._flyCameraFollowActive then
-        self._proxy:RemoveBuff(self._uuid, NEAR_FLIGHT_CAMERA_BUFF_ID)
+        self._proxy:RemoveBuff(self._uuid, 3508114)
         self._proxy:RemoveBuff(self._uuid, FLY_CAMERA_FOLLOW_BUFF_ID)
         self._flyCameraFollowActive = false
     end
@@ -594,15 +868,22 @@ function XChar3508:ClearFlyCombatMode()
         self._proxy:RemoveBuff(self._uuid, buffId)
     end
     self._phaseExtraBuffList = false
-    if self._flyCombatMode and self._uuid == self._proxy:GetLocalPlayerNpcId() then
+    if not skipGameplayCleanup and self._flyCombatMode and self._uuid == self._proxy:GetLocalPlayerNpcId() then
         self._proxy:CloseFlyCombat()
+        self._proxy:SetCameraIgnoreHeightLerpOnAir(true) -- 恢复框架默认空中高度跟随。
         if self._baseFlyCombatParam then
             self._proxy:SetFlyCombatParam(self._baseFlyCombatParam)
         end
     end
     self._baseFlyCombatParam = nil
-    self._forwardFlightParam = nil
-    self._forwardFlightNextUpdate = nil
+    self._forwardFlightParam = false
+    self._forwardFlightNextUpdate = false
+    self._forwardFlightPhase = false
+    self._forwardFlightStartedAt = false
+    self._forwardFlightSpeed = false
+    self._nearFlightCameraLookUp = false
+    self._forwardFlightAfterExplosion = false
+    self._forwardFlightExplosionAt = false
     self._flyCombatMode = nil
     self._phase = nil
 end
@@ -615,7 +896,8 @@ function XChar3508:Terminate()
     self._haveCharInitialized = false
     self._pendingModeBuffId = false
     self._pendingDistanceBuffId = false
-    self:ClearFlyCombatMode()
+    -- 退出关卡时Gameplay已先卸载，不再关闭或恢复已销毁的空战Actor。
+    self:ClearFlyCombatMode(true)
     Base.Terminate(self)
 end
 
@@ -638,18 +920,29 @@ function XChar3508:HandleEvent(eventType, eventArgs)
     end
 end
 
+---停飞后的正式剧情接管时清理空战构图；台词Caption不触发此事件。
+function XChar3508:OnDramaBegin(dramaName)
+    Base.OnDramaBegin(self, dramaName)
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE
+        or not self._flyForwardMoveStopped then return end
+    self:ClearFlightCameraSway()
+    self:ClearExplosionCameraDown()
+    self:ClearBattleKnockbackShake()
+    self:ClearBattleKnockbackCamera()
+    self._nearFlightCameraLookUp = false
+    self._flightCameraCompositionReleased = true
+end
+
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
 ---首帧角色初始化：补出生Buff并执行原ScriptInit逻辑。
 ---@return nil
 function XChar3508:CharInit()
+    self._proxy:RemoveBuff(self._uuid, 3508220) -- 清除已退役的录制隐藏Buff残留，结束Magic会恢复模型。
     if not self._proxy:TryQueryBuffLevel(self._uuid, 3508000) then
         self._proxy:ApplyMagic(self._uuid, self._uuid, 3508000, 1, 0, 0)
     end
     if not self._proxy:TryQueryBuffLevel(self._uuid, 3510000) then
         self._proxy:ApplyMagic(self._uuid, self._uuid, 3510000, 1, 0, 0)
-    end
-    if not self._proxy:TryQueryBuffLevel(self._uuid, 3508111) then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, 3508111, 1, 0, 0)
     end
     self:ClearFlyCombatMode()
     -- 开局补锁1血；默认进入开场空战，关闭瞄准。
@@ -719,6 +1012,7 @@ function XChar3508:ResetFlyCombatInput()
     self._attackPressTime = false
     self._attackCharged = false
     self._bufferedFireExpireTime = false
+    self._bufferedFireClicks = 0
     self._bufferedFireCharged = false
     self._burstFireCameraShakeNextTime = false
     self._bufferedDodgeExpireTime = false
@@ -728,11 +1022,25 @@ end
 ---@param mode number
 ---@return nil
 function XChar3508:EnterFlyCombatMode(mode)
+    self._proxy:RemoveBuff(self._uuid, 3508220) -- 空战不保留录制隐藏表现。
     local previousMode = self._flyCombatMode
     self._flyCombatMode = mode
     self._flyForwardMoveStopped = false
+    self:ClearExplosionCameraDown()
+    self:ClearBattleKnockbackShake()
+    self:ClearBattleKnockbackCamera()
+    self._battleKnockbackState = false
+    self._forwardFlightRecoveryActive = false
     self._nuclearQteSourceUUID, self._nuclearQteCastId = nil, nil
-    self._forwardFlightNextUpdate = nil
+    self._proxy:RemoveCurrentNpcMissileByTemplateId(NUCLEAR_QTE_MISSILE_ID)
+    self._proxy:RemoveBuff(self._uuid, BATTLE_HIT_SHIELD_BUFF_ID)
+    self._forwardFlightNextUpdate = false
+    self._forwardFlightPhase = false
+    self._forwardFlightStartedAt = false
+    self._forwardFlightSpeed = false
+    self._nearFlightCameraLookUp = false
+    self._forwardFlightAfterExplosion = false
+    self._forwardFlightExplosionAt = false
     self._enemyTargetUUID = false
     self._enemyTargetNextTime = false
     self:ResetFlyCombatInput()
@@ -742,6 +1050,7 @@ function XChar3508:EnterFlyCombatMode(mode)
     end
     if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then return end
     if mode == OPENING_FLY_COMBAT_MODE then
+        self._airCombatDialogueStartedPhase = false
         -- 开场空战不播台词，清理结尾模式留下的待播内容。
         local queue = self._airCombatDialogueQueue
         if queue then
@@ -780,7 +1089,11 @@ end
 ---进入或传送后恢复当前模式；开场空战主动关闭瞄准。
 function XChar3508:OpenCurrentFlyCombatMode()
     if not self._flyCombatMode or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then return end
+    self:ClearFlightCameraPositionOffset()
     self._proxy:OpenFlyCombat(Fly, Move + EFlyCombatControlMask.Attack + EFlyCombatControlMask.Dodge)
+    local forwardFlightStarted = self._forwardFlightStartedAt ~= false and self._forwardFlightStartedAt ~= nil
+    self._proxy:SetFlyCombatForwardMove(self._flyCombatMode == BATTLE_FLY_COMBAT_MODE
+        and not self._flyForwardMoveStopped and forwardFlightStarted)
     if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE then
         self._proxy:OpenFlyCombatAim(FLY_COMBAT_AIM_PARAM.OFFSET_X, FLY_COMBAT_AIM_PARAM.OFFSET_Y,
             FLY_COMBAT_AIM_PARAM.MIN_DISTANCE, FLY_COMBAT_AIM_PARAM.MAX_DISTANCE,
@@ -790,20 +1103,249 @@ function XChar3508:OpenCurrentFlyCombatMode()
     end
 end
 
----专用子弹命中时触发一次飞行受击动作。
+---一阶段等击退和镜头恢复结束，再6秒渐入下移；二阶段无专用击退，爆炸后直接过渡。
+function XChar3508:ApplyExplosionCameraDown()
+    local proxy = self._proxy
+    if self._uuid ~= proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE
+        or not self._forwardFlightAfterExplosion or self._flightCameraCompositionReleased then return end
+    if self._phase == NORMAL_FIRE_PHASE and not self._flightCameraDownKnockbackFinished then return end
+    if self._battleKnockbackState or self._battleKnockbackCameraState then return end
+    if not proxy:TryQueryBuffLevel(self._uuid, EXPLOSION_CAMERA_DOWN_BUFF_ID) then
+        proxy:ApplyMagic(self._uuid, self._uuid, EXPLOSION_CAMERA_DOWN_BUFF_ID, 1, 0, 1)
+    end
+    self._flightCameraDownActive = true
+end
+
+---仅在换场、切阶段、传送或退出时清理；击退恢复保留爆炸后的下移补偿。
+function XChar3508:ClearExplosionCameraDown()
+    self._flightCameraCompositionReleased = false
+    self._flightCameraDownActive = false
+    self._flightCameraDownKnockbackFinished = false
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then return end
+    self._proxy:RemoveBuff(self._uuid, EXPLOSION_CAMERA_DOWN_BUFF_ID)
+    self._proxy:RemoveBuff(self._uuid, BATTLE_KNOCKBACK_CAMERA_RETURN_DOWN_BUFF_ID)
+end
+
+---清理临时镜头层；退出/传送/阶段切换不让击退效果泄漏到下一段。
+function XChar3508:ClearBattleKnockbackCamera()
+    local naturalFovId=self._battleNaturalFovBuffId
+    self._battleNaturalFovBuffId=nil
+    if naturalFovId and self._uuid==self._proxy:GetLocalPlayerNpcId() then
+        self._proxy:RemoveBuff(self._uuid,naturalFovId) -- 仅换场/切阶段/新冲击时清理。
+    end
+    local state = self._battleKnockbackCameraState
+    self._battleKnockbackCameraState = false
+    if not state or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then return end
+    if state.fovBuffId then self._proxy:RemoveBuff(self._uuid, state.fovBuffId) end
+    for _, buffId in ipairs({ BATTLE_KNOCKBACK_CAMERA_FOLLOW_BUFF_ID, BATTLE_KNOCKBACK_CAMERA_OFFSET_BUFF_ID,
+        BATTLE_KNOCKBACK_CAMERA_FOV_BUFF_ID, BATTLE_KNOCKBACK_CAMERA_RETURN_OFFSET_BUFF_ID,
+        BATTLE_KNOCKBACK_CAMERA_RETURN_FOV_BUFF_ID, BATTLE_KNOCKBACK_CAMERA_RETURN_DOWN_BUFF_ID,
+        BATTLE_LIGHT_KNOCKBACK_CAMERA_FOLLOW_BUFF_ID, BATTLE_LIGHT_KNOCKBACK_CAMERA_OFFSET_BUFF_ID,
+        BATTLE_LIGHT_KNOCKBACK_CAMERA_FOV_BUFF_ID }) do
+        self._proxy:RemoveBuff(self._uuid, buffId)
+    end
+end
+
+---退出/换场时清推飞专用震动；正常结束让3秒余震自然衰减。
+function XChar3508:ClearBattleKnockbackShake()
+    self:ClearInteractionNoiseGroup("knock-")
+    if not self._battleKnockbackShakeActive then return end
+    self._battleKnockbackShakeActive = false
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then return end
+    self._proxy:ApplyMagic(self._uuid, self._uuid, 3510214, 1, 0, 1)
+    self._proxy:ApplyMagic(self._uuid, self._uuid, 3510215, 1, 0, 1)
+end
+
+---3510015专用弹出生时预先启动镜头；实际命中才开始受击和吹飞。
+function XChar3508:PrepareBattleKnockbackCamera(missileUUID)
+    local proxy = self._proxy
+    if self._uuid ~= proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE
+        or self._flyForwardMoveStopped or self._battleKnockbackState or self:HasBattleHitShield()
+        or proxy:IsNpcDead(self._uuid) then return end
+    local current = self._battleKnockbackCameraState
+    if current and current.preparedMissileUUID == missileUUID then return end
+    local template = proxy:GetSkillActionTemplate(HIT_ACTION_IDS[1])
+    local duration = template and template.BeforeTime + template.CastTime + template.AfterTime or 1.767
+    self:StartBattleKnockbackCamera(duration)
+    self._battleKnockbackCameraState.preparedMissileUUID = missileUUID
+    self._battleKnockbackCameraState.awaitingHitUntil = proxy:GetNpcTime(self._uuid) + 0.6
+end
+
+function XChar3508:StartBattleKnockbackCamera(duration, isLight, fovOnly, fovBuffId)
+    self:ClearBattleKnockbackCamera()
+    local proxy = self._proxy
+    if fovOnly then
+        -- 二阶段纯FOV：交给Buff自身Duration/BlendOut自然恢复，不挂3508187。
+        local id=fovBuffId or BATTLE_LIGHT_KNOCKBACK_CAMERA_FOV_BUFF_ID
+        self._battleNaturalFovBuffId=id
+        proxy:ApplyMagic(self._uuid, self._uuid, id, 1, 0, 1)
+        return
+    end
+    self._battleKnockbackCameraState = {
+        phase = self._phase,
+        isLight = isLight == true,
+        fovOnly = fovOnly == true,
+        fovBuffId = fovBuffId or (isLight and BATTLE_LIGHT_KNOCKBACK_CAMERA_FOV_BUFF_ID or BATTLE_KNOCKBACK_CAMERA_FOV_BUFF_ID),
+        hitConfirmed = false, -- 预备镜头未命中时不触发击退结束后的构图。
+        restoreAt = proxy:GetNpcTime(self._uuid) + max(0, duration - BATTLE_KNOCKBACK_CAMERA_RETURN_START_BEFORE_END),
+    }
+    if not fovOnly then
+        proxy:ApplyMagic(self._uuid, self._uuid, isLight and BATTLE_LIGHT_KNOCKBACK_CAMERA_FOLLOW_BUFF_ID or BATTLE_KNOCKBACK_CAMERA_FOLLOW_BUFF_ID, 1, 0, 1)
+        proxy:ApplyMagic(self._uuid, self._uuid, isLight and BATTLE_LIGHT_KNOCKBACK_CAMERA_OFFSET_BUFF_ID or BATTLE_KNOCKBACK_CAMERA_OFFSET_BUFF_ID, 1, 0, 1)
+    end
+    proxy:ApplyMagic(self._uuid, self._uuid, self._battleKnockbackCameraState.fovBuffId, 1, 0, 1)
+end
+
+---恢复层目标与巡航/爆炸构图一致；过渡3秒，Buff寿命3.5秒，由本地时钟统一清理。
+function XChar3508:BeginBattleKnockbackCameraRestore()
+    local state = self._battleKnockbackCameraState
+    if not state or state.restoreStartedAt then return end
+    local proxy = self._proxy
+    state.restoreStartedAt = proxy:GetNpcTime(self._uuid)
+    local returnOffset = self._flightCameraDownActive and BATTLE_KNOCKBACK_CAMERA_RETURN_DOWN_BUFF_ID
+        or BATTLE_KNOCKBACK_CAMERA_RETURN_OFFSET_BUFF_ID
+    if not state.fovOnly then proxy:ApplyMagic(self._uuid, self._uuid, returnOffset, 1, 0, 1) end
+    proxy:ApplyMagic(self._uuid, self._uuid, BATTLE_KNOCKBACK_CAMERA_RETURN_FOV_BUFF_ID, 1, 0, 1)
+    if not state.fovOnly then proxy:RemoveBuff(self._uuid, state.isLight and BATTLE_LIGHT_KNOCKBACK_CAMERA_OFFSET_BUFF_ID or BATTLE_KNOCKBACK_CAMERA_OFFSET_BUFF_ID) end
+    proxy:RemoveBuff(self._uuid, state.fovBuffId or (state.isLight and BATTLE_LIGHT_KNOCKBACK_CAMERA_FOV_BUFF_ID or BATTLE_KNOCKBACK_CAMERA_FOV_BUFF_ID))
+end
+
+function XChar3508:UpdateBattleKnockbackCamera()
+    local state = self._battleKnockbackCameraState
+    if not state then return end
+    local proxy = self._proxy
+    if self._uuid ~= proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE
+        or state.phase ~= self._phase
+        or not proxy:CheckNpc(self._uuid) or proxy:IsNpcDead(self._uuid) then
+        self:ClearBattleKnockbackCamera()
+        return
+    end
+    local now = proxy:GetNpcTime(self._uuid)
+    if state.awaitingHitUntil then
+        if now < state.awaitingHitUntil then return end
+        state.awaitingHitUntil = nil
+        self:BeginBattleKnockbackCameraRestore()
+    elseif now >= state.restoreAt or not self._battleKnockbackState then
+        self:BeginBattleKnockbackCameraRestore()
+    end
+    if state.restoreStartedAt and now >= state.restoreStartedAt + BATTLE_KNOCKBACK_CAMERA_RETURN_SECONDS then
+        self:ClearBattleKnockbackCamera()
+        -- 第一下不提前开启原本第二下击退结束后的构图。
+        if not state.isLight and state.hitConfirmed then
+            self._flightCameraDownKnockbackFinished = true
+            self:ApplyExplosionCameraDown()
+        end
+    end
+end
+
+---专用击退弹按完整受击动作时长减速到0，后退约50米；二阶段只位移、不播受击动作。
+
 ---@return nil
-function XChar3508:PlayBattleKnockbackHitAction()
+---动画4.1秒的轻推：不用受击动作，复用现有空战速度/镜头恢复接口。
+---@return boolean 是否成功开始本次轻推
+function XChar3508:PlayBattleLightKnockback(fovOnly, distance, fovBuffId, duration)
+    return self:PlayBattleKnockbackHitAction(nil, true, fovOnly, distance, fovBuffId, duration)
+end
+
+function XChar3508:PlayBattleKnockbackHitAction(missileUUID, isLight, fovOnly, distanceOverride, fovBuffId, durationOverride)
     local proxy = self._proxy
     local npcUUID = self._uuid
-    if self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE or npcUUID ~= proxy:GetLocalPlayerNpcId() or proxy:CheckNpcAction(npcUUID, Death) or proxy:CheckNpcAction(npcUUID, Dying) then
+    if self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE or self._flyForwardMoveStopped
+        or self:HasBattleHitShield() or self._battleKnockbackState
+        or npcUUID ~= proxy:GetLocalPlayerNpcId() or proxy:CheckNpcAction(npcUUID, Death) or proxy:CheckNpcAction(npcUUID, Dying) then
         return
     end
     local actionId = HIT_ACTION_IDS[proxy:Random(1, #HIT_ACTION_IDS)]
-    -- 专用击退弹立即进入受击动作，不等待攻击或闪避结束，也不走普通敌弹的第二次受击分支。
-    proxy:AbortAction(npcUUID, true)
-    if not proxy:CastSkillActionNotCheck(npcUUID, actionId, 0, 0) then
-        XLog.Error("[3508] 击退弹受击动作释放失败 npcUUID=" .. tostring(npcUUID) .. " actionId=" .. tostring(actionId))
+    local template = proxy:GetSkillActionTemplate(actionId)
+    if not template then
+        XLog.Error("[3508] 击退弹受击动作配置缺失 actionId=" .. tostring(actionId))
+        return
     end
+    local duration = durationOverride or (isLight and BATTLE_LIGHT_KNOCKBACK_DURATION or template.BeforeTime + template.CastTime + template.AfterTime)
+    if duration <= 0 then return end
+    local requiresHitAction = not isLight and self._phase ~= BURST_FIRE_PHASE
+    if requiresHitAction then
+        proxy:AbortAction(npcUUID, true)
+        if not proxy:CastSkillActionNotCheck(npcUUID, actionId, 0, 0) then
+            XLog.Error("[3508] 击退弹受击动作释放失败 npcUUID=" .. tostring(npcUUID) .. " actionId=" .. tostring(actionId))
+            return
+        end
+    end
+    local distance = distanceOverride or (isLight and BATTLE_LIGHT_KNOCKBACK_DISTANCE or BATTLE_KNOCKBACK_DISTANCE)
+    local initialSpeed = 2 * distance / duration
+    self._battleKnockbackState = {
+        startTime = proxy:GetNpcTime(npcUUID),
+        duration = duration,
+        initialSpeed = initialSpeed,
+        acceleration = -initialSpeed / duration, -- 后退速度幅值的加速度为负数。
+        requiresHitAction = requiresHitAction,
+        actionId = actionId,
+        castId = requiresHitAction and proxy:GetNpcSkillActionCastId(npcUUID, actionId) or -1,
+        param = { ForwardMoveSpeed = -initialSpeed },
+    }
+    local camera = self._battleKnockbackCameraState
+    if camera and camera.preparedMissileUUID == missileUUID and camera.awaitingHitUntil then
+        camera.awaitingHitUntil = nil
+        camera.restoreAt = proxy:GetNpcTime(npcUUID) + max(0, duration - BATTLE_KNOCKBACK_CAMERA_RETURN_START_BEFORE_END)
+    else
+        self:StartBattleKnockbackCamera(duration, isLight, fovOnly, fovBuffId)
+    end
+    if self._battleKnockbackCameraState then self._battleKnockbackCameraState.hitConfirmed = true end
+    self._forwardFlightRecoveryActive = self._forwardFlightAfterExplosion == true
+    proxy:SetFlyCombatForwardMove(true)
+    proxy:SetFlyCombatParam(self._battleKnockbackState.param)
+    local cameraTime = proxy:GetFightTime()
+    self._damageCameraSuppressUntil = cameraTime + MISSILE_DAMAGE_CAMERA_SUPPRESS_TIME
+    self._damageFeedbackNextTime = cameraTime + MISSILE_DAMAGE_FEEDBACK_INTERVAL
+    self:ClearBattleKnockbackShake()
+    self._battleKnockbackShakeActive = true
+    if not (isLight and fovOnly and self._phase == BURST_FIRE_PHASE) then
+        proxy:ApplyMagic(npcUUID, npcUUID, isLight and 3510217 or BATTLE_KNOCKBACK_IMPACT_SHAKE_MAGIC_ID, 1, 0, 1)
+        proxy:ApplyMagic(npcUUID, npcUUID, isLight and 3510218 or BATTLE_KNOCKBACK_AFTER_SHAKE_MAGIC_ID, 1, 0, 1)
+    end
+    -- 临时跟随/后拉/FOV由独立镜头层恢复，保留基础上仰。
+    return true
+end
+
+---每帧只更新现有空战速度接口；动作被打断时立即停止后退，不延长受击。
+---@return boolean 是否已处理本帧前后速度
+function XChar3508:UpdateBattleKnockback()
+    local state = self._battleKnockbackState
+    if not state then return false end
+    local proxy = self._proxy
+    self._forwardFlightPositiveUpdateAt = proxy:GetFightTime() -- 后退期间不累计恢复前飞的加速额度。
+    local elapsed = max(0, proxy:GetNpcTime(self._uuid) - state.startTime)
+    local hasAction, actionId = proxy:TryGetCurrentAction(self._uuid)
+    local sameAction = hasAction and actionId == state.actionId
+        and proxy:GetNpcSkillActionCastId(self._uuid, state.actionId) == state.castId
+    if elapsed >= state.duration or (state.requiresHitAction ~= false and (not sameAction or proxy:CheckNpcCurActionIsDone(self._uuid))) then
+        self:BeginBattleKnockbackCameraRestore()
+        self._battleKnockbackState = false
+        self._forwardFlightNextUpdate = false
+        proxy:SetFlyCombatParam(BATTLE_KNOCKBACK_ZERO_PARAM) -- 先到0，下一帧恢复前飞。
+        return true
+    end
+    state.param.ForwardMoveSpeed = -max(0, state.initialSpeed + state.acceleration * elapsed)
+    proxy:SetFlyCombatParam(state.param)
+    return true
+end
+
+---爆炸后按真实剩余轴补足连续飞行距离；吹飞增加的距离也统一计入。
+---@return number|nil
+function XChar3508:GetBattleForwardRecoverySpeed()
+    if not self._forwardFlightRecoveryActive or not self._forwardFlightAfterExplosion then return nil end
+    local npcUUID = self._combatSignalNpcUUID or 0
+    if npcUUID == 0 or not self._proxy:CheckNpc(npcUUID) then return nil end
+    local boss = self._proxy:GetActorScriptObject(EScriptType.Npc, npcUUID, BATTLE_SIGNAL_NPC_ID)
+    if not boss or not boss.GetForwardFlightPlan then return nil end
+    local phase, afterExplosion, remaining = boss:GetForwardFlightPlan()
+    if phase ~= self._phase or not afterExplosion or not remaining or remaining <= 0 then return nil end
+    local position = self._proxy:GetNpcPosition(self._uuid)
+    -- 结尾两阶段允许收尾在近处前后约10米；已有速度足够时不再追求精确终点。
+    local config = FORWARD_FLIGHT_PHASE_CONFIG[self._phase]
+    local tolerance = config and config.FinishTolerance or 0
+    local distance = max(0, PLAYER_POSITION_BY_DISTANCE_INDEX[1].z - position.z - tolerance)
+    return min(BATTLE_FORWARD_RECOVERY_MAX_SPEED, distance / remaining)
 end
 
 ---移动微震：超过阈值挂当前模式的Buff，模式切换或回到释放阈值以下时摘掉（带迟滞）。
@@ -854,10 +1396,16 @@ function XChar3508:GetCameraSwayAxis(value, previous)
     return 0
 end
 
+---移动只清方向组合；停飞保留基础上仰，切档和退出再清理。
+---@param keepLookUp boolean|nil 移动切换时保留3508115，兼容旧实例将它记为方向Buff。
 ---@return nil
-function XChar3508:ClearFlightCameraSway()
-    if self._flightCameraSwayBuffId and self._flightCameraSwayBuffId ~= 0 then
-        self._proxy:RemoveBuff(self._uuid, self._flightCameraSwayBuffId)
+function XChar3508:ClearFlightCameraSway(keepLookUp)
+    local buffId = self._flightCameraSwayBuffId
+    if buffId and buffId ~= 0 and (buffId ~= NEAR_FLIGHT_LOOK_UP_BASE_BUFF_ID or not keepLookUp) then
+        self._proxy:RemoveBuff(self._uuid, buffId)
+    end
+    if not keepLookUp and buffId ~= NEAR_FLIGHT_LOOK_UP_BASE_BUFF_ID then
+        self._proxy:RemoveBuff(self._uuid, NEAR_FLIGHT_LOOK_UP_BASE_BUFF_ID)
     end
     self._flightCameraSwayBuffId = 0
     self._appliedCameraSwayAxisX = 0
@@ -880,15 +1428,28 @@ function XChar3508:UpdateMoveCameraSway(currentTime)
     self._cameraSwayAxisX, self._cameraSwayAxisY = x, y
     local swayBuffByAxis = self._flyCombatMode == BATTLE_FLY_COMBAT_MODE
         and BATTLE_FLY_CAMERA_SWAY_BUFF_BY_AXIS or FLY_CAMERA_SWAY_BUFF_BY_AXIS
+    local keepLookUp = isLocalPlayer and self._flyCombatMode == BATTLE_FLY_COMBAT_MODE
+        and self._forwardFlightAfterExplosion and not self._flightCameraCompositionReleased
+    local lookUpRestored = false
+    if keepLookUp then
+        self:ApplyExplosionCameraDown()
+        self._nearFlightCameraLookUp = true
+        swayBuffByAxis = NEAR_FLIGHT_LOOK_UP_SWAY_BUFF_BY_AXIS
+        -- 基础上仰独立保留；先补基础，再应用含上仰的方向组合，保持现有旋转层选择顺序。
+        if not self._proxy:TryQueryBuffLevel(self._uuid, NEAR_FLIGHT_LOOK_UP_BASE_BUFF_ID) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, NEAR_FLIGHT_LOOK_UP_BASE_BUFF_ID, 1, 0, 0)
+            lookUpRestored = true
+        end
+    end
     local wanted = swayBuffByAxis[x][y]
-    if wanted == self._flightCameraSwayBuffId then
+    if wanted == self._flightCameraSwayBuffId and not (lookUpRestored and wanted ~= 0) then
         return
     end
     if wanted ~= 0 and isLocalPlayer and self._lastCameraSwayToggleTime and currentTime - self._lastCameraSwayToggleTime < FLY_CAMERA_SWAY_TOGGLE_INTERVAL then
         return
     end
     local previousAxisX = self._appliedCameraSwayAxisX
-    self:ClearFlightCameraSway()
+    self:ClearFlightCameraSway(keepLookUp)
     if wanted ~= 0 then
         self._proxy:ApplyMagic(self._uuid, self._uuid, wanted, 1, 0, 0)
     end
@@ -906,6 +1467,14 @@ function XChar3508:UpdateMoveCameraSway(currentTime)
     end
 end
 
+---清理已撤销的上下构图偏移，保留正常零偏移和独立上仰旋转层。
+function XChar3508:ClearFlightCameraPositionOffset()
+    self._proxy:RemoveBuff(self._uuid, 3508102) -- 清理已取消的距离偏移旧实例。
+    self._proxy:RemoveBuff(self._uuid, 3508111) -- FOV由基础3508相机配置提供。
+    self._proxy:RemoveBuff(self._uuid, 3508103)
+    self._proxy:RemoveBuff(self._uuid, 3508104)
+end
+
 ---巡航保留低频气流，操控期间增强；松手尾留后回落。续播保持原噪声相位。
 ---@param currentTime number
 ---@return nil
@@ -918,9 +1487,16 @@ function XChar3508:UpdateFlightCameraNoise(currentTime)
         self._flightCameraNoiseMoveUntil = false
         return
     end
+    -- 吼叫持续噪声 Buff 存续期间拥有唯一 CameraNoise 通道，避免常规续播覆盖。
+    if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE
+        and self._proxy:TryQueryBuffLevel(self._uuid, BATTLE_LONG_HIT_NOISE_BUFF_ID) then
+        return
+    end
     if self._cameraSwayAxisX ~= 0 or self._cameraSwayAxisY ~= 0 then
         self._flightCameraNoiseMoveUntil = currentTime + FLY_CAMERA_NOISE_MOVE_TAIL
     end
+    if self._configuredNoiseUntil and currentTime < self._configuredNoiseUntil then return end
+    if self:UpdateInteractionNoise(currentTime) then return end
     local moving = self._flightCameraNoiseMoveUntil and currentTime < self._flightCameraNoiseMoveUntil
     local movingNoiseMagicId = self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and BATTLE_FLY_CAMERA_NOISE_MAGIC_ID or FLY_CAMERA_NOISE_MAGIC_ID
     local magicId = moving and movingNoiseMagicId or FLY_CAMERA_IDLE_NOISE_MAGIC_ID
@@ -932,60 +1508,51 @@ function XChar3508:UpdateFlightCameraNoise(currentTime)
     end
 end
 
--- 一阶段按下单发、长按蓄满松开齐射；二阶段点击三连发。冷却中的输入最多保留0.1秒。
+-- 结尾两阶段只认点击，冷却中排队两次点击；开场保留原蓄力。
 ---@param currentTime number
 ---@return nil
 function XChar3508:UpdateAttackInput(currentTime)
     if not self._flyCombatMode then return end
     if self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
-        self._attackPressTime = false
-        self._attackCharged = false
-        self._bufferedFireExpireTime = false
+        self._attackPressTime, self._attackCharged = false, false
+        self._bufferedFireExpireTime, self._bufferedFireClicks = false, 0
         return
     end
-
-    -- 二阶段只在按下时缓存一次齐射，长按与松开不再续发。
-    if self._phase == BURST_FIRE_PHASE then
-        if self._proxy:IsKeyDown(ENpcOperationKey.Attack) then
-            self:BufferFire(currentTime, false)
-        end
+    if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE then
+        self._attackPressTime, self._attackCharged = false, false
+        if self._proxy:IsKeyDown(ENpcOperationKey.Attack) then self:BufferFire(currentTime, false) end
     else
+        -- 开场保留原普通/蓄力行为。
         if self._proxy:IsKeyDown(ENpcOperationKey.Attack) then
-            self._attackPressTime = currentTime
-            self._attackCharged = false
+            self._attackPressTime, self._attackCharged = currentTime, false
             self:BufferFire(currentTime, false)
         end
-
         local isHeld = self._proxy:IsKeyHold(ENpcOperationKey.Attack)
         local isReleased = self._proxy:IsKeyUp(ENpcOperationKey.Attack)
         if self._attackPressTime then
-            if (isHeld or isReleased) and currentTime - self._attackPressTime >= ATTACK_CHARGE_TIME then
-                self._attackCharged = true
-            end
+            if (isHeld or isReleased) and currentTime - self._attackPressTime >= ATTACK_CHARGE_TIME then self._attackCharged = true end
             if isReleased then
-                if self._attackCharged then
-                    self:BufferFire(currentTime, true)
-                end
-                self._attackPressTime = false
-                self._attackCharged = false
+                if self._attackCharged then self:BufferFire(currentTime, true) end
+                self._attackPressTime, self._attackCharged = false, false
             elseif not isHeld and not self._proxy:IsKeyDown(ENpcOperationKey.Attack) then
-                -- 输入被禁用或中断时取消蓄力。
-                self._attackPressTime = false
-                self._attackCharged = false
+                self._attackPressTime, self._attackCharged = false, false
             end
         end
     end
-
     if self._bufferedFireExpireTime then
         if currentTime > self._bufferedFireExpireTime then
-            self._bufferedFireExpireTime = false
+            self._bufferedFireExpireTime, self._bufferedFireClicks = false, 0
         elseif self:TryFire(currentTime, self._bufferedFireCharged) then
-            self._bufferedFireExpireTime = false
+            if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and (self._bufferedFireClicks or 0) > 1 then
+                self._bufferedFireClicks = self._bufferedFireClicks - 1
+            else
+                self._bufferedFireExpireTime, self._bufferedFireClicks = false, 0
+            end
         end
     end
 end
 
----设置开火阶段：一阶段单发/蓄力齐射，二阶段点击三连发。
+---设置结尾开火阶段：一阶段点击2颗，二阶段点击4颗。
 ---@param phase number
 ---@return boolean
 function XChar3508:SetPhase(phase)
@@ -995,7 +1562,15 @@ function XChar3508:SetPhase(phase)
 
     local previousPhase = self._phase
     self._phase = phase
+    if phase == BURST_FIRE_PHASE then self:ClearContamination() end
     if previousPhase ~= phase then
+        self:ClearInteractionNoise()
+        self._airCombatDialogueStartedPhase = false
+        self:ClearExplosionCameraDown()
+        self:ClearBattleKnockbackShake()
+        self:ClearBattleKnockbackCamera()
+        self._battleKnockbackState = false
+        self._forwardFlightRecoveryActive = false
         -- 已经开始的台词播完；清理上一阶段尚未开始的战斗短句，结尾空战入场接话保留。
         local queue = self._airCombatDialogueQueue or {}
         for i = #queue, 1, -1 do
@@ -1006,21 +1581,32 @@ function XChar3508:SetPhase(phase)
         self._airCombatDialogueHitMissiles = {}
         self._airCombatDialogueHitCount = 0
     end
-    if phase == BURST_FIRE_PHASE then
-        self:QueueAirCombatDialogueRows({ 70, 71, 72, 73 }, phase)
-    else
-        -- 结尾一阶段进入时播放入场对话；开场空战不触发。
-        self:QueueAirCombatDialogueRows({ 63, 64 }, 0)
-    end
     -- 切阶段时清掉按键相关状态，避免蓄力或缓存射击跨阶段残留
     self._attackPressTime = false
     self._attackCharged = false
     self._bufferedFireExpireTime = false
+    self._bufferedFireClicks = 0
     self._burstFireCameraShakeNextTime = false
     -- 切阶段附加 Buff：先摘掉上一阶段的，再挂当前阶段的
     self:ApplyPhaseExtraBuffs(phase)
+    self:UpdateForwardFlightSpeed(0, true)
 
     return true
+end
+
+---怪物阶段标记生效且锁定玩家、AI实际启动后，才开放本阶段结尾CV。
+---@param phase number
+---@return boolean
+function XChar3508:OnAirCombatAiStarted(phase)
+    if not self._haveCharInitialized or self._uuid ~= self._proxy:GetLocalPlayerNpcId()
+        or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE or phase ~= self._phase then return false end
+    self._airCombatDialogueStartedPhase = phase
+    if phase == NORMAL_FIRE_PHASE then
+        return self:QueueAirCombatDialogueRows({ 63, 64 }, 0)
+    elseif phase == BURST_FIRE_PHASE then
+        return self:QueueAirCombatDialogueRows({ 70, 71, 72, 73 }, phase)
+    end
+    return false
 end
 
 ---仅结尾两阶段空战接收台词；两名角色共用本地玩家队列，每条每场只播一次。
@@ -1033,6 +1619,7 @@ function XChar3508:QueueAirCombatDialogueRows(rows, phase)
         or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then
         return false
     end
+    if self._airCombatDialogueStartedPhase ~= self._phase then return false end
     if phase and phase ~= 0 and phase ~= self._phase then return false end
     self._airCombatDialogueQueue = self._airCombatDialogueQueue or {}
     self._airCombatDialogueSeen = self._airCombatDialogueSeen or {}
@@ -1061,6 +1648,7 @@ function XChar3508:UpdateAirCombatDialogue(dt)
         self._airCombatDialogueFinishTime = false
         return
     end
+    if self._airCombatDialogueStartedPhase ~= self._phase then return end
     local currentTime = self._proxy:GetFightTime()
     if self._airCombatDialogueFinishTime and currentTime < self._airCombatDialogueFinishTime then return end
     local queue = self._airCombatDialogueQueue
@@ -1091,17 +1679,19 @@ function XChar3508:ApplyPhaseExtraBuffs(phase)
     self._phaseExtraBuffList = buffList
 end
 
----二阶段一次点击发射三颗；每颗优先选择瞄准目标，无目标时沿用BOSS/正前方兜底。
+---保留二阶段齐射入口，数量统一读取4颗配置。
 ---@return boolean 是否至少成功发射一颗
 function XChar3508:FirePhaseTwoBurst()
+    return self:FirePhaseBurst(BURST_FIRE_COUNT)
+end
+
+---结尾一/二阶段一次点击发射2/4颗，逐颗取瞄准列表，失效目标使用原兜底。
+function XChar3508:FirePhaseBurst(shotCount)
     local hasFired = false
-    for _ = 1, BURST_FIRE_COUNT do
-        local success
-        if self._proxy:IsFlyCombatAimListEmpty() then
-            success = self:FireWhenNoAimTarget()
-        else
-            success = self:FireToAimTarget()
-        end
+    for _ = 1, shotCount do
+        local success = false
+        if not self._proxy:IsFlyCombatAimListEmpty() then success = self:FireToAimTarget() end
+        if not success then success = self:FireWhenNoAimTarget() end
         hasFired = success or hasFired
     end
     return hasFired
@@ -1159,8 +1749,15 @@ end
 ---@param charged boolean
 ---@return nil
 function XChar3508:BufferFire(currentTime, charged)
-    self._bufferedFireExpireTime = currentTime + ATTACK_BUFFER_TIME
-    self._bufferedFireCharged = charged
+    if self._flyCombatMode == BATTLE_FLY_COMBAT_MODE then
+        local pending = self._bufferedFireExpireTime and currentTime <= self._bufferedFireExpireTime and (self._bufferedFireClicks or 0) or 0
+        self._bufferedFireClicks = math.min(BATTLE_BUFFERED_CLICK_LIMIT, pending + 1)
+        self._bufferedFireExpireTime = currentTime + BATTLE_ATTACK_BUFFER_TIME
+        self._bufferedFireCharged = false
+    else
+        self._bufferedFireExpireTime = currentTime + ATTACK_BUFFER_TIME
+        self._bufferedFireCharged = charged
+    end
 end
 
 ---@param currentTime number
@@ -1168,69 +1765,53 @@ end
 ---@return boolean
 function XChar3508:TryFire(currentTime, charged)
     if not self._flyCombatMode then return false end
-    if currentTime < self._nextFireTime then
-        return false
-    end
-
+    if currentTime < self._nextFireTime then return false end
     local success
-    local cameraShakeMagic = charged and FIRE_CAMERA_SHAKE_MAGIC.CHARGED or FIRE_CAMERA_SHAKE_MAGIC.NORMAL
+    local cameraShakeMagic = FIRE_CAMERA_SHAKE_MAGIC.NORMAL
     if self._flyCombatMode == OPENING_FLY_COMBAT_MODE then
         success = self:FireOpening(charged)
-    elseif self._phase == BURST_FIRE_PHASE then
-        success = self:FirePhaseTwoBurst()
-        cameraShakeMagic = FIRE_CAMERA_SHAKE_MAGIC.BURST
-    elseif charged then
-        success = self:FireCharged()
-    elseif self._proxy:IsFlyCombatAimListEmpty() then --判断瞄准列表是否为空
-        success = self:FireWhenNoAimTarget()
+        cameraShakeMagic = charged and FIRE_CAMERA_SHAKE_MAGIC.CHARGED or FIRE_CAMERA_SHAKE_MAGIC.NORMAL
     else
-        success = self:FireToAimTarget() --向瞄准列表的对象发射子弹
+        success = self:FirePhaseBurst(self._phase == BURST_FIRE_PHASE and BURST_FIRE_COUNT or NORMAL_FIRE_COUNT)
+        if self._phase == BURST_FIRE_PHASE then cameraShakeMagic = FIRE_CAMERA_SHAKE_MAGIC.BURST end
     end
-    if success then
-        self:PlayFireCameraShake(cameraShakeMagic)
-    end
-
-    self._nextFireTime = currentTime + INPUT_COOLDOWN
+    if success then self:PlayFireCameraShake(cameraShakeMagic) end
+    self._nextFireTime = currentTime + (self._flyCombatMode == BATTLE_FLY_COMBAT_MODE and BATTLE_FIRE_COOLDOWN or INPUT_COOLDOWN)
     return true
 end
 
----开场只追踪带3510001的存活Npc，按角色实时三维朝向判断前方锥形范围。
+---开场射击只判断目标位置是否落在当前DLC镜头内，不做遮挡或角色朝向锥形检查。
 ---@param targetUUID number|nil
 ---@return boolean
-function XChar3508:IsOpeningTargetInFront(targetUUID)
-    if not self:IsAliveNpc(targetUUID) or not self._proxy:TryQueryBuffLevel(targetUUID, OPENING_TARGET_BUFF_ID) then
-        return false
-    end
-    local position = self._proxy:GetNpcPosition(self._uuid)
-    local target = self._proxy:GetNpcPosition(targetUUID)
-    local x, y, z = target.x - position.x, target.y - position.y, target.z - position.z
-    local distanceSquared = x * x + y * y + z * z
-    if distanceSquared < 0.000001 or distanceSquared > OPENING_TRACK_MAX_DISTANCE * OPENING_TRACK_MAX_DISTANCE then
-        return false
-    end
-    local rotation = self._proxy:GetNpcRotation(self._uuid)
-    local pitch, yaw = rad(rotation.x), rad(rotation.y)
-    local forwardDot = x * sin(yaw) * cos(pitch) - y * sin(pitch) + z * cos(yaw) * cos(pitch)
-    return forwardDot >= sqrt(distanceSquared) * OPENING_TRACK_MIN_FORWARD_DOT
+function XChar3508:IsOpeningTargetInCamera(targetUUID)
+    if not self:IsValidEnemyNpc(targetUUID) or not XMain.IsClient then return false end
+    local fight = CS.StatusSyncFight.XFightClient.FightInstance
+    local rlManager = fight and fight.RLManager
+    local cameraController = CS.StatusSyncFight.XFightRLManager.Camera
+    local camera = cameraController and cameraController.Camera
+    if not rlManager or not camera then return false end
+    local worldPosition = self._proxy:GetNpcPosition(targetUUID)
+    -- 相机使用渲染坐标，先加工程现有RenderPos偏移，避免大世界原点偏移时误判。
+    local viewport = camera:WorldToViewportPoint(rlManager:GetRenderPos(worldPosition))
+    return viewport.z > 0 and viewport.x >= 0 and viewport.x <= 1
+        and viewport.y >= 0 and viewport.y <= 1
 end
 
----普通/蓄力：开场追踪分支使用502插值追踪弹；发射失败用501线性弹打前方随机点。
+---普通/蓄力：目标位置在当前画面内用502追踪；画面外/背后/无目标/发射失败用501沿角色前方发射。
 ---@param charged boolean
 ---@return boolean
 function XChar3508:FireOpening(charged)
     local targetUUID = self:GetCachedEnemyNpcUUID()
-    local trackTarget = self:IsValidEnemyNpc(targetUUID)
+    local trackTarget = self:IsOpeningTargetInCamera(targetUUID)
     local configs = charged and self:GetSalvoLaunchConfigs(CHARGED_MIN_SHOT_COUNT) or nil
     local count = charged and CHARGED_MIN_SHOT_COUNT or 1
     local hasFired = false
     for index = 1, count do
         local config = configs and configs[index] or self:GetSpreadMissileLaunchConfig()
         local success = false
-        success = self._proxy:LaunchMissile(self._uuid, targetUUID, config.LAUNCH_ID, OPENING_TRACK_MISSILE_TEMPLATE_ID, 1)
-        --if trackTarget then
-        --    XLog.Warning("向目标释放，目标是"..targetUUID)
-        --    success = self._proxy:LaunchMissile(self._uuid, targetUUID, config.LAUNCH_ID, OPENING_TRACK_MISSILE_TEMPLATE_ID, 1)
-        --end
+        if trackTarget then
+            success = self._proxy:LaunchMissile(self._uuid, targetUUID, config.LAUNCH_ID, OPENING_TRACK_MISSILE_TEMPLATE_ID, 1)
+        end
         if not success then
             local x, y, z = self:GetRandomForwardFirePosition()
             XLog.Warning(x..","..y..","..z)
@@ -1633,56 +2214,130 @@ function XChar3508:UpdateBattleCombatSignalListener(npcUUID)
     end
 end
 
----收到3510的阶段收尾信号后停止前飞，停飞状态保持到下一次进入空战。
+---收到3510收尾信号只停止前飞，保留上仰/构图直到退出空战；击退镜头平滑恢复。
 ---@return nil
 function XChar3508:StopFlyCombatForwardMove()
+    self:ClearInteractionNoise()
     if self._uuid ~= self._proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE or self._flyForwardMoveStopped then
         return
     end
     self._flyForwardMoveStopped = true
+    self:ClearFlightCameraPositionOffset()
+    -- 停前飞保留爆炸后的上仰/下移；临时击退镜头继续平滑恢复。
+    local cameraState = self._battleKnockbackCameraState
+    if cameraState then
+        cameraState.awaitingHitUntil = nil
+        self:BeginBattleKnockbackCameraRestore()
+    end
+    self._battleKnockbackState = false
+    self._forwardFlightRecoveryActive = false
+    self._proxy:SetFlyCombatForwardMove(false)
     self._proxy:SetFlyCombatParam(FLY_COMBAT_STOP_PARAM)
 end
 
----每0.1秒按Boss当前流程和玩家剩余Z距离调速；位置硬上限在C#每次提交时生效。
+---Forward flight is gated by the current Boss AI phase buff.
+---@return boolean
+function XChar3508:IsBattleForwardFlightAiReady()
+    local bossUUID = self:GetCachedEnemyNpcUUID()
+    if not bossUUID or not self._proxy:CheckNpc(bossUUID) or self._proxy:IsNpcDead(bossUUID) then return false end
+    local template = self._proxy:GetNpcTemplate(bossUUID)
+    if not template or template.Id ~= BATTLE_SIGNAL_NPC_ID then return false end
+    local buffId = BATTLE_AI_PHASE_BUFF_ID_BY_PHASE[self._phase or NORMAL_FIRE_PHASE]
+    return buffId ~= nil and self._proxy:TryQueryBuffLevel(bossUUID, buffId)
+end
+
+---Enter air-combat controls first; begin auto-flight after the matching Boss buff.
+---@param dt number Delta time.
+---@param force boolean|nil Force immediate check.
+---@return nil
 function XChar3508:UpdateForwardFlightSpeed(dt, force)
     if self._uuid ~= self._proxy:GetLocalPlayerNpcId()
         or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE or self._flyForwardMoveStopped then return end
+    if self:UpdateBattleKnockback() then return end
+    -- 两阶段到达近处终点即停飞，不依赖测试动作或阶段序列结束。
+    local position = self._proxy:GetNpcPosition(self._uuid)
+    if position and position.z >= PLAYER_POSITION_BY_DISTANCE_INDEX[1].z then
+        self:StopFlyCombatForwardMove()
+        return
+    end
     local now = self._proxy:GetFightTime()
     if not force and (dt == 0 or self._forwardFlightNextUpdate and now < self._forwardFlightNextUpdate) then return end
     self._forwardFlightNextUpdate = now + FORWARD_FLIGHT_REFRESH_INTERVAL
-    -- 老客户端没有硬边界参数时保持停飞，避免仅依靠Lua采样出现越界。
-    if not self._baseFlyCombatParam or self._baseFlyCombatParam.ForwardMoveMaxZ == nil then
+    local phase = self._phase or NORMAL_FIRE_PHASE
+    local config = FORWARD_FLIGHT_PHASE_CONFIG[phase]
+    local phaseChanged = self._forwardFlightPhase ~= phase
+    if not self:IsBattleForwardFlightAiReady() then
+        self._proxy:SetFlyCombatForwardMove(false)
         self._proxy:SetFlyCombatParam(FLY_COMBAT_STOP_PARAM)
+        if phaseChanged then
+            self._forwardFlightPhase = phase
+            self._forwardFlightRecoveryActive = false
+            self._nearFlightCameraLookUp = false
+            self._forwardFlightAfterExplosion = false
+            self._forwardFlightExplosionAt = false
+        end
+        self._forwardFlightStartedAt = false
+        self._forwardFlightSpeed = 0
         return
     end
-    local bossUUID = self._combatSignalNpcUUID or 0
-    local boss = bossUUID ~= 0 and self._proxy:GetActorScriptObject(EScriptType.Npc, bossUUID, 3510)
-    local phase, afterTeleport, remaining
-    if boss and boss.GetForwardFlightPlan then phase, afterTeleport, remaining = boss:GetForwardFlightPlan() end
-    local config = FORWARD_FLIGHT_PHASE_CONFIG[phase or self._phase]
-    local targetZ = afterTeleport and PLAYER_POSITION_BY_DISTANCE_INDEX[1].z or config and config.teleportZ
-        or PLAYER_POSITION_BY_DISTANCE_INDEX[1].z
-    if not phase and self._forwardFlightParam then targetZ = self._forwardFlightParam.ForwardMoveMaxZ end
-    local position = self._proxy:GetNpcPosition(self._uuid)
-    local speed = 0
-    if remaining and remaining > 0 and position.z < targetZ then
-        speed = math.min(FORWARD_FLIGHT_MAX_SPEED, (targetZ - position.z) / math.max(remaining, 0.15))
+    if phaseChanged then
+        self._forwardFlightPhase = phase
+        self._forwardFlightStartedAt = false
+        self._forwardFlightSpeed = 0
+        self._forwardFlightRecoveryActive = false
+        self._nearFlightCameraLookUp = false
+        self._forwardFlightAfterExplosion = false
+        self._forwardFlightExplosionAt = false
     end
+    if self._forwardFlightStartedAt == false or self._forwardFlightStartedAt == nil then
+        self._forwardFlightStartedAt = now
+        self._forwardFlightSpeed = config.StartSpeed
+        self._forwardFlightRecoveryActive = false
+        self._nearFlightCameraLookUp = false
+        self._forwardFlightAfterExplosion = false
+        self._forwardFlightExplosionAt = false
+        self._proxy:SetFlyCombatForwardMove(true)
+    end
+    local elapsed = max(0, now - self._forwardFlightStartedAt)
+    local ramp = min(1, elapsed / config.CruiseRampSeconds)
+    local speed = config.StartSpeed + (config.CruiseSpeed - config.StartSpeed) * ramp
+    local recoverySpeed = self:GetBattleForwardRecoverySpeed()
+    if recoverySpeed then speed = max(speed, recoverySpeed) end
+    if self._forwardFlightAfterExplosion then
+        local previous = self._forwardFlightSpeed
+        local updateElapsed = max(0, now - (self._forwardFlightPositiveUpdateAt or now))
+        self._forwardFlightSpeed = max(previous, min(speed, previous + config.PostExplosionAcceleration * updateElapsed))
+    else
+        self._forwardFlightSpeed = max(self._forwardFlightSpeed, speed)
+    end
+    self._forwardFlightPositiveUpdateAt = now
     local param = self._forwardFlightParam
-    if not param then param = {}; self._forwardFlightParam = param end
-    param.ForwardMoveSpeed, param.ForwardMoveMaxZ = speed, targetZ
+    if not param then
+        param = {}
+        self._forwardFlightParam = param
+    end
+    param.ForwardMoveSpeed = self._forwardFlightSpeed
     self._proxy:SetFlyCombatParam(param)
 end
 
----爆炸传送保留原档位相机，使用独立落点，避免把一阶段终点9000当作爆炸落点。
-function XChar3508:TeleportForBattleExplosion(phase)
-    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE then return false end
-    local config = FORWARD_FLIGHT_PHASE_CONFIG[phase]
-    if not config then return false end
-    self._battleExplosionPositionZ = config.teleportZ
-    self:SetPlayerPositionByDistanceIndex(phase == 1 and 1 or 2)
-    self._battleExplosionPositionZ = nil
+function XChar3508:OnBattleGiantExplosion(phase)
+    if self._uuid ~= self._proxy:GetLocalPlayerNpcId() or self._flyCombatMode ~= BATTLE_FLY_COMBAT_MODE
+        or self._flyForwardMoveStopped or phase ~= self._phase then return false end
+    if self._forwardFlightAfterExplosion then return true end
+    self:UpdateForwardFlightSpeed(0, true)
+    self._forwardFlightAfterExplosion = true
+    self._forwardFlightExplosionAt = self._proxy:GetFightTime()
+    self._forwardFlightPositiveUpdateAt = self._forwardFlightExplosionAt
+    self._forwardFlightRecoveryActive = true
+    self:ApplyExplosionCameraDown()
+    -- 复用原6秒渐入上仰；不重建面板、不重置镜头、不改变当前位置。
+    self:UpdateMoveCameraSway(self._forwardFlightExplosionAt)
     return true
+end
+
+---兼容旧运行中已安排的回调；入口现只处理镜头/连续前飞，不再传送。
+function XChar3508:TeleportForBattleExplosion(phase)
+    return self:OnBattleGiantExplosion(phase)
 end
 
 ---取缓存的 BOSS UUID：缓存失效（死了 / 不存在）时立刻重算一次。
@@ -1786,6 +2441,7 @@ function XChar3508:InitEventCallBackRegister()
     self:RegisterLuaEvent(EFightLuaEvent.AriusNuclearQTE)
     self._proxy:RegisterEvent(NpcAddBuff) -- OnNpcAddBuffEvent
     self._proxy:RegisterEvent(DramaQteResult)
+    self._proxy:RegisterEvent(EWorldEvent.DramaBegin)
     self._proxy:RegisterEvent(MissileHit)
     if DEBUG_OPENING_MISSILE and XMain.IsClient and IsDebug then
         self._proxy:RegisterEvent(EWorldEvent.MissileCreate)
@@ -1794,10 +2450,12 @@ function XChar3508:InitEventCallBackRegister()
     end
 end
 
----近档使用更大的移动范围及独立相机层，中/远档恢复基础配置。
+---清理历史近档相机覆盖；所有距离只使用3508基础相机配置。
 ---@return nil
 function XChar3508:ClearNearFlightCameraBaseHeight()
-    self._proxy:RemoveBuff(self._uuid, NEAR_FLIGHT_CAMERA_BASE_HEIGHT_BUFF_ID)
+    self:ClearExplosionCameraDown()
+    self._proxy:RemoveBuff(self._uuid, 3508114) -- 撤销3508001覆盖，避免近档改用另一套参数。
+    self._proxy:RemoveBuff(self._uuid, 3508116) -- 清理旧下半面板覆盖，改用统一基础跟随。
     for _, buffId in ipairs(LEGACY_NEAR_FLIGHT_CAMERA_PITCH_BUFF_IDS) do
         self._proxy:RemoveBuff(self._uuid, buffId)
     end
@@ -1807,6 +2465,8 @@ end
 ---@return nil
 function XChar3508:ApplyDistanceFlightProfile(distanceIndex)
     if not self._flyCombatMode or self._uuid ~= self._proxy:GetLocalPlayerNpcId() then return end
+    -- 关闭空中直接跟高；上下共用相机属性的死区、跟随系数和硬限制。
+    self._proxy:SetCameraIgnoreHeightLerpOnAir(false)
     self:ClearFlightCameraSway()
     -- SetFlyCombatParam是增量接口，每次先恢复完整快照，避免近/中/远或开场参数残留。
     if self._baseFlyCombatParam then
@@ -1815,20 +2475,18 @@ function XChar3508:ApplyDistanceFlightProfile(distanceIndex)
     self:ClearNearFlightCameraBaseHeight()
     if self._flyCombatMode == OPENING_FLY_COMBAT_MODE then
         self._proxy:SetFlyCombatParam(OPENING_FLY_COMBAT_PARAM)
-        self._proxy:RemoveBuff(self._uuid, NEAR_FLIGHT_CAMERA_BUFF_ID)
         return
     end
     self._proxy:SetFlyCombatParam(FLY_COMBAT_PARAM)
     if self._flyForwardMoveStopped then
         self._proxy:SetFlyCombatParam(FLY_COMBAT_STOP_PARAM)
+    else
+        self:UpdateForwardFlightSpeed(0, true)
     end
     if distanceIndex == 1 then
         self._proxy:SetFlyCombatParam(NEAR_FLY_COMBAT_PARAM)
-        self._proxy:ApplyMagic(self._uuid, self._uuid, NEAR_FLIGHT_CAMERA_BUFF_ID, 1, 0, 0)
-        self._proxy:ApplyMagic(self._uuid, self._uuid, NEAR_FLIGHT_CAMERA_BASE_HEIGHT_BUFF_ID, 1, 0, 0)
-    else
-        self._proxy:RemoveBuff(self._uuid, NEAR_FLIGHT_CAMERA_BUFF_ID)
     end
+    -- 近/中/远只使用3508110应用的CameraPropertyModify3508，不再挂近档相机覆盖。
 end
 
 ---按近、中、远档位传送角色，并应用对应的相机表现。
@@ -1836,15 +2494,17 @@ end
 ---@return nil
 function XChar3508:SetPlayerPositionByDistanceIndex(distanceIndex)
     local position = PLAYER_POSITION_BY_DISTANCE_INDEX[distanceIndex]
-    if position and self._battleExplosionPositionZ then
-        position = { x = position.x, y = position.y, z = self._battleExplosionPositionZ }
-    end
     if not position then
         if IsDebug then
             Warning("[3508] 缺少玩家位置档位 " .. tostring(distanceIndex))
         end
         return
     end
+    self:ClearFlightCameraPositionOffset()
+    self:ClearExplosionCameraDown()
+    self:ClearBattleKnockbackCamera()
+    self._battleKnockbackState = false
+    self._forwardFlightRecoveryActive = false -- 传送后不继续旧位置的吹飞或距离补偿。
     local isLocalPlayer = self._uuid == self._proxy:GetLocalPlayerNpcId()
     local shouldResumeFlyCombat = isLocalPlayer and self._flyCombatMode ~= nil
     if shouldResumeFlyCombat then
@@ -1862,8 +2522,6 @@ function XChar3508:SetPlayerPositionByDistanceIndex(distanceIndex)
     if shouldResumeFlyCombat then
         self:OpenCurrentFlyCombatMode()
     end
-    self._proxy:ApplyMagic(self._uuid, self._uuid, PLAYER_POSITION_OFFSET_MAGIC_LIST[distanceIndex], 0, 0, 0)
-    self._proxy:ApplyMagic(self._uuid, self._uuid, PLAYER_POSITION_FOV_MAGIC_LIST[distanceIndex], 0, 0, 0)
     if isLocalPlayer then
         self._proxy:ResetCamera(true, 0, true)
         self:UpdateForwardFlightSpeed(0, true)

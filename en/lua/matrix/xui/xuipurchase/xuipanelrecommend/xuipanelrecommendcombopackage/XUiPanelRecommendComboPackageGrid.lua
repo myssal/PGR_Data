@@ -84,9 +84,9 @@ function XUiPanelRecommendComboPackageGrid:OnOpenBuyTips()
     end
     -- 特殊处理，通过checkFunc字段传递进去
     if not XTool.IsTableEmpty(self._Data.SubDatas) then
-        XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.NotEnoughCb, self.BuyFinished)
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self._Data, self.NotEnoughCb, self.BuyFinished)
     else
-        XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.NotEnoughCb, self.BuyFinished)
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self._Data, self.NotEnoughCb, self.BuyFinished)
     end
 end
 

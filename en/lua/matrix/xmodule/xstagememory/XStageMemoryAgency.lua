@@ -193,4 +193,23 @@ function XStageMemoryAgency:CheckActivityComplete(activityId)
     return true
 end
 
+-- 返回已领取奖励档数、总奖励档数
+function XStageMemoryAgency:GetRewardProgress()
+    local config = self._Model:GetActivityConfig()
+    if not config or XTool.IsTableEmpty(config.RewardIds) then
+        return 0, 0
+    end
+
+    local receivedCount = 0
+    local totalCount = #config.RewardIds
+
+    for index = 1, totalCount do
+        if self._Model:IsRewardReceived(index) then
+            receivedCount = receivedCount + 1
+        end
+    end
+
+    return receivedCount, totalCount
+end
+
 return XStageMemoryAgency

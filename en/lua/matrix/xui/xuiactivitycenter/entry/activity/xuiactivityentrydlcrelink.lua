@@ -72,6 +72,9 @@ function XUiActivityEntryDlcRelink:_OnTaskClick()
         return
     end
 
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.DlcRelink) then
+        return
+    end
     XLuaUiManager.Open("UiDlcRelinkLvReward", ShopTaskType.Task)
 end
 
@@ -80,6 +83,9 @@ function XUiActivityEntryDlcRelink:_OnShopClick()
         return
     end
 
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.DlcRelink) then
+        return
+    end
     XLuaUiManager.Open("UiDlcRelinkLvReward", ShopTaskType.Shop)
 end
 

@@ -1,8 +1,10 @@
---v8
+--v14
+-- 20261202_追加精准枪处决纯表现：同轮B/C/D→7000136（Attack119，0.43到2.63秒）→固定7000126（Attack97）；不新增伤害、处决或子弹。
+-- 20261202_原地枪一闪：二枪存活目标改为正式NPC动作目标，供LookAt帧事件持续瞄准；身份失效仍按原记录点起手，不改开火或97接续。
 -- B/C/D共用脚本7000125，技能编号取self.SkillId，起手动作取Template.ActionList1的首项。
--- 普攻、蓝球、处决只在首枪定格时预约并解冻，保留本次Skill批次和输出片段；1.17秒由Buff接续动作。
--- 超时由Buff以0批次预约解冻，1.17帧才通过原有三参输出轨创建二枪批次。
--- 末帧统一由Buff按实际动作及动作批次核对GunFlash2Fire，表现弹抵达并结算后才调用本Skill承接97。
+-- 首枪开火0.2秒后只接收普攻和蓝球，保留本次Skill批次并立即打断首枪接续；处决不预约接枪。
+-- 超时由Buff以0批次通过原有三参输出轨创建二枪批次，与手动键走同一接续路径。
+-- 首枪成立后只由按键或超时决定接续；第二枪主体结束就由Buff调用本Skill承接97，命中与伤害独立。
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local SkillBase = require("Skill/Common/XSkillBase")
 
@@ -19,13 +21,15 @@ local SkillBase = require("Skill/Common/XSkillBase")
 ---@field _gunFlashTargetId number Buff冻结的目标NpcUUID
 ---@field _operationAttack StatusSyncFight.ENpcOperationKey 运行时普攻键枚举
 ---@field _operationBall2 StatusSyncFight.ENpcOperationKey 运行时蓝球键枚举
----@field _operationPoiseBreak StatusSyncFight.ENpcOperationKey 运行时破韧键枚举
----@field _operationInteract StatusSyncFight.ENpcOperationKey 新版指挥官处决键枚举
 ---@field GunFlashRecoilAction number 最终后摇动作编号
 ---@field _operationNone StatusSyncFight.ENpcOperationKey 自动输出的空输入枚举
 ---@field _automaticCastId number 同步自动提交预期批次，0表示未提交
 ---@field _hasGunFlashRecoil boolean 当前批次是否已提交最终后摇
 ---@field _lastAcceptedGunFlashCastId number 最近一次真实动作起手成功的Skill批次
+---@field GunFlashExecutionAction number ActionList1第二项，须为纯表现动作7000136
+---@field _hasGunFlashExecutionRequest boolean 本轮已提交中间演出，防止同步回调重入
+---@field _hasGunFlashExecutionStarted boolean 本轮演出已核实真实起手
+---@field _gunFlashExecutionActionCastId number 本轮演出的正式Action批次
 local SkillScript = XDlcScriptManager.RegSkillScript(7000125, "XSkillGunFlash2", SkillBase)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -46,9 +50,11 @@ function SkillScript:Ctor(proxy)
     self._gunFlashTargetId = 0
     self._operationAttack = CS.StatusSyncFight.ENpcOperationKey.Attack
     self._operationBall2 = CS.StatusSyncFight.ENpcOperationKey.Ball2
-    self._operationPoiseBreak = CS.StatusSyncFight.ENpcOperationKey.Haru2BreakPursuitStartSkill
-    self._operationInteract = CS.StatusSyncFight.ENpcOperationKey.InteractButton1
     self.GunFlashRecoilAction = 7000126
+    self.GunFlashExecutionAction = 0
+    self._hasGunFlashExecutionRequest = false
+    self._hasGunFlashExecutionStarted = false
+    self._gunFlashExecutionActionCastId = 0
     self._operationNone = CS.StatusSyncFight.ENpcOperationKey.None
     self._automaticCastId = 0
     self._hasGunFlashRecoil = false
@@ -65,6 +71,16 @@ function SkillScript:ScriptInit(isGainControl)
         return
     end
     self.GunFlashAction = self.Template.ActionList1[1] or 0
+    self.GunFlashExecutionAction = self.Template.ActionList1[2] or 0
+    -- 只接受本次三动作配置；旧配置未导出时跳过新增演出，不能把97误当作中间动作。
+    if self.GunFlashExecutionAction ~= 7000136 or self.Template.ActionList1[3] ~= self.GunFlashRecoilAction then
+        self.GunFlashExecutionAction = 0
+        XLog.Error("[枪一闪]二枪三动作配置未就绪，跳过新增演出并保留原97，角色", self._uuid,
+            "技能", skillId, "中间动作", self.Template.ActionList1[2], "末项", self.Template.ActionList1[3], "Buff", self.GunFlashBuff)
+    elseif IsDebug then
+        XLog.Debug("[枪一闪]二枪三动作配置已加载，角色", self._uuid, "技能", skillId,
+            "二枪", self.GunFlashAction, "纯表现", self.GunFlashExecutionAction, "后摇", self.GunFlashRecoilAction, "Buff", self.GunFlashBuff)
+    end
     if self.GunFlashAction <= 0 then
         XLog.Error("[枪一闪]二枪缺少ActionList1首项", self._uuid, skillId, self.GunFlashBuff)
     end
@@ -103,7 +119,7 @@ function SkillScript:IsReady()
     if self._automaticCastId > 0 then
         return buff:CanStartGunFlashSecond(self.SkillId) and self._proxy:CheckNpcCanAbortCurrentSkill(self._uuid, self.SkillId)
     end
-    -- 普攻和蓝球共享索敌条件，Exec按引擎消费的实际键交给Buff复验，处决键还需破韧入口。
+    -- 蓝球和普攻只决定接枪时机，不额外检查敌人、破韧或命中。
     return self.InputActive and buff:CanCastGunFlash(self.GunFlashStage, 15)
         and self._proxy:CheckNpcCanAbortCurrentSkill(self._uuid, self.SkillId)
 end
@@ -135,9 +151,6 @@ function SkillScript:Exec()
         inputKey = 1
     elseif self._automaticCastId == 0 and operationKey == self._operationBall2 then
         inputKey = 15
-    elseif self._automaticCastId == 0 and (operationKey == self._operationPoiseBreak or operationKey == self._operationInteract) then
-        -- 新旧处决输入统一沿用主Buff的破韧门禁。
-        inputKey = 105
     end
 
     local buff = self:GetGunFlashBuff()
@@ -167,7 +180,8 @@ function SkillScript:Exec()
         end
         self:ReleaseGunFlashCast(castId)
     elseif self._gunFlashCastId == castId and IsDebug then
-        XLog.Debug("[枪一闪]二枪预约接收，保留当前批次等首枪1.17帧", self._uuid, self.SkillId, self.GunFlashAction, castId, inputKey, self.GunFlashBuff)
+        XLog.Debug("[枪一闪]二枪同步起手成功，角色", self._uuid, "技能", self.SkillId, "动作", self.GunFlashAction,
+            "技能批次", castId, "按键", inputKey, "Buff", self.GunFlashBuff)
     end
 end
 
@@ -207,7 +221,7 @@ function SkillScript:StartReservedGunFlashSecond(castId, inputKey)
     end
     if not self:CanRunPlayerInput() or self:GetGunFlashBuff() ~= buff or not buff:CanStartGunFlashSecond(skillId) then
         if IsDebug then
-            XLog.Debug("[枪一闪]二枪接续拒绝，1.17事件资格或控制权无效", self._uuid, skillId, actionId, castId, inputKey, self.GunFlashBuff)
+            XLog.Debug("[枪一闪]二枪接续拒绝，末姿势资格或控制权无效", self._uuid, skillId, actionId, castId, inputKey, self.GunFlashBuff)
         end
         return false
     end
@@ -236,7 +250,18 @@ function SkillScript:StartReservedGunFlashSecond(castId, inputKey)
     end
 
     -- 手动已占轨，自动也已由引擎占轨；只用本Skill代理承接动作，继承原Skill与输入归属。
-    local started = self._proxy:CastActionToTargetEx(self._uuid, actionId, targetId, actionTemplate.StartTime, actionTemplate.EndTime)
+    -- 存活且身份未变的二枪目标交给正式动作，A100的LookAt帧事件可跟随本枪目标；不在转身中重新索敌。
+    -- 起手前已失效或编号被复用时，沿原记录坐标完成动作，两枪与97的推进规则不变。
+    local target = buff:GetGunFlashEnemy(targetId, false)
+    local useNpcTarget = target and target == buff._targetActors[2] or false
+    local started
+    if useNpcTarget then
+        started = self._proxy:CastActionToTargetEx(self._uuid, actionId, targetId, actionTemplate.StartTime, actionTemplate.EndTime)
+    else
+        local targetPosition = buff._shotTargetPositions[2]
+        started = self._proxy:CastActionToPositionExOptimise(self._uuid, actionId,
+            targetPosition.x, targetPosition.y, targetPosition.z, actionTemplate.StartTime, actionTemplate.EndTime)
+    end
     local hasAction, actualSkillId, actualCastId, actualActionId, actionCastId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
     if not started or self._gunFlashCastId ~= castId or not hasAction or actualSkillId ~= skillId or actualCastId ~= castId or actualActionId ~= actionId then
         if IsDebug then
@@ -247,7 +272,7 @@ function SkillScript:StartReservedGunFlashSecond(castId, inputKey)
     end
     self._lastAcceptedGunFlashCastId = castId
     if IsDebug then
-        XLog.Debug("[枪一闪]二枪实际动作已起手", self._uuid, targetId, skillId, actionId, castId, actionCastId, self.GunFlashBuff)
+        XLog.Debug("[枪一闪]二枪实际动作已起手", self._uuid, targetId, skillId, actionId, castId, actionCastId, self.GunFlashBuff, "NPC目标跟随", useNpcTarget)
     end
     return true
 end
@@ -300,6 +325,9 @@ function SkillScript:ReleaseGunFlashCast(castId)
     self._gunFlashTargetId = 0
     self._gunFlashBuff = false
     self._hasGunFlashRecoil = false
+    self._hasGunFlashExecutionRequest = false
+    self._hasGunFlashExecutionStarted = false
+    self._gunFlashExecutionActionCastId = 0
 end
 
 ---@param castId number 失败或失去控制权的Skill执行批次
@@ -318,6 +346,93 @@ function SkillScript:AbortGunFlashCast(castId)
     end
 end
 
+---@param castId number 第二枪正式Skill批次
+---@return boolean 是否核实本轮7000136真实起手
+---@return number 纯表现动作批次，未起手为0
+function SkillScript:ConfirmGunFlashExecutionPresentation(castId)
+    if castId <= 0 or self._gunFlashCastId ~= castId or not self._hasGunFlashExecutionRequest
+        or not self._gunFlashBuff or self:GetGunFlashBuff() ~= self._gunFlashBuff then
+        return false, 0
+    end
+    local hasAction, skillId, skillCastId, actionId, actionCastId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
+    if not hasAction or skillId ~= self.SkillId or skillCastId ~= castId
+        or actionId ~= self.GunFlashExecutionAction or actionCastId <= 0 then
+        return false, 0
+    end
+    if self._hasGunFlashExecutionStarted then
+        return actionCastId == self._gunFlashExecutionActionCastId, self._gunFlashExecutionActionCastId
+    end
+    self._hasGunFlashExecutionStarted = true
+    self._gunFlashExecutionActionCastId = actionCastId
+    if IsDebug then
+        XLog.Debug("[枪一闪]精准枪处决纯表现真实起手，角色", self._uuid, "目标", self._gunFlashTargetId,
+            "技能", self.SkillId, "技能批次", castId, "动作", actionId, "动作批次", actionCastId, "Buff", self.GunFlashBuff)
+    end
+    return true, actionCastId
+end
+
+---@param castId number 第二枪正式Skill批次
+---@param targetId number 本轮第二枪目标UUID，不能重选目标
+---@return boolean 中间纯表现是否真实起手；失败由Buff继续原97
+function SkillScript:CastGunFlashExecutionPresentation(castId, targetId)
+    local buff = self._gunFlashBuff
+    if castId <= 0 or self._gunFlashCastId ~= castId or not buff or self:GetGunFlashBuff() ~= buff
+        or buff._state ~= 7 or targetId ~= buff._targetIds[2] or self.GunFlashExecutionAction ~= 7000136
+        or self._proxy:GetNpcSkillCastId(self._uuid, self.SkillId) ~= castId then
+        return false
+    end
+    if self._hasGunFlashExecutionRequest then
+        return self._hasGunFlashExecutionStarted
+    end
+    local target = buff:GetGunFlashEnemy(targetId, false)
+    local hasAction, skillId, skillCastId, actionId, actionCastId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
+    if not target or target ~= buff._targetActors[2] or not hasAction or skillId ~= self.SkillId
+        or skillCastId ~= castId or actionId ~= self.GunFlashAction or actionCastId ~= buff._actionCastIds[2] then
+        if IsDebug then
+            XLog.Debug("[枪一闪]跳过精准枪处决纯表现，目标或二枪批次已失效，角色", self._uuid,
+                "目标", targetId, "技能", self.SkillId, "技能批次", castId, "动作", self.GunFlashExecutionAction, "Buff", self.GunFlashBuff)
+        end
+        return false
+    end
+    local actionTemplate = self._proxy:GetSkillActionTemplate(self.GunFlashExecutionAction)
+    if not actionTemplate then
+        XLog.Error("[枪一闪]缺少精准枪处决纯表现动作配置，角色", self._uuid, "目标", targetId,
+            "技能", self.SkillId, "技能批次", castId, "动作", self.GunFlashExecutionAction, "Buff", self.GunFlashBuff)
+        return false
+    end
+    -- 先登记提交，再走本Skill正式代理；起手/结束可能在调用返回前同步回到Buff。
+    self._hasGunFlashExecutionRequest = true
+    if IsDebug then
+        XLog.Debug("[枪一闪]提交精准枪处决纯表现，角色", self._uuid, "目标", targetId, "技能", self.SkillId,
+            "技能批次", castId, "动作", self.GunFlashExecutionAction, "起点", actionTemplate.StartTime,
+            "终点", actionTemplate.EndTime, "Buff", self.GunFlashBuff)
+    end
+    local called, started = pcall(function()
+        return self._proxy:CastActionToTargetEx(self._uuid, self.GunFlashExecutionAction, targetId,
+            actionTemplate.StartTime, actionTemplate.EndTime)
+    end)
+    -- 只认正式生命周期，不把返回true当作起手证据；已同步推进到97时不能回滚阶段。
+    if self._gunFlashCastId ~= castId or self._gunFlashBuff ~= buff then
+        return false
+    end
+    if self._hasGunFlashExecutionStarted then
+        return true
+    end
+    local confirmed = self:ConfirmGunFlashExecutionPresentation(castId)
+    if confirmed then
+        return true
+    end
+    self._hasGunFlashExecutionRequest = false
+    if not called then
+        XLog.Error("[枪一闪]精准枪处决纯表现代理异常，继续原97，角色", self._uuid, "目标", targetId,
+            "技能", self.SkillId, "技能批次", castId, "动作", self.GunFlashExecutionAction, "异常", started, "Buff", self.GunFlashBuff)
+    elseif IsDebug then
+        XLog.Debug("[枪一闪]精准枪处决纯表现未真实起手，继续原97，角色", self._uuid, "目标", targetId,
+            "技能", self.SkillId, "技能批次", castId, "动作", self.GunFlashExecutionAction, "代理返回", started, "Buff", self.GunFlashBuff)
+    end
+    return false
+end
+
 ---@param castId number 第二枪Skill执行批次，不是ActionCastId
 ---@param targetX number 二枪目标世界坐标X
 ---@param targetY number 二枪目标世界坐标Y
@@ -330,8 +445,17 @@ function SkillScript:CastGunFlashRecoil(castId, targetX, targetY, targetZ)
     if self._hasGunFlashRecoil then
         return true
     end
-    local hasAction, skillId, skillCastId, actionId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
-    if not hasAction or skillId ~= self.SkillId or skillCastId ~= castId or actionId ~= self.GunFlashAction then
+    local buff = self._gunFlashBuff
+    local hasAction, skillId, skillCastId, actionId, actionCastId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
+    local isOwnedAction = hasAction and skillId == self.SkillId and skillCastId == castId
+        and (actionId == self.GunFlashAction and actionCastId == buff._actionCastIds[2]
+            or self._hasGunFlashExecutionStarted and actionId == self.GunFlashExecutionAction
+            and actionCastId == self._gunFlashExecutionActionCastId)
+    -- 演出已退出且当前无动作时，仍可在同轮批次内承接97；不抢其他技能/更新批次的动作。
+    local isExitedPresentation = not hasAction and self._hasGunFlashExecutionStarted
+        and buff._executionPresentationEnded and self:CanRunPlayerInput() and buff:IsGunFlashEnabled()
+    if self._proxy:GetNpcSkillCastId(self._uuid, self.SkillId) ~= castId
+        or not (isOwnedAction or isExitedPresentation) then
         if IsDebug then
             XLog.Debug("[枪一闪]第二枪到达结算后动作归属已失效", self._uuid, self.SkillId, self.GunFlashAction, castId, self.GunFlashBuff)
         end
@@ -343,7 +467,7 @@ function SkillScript:CastGunFlashRecoil(castId, targetX, targetY, targetZ)
         self:AbortGunFlashCast(castId)
         return false
     end
-    -- Buff在第二枪表现弹到达并调用单体伤害后通知本Skill承接后坐力，二段等97的爆炸帧。
+    -- Buff在纯表现结束（或演出被跳过）时承接固定97，不等命中或伤害确认；二段仍等97爆炸帧。
     -- 在本变体动作退出回调前标记推进；Buff先进入最终后摇阶段，旧动作的退出不能结束本轮。
     self._hasGunFlashRecoil = true
     if IsDebug then
@@ -380,7 +504,7 @@ function SkillScript:TryCastGunFlashAutomatic()
     local buff = self:GetGunFlashBuff()
     if self._automaticCastId > 0 or self._gunFlashCastId > 0 or not buff or not buff:CanStartGunFlashSecond(self.SkillId) then
         if IsDebug then
-            XLog.Debug("[枪一闪]二枪自动提交拒绝，1.17事件资格无效或已有预约/正式批次", self._uuid, self.SkillId, self.GunFlashAction, self._gunFlashCastId, self.GunFlashBuff)
+            XLog.Debug("[枪一闪]二枪自动提交拒绝，末姿势资格无效或已有预约/正式批次", self._uuid, self.SkillId, self.GunFlashAction, self._gunFlashCastId, self.GunFlashBuff)
         end
         return false, 0
     end

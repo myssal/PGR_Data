@@ -607,6 +607,15 @@ function XUiPanelModelV2P6:RefreshDynamicTable3DByEvoPerform(nextQuality, cb)
     self.DynamicTable3D:FocusIndex(targetCsIndex, 3, moveCb)
 end
 
+-- 熄灭所有小球上残留的进化演出(锁爆)特效: 整球界面隐藏时调用,
+-- 避免界面重新激活时组件先于 Lua 的 OnEnable 刷新自行播放
+function XUiPanelModelV2P6:HideEvoPerformEffect()
+    local grids = self.DynamicTable3D:GetGrids()
+    for _, grid in pairs(grids) do
+        grid:HideEvoPerformEffect()
+    end
+end
+
 -- 看小球文字的相机和动态列表同步打开
 function XUiPanelModelV2P6:SetDynamicTableActive(flag)
     -- self.PanelBallList.gameObject:SetActiveEx(flag)

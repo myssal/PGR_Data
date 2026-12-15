@@ -111,7 +111,7 @@ function XUiSignCard:OnBtnGetClick()
     end)
 end
 
-function XUiSignCard:Refresh(configId, isShow, isAuto)
+function XUiSignCard:Refresh(configId, isShow, isAuto, onDailyRewardReady)
     local signCardConf = XSignInConfigs.GetSignCardConfig(configId)
 
     if XOverseaManager.IsENRegion() then
@@ -144,12 +144,12 @@ function XUiSignCard:Refresh(configId, isShow, isAuto)
         self.PanelBuy.gameObject:SetActive(false)
         self.PanelGet.gameObject:SetActive(false)
 
-        self:RefreshButtons(configId, isAuto)
+        self:RefreshButtons(configId, isAuto, onDailyRewardReady)
         XEventManager.DispatchEvent(XEventId.EVENT_SING_IN_OPEN_BTN, true)
     end)
 end
 
-function XUiSignCard:RefreshButtons(configId, isAuto)
+function XUiSignCard:RefreshButtons(configId, isAuto, onDailyRewardReady)
     if not configId then
         configId = self.ConfigId
     end
@@ -160,29 +160,35 @@ function XUiSignCard:RefreshButtons(configId, isAuto)
     local isBuy = data ~= nil and data.Id == self.Config.Param[2] and data.DailyRewardRemainDay > 0
     if isBuy then
         self:RefreshGet()
-        self:AutoGetReward(isAuto)
+        self:AutoGetReward(isAuto, onDailyRewardReady)
     else
         self:RefreshBuy()
     end
 end
 
-function XUiSignCard:AutoGetReward(isAuto)
+function XUiSignCard:AutoGetReward(isAuto, onDailyRewardReady)
     if not isAuto then
         return
     end
     local data = XDataCenter.PurchaseManager.GetYKInfoData()
-    if not data or data.IsDailyRewardGet then
+    if not data then
+        return
+    end
+    if data.IsDailyRewardGet then
+        if onDailyRewardReady then
+            onDailyRewardReady()
+        end
         return
     end
 
     XLuaUiManager.SetMask(true)
     XScheduleManager.ScheduleOnce(function()
         XLuaUiManager.SetMask(false)
-        self:GetDailyRewardRequest(data.Id)
+        self:GetDailyRewardRequest(data.Id, onDailyRewardReady)
     end, 100)
 end
 
-function XUiSignCard:GetDailyRewardRequest(id)
+function XUiSignCard:GetDailyRewardRequest(id, onDailyRewardReady)
     XDataCenter.PurchaseManager.PurchaseGetDailyRewardRequest(id, function(rewardItems)
         self:RefreshGet()
         if self.RootUi.RefreshWelfareCardRed then
@@ -190,7 +196,7 @@ function XUiSignCard:GetDailyRewardRequest(id)
         end
 
         XUiObtain.SetRewardsIsShowYKTag(rewardItems)
-        XUiManager.OpenUiObtain(rewardItems)
+        XUiManager.OpenUiObtain(rewardItems, nil, onDailyRewardReady)
 
         -- 设置月卡信息本地缓存
         XDataCenter.PurchaseManager.SetYKLocalCache()

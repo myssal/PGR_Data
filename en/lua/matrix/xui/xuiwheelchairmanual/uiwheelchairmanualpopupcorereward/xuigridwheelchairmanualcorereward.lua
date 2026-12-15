@@ -93,4 +93,8 @@ function XUiGridWheelChairManualCoreReward:OnBtnStageRewardClick()
     XFunctionManager.SkipInterface(skipId)
 end
 
+function XUiGridWheelChairManualCoreReward:SetRootCanvasGroupAlpha(alpha)
+    self.CanvasGroup.alpha = alpha
+end
+
 return XUiGridWheelChairManualCoreReward

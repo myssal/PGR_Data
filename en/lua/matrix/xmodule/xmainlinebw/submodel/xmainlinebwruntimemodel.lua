@@ -4,6 +4,7 @@ local tableRemove = table.remove
 ---@class XMainLineBWRuntimeModel : XModelBase
 ---@field _MainModel XMainLineBWModel
 ---@field private _PendingSettlementStageIds number[]
+---@field private _PendingChallengeClearStageId number 尚未交给对应地图的胜利关卡，0 表示没有待播关卡
 local XMainLineBWRuntimeModel = XClass(XModelBase, "XMainLineBWRuntimeModel")
 
 local ReleaseRoundInterval = 2
@@ -19,6 +20,7 @@ function XMainLineBWRuntimeModel:_ResetServerData()
     self._LastPassStageMap = {}
     self._FirstPassTimeMap = {}
     self._EggReceivedMap = {}
+    self._PendingChallengeClearStageId = 0
 end
 
 function XMainLineBWRuntimeModel:ClearPrivate()
@@ -73,6 +75,24 @@ end
 ---所有待结算关卡展示完成后清空缓存。
 function XMainLineBWRuntimeModel:ClearPendingSettlementStages()
     self._PendingSettlementStageIds = {}
+end
+
+--- 记录最近一次超难胜利退出，只保留下一次返回地图要播的关卡。
+---@param stageId number
+function XMainLineBWRuntimeModel:SetPendingChallengeClearStageId(stageId)
+    self._PendingChallengeClearStageId = stageId
+end
+
+--- 按关卡配置匹配章节，仅将待播关卡交给对应地图一次。
+---@param chapterId number
+---@return number pendingStageId 0 表示当前章节没有待播关卡
+function XMainLineBWRuntimeModel:TakePendingChallengeClearStageId(chapterId)
+    local pendingStageId = self._PendingChallengeClearStageId
+    if pendingStageId == 0 or self._MainModel.ConfigModel:GetStageChapterId(pendingStageId) ~= chapterId then
+        return 0
+    end
+    self._PendingChallengeClearStageId = 0
+    return pendingStageId
 end
 
 ---@param data table|nil

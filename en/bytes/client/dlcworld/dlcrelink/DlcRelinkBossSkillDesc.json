@@ -2,7 +2,7 @@
     {
         "Id": 1,
         "Name": "Blazing Crash",
-        "VideoConfigId": 32001,
+        "VideoConfigId": 31229,
         "Desc": "Performs three strikes that are difficult to dodge. If the player blocks or parries any one of these strikes, the enemy enters the Convergence Counter state.",
         "Tags": [
             "Convergence Warning"
@@ -11,7 +11,7 @@
     {
         "Id": 2,
         "Name": "Blazing Breath",
-        "VideoConfigId": 32002,
+        "VideoConfigId": 31235,
         "Desc": "The enemy leaps back to the center of the battlefield, then continuously spews large-area fire attacks across the ground.",
         "Tags": [
             "Wrath Form"
@@ -20,7 +20,7 @@
     {
         "Id": 3,
         "Name": "Iron Bulwark",
-        "VideoConfigId": 32003,
+        "VideoConfigId": 31236,
         "Desc": "The enemy enters a defensive stance and begins charging up. If the shield is not broken before the charging period ends, the enemy enters the [Inferno's End] state.",
         "Tags": [
             "DMG Detection"
@@ -29,7 +29,7 @@
     {
         "Id": 4,
         "Name": "Inferno's End",
-        "VideoConfigId": 32004,
+        "VideoConfigId": 31237,
         "Desc": "The enemy roars, soars into the air, and circles high above, strafing the ground with dense laser fire before unleashing a devastating field-wide blast.",
         "Tags": [
             "Wrath Form"
@@ -38,7 +38,7 @@
     {
         "Id": 5,
         "Name": "Draconic Sunburst",
-        "VideoConfigId": 32005,
+        "VideoConfigId": 31238,
         "Desc": "After roaring, the enemy enters Overdrive. In this state, they frequently attack from the air using Levi-Guns, and their moves are enhanced.",
         "Tags": [
             "High Threat Status"
@@ -83,6 +83,47 @@
             "Pull",
             "Guaranteed Hit Warning",
             "High Threat Status"
+        ]
+    },
+    {
+        "Id": 10,
+        "Name": "Abyss",
+        "VideoConfigId": 31230,
+        "Desc": "To prevent the defense device Inverse Edge from being destroyed, one player must enter its area and draw Chiko's attacks away from it. Keep Inverse Edge intact so it can block the upcoming arena-wide attack.",
+        "Tags": [
+            "Guaranteed Hit Warning",
+            "High Threat Status"
+        ]
+    },
+    {
+        "Id": 11,
+        "Name": "Sea Prison",
+        "VideoConfigId": 31231,
+        "Desc": "Chiko returns to the arena and summons a meteor. One player must approach Chiko and resist the meteor's impact. When it lands, [Sea Prison] is activated, trapping that player in the center of the arena to engage Chiko in a Convergence Counter. If the player triggers a [Duel] and wins, [Sea Prison] ends early. Players outside the arena must destroy the tentacles to protect the trapped player and ensure they survive until [Sea Prison] ends.",
+        "Tags": [
+            "Convergence Warning",
+            "High Threat Status"
+        ]
+    },
+    {
+        "Id": 12,
+        "Name": "Iron Purge",
+        "VideoConfigId": 31233,
+        "Desc": "Ballard links to each player and charges at them in turn. React to the color of your link—use [Flash Block] for yellow or [Dodge] for red.",
+        "Tags": [
+            "Block Warning",
+            "Dodge Warning",
+            "Guaranteed Hit Warning"
+        ]
+    },
+    {
+        "Id": 13,
+        "Name": "Iron Suppression",
+        "VideoConfigId": 31232,
+        "Desc": "Ballard raises a barrier and orders a bombardment on all players. Force Ballard into the Imbalanced state while the barrier is active.",
+        "Tags": [
+            "Imbalanced",
+            "Guaranteed Hit Warning"
         ]
     }
 ]

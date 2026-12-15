@@ -24,7 +24,7 @@ end
 function XUiGridDlcRelinkCharacter:Refresh(characterId)
     self.CharacterId = characterId
     -- 角色小头像
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(characterId).DefaultNpcFashtionId
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(characterId)
     self.RImgHead:SetRawImage(XDataCenter.FashionManager.GetFashionSmallHeadIcon(fashionId))
     -- 角色评分
     self:RefreshScore(false)

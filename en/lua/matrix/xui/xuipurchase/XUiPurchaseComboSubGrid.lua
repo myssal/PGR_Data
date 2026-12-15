@@ -28,11 +28,11 @@ function XUiPurchaseComboSubGrid:OnClick()
         end
         -- 特殊处理，通过checkFunc字段传递进去，实际上callback不是checkFunc
         if not XTool.IsTableEmpty(self._Data.SubDatas) then
-            XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.CallBack, function()
+            XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self._Data, self.CallBack, function()
                 self.Parent:UpdateAllData()
             end)
         else
-            XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.CallBack, function()
+            XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self._Data, self.CallBack, function()
                 self.Parent:UpdateAllData()
             end)
         end
@@ -108,7 +108,11 @@ function XUiPurchaseComboSubGrid:Update(data)
             self.TxtPrice.text = data.OriginalPrice
             if data.Discount then
                 self.PanelLabel.gameObject:SetActiveEx(true)
-                self.TxtTagDes.text = XUiHelper.GetDiscountTextV2(data.Discount)
+                if XOverseaManager.IsTWRegion() then
+                    self.TxtTagDes.text = XPurchaseConfigs.GetTagDes(data.Tag)
+                else
+                    self.TxtTagDes.text = XUiHelper.GetDiscountTextV2(data.Discount)
+                end
             else
                 self.PanelLabel.gameObject:SetActiveEx(false)
             end

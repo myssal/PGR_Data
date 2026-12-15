@@ -212,7 +212,9 @@ function XActivityCenterAgency:_BuildChildNode(parent, def)
         if self.RPCustomCheck and self.RPCustomCheck(parent.Config) then return true end
         if self.FirstCheckTimeType then
             local agency = XMVCA.XActivityCenter
-            if agency:_CheckFirst(parent.Config, self.FirstCheckTimeType, self.FirstKey) then return true end
+            if not agency:IsActivityHidden(parent.Config) then
+                if agency:_CheckFirst(parent.Config, self.FirstCheckTimeType, self.FirstKey) then return true end
+            end
         end
         return false
     end

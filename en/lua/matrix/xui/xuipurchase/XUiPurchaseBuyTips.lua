@@ -166,7 +166,7 @@ function XUiPurchaseBuyTips:OnEnable()
     self:SetList()
 end
 
--- 返回购买弹窗时，从采购缓存更新礼包数据并刷新购买状态、价格和按钮；弹窗关闭时返回 false。
+-- 返回购买弹窗时更新礼包数据、购买状态和价格；数据不存在时关闭弹窗并返回 false。
 function XUiPurchaseBuyTips:RefreshPurchaseData()
     if XDataCenter.PurchaseManager.IsPurchaseInfosEmpty() then
         return true
@@ -175,14 +175,14 @@ function XUiPurchaseBuyTips:RefreshPurchaseData()
         local subId = self.Data.MainComboData and self.Data.Id
         local comboId = self.Data.MainComboData and self.Data.MainComboData.Id or self.Data.Id
         local data = XDataCenter.PurchaseManager.GetComboPurchaseDataById(comboId)
-        if not data or data.IsSoldOut then
-            self:CloseImmediately()
+        if not data then
+            self:DelayCall(handler(self, self.CloseImmediately), 0)
             return false
         end
         self.Data = data
         if subId then
             for _, subData in ipairs(data.SubDatas) do
-                if subData.Id == subId and not subData.IsSoldOut then
+                if subData.Id == subId then
                     self.Data = subData
                     break
                 end
@@ -193,8 +193,8 @@ function XUiPurchaseBuyTips:RefreshPurchaseData()
             return true
         end
         local data = XDataCenter.PurchaseManager.GetPurchaseInfoDataById(self.Data.Id)
-        if not data or (data.BuyLimitTimes > 0 and data.BuyTimes >= data.BuyLimitTimes) then
-            self:CloseImmediately()
+        if not data then
+            self:DelayCall(handler(self, self.CloseImmediately), 0)
             return false
         end
         self.Data = data
@@ -769,7 +769,7 @@ function XUiPurchaseBuyTips:SetList()
     self.ListDayData = {}
     local rewards0 = self.Data.RewardGoodsList or {}
 
-    if self.Data.SubDatas then
+    if self.Data.SubDatas and not self.Data.IsSoldOut then
         rewards0 = self:RewardDataFilter(self.Data)
     end
     
@@ -1371,4 +1371,6 @@ function XUiPurchaseBuyTips:RewardDataFilter(data)
     end
     
     return result
-end 
+end
+
+return XUiPurchaseBuyTips

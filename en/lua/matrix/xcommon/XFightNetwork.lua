@@ -33,6 +33,7 @@ function XFightNetwork.IsConnected()
 end
 
 function XFightNetwork.Connect(ipAddress, port, cb, reconnect, disconnectCb)
+    XFightNetwork.ClearDlcHeartbeat()
     CS.XFightNetwork.Connect(ipAddress, port, cb, reconnect, disconnectCb)
 end
 
@@ -45,12 +46,23 @@ local FightHeartbeatRequest = "FightHeartbeatRequest"
 local HeartbeatTimeout = CS.XGame.Config:GetInt("FightHeartbeatTimeout")
 local HeartbeatInterval = CS.XGame.Config:GetInt("FightHeartbeatInterval")
 local HeartbeatTimer = nil
+local HeartbeatGeneration = 0
+
+function XFightNetwork.ClearDlcHeartbeat()
+    if HeartbeatTimer then
+        XScheduleManager.UnSchedule(HeartbeatTimer)
+        HeartbeatTimer = nil
+        HeartbeatGeneration = HeartbeatGeneration + 1
+    end
+end
 
 function XFightNetwork.DoDlcHearbeat()
+    XFightNetwork.ClearDlcHeartbeat()
     if not XFightNetwork.IsConnected() then
         return
     end
-    
+
+    local generation = HeartbeatGeneration
     HeartbeatTimer = XScheduleManager.ScheduleOnce(function()
         if CS.XNetwork.IsShowNetLog then
             XLog.Debug("fight tcp heartbeat time out.")
@@ -64,7 +76,11 @@ function XFightNetwork.DoDlcHearbeat()
         XLog.Debug("fight tcp heartbeat request.")
     end
     XFightNetwork.Call(FightHeartbeatRequest, {}, function(res)
-        XScheduleManager.UnSchedule(HeartbeatTimer)
+        -- 旧请求的回包可能在心跳清理或重启后才到达。
+        if generation ~= HeartbeatGeneration then
+            return
+        end
+        XFightNetwork.ClearDlcHeartbeat()
         if CS.XFightNetwork.IsShowNetLog then
             XLog.Debug("fight tcp heartbeat response.")
         end
@@ -85,6 +101,7 @@ function XFightNetwork.ConnectKcp(ip, port, conv, cb)
 end
 
 function XFightNetwork.Disconnect()
+    XFightNetwork.ClearDlcHeartbeat()
     CS.XFightNetwork.Disconnect()
 end
 

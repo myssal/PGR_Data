@@ -1,15 +1,23 @@
+--v1
 ---@class XLevelScript9012_logic
+local XRelinkLevelAudioPlayer = require("Tools/Audio/XRelinkLevelAudioPlayer")
 local XLevelScript9012 = XDlcScriptManager.RegLevelLogicScript(9012, "XLevelLogicScript9012") -- 注册训练场逻辑脚本。
 
 ---@param proxy XDlcCSharpFuncs
 function XLevelScript9012:Ctor(proxy) -- 构造训练场逻辑脚本并保存代理对象。
     self._proxy = proxy
+    ---@type XRelinkLevelAudioPlayer
+    self._audioPlayer = XRelinkLevelAudioPlayer.New(proxy) --训练场也启用统一CV调度，否则互动语音不生效且热重载会报file never loaded
 end
 
 function XLevelScript9012:Init() -- 初始化白龙Lua开关与其他怪物的Buff开关；1号点为玩家PB1，5号点为训练怪出生点。
     self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff)
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
     self._proxy:RegisterEvent(EWorldEvent.RelinkTrainingSetMonsterSwitch)
+
+    --必须在任何GenerateNpc/ApplyMagic之前初始化，NPC出生Buff会立即触发音频事件
+    self._audioPlayer:Init(1200)
+    self._audioPlayer:DisableLegacyChainCastCv()
 
     self._spawnPoint = {}
     for i = 1, 5 do
@@ -42,6 +50,7 @@ end
 
 ---@param dt number @ delta time
 function XLevelScript9012:Update(dt) -- 维持怪物出生后的AI初始化时序，并等待单名玩家创建完成后初始化出生位置。
+    self._audioPlayer:Update(dt)
     self:TryInitializeMonsterAI(dt)
     self:TryInitializePlayer()
 end
@@ -49,6 +58,7 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript9012:HandleEvent(eventType, eventArgs) -- 记录训练怪Buff开关并打印状态变化方向，切怪时保留；白龙继续通知Lua AI，忽略旧怪销毁和无关NPC的Buff事件。
+    self._audioPlayer:HandleEvent(eventType, eventArgs) --先交给统一CV调度处理战斗/角力/连锁语音事件
     if eventType == EWorldEvent.RelinkTrainingSetMonsterSwitch then
         self:SwitchTrainingMonsters(eventArgs.MonsterId, eventArgs.MonsterCount)
     elseif (eventType == EWorldEvent.NpcAddBuff or eventType == EWorldEvent.NpcRemoveBuff)
@@ -167,6 +177,7 @@ function XLevelScript9012:SetMonsterAIActive(isActivated) -- 白龙沿用Lua事�
 end
 
 function XLevelScript9012:Terminate() -- 训练场脚本卸载时无需执行额外结算或清理。
+    self._audioPlayer:Terminate()
 end
 
 return XLevelScript9012

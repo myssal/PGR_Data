@@ -15,7 +15,7 @@ local DlcRelinkTableKey = {
         Identifier = "ChapterId",
         CacheType = XConfigUtil.CacheType.Normal,
     },
-    DlcRelinkCharacter = {},
+    DlcRelinkCharacter = { CacheType = XConfigUtil.CacheType.Normal },
     DlcRelinkCharacterLevel = {},
     DlcRelinkCharacterMaxLevel = {
         Identifier = "CharacterId",
@@ -110,6 +110,7 @@ function XDlcRelinkModel:ConfigClearPrivate()
     self._LoadingTipsGroupDict = nil
     self._DropGroupConfigDict = nil
     self._RewardGroupConfigDict = nil
+    self._DefaultCharacterConfigs = nil
 end
 
 --region 活动表相关
@@ -233,6 +234,20 @@ end
 --endregion
 
 --region 角色表相关
+
+--- 同一角色的各风格共用默认记录上的外观
+---@return XTableDlcRelinkCharacter
+function XDlcRelinkModel:GetDefaultCharacterConfig(characterId)
+    if not self._DefaultCharacterConfigs then
+        self._DefaultCharacterConfigs = {}
+        for _, config in pairs(self:GetCharacterConfigs()) do
+            if config.IsDefaultTag then
+                self._DefaultCharacterConfigs[config.CharacterId] = config
+            end
+        end
+    end
+    return self._DefaultCharacterConfigs[characterId]
+end
 
 ---@return XTableDlcRelinkCharacter[]
 function XDlcRelinkModel:GetCharacterConfigs()
@@ -790,7 +805,7 @@ function XDlcRelinkModel:GetTrainingLevelId()
 end
 
 function XDlcRelinkModel:GetClientConfigBattleSettleShowTitleMaxCount()
-    return self:GetTonumberClientConfig('BattleSettleShowTitleMaxCount')
+    return self:GetTonumberClientConfig("BattleSettleShowTitleMaxCount", 1)
 end
 --endregion
 

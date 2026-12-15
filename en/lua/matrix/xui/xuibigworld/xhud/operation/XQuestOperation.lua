@@ -256,17 +256,18 @@ function XQuestOperation:CheckQuestTrack(operate, viewData)
     return true, false
 end
 
---- 追踪中直接通过；非追踪任务若配置了首次状态条演出则临时展示
+--- 非追踪任务若配置了首次状态条演出则临时展示；已追踪或正在请求追踪的任务走 QuestTrack 流程，不触发临时展示
 function XQuestOperation:CheckTempShowPass(bTreeClassification, hostId)
-    if self:GetTrackQuestId() == hostId then
-        return true, false
+    if not XTool.IsNumberValid(hostId) then
+        return false, false
     end
-    if XTool.IsNumberValid(hostId) then
-        if bTreeClassification == XMVCA.XBigWorldQuest.BTreeClassification.Quest then
-            local isTempTrack = XMVCA.XBigWorldQuest:IsTempTrack(bTreeClassification, hostId)
-            if XMVCA.XBigWorldQuest:IsFirstStatusBarPlay(hostId) and not isTempTrack then
-                return true, true
-            end
+    if self:GetTrackQuestId() == hostId or XMVCA.XBigWorldQuest:IsPendingTrackQuest(hostId) then
+        return false, false
+    end
+    if bTreeClassification == XMVCA.XBigWorldQuest.BTreeClassification.Quest then
+        local isTempTrack = XMVCA.XBigWorldQuest:IsTempTrack(bTreeClassification, hostId)
+        if XMVCA.XBigWorldQuest:IsFirstStatusBarPlay(hostId) and not isTempTrack then
+            return true, true
         end
     end
     return false, false
@@ -455,7 +456,12 @@ end
 ---@param op XBWQuestOp
 --------------------------
 function XQuestOperation:DoQuestReceive(op)
-    if not op.IsTempShow then
+    local hostId = op.ViewData:GetHostId()
+    -- 入队后(如弹窗或上一任务取消追踪回包期间)该任务可能已被默认追踪或进入追踪请求，跳过临时展示并继续消费队列
+    if not op.IsTempShow
+            or self:GetTrackQuestId() == hostId
+            or XMVCA.XBigWorldQuest:IsPendingTrackQuest(hostId) then
+        self._View:StartAction()
         return
     end
     self:DoObjectiveActive(op)
@@ -570,7 +576,7 @@ function XQuestOperation:DoObjectiveActive(op)
         end
     end
     --只有当前追踪的任务不是需要临时显示的任务才会显示
-    if op.IsTempShow and self:GetTrackQuestId() ~= hostId then
+    if op.IsTempShow and self:GetTrackQuestId() ~= hostId and not XMVCA.XBigWorldQuest:IsPendingTrackQuest(hostId) then
         self._View:InsertTempShow(3000)
     end
     self._View:StartAction()

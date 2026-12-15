@@ -96,19 +96,25 @@ function XUiPanelSignBoard:SetDisplayCharacterId(displayCharacterId)
     self.IdleTab = XMVCA.XFavorability:FitterDailyPlayed(self.IdleTab)
 end
 
--- 这个刷新会调用场景随机涂装
-function XUiPanelSignBoard:RefreshCharModel()
+-- 这个刷新会调用场景随机涂装；fixedFashionId 由看板重建还原路径传入，传入时不走随机涂装
+function XUiPanelSignBoard:RefreshCharModel(fixedFashionId)
     if self.Parent.OnRefreshRoleBefore then
         self.Parent:OnRefreshRoleBefore()
     end
 
     -- 假涂装，当功能开启时仅ui系统的看板使用
-    local ranfomBackgroundCharFashionId = nil
-    if XDataCenter.PhotographManager.GetIsBackgroundRandomFashion() then
-        ranfomBackgroundCharFashionId = XDataCenter.PhotographManager.GetCharRandomBackgroundFashionDic(self.DisplayCharacterId)
+    local fashionId = nil
+    if XTool.IsNumberValid(fixedFashionId) then
+        fashionId = fixedFashionId
+    elseif XDataCenter.PhotographManager.GetIsBackgroundRandomFashion() then
+        fashionId = XDataCenter.PhotographManager.GetCharRandomBackgroundFashionDic(self.DisplayCharacterId)
     end
 
-    self.DisplayState = XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, self.DisplayCharacterId, nil, ranfomBackgroundCharFashionId)
+    self.DisplayState = XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, self.DisplayCharacterId, nil, fashionId)
+    -- MAIN 看板每次真正上屏后记一份角色/涂装，供看板重建（换场景/换壳/预览实例）还原，避免重建时换人换涂装
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XDataCenter.DisplayManager.SetSignBoardDisplayInfo(self.DisplayCharacterId, self.RoleModel.NowFashionId)
+    end
 --[[    local face = self.DisplayState.Model.gameObject:FindTransform("R3WeilaMd010011Face")--ZStest
     self.FaceSkinnedMeshRenderer = face and face:GetComponent("SkinnedMeshRenderer")--ZStest
     local path = CS.XGame.ClientConfig:GetString("WeiLaStoryFace")
@@ -274,7 +280,9 @@ end
 
 function XUiPanelSignBoard:OnFashionActionCountUpdate()
     local roleModel = self.RoleModel
-    roleModel:UpdateFashionAccessoryEffect(roleModel.CurRoleName, roleModel.NowFashionId)
+    if roleModel then
+        roleModel:UpdateFashionAccessoryEffect(roleModel.CurRoleName, roleModel.NowFashionId)
+    end
 end
 
 function XUiPanelSignBoard:RefreshUiShow()
@@ -348,6 +356,9 @@ function XUiPanelSignBoard:OnDisable()
 end
 
 function XUiPanelSignBoard:OnDestroy()
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XEventManager.RemoveEventListener(XEventId.EVENT_FASHION_ACTION_COUNT_UPDATE, self.OnFashionActionCountUpdate, self)
+    end
     XScheduleManagerPro.UnSchedule(self._OnUpdateTimer, self)
     -- 操作按钮显隐的一次性定时器同样要撤：销毁路径（如 XUiMainOther:ReleaseSignBoard）直调 OnDestroy 不经过 OnDisable，
     -- 残留的回调会在 Parent 置 nil 之后触发，崩在 _OnTimerShowEnd 索引 Parent
@@ -388,10 +399,49 @@ function XUiPanelSignBoard:_OnUpdateTimer()
     self:Update()
 end
 
-function XUiPanelSignBoard:_OnTimerShowEnd()
-    self.Parent.SkinNode:PlayAnimation("AnimOprationEnd")
+---停写操作栏起/收 Timeline：PlayAnimation 默认 Hold 持帧续评估，播完每帧覆写曲线终值
+---（本皮肤 Timeline 的 alpha 曲线末帧普遍录"隐藏"态，录反；C# XUiPlayTimelineAnimation 自行推进
+--- Director 逐帧求值，Pause 拦不住、必须 StopAnimation 正规停播）。
+---起收到位或流程中止后停写，已采样姿态保留；下次 PlayAnimation 重播不受影响。
+---StopAnimation 第一参传 true=静默清回调不触发（映射 C# isClearFinishCallBack；传 false 会 Invoke finCb(false)，
+---把收口回调在停播时再点一次）。
+function XUiPanelSignBoard:_StopOperationTimelines()
+    local sn = self.Parent and self.Parent.SkinNode
+    if not sn then
+        return
+    end
+    pcall(function() sn:StopAnimation("AnimOprationBegan", true, false) end)
+    pcall(function() sn:StopAnimation("AnimOprationEnd", true, false) end)
+end
+
+---操作栏退场收口（自然到点/打断共用）：播收尾动画把其曲线驱动的菜单姿态还回去、关操作栏、播完停写起/收对。
+---打断路径只停不播会把一级菜单留在 Began 末帧的收起姿态（实测：打断后一级菜单不展开，手动点开才恢复）。
+---isNatural：仅自然到点发 AOPAfterOperationShowEnd——打断链有自己的收尾，抢跑会跳过它的送回步骤。
+---幂等：OnStop 存在双调用路径（CG 行 Other:ForceStopAnim 直调 + player:Stop 正规链；>10s 动作自然收口后
+---自然 Stop 也会再进 OnStop），已收口则跳过——重播会把收尾动画在玩家眼前再放一遍，且把第一次播放的 finCb 拦腰截断。
+function XUiPanelSignBoard:_TeardownOperationBar(isNatural)
+    if self._OperationBarTornDown then
+        return
+    end
+    self._OperationBarTornDown = true
+    self:StopTimerShow()
+    local sn = self.Parent and self.Parent.SkinNode
+    if sn then
+        sn:PlayAnimation("AnimOprationEnd", handler(self, self._OnOperationEndAnimFinished))
+    end
     self.PanelOpration.gameObject:SetActiveEx(false)
-    self:AOPAfterOperationShowEnd()
+    if isNatural then
+        self:AOPAfterOperationShowEnd()
+    end
+end
+
+---收尾动画播完：停写起/收对（结束 Hold 续评估即覆写源）
+function XUiPanelSignBoard:_OnOperationEndAnimFinished()
+    self:_StopOperationTimelines()
+end
+
+function XUiPanelSignBoard:_OnTimerShowEnd()
+    self:_TeardownOperationBar(true)
 end
 
 function XUiPanelSignBoard:Update()
@@ -680,6 +730,10 @@ end
 
 --播放动作
 function XUiPanelSignBoard:PlayAnima(actionId)
+    -- 看板播放器结束动作时会走 OnStop；这里直接切模型动作，要在新动作开始前停掉旧音效。
+    if self.RoleModel:CheckAnimaCanPlay(actionId) then
+        self.RoleModel:StopCurrentAnimationSfx()
+    end
     self.RoleModel:PlayAnima(actionId, self.FromBegin)
     -- 检测 actionId + fashionId 去读表判断是否生成特效prefab
     self:CheckToLoadPanelCharacterMappingPrefab(actionId)
@@ -687,6 +741,10 @@ function XUiPanelSignBoard:PlayAnima(actionId)
 end
 
 function XUiPanelSignBoard:PlayAnimaCross(actionId)
+    -- 淡入新动作也会绕过看板播放器的 OnStop，旧音效同样需要清理。
+    if self.RoleModel:CheckAnimaCanPlay(actionId) then
+        self.RoleModel:StopCurrentAnimationSfx()
+    end
     self.RoleModel:PlayAnimaCross(actionId, self.FromBegin)
     -- 检测 actionId + fashionId 去读表判断是否生成特效prefab
     self:CheckToLoadPanelCharacterMappingPrefab(actionId)
@@ -717,6 +775,9 @@ end
 --停止
 function XUiPanelSignBoard:Stop(force)
     if self.SignBoardPlayer then
+        if not self.SignBoardPlayer.PlayerData.PlayingElement then
+            self.RoleModel:StopCurrentAnimationSfx()
+        end
         self.SignBoardPlayer:Stop(force)
     end
 end
@@ -738,6 +799,16 @@ end
 
 --停止
 function XUiPanelSignBoard:OnStop(playingElement, force)
+    if self.RoleModel then
+        self.RoleModel:StopAllManagedAudio()
+    end
+    -- 动作停播即走操作栏退场收口：释放 10s 定时器 + 播收尾动画把菜单姿态还回去
+    -- （打断只停不播会让一级菜单留在收起态）；不发 AOP——打断链有自己的收尾，抢跑会跳过它的送回步骤
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        self:_TeardownOperationBar(false)
+    else
+        self:StopTimerShow()
+    end
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         if not self.Parent.GameObject.activeSelf then
             return
@@ -1026,6 +1097,7 @@ function XUiPanelSignBoard:Play(element)
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         -- AnimOprationBegan/End 在皮肤根 Animation 节点下（Parent=RootUi 无 Animation），经 RootUi.SkinNode 播放
         self.Parent.SkinNode:PlayAnimation("AnimOprationBegan")
+        self._OperationBarTornDown = false -- 新一轮操作栏展示，收口幂等标记复位
         self:AOPAfterOperationShowBegin()
         self:StopTimerShow()
         XScheduleManagerPro.ScheduleOnce(self._OnTimerShowEnd, self, CS.XGame.ClientConfig:GetInt("Interactionbuttonshowtime"))
@@ -1069,6 +1141,7 @@ function XUiPanelSignBoard:PlayCross(element)
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         -- AnimOprationBegan/End 在皮肤根 Animation 节点下（Parent=RootUi 无 Animation），经 RootUi.SkinNode 播放
         self.Parent.SkinNode:PlayAnimation("AnimOprationBegan")
+        self._OperationBarTornDown = false -- 新一轮操作栏展示，收口幂等标记复位
         self:AOPAfterOperationShowBegin()
         self:StopTimerShow()
         XScheduleManagerPro.ScheduleOnce(self._OnTimerShowEnd, self, CS.XGame.ClientConfig:GetInt("Interactionbuttonshowtime"))

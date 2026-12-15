@@ -21,7 +21,7 @@ end
 function XUiDrawPanelLbItem:OnBtnClick()
     if self.ItemData.IsComboData then
         -- 与商城组合包一致：第二个参数是充值跳转回调，由 XUiPurchaseBundle 接管购买校验。
-        XLuaUiManager.Open("UiPurchaseBuyTips", self.ItemData, handler(self, self.PurchaseLBCb), self.UpdateCb)
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self.ItemData, handler(self, self.PurchaseLBCb), self.UpdateCb)
     else
         XDataCenter.PurchaseManager.OpenPurchaseBuyUiByClientInfo(self.ItemData, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())
     end 
@@ -221,10 +221,14 @@ function XUiDrawPanelLbItem:RefreshUiShow()
 end
 
 function XUiDrawPanelLbItem:SetData()
+    local isCombo = self.ItemData.IsComboData == true
+    self.ImgIconLb.gameObject:SetActiveEx(not isCombo)
+    self.ImgIconLbBig.gameObject:SetActiveEx(isCombo)
+    local iconImage = isCombo and self.ImgIconLbBig or self.ImgIconLb
     if self.ItemData.Icon then
         local iconPath = XPurchaseConfigs.GetIconPathByIconName(self.ItemData.Icon)
         if iconPath and iconPath.AssetPath then
-            self.ImgIconLb:SetRawImage(iconPath.AssetPath, function() self.ImgIconLb:SetNativeSize() end)
+            iconImage:SetRawImage(iconPath.AssetPath)
         end
     end
     self.TxtName.text = self.ItemData.Name

@@ -67,7 +67,7 @@ end
 
 function XUiActivityRewardListComponent:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_GRID_INIT then
-        grid:InitRootUi(self.Parent)
+        grid:InitRootUi(self._DynamicRootUi or self.Parent)
     elseif event == DYNAMIC_GRID_ATINDEX then
         local reward = self._RewardList[index]
         if reward then
@@ -76,9 +76,30 @@ function XUiActivityRewardListComponent:OnDynamicTableEvent(event, index, grid)
     end
 end
 
+---直接推送奖励列表（动态数据源，不走主表 RewardsPreShow；每次推送覆盖上一份）
+---@param rewardList table {TemplateId, Count, HideCount} 列表，空列表隐藏奖励区
+---@param rootUi XLuaUi|nil 物品详情弹窗所需根界面；不传沿用组件 Parent
+function XUiActivityRewardListComponent:ShowRewardList(rewardList, rootUi)
+    self._DynamicRootUi = rootUi or self.Parent
+    self._RewardList = rewardList or table.empty
+    self._LastRewardsKey = nil
+    -- 动态推送后 Refresh 不再读主表，避免被误隐藏
+    self._IsDynamicSource = true
+
+    if #self._RewardList == 0 then
+        self:Show(false)
+        return
+    end
+
+    self:Show(true)
+    self._DynamicTable:SetDataSource(self._RewardList)
+    self._DynamicTable:ReloadDataASync()
+end
+
 function XUiActivityRewardListComponent:Refresh(activityId)
     self._CurActivityId = activityId
     if not activityId then return end
+    if self._IsDynamicSource then return end
 
     local cfg = XMVCA.XActivityCenter:GetActivityCfgById(activityId)
     if not cfg then

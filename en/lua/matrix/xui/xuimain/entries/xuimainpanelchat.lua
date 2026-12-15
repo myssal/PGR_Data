@@ -8,14 +8,18 @@ local XUiMainPanelChat = XClass(XUiMainPanelBase, "XUiMainPanelChat")
 
 function XUiMainPanelChat:OnStart(rootUi)
     self.RootUi = rootUi
+    local ok, err = xpcall(self.InitChatMsg, debug.traceback, self)
+    if not ok then
+        -- 仅此阶段尚未绑定按钮和创建子节点，可由皮肤节点安全摘除并释放。
+        self._ChatTextInitializationFailed = true
+        self._IsNodeShow = false
+        error(err, 0)
+    end
     self.BtnChat:AddLuaEventListener(self.OnBtnChat, self)
-    self:InitChatMsg()
     self:CheckFilterFunctions()
     -- 待处理邮件/公告条挂在 PanelLeftBottom 下，由本面板（该节点根）承接；PanelNotice 是 UiObject 注册字段
+    -- 构造时 GO 处于激活态会被框架自动 Open，无需手动 Open，以防止重复 Open 触发 _CheckUIActive 报错
     self.PendingNotice = self:CreateChildNodeSafely(XUiMainPendingNotice, self.PanelNotice)
-    if self.PendingNotice then
-        self.PendingNotice:Open()
-    end
 end
 
 -- 公告条内容有无变化（子节点上调）：铃铛动效归皮肤 Anim 系统，本面板的 Parent 即皮肤壳（PanelDefs 建面板时传入）

@@ -452,7 +452,12 @@ XFashionManagerCreator = function()
             local fashionName = XFashionManager.GetFashionName(headFashionId)
             return CsXTextManagerGetText("UiFashionHeadPortraitConditionFashion", fashionName)
         elseif headFashionType == XFashionConfigs.HeadPortraitType.EvolutionDynamic then
-            return CsXTextManagerGetText("UiFashionHeadPortraitCondition3SMax")
+            -- 描述区分低内存设备环境
+            if XHardwareManager.GetIsLowMemoryDevice() then
+                return XUiHelper.ReplaceTextNewLine(CsXTextManagerGetText("UiFashionHeadPortraitCondition3SMaxLowMemory"))
+            else
+                return XUiHelper.ReplaceTextNewLine(CsXTextManagerGetText("UiFashionHeadPortraitCondition3SMax"))
+            end
         end
         return ""
     end
@@ -1117,6 +1122,9 @@ XFashionManagerCreator = function()
                 end
                 return
             end
+
+            local charId = XFashionManager.GetCharacterId(id)
+            XDataCenter.DisplayManager.ClearSignBoardDisplayFashion(charId)
 
             if cb then cb() end
         end)

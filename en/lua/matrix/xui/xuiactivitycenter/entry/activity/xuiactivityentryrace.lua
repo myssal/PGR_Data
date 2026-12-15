@@ -9,6 +9,7 @@ local XUiPanelRaceMatchInfo = require("XUi/XUiRace/Main/XUiPanelRaceMatchInfo")
 ---@field GroupTag UiObject
 ---@field PanelMatchInfo UiObject
 ---@field private _TaskRedPointGo UnityEngine.GameObject|nil 任务按钮红点节点
+---@field private _GotoRedPointGo UnityEngine.GameObject|nil 前往按钮红点节点
 ---@field private _RedPointRegistered boolean|nil 红点是否已注册到活动中心红点树
 local XUiActivityEntryRace = XClass(XUiActivityEntryBase, "XUiActivityEntryRace")
 
@@ -78,14 +79,16 @@ function XUiActivityEntryRace:OnRefreshExtra()
 end
 
 function XUiActivityEntryRace:_SetEvent(flag)
-    local eventId = XMVCA.XRace.EventIds.EVENT_VIEW_CLICK_RACE_COURSE
+    local eventIds = XMVCA.XRace.EventIds
     if flag then
-        self:AddUIEventListener(eventId, self._OnCourseClick, self)
+        self:AddUIEventListener(eventIds.EVENT_VIEW_CLICK_RACE_COURSE, self._OnCourseClick, self)
+        XMVCA.XRace:AddEventListener(eventIds.EVENT_RACE_DATA_CHANGED, self.OnRefreshExtra, self)
         XEventManager.AddEventListener(XEventId.EVENT_TASK_SYNC, self.OnRefreshExtra, self)
         XEventManager.AddEventListener(XEventId.EVENT_FINISH_TASK, self.OnRefreshExtra, self)
         XEventManager.AddEventListener(XEventId.EVENT_FINISH_MULTI, self.OnRefreshExtra, self)
     else
-        self:RemoveUIEventListener(eventId, self._OnCourseClick, self)
+        self:RemoveUIEventListener(eventIds.EVENT_VIEW_CLICK_RACE_COURSE, self._OnCourseClick, self)
+        XMVCA.XRace:RemoveEventListener(eventIds.EVENT_RACE_DATA_CHANGED, self.OnRefreshExtra, self)
         XEventManager.RemoveEventListener(XEventId.EVENT_TASK_SYNC, self.OnRefreshExtra, self)
         XEventManager.RemoveEventListener(XEventId.EVENT_FINISH_TASK, self.OnRefreshExtra, self)
         XEventManager.RemoveEventListener(XEventId.EVENT_FINISH_MULTI, self.OnRefreshExtra, self)
@@ -104,15 +107,29 @@ function XUiActivityEntryRace:_RegisterRedPointGOs()
     if self._RedPointRegistered or not self.Config then
         return
     end
+    local agency = XMVCA.XActivityCenter
+    local activityId = self.Config.Id
+    local hasRegistered = false
+
     local taskComp = self:GetCommonComp("FuncBtnTask")
     local taskBtn = taskComp and taskComp:GetBtn()
-    local reddotObj = taskBtn and taskBtn.ReddotObj
-    if XTool.UObjIsNil(reddotObj) then
-        return
+    local taskReddotObj = taskBtn and taskBtn.ReddotObj
+    if not XTool.UObjIsNil(taskReddotObj)
+        and agency:RegisterRedPointGO(activityId .. ".FuncBtnTask", taskReddotObj) then
+        self._TaskRedPointGo = taskReddotObj
+        hasRegistered = true
     end
-    local registered = XMVCA.XActivityCenter:RegisterRedPointGO(self.Config.Id .. ".FuncBtnTask", reddotObj)
-    if registered then
-        self._TaskRedPointGo = reddotObj
+
+    local gotoComp = self:GetCommonComp("GotoBtn")
+    local gotoBtn = gotoComp and gotoComp:GetBtn()
+    local gotoReddotObj = gotoBtn and gotoBtn.ReddotObj
+    if not XTool.UObjIsNil(gotoReddotObj)
+        and agency:RegisterRedPointGO(activityId .. ".GotoBtn", gotoReddotObj) then
+        self._GotoRedPointGo = gotoReddotObj
+        hasRegistered = true
+    end
+
+    if hasRegistered then
         self._RedPointRegistered = true
     end
 end
@@ -121,8 +138,16 @@ function XUiActivityEntryRace:_UnregisterRedPointGOs()
     if not self._RedPointRegistered or not self.Config then
         return
     end
-    XMVCA.XActivityCenter:UnregisterRedPointGO(self.Config.Id .. ".FuncBtnTask", self._TaskRedPointGo)
-    self._TaskRedPointGo = nil
+    local agency = XMVCA.XActivityCenter
+    local activityId = self.Config.Id
+    if self._TaskRedPointGo then
+        agency:UnregisterRedPointGO(activityId .. ".FuncBtnTask", self._TaskRedPointGo)
+        self._TaskRedPointGo = nil
+    end
+    if self._GotoRedPointGo then
+        agency:UnregisterRedPointGO(activityId .. ".GotoBtn", self._GotoRedPointGo)
+        self._GotoRedPointGo = nil
+    end
     self._RedPointRegistered = nil
 end
 
@@ -135,10 +160,16 @@ function XUiActivityEntryRace:_OnCourseClick()
 end
 
 function XUiActivityEntryRace:_OnTaskClick()
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.Race) then
+        return
+    end
     XLuaUiManager.Open("UiRaceMissionShop", 1)
 end
 
 function XUiActivityEntryRace:_OnShopClick()
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.Race) then
+        return
+    end
     XLuaUiManager.Open("UiRaceMissionShop", 2)
 end
 

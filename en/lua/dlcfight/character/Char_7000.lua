@@ -1,4 +1,4 @@
---v5
+--v22
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Gameplay/Haru2Fight/XHaru2CharBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -7,6 +7,10 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@class XCharSir : XHaru2CharBase
 ---@field _bulletType number
 ---@field _aimShootReloadTime number
+---@field _aimExitPending boolean 开镜标记移除后等待下一逻辑帧完整退镜
+---@field _gunSnipeAimResumePending boolean 枪狙杀正常结束后等待下一逻辑帧重新开镜
+---@field _knifeExecutionScript XSkillExecutionStart|false 当前普通刀处决表现的正式技能实例
+---@field _knifeExecutionCastId integer 当前普通刀处决表现的正式技能批次，0表示未接管
 ---@field _blockEnergyDecsRate number
 ---@field _blockEnergyDecsMax number
 ---@field _blockEnergyDecsMin number
@@ -29,11 +33,15 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _utSkill3EnergySettledCount3 number
 ---@field _gunFlash523 XBuffScript7100523|boolean 枪一闪主Buff实例
 ---@field _gunFlash523BuffUUID number 枪一闪主Buff运行编号
+---@field _aimShotSwayRemain number
+---@field _aimShotSwayDelayRemain number 开枪震屏启动前的剩余时间
+---@field _aimShotSwayActive boolean 本角色启动的开枪震屏需要在退出时清理
 local XCharSir = XDlcScriptManager.RegCharScript(7000, "XChar7000", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local Debug = XLog.Debug
 local NpcCastActionAfter = EWorldEvent.NpcCastActionAfter
+local NpcExitAction = EWorldEvent.NpcExitAction
 local NpcSkillActionKeyframeSendEvent = EWorldEvent.NpcSkillActionKeyframeSendEvent
 local NpcDamage = EWorldEvent.NpcDamage
 local NpcCalcDamageAfter = EWorldEvent.NpcCalcDamageAfter
@@ -66,6 +74,7 @@ local IsDebug = XMain.IsDebug
 local UObjIsNil = XTool.UObjIsNil
 local Find = IsClient and CS.UnityEngine.GameObject.Find or false
 local ForbidSkill = ENpcFlag.ForbidSkill
+local Throw = ENpcFlag.Throw
 local pcall = pcall
 local CustomEnergyGroup1 = ENpcAttrib.CustomEnergyGroup1
 local CustomEnergyGroup2 = ENpcAttrib.CustomEnergyGroup2
@@ -81,6 +90,12 @@ local _aimEnterEuler = { x = 0, y = 0, z = 0 }
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 --释放技能判断用
+local AIM_SHOT_SWAY_HANDLE = 70004001
+local AIM_SHOT_SWAY_CONFIG = 700001
+local AIM_SHOT_SWAY_DELAY = 0.06
+local AIM_SHOT_SWAY_BLEND_IN = 0.02
+local AIM_SHOT_SWAY_HOLD_TIME = 0.035
+local AIM_SHOT_SWAY_BLEND_OUT = 0.12
 
 -- 枚举UT动作
 local UT_MODE = {
@@ -125,12 +140,16 @@ local UT_SKILL_3_TRANSITION_TIME2 = 2.5
 local UT_SKILL_3_TRANSITION_TIME3 = 2.33
 local UT_SKILL_3_ENERGY_INTERVAL = 0.03
 local UT_SKILL_3_ENERGY_TIME_EPSILON = 0.000001
+
+local RedBallCameraBool1 = 0
+local RedBallCameraBool2 = 0
+
 local BULLET_TYPES = {
     700001002, --默认
     700001003, --Ω强化
     700001004, --信标强化
     700001005, --Ω强化冲击
-    700001006, --信标强化冲击
+    700001007, --信标强化冲击
 }
 local BULLET_ITEM_IDS = {
     0,        --默认
@@ -156,6 +175,8 @@ local BLOCK_AFFIX_VALUES = { { 0.10, 100 }, { 0.12, 120 }, { 0.08, 80 } }
 local TELEPORT_TRIGGER_RANGE = 2  -- 超过此距离就瞬移。
 local TELEPORT_TO_ENEMY_RANGE = 2 -- 落点与敌人保持距离，避免重叠。
 
+local _ExecutionTarget
+
 --------------------------------------------------------------------临时变量--------------------------------------------------------------------
 ---@type fun(a: table, b: table): boolean
 local CompareEnemyDistance
@@ -171,32 +192,39 @@ local _targetId1, _targetId2
 ---@type number|nil
 local _utTimeStamp1 = 0        --开始蓄力的时间戳
 ---@type number|nil
-local _utTimeStamp2 = nil      --开始检查是否有UT攻击目标的时间戳
----@type number|nil
 local _getEnergyTimes = 0      --已经充能的次数
 ---@type number|nil
 local _getEnergyTimes2 = 0     --当前需要充能的次数
----@type number|nil
-local _checkUTTargetTimes = 0  --已经检查是否该结束UT的次数
----@type number|nil
-local _checkUTTargetTimes2 = 0 --当前需要检查是否该结束UT的次数
 ---@type boolean|nil, number|nil
 local _isDashHold, _dashHoldTime
 local _isUTHold, _UTHoldTime
 local _enemiesInRange = {}
-local _executionTargets = {}
 local _recoilPosition = { x = 0, y = 0, z = 0 }
 local _yellowLightTarget = 0
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 function XCharSir:Ctor()
+    self._knifeExecutionScript = false
+    self._knifeExecutionCastId = 0
+    self._aimExitPending = false
+    self._gunSnipeAimResumePending = false
     self._gunFlash523 = false
     self._gunFlash523BuffUUID = 0
+    self._aimShotSwayRemain = 0
+    self._aimShotSwayDelayRemain = 0
+    self._aimShotSwayActive = false
 end
 
 ---@param isGainControl boolean
 function XCharSir:ScriptInit(isGainControl)
+    local knifeExecution = self._knifeExecutionScript
+    if knifeExecution then
+        knifeExecution:FinishExecution(false)
+    end
     Base.ScriptInit(self, isGainControl)
+    self:StopAimShotSway()
+    self._aimExitPending = false
+    self._gunSnipeAimResumePending = false
     self:ResetAimRecoil()
     --修改
     if not isGainControl then
@@ -207,9 +235,9 @@ function XCharSir:ScriptInit(isGainControl)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 7000036, 1, 0, 0) --每秒回复红球能量
         self._proxy:ApplyMagic(self._uuid, self._uuid, 7000094, 7, 0, 0) --开局满普通子弹
         self._proxy:ApplyMagic(self._uuid, self._uuid, 7000014, 2, 0, 0) --开局满蓝球
-        -- 7100546caoyang:初始化时给指挥官施加一级击杀回UT能量词缀
-        self._proxy:ApplyMagic(self._uuid, self._uuid, 7100546, 1, 0, 0)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 7000207, 1, 0, 0) --指挥官自带禁用pt功能的buff，解锁pt以后会由系统侧删除这个buff
+        -- 7100546caoyang:初始化时给指挥官施加一级击杀回UT能量词缀
+        --self._proxy:ApplyMagic(self._uuid, self._uuid, 7100546, 1, 0, 0)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 7000218, 1, 0, 0) --免疫通用精确闪避停顿
         if IsDebug then
             Debug("指挥官初始化：施加词缀", self._uuid, "效果", 7100546, "等级", 1)
@@ -224,7 +252,7 @@ function XCharSir:ScriptInit(isGainControl)
     self._utSkill3EnergyMagicId = 0
 
     self._bulletType = 1
-    self._aimShootReloadTime = 0.5
+    self._aimShootReloadTime = 3
     self._blockEnergyDecsRate = 200
     self._blockEnergyDecsMax = 400
     self._blockEnergyDecsMin = 10
@@ -233,7 +261,7 @@ function XCharSir:ScriptInit(isGainControl)
     self._proxy:SetNpcButtonOpEnabled(16, self._uuid, false)
     self._proxy:SetNpcOperationUiState(Haru2Control, 4, self._uuid, 3)
     self._proxy:SetNpcButtonOpEnabled(4, self._uuid, false)
-    self._proxy:ShowMainLineBulletIcon(self._uuid, true)
+    --self._proxy:ShowMainLineBulletIcon(self._uuid, true)
     self._break = false
     self._exactlyDefendPenalty = 1
 end
@@ -370,6 +398,21 @@ function XCharSir:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targe
     if launcherId ~= self._uuid then
         return
     end
+    -- 其他动作接管后，旧枪狙杀的返回请求不能再抢回瞄准。
+    self._gunSnipeAimResumePending = false
+    if skillId == 7000041 and self._proxy:CheckBuffByKind(self._uuid, 7000004) then
+        -- 狙杀期间只关闭瞄准表现，保留开镜标记供正常退出时恢复；不重置技能镜头。
+        self:StopAimShotSway()
+        self:ResetAimRecoil()
+        if self._proxy:GetLocalPlayerNpcId() == self._uuid then
+            self._proxy:DeactivateCommanderShootingCamera()
+            self._proxy:SetMainLineAimState(false)
+        end
+    end
+    if skillId == 7000008 then
+        self._proxy:RemoveBuff(self._uuid, 7000209)  --移除红球连招buff
+    end
+
     if skillId == 7000061 then
         _yellowLightTarget = 0
         self._proxy:RemoveBuff(self._uuid, 7000213)
@@ -444,11 +487,6 @@ function XCharSir:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targe
     if skillId == 7000102 then
         self._proxy:RemoveBuff(self._uuid, 7000051)
     end
-    if skillId == 7000100 or skillId == 7000123 then
-        _checkUTTargetTimes = 0
-        _checkUTTargetTimes2 = 0
-        _utTimeStamp2 = nil
-    end
     if skillId == 7000103 and self._proxy:CheckBuffByKind(self._uuid, 7000018) then
         self._utSkill3EnergyMagicId = 7000015
         self._utSkill3EnergyStartNpcTime1 = self._proxy:GetNpcTime(self._uuid)
@@ -483,6 +521,20 @@ function XCharSir:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targe
     end
 end
 
+---@param skillActionId number
+---@param launcherId number
+---@param targetId number
+---@param targetSceneObjId number
+---@param isAbort boolean
+function XCharSir:OnNpcExitActionEvent(skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    Base.OnNpcExitActionEvent(self, skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    if launcherId ~= self._uuid or skillActionId ~= 7000041 then
+        return
+    end
+    -- 退出回调中不释放动作；枪一闪接招、受击等打断不登记返回。
+    self._gunSnipeAimResumePending = not isAbort and self._proxy:CheckBuffByKind(self._uuid, 7000004)
+end
+
 ---@param launcher number
 ---@param eventName string
 ---@param skillActionId number
@@ -491,7 +543,77 @@ end
 function XCharSir:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillActionId, keyFrameId, skillId)
     Base.OnNpcSkillActionKeyframeSendEvent(self, launcher, eventName, skillActionId, keyFrameId, skillId)
 
+    -- 普通刀变体由正式技能接段，不能借旧事件切回不带Skill归属的原动作。
+    if launcher == self._uuid and self._knifeExecutionScript
+        and (eventName == "Jump" or eventName == "AirAttackFall" or eventName == "AirAttackFall2" or eventName == "AirAttackFall3" or eventName == "BladeLightCreate") then
+        return
+    end
 
+    -- UT 目标检测由帧事件触发，使用本次事件所属动作，不依赖 Update 缓存。
+    if eventName == "UTCheckTarget"  then
+        --local allEnemiesAround = self:GetEnemiesInRange(10, _enemiesInRange)
+        --local nearestEnemy = allEnemiesAround[1] and allEnemiesAround[1].Uuid
+
+        local nearestEnemy = _targetId2   --已经优化为选择锁定的目标释放了
+
+        if IsDebug then
+            Debug("检查目标")
+        end
+        if nearestEnemy == 0 or nearestEnemy == nil then
+            if IsDebug then
+                Debug("无目标")
+            end
+            self._proxy:AbortAction(self._uuid, true)
+            self._proxy:CastAction(self._uuid, 7000106)
+        else
+            if IsDebug then
+                Debug("有目标")
+            end
+            local distance = self._proxy:GetNpcDistance(self._uuid, nearestEnemy, true)
+            local selfX, _, selfZ = self._proxy:GetNpcPositionOptimise(self._uuid)
+            local enemyX, enemyY, enemyZ = self._proxy:GetNpcPositionOptimise(nearestEnemy)
+
+            local dx = selfX - enemyX
+            local dz = selfZ - enemyZ
+            local len = sqrt(dx * dx + dz * dz)
+            if len <= 0 then
+                dx = 0
+                dz = -1
+                len = 1
+            end
+
+            local targetX = enemyX + dx / len * TELEPORT_TO_ENEMY_RANGE
+            local targetZ = enemyZ + dz / len * TELEPORT_TO_ENEMY_RANGE
+
+            if distance <= TELEPORT_TRIGGER_RANGE then
+                if IsDebug then
+                    Debug("不瞬移")
+                end
+                self._proxy:SetNpcFaceToPositionOptimise(self._uuid, enemyX, enemyY, enemyZ)
+            else
+                self._proxy:SetNpcPositionOptimise(self._uuid, targetX, enemyY, targetZ, false)
+                self._proxy:SetNpcFaceToPositionOptimise(self._uuid, enemyX, enemyY, enemyZ)
+                if IsDebug then
+                    Debug("瞬移")
+                end
+            end
+        end
+    end
+    if eventName == "BladeLightCreate" then
+        if self._proxy:CheckNpc(_ExecutionTarget) then
+            local angle = self:GetSignedAngleToTarget(self._uuid, _ExecutionTarget)
+            local relativeRotationY = -angle
+            local _, playerRotationY = self._proxy:GetNpcRotationOptimise(self._uuid)
+            local playerX, playerY, playerZ = self._proxy:GetNpcPositionOptimise(self._uuid)
+            local yaw = math.rad(playerRotationY + relativeRotationY)
+
+            local targetX = playerX + math.sin(yaw) * 20
+            local targetZ = playerZ + math.cos(yaw) * 20
+
+            local success, missileUUID = self._proxy:LaunchMissileFromNpcToPosOptimise(
+                    self._uuid, targetX, playerY, targetZ, 700008802, 700008802, 1)
+        end
+    end
     if eventName == "ResetDash" then
         _dashState = 0
     end
@@ -556,15 +678,12 @@ function XCharSir:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillAc
         end
         self._proxy:AbortAction(self._uuid, true)
         self._proxy:CastAction(self._uuid, 7000040)
-    end
-    if eventName == "AimShoot1" then
-        if IsDebug then
-            Debug("处决结束，返回精准射击")
+        if self._proxy:GetNpcAttribValueOptimise(self._uuid, 51) == 0 then   --如果没有子弹会自动执行装弹
+            self:AimReload()
         end
-        self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastAction(self._uuid, 7000040)
-    end
 
+
+    end
     if eventName == "Defend" then
         if IsDebug then
             Debug("进入格挡")
@@ -574,17 +693,30 @@ function XCharSir:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillAc
         self._proxy:CastAction(self._uuid, 7000064)
     end
 
-    if eventName == "CheckDefend" and self._proxy:IsKeyHold(2) then
-        if IsDebug then
-            Debug("继续防御")
+    if eventName == "CheckDefend" then
+        if self._proxy:IsKeyHold(2) then
+            if IsDebug then
+                Debug("继续防御")
+            end
+            self._proxy:AbortAction(self._uuid, true)
+            self._proxy:CastAction(self._uuid, 7000064) --继续格挡
+        elseif not _currentSkillId == 7000105 then --如果不是在UT3就自动收招
+            self._proxy:AbortAction(self._uuid, true)
+            self._proxy:CastAction(self._uuid, 7000076) --格挡收招
         end
-        self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastAction(self._uuid, 7000064)
     end
 
     if eventName == "CheckSuperDash" and _dashState == 0 and self._proxy:GetNpcAttribValueOptimise(self._uuid, 44) > 0 then
         self._proxy:AbortAction(self._uuid, true)
         self._proxy:CastActionEx(self._uuid, 7000079, 0.1, 0)
+    end
+    if eventName == "Jump"  then
+        self._proxy:AbortAction(self._uuid, true)
+        if self._proxy:CheckNpc(_yellowLightTarget) then
+            self._proxy:CastActionToTarget(self._uuid, 7000135, _yellowLightTarget)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7000045, 1, 0, 0)
+            --self._proxy:LaunchMissile(self._uuid, self._uuid, 700007904, 700007904) --产生踩踏伤害
+        end
     end
     if eventName == "AutoUT" and _UTState == 1 then
         self._proxy:AbortAction(self._uuid, true)
@@ -633,9 +765,12 @@ function XCharSir:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillAc
         if IsDebug then
             Debug("检查UT能量是否够放")
         end
-        if _targetId1 ~= nil and _targetId1 ~= 0 and _targetId2 ~= nil and _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
+        local allEnemiesAround = self:GetEnemiesInRange(10, _enemiesInRange)
+        local nearestEnemy = allEnemiesAround[1] and allEnemiesAround[1].Uuid
+
+        if nearestEnemy ~= nil and self._proxy:CheckNpc(nearestEnemy) then
             self._proxy:AbortAction(self._uuid, true)
-            self._proxy:CastActionToTarget(self._uuid, 7000103, _targetId2)
+            self._proxy:CastActionToTarget(self._uuid, 7000103, nearestEnemy)
         else
         end
     end
@@ -669,7 +804,6 @@ function XCharSir:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physical
     if launcherId ~= self._uuid then
         return
     end
-
 end
 
 ---@param launcherId number
@@ -739,22 +873,30 @@ function XCharSir:OnMissileHitEvent(missileUUID, targetNpcUUID, launcherNpcUUID)
         end
     end
     if targetNpcUUID ~= self._uuid then --如果受击者不是自己
-        if missileId == 700007901 then  --如果被长闪后期的范围子弹判定到
+        if missileId == 700007905 then  --如果被黄闪后期的范围子弹判定到
             if _currentSkillId == 7000124 and not self._proxy:CheckBuffByKind(self._uuid, 7000217) then
                 return
             end
-            if _targetId1 ~= nil and _targetId1 ~= 0 and _targetId2 ~= nil and _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
+            if _targetId2 == _yellowLightTarget and self._proxy:CheckNpc(_targetId2) then
                 if self._proxy:CheckBuffByKind(self._uuid, 7000213) then --如果应对了黄光
                     self._proxy:AbortAction(self._uuid, true)
-
-                    self._proxy:Jump(self._uuid, false)                                     --跳起，带伤害和眩晕
-                    self._proxy:ApplyMagic(self._uuid, self._uuid, 7000045, 1, 0, 0)
-                    self._proxy:LaunchMissile(self._uuid, self._uuid, 700007904, 700007904) --产生踩踏伤害
+                    self._proxy:CastActionToTarget(self._uuid, 7000134, _targetId2)
+                    --self._proxy:Jump(self._uuid, false)                                     --跳起，带伤害和眩晕
+                    --self._proxy:ApplyMagic(self._uuid, self._uuid, 7000045, 1, 0, 0)
+                    --self._proxy:LaunchMissile(self._uuid, self._uuid, 700007904, 700007904) --产生踩踏伤害
                     self._proxy:RemoveBuff(self._uuid, 7000213)
                     if IsDebug then
                         Debug("闪：黄光跳")
                     end
-                elseif self._proxy:CheckBuffByKind(self._uuid, 7000052) then --如果应对了非黄光
+                end
+            end
+        end
+        if missileId == 700007901 then  --如果被普通长闪后期的范围子弹判定到
+            if _currentSkillId == 7000124 and not self._proxy:CheckBuffByKind(self._uuid, 7000217) then
+                return
+            end
+            if _targetId1 ~= nil and _targetId1 ~= 0 and _targetId2 ~= nil and _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
+                if self._proxy:CheckBuffByKind(self._uuid, 7000052) then --如果应对了非黄光
                     self._proxy:AbortAction(self._uuid, true)
                     self._proxy:CastActionToTarget(self._uuid, 7000118, _targetId2)
                     if IsDebug then
@@ -762,7 +904,8 @@ function XCharSir:OnMissileHitEvent(missileUUID, targetNpcUUID, launcherNpcUUID)
                     end
                 else
                     self._proxy:AbortAction(self._uuid, true)
-                    self._proxy:Jump(self._uuid, false) --跳起，无伤害和眩晕
+                    --self._proxy:Jump(self._uuid, false) --跳起，无伤害和眩晕
+                    self._proxy:CastActionToTarget(self._uuid, 7000137, _targetId2)
                     self._proxy:ApplyMagic(self._uuid, self._uuid, 7000045, 1, 0, 0)
                     if IsDebug then
                         Debug("闪：普通跳")
@@ -770,7 +913,9 @@ function XCharSir:OnMissileHitEvent(missileUUID, targetNpcUUID, launcherNpcUUID)
                 end
             end
         end
-
+        if missileId == 700008801 or missileId == 700008901 or missileId == 700011901 or missileId == 700012001 then
+            _ExecutionTarget = targetNpcUUID
+        end
         if missileId == 700007904 and targetNpcUUID == _yellowLightTarget then           --如果被跳跃踩踏子弹判定到，且是黄光来源
             self._proxy:ApplyMagic(self._uuid, targetNpcUUID, 7100539)                   --将其眩晕
         end
@@ -806,7 +951,7 @@ function XCharSir:AfterDamageCalc(eventArgs)
             self._proxy:SetAfterDamageMagicContext(eventArgs.ContextId, 0, 0, 0)
             self._proxy:AbortAction(self._uuid, true)
             local damageAngle = self:GetSignedAngleToTarget(self._uuid, eventArgs.Launcher)
-            self:ExactlyDefend(damageAngle)
+            self:ExactlyDefend(damageAngle, eventArgs.Launcher)
             --画面表现
             if not self._proxy:CheckBuffByKind(self._uuid, 7000219) then
                 self._proxy:ApplyMagic(self._uuid, self._uuid, 7100447, 1, 0, 0)
@@ -883,12 +1028,12 @@ function XCharSir:AfterDamageCalc(eventArgs)
                 local damageAngle = self:GetSignedAngleToTarget(self._uuid, eventArgs.Launcher)
 
                 if damageAngle > 0 and damageAngle >= 180 then
-                    self._proxy:CastActionToTargetEx(self._uuid, 7000086, eventArgs.Launcher, 0.3, 0)
+                    self._proxy:CastActionToTargetEx(self._uuid, 7000087, eventArgs.Launcher, 0.2, 0)
                     if IsDebug then
                         Debug("崩防1")
                     end
                 else
-                    self._proxy:CastActionToTargetEx(self._uuid, 7000087, eventArgs.Launcher, 0.3, 0)
+                    self._proxy:CastActionToTargetEx(self._uuid, 7000086, eventArgs.Launcher, 0.1, 0)
                     if IsDebug then
                         Debug("崩防2")
                     end
@@ -907,6 +1052,22 @@ function XCharSir:AfterDamageCalc(eventArgs)
                         Debug("格挡成功2")
                     end
                 end
+                local rotation = self._proxy:GetNpcRotation(self._uuid)
+                local yaw = math.rad(rotation.y)
+                local _moveVector = { x = 0, y = 0, z = 0 }
+                _moveVector.x = -math.sin(yaw)
+                _moveVector.y = 0
+                _moveVector.z = -math.cos(yaw)
+                local distance = 1 --最大后退1米
+                -- 根据档次缩减
+                if energy44BuffLevel >= 0 and energy44BuffLevel <= self._blockEnergyDecsMax * 0.33 then
+                    distance = 0.33
+                elseif energy44BuffLevel > 0.33 and energy44BuffLevel <= self._blockEnergyDecsMax * 0.66 then
+                    distance = 0.66
+                end
+                _moveVector.x = _moveVector.x * distance
+                _moveVector.z = _moveVector.z * distance
+                self._proxy:MoveNpc(self._uuid, _moveVector) --根据计算结果后退
             end
         else
             self._proxy:RemoveBuff(self._uuid, 7000203) --移除惩罚buff
@@ -915,7 +1076,7 @@ function XCharSir:AfterDamageCalc(eventArgs)
 
 
 
-    if (7100101 <= eventArgs.Id and eventArgs.Id <= 7100106) or eventArgs.Id == 7100122 or eventArgs.Id == 7100121 then
+    if (7100101 <= eventArgs.Id and eventArgs.Id <= 7100106) or eventArgs.Id == 7100122 or eventArgs.Id == 7100121 or eventArgs.Id == 7100123 then
         if not self._proxy:CheckBuffByKind(self._uuid, 7000034) then         -- 未在冷却时，普攻可以回复红球能量
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000035, 1, 0, 0) --回复5能量
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000034, 1, 0, 0) --冷却
@@ -925,9 +1086,9 @@ function XCharSir:AfterDamageCalc(eventArgs)
         if IsDebug then
             Debug("红球命中2")
         end
-        if self._proxy:GetNpcInBrokenState(eventArgs.Target) then                    -- 如果目标破韧
-            self._proxy:ApplyMagic(self._uuid, eventArgs.Target, 7000029, 1, 0, 0)   --添加可处决buff
-            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100203, 1, 0, 0) --给玩家添加处决buff
+        if self._proxy:GetNpcInBrokenState(eventArgs.Target) then                  -- 如果目标破韧
+            self._proxy:ApplyMagic(self._uuid, eventArgs.Target, 7000029, 1, 0, 0) --添加可处决buff
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100203, 1, 0, 0)       --给玩家添加处决buff
             if IsDebug then
                 Debug("红球处决buff")
             end
@@ -977,7 +1138,8 @@ function XCharSir:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, b
     if buffId == 7000054 and npcUUID == _targetId2 then --长闪范围判定成功
         self._proxy:AbortAction(self._uuid, true)
 
-        self._proxy:Jump(self._uuid, false)
+        --self._proxy:Jump(self._uuid, false)
+        self._proxy:CastActionToTarget(self._uuid, 7000137, _targetId2)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 7000045, 1, 0, 0)
     end
 
@@ -1018,16 +1180,10 @@ function XCharSir:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, b
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000095, 4, 0, 0) --回复PT
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000099, 1, 0, 0) --回复10红球能量
 
-            _yellowLightTarget = casterNpcUUID  -- 保存黄光来源
+            _yellowLightTarget = casterNpcUUID                               -- 保存黄光来源
         end
     end
 
-    -- UT1段动作中重置UTTimeStamp2
-    if buffId == 7000023 then
-        if _currentSkillId == 7000103 then
-            _utTimeStamp2 = self._proxy:GetNpcTime(self._uuid)
-        end
-    end
     if buffId == 7000070 then --UT药水小
         if not (UT_MODE[_currentSkillId] and _isInSkill) then
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000022, 2, 0, 0)
@@ -1070,6 +1226,22 @@ function XCharSir:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, b
     end
 end
 
+---@param outNpcUUID number
+---@param inNpcUUID number
+---@param keyId number
+---@param switchContext table|nil
+function XCharSir:OnSwitchChar(outNpcUUID, inNpcUUID, keyId, switchContext)
+    Base.OnSwitchChar(self, outNpcUUID, inNpcUUID, keyId, switchContext)
+    if outNpcUUID == self._uuid then
+        -- 换人完成时当前角色已更新，用切入角色确认本次是否为本地换人。
+        local isLocalSwitchOut = inNpcUUID == self._proxy:GetLocalPlayerNpcId()
+        if IsDebug then
+            Debug("指挥官换人退出精准射击", outNpcUUID, inNpcUUID)
+        end
+        self:ExitAimShootingMode(isLocalSwitchOut)
+    end
+end
+
 ---@param casterNpcUUID number
 ---@param npcUUID number
 ---@param buffId number
@@ -1079,6 +1251,17 @@ function XCharSir:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds
     Base.OnNpcRemoveBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     if npcUUID ~= self._uuid then
         return
+    end
+    if buffId == 7000004 then
+        self._gunSnipeAimResumePending = false
+        self:ResetAimRecoil()
+        self._proxy:RemoveBuff(self._uuid, 8025285)
+        local hasNpc, npc = self._proxy.Level:TryGetActor(self._uuid)
+        if hasNpc then
+            npc.TimeComponent:RemoveScale(CS.StatusSyncFight.ETimeScaleChangeReason.FrameHitch, true)
+        end
+        -- 移除 Buff 的回调只登记退出，下一逻辑帧再处理镜头、UI 和动作。
+        self._aimExitPending = true
     end
     --UT补扣能量
     if buffId == 7000018 then
@@ -1156,6 +1339,7 @@ function XCharSir:OnPowerTimeStateChanged(playerUUID, prevState, nextState)
         self._proxy:RemoveBuff(self._uuid, 7000092)  --移除PT标记
         self._proxy:RemoveBuff(self._uuid, 7000096)  --移除PT增伤
         self._proxy:RemoveBuff(self._uuid, 7000215)  --移除PT击破
+        self._proxy:RemoveBuff(self._uuid, 7100214)  --移除PT特效
     end
 end
 
@@ -1163,6 +1347,33 @@ end
 ---@param dt number
 function XCharSir:Update(dt)
     Base.Update(self, dt)
+    local knifeExecution = self._knifeExecutionScript
+    if knifeExecution then
+        knifeExecution:UpdateExecution(dt)
+    end
+    if self._aimShotSwayRemain > 0 and dt > 0 then
+        self._aimShotSwayRemain = self._aimShotSwayRemain - dt
+        if self._aimShotSwayRemain <= 0 then
+            self._aimShotSwayRemain = 0
+            self._proxy:StopCameraViewSway(AIM_SHOT_SWAY_HANDLE, AIM_SHOT_SWAY_BLEND_OUT)
+        end
+    end
+    if dt > 0 then
+        self:UpdateAimExitRequest()
+        self:UpdateGunSnipeAimResume()
+        if self._aimShotSwayDelayRemain > 0 then
+            self._aimShotSwayDelayRemain = self._aimShotSwayDelayRemain - dt
+            if self._aimShotSwayDelayRemain <= 0 then
+                self._aimShotSwayDelayRemain = 0
+                if self._proxy:PlayCameraViewSway(AIM_SHOT_SWAY_HANDLE, AIM_SHOT_SWAY_CONFIG, AIM_SHOT_SWAY_BLEND_IN, false) then
+                    self._aimShotSwayActive = true
+                    self._aimShotSwayRemain = AIM_SHOT_SWAY_HOLD_TIME
+                else
+                    Error("指挥官开枪震屏启动失败，CameraViewSway配置ID:700001")
+                end
+            end
+        end
+    end
     _isInSkill, _currentSkillId = self._proxy:TryGetCurrentAction(self._uuid)
     _isInSkill = self._proxy:TryGetNpcCurrentActionElapsedTime(self._uuid)
     _targetId1, _targetId2 = self._proxy:GetLockTarget()
@@ -1174,16 +1385,98 @@ function XCharSir:Update(dt)
     _isDashHold, _dashHoldTime = self._proxy:IsKeyHold(2)
     _isUTHold, _UTHoldTime = self._proxy:IsKeyHold(1)
     local currentNpcTime = self._proxy:GetNpcTime(self._uuid)
-    if not _isInSkill or not (_currentSkillId == 7000081 or _currentSkillId == 7000082 or _currentSkillId == 7000094) then
+    local UT_NOW = self._proxy:GetNpcAttribValueOptimise(self._uuid, 48)
+    if ( _currentSkillId == 7000100 or _currentSkillId == 7000101) and self._proxy:CheckBuffByKind(self._uuid, 7000021) then
+        if UT_NOW >= 300000 and UT_NOW < 600000 and not self._proxy:CheckBuffByKind(self._uuid, 7100701) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100701, 0, 0, 0)   --闪光
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100739, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100740, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100741, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100742, 0, 0, 0)
+        elseif UT_NOW >= 600000 and UT_NOW < 900000 and not self._proxy:CheckBuffByKind(self._uuid, 7100210) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100210, 0, 0, 0)   --闪光
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100743, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100744, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100745, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100746, 0, 0, 0)
+        elseif UT_NOW == 900000 and not self._proxy:CheckBuffByKind(self._uuid, 7100211) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100211, 0, 0, 0)   --闪光
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100747, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100748, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100749, 0, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100750, 0, 0, 0)
+        end
+    elseif self._proxy:CheckBuffByKind(self._uuid, 7100701) then
+        self._proxy:RemoveBuff(self._uuid, 7100701)
+        self._proxy:RemoveBuff(self._uuid, 7100739) --镜头
+    end
+
+    local selfX, selfY, selfZ = self._proxy:GetNpcPositionOptimise(self._uuid) --自己的空间坐标
+    local _, targetY
+    if self._proxy:CheckNpc(_targetId2) then
+       _, targetY = self._proxy:GetNpcPositionOptimise(_targetId2) --敌人的空间坐标
+    end
+    local _success, selfHeight = self._proxy:GetGroundDistOptimise(selfX, selfY, selfZ, 100) -- 自己的离地高度
+
+    if not self._knifeExecutionScript and (not _isInSkill
+        or not (_currentSkillId == 7000081 or _currentSkillId == 7000082 or _currentSkillId == 7000107 or _currentSkillId == 7000108 or _currentSkillId == 7000109
+            or _currentSkillId == 7000110 or _currentSkillId == 7000083 or _currentSkillId == 7000084 or _currentSkillId == 7000113 or _currentSkillId == 7000114)) then
+        if self._proxy:CheckBuffByKind(self._uuid, 7100700) then
+            self._proxy:RemoveBuff(self._uuid, 7100700) --移除空中武器拖尾
+        end
+    end
+    if self._proxy:CheckBuffByKind(self._uuid, 7000209) then
+
+        self._proxy:SetSkillGroup(self._uuid, 14, 700024)
+    elseif self._proxy:CheckBuffByKind(self._uuid, 7000208) then
+        self._proxy:SetSkillGroup(self._uuid, 14, 700022)
+    else
+        self._proxy:SetSkillGroup(self._uuid, 14, 700002)
+    end
+
+    if not self._knifeExecutionScript and _isInSkill and (_currentSkillId == 7000081 or _currentSkillId == 7000082 or _currentSkillId == 7000107 or _currentSkillId == 7000109) then --如果处于红球与压制斩
+        if self._proxy:CheckNpc(_targetId2) and selfY - targetY >= 1 and RedBallCameraBool1 == 0 then -- 高于敌人1米，且没加过1类镜头
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100705, 1)  --各种镜头buff
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100706, 1)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100707, 1)
+            RedBallCameraBool1 = 1  --锁
+        elseif self._proxy:CheckNpc(_targetId2) and selfY - targetY < 1 and RedBallCameraBool1 == 1 then --未高于敌人1米，且加过1类镜头
+            self._proxy:RemoveBuff(self._uuid, 7100705) --移除1类镜头buff
+            self._proxy:RemoveBuff(self._uuid, 7100706)
+            self._proxy:RemoveBuff(self._uuid, 7100707)
+        end
+    end
+    if not self._knifeExecutionScript and _isInSkill and (_currentSkillId == 7000081 or _currentSkillId == 7000082 or _currentSkillId == 7000107 or _currentSkillId == 7000109)
+        and RedBallCameraBool2 == 0 then --如果处于红球与压制斩，且没加过2类镜头
+        if _success and selfHeight <= 1 and self._proxy:CheckNpc(_targetId2) then --自己小于1米
+            self._proxy:RemoveBuff(self._uuid, 7100705) --移除1类镜头buff
+            self._proxy:RemoveBuff(self._uuid, 7100706)
+            self._proxy:RemoveBuff(self._uuid, 7100707)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100708, 1)  --各种镜头buff
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100709, 1)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, 7100710, 1)
+            RedBallCameraBool1 = 1  --锁
+            RedBallCameraBool2 = 1  --锁
+        end
+    end
+    if not self._knifeExecutionScript and (not _isInSkill or not (_currentSkillId == 7000081 or _currentSkillId == 7000082 or _currentSkillId == 7000107 or _currentSkillId == 7000109)) then --如果不在红球与压制斩
+        RedBallCameraBool1 = 0  --解锁
+        RedBallCameraBool2 = 0  --解锁
+    end
+
+
+
+    if not (self._knifeExecutionScript and self:IsKnifeExecutionPresentationAirAction(_currentSkillId))
+        and (not _isInSkill or not (_currentSkillId == 7000081 or _currentSkillId == 7000082 or _currentSkillId == 7000094)) then
         self._proxy:SetNpcGravity(self._uuid, -50, -15)
     end
 
-    if self._proxy:CheckNpcOnAir(self._uuid) then
+    if not self._knifeExecutionScript and self._proxy:CheckNpcOnAir(self._uuid) then
         if not self._proxy:CheckBuffByKind(self._uuid, 7000027) then
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000027, 1, 0, 0)
             self._proxy:SetSkillGroup(self._uuid, 1, 700005)
         end
-    else
+    elseif not self._knifeExecutionScript then
         if self._proxy:CheckBuffByKind(self._uuid, 7000027) then
             self._proxy:RemoveBuff(self._uuid, 7000027)
             self._proxy:RemoveBuff(self._uuid, 7000045)
@@ -1191,19 +1484,26 @@ function XCharSir:Update(dt)
         end
     end
 
-    if _currentSkillId == 7000107 and not self._proxy:CheckNpcOnAir(self._uuid) then
+    if not self._knifeExecutionScript and _currentSkillId == 7000107 and not self._proxy:CheckNpcOnAir(self._uuid) then
         self._proxy:AbortAction(self._uuid, true)
         self._proxy:CastActionEx(self._uuid, 7000108, 0.03, 0)
+        self._proxy:RemoveBuff(self._uuid, 7100705)
+        self._proxy:RemoveBuff(self._uuid, 7100706)
+        self._proxy:RemoveBuff(self._uuid, 7100707)
         if IsDebug then
             Debug("压制斩落地")
         end
     end
 
-    if _currentSkillId == 7000109 and not self._proxy:CheckNpcOnAir(self._uuid) then
+    if not self._knifeExecutionScript and _currentSkillId == 7000109 and not self._proxy:CheckNpcOnAir(self._uuid) then
         self._proxy:AbortAction(self._uuid, true)
         self._proxy:CastActionEx(self._uuid, 7000110, 0.03, 0)
+        self._proxy:RemoveBuff(self._uuid, 7100705)
+        self._proxy:RemoveBuff(self._uuid, 7100706)
+        self._proxy:RemoveBuff(self._uuid, 7100707)
     end
-    if _currentSkillId == 7000113 and not self._proxy:CheckNpcOnAir(self._uuid) then
+
+    if not self._knifeExecutionScript and _currentSkillId == 7000113 and not self._proxy:CheckNpcOnAir(self._uuid) then
         if IsDebug then
             Debug("空中普攻落地")
         end
@@ -1293,63 +1593,6 @@ function XCharSir:Update(dt)
         self._proxy:RemoveBuff(self._uuid, 7000032)
     end
 
-    --附近无目标就中断UT，有目标就瞬移到目标身边继续UT
-    if _currentSkillId == 7000103 or _currentSkillId == 7000104 or _currentSkillId == 7000105 then
-        -- 仅在 7000103 成功启动回调建立过本次会话后结算，禁止拿上一次动作遗留的时间戳补扣。
-        if _utTimeStamp2 ~= nil and self._proxy:GetNpcTime(self._uuid) - _utTimeStamp2 >= 0 then
-            _checkUTTargetTimes = floor((self._proxy:GetNpcTime(self._uuid) - _utTimeStamp2) / 0.5)
-            if _checkUTTargetTimes > _checkUTTargetTimes2 then
-                if self._proxy:CheckBuffByKind(self._uuid, 7000023) then
-                    --无目标中断技能
-                    if IsDebug then
-                        Debug("检查目标")
-                    end
-                    if nearestEnemy == 0 or nearestEnemy == nil then
-                        if IsDebug then
-                            Debug("无目标")
-                        end
-                        self._proxy:AbortAction(self._uuid, true)
-                        self._proxy:CastAction(self._uuid, 7000106)
-                    else
-                        --有目标瞬移
-                        if IsDebug then
-                            Debug("有目标")
-                        end
-                        local distance = self._proxy:GetNpcDistance(self._uuid, nearestEnemy, true)
-                        local selfX, _, selfZ = self._proxy:GetNpcPositionOptimise(self._uuid)
-                        local enemyX, enemyY, enemyZ = self._proxy:GetNpcPositionOptimise(nearestEnemy)
-
-                        local dx = selfX - enemyX
-                        local dz = selfZ - enemyZ
-                        local len = sqrt(dx * dx + dz * dz)
-                        if len <= 0 then
-                            dx = 0
-                            dz = -1
-                            len = 1
-                        end
-
-                        local targetX = enemyX + dx / len * TELEPORT_TO_ENEMY_RANGE
-                        local targetZ = enemyZ + dz / len * TELEPORT_TO_ENEMY_RANGE
-
-                        if distance <= TELEPORT_TRIGGER_RANGE then
-                            if IsDebug then
-                                Debug("不瞬移")
-                            end
-                            self._proxy:SetNpcFaceToPositionOptimise(self._uuid, enemyX, enemyY, enemyZ)
-                        else
-                            self._proxy:SetNpcPositionOptimise(self._uuid, targetX, enemyY, targetZ, false)
-                            self._proxy:SetNpcFaceToPositionOptimise(self._uuid, enemyX, enemyY, enemyZ)
-                            if IsDebug then
-                                Debug("瞬移")
-                            end
-                        end
-                    end
-                    _checkUTTargetTimes2 = _checkUTTargetTimes
-                end
-            end
-        end
-    end
-
     --if _currentSkillId == 7000101 or _currentSkillId == 7000104 or _currentSkillId == 7000105 then
 
     if _currentSkillId == 7000101 or _currentSkillId == 7000100 or _currentSkillId == 7000123 then
@@ -1359,8 +1602,8 @@ function XCharSir:Update(dt)
         _getEnergyTimes2 = floor((currentUTTime + 0.000001) / 0.03) --计算目前应该加几次能量；容忍 1.74/0.03 的浮点误差。
     end
 
-    if _currentSkillId ~= 7000103 and _getEnergyTimes2 - _getEnergyTimes >= 1 then                                                           --如果和已经加的次数存在差值
-        for i = 1, (_getEnergyTimes2 - _getEnergyTimes) do                                                                                   --补足差值部分
+    if _currentSkillId ~= 7000103 and _getEnergyTimes2 - _getEnergyTimes >= 1 then                               --如果和已经加的次数存在差值
+        for i = 1, (_getEnergyTimes2 - _getEnergyTimes) do                                                       --补足差值部分
             if self._proxy:CheckBuffByKind(self._uuid, 7000021) then
                 if nearestEnemy ~= nil and self._proxy:GetNpcDistance(self._uuid, nearestEnemy, true) <= 10 then --附近有目标
                     self._proxy:ApplyMagic(self._uuid, self._uuid, 7000022, 1, 0, 0)
@@ -1434,13 +1677,13 @@ function XCharSir:Update(dt)
             self._proxy:AbortAction(self._uuid, true)
 
             if self._proxy:GetNpcAttribValueOptimise(self._uuid, 48) >= 300000 then
-                if _targetId1 ~= nil and _targetId1 ~= 0 and _targetId2 ~= nil and _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
+                if _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
                     self._proxy:CastActionToTarget(self._uuid, 7000102, _targetId2)
                 else
                     self._proxy:CastAction(self._uuid, 7000102)
                 end
             else
-                if _targetId1 ~= nil and _targetId1 ~= 0 and _targetId2 ~= nil and _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
+                if _targetId2 ~= 0 and self._proxy:CheckNpc(_targetId2) then
                     self._proxy:CastActionToTarget(self._uuid, 7000116, _targetId2)
                 else
                     self._proxy:CastAction(self._uuid, 7000116)
@@ -1487,25 +1730,16 @@ function XCharSir:Update(dt)
         self._proxy:RemoveBuff(self._uuid, 7000024)
     end
 
-    --离开精准射击状态移除精准射击buff和镜头
-    if (not (AIM_SHOOT_MODE[_currentSkillId] or _currentSkillId == 7000039) or self._isInCombat == false)
+    -- 枪狙杀保留开镜标记，但不进入瞄准射击的按键分支；其他动作仍完整退镜。
+    if (not (AIM_SHOOT_MODE[_currentSkillId] or _currentSkillId == 7000039 or _currentSkillId == 7000041 or self._gunSnipeAimResumePending) or self._isInCombat == false)
         and self._proxy:CheckBuffByKind(self._uuid, 7000004) then
-        self:ResetAimRecoil()
-        self._proxy:RemoveBuff(self._uuid, 7000004)
-        self._proxy:DeactivateCommanderShootingCamera()
-        self._proxy:ResetCameraOptimise(true, 0, true, 0)
-        self._proxy:RemoveBuff(self._uuid, 7009471)
-        self._proxy:RemoveBuff(self._uuid, 7000900)
-        self._proxy:RemoveBuff(self._uuid, 7000005)
-        self._proxy:RemoveBuff(self._uuid, 7000025)
-        self._proxy:SetMainLineAimState(false)
-        self._proxy:SetSkillGroup(self._uuid, 15, 700003) --还原蓝球为普通蓝球
+        self:ExitAimShootingMode()
         if IsDebug then
             Debug("UI关闭2")
         end
     end
 
-    if not (DEFEND_MODE[_currentSkillId] or DEFEND_MODE_2[_currentSkillId] or _currentSkillId == 7000063 or UT_MODE[_currentSkillId]) and self._proxy:CheckBuffByKind(self._uuid, 7000007) then
+    if not (DEFEND_MODE[_currentSkillId] or DEFEND_MODE_2[_currentSkillId] or _currentSkillId == 7000063 or _currentSkillId == 7000042 or UT_MODE[_currentSkillId]) and self._proxy:CheckBuffByKind(self._uuid, 7000007) then
         if IsDebug then
             Debug("移除防御buff")
         end
@@ -1536,15 +1770,23 @@ function XCharSir:Update(dt)
         end
     end
     --精准射击间隔过了以后点击蓝球再次精准射击（需要处于举枪移动中）
-    if AIM_SHOOT_MODE[_currentSkillId] and not self._proxy:CheckBuffByKind(self._uuid, 7000005) and not self._proxy:CheckBuffByKind(self._uuid, 7000025) and (self._proxy:IsKeyDown(15) or self._proxy:IsKeyDown(1)) then
+    if AIM_SHOOT_MODE[_currentSkillId] and not self._proxy:CheckBuffByKind(self._uuid, 7000005) and not self._proxy:CheckBuffByKind(self._uuid, 7000025)
+        and (self._proxy:IsKeyDown(15) or self._proxy:IsKeyDown(1)) and self._proxy:CheckBuffByKind(self._uuid, 7000004) then
         local executionTarget = self:GetExecutionTargetId(20)
-
-        if executionTarget ~= nil then                                        --能处决优先处决
-            self._proxy:CastActionToTarget(self._uuid, 7000041, executionTarget)
-        elseif self._proxy:GetNpcAttribValueOptimise(self._uuid, 51) > 0 then --否则如果有子弹就射击
-            self:AimShootOnce()
-        else
-            self:AimReload() --否则装弹
+        local executionStarted = false
+        if executionTarget ~= nil then
+            executionStarted = self._proxy:CastActionToTarget(self._uuid, 7000041, executionTarget)
+            if not executionStarted then
+                Error("指挥官枪狙杀启动失败，回退普通射击或装填，角色", self._uuid, "目标", executionTarget, "动作", 7000041)
+            end
+        end
+        -- 没有有效狙杀目标或启动失败时，同次按键仍走原来的射击/装填流程。
+        if not executionStarted then
+            if self._proxy:GetNpcAttribValueOptimise(self._uuid, 51) > 0 then
+                self:AimShootOnce()
+            else
+                self:AimReload()
+            end
         end
     end
     --格挡动作中松手结束格挡
@@ -1576,7 +1818,84 @@ function XCharSir:HandleEvent(eventType, eventArgs)
     end
 end
 
+---@desc 失去控制权时完成待处理的退镜清理并保留基类调用。
+function XCharSir:CancelControl()
+    local knifeExecution = self._knifeExecutionScript
+    if knifeExecution then
+        knifeExecution:FinishExecution(false)
+    end
+    self:StopAimShotSway()
+    self:UpdateAimExitRequest()
+    self._aimExitPending = false
+    self._gunSnipeAimResumePending = false
+    Base.CancelControl(self)
+end
+
+---@desc 回收时清除待处理的退镜请求并保留基类清理。
+function XCharSir:Terminate()
+    local knifeExecution = self._knifeExecutionScript
+    if knifeExecution then
+        knifeExecution:FinishExecution(false)
+    end
+    self:StopAimShotSway()
+    self._aimExitPending = false
+    self._gunSnipeAimResumePending = false
+    Base.Terminate(self)
+end
+
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---@param skillScript XSkillExecutionStart
+---@param skillCastId integer
+function XCharSir:StartKnifeExecutionPresentation(skillScript, skillCastId)
+    local previous = self._knifeExecutionScript
+    if previous == skillScript and self._knifeExecutionCastId == skillCastId then
+        return
+    end
+    if previous then
+        previous:FinishExecution(false)
+    end
+    self._knifeExecutionScript = skillScript
+    self._knifeExecutionCastId = skillCastId
+end
+
+---@param skillScript XSkillExecutionStart
+---@param skillCastId integer
+function XCharSir:StopKnifeExecutionPresentation(skillScript, skillCastId)
+    if self._knifeExecutionScript ~= skillScript or self._knifeExecutionCastId ~= skillCastId then
+        return
+    end
+    self._knifeExecutionScript = false
+    self._knifeExecutionCastId = 0
+end
+
+---@return integer
+function XCharSir:GetKnifeExecutionPresentationCastId()
+    return self._knifeExecutionScript and self._knifeExecutionCastId or 0
+end
+
+---@return boolean
+function XCharSir:CanUseMonsterKnifeExecutionPresentation()
+    if self._aimExitPending or self._proxy:CheckBuffByKind(self._uuid, 7000004) then
+        return false
+    end
+    local gunFlash = self:GetGunFlash523()
+    return not gunFlash or not gunFlash:IsGunSnipeSourceCurrent()
+end
+
+---@param actionId integer
+---@return boolean
+function XCharSir:IsKnifeExecutionPresentationAirAction(actionId)
+    return actionId == 7000152 or actionId == 7000153 or actionId == 7000154
+end
+
+---@return boolean|nil
+function XCharSir:ProcessChangeJumpState()
+    if self._knifeExecutionScript then
+        return false
+    end
+    return Base.ProcessChangeJumpState(self)
+end
+
 ---@param a table
 ---@param b table
 ---@return boolean
@@ -1587,6 +1906,7 @@ end
 function XCharSir:InitEventCallBackRegister()
     Base.InitEventCallBackRegister(self)
     self._proxy:RegisterEvent(NpcCastActionAfter)                                  -- OnNpcCastActionAfterEvent
+    self._proxy:RegisterEvent(NpcExitAction)                                      -- OnNpcExitActionEvent
     self._proxy:RegisterEventByTarget(NpcSkillActionKeyframeSendEvent, self._uuid) --注册技能事件
     self._proxy:RegisterEvent(NpcDamage)                                           --注册伤害事件
     self._proxy:RegisterEventByTarget(NpcCalcDamageAfter, self._uuid)              --注册伤害后事件
@@ -1600,10 +1920,22 @@ function XCharSir:InitEventCallBackRegister()
     self._proxy:RegisterEvent(Haru2AimBulletClick)           --注册子弹点击
     self._proxy:RegisterEvent(MissileHit)                    --注册子弹命中
     self._proxy:RegisterEvent(EWorldEvent.CombatStateChange) --注册战斗状态监听
+    self._proxy:RegisterEvent(EWorldEvent.SwitchChar)
 
     -- 新增：注册子弹与NPC碰撞事件
     self._proxy:RegisterEventByTarget(MissileHitPart, self._uuid)
 end
+
+function XCharSir:SetUTTarget()
+    local lockType = self._proxy:GetCurLockTargetType()
+    local _targetId1, _targetId2 = self._proxy:GetLockTarget()
+    if lockType == 2 then
+
+    end
+
+    return _targetId2
+end
+
 
 ---@param range number
 ---@param reusableResult table|nil
@@ -1613,10 +1945,9 @@ function XCharSir:GetEnemiesInRange(range, reusableResult)
     local resultCount = 0
 
     for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
-        if npcUUID ~= self._uuid and self._proxy:CheckNpc(npcUUID) and not self._proxy:IsNpcDead(npcUUID) and not self._proxy:CompareNpcCamp(self._uuid, npcUUID) then
+        if npcUUID ~= self._uuid and self._proxy:CheckNpc(npcUUID) and not self._proxy:IsNpcDead(npcUUID) and not self._proxy:CheckNpcFullActionState(npcUUID, 5) and not self._proxy:CompareNpcCamp(self._uuid, npcUUID) then
             -- true 表示忽略 Y 轴，只算水平距离；如果要算真实 3D 距离可改用 CalcNpcDistance
             local distance = self._proxy:GetNpcDistance(self._uuid, npcUUID, true)
-
             if distance <= range then
                 resultCount = resultCount + 1
                 local entry = result[resultCount]
@@ -1721,12 +2052,30 @@ function XCharSir:Reload(targetId1, targetId2)
     self._proxy:AddBuff(self._uuid, 7000003)
 end
 
+---@param actionIndex number 手枪动作索引
+function XCharSir:PlayAimGunAction(actionIndex)
+    if not IsClient then
+        return
+    end
+
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    if not npc then
+        return
+    end
+
+    local gun = npc:GetEquipById(700002)
+    if gun then
+        gun.ActionComponent:DoAction(actionIndex, npc.Position, nil, 0)
+    end
+end
+
 --精准装填子弹，临时版
 function XCharSir:AimReload()
     if IsDebug then
         Debug("精准装填")
     end
-    self._proxy:PlayNpcSkillActionAnimation(self._uuid, 7000040, "Attack39", 2, 1, 0, 0)
+    self._proxy:PlayNpcSkillActionAnimation(self._uuid, 7000040, "Attack39", 4, 1, 0, 0)
+    self:PlayAimGunAction(3)
     --添加回满子弹buff
     if self._bulletType > 1 and self._proxy:GetMainLineAimBulletCount(BULLET_ITEM_IDS[self._bulletType]) == 0 then --如果背包剩余子弹数量为0
         self._bulletType = 1                                                                                       --强制切回普通
@@ -1736,6 +2085,82 @@ function XCharSir:AimReload()
     self._proxy:SetNpcNoteInt(self._uuid, 7000039, self._bulletType)   --将当前子弹类型存入note
     self._proxy:SetMainLineAimFireKeyShow(Ball2, BULLET_ITEM_IDS[self._bulletType], 1)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 7000025, 0, 0, 0)   --加装填buff
+    self._proxy:ApplyMagic(self._uuid, self._uuid, 7100702, 0, 0, 0)   --加装填特效
+    self._proxy:ApplyMagic(self._uuid, self._uuid, 7000225, 0, 0, 0)   --加装填特效
+end
+
+---@desc 在逻辑帧处理外部移除开镜标记的请求，重新开镜后丢弃旧请求。
+function XCharSir:UpdateAimExitRequest()
+    if not self._aimExitPending then
+        return
+    end
+    self._aimExitPending = false
+    if self._proxy:CheckBuffByKind(self._uuid, 7000004) then
+        return
+    end
+    self:ExitAimShootingMode()
+end
+
+---@desc 枪狙杀正常结束后重新走开镜起手，已有新动作或外部退镜时不接管。
+function XCharSir:UpdateGunSnipeAimResume()
+    if not self._gunSnipeAimResumePending then
+        return
+    end
+    self._gunSnipeAimResumePending = false
+    if self._proxy:GetLocalPlayerNpcId() ~= self._uuid
+        or not self._proxy:CheckNpc(self._uuid)
+        or self._proxy:IsNpcDead(self._uuid)
+        or self._isInCombat == false
+        or not self._proxy:CheckBuffByKind(self._uuid, 7000004) then
+        return
+    end
+    local hasAction = self._proxy:TryGetCurrentAction(self._uuid)
+    if hasAction then
+        return
+    end
+    if not self._proxy:CheckCanCastSkill(self._uuid) then
+        self:ExitAimShootingMode()
+        return
+    end
+    -- 使用原生开镜事件恢复镜头、准星、子弹面板及技能组，不强制打断或绕过检查。
+    if not self._proxy:CastAction(self._uuid, 7000039) then
+        Error("指挥官枪狙杀结束后重新开镜失败，角色", self._uuid, "动作", 7000039)
+        self:ExitAimShootingMode()
+    end
+end
+
+---@desc 还原自身瞄准 Buff 和技能组，本地角色或本地换出的角色关闭镜头和 UI。
+---@param isLocalSwitchOut boolean|nil 本次换出的角色属于本地玩家。
+function XCharSir:ExitAimShootingMode(isLocalSwitchOut)
+    self._gunSnipeAimResumePending = false
+    self:StopAimShotSway()
+    self:ResetAimRecoil()
+    if self._proxy:CheckBuffByKind(self._uuid, 7000004) then
+        self._proxy:RemoveBuff(self._uuid, 7000004)
+    end
+    -- 上面的同步移除通知可能再次登记退出；本次已负责完整清理。
+    self._aimExitPending = false
+    local isLocalPlayer = self._proxy:GetLocalPlayerNpcId() == self._uuid
+    local clearLocalPresentation = isLocalPlayer or isLocalSwitchOut == true
+    if clearLocalPresentation then
+        self._proxy:DeactivateCommanderShootingCamera()
+        self._proxy:ResetCameraOptimise(true, 0, true, 0)
+    end
+    self._proxy:RemoveBuff(self._uuid, 7009471)
+    self._proxy:RemoveBuff(self._uuid, 7000900)
+    self._proxy:RemoveBuff(self._uuid, 7000005)
+    self._proxy:RemoveBuff(self._uuid, 7000025)
+    self._proxy:RemoveBuff(self._uuid, 8025285)
+    if clearLocalPresentation then
+        self._proxy:SetMainLineAimState(false)
+    end
+    self._proxy:SetSkillGroup(self._uuid, 15, 700003)
+    if isLocalPlayer then
+        local hasAction, currentActionId = self._proxy:TryGetCurrentAction(self._uuid)
+        if hasAction and (currentActionId == 7000039 or AIM_SHOOT_MODE[currentActionId]) then
+            self._proxy:AbortAction(self._uuid, true)
+        end
+    end
 end
 
 -- 恢复目标并清理本次后坐。
@@ -1826,10 +2251,28 @@ function XCharSir:UpdateAimRecoil()
     self._aimRecoilTarget.localPosition = _recoilPosition
 end
 
+---@desc 取消待播的开枪震屏，并立即停止已启动的震屏。
+function XCharSir:StopAimShotSway()
+    self._aimShotSwayRemain = 0
+    self._aimShotSwayDelayRemain = 0
+    if self._aimShotSwayActive then
+        self._aimShotSwayActive = false
+        self._proxy:StopCameraViewSway(AIM_SHOT_SWAY_HANDLE, 0)
+    end
+end
+
 --精准射出1发子弹，临时版
 function XCharSir:AimShootOnce()
     self._proxy:PlayNpcSkillActionAnimation(self._uuid, 7000040, "Attack37", 2, 1, 0, 0)
+    self._proxy:PlayNpcSkillActionAnimation(self._uuid, 7000040, "Attack37", 2, 1, 0, 0)
+    self:PlayAimGunAction(2)
+    if self._proxy:GetLocalPlayerNpcId() == self._uuid then
+        -- 快速连射时取消上一枪待播的震屏，或截断仍在淡出的尾波。
+        self:StopAimShotSway()
+        self._aimShotSwayDelayRemain = AIM_SHOT_SWAY_DELAY
+    end
     self._proxy:LaunchMissile(self._uuid, self._uuid, 700001002, BULLET_TYPES[self._bulletType], 0)
+    self._proxy:RemoveBuff(self._uuid, 8025285)
     -- self:StartAimRecoil()
     self._proxy:ModifyMainLineItemCount(BULLET_ITEM_IDS[self._bulletType], 1) --背包对应子弹-1
     if IsDebug then
@@ -1848,55 +2291,51 @@ end
 
 -- 根据输入方向选择防御派生动作。
 ---@param dir number
-function XCharSir:ExactlyDefend(dir)
+function XCharSir:ExactlyDefend(dir, target)
     if 0 <= dir and dir <= 90 then
-        self._proxy:CastActionEx(self._uuid, 7000074, 0, 0)
+        self._proxy:CastActionToTargetEx(self._uuid, 7000074, target, 0.21, 0)
     elseif 90 < dir and dir <= 180 then
-        self._proxy:CastActionEx(self._uuid, 7000075, 0, 0)
+        self._proxy:CastActionToTargetEx(self._uuid, 7000096, target, 0.25, 0)
     elseif -180 <= dir and dir < -90 then
-        self._proxy:CastActionEx(self._uuid, 7000096, 0, 0)
+        self._proxy:CastActionToTargetEx(self._uuid, 7000075, target, 0.25, 0)
     else
-        self._proxy:CastActionEx(self._uuid, 7000073, 0, 0)
+        self._proxy:CastActionToTargetEx(self._uuid, 7000073, target, 0.17, 0)
     end
 end
 
 ---@param range number
 ---@return number|nil
 function XCharSir:GetExecutionTargetId(range) --获取精确射击处决目标
-    local result = _executionTargets
-    local resultCount = 0
+    local nearestTarget = 0
+    local nearestDistance = range
     for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
-        if IsDebug then
-            Debug("dir", self:GetSignedAngleToTarget(self._uuid, npcUUID))
-        end
-        local distance = self._proxy:GetNpcDistance(self._uuid, npcUUID, true)
-        if
-            self._proxy:GetNpcInBrokenState(npcUUID) --筛选破韧且在前方+-5度的目标
-            and self:GetSignedAngleToTarget(self._uuid, npcUUID) >= 0.33 * distance - 9.15
-            and self:GetSignedAngleToTarget(self._uuid, npcUUID) <= -0.67 * distance + 18.33
-        then
-            if distance <= range then
-                resultCount = resultCount + 1
-                local entry = result[resultCount]
-                if not entry then
-                    entry = {}
-                    result[resultCount] = entry
+        if npcUUID ~= self._uuid
+            and self._proxy:CheckNpc(npcUUID)
+            and not self._proxy:IsNpcDead(npcUUID)
+            and not self._proxy:CompareNpcCamp(self._uuid, npcUUID)
+            and not self._proxy:CheckNpcFlagOptimise(npcUUID, Throw)
+            and not self._proxy:CheckBuffByKind(npcUUID, 8033003)
+            and self._proxy:GetNpcInBrokenState(npcUUID) then
+            local distance = self._proxy:GetNpcDistance(self._uuid, npcUUID, true)
+            if distance <= nearestDistance then
+                local angle = self:GetSignedAngleToTarget(self._uuid, npcUUID)
+                if IsDebug then
+                    Debug("枪狙杀候选朝向", angle, "目标", npcUUID)
                 end
-                entry.Uuid = npcUUID
-                entry.Distance = distance
+                -- 保留原有距离相关角度范围，只从有效候选中取最近目标。
+                if angle >= 0.33 * distance - 9.15 and angle <= -0.67 * distance + 18.33
+                    and (nearestTarget == 0 or distance < nearestDistance) then
+                    nearestTarget = npcUUID
+                    nearestDistance = distance
+                end
             end
         end
     end
-
-    for index = #result, resultCount + 1, -1 do
-        result[index] = nil
-    end
-    sort(result, CompareEnemyDistance)
     if IsDebug then
-        Debug("result", result[1])
+        Debug("枪狙杀目标", nearestTarget)
     end
-    if result[1] ~= nil then
-        return result[1].Uuid
+    if nearestTarget ~= 0 then
+        return nearestTarget
     end
 end
 
@@ -2129,7 +2568,8 @@ function XCharSir:AttachGunFlash523(buffInstance, buffUUID)
     self._gunFlash523 = buffInstance
     self._gunFlash523BuffUUID = buffUUID
     if IsDebug then
-        Debug("[枪一闪523] 角色=" .. self._uuid .. "，登记主Buff实例=" .. buffUUID .. "，首枪技能=7000129，二枪技能=7000125/7000127/7000128")
+        Debug("[枪一闪523] 20261130_生命周期日志保护，角色=" ..
+            tostring(self._uuid) .. "，登记主Buff实例=" .. tostring(buffUUID) .. "，首枪技能=7000129，二枪技能=7000125/7000127/7000128")
     end
 end
 
@@ -2147,7 +2587,8 @@ function XCharSir:DetachGunFlash523(buffInstance, buffUUID)
     self._gunFlash523 = false
     self._gunFlash523BuffUUID = 0
     if IsDebug then
-        Debug("[枪一闪523] 角色=" .. self._uuid .. "，解除主Buff实例=" .. buffUUID .. "；保留原生角色流程")
+        Debug("[枪一闪523] 20261130_生命周期日志保护，角色=" ..
+            tostring(self._uuid) .. "，解除主Buff实例=" .. tostring(buffUUID) .. "；保留原生角色流程")
     end
 end
 

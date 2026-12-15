@@ -237,6 +237,21 @@ function XSubPackageAgency:HasDownloadTask()
     return self:IsDownloading() or not XTool.IsTableEmpty(self._ResDownloadQueue) or not XTool.IsTableEmpty(self._SubpackageDownloadQueue)
 end
 
+--- 所选的待下载Res都已在传输时，点击下载只提示当前资源状态。
+function XSubPackageAgency:AreSelectedResDownloading(selectedResIds)
+    local hasDownloadingRes = false
+    for resId in pairs(selectedResIds) do
+        if not self:CheckResDownloadSatisfied(resId) then
+            if self._DownloadingResId ~= resId or self:IsResPausing(resId)
+                or self:GetResourceItem(resId):GetState() ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.DOWNLOADING then
+                return false
+            end
+            hasDownloadingRes = true
+        end
+    end
+    return hasDownloadingRes
+end
+
 --- UI打开时清理已不在调度器中的整包任务，资源完整性由子Res重新计算。
 --- 用于UI打开时修正脏状态（如上次关闭UI后下载完成但实体状态未回退）
 function XSubPackageAgency:SyncSubpackageStates()
@@ -796,6 +811,7 @@ function XSubPackageAgency:PauseSubpackageDownload(subpackageId)
     self._PausingSubpackageId = subpackageId
     XEventManager.DispatchEvent(XEventId.EVENT_SUBPACKAGE_PREPARE, subpackageId)
     if self._DownloadCenter and targetPauseResId and self._RegisteredResTaskGroups[targetPauseResId] then
+        self._Model:GetResourceItem(targetPauseResId):MarkTaskGroupPausePending()
         self._DownloadCenter:PauseById(targetPauseResId)
     else
         self:OnSubpackageDownloadRelease()
@@ -1530,7 +1546,7 @@ function XSubPackageAgency:_RegisterResTaskGroup(resId)
     end
     local taskGroup = resItem:PrepareTaskGroupRegistration()
 
-    taskGroup.NotifyStateChanged = handler(self, self.OnStateChanged)
+    taskGroup.NotifyStateChanged = handler(self, self.OnTaskGroupStateChanged)
     taskGroup.NotifyUrlDownloadFinish = function(url)
         self:OnSingleTaskFinishByUrl(url)
     end
@@ -1651,12 +1667,12 @@ function XSubPackageAgency:IsChangingThread()
     return self._DownloadCenter:GetCurrentRunningTaskNumber() ~= self._ThreadCount
 end
 
-function XSubPackageAgency:OnStateChanged(taskGpId, state)
-    local item = self._Model:GetResourceItem(taskGpId)
+function XSubPackageAgency:OnTaskGroupStateChanged(taskGroupId, taskGroupState)
+    local item = self._Model:GetResourceItem(taskGroupId)
     if item then
         local wasNotifyingResState = self._IsNotifyingResState
         self._IsNotifyingResState = true
-        local success, err = pcall(item.OnStateChanged, item, state)
+        local success, err = pcall(item.OnTaskGroupStateChanged, item, taskGroupState)
         self._IsNotifyingResState = wasNotifyingResState
         if not success then
             error(err, 0)
@@ -2306,13 +2322,16 @@ function XSubPackageAgency:OnNetworkReachabilityChanged()
                 end
             end
         end
-        -- 当期主线独立按配置排 ResId，仅跳过本轮已选 Sub 覆盖项和列表重复项；未选 Sub 不参与去重。
-        for _, value in ipairs(string.Split(mainlineResIds, "|")) do
-            local resId = tonumber(value)
-            if resId and resId > 0 and resId % 1 == 0 and not handledResIds[resId] then
-                handledResIds[resId] = true
-                self:AddResToDownload(resId)
+        if mainlineResIds ~= "" then
+            -- 当期主线独立按配置排 ResId，仅跳过本轮已选 Sub 覆盖项和列表重复项；未选 Sub 不参与去重。
+            for _, value in ipairs(string.Split(mainlineResIds, "|")) do
+                local resId = tonumber(value)
+                if resId and resId > 0 and resId % 1 == 0 and not handledResIds[resId] then
+                    handledResIds[resId] = true
+                    self:AddResToDownload(resId)
+                end
             end
+            self._LaunchDlcManager.ClearSelectWifiAutoDownloadMainline()
         end
     else
         self:PauseAll()

@@ -1,5 +1,8 @@
+--v3
 -- 7.0Relink小怪关_服务器
 ---@class XLevelScript9025_Logic
+---@field _waveBuffLockTargets table<number, boolean> 狂暴锁跟踪：false为未解锁，true为已请求解除破韧锁。
+---@field _shownWaveBuffWarningDeadline number 已显示的过载截止时间，0表示没有预告。
 local XLevelScript9025 = XDlcScriptManager.RegLevelLogicScript(9025, "XLevel9025") -- 注册脚本类到管理器（逻辑脚本注册
 local XPlayerNpcContainer = require("Level/Common/XPlayerNpcContainer")
 local Timer = require("Level/Common/XTaskScheduler")
@@ -7,7 +10,50 @@ local XRelinkLevelAudioPlayer = require("Tools/Audio/XRelinkLevelAudioPlayer")
 local XRelinkLevelSettlement = require("Level/Common/XRelinkLevelSettlement")
 local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
 local XRelinkPlayerDefeat = require("Level/Common/XRelinkPlayerDefeat")
+local pairs = pairs
+local ipairs = ipairs
+local next = next
+local min = math.min
+local max = math.max
+local floor = math.floor
+local sort = table.sort
+local remove = table.remove
 local DecisionClusterId = 1001 -- 9025整关复用同一个群组，不随换波卸载或重建。
+local ELITE_MONSTER_KIND = 4
+local BROKEN_STATE = 1
+local NORMAL_BREAK_STATE = 0
+local RAGE_MARKER_BUFF_ID = 9901361
+local RAGE_ARMOR_BUFF_ID = 9901362
+local RAGE_LOCK_BUFF_ID = 9901363
+local RAGE_ELITE_EFFECT_BUFF_ID = 9901367
+local _waveBuffCandidates = {}
+local _waveBuffCandidatePool = {}
+local _waveBuffIsFirstRound = false
+
+---@param a table 原有候选记录。
+---@param b table 原有候选记录。
+---@return boolean
+local function SortWaveBuffNpcId(a, b)
+    return a.id < b.id
+end
+
+---@param a table 原有候选记录，补充最高仇恨数值。
+---@param b table 原有候选记录，补充最高仇恨数值。
+---@return boolean
+local function SortWaveBuffPriority(a, b)
+    if a.Threat ~= b.Threat then
+        return a.Threat > b.Threat
+    end
+    if not _waveBuffIsFirstRound then
+        if a.previous ~= b.previous then
+            return not a.previous
+        end
+        if a.life ~= b.life then
+            return a.life > b.life
+        end
+    end
+    return a.order < b.order
+end
 
 local function GetDecisionClusterMember(proxy, npcId)
     local level = proxy.Level
@@ -27,10 +73,16 @@ function XLevelScript9025:Ctor(proxy) -- 构造计时器、玩家容器、每关
     self._audioPlayer = XRelinkLevelAudioPlayer.New(proxy)
     self._levelSettlement = XRelinkLevelSettlement.New(proxy)
     self._levelEntry = XRelinkLevelEntry.New(proxy)
+    self._waveBuffLockTargets = {}
     self._audioPlayer:Init(1200) --  初始化音频播放器
+    self._audioPlayer:DisableLegacyChainCastCv()
 end
 
-function XLevelScript9025:Init() -- 初始化关卡、波次和入场通知；9025～9029同步公共NPC UUID，供其控制端创建可视空气墙，战斗不设置超时失败。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。
+function XLevelScript9025:Init() -- 初始化关卡、波次和入场通知；9025～9029同步公共NPC UUID，供其控制端创建可视空气墙，战斗不设置超时失败。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。 重置本关逻辑停用状态。
+    self._isLevelLogicStopped = false -- 发起切关前保持结算、掉落及传送门正常运行。
+    for npcId in pairs(self._waveBuffLockTargets) do
+        self._waveBuffLockTargets[npcId] = nil
+    end
     self._playerDefeat:Init()
     --------注册事件-----------------------------------------------------------------------
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)     -- 事件注册：NPC死亡
@@ -69,13 +121,13 @@ function XLevelScript9025:Init() -- 初始化关卡、波次和入场通知；90
     self._delayToLoseTime = 3
     self._levelSettleTime = 0
     self._finishFightDelay = 0
-    self._waveBuffTargetRatio = 0.5                        -- 每次强化当前存活怪物的比例（0~1），向下取整且最少为1只
+    self._waveBuffTargetRatio = 0.5                        -- 每次强化当前存活精英的比例（0~1），向下取整且最少为1只
     self._waveBuffInterval = 20                            -- 怪物强化检查间隔（秒）
     self._waveBuffMagicIds = { 9901361 } -- 怪物强化Buff对应的MagicId
     self._waveBuffGroups = {}
     self._waveBuffWarningDuration = 5 -- 先预告，再添加狂暴标记。
     self._waveBuffWarningMechanismId = 9025002
-    self._shownWaveBuffWarningDeadline = nil
+    self._shownWaveBuffWarningDeadline = 0
     self._waveBuffWarningSerial = 0
     self._waveBuffWarningSerialKey = 40009
     self._waveBuffWarningActiveKey = 40010
@@ -182,7 +234,8 @@ function XLevelScript9025:SaveSwitchLevelData() -- 切关前保存团队技能�
     XRelinkLevelSettlement.SaveSwitchLevelData(self._proxy, self._playerNpcContainer:GetPlayerNpcList())
 end
 
-function XLevelScript9025:Update(dt) -- 按需处理公共出生传送，继续推进原有关卡、入场和战斗流程。 先按未缩放时间累计玩家掉线时长，再执行原流程。
+function XLevelScript9025:Update(dt) -- 按需处理公共出生传送，继续推进原有关卡、入场和战斗流程。 先按未缩放时间累计玩家掉线时长，再执行原流程。 切关开始后停止更新，并在本帧切关后立即返回。
+    if self._isLevelLogicStopped then return end
     self._playerDefeat:Update()
     self._audioPlayer:Update(dt)
     self:UpdateDecisionClusterCleanup(dt)
@@ -190,9 +243,11 @@ function XLevelScript9025:Update(dt) -- 按需处理公共出生传送，继续�
     self._currentLevelTime = self._currentLevelTime + dt -- 记录关卡已进行时间
     self:BornTeleportCheck() -- 无玩家变化且未到单人保护节点时，公共Enter直接返回。
     self:UpdateLevelSettlement(dt)                       -- 处理关卡结算逻辑
+    if self._isLevelLogicStopped then return end -- 本帧已发起切关，不再执行后续旧关逻辑。
     self:CheckFirstWaveStart()                           -- 收到有效UI就绪通知后延迟1秒生成首波。
     self:SyncWaveStageInfo()                             -- 首波生成及后续切波后同步当前/最大波次。
     self:UpdateWaveBuffs()                               -- 给怪物上强化
+    self:UpdateWaveBuffBrokenLocks()                     -- 正常更新阶段解除破韧期间的狂暴锁，恢复后再补锁。
 end
 
 function XLevelScript9025:SyncWaveStageInfo() -- 当前主波变化时同步给Present，避免每帧重复写入关卡记忆。
@@ -217,7 +272,8 @@ end
 
 ---@param eventType number
 ---@param eventArgs userdata
-function XLevelScript9025:HandleEvent(eventType, eventArgs) -- 事件响应逻辑
+function XLevelScript9025:HandleEvent(eventType, eventArgs) -- 转发玩家和音频事件，处理群组与怪物死亡；末波胜利只进入结算，由公共入口统一复活。 切关开始后忽略事件，不再转发给关卡模块。
+    if self._isLevelLogicStopped then return end
     self._playerNpcContainer:HandleEvent(eventType, eventArgs)
     self._audioPlayer:HandleEvent(eventType, eventArgs)     -- 音频播放事件监听
     if self._decisionClusterEnabled then
@@ -237,21 +293,32 @@ function XLevelScript9025:HandleEvent(eventType, eventArgs) -- 事件响应逻�
         elseif eventType == EWorldEvent.NpcDie and self._aliveWaveMonsters[eventArgs.NpcId] then
             local npcId = eventArgs.NpcId
             self._decisionClusterDeadMonsters[npcId] = true
-            if not self:RemoveDecisionClusterMember(npcId) then
-                XLog.Error("9025死亡怪物群组清理失败，保留资源并延迟重试，NpcUUID=" .. npcId)
-            end
+            self:RemoveDecisionClusterMember(npcId)
         end
     end
     -- 群组清理不受结算状态影响；原死亡计数和胜负流程保持不变。
-    if self._hasLevelSettled then return end
     if eventType == EWorldEvent.NpcDie then
+        self._waveBuffLockTargets[eventArgs.NpcId] = nil
+    end
+    if self._hasLevelSettled then return end
+    if eventType == EWorldEvent.NpcAddBuff then
+        local buffId = eventArgs.BuffTableId
+        local npcId = eventArgs.NpcUUID
+        if (buffId == RAGE_MARKER_BUFF_ID or buffId == RAGE_ARMOR_BUFF_ID or buffId == RAGE_LOCK_BUFF_ID or buffId == RAGE_ELITE_EFFECT_BUFF_ID)
+            and self._aliveWaveMonsters[npcId] and self._proxy:CheckNpc(npcId)
+            and not self._proxy:IsNpcDead(npcId) and self._proxy:GetNpcKind(npcId) == ELITE_MONSTER_KIND then
+            -- 回调仅登记；新的实际锁允许再次解锁，重复标记或特效不覆盖已发出的解锁请求。
+            if buffId == RAGE_LOCK_BUFF_ID or self._waveBuffLockTargets[npcId] == nil then
+                self._waveBuffLockTargets[npcId] = false
+            end
+        end
+    elseif eventType == EWorldEvent.NpcDie then
         local npcId = eventArgs.NpcId
         if self._aliveWaveMonsters[npcId] then -- 怪物死亡检测
             self._aliveWaveMonsters[npcId] = nil
             self._aliveWaveMonsterCount = self._aliveWaveMonsterCount - 1
             if self._aliveWaveMonsterCount == 0 then
                 if self._currentWave >= #self._waveConfig then
-                    self:RebornAllPlayers()
                     self:SettleLevel(true)
                 else
                     self:SpawnEnemy()
@@ -367,62 +434,90 @@ function XLevelScript9025:SpawnEnemy() -- 生成下一波怪物，同步面向�
     self:StartWaveBuffs(self._aliveWaveMonsters)
 end
 
-function XLevelScript9025:StartWaveBuffs(monsters) -- 只登记主波存活表和强化计时；出生时不指定狂暴怪，增援共享后续筛选。
-    if self._hasLevelSettled or next(monsters) == nil then return end
+---@param monsters table<number, boolean> 当前主波存活怪物表，增援仍共享此表。
+---@return nil
+function XLevelScript9025:StartWaveBuffs(monsters) -- 仅有存活精英的波次登记狂暴窗口，纯小怪波次不显示过载预告。
+    if self._hasLevelSettled then
+        return
+    end
+    local hasElite = false
+    for npcId in pairs(monsters) do
+        if self._proxy:CheckNpc(npcId) and not self._proxy:IsNpcDead(npcId) and self._proxy:GetNpcKind(npcId) == ELITE_MONSTER_KIND then
+            hasElite = true
+            break
+        end
+    end
+    if not hasElite then
+        return
+    end
     local group = {
         monsters = monsters,
         lastTargets = {},
+        pendingTargets = {},
+        pendingTime = false,
         nextTime = self._currentLevelTime + self._waveBuffInterval
     }
     self._waveBuffGroups[#self._waveBuffGroups + 1] = group
 end
 
-function XLevelScript9025:UpdateWaveBuffs() -- 定时检查各波次怪物并再次执行强化
-    if self._hasLevelSettled or not self._waveBuffGroups then return end
+---@return nil
+function XLevelScript9025:UpdateWaveBuffs() -- 定时检查存活精英；破韧不取消预告或狂暴发放。
+    if self._hasLevelSettled or not self._waveBuffGroups then
+        return
+    end
     local activeWarnings = 0
-    local warningDeadline = nil
+    local warningDeadline = 0
     for i = #self._waveBuffGroups, 1, -1 do
         local group = self._waveBuffGroups[i]
-        if group.pendingTargets then
-            local validTargets = {}
-            if group.pendingWave == self._currentWave then
-                for _, npcId in ipairs(group.pendingTargets) do
-                    if self._proxy:CheckNpc(npcId) and not self._proxy:IsNpcDead(npcId)
-                        and self._proxy:GetNpcBreakState(npcId) ~= 1 then
-                        validTargets[#validTargets + 1] = npcId
-                    end
+        local pendingTargets = group.pendingTargets
+        if group.pendingTime then
+            for targetIndex = #pendingTargets, 1, -1 do
+                local npcId = pendingTargets[targetIndex]
+                if group.pendingWave ~= self._currentWave or not self._proxy:CheckNpc(npcId)
+                    or self._proxy:IsNpcDead(npcId) or self._proxy:GetNpcKind(npcId) ~= ELITE_MONSTER_KIND then
+                    remove(pendingTargets, targetIndex)
                 end
             end
-            group.pendingTargets = validTargets
-            if #validTargets == 0 or self._currentLevelTime >= group.pendingTime then
-                for _, npcId in ipairs(validTargets) do
+            if #pendingTargets == 0 or self._currentLevelTime >= group.pendingTime then
+                for _, npcId in ipairs(pendingTargets) do
                     group.lastTargets[npcId] = true
                     for _, magicId in ipairs(self._waveBuffMagicIds) do
                         self._proxy:ApplyMagic(npcId, npcId, magicId, 1)
                     end
                 end
-                group.pendingTargets = nil
+                for targetIndex = #pendingTargets, 1, -1 do
+                    pendingTargets[targetIndex] = nil
+                end
+                group.pendingTime = false
             else
                 activeWarnings = activeWarnings + 1
-                warningDeadline = math.min(warningDeadline or group.pendingTime, group.pendingTime)
+                if warningDeadline == 0 then
+                    warningDeadline = group.pendingTime
+                else
+                    warningDeadline = min(warningDeadline, group.pendingTime)
+                end
             end
         end
-        if not group.pendingTargets and self._currentLevelTime >= group.nextTime - self._waveBuffWarningDuration then
-            local applyTime = math.max(group.nextTime, self._currentLevelTime + self._waveBuffWarningDuration)
+        if not group.pendingTime and self._currentLevelTime >= group.nextTime - self._waveBuffWarningDuration then
+            local applyTime = max(group.nextTime, self._currentLevelTime + self._waveBuffWarningDuration)
             group.nextTime = applyTime + self._waveBuffInterval
             if self:ApplyWaveBuffs(group, false, false, applyTime) == 0 then
-                table.remove(self._waveBuffGroups, i)
-            elseif group.pendingTargets then
+                remove(self._waveBuffGroups, i)
+            elseif group.pendingTime then
                 activeWarnings = activeWarnings + 1
-                warningDeadline = math.min(warningDeadline or group.pendingTime, group.pendingTime)
+                if warningDeadline == 0 then
+                    warningDeadline = group.pendingTime
+                else
+                    warningDeadline = min(warningDeadline, group.pendingTime)
+                end
             end
         end
     end
     self._proxy:SetLevelMemoryInt(self._waveBuffWarningActiveKey, activeWarnings)
     if warningDeadline ~= self._shownWaveBuffWarningDeadline then
         self._shownWaveBuffWarningDeadline = warningDeadline
-        if warningDeadline then
-            self._proxy:ShowMechanismBar(self._waveBuffWarningMechanismId, math.max(0, warningDeadline - self._currentLevelTime), 0, -10, 0, 0, true, true)
+        if warningDeadline > 0 then
+            self._proxy:ShowMechanismBar(self._waveBuffWarningMechanismId, max(0, warningDeadline - self._currentLevelTime), 0, -10, 0, 0, true, true)
         else
             self._proxy:HideMechanismBar(self._waveBuffWarningMechanismId)
         end
@@ -431,46 +526,61 @@ end
 
 ---@param group table @ 当前波次的怪物强化记录
 ---@param isFirstRound boolean @ 是否为波次刷新时的首次强化
----@return number @ 当前存活的候选怪物数量
+---@param skipWarning boolean 是否跳过预告直接发放。
+---@param applyTime number|nil 预告结束的关卡时间。
+---@return number 当前存活的候选精英数量。
 function XLevelScript9025:ApplyWaveBuffs(group, isFirstRound, skipWarning, applyTime) -- 按优先级选择怪物并施加强化Buff
-    local candidates = {}
+    local candidates = _waveBuffCandidates
+    for i = #candidates, 1, -1 do
+        candidates[i] = nil
+    end
     local aliveCount = 0
     for npcId in pairs(group.monsters) do
-        if self._proxy:CheckNpc(npcId) and not self._proxy:IsNpcDead(npcId) then
+        if self._proxy:CheckNpc(npcId) and not self._proxy:IsNpcDead(npcId) and self._proxy:GetNpcKind(npcId) == ELITE_MONSTER_KIND then
             aliveCount = aliveCount + 1
-            -- Break=0是正常削韧阶段，Broken=1才是破韧；只排除真正破韧的怪物。
-            if self._proxy:GetNpcBreakState(npcId) ~= 1 then
-                candidates[#candidates + 1] = {
-                    id = npcId,
-                    previous = group.lastTargets[npcId] == true,
-                    life = self._proxy:GetNpcAttribValue(npcId, ENpcAttrib.Life)
-                }
+            local targetNpcId = self._proxy:GetMaxThreatValueNpc(npcId)
+            local threatValue = 0
+            if targetNpcId ~= 0 then
+                threatValue = self._proxy:GetThreatValue(npcId, targetNpcId)
             end
+            -- 候选只用于本次同步排序；破韧精英仍正常参加选择。
+            if not _waveBuffCandidatePool[aliveCount] then
+                _waveBuffCandidatePool[aliveCount] = {}
+            end
+            local candidate = _waveBuffCandidatePool[aliveCount]
+            candidate.id = npcId
+            candidate.previous = group.lastTargets[npcId] == true
+            candidate.life = self._proxy:GetNpcAttribValue(npcId, ENpcAttrib.Life)
+            candidate.Threat = threatValue
+            candidates[#candidates + 1] = candidate
         end
     end
     -- 固定初始顺序后洗牌，排名相同时使用随机顺序。
-    table.sort(candidates, function(a, b) return a.id < b.id end)
+    sort(candidates, SortWaveBuffNpcId)
     for i = #candidates, 2, -1 do
         local j = self._proxy:Random(1, i)
         candidates[i], candidates[j] = candidates[j], candidates[i]
     end
-    for i, candidate in ipairs(candidates) do candidate.order = i end
-    if not isFirstRound then
-        table.sort(candidates, function(a, b)
-            if a.previous ~= b.previous then return not a.previous end
-            if a.life ~= b.life then return a.life > b.life end
-            return a.order < b.order
-        end)
+    for i, candidate in ipairs(candidates) do
+        candidate.order = i
     end
+    _waveBuffIsFirstRound = isFirstRound
+    sort(candidates, SortWaveBuffPriority)
     local targetCount = 0
     if #candidates > 0 then
-        targetCount = math.max(1, math.min(#candidates, math.floor(#candidates * self._waveBuffTargetRatio)))
+        targetCount = max(1, min(#candidates, floor(#candidates * self._waveBuffTargetRatio)))
     end
-    local selected = {}
+    local selected = group.pendingTargets
+    for i = #selected, 1, -1 do
+        selected[i] = nil
+    end
     for i = 1, targetCount do
         selected[#selected + 1] = candidates[i].id
     end
-    group.lastTargets = {}
+    for npcId in pairs(group.lastTargets) do
+        group.lastTargets[npcId] = nil
+    end
+    group.pendingTime = false
     if skipWarning then
         for _, npcId in ipairs(selected) do
             group.lastTargets[npcId] = true
@@ -479,14 +589,47 @@ function XLevelScript9025:ApplyWaveBuffs(group, isFirstRound, skipWarning, apply
             end
         end
     elseif #selected > 0 then
-        group.pendingTargets = selected
         group.pendingTime = applyTime or (self._currentLevelTime + self._waveBuffWarningDuration)
         group.pendingWave = self._currentWave
         self._waveBuffWarningSerial = self._waveBuffWarningSerial + 1
         self._proxy:SetLevelMemoryInt(self._waveBuffWarningActiveKey, 1)
         self._proxy:SetLevelMemoryInt(self._waveBuffWarningSerialKey, self._waveBuffWarningSerial)
     end
+    for i = #candidates, 1, -1 do
+        candidates[i] = nil
+    end
     return aliveCount
+end
+
+---@return nil
+function XLevelScript9025:UpdateWaveBuffBrokenLocks() -- 只增删狂暴专属锁，不强制恢复韧性，也不改变其他锁。
+    if self._hasLevelSettled then
+        return
+    end
+    for npcId, unlocked in pairs(self._waveBuffLockTargets) do
+        if not self._aliveWaveMonsters[npcId] or not self._proxy:CheckNpc(npcId)
+            or self._proxy:IsNpcDead(npcId) or self._proxy:GetNpcKind(npcId) ~= ELITE_MONSTER_KIND then
+            self._waveBuffLockTargets[npcId] = nil
+        elseif not self._proxy:CheckBuffByKind(npcId, RAGE_MARKER_BUFF_ID)
+            and not self._proxy:CheckBuffByKind(npcId, RAGE_ARMOR_BUFF_ID)
+            and not self._proxy:CheckBuffByKind(npcId, RAGE_ELITE_EFFECT_BUFF_ID) then
+            -- 9904施放时会先删标记，因此同时核对霸体及特效；全部消失才视为狂暴结束。
+            self._waveBuffLockTargets[npcId] = nil
+        else
+            local breakState = self._proxy:GetNpcBreakState(npcId)
+            if breakState == BROKEN_STATE then
+                if not unlocked and self._proxy:CheckBuffByKind(npcId, RAGE_LOCK_BUFF_ID) then
+                    -- 先标记请求状态，等待远端同步期间不逐帧重复发送。
+                    self._waveBuffLockTargets[npcId] = true
+                    self._proxy:RemoveBuffByKindAndCount(npcId, RAGE_LOCK_BUFF_ID, 0)
+                end
+            elseif breakState == NORMAL_BREAK_STATE and unlocked and not self._proxy:CheckBuffByKind(npcId, RAGE_LOCK_BUFF_ID) then
+                -- 若移除请求尚未同步，保留等待记录；看到锁消失后才补回。
+                self._waveBuffLockTargets[npcId] = false
+                self._proxy:ApplyMagic(npcId, npcId, RAGE_LOCK_BUFF_ID, 1)
+            end
+        end
+    end
 end
 
 function XLevelScript9025:CheckPlayerRebornChance(uuid) -- 复用公共模块查询单人或装备复活机会，保留原接口。
@@ -497,21 +640,18 @@ function XLevelScript9025:CheckAllPlayerDead() -- 在线及累计掉线不超过
     return XRelinkPlayerDefeat.CheckAllPlayersDefeated(self._proxy, self._playerDefeat)
 end
 
-function XLevelScript9025:RebornAllPlayers() -- 复活所有已死亡的玩家
-    for i = 1, #self._playerNpcList do
-        local playerNpcId = self._playerNpcList[i]
-        if self._proxy:IsNpcDead(playerNpcId)
-            and not self._proxy:CheckNpcFullActionState(playerNpcId, ENpcAction.Revive, ENpcReviveSubState.Reviving) then
-            self._proxy:ApplyMagic(playerNpcId, playerNpcId, 8060042, 1) -- 参考千子WinStart的复活方式
-        end
-    end
+function XLevelScript9025:RebornAllPlayers() -- 保留原关卡入口，统一通过公共模块直接复活当前全队死亡玩家。
+    XRelinkLevelSettlement.RebornAllPlayers(self._proxy)
 end
 
-function XLevelScript9025:SettleLevel(isPlayerWin) -- 胜利启动宝箱并先结算本关，无下一关时再结算整场；失败先按当前关卡ID结算本关，再结算整场。
+function XLevelScript9025:SettleLevel(isPlayerWin) -- 胜利启动宝箱，由公共结算入口复活死亡玩家再结算本关及必要的整场；失败保持原流程。
     if self._hasLevelSettled then return end
     self._hasLevelSettled = true
     self._waveBuffGroups = {} -- 结算后取消尚未执行的狂暴发放。
-    self._shownWaveBuffWarningDeadline = nil
+    for npcId in pairs(self._waveBuffLockTargets) do
+        self._waveBuffLockTargets[npcId] = nil
+    end
+    self._shownWaveBuffWarningDeadline = 0
     self._proxy:HideMechanismBar(self._waveBuffWarningMechanismId)
     self._proxy:SetLevelMemoryInt(self._waveBuffWarningActiveKey, 0)
     self._isPlayerWin = isPlayerWin
@@ -537,7 +677,7 @@ function XLevelScript9025:SettleLevel(isPlayerWin) -- 胜利启动宝箱并先�
     XRelinkLevelSettlement.Settle(self._proxy, isPlayerWin, self._nextLevelId)
 end
 
-function XLevelScript9025:UpdateLevelSettlement(dt) -- 按公共玩家败北条件检查失败并推进结算；切关继承角色血量、大招能量和团队技能量，目标关极限技次数重置为1。
+function XLevelScript9025:UpdateLevelSettlement(dt) -- 按公共玩家败北条件检查失败并推进结算；切关继承角色血量、大招能量和团队技能量，目标关极限技次数重置为1。 保存继承数据后先停用旧关逻辑，再发起全队切关。
     if not self._hasLevelSettled then
         if self:CheckAllPlayerDead() then -- 每帧检查含15秒掉线宽限的公共判负条件。
             self:SettleLevel(false)
@@ -554,6 +694,7 @@ function XLevelScript9025:UpdateLevelSettlement(dt) -- 按公共玩家败北条�
             self._hasFinishedFight = true
             if result == XRelinkLevelSettlement.Result.SwitchLevel then
                 self:SaveSwitchLevelData()
+                self._isLevelLogicStopped = true -- 先屏蔽切关中同步派发的新房间事件。
                 XRelinkLevelSettlement.SwitchLevel(self._proxy, self._nextLevelId)
             elseif result == XRelinkLevelSettlement.Result.FinishFight then
                 self._proxy:FinishFight()

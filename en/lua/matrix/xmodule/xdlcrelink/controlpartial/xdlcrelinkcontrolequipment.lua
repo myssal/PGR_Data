@@ -497,16 +497,28 @@ end
 
 --region 词条槽位与品质
 
---- 获取副词条槽位中双词条各自的品质列表
----@param equipUid number 装备Uid
----@param isNotSelf boolean 是否非自己角色
----@return number[][] 双词条槽位的品质列表，内层按词条顺序保存各自品质
-function XDlcRelinkControl:GetEquipDeputyFactorSlotDoubleFactorQualityList(equipUid, isNotSelf)
+--- 获取装备详情中双词条的品质，按副属性的显示位置索引
+---@param equipUid number|nil 装备Uid
+---@param maxSlotCount number 装备模板的副词条槽位上限
+---@param isNotSelf boolean|nil 是否非自己角色
+---@return table<number, number[]> 仅记录双词条，内层保持两条词条的原顺序
+function XDlcRelinkControl:GetEquipDeputyFactorSlotDoubleFactorQualityList(equipUid, maxSlotCount, isNotSelf)
     local attributeSlots = self:GetEquipAllDeputyFactorByUid(equipUid, isNotSelf)
+    if XTool.IsTableEmpty(attributeSlots) then
+        return {}
+    end
+
     local doubleFactorQualityList = {}
-    for _, slotsValue in pairs(attributeSlots) do
-        local attributes = slotsValue and slotsValue.Attributes
-        if attributes and #attributes == 2 then
+    local displayIndex = 0
+    for slotIndex = 1, maxSlotCount do
+        local slot = attributeSlots[slotIndex]
+        local attributes = slot and slot.Attributes
+        local attributeCount = attributes and #attributes or 0
+        -- 详情面板把空槽排在末尾，单词条也占一个显示位置。
+        if attributeCount > 0 then
+            displayIndex = displayIndex + 1
+        end
+        if attributeCount == 2 then
             local factorQualityList = {}
             for _, attribute in ipairs(attributes) do
                 if attribute and attribute.EquipTemplate then
@@ -517,7 +529,7 @@ function XDlcRelinkControl:GetEquipDeputyFactorSlotDoubleFactorQualityList(equip
                 end
             end
             if #factorQualityList == 2 then
-                table.insert(doubleFactorQualityList, factorQualityList)
+                doubleFactorQualityList[displayIndex] = factorQualityList
             end
         end
     end

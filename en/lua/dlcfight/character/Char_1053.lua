@@ -1,4 +1,4 @@
---v3
+--v4
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 ---@type XRelinkCharBase
@@ -73,6 +73,7 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _coreStateEnterNpcTime number
 ---@field _lastCoreStateRefreshTime number
 ---@field _coreStateRefreshGen number
+---@field _skillProtectionRecoveryPending boolean 接管后等待回收残留的动作保护
 local XCharR4LivH = XDlcScriptManager.RegCharScript(1053, "XCharR4LivH", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -98,15 +99,21 @@ local Death = ENpcAction.Death
 --现版本=+8s加算保底（刷新时剩余∈(0,8]，+8后∈(8,16]，窗口内绝不提前到期）+ 脚本8s计时器收口真实窗口：
 --到点手动删除特效三件套+核心极昼buff（持续型buff不重放，+8s保持表现与核心极昼时长匹配）
 local CORE_STATE_REFRESH_SEC = 8
+local CORE_LASER_FIRST_STAGE = 1053050010
+local CORE_LASER_SECOND_STAGE = 1053050011
 
 --多人强弹刀成功后播放的角力反馈后撤动作
 local MultiParryAction = 1053070
+local SKILL_ARMOR_30_KIND = 10535003
+local SKILL_ARMOR_50_KIND = 10535005
+local SKILL_DAMAGE_REDUCTION_KIND = 105308027
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 
 ---@param isGainControl boolean
 function XCharR4LivH:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
+    self._skillProtectionRecoveryPending = isGainControl
     self._proxy:SetNpcSoftLockTargetConfig(self._uuid, 2)
     self._teamList = {}
     self._teamCount = 0
@@ -442,19 +449,18 @@ function XCharR4LivH:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, Ta
         self._proxy:ApplyMagic(self._uuid, self._uuid, 105305003, 1, 0, 0)
     end
 
-    --极限技复活
-    if SkillId == self._limitSkill then
-        self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
-        self:TeamListManager(2)
-        self._proxy:AddTimerTask(1, function()
-            for i, v in ipairs(self._teamList) do
-                --复活死去的队友并对其添加复活特效
-                self._proxy:ReviveNpc(self._uuid, self._teamList[i])
-                self._proxy:ApplyMagic(self._uuid, self._teamList[i], 1000477, 1, 0, 0)
-                self._proxy:ApplyMagic(self._uuid, self._teamList[i], 1000478, 1, 0, 0)
-            end
-        end)
-    end
+    --[已废弃-待review] 极限技复活从起手定时器迁到 Limit_heal；次数仍由基类在起手扣除
+    --if SkillId == self._limitSkill then
+    --    self:TeamListManager(2)
+    --    self._proxy:AddTimerTask(1, function()
+    --        for i, v in ipairs(self._teamList) do
+    --            --复活死去的队友并对其添加复活特效
+    --            self._proxy:ReviveNpc(self._uuid, self._teamList[i])
+    --            self._proxy:ApplyMagic(self._uuid, self._teamList[i], 1000477, 1, 0, 0)
+    --            self._proxy:ApplyMagic(self._uuid, self._teamList[i], 1000478, 1, 0, 0)
+    --        end
+    --    end)
+    --end
 
     --闪避反击
     if SkillId == self._counterId then
@@ -568,14 +574,8 @@ function XCharR4LivH:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skil
         end
     end
     --极限技
-    if eventName == "Limit_heal" then
-        self:TeamListManager(1)
-        for i, v in ipairs(self._teamList) do
-            self._proxy:ApplyMagic(self._uuid, self._teamList[i], self._limitHeal, 1, 0, 0)
-            self._proxy:ApplyMagic(self._uuid, self._teamList[i], self._healTeamEffect, 1, 0, 0)
-        end
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self._limitHeal, 1, 0, 0)
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self._healSelfEffect, 1, 0, 0)
+    if skillActionId == self._limitSkill and eventName == "Limit_heal" then
+        self:ResolveLimitHeal()
     end
 end
 
@@ -697,6 +697,7 @@ end
 ---@param dt number @ delta time
 function XCharR4LivH:Update(dt)
     Base.Update(self, dt)
+    self:RecoverSkillProtection()
     self._npcTime = self._npcTime + dt --[天赋树] 复活存量变量：lua自计时（lv5_1极昼刷新算buff已流逝时间用）
     self:UpdateGrandSongTimer(dt) --[二形态重做] 大颂奏计时
 end
@@ -708,6 +709,73 @@ function XCharR4LivH:HandleEvent(eventType, eventArgs)
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+
+--[bug修复] 极限技在生效帧按队友当前状态结算，不使用起手快照或共享名单
+function XCharR4LivH:ResolveLimitHeal()
+    local proxy = self._proxy
+    local caster = self._uuid
+    local healTargets = {}
+    local reviveTargets = {}
+    for _, uuid in ipairs(proxy:GetPlayerNpcList()) do
+        if uuid ~= 0 and uuid ~= caster and proxy:CheckNpc(uuid) then
+            if not proxy:IsNpcDead(uuid) then
+                healTargets[#healTargets + 1] = uuid
+            elseif not proxy:CheckNpcFullActionState(uuid, Revive, ENpcReviveSubState.Reviving) then
+                reviveTargets[#reviveTargets + 1] = uuid
+            end
+        end
+    end
+
+    for _, uuid in ipairs(healTargets) do
+        if proxy:CheckNpc(uuid) and not proxy:IsNpcDead(uuid) then
+            proxy:ApplyMagic(caster, uuid, self._limitHeal, 1, 0, 0)
+            proxy:ApplyMagic(caster, uuid, self._healTeamEffect, 1, 0, 0)
+        end
+    end
+    proxy:ApplyMagic(caster, caster, self._limitHeal, 1, 0, 0)
+    proxy:ApplyMagic(caster, caster, self._healSelfEffect, 1, 0, 0)
+
+    for _, uuid in ipairs(reviveTargets) do
+        if proxy:IsNpcDead(uuid) and not proxy:CheckNpcFullActionState(uuid, Revive, ENpcReviveSubState.Reviving) then
+            proxy:ReviveNpc(caster, uuid)
+            proxy:ApplyMagic(caster, uuid, 1000477, 1, 0, 0)
+            proxy:ApplyMagic(caster, uuid, 1000478, 1, 0, 0)
+        end
+    end
+end
+
+---@return nil
+function XCharR4LivH:RecoverSkillProtection()
+    if not self._skillProtectionRecoveryPending then
+        return
+    end
+
+    local proxy = self._proxy
+    local uuid = self._uuid
+    -- 接管后等快照就绪且没有当前动作再清，避免移除仍在施放或后摇中的共用保护。
+    if proxy:TryGetCurrentAction(uuid) then
+        return
+    end
+
+    self._skillProtectionRecoveryPending = false
+    if proxy:CheckBuffByKind(uuid, SKILL_ARMOR_30_KIND) then
+        proxy:RemoveBuff(uuid, SKILL_ARMOR_30_KIND)
+    end
+    if proxy:TryGetCurrentAction(uuid) then
+        self._skillProtectionRecoveryPending = true
+        return
+    end
+    if proxy:CheckBuffByKind(uuid, SKILL_ARMOR_50_KIND) then
+        proxy:RemoveBuff(uuid, SKILL_ARMOR_50_KIND)
+    end
+    if proxy:TryGetCurrentAction(uuid) then
+        self._skillProtectionRecoveryPending = true
+        return
+    end
+    if proxy:CheckBuffByKind(uuid, SKILL_DAMAGE_REDUCTION_KIND) then
+        proxy:RemoveBuff(uuid, SKILL_DAMAGE_REDUCTION_KIND)
+    end
+end
 
 function XCharR4LivH:InitEventCallBackRegister()
     Base.InitEventCallBackRegister(self)
@@ -829,6 +897,11 @@ function XCharR4LivH:RefreshCoreStateByTalent()
     self._proxy:SetBuffTimeByTemplateIdOptimise(10536011, CORE_STATE_REFRESH_SEC, 0, 0)
     self._proxy:SetBuffTimeByTemplateIdOptimise(10536012, CORE_STATE_REFRESH_SEC, 0, 0)
     self._proxy:SetBuffTimeByTemplateIdOptimise(10536013, CORE_STATE_REFRESH_SEC, 0, 0)
+    --第一风格：刷新回裁决I时同步恢复释放条件，避免只切普攻组却仍停在裁决II段位
+    if not self._isMod2 and self._proxy:CheckBuffByKind(self._uuid, CORE_LASER_SECOND_STAGE) then
+        self._proxy:RemoveBuffByKindAndCount(self._uuid, CORE_LASER_SECOND_STAGE, 0)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, CORE_LASER_FIRST_STAGE, 1, 0, 0)
+    end
     --普攻组重置裁决1段组 + 按钮倒计时重走
     self._proxy:SetSkillGroup(self._uuid, Attack, self._livModSG13Id)
     self._proxy:StartButtonCountDown(self._uuid, Attack, CORE_STATE_REFRESH_SEC)
@@ -882,6 +955,7 @@ function XCharR4LivH:CoreManager(isAdd, count)
         self._coreLevel = self._proxy:GetBuffStacks(self._uuid, 105305001)
         --[天赋树] lv5_1A 极昼中立刻给层可能在本函数内顶到满层：极昼期间普攻键必须保持极昼组（SG13/SG14），
         --满层换组（SG02变身组）只在非极昼时执行；极昼结束事件里本就有满层换组检查，会自然接上
+        
         local inCoreState = self._proxy:CheckBuffByKind(self._uuid, self._coreStateMagic)
         if self._coreLevel == 3 then
         end

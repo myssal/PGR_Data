@@ -164,6 +164,7 @@
 ---@field XAnniversaryPreHeating XAnniversaryPreHeatingAgency
 ---@field XHeadPortrait XHeadPortraitAgency
 ---@field XFubenExperiment XFubenExperimentAgency
+---@field XActivityCenter XActivityCenterAgency
 local XMVCACls = require("MVCA/XMVCACls")
 
 ---常用的一些模块放在这里初始化

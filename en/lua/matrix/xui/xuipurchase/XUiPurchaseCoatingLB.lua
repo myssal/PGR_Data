@@ -255,7 +255,7 @@ function XUiPurchaseCoatingLB:OpenUiView(data)
             fashionCardListData = self:CreateFashionCardListData(),
         })
 	else
-        XLuaUiManager.Open("UiPurchaseBuyTips", data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, XPurchaseConfigs.GetLBUiTypesList())
 	end
 end
 

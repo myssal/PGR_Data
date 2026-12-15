@@ -67,11 +67,15 @@ function XDlcRelinkModel:CheckLevelHasNewUnlock(levelId)
     if not XTool.IsNumberValid(levelId) then
         return false
     end
-    -- 如果关卡未解锁，不显示红点
+    -- 关卡未解锁，不显示红点
     if not self:CheckLevelUnlock(levelId) then
         return false
     end
-    -- 如果关卡已查看过，不显示红点
+    -- 关卡已通关，不显示红点
+    if self:CheckLevelPassed(levelId) then
+        return false
+    end
+    -- 关卡已查看，不显示红点
     if self:CheckLevelViewed(levelId) then
         return false
     end

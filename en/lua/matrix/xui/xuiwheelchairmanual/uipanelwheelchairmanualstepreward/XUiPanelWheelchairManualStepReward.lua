@@ -4,6 +4,7 @@ local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTable
 local XUiPanelWheelchairManualStepReward = XClass(XUiNode, "XUiPanelWheelchairManualStepReward")
 local XUiGridWheelchairManualStepRewardPlan = require('XUi/XUiWheelchairManual/UiPanelWheelchairManualStepReward/XUiGridWheelchairManualStepRewardPlan')
 local XUiGridWheelchairManualStepRewardGet = require('XUi/XUiWheelchairManual/UiPanelWheelchairManualStepReward/XUiGridWheelchairManualStepRewardGet')
+local GridShowAnimationInterval = 0.05
 
 function XUiPanelWheelchairManualStepReward:OnStart()
     self.TabId = XMVCA.XWheelchairManual:GetCurActivityTabIdAndPanelUrlByTabType(XEnumConst.WheelchairManual.TabType.StepReward)
@@ -22,13 +23,15 @@ function XUiPanelWheelchairManualStepReward:OnStart()
 end
 
 function XUiPanelWheelchairManualStepReward:OnEnable()
-    self:RefreshPlanShow()
+    self:RefreshPlanShow(true)
     self:RefreshCharacterAndWeaponShow()
     self:RefreshRewardTimeTips()
     self:StartRewardTimeTimer()
+    self:PlayAnimation("Enable")
 end
 
 function XUiPanelWheelchairManualStepReward:OnDisable()
+    self:StopGridEnterAnimation()
     self:StopRewardTimeTimer()
     self.DynamicTable:RecycleAllTableGrid()
 end
@@ -43,7 +46,9 @@ function XUiPanelWheelchairManualStepReward:InitCharacterAndWeaponShow()
     self._BtnWeapon:Open()
 end
 
-function XUiPanelWheelchairManualStepReward:RefreshPlanShow()
+function XUiPanelWheelchairManualStepReward:RefreshPlanShow(playAnimation)
+    self:StopGridEnterAnimation()
+    self._PlayGridEnterAnimation = playAnimation == true
     local planIds = self._Control:GetCurActivityPlanIds()
     
     -- 优先索引到最早可领取的阶段
@@ -56,7 +61,7 @@ function XUiPanelWheelchairManualStepReward:RefreshPlanShow()
     
     if not XTool.IsTableEmpty(planIds) then
         self.DynamicTable:SetDataSource(planIds)
-        self.DynamicTable:ReloadDataASync(currentPlanIndex)
+        self.DynamicTable:ReloadDataSync(currentPlanIndex)
     end
     self._IsAllPlanRewardsReceived  = XMVCA.XWheelchairManual:CheckAllPlanRewardsReceived()
     self.BtnTask:SetButtonState(self._IsAllPlanRewardsReceived and CS.UiButtonState.Disable or CS.UiButtonState.Normal)
@@ -70,10 +75,50 @@ end
 function XUiPanelWheelchairManualStepReward:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_INIT then
         grid:Open()
-    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
-        grid:Close()
+
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        grid:RefreshData(self.DynamicTable.DataSource[index], index)    
+        grid:StopAnimation("GridEnable", false, false)
+        grid:ForceSkipToEndAnimation("GridEnable")
+        grid:RefreshData(self.DynamicTable.DataSource[index], index)
+        grid:SetRootCanvasGroupAlpha(self._PlayGridEnterAnimation and 0 or 1)
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
+        -- 滚动回收时，结束旧队列，避免操作已复用的格子。
+        if self._GridEnterAnimationTimer then
+            self:StopGridEnterAnimation()
+        end
+        grid:SetRootCanvasGroupAlpha(1)
+        grid:Close()
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        if not self._PlayGridEnterAnimation then
+            return
+        end
+        self._PlayGridEnterAnimation = false
+
+        local indexes = {}
+        for gridIndex in pairs(self.DynamicTable:GetGrids()) do
+            indexes[#indexes + 1] = gridIndex
+        end
+        table.sort(indexes)
+
+        if #indexes == 0 then
+            return
+        end
+
+        local position = 1
+        self._GridEnterAnimationTimer = XScheduleManager.Schedule(function()
+            local item = self.DynamicTable:GetGridByIndex(indexes[position])
+            if item then
+                item:SetRootCanvasGroupAlpha(1)
+                item:PlayAnimation("GridEnable")
+            end
+
+            position = position + 1
+            if position > #indexes then
+                self._GridEnterAnimationTimer = nil
+            end
+        end, GridShowAnimationInterval * XScheduleManager.SECOND, #indexes, 0)
     end
 end
 
@@ -191,6 +236,21 @@ function XUiPanelWheelchairManualStepReward:RefreshRewardTimeTips()
     if showTips then
         local timeText = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
         self.TxtTipsTime.text = XUiHelper.FormatText(self._RewardTipsText,timeText)
+    end
+end
+
+function XUiPanelWheelchairManualStepReward:StopGridEnterAnimation()
+    if self._GridEnterAnimationTimer then
+        XScheduleManager.UnSchedule(self._GridEnterAnimationTimer)
+        self._GridEnterAnimationTimer = nil
+    end
+
+    self._PlayGridEnterAnimation = false
+
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grid:StopAnimation("GridEnable", false, false)
+        grid:ForceSkipToEndAnimation("GridEnable")
+        grid:SetRootCanvasGroupAlpha(1)
     end
 end
 

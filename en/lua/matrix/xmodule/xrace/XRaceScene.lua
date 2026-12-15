@@ -128,15 +128,35 @@ function XRaceScene:OnEnter()
                 end
                 self._XRaceViewManager = self._SceneRaceGameRoot:GetComponent(typeof(CS.XRace.XRaceViewManager))
 
-                local brain = self._Road.transform:Find("MainCamera"):GetComponent(typeof(CS.Cinemachine.CinemachineBrain))
+                local mainCamera = self._Road.transform:Find("MainCamera")
+                local brain = mainCamera:GetComponent(typeof(CS.Cinemachine.CinemachineBrain))
                 brain.m_VcamUpdateMethod = CS.Cinemachine.CinemachineBrain.VcamUpdateMethod.LateUpdate
+                self:_BindAudioListener(mainCamera)
             end
-            XLuaUiManager.Open("UiRaceFightMain", self._RoundId, self._Ids, self._SceneType)
+            XLuaUiManager.OpenWithCallback("UiRaceFightMain", function()
+                self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_MATCH_VIEW_OPENED)
+            end, self._RoundId, self._Ids, self._SceneType)
         end)
     end)
 end
 
+function XRaceScene:_BindAudioListener(mainCamera)
+    if XTool.UObjIsNil(CS.XAudioManager.CriAtomListener) then return end
+    CS.XAudioManager.ListenerSetParent(mainCamera)
+    self._AudioListenerParent = mainCamera
+end
+
+function XRaceScene:_ReleaseAudioListener()
+    local parent = self._AudioListenerParent
+    self._AudioListenerParent = nil
+    local listener = CS.XAudioManager.CriAtomListener
+    if not XTool.UObjIsNil(parent) and not XTool.UObjIsNil(listener) and listener.transform.parent == parent then
+        CS.XAudioManager.ListenerSetParent(nil)
+    end
+end
+
 function XRaceScene:OnExit()
+    self:_ReleaseAudioListener()
     self:_ReleaseFrameDataBridge()
     self._Control:GetFightControl():OnExitRace()
     if not XTool.UObjIsNil(self._XRaceViewManager) then

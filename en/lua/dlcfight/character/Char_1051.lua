@@ -14,7 +14,6 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _useShenglong boolean
 ---@field _addDenglongBuff boolean
 ---@field _castJianqi boolean
----@field _canUseTeamSkill boolean
 ---@field _attackButton number
 ---@field _jianqiSkillGroup table
 ---@field _denglongExSkillGroup table
@@ -77,6 +76,7 @@ local ipairs = ipairs
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 
+local QTE_GROUND_RAY_DISTANCE = 200
 local ODACHI_IAIDO_PARRY_SOURCE_ACTIONS = { [1051071] = true, [1051072] = true, [1051073] = true }
 local ODACHI_IAIDO_PARRY_ACTION = 1051074
 local ODACHI_IAIDO_PARRY_FINISH_ACTION = 1051076
@@ -145,7 +145,6 @@ function XCharR5Lucia1:ScriptInit(isGainControl)
     self._useShenglong = false
     self._addDenglongBuff = true
     self._castJianqi = false
-    self._canUseTeamSkill = true
     -- 设置技能按键
     self._attackButton = 105101
 
@@ -287,8 +286,18 @@ function XCharR5Lucia1:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId,
             self._denglongX = false
         end
 
-        -- QTE双镜头
         if SkillId == 1051092 or SkillId == 1051093 then
+            -- 空中破韧 QTE 先瞬移到脚下地面；找地失败时仍在原位继续释放。
+            if self._proxy:CheckNpcOnAir(self._uuid) then
+                local x, y, z = self._proxy:GetNpcPositionOptimise(self._uuid)
+                local found, groundX, groundY, groundZ = self._proxy:FixGroundPosByNpcOptimise(
+                    x, y, z, x, y, z, self._uuid, QTE_GROUND_RAY_DISTANCE, false)
+                if found then
+                    self._proxy:SetNpcPositionOptimise(self._uuid, groundX, groundY, groundZ, false)
+                    self._proxy:TeleportResetNpcOnGround(self._uuid)
+                end
+            end
+            -- QTE 双镜头
             local locktaregetid, npcid = self._proxy:GetLockTarget() -- 转换新索敌目标为npcuuid
             if npcid == 0 and locktaregetid == 0 then
                 return
@@ -403,9 +412,10 @@ function XCharR5Lucia1:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, 
             end
         end
 
-        if SkillId == 1051096 then
-            self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
-        end
+        --[已废弃-待review] 极限技消耗已下沉基类XRelinkCharBase（Action表SkillType=60统一判定）
+        --if SkillId == 1051096 then
+        --    self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
+        --end
 
         if SkillId ~= 1051027 and SkillId ~= 1051028 then
             self._proxy:ApplyMagic(self._uuid, self._uuid, 10512702, 0, 0, 0)
@@ -1036,11 +1046,10 @@ function XCharR5Lucia1:Update(dt)
         end
     end
 
-    if self._canUseTeamSkill then
-        if self._proxy:GetTeamWorkEnergy(self._uuid) >= 100 then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, 1051023, 0, 0, 0)
-            self._canUseTeamSkill = false
-        end
+    if not self._proxy:CheckBuffByKind(self._uuid, 1051023)
+        and self._proxy:GetTeamWorkSkillNpcRemainUseCount(self._uuid) > 0
+        and self._proxy:GetTeamWorkEnergy(self._uuid) >= 100 then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, 1051023, 0, 0, 0)
     end
 
     if self._denglongX then

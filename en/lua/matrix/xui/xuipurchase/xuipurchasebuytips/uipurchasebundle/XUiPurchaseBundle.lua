@@ -34,7 +34,11 @@ function XUiPurchaseBundle:InitGoodsShow(data)
     -- 策划说没有折扣不显示，这里判断一下
     if mainData.Discount and data.Discount < 100 then
         self.Tag.gameObject:SetActiveEx(true)
-        self.TxtDiscount.text = XUiHelper.GetDiscountTextV2(data.Discount)
+        if XOverseaManager.IsTWRegion() then
+            self.TxtDiscount.text = XPurchaseConfigs.GetTagDes(mainData.Tag)
+        else
+            self.TxtDiscount.text = XUiHelper.GetDiscountTextV2(data.Discount)
+        end
     else
         self.Tag.gameObject:SetActiveEx(false)
     end
@@ -183,7 +187,7 @@ function XUiPurchaseBundle:BeforeBuyFunc(realBuyFunc)
             end
         end)
 
-        XLuaUiManager.Close('UiPurchaseBuyTips')
+        self.Parent:Close()
     end
 end
 

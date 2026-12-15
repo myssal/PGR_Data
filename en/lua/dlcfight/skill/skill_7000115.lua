@@ -1,4 +1,4 @@
---v1
+--v3
 local Base = require("Skill/Common/XSkillBase")
 
 ---@class XSkillCommanderActionlessPTStart : XSkillBase
@@ -18,18 +18,12 @@ function XSkillCommanderActionlessPTStart:GetRuntimeSkill()
     if found then return skill end
 end
 
+-- 男女指挥官共用 Kind 7000，关卡的 PT 启用条件由角色启动时检查。
+---@return XCharSir|nil
 function XSkillCommanderActionlessPTStart:GetCommander()
     if not self._proxy:CheckNpc(self._uuid) then return end
     local template = self._proxy:GetNpcTemplate(self._uuid)
-    if not template or not template.ScriptId or template.ScriptId == 0 then
-        return
-    end
-    -- 70102 的男女指挥官共用 Kind 7000。其他关卡沿用原有技能宿主配置。
-    if self._proxy:GetCurrentLevelId() == 70102 then
-        if template.Kind ~= 7000 then
-            return
-        end
-    elseif template.Id ~= 7000 then
+    if not template or template.Kind ~= 7000 or not template.ScriptId or template.ScriptId == 0 then
         return
     end
     local commander = self._proxy:GetActorScriptObject(EScriptType.Npc, self._uuid, template.ScriptId)

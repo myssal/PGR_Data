@@ -5,8 +5,13 @@
 ---@field private _NetWorkControl XRaceNetWorkControl
 ---@field private _EventRecordControl XRaceEventRecordControl
 ---@field private _PredictControl XRacePredictControl
+---@field private _GuideControl XRaceGuideControl
 ---@field private _IsAutoPredictRecordChecked boolean 本次进入竞猜页面是否已检查过赛前小报
+---@field private _IsPredictAutoPopupDeferred boolean 竞猜页自动赛前小报是否因引导运行中而延缓
+---@field private _DeferredPredictPopupTimer number|nil 引导结束后恢复竞猜自动小报的下一帧定时器Id
 ---@field private _AutoSettlementTimer number|nil 自动结算请求的延迟定时器Id，无在飞请求时为空
+---@field private _HasShownGameStartPopup boolean 本轮比赛是否已弹过开赛提示弹窗
+---@field private _GameStartPopupTimer number|nil 延帧检查开赛提示弹窗的定时器Id
 local XRaceControl = XClass(XEntityControl, "XRaceControl", true)
 --部分类require
 XClassPartialRequire("XModule/XRace/XRaceControlAutoPopup", "XRaceControl")
@@ -30,27 +35,50 @@ function XRaceControl:OnInit()
         "1", "2", "3", "4", "5", "6", "7", "8",
     }
     self._RaceEnterCountKey = XPlayer.Id.. "_RaceEnterCountKey"
+    self._HasShownGameStartPopup = false
+    self._GameStartPopupTimer = nil
     self:ResetAutoPopupState()
     self._ConfigControl = self:AddSubControl(require("XModule/XRace/XRaceConfigControl"))
     self._NetWorkControl = self:AddSubControl(require("XModule/XRace/XRaceNetWorkControl"))
     self._FightControl = self:AddSubControl(require("XModule/XRace/Fight/XRaceFightControl"))
     self._EventRecordControl = self:AddSubControl(require("XModule/XRace/EventRecord/XRaceEventRecordControl"))
     self._PredictControl = self:AddSubControl(require("XModule/XRace/Predict/XRacePredictControl"))
+    self._GuideControl = self:AddSubControl(require("XModule/XRace/Guide/XRaceGuideControl"))
+    self._MatchFlow = require("XModule/XRace/FightFlow/XRaceMatchFlow").New(self, self._Model)
 end
 
 function XRaceControl:AddAgencyEvent()
+    self:AddEventListener(XMVCA.XRace.EventIds.EVENT_MATCH_LOADING_OPEN, self._OnMatchLoadingOpen, self)
+    self:AddEventListener(XMVCA.XRace.EventIds.EVENT_MATCH_VIEW_EXIT, self._OnMatchViewExit, self)
     XEventManager.AddEventListener(XEventId.EVENT_RACE_GAME_START, self.StartGame, self)
     XEventManager.AddEventListener(XEventId.EVENT_RACE_GAME_END, self.EndGame, self)
+    XEventManager.AddEventListener(XEventId.EVENT_RACE_GAME_END_IN_SCENE, self._OnGameEndInScene, self)
+    XEventManager.AddEventListener(XEventId.EVENT_FUNCTION_EVENT_COMPLETE, self._OnFunctionEventComplete, self)
 end
 
 function XRaceControl:RemoveAgencyEvent()
+    self:RemoveEventListener(XMVCA.XRace.EventIds.EVENT_MATCH_LOADING_OPEN, self._OnMatchLoadingOpen, self)
+    self:RemoveEventListener(XMVCA.XRace.EventIds.EVENT_MATCH_VIEW_EXIT, self._OnMatchViewExit, self)
+    self._MatchFlow:Release()
+    self._MatchFlow = nil
     XEventManager.RemoveEventListener(XEventId.EVENT_RACE_GAME_START, self.StartGame, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_RACE_GAME_END, self.EndGame, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_RACE_GAME_END_IN_SCENE, self._OnGameEndInScene, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_FUNCTION_EVENT_COMPLETE, self._OnFunctionEventComplete, self)
 end
 
 function XRaceControl:OnRelease()
     self:_CancelAutoSettlementRequest()
+    self:_CancelDeferredPredictPopupTimer()
+    self:_CancelGameStartPopupTimer()
+    self._HasShownGameStartPopup = false
     self._RacePowerData = nil
+end
+
+---引导结束或跳过重置后统一恢复：先恢复被延缓的竞猜小报，再延2帧复查开赛提示（避开衔接下一条引导的同帧窗口）
+function XRaceControl:_OnFunctionEventComplete()
+    self:_OnGuideEndResumeAutoPopup()
+    self:TryOpenGameStartPopup(2)
 end
 
 ---@return XRaceFightControl
@@ -76,6 +104,11 @@ end
 ---@return XRaceEventRecordControl
 function XRaceControl:GetEventRecordControl()
     return self._EventRecordControl
+end
+
+---@return XRaceGuideControl
+function XRaceControl:GetGuideControl()
+    return self._GuideControl
 end
 
 --region 活动
@@ -160,29 +193,20 @@ function XRaceControl:ParseToTimestamp(timeStr)
     return self._Model:ParseToTimestamp(timeStr)
 end
 
----获取上一轮有预测的比赛Id
+---获取上一轮实际提交过预测的比赛Id
 function XRaceControl:GetLastGuessRoundId()
     local sortRoundId = self._Model:GetSortRoundId()
-    local curRoundId = self:GetCurRound()
+    local startIdx
     if self:IsAllMatchFinish() then
-        local idx = #sortRoundId
-        for i = idx, 1, -1 do
-            local roundId = sortRoundId[i]
-            local info = self._Model:GetBasePlayerData().RoundGuessDict[roundId]
-            if info then
-                return roundId
-            end
-        end
+        startIdx = #sortRoundId
     else
-        local idx = table.indexof(sortRoundId, curRoundId)
-        if idx > 1 then
-            for i = idx - 1, 1, -1 do
-                local roundId = sortRoundId[i]
-                local info = self._Model:GetBasePlayerData().RoundGuessDict[roundId]
-                if info and not XTool.IsTableEmpty(info.RaceRoundGuessInfoDict) then
-                    return roundId
-                end
-            end
+        local idx = table.indexof(sortRoundId, self:GetCurRound())
+        startIdx = idx and (idx - 1) or 0
+    end
+    for i = startIdx, 1, -1 do
+        local roundId = sortRoundId[i]
+        if self:IsJoinedRoundGuess(roundId) then
+            return roundId
         end
     end
     return nil
@@ -379,7 +403,25 @@ function XRaceControl:EnterGame(roundId, mode)
             roleIds = data:GetShowRoleIds()
         end
     end
-    XMVCA.XRace:EnterMatchScene(roundId, etcd.MapId, roleIds, mode)
+    self:RequestEnterMatchScene(roundId, etcd.MapId, roleIds, mode)
+end
+
+function XRaceControl:RequestEnterMatchScene(roundId, mapId, roleIds, mode, reportName)
+    return self._MatchFlow:Enter(roundId, mapId, roleIds, mode, reportName)
+end
+
+function XRaceControl:IsEnterScene()
+    return self._MatchFlow ~= nil and self._MatchFlow:IsEnterScene()
+end
+
+function XRaceControl:_OnMatchLoadingOpen()
+    XLuaUiManager.OpenWithCallback("UiRaceFightLoading", function()
+        self:DispatchEvent(XMVCA.XRace.EventIds.EVENT_MATCH_LOADING_READY, true)
+    end)
+end
+
+function XRaceControl:_OnMatchViewExit()
+    self._MatchFlow:Exit()
 end
 
 function XRaceControl:IsRoundResultCheck(roundId)
@@ -473,15 +515,42 @@ function XRaceControl:GetGuessInfoDict(roundId)
     return self._Model:GetGuessModel():GetGuessInfoDict(roundId)
 end
 
----获取【参与预测且还没查看过】or【有预测奖励没领】的比赛
-function XRaceControl:GetDontViewedRoundId()
-    local lastRoundId = self:GetLastGuessRoundId()
-    if XTool.IsNumberValid(lastRoundId) then
-        if not self:IsRoundResultCheck(lastRoundId) or not self:IsAllGuessRewardGain(lastRoundId) then
-            return lastRoundId
+---玩家在该场基础存档中是否存在猜中且未领取的预测奖励（与 CheckRoundGuessRedPoint 同源，不依赖提前拉单场结果）
+---@param roundId number
+---@return boolean
+function XRaceControl:HasUnclaimedRoundGuessReward(roundId)
+    local roundGuessDict = self._Model:GetBasePlayerData().RoundGuessDict
+    local info = roundGuessDict and roundGuessDict[roundId]
+    local guessInfoDict = info and info.RaceRoundGuessInfoDict
+    if XTool.IsTableEmpty(guessInfoDict) then
+        return false
+    end
+    local guessSuccess = XEnumConst.Race.GuessState.GuessSuccess
+    for _, guessInfo in pairs(guessInfoDict) do
+        if guessInfo and guessInfo.GuessState == guessSuccess and not guessInfo.IsGain then
+            return true
         end
     end
-    return nil
+    return false
+end
+
+---获取【有预测奖励没领】或【参与预测且还没查看过】的已结束比赛（优先返回有奖励未领的场次）
+---@return number|nil
+function XRaceControl:GetDontViewedRoundId()
+    local sortRoundIds = self._Model:GetSortRoundId()
+    local firstUncheckedRoundId = nil
+    for i = #sortRoundIds, 1, -1 do
+        local roundId = sortRoundIds[i]
+        if self:IsRoundFinished(roundId) and self:IsJoinedRoundGuess(roundId) then
+            if self:HasUnclaimedRoundGuessReward(roundId) or not self:IsAllGuessRewardGain(roundId) then
+                return roundId
+            end
+            if not firstUncheckedRoundId and not self:IsRoundResultCheck(roundId) then
+                firstUncheckedRoundId = roundId
+            end
+        end
+    end
+    return firstUncheckedRoundId
 end
 
 ---获取当前比赛预测状态（已预测数量、总预测数量）
@@ -532,6 +601,18 @@ function XRaceControl:IsGuessProjectMultiRole(roundId, guessId)
     return false
 end
 
+---队伍/选项类竞猜是否出现多个并列正确答案选项（如两队平局）
+---@param roundId number|nil
+---@param guessId number
+---@return boolean
+function XRaceControl:IsGuessProjectMultiOption(roundId, guessId)
+    local info = self:GetGuessInfo(roundId, guessId)
+    if info and info.ResultOptionIds then
+        return #info.ResultOptionIds > 1
+    end
+    return false
+end
+
 ---角色/选项投票率
 ---@param roundId number 传nil表示赛事预测，否则表示单场预测
 ---@param id number 角色Id/选项Id（GuessOptionId）
@@ -576,18 +657,14 @@ function XRaceControl:MarkRoundSettlementViewed(roundId)
     self._Model:SaveRoundSettlementViewed(roundId)
 end
 
----该场竞猜结算是否已看过：服务端已查看标记与本地记录任一成立即算看过
+---该场竞猜结算是否已看过：仅以本地存档为准，避免后台静默预拉改写服务端 IsSee 导致漏弹
 ---@param roundId number
 ---@return boolean
 function XRaceControl:IsRoundSettlementViewed(roundId)
-    if self:IsRoundResultCheck(roundId) then
-        return true
-    end
     return self._Model:IsRoundSettlementViewed(roundId)
 end
 
----清空全部结算已查看记录，所有场次回到未查看态
----只清本地存档；服务端的已查看标记不受影响
+---清空全部本地结算已查看记录，所有场次回到未查看态
 function XRaceControl:ClearRoundSettlementViewed()
     self._Model:ClearRoundSettlementViewed()
 end
@@ -818,6 +895,26 @@ function XRaceControl:GetCharacterGradeIcon(value)
     return cfg and cfg.Icon or ""
 end
 
+---角色能力值转进度条填充比例（按所属评级档次映射固定格数，杜绝半格）
+---@param value number|nil
+---@return number
+function XRaceControl:GetCharacterGradeProgress(value)
+    if not value then
+        return 0
+    end
+    local gradeCfg = self._Model:GetCharacterGrade(value)
+    if not gradeCfg then
+        return 0
+    end
+    local XRaceEnum = XMVCA.XRace.Enum
+    local segments = XRaceEnum.CharacterGradeProgressSegments
+    local filledSegments = XRaceEnum.CharacterGradeFillSegments[gradeCfg.Id]
+    if not filledSegments or filledSegments <= 0 or not segments or segments <= 0 then
+        return 0
+    end
+    return math.min(filledSegments, segments) / segments
+end
+
 function XRaceControl:GetRoleIdsByRoundId(roundId)
     local roleIds = {}
     if roundId then
@@ -992,21 +1089,77 @@ function XRaceControl:GetRoleRandomSite()
 end
 
 function XRaceControl:StartGame()
+    if self._GuideControl then
+        self._GuideControl:InterruptGuideOnGameStart()
+    end
+    self._HasShownGameStartPopup = false
+    self:TryOpenGameStartPopup(1)
+end
+
+---局内收到比赛结束通知时同步复位开赛弹窗标记，避免未走 EndGame 导致下一场开赛无法提示
+function XRaceControl:_OnGameEndInScene()
+    self:_CancelGameStartPopupTimer()
+    self._HasShownGameStartPopup = false
+end
+
+---取消延帧检查开赛提示弹窗的定时器
+function XRaceControl:_CancelGameStartPopupTimer()
+    if self._GameStartPopupTimer then
+        XScheduleManager.UnSchedule(self._GameStartPopupTimer)
+        self._GameStartPopupTimer = nil
+    end
+end
+
+---延帧检查并弹出开赛提示弹窗（避免与同帧触发的引导冲突）
+---@param delayFrames number|nil 延迟帧数，默认 1 帧
+function XRaceControl:TryOpenGameStartPopup(delayFrames)
+    if self._HasShownGameStartPopup then
+        return
+    end
+    local frames = delayFrames or 1
+    self:_CancelGameStartPopupTimer()
+    self._GameStartPopupTimer = XScheduleManager.ScheduleNextFrame(function()
+        self._GameStartPopupTimer = nil
+        if frames > 1 then
+            self:TryOpenGameStartPopup(frames - 1)
+            return
+        end
+        self:_DoTryOpenGameStartPopup()
+    end)
+end
+
+---执行开赛提示弹窗最终条件校验：未弹过 + 活动内非赛场 + 比赛中 + 非引导中且完成2.0引导
+function XRaceControl:_DoTryOpenGameStartPopup()
+    if self._HasShownGameStartPopup then
+        return
+    end
+    if not XLuaUiManager.IsUiLoad("UiRaceMain") or self:IsEnterScene() then
+        --游戏开始弹框只在活动内非赛场显示（主界面会出现赛马横幅，control可能还没被销毁）
+        return
+    end
+    if self:IsAllMatchFinish() or not XMVCA.XRace:IsRunninghMatch() then
+        return
+    end
+    local curRoundId = self:GetCurRound()
+    if not XTool.IsNumberValid(curRoundId) or self:IsRoundFinished(curRoundId) then
+        return
+    end
     if not self:CheckShowGameStart() then
         return
     end
-    if not XLuaUiManager.IsUiLoad("UiRaceMain") then
-        --游戏开始弹框只在活动内显示（主界面会出现赛马的横幅，control可能还没被销毁）
-        return
-    end
-    if not XMVCA.XRace:IsEnterScene() then
-        XLuaUiManager.Open("UiRacePopupGameStart")
-    end
+    self._HasShownGameStartPopup = true
+    XLuaUiManager.Open("UiRacePopupGameStart")
 end
 
 --局外用（协议在Agency里请求）
 function XRaceControl:EndGame(roundId, finishCb)
+    self:_CancelGameStartPopupTimer()
+    self._HasShownGameStartPopup = false
     self:UpdateRaceData()
+    -- 仅在赛马模块内弹出比赛结算：大主界面横幅/铭牌等会持有 XRaceControl 存活，模块外收到推送只刷数据不弹窗
+    if not XLuaUiManager.IsUiLoad("UiRaceMain") then
+        return
+    end
     self:SetSettleParam(true)
     XLuaUiManager.Open("UiRaceFightSettlement", roundId)
     if finishCb then
@@ -1163,23 +1316,25 @@ end
 
 --endregion 赛程返回状态
 
----对【玩家是否已完成引导】进行判定，若未完成则不跳该弹窗
+---对【当前是否在引导中】及【玩家是否已完成全部2.0引导】进行判定，未满足则不弹开赛提示
 function XRaceControl:CheckShowGameStart()
+    if XDataCenter.GuideManager.CheckIsInGuide() then
+        return false
+    end
     if XLuaUiManager.IsUiShow("UiRacePopupSkin") or XLuaUiManager.IsUiPushing("UiRacePopupSkin") then
         return false
     end
     if XLuaUiManager.IsUiShow("UiRacePopupGameStart") then
         return false
     end
-    local values = self:GetClientConfigs("GameStartCheckGuide")
+    local values = self:GetClientConfigs("RaceGuideIds")
     if not XTool.IsTableEmpty(values) then
         for _, v in pairs(values) do
             local guideId = tonumber(v)
-            if XDataCenter.GuideManager.CheckIsGuide(guideId) then
-                return true
+            if XTool.IsNumberValid(guideId) and not XDataCenter.GuideManager.CheckIsGuide(guideId) then
+                return false
             end
         end
-        return false
     end
     return true
 end

@@ -843,6 +843,7 @@ function XBigWorldGamePlayAgency:_DisposeActivityAgency()
     self._Level2Agency = {}
 end
 
+---清理本次大世界玩法的临时状态，避免带入下次玩法。
 function XBigWorldGamePlayAgency:_DisposeTempVar()
     if self:IsInGame() then
         local gameAgency = self:GetCurrentAgency()
@@ -853,6 +854,7 @@ function XBigWorldGamePlayAgency:_DisposeTempVar()
     self._Camera = false
     self._CurrentModuleId = false
     self._CurrentStageId = 0
+    self._MarkUiName = {}
     XEventManager.DispatchEvent(XEventId.EVENT_BIG_WORLD_GAME_PLAY_CHANGED, false)
     self._Model:Clear()
     self:ClearDebugState()

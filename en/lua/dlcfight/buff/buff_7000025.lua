@@ -24,7 +24,7 @@ function XBuffScript7000025:Update(dt)
         return
     end
     print(self._proxy:GetNpcTime(self._uuid),self.Stamp1)
-    if self._proxy:GetNpcTime(self._uuid) - self.Stamp1 >= 3.2 then
+    if self._proxy:GetNpcTime(self._uuid) - self.Stamp1 >= 1.45 then
         self.Removed = true
         --读取子弹类型和数量
         if self._proxy:GetNpcNoteInt(self._uuid, 7000039) > 1  then --如果不是普通子弹

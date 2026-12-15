@@ -2,6 +2,8 @@
 ---@field _Control XRaceControl
 local XUiRacePopupGameStart = XLuaUiManager.Register(XLuaUi, "UiRacePopupGameStart")
 
+local EventRecordTodayUiName = "UiRacePopupEventRecordToday"
+
 function XUiRacePopupGameStart:OnAwake()
     self._Time = self._Control:GetIntClientConfig("StartGameCountDown")
     self.BtnCancel.CallBack = handler(self, self.Close)
@@ -26,6 +28,10 @@ function XUiRacePopupGameStart:OnStart()
 end
 
 function XUiRacePopupGameStart:OnBtnReceiveClick()
+    -- 进入直播前静默移除压在栈下的旧今日小报，避免打完新一场回来时复原旧小报或与新赛后小报冲突
+    if XLuaUiManager.IsUiLoad(EventRecordTodayUiName) then
+        XLuaUiManager.Remove(EventRecordTodayUiName)
+    end
     local roundId = self._Control:GetCurRound()
     self._Control:EnterGame(roundId, XEnumConst.Race.GameMode.LiveStream)
     self:Close()

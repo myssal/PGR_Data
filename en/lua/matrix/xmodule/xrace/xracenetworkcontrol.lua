@@ -17,6 +17,28 @@ function XRaceNetWorkControl:OnRelease()
     XRpc.RemoveRpc("XRaceNotifyDanmaku")
 end
 
+function XRaceNetWorkControl:SendGetTimelineConfigRequest(roundId, mode)
+    XNetwork.Call("RaceGetTimelineConfigRequest", { RoundId = roundId }, function(res)
+        if res.Code ~= XCode.Success then
+            XUiManager.TipCode(res.Code)
+        end
+        self:OnGetTimelineConfigReply(res, roundId, mode)
+    end)
+end
+
+function XRaceNetWorkControl:OnGetTimelineConfigReply(response, roundId, mode)
+    local isSuccess = response.Code == XCode.Success
+    if isSuccess and (response.RoundId ~= roundId
+        or (mode == XEnumConst.Race.GameMode.LiveStream and roundId ~= self._Model:GetCurRound())) then
+        XUiManager.TipText("RaceErrorDesc")
+        isSuccess = false
+    end
+    if isSuccess then
+        self._Model:SetRaceTimelineConfigs(response.TimelineConfigs)
+    end
+    self._MainControl:DispatchEvent(XMVCA.XRace.EventIds.EVENT_REPLY_GET_TIMELINE_CONFIG, isSuccess)
+end
+
 ---@param data table
 function XRaceNetWorkControl:_OnNotifyDanmaku(data)
     --整数 Key 协议解码为 Lua 数组，Key(0)/Key(1) 对应下标 1/2。

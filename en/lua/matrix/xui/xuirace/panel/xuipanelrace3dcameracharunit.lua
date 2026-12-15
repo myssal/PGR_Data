@@ -146,7 +146,13 @@ end
 function XUiPanelRace3DCameraCharUnit:_SetupModel(model)
     model:SetLayerRecursively(NameToLayer("UiNear"))
     CS.XShadowHelper.AddShadow(model.gameObject, true)
+    -- 朝向 + 位置强制归零：朝向/位置统一由站位节点（prefab 预设）决定。
+    -- 角色 prefab 根节点若自带 localRotation/localPosition（美术导出偏移），实例化后会叠加到站位节点上，
+    -- 表现为偶现错位、背身，以及和相邻角色模型重叠（两个小人挤一起）。归零后模型严格贴合站位节点。
+    -- XTool.SetLocalRotation/SetLocalPosition 在 C# 侧复用静态缓存，Lua 只传数字，零 GC。
+    -- 结算页 _LoadCar 后续会用 localEulerAngles(90,0,0) 覆盖旋转，不受影响。
     XTool.SetLocalRotation(model, 0, 0, 0)
+    XTool.SetLocalPosition(model, 0, 0, 0)
 end
 
 function XUiPanelRace3DCameraCharUnit:_DisableCollider()

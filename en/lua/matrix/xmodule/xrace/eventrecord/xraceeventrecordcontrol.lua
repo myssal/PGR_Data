@@ -279,6 +279,15 @@ function XRaceEventRecordControl:GetLatestChatPreviewText()
     return string.format(format, name or "", content or "")
 end
 
+---当前是否存在指定小报界面前往聊天后的待返回状态（用于区分“跳聊天暂关”与“真正关闭小报”）
+---@param uiName string
+---@return boolean
+function XRaceEventRecordControl:HasPendingChatReturn(uiName)
+    local model = self._Model
+    local state = model:GetEventRecordUiState()
+    return isReturnStateValid(model, state) and state.UiName == uiName
+end
+
 function XRaceEventRecordControl:OpenRaceChat(state)
     if not state or not XLuaUiManager.IsUiShow(state.UiName) or XLuaUiManager.IsUiShow(ChatUiName) then
         return false
@@ -320,7 +329,21 @@ function XRaceEventRecordControl:OpenRaceChat(state)
                 return
             end
             returnRequested = true
-            XLuaUiManager.Open(state.UiName)
+            local todayUiName = "UiRacePopupEventRecordToday"
+            if state.UiName == todayUiName then
+                XLuaUiManager.OpenWithCloseCallback(state.UiName, function()
+                    if self:HasPendingChatReturn(todayUiName) then
+                        return
+                    end
+                    if XLuaUiManager.IsUiShow("UiRaceMain") then
+                        self._MainControl:DispatchEvent(XMVCA.XRace.EventIds.EVENT_AUTO_POPUP_MAIN_FINISHED)
+                    elseif XLuaUiManager.IsUiShow("UiRacePredict") then
+                        self._MainControl:DispatchEvent(XMVCA.XRace.EventIds.EVENT_AUTO_POPUP_PREDICT_FINISHED)
+                    end
+                end)
+            else
+                XLuaUiManager.Open(state.UiName)
+            end
         end, false, {
             ChannelType = ChatChannelType.Activity,
         })

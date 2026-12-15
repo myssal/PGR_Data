@@ -1,3 +1,4 @@
+--v1
 local Base = require("Buff/BuffBase/XBuffBase")
 
 --[天赋树] lv4_2B 小节点（Shared）：共鸣·借还（2026-10-09 定稿v3）
@@ -47,6 +48,7 @@ local PerLevelRefundPermyriad = 100      --每级+1%（万分比100）
 --[已废弃-待review] local EatInherentLayerDelay = 0.1 --吃自带+1层的延迟（随吃层逻辑一并废弃）
 local MaxTalentLevel = 5
 local BorrowBonusBlackboardKey = 10531209 --[镜像端兼容] 增伤档位（N×天赋级）的NPC黑板key（取本buff ID；黑板值随NPC同步到镜像端）
+local BORROW_REFUNDED_BLACKBOARD_KEY = 1053120901 --[断线重连兼容] 本次已回复层数的NPC黑板key（避免与取buff ID的其他黑板key冲突）
 
 --[已废弃-待review] Init 缓存 _talentLevel + 运行时状态初值已废弃（2026-11-18：断线重连后buff走DeserializeScript+GainControl，
 --不跑Init——_talentLevel=nil 算术崩（10531206 同型报错），_consumeN/_refunded/_swappedToChain=nil 比较崩，RegisterBBSync 丢失镜像端增伤失效）：
@@ -68,12 +70,37 @@ function XBuffScript10531209:ScriptInit(isGainControl)
     self._boostLogged = false            --[天赋树Debug] 增伤首次生效打印去重（每cast只打一条，AOE多命中不刷屏）
     --[镜像端兼容] 黑板值必须先注册同步才会随NPC同步到镜像端（10519410 同法，注册在主控端即可，镜像端只读）
     self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, BorrowBonusBlackboardKey)
+    self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, BORROW_REFUNDED_BLACKBOARD_KEY)
+    self:RestoreChainWindowOnGainControl(isGainControl)
 end
 
 --[断线重连兼容] 天赋等级事件里现读（不依赖Init缓存；GetBuffLevel读buff实例等级，重连后由快照恢复，随时有效），106101714 同法
 function XBuffScript10531209:GetCurrentTalentLevel()
     local talentLevel = self._proxy:GetBuffLevel() or 0
     return math.min(math.max(talentLevel, 0), MaxTalentLevel)
+end
+
+--[断线重连兼容] 重连快照恢复窗口buff，但不恢复技能组/按钮倒计时，也不重放NpcAddBuff事件；
+--GainControl时按仍在场的窗口buff补回表现与回层状态，不重新执行开窗消耗，避免重复清层/累计大颂奏。
+---@param isGainControl boolean
+function XBuffScript10531209:RestoreChainWindowOnGainControl(isGainControl)
+    if not isGainControl then
+        return
+    end
+    if not self._proxy:CheckBuffByKind(self._uuid, TalentChainWindowBuff) then
+        return
+    end
+
+    self:SwapToChain()
+    --按钮倒计时没有剩余时间读取接口，这里重启8s表现；实际窗口仍由10531265到期/移除收口，不会延长可释放时间
+    local _, bonusLevel = self._proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, BorrowBonusBlackboardKey)
+    local talentLevel = self:GetCurrentTalentLevel()
+    bonusLevel = bonusLevel or 0
+    if bonusLevel > 0 and talentLevel > 0 then
+        self._consumeN = math.floor(bonusLevel / talentLevel)
+    end
+    local _, refunded = self._proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, BORROW_REFUNDED_BLACKBOARD_KEY)
+    self._refunded = math.min(math.max(refunded or 0, 0), MaxRefundPerCast)
 end
 
 function XBuffScript10531209:InitEventCallBackRegister()
@@ -142,6 +169,7 @@ function XBuffScript10531209:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, b
     local consumeN = math.floor(songEnergy / 10)
     self._consumeN = consumeN
     self._refunded = 0
+    self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, BORROW_REFUNDED_BLACKBOARD_KEY, 0) --[断线重连兼容] 新一轮回层进度归零
     self._boostLogged = false
     --[已废弃-待review] self._consumePending = consumeN > 0
     if consumeN <= 0 then
@@ -216,6 +244,7 @@ function XBuffScript10531209:OnNpcWaitReviveEvent(npcUUID, npcPlaceId, npcKind, 
     self:RevertChain()
     --[已废弃-待review] self._bonusLevel = 0
     self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, BorrowBonusBlackboardKey, 0) --[镜像端兼容] 档位改存NPC黑板，死亡清零语义不变
+    self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, BORROW_REFUNDED_BLACKBOARD_KEY, 0) --[断线重连兼容] 死亡清空回层进度
     self._consumeN = 0
     self._refunded = 0
     self._consumePending = false
@@ -276,6 +305,7 @@ function XBuffScript10531209:OnNpcDamageEvent(launcherId, targetId, magicId, kin
     end
 
     self._refunded = self._refunded + 1
+    self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, BORROW_REFUNDED_BLACKBOARD_KEY, self._refunded) --[断线重连兼容] 回层进度随NPC快照恢复
     --XLog.Warning("[天赋树Debug] lv4_2B 回层成功: _refunded =", self._refunded, ", permyriad =", permyriad, ", _consumeN =", self._consumeN)
     --回层标记（极昼形态期间角色脚本会丢弃，符合"极昼期间不可累计颂奏"）
     self._proxy:ApplyMagic(self._uuid, self._uuid, TalentSongAddMarkBuff, 1)

@@ -72,6 +72,9 @@ function XUiPanelWorldChatMyMsgEmoji:OnBtnViewClick()
         --在房间中不能在聊天打开自己详情面板
         return
     end
+    if not XMVCA.XDlcRelink:CheckCanOpenOtherFunction() then
+        return
+    end
     XDataCenter.PersonalInfoManager.ReqShowInfoPanel(self.playerId)
 end
 

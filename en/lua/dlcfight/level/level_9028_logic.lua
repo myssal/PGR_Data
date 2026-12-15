@@ -186,10 +186,10 @@ function XLevelScript9028:SpawnMonsterList(monsters) -- 生成主波或增援怪
     end
 end
 
-function XLevelScript9028:Update(dt) -- 先执行父类更新，再处理9028专属刷怪调度。
-    if self._isTerminated then return end -- 卸载后不再推进。
+function XLevelScript9028:Update(dt) -- 切关或卸载后停止更新，其余时间先执行父类更新，再处理9028专属刷怪调度。
+    if self._isLevelLogicStopped or self._isTerminated then return end -- 切关或卸载后不再推进。
     XLevelScript9025.Update(self, dt) -- 原self._timer、玩家初始化、语音和团灭判定继续正常运行。
-    if self._hasLevelSettled then return end -- 失败或胜利后不再补刷。
+    if self._isLevelLogicStopped or self._hasLevelSettled then return end -- 父类本帧切关或已经结算时不再补刷。
     local now = self:GetSpawnTime() -- 读取当前战斗时间，不用受缩放dt累计增援间隔。
     if self._nextWaveTime and now >= self._nextWaveTime then -- 清场后的1秒等待已到期。
         self:StartNextWave() -- 新主波从实际生成时刻开始自己的20秒计时。
@@ -207,8 +207,8 @@ function XLevelScript9028:Update(dt) -- 先执行父类更新，再处理9028专
     self:SyncReinforcementCountdown(now) -- 更新倒计时，达到两轮上限后隐藏。
 end
 
-function XLevelScript9028:HandleEvent(eventType, eventArgs) -- 先处理精英计数，再交由父类处理存活总数和胜负推进。
-    if self._isTerminated then return end -- 卸载后忽略事件。
+function XLevelScript9028:HandleEvent(eventType, eventArgs) -- 切关或卸载后忽略事件，其余时间先处理精英计数，再交由父类处理存活总数和胜负推进。
+    if self._isLevelLogicStopped or self._isTerminated then return end -- 切关或卸载后忽略事件。
     if not self._hasLevelSettled and eventType == EWorldEvent.NpcDie and not eventArgs.IsPlayer then -- 仅处理有效战斗阶段的非玩家死亡。
         local npcId = eventArgs.NpcId -- 获取死亡实体UUID。
         if self._aliveEliteMonsters[npcId] then -- 未记录或重复的死亡事件不扣减精英数。

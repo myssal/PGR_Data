@@ -33,7 +33,7 @@ function XUiSignSeasonCard:Refresh(purchaseData, buyCallBack)
     if self.BtnGift01 then
         self.BtnGift01:AddEventListener(function()
             local itemId = CS.XGame.ClientConfig:GetInt(self._IsEnSeasonCardC and "SeasonCardCItemId" or "SeasonCardItemId")
-            XLuaUiManager.Open("UiTip", itemId, true, self.Parent.Name)
+            XLuaUiManager.Open("UiTip", itemId, false, self.Parent.Name)
         end, true)
         self.BtnGift01:ShowTag(self._IsSellOut)
     end
@@ -43,7 +43,7 @@ function XUiSignSeasonCard:Refresh(purchaseData, buyCallBack)
     if self.BtnGift02 and blackCardReward then
         self.BtnGift02:SetNameByGroup(0, XUiHelper.GetText("PayQuickBuyNumber", blackCardReward.Count))
         self.BtnGift02:AddEventListener(function()
-            XLuaUiManager.Open("UiTip", blackCardReward, true, self.Parent.Name)
+            XLuaUiManager.Open("UiTip", blackCardReward, false, self.Parent.Name)
         end, true)
         self.BtnGift02:ShowTag(self._IsSellOut)
     end

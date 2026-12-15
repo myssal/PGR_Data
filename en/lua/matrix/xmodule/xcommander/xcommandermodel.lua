@@ -13,6 +13,7 @@ end
 
 function XCommanderModel:ClearPrivate()
     -- XLog.Error("请对内部数据进行清理")
+    self._NpcUniverseType = nil
 end
 
 function XCommanderModel:ResetAll()

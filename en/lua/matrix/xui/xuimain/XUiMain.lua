@@ -134,16 +134,18 @@ end
 
 -- 加载皮肤主体（InitPanel 初建与 ReloadSkinNode 热重载共用同一路径），并缓存 url 供热重载比对。
 -- 皮肤 GO 生命周期归 SafeAreaContentPane 上的 XUiLoadPrefab 组件管理：不同 url 时组件自动 Release 旧实例（Destroy+引用计数）；
--- 同 url（SkinNodePath 特例皮肤复用同一 prefab）组件短路返回现有实例且不应用 visible，须显式激活保证 XUiNode 构造 activeSelf→自动 Open
+-- 同 url（SkinNodePath 特例皮肤复用同一 prefab）组件短路返回现有实例且不应用 visible，需显式控制节点显示。
 function XUiMain:_CreateSkinNode()
     local skinId = self:GetCurSkinId()
     local prefabUrl = XMVCA.XMainUiSkin:ExGetPrefabUrl(skinId)
     local skinNodePath = XMVCA.XMainUiSkin:GetSkinNodePath(skinId)
     local skinGo = self.SafeAreaContentPane.transform:LoadPrefab(prefabUrl)
     skinGo.name = SKIN_NODE_GO_NAME
-    skinGo:SetActiveEx(true)
+    skinGo:SetActiveEx(false)
     self:_ConnectSkinBlurBackgrounds(skinGo)
     self.SkinNode = require(skinNodePath).New(skinGo.transform, self)
+    -- Open 期间同步派发菜单事件，监听者可能立即通过 UiMain 查询 SkinNode。
+    self.SkinNode:Open()
     self._SkinPrefabUrl = prefabUrl
     self._SkinNodePath = skinNodePath
 end
@@ -205,6 +207,8 @@ end
 --- 旧皮肤 GO 不手动 Destroy：不同 url 由 XUiLoadPrefab 组件在下次 LoadPrefab 时统一 Release；同 url GO 复用由新 SkinNode 重包。
 function XUiMain:ReloadSkinNode()
     local old = self.SkinNode
+    -- Close 走 Ui 级关闭，不保证触发 SkinNode 的 OnDisable；换肤重建曾因此漏注销角色动作三件套监听
+    old:UnregisterActionListeners()
     old:Close()                            -- OnDisableUi：注销 SYNC_CHANGE/System/面板各自事件订阅
     self.SceneNode:ClearSceneReference()   -- 经 RootUi.SkinNode 引用旧 RightTop.Battery 释放场景粒子（须在换新实例前）
     old:UnBindParent()                     -- 从 _ChildNodes 移除

@@ -1182,6 +1182,7 @@ function XDlcRoomAgency:_OnJoinWorld(response, isRejoin)
     local worldNo = response:GetWorldNo()
     local ipAddress = response:GetIpAddress()
     local disconnectCb = function()
+        XFightNetwork.ClearDlcHeartbeat()
         if CS.StatusSyncFight.XFightClient.FightInstance ~= nil then
             self:RecordFightQuit(4)
             CS.StatusSyncFight.XFightClient.ExitFight(true)
@@ -1312,6 +1313,7 @@ function XDlcRoomAgency:_OnCheckFightSettle()
 end
 
 function XDlcRoomAgency:_OnFightExit()
+    XFightNetwork.ClearDlcHeartbeat()
     self._Model:SetIsFighting(false)
 
     if self._Model:IsNeedRevertFocusType() then

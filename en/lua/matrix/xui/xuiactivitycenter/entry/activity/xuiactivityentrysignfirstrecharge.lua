@@ -19,6 +19,10 @@ function XUiActivityEntrySignFirstRecharge:OnShowContent()
     self:RefreshSignFirstRecharge()
 end
 
+function XUiActivityEntrySignFirstRecharge:OnHideContent()
+    self._SignFirstRecharge:OnHide()
+end
+
 function XUiActivityEntrySignFirstRecharge:RefreshSignFirstRecharge()
     local configId = tonumber(self.Config.SubTableKey)
     self._SignFirstRecharge:Refresh(configId)

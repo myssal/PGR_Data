@@ -1,4 +1,4 @@
---v1
+--v3
 -- @resource-collect reviewed 2332e2ff38599eb8978bfe1cad0c296762a406a24ee53dde7bda11974961d435
 -- 指挥官刀装备入口共用脚本：7100801/802/803/804均配置BuffScriptId=7100801，入口等级固定为1。
 -- 普攻、红球、普攻额外回红能分别比较在场入口的实际数值；仅对应胜出入口实例执行。
@@ -21,6 +21,7 @@
 -- 回能使用正式ChangeAttribValue(uuid,49,增量,0)，与7000035同单位；1点就是原始增量1，不使用UT属性48的10000换算。
 -- 当前方案无新增回能Magic、特效或资源依赖；同号AddBuff入口Magic的定义与导出由主代理负责。
 
+-- 20261130_空中普攻补齐：落地Magic7100123纳入普攻；旧500/502同步补齐该Magic，保持增伤和回能补差一致。
 -- 移除清理：Terminate幂等关闭本实例增伤及回能窗口，迟到动作/伤害不再生效；其余入口继续按最大值结算，已结算伤害和红能不追扣。
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
@@ -107,6 +108,7 @@ function XBuffScript7100801:Ctor(proxy)
         [7100106] = true, -- 既有另一条普攻4伤害定义；只有实际伤害事件发生才处理。
         [7100121] = true, -- 长闪突刺；动作7000077、子弹700007703。
         [7100122] = true, -- 闪避成功反击；动作7000118、子弹700011801。
+        [7100123] = true, -- 空中普攻落地；动作7000114、子弹700009401，增伤及额外回能沿用地面规则。
     }
     self._redOrbDamageMagics = {
         [7100107] = true, -- 红球1；动作7000005、子弹700000501/502。
@@ -163,7 +165,7 @@ function XBuffScript7100801:ScriptInit(isGainControl)
     self._lastNormalLegacyLevel = -1
     self._lastRedLegacyLevel = -1
     if self._isDebug then
-        XLog.Debug("[指挥官刀装备] 入口初始化，等待下一次动作；角色=" .. self._uuid .. "；入口Buff=" .. self._buffId .. "；重新接管=" .. tostring(isGainControl))
+        XLog.Debug("[指挥官刀装备] 20261130_空中普攻补齐；入口初始化，等待下一次动作；角色=" .. tostring(self._uuid) .. "；入口Buff=" .. tostring(self._buffId) .. "；重新接管=" .. tostring(isGainControl))
     end
 end
 
@@ -371,7 +373,7 @@ function XBuffScript7100801:CancelControl()
     self._hasPendingEligibility = false
     self._hasLegacyEnergyActionWindow = false
     if self._isDebug then
-        XLog.Debug("[指挥官刀装备] 失去控制权，关闭动作回能窗口；角色=" .. self._uuid .. "；入口Buff=" .. self._buffId)
+        XLog.Debug("[指挥官刀装备] 失去控制权，关闭动作回能窗口；角色=" .. tostring(self._uuid) .. "；入口Buff=" .. tostring(self._buffId))
     end
 end
 

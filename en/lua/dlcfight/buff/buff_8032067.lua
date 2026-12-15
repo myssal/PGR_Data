@@ -11,7 +11,7 @@ local XBuffScript8032067 = XDlcScriptManager.RegBuffScript(8032067, "XBuffScript
 -- 中心位置为 (1681.48, 506.54, 1696.32)，圆形区域只比较 XZ 平面距离，不限制高度。
 local CENTER_X = 1681.48
 local CENTER_Z = 1696.32
-local RADIUS_SQUARED = 11.5 * 11.5
+local RADIUS_SQUARED = 9.5 * 9.5
 local CHECK_INTERVAL = 0.5
 local OUTSIDE_BUFF_ID = 8032068
 

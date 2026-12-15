@@ -1,4 +1,16 @@
+--v2
+local EGameplayTag = require("Enum/XGameplayTag")
+local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 local XRelinkEventRecord = XClass(nil, "XRelinkEventRecord")
+
+local TANK_ROLE_BUFF_KIND = 1000487
+local BLUE_PARRY_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_MultiInteract }
+local BLUE_PARRY_COUNTER_TAGS = {
+    EGameplayTag.Missile_Parry_Counter_Heavy,
+    EGameplayTag.Missile_Parry_Counter_Block_Precise,
+    EGameplayTag.Missile_Parry_Counter_Block_Normal,
+}
+
 --统计工具
 ---@param proxy XDlcCSharpFuncs
 function XRelinkEventRecord:Ctor(proxy)
@@ -35,7 +47,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
     self._resultDataKey = {                 --传值键值 
         CureDataTimes = 133005,             --治疗次数
         LinkTimes = 133006,                 --break次数   Linktime OD结束后的那个break
-        FullChain = 133007,                  --FC      
+        FullChain = 133007,                  --FC/TC个人参与次数
         MultiGuardTimes = 133008,           --多人弹刀
         MakeDamageData = 133009,            --伤害  
         TakeOnDamageData = 133010,          --抗伤
@@ -47,7 +59,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         Qtes = 133016,                      --QTE                    --无
         CounterData = 133017,               --拼刀成功
         ClashFailCount = 133018,            --拼刀失败次数          --无 
-        FullChain_2 = 133019,               --触发2人fullchain
+        FullChain_2 = 133019,               --团队TC或2级FC次数
         FullChain_3 = 133020,               --触发3人fullchain
         WrestleTimes = 133021,              --角力次数
         TeamWorkSkillTimes = 133022,        --极限技释放次数
@@ -68,17 +80,18 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         Deaths = {},                        --死亡次数
         WrestleTimes = {},                  --角力次数
         Qtes = {},                          --破韧追击次数          --无
-        FullChain = {},                     --参与FC次数
+        FullChain = {},                     --个人参与FC或TC的累计次数
         TeamWorkSkillTimes = {},              --极限技释放次数
         --团队项目
         BreakCount = 0,                     --BOSS破韧次数
         LinkTimes = 0,                      --破韧次数
-        FullChain_2 = 0,                    --触发2人fullchain
+        FullChain_2 = 0,                    --团队TC或2级FC次数
         FullChain_3 = 0,                   --触发3人fullchain
         DragonDpsCheckTimes = 0,             --白龙DPS检测通过次数
         DragonDpsCheckFailTimes = 0,          --白龙DPS检测失败次数
         OverDriveTimes = 0,                 --进入OD次数
         MultiGuardTimes = 0,               --多人参与弹刀
+        CountedBlueParryMissiles = {},     -- 同一发蓝光被多人弹中，全队只记一次。
         IsPlayerWin = 0                    --玩家是否胜利，胜利1，失败0
     }
 
@@ -93,6 +106,14 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         [1054050]= true,
         [1059028]= true,
         [1055028]= true,
+        -- 角力反击 QTE：只统计反击键施放的起手动作，共用动作的形态只列一次。
+        [1051087] = true, -- 1051 / 1056
+        [1052094] = true, -- 1052 / 1057，斧
+        [1052095] = true, -- 1052 / 1057，剑盾
+        [1053073] = true, -- 1053 / 1058
+        [1054051] = true, -- 1054
+        [1059033] = true, -- 1059
+        [1055043] = true, -- 1055 / 1061
     }
 
     self._TeamWorkSkill = {
@@ -114,8 +135,10 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
     Proxy:RegisterEvent(EWorldEvent.NpcCure)                                       --事件注册：NPC治疗
     Proxy:RegisterEvent(EWorldEvent.NpcDie)                                        --事件注册：NPC死亡
     Proxy:RegisterEvent(EWorldEvent.CastFullChainFinalSkill)                       --事件注册：Fullchain
-    Proxy:RegisterEvent(EWorldEvent.NpcWrestleStart)                            --事件注册：角力成功
+    Proxy:RegisterEvent(EWorldEvent.CastTwoChainSkill)
+    Proxy:RegisterEvent(EWorldEvent.Wrestle2Start)                                --事件注册：角力2.0开始
     Proxy:RegisterEvent(EWorldEvent.NpcMultiParrySucceed)                          --事件注册：多人弹刀成功
+    Proxy:RegisterEvent(EWorldEvent.NpcCounterSuccessBroadcast)                    -- 非T位蓝光弹刀确认成功
     Proxy:RegisterEvent(EWorldEvent.NpcWaitRevive)                                 --事件注册：进入复活
     Proxy:RegisterEvent(EWorldEvent.NpcODBreakAfter)                              --事件注册：怪物break
     Proxy:RegisterEvent(EWorldEvent.NpcBrokenAfter)                               --事件注册：怪物破韧
@@ -133,7 +156,6 @@ function XRelinkEventRecord:AddPlayerNpc(playerId, uuid)        --初始化所�
     self._data.CureDataTimes[uuid] = 0
     self._data.CounterData[uuid] = 0
     self._data.Deaths[uuid] = 0
-    self._data.MultiGuardTimes = 0
     self._data.WrestleTimes[uuid] = 0
     self._data.Qtes[uuid] = 0
     self._data.FullChain[uuid] = 0
@@ -174,9 +196,24 @@ function XRelinkEventRecord:HandleEvent(eventType, eventArgs)
                 XLog.Debug("UUID是"..eventArgs.ChainNpcList[uuid].."的玩家，chain次数+1")
             end
         end
-    elseif  eventType == EWorldEvent.NpcWrestleStart then  --角力成功
-        if self._data.WrestleTimes[eventArgs.TargetUUID] ~= nil then
-            self._data.WrestleTimes[eventArgs.TargetUUID] = self._data.WrestleTimes[eventArgs.TargetUUID] + 1
+    elseif eventType == EWorldEvent.CastTwoChainSkill then
+        self._data.FullChain_2 = self._data.FullChain_2 + 1
+        -- TC 团队次数每次事件只记一次；个人次数按从 0 开始索引的参与名单累计。
+        local participants = eventArgs.ChainNpcList
+        local counts = self._data.FullChain
+        for i = 0, participants.Count - 1 do
+            local uuid = participants[i]
+            local count = counts[uuid]
+            if count ~= nil then
+                counts[uuid] = count + 1
+            end
+        end
+    elseif eventType == EWorldEvent.Wrestle2Start and not eventArgs.IsResume then
+        local uuid = eventArgs.TRoleUUID
+        local counts = self._data.WrestleTimes
+        local count = counts[uuid]
+        if count ~= nil then
+            counts[uuid] = count + 1
         end
     elseif  eventType == EWorldEvent.NpcODBreakAfter then   --怪物break次数
         self._data.LinkTimes = self._data.LinkTimes + 1
@@ -186,8 +223,20 @@ function XRelinkEventRecord:HandleEvent(eventType, eventArgs)
             and self._proxy:GetNpcKind(targetUUID) == ENpcKind.BossMonster then
             self._data.BreakCount = self._data.BreakCount + 1
         end
-    elseif  eventType == EWorldEvent.NpcMultiParrySucceed then -- 多人弹刀成功
-            self._data.MultiGuardTimes = self._data.MultiGuardTimes + 1
+    elseif eventType == EWorldEvent.NpcMultiParrySucceed then -- 原生多人弹刀成功
+        self._data.MultiGuardTimes = self._data.MultiGuardTimes + 1
+    elseif eventType == EWorldEvent.NpcCounterSuccessBroadcast then
+        local uuid = eventArgs.CounterNpcUUID
+        local missile = eventArgs.TriggerMissileUUID
+        local data = self._data
+        local counted = data.CountedBlueParryMissiles
+        if self._playerIdDictionary[uuid] ~= nil and missile > 0 and not counted[missile]
+            and GameplayTag.CSMatchAnyTag(eventArgs.TriggerTag, BLUE_PARRY_TRIGGER_TAGS)
+            and GameplayTag.CSMatchAnyTag(eventArgs.CounterTag, BLUE_PARRY_COUNTER_TAGS)
+            and self._proxy:CheckNpc(uuid) and not self._proxy:CheckBuffByKind(uuid, TANK_ROLE_BUFF_KIND) then
+            counted[missile] = true
+            data.MultiGuardTimes = data.MultiGuardTimes + 1
+        end
     elseif eventType == EWorldEvent.NpcAddBuff then  -- 白龙DPS检测
         if eventArgs.BuffTableId == 8005915 then
             --白龙专用:DPS检测成功1次
@@ -251,18 +300,17 @@ function XRelinkEventRecord:SetResultData(Proxy)
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.Deaths, deaths)  --133013 死亡次数
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.WrestleTimes, wrestle)    --133021 角力
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.Qtes, qte)                             --QTE追击
-        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain, fullchain) --133007 Fc参与
+        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain, fullchain) --133007 FC/TC个人参与次数
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.TeamWorkSkillTimes, teamWorkSkillTimes) --133022 极限技释放次数
         --团队项目
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.BreakCount, self._data.BreakCount) --133012 BOSS破韧
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.LinkTimes, self._data.LinkTimes) --133006 Break
-        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_2, self._data.FullChain_2) --无了
+        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_2, self._data.FullChain_2) --133019 团队TC或2级FC次数
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_3, self._data.FullChain_3) --133020 3人Fc
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.DragonDpsCheckTimes, self._data.DragonDpsCheckTimes) --133023 白龙DPS检测通过
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.OverDriveTimes, self._data.OverDriveTimes) --133024 OD次数
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.MultiGuardTimes, self._data.MultiGuardTimes)  --133008 多人弹刀
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.DragonDpsCheckFailTimes, self._data.DragonDpsCheckFailTimes) --133025 白龙DPS检测失败
-        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_2, self._data.FullChain_2) --133019 双人FC参与
         
         if Proxy:CheckLevelMemoryInt(133026) == true then
             Proxy:SetFightResultCustomData(playerId, self._resultDataKey.MonsterLostLife, Proxy:GetLevelMemoryInt(133026)) --战斗失败，怪物已损失血量百分比
@@ -283,7 +331,7 @@ function XRelinkEventRecord:SetResultData(Proxy)
         XLog.Debug("玩家"..playerId.."   角力次数:"..wrestle)
         XLog.Debug("玩家"..playerId.."   参与chain次数"..fullchain)
         XLog.Debug("玩家"..playerId.."   3人FullChain次数:"..self._data.FullChain_3)
-        XLog.Debug("玩家"..playerId.."   2人FullChain次数:"..self._data.FullChain_2)
+        XLog.Debug("玩家"..playerId.."   团队TC或2级FC次数:"..self._data.FullChain_2)
         XLog.Debug("玩家"..playerId.."   极限技次数:"..teamWorkSkillTimes)
         XLog.Debug("玩家"..playerId.."   QTE次数:"..qte)
         XLog.Debug("玩家"..playerId.."   OD次数:"..self._data.OverDriveTimes)

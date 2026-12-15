@@ -51,9 +51,8 @@ function XUiMainOther:_GetOwnModelParent()
     return uiModel.UiModelParent
 end
 
--- 拍照界面同步场景完成：取消下一次 OnEnable 的随机请求，并销毁/延后销毁旧看板，等场景重载后重建
+-- 拍照界面同步场景完成：销毁/延后销毁旧看板，等场景重载后重建
 function XUiMainOther:OnBackgrondChanged()
-    self._HasSceneChanged = true
     self:OnChangeSync()
 end
 
@@ -68,17 +67,44 @@ function XUiMainOther:OnEnable()
         return
     end
 
-    -- 场景切换后不重新随机（保留场景带来的角色）；但空看板必须把角色显示出来，否则场景重载后看板没模型
-    local keepCurrentCharacter = self._HasSceneChanged
-        and self.SignBoard ~= nil
-        and self.SignBoard.DisplayState ~= nil
-    self._HasSceneChanged = false
-    if not self.SignBoard or keepCurrentCharacter then
+    -- 合法空态：看板尚未创建（无模型挂载点或创建失败），等场景模型事件再建
+    if not self.SignBoard then
         return
     end
 
-    self.SignBoard:DoRandomAndChangeDisplayCharacter()
+    -- 单纯重显（从其它界面返回主界面）保留随机助理观感；空看板（首次创建 / 场景重载 / 换壳重建）
+    -- 优先按上次展示记录还原角色+涂装，避免预览换场景/换肤替换看板时换人换涂装；无记录才走随机
+    local needRandom = true
+    if self.SignBoard.DisplayState == nil and self:_RestoreDisplayedCharacter() then
+        needRandom = false
+    end
+    if needRandom then
+        self.SignBoard:DoRandomAndChangeDisplayCharacter()
+    end
     self.SignBoard:OnEnable()
+end
+
+---按上次展示记录还原看板角色与涂装，供场景重载/换壳重建/预览界面新开主界面实例共用：
+---避免重建时走 DoRandomAndChangeDisplayCharacter（随机助理 + 随机涂装会真改服务端装配）。
+---@return boolean true=已还原，false=无可用记录，调用方走随机
+function XUiMainOther:_RestoreDisplayedCharacter()
+    local charId, fashionId = XDataCenter.DisplayManager.GetSignBoardDisplayInfo()
+    -- ChangeDisplay 等路径用 SetNextDisplayChar 指定了本次要展示的角色，优先消费该锁定值并清空
+    local nextCharId = XDataCenter.DisplayManager.GetNextDisplayChar()
+    if XTool.IsNumberValid(nextCharId) then
+        charId = nextCharId
+        fashionId = nil
+    end
+    if not XTool.IsNumberValid(charId) or not XMVCA.XCharacter:GetCharacter(charId) then
+        return false
+    end
+    XDataCenter.DisplayManager.SetNextDisplayChar(nil)
+    self.SignBoard:SetDisplayCharacterId(charId)
+    self.SignBoard:RefreshCharModel(fashionId)
+    if self.SignBoard.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_CHANGE_MODEL)
+    end
+    return true
 end
 
 -- 右侧菜单状态变化：二级菜单/周历显示时停播并禁用看板，回主界面恢复
@@ -243,7 +269,12 @@ function XUiMainOther:ForceStopAnim()
     if not self.SignBoard then
         return
     end
-    self.SignBoard:OnStop(self.SignBoard.SignBoardPlayer.PlayerData.PlayingElement, true)
+    local element = self.SignBoard.SignBoardPlayer.PlayerData.PlayingElement
+    -- 模型侧停动画可能抛（模型被换/资源未就绪），异常不能穿到中断链上游：上游还要负责 Dark 淡出与事件派发
+    local ok, err = xpcall(self.SignBoard.OnStop, debug.traceback, self.SignBoard, element, true)
+    if not ok then
+        XLog.Error("[XUiMainOther:ForceStopAnim] 看板 OnStop 异常（已兜住）: " .. tostring(err))
+    end
 end
 
 ---@return UnityEngine.Transform

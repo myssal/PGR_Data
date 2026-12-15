@@ -12,16 +12,25 @@ function XUiGridHeadPortrait:AutoAddListener()
 end
 
 function XUiGridHeadPortrait:OnBtnRoleClick()
-    self.Base:SetHeadPortraitImgRole(self.HeadPortraitId)
-    self:SetSelectShow(self.Base)
-    if self.Base.OldPortraitSelectGrig then
-        self.Base.OldPortraitSelectGrig:SetSelectShow(self.Base)
-    end
-    self.Base.OldPortraitSelectGrig = self
-    self:ShowRedPoint(false, true)
+    local accessor = self._RootUi or self.Base
+    local headId = self.HeadPortraitId
+    local isValid = XDataCenter.HeadPortraitManager.IsHeadPortraitValid(headId)
+    local isSameSelected = accessor.TempHeadPortraitId == headId
+    -- 锁定/限时态自上次显示后是否变化(如限时头像过期、重新解锁): 变了才需要刷预览与详情按钮态
+    local isLockStateChanged = self._ShownUnlock ~= nil and self._ShownUnlock ~= isValid
 
-    self.Base:ShowHeadPortraitPanel()
-    self.Base:RefreshHeadPortraitDynamicTable()
+    -- 同头像且锁定/限时态未变: 预览/详情均无变化, 不重刷头像资源; 换选中或状态变化时只刷一次
+    if not isSameSelected or isLockStateChanged then
+        self.Base:ShowHeadPortraitPanel(headId)
+    end
+
+    -- 仅当本格仍挂着新获得标记时才清标记并刷新页签红点, 避免每次点击都全量重算
+    if XDataCenter.HeadPortraitManager.CheckIsNewHeadPortraitById(headId) then
+        self:ShowRedPoint(false, true)
+    end
+
+    -- 点击只重算锁定/限时、选中、红点等轻量状态, 不整表 ReloadDataSync(不重刷 CommonPlayerHead 头像资源)
+    self.Base:RefreshHeadPortraitSelectState()
 end
 
 function XUiGridHeadPortrait:UpdateGrid(chapter, parent)
@@ -69,6 +78,8 @@ function XUiGridHeadPortrait:ShowTxt(bShow)
 end
 
 function XUiGridHeadPortrait:ShowLock(unLock)
+    -- 记录当前 UI 反映的锁定/限时态, 供点击时判断是否需要重刷预览与详情
+    self._ShownUnlock = unLock
     self.SelRoleHead.gameObject:SetActive(unLock)
     self.LockRoleHead.gameObject:SetActive(not unLock)
 end

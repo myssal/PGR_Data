@@ -182,7 +182,7 @@ function XUiPanelDlcRelinkDropBgEquip:RefreshEquipDetailBtn()
     self.BtnEquipped.gameObject:SetActiveEx(hasWearer)
     self.PanelHead.gameObject:SetActiveEx(hasWearer)
     if hasWearer then
-        local fashionId = XMVCA.XCharacter:GetCharacterTemplate(wearCharacterId).DefaultNpcFashtionId
+        local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(wearCharacterId)
         self.Head:SetRawImage(XDataCenter.FashionManager.GetFashionRoundnessHeadIcon(fashionId))
     end
 

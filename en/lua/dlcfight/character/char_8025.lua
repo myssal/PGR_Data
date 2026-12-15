@@ -1,4 +1,4 @@
---v22
+--v41
 -- 文件说明：8025 的出生镜头效果、格挡、破韧表现、UT 临时解除霸体、命中buff弹刀、子弹碰撞弹刀、弹刀额外爆球、主动远离和环绕游泳行为。
 -- 格挡流程：Start 防御生效 → Loop 等待 → Hit 受击 → Loop；满足条件后反击、结束或破防。
 -- 普通破韧与 OD Break 可以随时清除格挡，本文件通过 Base 的扩展回调接入这些状态。
@@ -21,6 +21,12 @@ local ipairs = ipairs
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local SPAWN_ARMOR_BUFF_ID = 1000418 -- 出生霸体，Magic ID 与 Buff Kind 相同。
 local COMMANDER_SCRIPT_ID = 7000 -- 男女指挥官共用的角色脚本。
+---@type number
+local FIRST_OD_PT_LEVEL_ID = 70102 -- 仅本关首次启动 OD 时补满指挥官 PT。
+---@type number
+local FIRST_OD_PT_MAGIC_ID = 7008721 -- 一级增加 100000 PT，当前上限为 100000。
+---@type number
+local FIRST_OD_PT_REWARD_BB_KEY = 802507102 -- NPC 同步黑板的一次性奖励标记，控制交接时保留。
 local CANG_LONG_PART_CONFIG_ID = 8025 -- 两个同模型沧龙模板共用的部位配置。
 ---@type number[]
 local COMMANDER_UT_ATTACK_TAGS = { EGameplayTag.Missile_Haru2_Commander_UTAttack }
@@ -40,15 +46,26 @@ local LARGE_PARRY_HIT_ACTION_ID = 8025013 -- 状态树“被动行为/大弹刀�
 local TURBINE_HIT_EVENT = "TurbineWeakPointHit" -- 状态树“涡轮枪击受击”的独立入口。
 local TURBINE_MOUTH_GROUP_ID = 2
 local TURBINE_WEAK_POINT_GROUP_ID = 3
+local TURBINE_HIT_WORLD_DIAMETER = 10 -- 测试用世界直径，仅在涡轮枪击窗口内生效。
+local TURBINE_HIT_BONE_NAME = "FishBoneM23"
+---@type CS.System.Type
+local TURBINE_EXTRA_COLLIDER_TYPE = typeof(CS.StatusSyncFight.UPartExtraColliderBone)
+---@type CS.System.Type
+local TURBINE_SPHERE_COLLIDER_TYPE = typeof(CS.UnityEngine.SphereCollider)
 local TURBINE_WINDOW_ACTIONS = { [8025009] = 1, [8025011] = -1 } -- 同步窗口编号的正负号区分两个动作。
 local TURBINE_WINDOW_TOKEN_KEY = 802507100 -- 由沧龙控制端发布的同步窗口编号。
 local TURBINE_WINDOW_SERIAL_KEY = 802507101 -- 保存在 NPC 黑板中的窗口序号，交接控制时继续递增。
+local TURBINE_NORMAL_BUTTON_BUFF_ID = 8025295 -- 普通 2 号枪键强化，700003|1|1，FxUi20ButtonReinforcement。
+local TURBINE_SCOPED_BUTTON_BUFF_ID = 8025296 -- 开镜 2 号枪键强化，700008|1|1，FxUi20ButtonReinforcement。
 ---@type table<number, boolean>
 local TURBINE_SHOT_DAMAGE_MAGIC_IDS = { [7100131] = true, [7100133] = true, [7100135] = true, [7100140] = true, [7100143] = true } -- 指挥官五种精准枪击的通用弱点伤害。
 local COMMANDER_AIM_START_ACTION_ID = 7000039 -- 指挥官启动开镜的动作，使用全局动作通知检测。
 local COMMANDER_AIM_BULLET_TIME_WINDOW_BUFF_ID = 8025282 -- 按 Buff 配置 ID 判断窗口，由技能帧后续添加和移除。
+local COMMANDER_AIM_SCREEN_EFFECT_BUFF_KIND = 8025285 -- 玩家屏幕提示，由沧龙窗口结束、射击和退镜共同清理。
 ---@type table<number, boolean>
 local COMMANDER_AIM_ACTIONS = { [7000039] = true, [7000040] = true, [7000050] = true, [7000053] = true, [7000056] = true, [7000059] = true } -- 开镜启动、精准持枪及换弹动作。
+---@type table<number, boolean>
+local COMMANDER_AIM_SHOT_MISSILE_IDS = { [700001002] = true, [700001003] = true, [700001004] = true, [700001005] = true, [700001007] = true } -- 指挥官实际精准射击的五种弹种。
 ---@type number
 local BREAK_GROUND_RAY_DISTANCE = 100 -- 破韧时在当前位置下方查找地面，最大检测距离为 100 米。
 ---@type table<number, boolean>
@@ -235,8 +252,11 @@ local _setBlackboardBool = false
 ---@field _turbineWindowCastId number|false 当前窗口的本端施放编号。
 ---@field _turbineWindowToken number|false 本次窗口对外发布的同步编号。
 ---@field _turbineWindowConsumed boolean 当前窗口已经接受过一次枪击。
+---@field _turbineGunButtonTargets table<number, boolean>|false 本次枪击窗口已请求添加按钮 Buff 的指挥官，窗口间复用。
 ---@field _turbineMouthWasActive boolean 窗口开始前嘴巴配置的激活状态。
 ---@field _turbineWasActive boolean 窗口开始前涡轮配置的激活状态。
+---@field _turbineHitSphere CS.UnityEngine.SphereCollider|false 当前窗口临时放大的涡轮受击球，不包含准星磁吸盒。
+---@field _turbineHitOriginalRadius number|false 涡轮受击球原本地半径，窗口结束时恢复。
 ---@field _pendingTurbineHitSourceUUID number|false 已确认枪击的指挥官 UUID。
 ---@field _pendingTurbineHitActionId number|false 已确认枪击所处的沧龙动作 ID。
 ---@field _turbineHitBackYaw number|false 本次受击开始前的背后偏航，单位度。
@@ -244,6 +264,11 @@ local _setBlackboardBool = false
 ---@field _commanderAimBulletTimeActionId number|false 进入时的沧龙动作 ID。
 ---@field _commanderAimBulletTimeCastId number|false 进入时的沧龙本端动作施放编号，避免同 ID 的下一次动作沿用效果。
 local XChar8025 = XDlcScriptManager.RegCharScript(8025, "XChar8025", Base)
+
+---仅声明本怪物的默认处决表现；多项等权选择，不填写时继承基类普通刀。
+XChar8025.DefaultKnifeExecutionTypes = { Base.KnifeExecutionType.QUICK_FLASH, Base.KnifeExecutionType.AIR_PRESS }
+XChar8025.KnifeExecutionHeadPartId = 1 -- 沧龙头部FishBoneM05。
+XChar8025.KnifeExecutionHeadOffsetY = 1.5 -- 实机按头部模型高度调整。
 
 ---脚本初始化入口：启动 Base 的 Awake → Config → Init 流程。
 function XChar8025:ScriptInit()
@@ -348,8 +373,17 @@ function XChar8025:OnAwake()
     self._turbineWindowCastId = false
     self._turbineWindowToken = false
     self._turbineWindowConsumed = false
+    if not self._turbineGunButtonTargets then
+        self._turbineGunButtonTargets = {}
+    else
+        for sourceUUID in pairs(self._turbineGunButtonTargets) do
+            self._turbineGunButtonTargets[sourceUUID] = nil
+        end
+    end
     self._turbineMouthWasActive = false
     self._turbineWasActive = false
+    self._turbineHitSphere = false
+    self._turbineHitOriginalRadius = false
     self._pendingTurbineHitSourceUUID = false
     self._pendingTurbineHitActionId = false
     self._turbineHitBackYaw = false
@@ -1073,10 +1107,29 @@ function XChar8025:ApplyBreakHitFeedback(canglongNpcUUID, feedbackNpcUUID)
     end
     self._proxy:ApplyMagic(canglongNpcUUID, canglongNpcUUID, 8025011, 0, 0, 0) -- 沧龙顿帧。
     -- 三颗原普通破韧特效子弹；发射器、子弹 ID 和等级保持原配置。
-    --self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025260, 1)
-    --self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025261, 1)
-    --self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025262, 1)
-    self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025269, 1)
+    self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025260, 1)
+    self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025261, 1)
+    self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025262, 1)
+    --self._proxy:LaunchMissile(canglongNpcUUID, canglongNpcUUID, 8025005, 8025269, 1)
+end
+
+---仅在 70102 中首次正式进入 OD 时，通过 Magic 填满本段指挥官 PT；后续 OD 不重复奖励。
+---@param targetUUID number 进入 OD 的沧龙 UUID，Base 已过滤为当前怪物。
+function XChar8025:OnEnterOverDrive(targetUUID)
+    Base.OnEnterOverDrive(self, targetUUID)
+    if self._proxy:GetCurrentLevelId() ~= FIRST_OD_PT_LEVEL_ID then
+        return
+    end
+    local _, rewarded = self._proxy:TryGetBBBoolean(1, targetUUID, FIRST_OD_PT_REWARD_BB_KEY)
+    if rewarded then
+        return
+    end
+    -- 先同步登记再执行 Magic，避免重复通知或控制交接再次充能。
+    self._proxy:RegisterBBSync(1, targetUUID, FIRST_OD_PT_REWARD_BB_KEY)
+    self._proxy:SetBBBoolean(1, targetUUID, FIRST_OD_PT_REWARD_BB_KEY, true)
+    -- 固定自机仍是指挥官，当前主控可能已切换为卡俄斯。
+    local commanderUUID = self._proxy:GetLocalPlayerSelfNpcId()
+    self._proxy:ApplyMagic(targetUUID, commanderUUID, FIRST_OD_PT_MAGIC_ID, 1, 0, 1)
 end
 
 ---OD Break 开始时锁定普通破韧，再清除格挡与主动远离、施加瘫痪并播放反馈。
@@ -1180,12 +1233,16 @@ function XChar8025:OnTerminate()
     self:EndCommanderAimBulletTime("Terminate")
     self:EndTurbineWeakPointWindow()
     self._turbineShotRequesters = false
+    self._turbineGunButtonTargets = false
     self._pendingTurbineHitSourceUUID = false
     self._pendingTurbineHitActionId = false
     self._turbineHitBackYaw = false
     local playerUUIDs = self._proxy:GetPlayerNpcList(true)
     for _, playerUUID in ipairs(playerUUIDs) do
         self:CancelChargeDamageForPlayer(playerUUID)
+        if self._proxy:CheckNpc(playerUUID) then
+            self._proxy:RemoveBuff(playerUUID, COMMANDER_AIM_SCREEN_EFFECT_BUFF_KIND)
+        end
     end
     self._commanderUtArmorSources = false -- 事件订阅由代理注销，销毁期间不恢复霸体。
     -- Base.Terminate 会先卸载模块；这里直接删除锁破韧 Buff，确保中途退出也能解除锁定。
@@ -1322,7 +1379,7 @@ end
 
 -- region 十、弹刀：技能 Buff 与冲锋子弹碰撞共用成功反馈
 
----记录本沧龙冲锋的捕获、弹刀判定和结算弹；结算弹继承原施放编号并共享同段伤害资格。
+---指挥官精准枪创建时结束开镜慢放；同时记录沧龙冲锋捕获、弹刀判定和结算弹的施放资格。
 ---@param missileUUID number 新建子弹的运行 UUID。
 function XChar8025:OnMissileCreateEvent(missileUUID)
     Base.OnMissileCreateEvent(self, missileUUID)
@@ -1331,11 +1388,14 @@ function XChar8025:OnMissileCreateEvent(missileUUID)
         return
     end
     local templateId = missile.Template.Id
+    local launcher = missile.Launcher
+    if self._commanderAimBulletTimeSourceUUID and launcher and launcher.UUID == self._commanderAimBulletTimeSourceUUID and COMMANDER_AIM_SHOT_MISSILE_IDS[templateId] then
+        self:EndCommanderAimBulletTime("ShotFired") -- 第一发精准枪创建时立即恢复沧龙速度，不等待命中。
+    end
     local damageTemplateId = CHARGE_DAMAGE_SOURCE_BY_SETTLEMENT[templateId]
     if templateId ~= 8025010 and templateId ~= 8025011 and not COLLISION_PARRY_DAMAGE_BY_TRIGGER[templateId] and not damageTemplateId then
         return
     end
-    local launcher = missile.Launcher
     local castId = missile.SkillActionCastId
     if not launcher or launcher.UUID ~= self._uuid or castId < 0 then
         return -- 技能发射帧提供施放编号；反馈等 Lua 子弹不参与两段配对。
@@ -1496,6 +1556,27 @@ function XChar8025:CleanupChargeDamageRecords()
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
+
+---复用 Base 已订阅的自身 Buff 移除事件，窗口关闭时同步撤掉玩家屏幕提示。
+---@param casterNpcUUID number 被移除 Buff 的施加者 UUID。
+---@param npcUUID number 被移除 Buff 所属 NPC 的 UUID。
+---@param buffTableId number 被移除 Buff 的配置 ID。
+---@param buffKinds table 被移除 Buff 的 Kind 列表。
+---@param buffUUID number 被移除 Buff 的运行实例 UUID。
+function XChar8025:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffTableId, buffKinds, buffUUID)
+    Base.OnNpcRemoveBuffEvent(self, casterNpcUUID, npcUUID, buffTableId, buffKinds, buffUUID)
+    if npcUUID ~= self._uuid or buffTableId ~= COMMANDER_AIM_BULLET_TIME_WINDOW_BUFF_ID then
+        return
+    end
+    self:EndCommanderAimBulletTime("WindowClosed")
+    -- 提示由技能帧添加，未开镜也可能显示；同时清理上场和后台角色，避免换人后残留。
+    local playerUUIDs = self._proxy:GetPlayerNpcList(true)
+    for _, playerUUID in ipairs(playerUUIDs) do
+        if self._proxy:CheckNpc(playerUUID) then
+            self._proxy:RemoveBuff(playerUUID, COMMANDER_AIM_SCREEN_EFFECT_BUFF_KIND)
+        end
+    end
+end
 
 ---在沧龙侧接收精准弱点伤害，镜像端也由引擎自动注册此回调；这里只记录请求，不修改伤害。
 ---@param eventArgs ChangeDamageBeforeCalcEventArgs 本次伤害的发起者、目标和 Magic 信息。
@@ -2616,13 +2697,13 @@ function XChar8025:UpdateCommanderAimBulletTime()
     end
     -- 沿用指挥官精准模式的动作范围；镜像端可读取同步动作，不依赖本地相机或准星进入弱点。
     local _, _, _, sourceActionId = self._proxy:TryGetNpcSkillLifecycle(sourceNpcUUID)
-    if not COMMANDER_AIM_ACTIONS[sourceActionId] then
-        self:EndCommanderAimBulletTime("AimClosed")
+    if not COMMANDER_AIM_ACTIONS[sourceActionId] or not self._proxy:CheckBuffByKind(sourceNpcUUID, 7000004) then
+        self:EndCommanderAimBulletTime("AimClosed") -- 动作仍在精准持枪时，开镜标记被外部移除也立即结束。
     end
 end
 
 ---先释放本次状态，再通知表现结束，避免未来反馈中的同步回调重复清理。
----@param reason string 结束原因，WindowClosed、AimClosed、CommanderUnavailable、ActionExit、Broken、ControlLost 或 Terminate。
+---@param reason string 结束原因，ShotFired、WindowClosed、AimClosed、CommanderUnavailable、ActionExit、Broken、ControlLost 或 Terminate。
 function XChar8025:EndCommanderAimBulletTime(reason)
     local sourceNpcUUID = self._commanderAimBulletTimeSourceUUID
     if not sourceNpcUUID then
@@ -2635,25 +2716,116 @@ function XChar8025:EndCommanderAimBulletTime(reason)
     self:OnCommanderAimBulletTimeEnd(sourceNpcUUID, self._uuid, actionId, reason)
 end
 
----开镜子弹时间的进入表现接口：后续在这里配置减速、镜头、音效等，只在沧龙控制端触发一次。
+---开镜窗口进入时添加双方效果，沧龙慢放只持续到第一枪或窗口结束。
 ---@param sourceNpcUUID number 本次启动开镜的指挥官 UUID。
 ---@param canglongNpcUUID number 本次窗口所属的沧龙 UUID。
 ---@param skillActionId number 当前沧龙动作，8025009 或 8025011。
 function XChar8025:OnCommanderAimBulletTimeStart(sourceNpcUUID, canglongNpcUUID, skillActionId)
-    -- 后续填写子弹时间的进入表现；当前仅预留触发接口。
+    self._proxy:ApplyMagic(canglongNpcUUID, sourceNpcUUID, 8025284, 0, 0, 0) -- 指挥官开镜进入效果。
+    self._proxy:ApplyMagic(canglongNpcUUID, canglongNpcUUID, 8025283, 0, 0, 0) -- 沧龙开镜慢放，第一枪射出或窗口结束时解除。
 end
 
----开镜子弹时间的结束表现接口：后续清理本次减速和镜头，来源角色可能已卸载，使用前可 CheckNpc。
+---开镜窗口结束时立即解除沧龙的开镜慢放，玩家效果按原配置结束。
 ---@param sourceNpcUUID number 本次启动开镜的指挥官 UUID。
 ---@param canglongNpcUUID number 本次窗口所属的沧龙 UUID。
 ---@param skillActionId number 进入效果时的沧龙动作，8025009 或 8025011。
 ---@param reason string 本次结束原因，见 EndCommanderAimBulletTime。
 function XChar8025:OnCommanderAimBulletTimeEnd(sourceNpcUUID, canglongNpcUUID, skillActionId, reason)
-    -- 后续填写子弹时间的退出表现，并解除进入接口施加的效果。
+    if self._proxy:CheckNpc(sourceNpcUUID) then
+        self._proxy:RemoveBuff(sourceNpcUUID, COMMANDER_AIM_SCREEN_EFFECT_BUFF_KIND) -- 第一枪、关镜或窗口结束时关闭本次玩家屏幕表现。
+    end
+    local exists, npc = self._proxy.Level:TryGetActor(canglongNpcUUID)
+    if exists then
+        -- PauseFrame 不随零时长 Buff 移除；直接清除沧龙的开镜顿帧乘区，立即恢复。
+        -- 8025286 命中反馈也使用 FrameHitch；先结束本次开镜慢放，再施加新的反馈顿帧。
+        npc.TimeComponent:RemoveScale(CS.StatusSyncFight.ETimeScaleChangeReason.FrameHitch, true)
+    end
 end
 
----恢复涡轮窗口开始前的两处弱点配置，正常结束和打断共用。
+---取得涡轮额外受击球并按世界直径放大，不修改骨骼缩放或子节点的准星磁吸盒。
+---@param npc CS.StatusSyncFight.XNpc 本次涡轮窗口所属的沧龙。
+---@return boolean 是否成功找到并放大涡轮受击球。
+function XChar8025:ExpandTurbineHitSphere(npc)
+    local bone = npc.NodeComponent:GetNode(TURBINE_HIT_BONE_NAME)
+    if not bone then
+        XLog.Error("[Char_8025][涡轮Hitbox] 找不到涡轮骨骼", self._uuid, TURBINE_HIT_BONE_NAME)
+        return false
+    end
+    local nodes = bone:GetComponentsInChildren(TURBINE_EXTRA_COLLIDER_TYPE, true)
+    for nodeIndex = 0, nodes.Length - 1 do
+        local node = nodes[nodeIndex]
+        if node.Part and node.Part.PartId == 2 and node.ConfigId == 0 and node.ExtraIndex == 0 then
+            local colliders = node.Colliders
+            for colliderIndex = 0, colliders.Count - 1 do
+                local collider = colliders[colliderIndex]
+                if collider:GetType() == TURBINE_SPHERE_COLLIDER_TYPE then
+                    local scale = collider.transform.lossyScale
+                    local maxScale = math.max(math.abs(scale.x), math.abs(scale.y), math.abs(scale.z))
+                    if maxScale <= 0 then
+                        XLog.Error("[Char_8025][涡轮Hitbox] 受击球缩放无效", self._uuid)
+                        return false
+                    end
+                    self._turbineHitSphere = collider
+                    self._turbineHitOriginalRadius = collider.radius
+                    collider.radius = TURBINE_HIT_WORLD_DIAMETER * 0.5 / maxScale
+                    if IsDebug then
+                        XLog.Debug("[Char_8025][涡轮Hitbox] 动态放大", "世界直径:", TURBINE_HIT_WORLD_DIAMETER, "原本地半径:", self._turbineHitOriginalRadius, "当前本地半径:", collider.radius)
+                    end
+                    return true
+                end
+            end
+        end
+    end
+    XLog.Error("[Char_8025][涡轮Hitbox] 找不到涡轮额外受击球", self._uuid)
+    return false
+end
+
+---恢复临时修改的实际碰撞半径，先清引用避免退出反馈重复恢复。
+function XChar8025:RestoreTurbineHitSphere()
+    local collider = self._turbineHitSphere
+    local originalRadius = self._turbineHitOriginalRadius
+    self._turbineHitSphere = false
+    self._turbineHitOriginalRadius = false
+    if collider and originalRadius and not collider:Equals(nil) then
+        collider.radius = originalRadius
+    end
+end
+
+---枪击判定窗口开启时为指挥官的普通和开镜 2 号枪键添加强化 Buff；每个窗口只请求一次。
+function XChar8025:UpdateTurbineGunButtonEffect()
+    if not self._turbineWindowActionId or self._turbineWindowConsumed or self._proxy:IsNpcDead(self._uuid) or self._normalBreakEffectsActive or self._odBreakEffectsActive then
+        self:StopTurbineGunButtonEffect()
+        return
+    end
+    local targets = self._turbineGunButtonTargets
+    for sourceUUID in pairs(self._turbineShotRequesters) do
+        if not targets[sourceUUID] and self._proxy:CheckNpc(sourceUUID) and self._proxy:IsPlayerNpc(sourceUUID) and not self._proxy:IsNpcDead(sourceUUID) then
+            targets[sourceUUID] = true
+            self._proxy:ApplyMagic(self._uuid, sourceUUID, TURBINE_NORMAL_BUTTON_BUFF_ID, 1, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, sourceUUID, TURBINE_SCOPED_BUTTON_BUFF_ID, 1, 0, 0)
+        end
+    end
+end
+
+---枪击判定结束或被成功消费时同步移除两种按钮提示，并清空本窗口记录。
+function XChar8025:StopTurbineGunButtonEffect()
+    local targets = self._turbineGunButtonTargets
+    if not targets then
+        return
+    end
+    for sourceUUID in pairs(targets) do
+        targets[sourceUUID] = nil
+        if self._proxy:CheckNpc(sourceUUID) then
+            self._proxy:RemoveBuff(sourceUUID, TURBINE_NORMAL_BUTTON_BUFF_ID)
+            self._proxy:RemoveBuff(sourceUUID, TURBINE_SCOPED_BUTTON_BUFF_ID)
+        end
+    end
+end
+
+---恢复涡轮窗口开始前的受击球尺寸和两处弱点配置，正常结束和打断共用。
 function XChar8025:EndTurbineWeakPointWindow()
+    self:StopTurbineGunButtonEffect()
+    self:RestoreTurbineHitSphere()
     if not self._turbineWindowActionId then
         return
     end
@@ -2669,6 +2841,7 @@ end
 function XChar8025:UpdateTurbineWeakPointWindow()
     local _, _, _, actionId, castId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
     if actionId == self._turbineWindowActionId and castId == self._turbineWindowCastId then
+        self:UpdateTurbineGunButtonEffect()
         return
     end
     self:EndTurbineWeakPointWindow()
@@ -2699,7 +2872,9 @@ function XChar8025:UpdateTurbineWeakPointWindow()
     self._turbineWasActive = turbine:IsPartConfigActive(0)
     self._proxy:PartConfigGroupOperateNpcOptimise(self._uuid, TURBINE_MOUTH_GROUP_ID, 0)
     self._proxy:PartConfigGroupOperateNpcOptimise(self._uuid, TURBINE_WEAK_POINT_GROUP_ID, 1)
+    self:ExpandTurbineHitSphere(npc)
     self._proxy:SetBBInt(1, self._uuid, TURBINE_WINDOW_TOKEN_KEY, self._turbineWindowToken)
+    self:UpdateTurbineGunButtonEffect()
 end
 
 ---读取现有 NPC 黑板请求，跨端请求由 XVarComponent 路由到沧龙控制端。
@@ -2715,6 +2890,7 @@ function XChar8025:CollectTurbineWeakPointHitRequests()
             self._proxy:SetBBInt(1, self._uuid, -sourceUUID, 0)
             if not self._turbineWindowConsumed and request == expectedRequest and self._proxy:CheckNpc(sourceUUID) then
                 self._turbineWindowConsumed = true
+                self:StopTurbineGunButtonEffect()
                 self._pendingTurbineHitSourceUUID = sourceUUID
                 self._pendingTurbineHitActionId = actionId
             end
@@ -2762,7 +2938,17 @@ end
 ---@param canglongNpcUUID number 本次受击沧龙 UUID。
 ---@param sourceActionId number 被打断的沧龙动作，8025009 或 8025011。
 function XChar8025:OnTurbineWeakPointHitFeedback(sourceNpcUUID, canglongNpcUUID, sourceActionId)
-    -- 后续在这里填写震屏、顿帧、特效或其他反馈。
+    -- 枪击涡轮成功后投放与大弹刀相同的 UT 能量，再播放角色震屏、沧龙顿帧与指定特效子弹。
+    local hasSourceNpc = self._proxy:CheckNpc(sourceNpcUUID)
+    if hasSourceNpc then
+        self._proxy:FightRewardDropPercent(sourceNpcUUID, canglongNpcUUID, LARGE_PARRY_REWARD_PERCENT, PARRY_REWARD_INDEPENDENT_OF_POOL)
+        self._proxy:RemoveBuff(sourceNpcUUID, 7000004) -- 涡轮枪击成功后通知实际射手退出开镜，由角色控制端完成镜头和持枪清理。
+        self._proxy:ApplyMagic(canglongNpcUUID, sourceNpcUUID, 8025050, 0, 0, 0) -- 指挥官震屏。
+    end
+    self._proxy:ApplyMagic(canglongNpcUUID, canglongNpcUUID, 8025286, 0, 0, 0) -- 沧龙射击反馈顿帧。
+    if hasSourceNpc then
+        self._proxy:LaunchMissile(canglongNpcUUID, sourceNpcUUID, 8025007, 8025272, 0) -- 射击弱点成功的特效子弹。
+    end
 end
 
 ---进入普通破韧或 OD Break 时，把沧龙的高度直接校正到当前位置下方的地面。

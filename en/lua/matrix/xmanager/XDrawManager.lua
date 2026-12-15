@@ -1337,11 +1337,15 @@ XDrawManagerCreator = function()
             return
         end
         local tipType = 0
+        local openActivityId
         local isHaveChange = false
         for _, data in ipairs(infoList) do
             if XTool.IsNumberValid(data.ActivityStatus) then
                 if tipType < data.ActivityStatus then
                     tipType = data.ActivityStatus
+                end
+                if data.ActivityStatus == XDrawConfigs.DrawTargetTipType.Open then
+                    openActivityId = data.ActivityId
                 end
                 if data.ActivityStatus == 2 then
                     XDrawManager._TryToRemoveDrawActivityTargetInfo(data)
@@ -1356,6 +1360,17 @@ XDrawManagerCreator = function()
         if not XLuaUiManager.IsUiLoad("UiNewDrawMain") then
             return
         end
+        local tipText
+        if tipType == XDrawConfigs.DrawTargetTipType.Open then
+            -- 基准和周年同为开启通知，文案按活动配置区分。
+            local config = XDrawConfigs.GetDrawActivityTargetShowCfg(openActivityId)
+            local openTipText = config and config.OpenTipTxt
+            tipText = string.IsNilOrEmpty(openTipText) and XUiHelper.GetText("DrawTargetActivityOpen") or openTipText
+        elseif tipType == XDrawConfigs.DrawTargetTipType.Close then
+            tipText = XUiHelper.GetText("DrawTargetActivityClose")
+        elseif tipType == XDrawConfigs.DrawTargetTipType.Update then
+            tipText = XUiHelper.GetText("DrawTargetActivityUpdate")
+        end
         -- 如果意外跳转其他ui直接踢回主界面
         if XLuaUiManager.IsUiShow("UiDrawLog") 
                 or XLuaUiManager.IsUiShow("UiDrawOptional")
@@ -1364,18 +1379,14 @@ XDrawManagerCreator = function()
                 or XLuaUiManager.IsUiShow("UiDrawShowNew")
         then
             if isHaveChange then
-                XEventManager.DispatchEvent(XEventId.EVENT_DRAW_TARGET_ACTIVITY_CHANGE, tipType)
+                XEventManager.DispatchEvent(XEventId.EVENT_DRAW_TARGET_ACTIVITY_CHANGE, tipText)
             end
             return
         end
 
         XLuaUiManager.RunMain()
-        if tipType == XDrawConfigs.DrawTargetTipType.Open then
-            XUiManager.TipErrorWithKey("DrawTargetActivityOpen")
-        elseif tipType == XDrawConfigs.DrawTargetTipType.Close then
-            XUiManager.TipErrorWithKey("DrawTargetActivityClose")
-        elseif tipType == XDrawConfigs.DrawTargetTipType.Update then
-            XUiManager.TipErrorWithKey("DrawTargetActivityUpdate")
+        if tipText then
+            XUiManager.TipError(tipText)
         end
     end
     

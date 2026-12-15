@@ -8,7 +8,7 @@
 -- 本人死亡确认归属，首次实际发奖冻结当时等级与三档参数；迟到成功沿用冻结参数只补差额。
 -- 先到成功只记录档位；零奖励不冻结参数，同一目标复活或换实体后按新生命重新归因。
 -- 同一目标、同一生命去重；保留原有动作、死亡Magic和524/529成功归因白名单。
--- 7100113属于普通伤害，只有已有通知明确确认真实词缀一闪斩杀后才补足快速档。
+-- 7100113首刀与7100624连闪均为普通伤害；只有529成功通知的技能、阶段、死亡Magic对应一致才补足快速档。
 local KILL_ENERGY_POINTS_BY_LEVEL = { 10, 10, 10 }
 local NORMAL_EXECUTION_POINTS_BY_LEVEL = { 15, 15, 15 }
 local QUICK_EXECUTION_POINTS_BY_LEVEL = { 20, 20, 20 }
@@ -229,14 +229,15 @@ function XBuffScript7100546:HandleAffixExecutionSuccess(args)
     if not target then return end
     local kind = self:GetMagicRewardKind(args.DeathMagicId)
     local formalFlash = args.FromBuff7100529 == true and FLASH_ACTIONS[args.SkillId]
-        and args.SkillActionId == args.SkillId and args.DeathMagicId == FLASH_DAMAGE_MAGIC
-        and (args.OriginStage == "initial" or args.OriginStage == "chain")
+        and args.SkillActionId == args.SkillId
+        and ((args.SkillId == 7000119 and args.OriginStage == "initial" and args.DeathMagicId == 7100113)
+            or (args.SkillId == 7000120 and args.OriginStage == "chain" and args.DeathMagicId == 7100624))
     local oldFlash = args.FromBuff7100524 == true and OLD_FLASH_ACTIONS[args.SkillActionId]
         and args.DeathMagicId == FLASH_DAMAGE_MAGIC
     if formalFlash or oldFlash then
         kind = "quick"
     elseif (not args.FromBuff7100529 and not args.FromBuff7100524) or kind == "kill" then
-        return -- 普通7100113击杀、未知通知和尚未确认来源，不冒认一闪斩杀。
+        return -- 普通7100113/7100624击杀、未知通知和尚未确认来源，不冒认一闪斩杀。
     end
     local success = { target = target, magicId = args.DeathMagicId, kind = kind,
         actionId = args.SkillActionId, reason = "已有词缀通知确认：" .. tostring(args.ExecuteType or "斩杀") }

@@ -240,10 +240,10 @@ end
 
 --region 按钮
 function XUiPanelDlcRelinkCharacterTalentDetail:RegisterUiEvents()
-    self.BtnActive:AddEventListener(handler(self, self.OnBtnActiveClick), true, true, 0.5)
+    self.BtnActive:AddEventListener(handler(self, self.OnBtnActiveClick), true, true, 0.3)
     self.BtnReset:AddEventListener(handler(self, self.OnBtnResetClick))
     self.BtnCollapse:AddEventListener(handler(self, self.OnBtnCollapseClick))
-    self.BtnRecovery:AddEventListener(handler(self, self.OnBtnRecoveryClick), true, true, 0.5)
+    self.BtnRecovery:AddEventListener(handler(self, self.OnBtnRecoveryClick), true, true, 0.3)
     self.BtnCancel:AddEventListener(handler(self, self.OnBtnCancelClick))
     self.BtnPreview:AddEventListener(handler(self, self.OnBtnPreviewClick))
     self.BtnClose:AddEventListener(handler(self, self.OnBtnCloseClick))

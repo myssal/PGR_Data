@@ -144,6 +144,15 @@ function XUiPurchaseSceneTip:SetBatteryUi()
     self.ToFullTimeLine.gameObject:SetActiveEx(false)
     self.FullTimeLine.gameObject:SetActiveEx(false)
     self.ChargeTimeLine.gameObject:SetActiveEx(false)
+
+    -- 全局 PreviewState 会残留上个场景的档位，首次进入时按本场景设置静默回写，再刷新按钮和场景效果。
+    -- 从效果预览切回（OpenType 为 SceneSetting）时沿用玩家临时选的档位：购买预览切档不落库，重算会丢失选择。
+    if self.OpenType ~= XPhotographConfigs.PreviewOpenType.SceneSetting then
+        XMVCA.XSwitchableScene:PlaySceneAnim(self.SceneId,
+            function() XDataCenter.PhotographManager.UpdatePreviewState(true, true) end,
+            function() XDataCenter.PhotographManager.UpdatePreviewState(false, true) end)
+    end
+    self:Refresh()
 end
 
 function XUiPurchaseSceneTip:AutoSetUi()

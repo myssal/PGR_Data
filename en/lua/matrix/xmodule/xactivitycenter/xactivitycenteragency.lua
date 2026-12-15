@@ -141,7 +141,10 @@ function XActivityCenterAgency:InitRpc()
 end
 
 function XActivityCenterAgency:InitEvent()
-    --实现跨Agency事件注册
+    -- 登录会清空全局监听，但启动时建好的红点树和回调仍保留。
+    for eventId, handler in pairs(self._RedEventHandlerMap or table.empty) do
+        XEventManager.AddEventListener(eventId, handler, self)
+    end
 end
 
 function XActivityCenterAgency:OnRelease()
@@ -545,6 +548,13 @@ function XActivityCenterAgency:_CollectTabActivity(cfg, buckets)
         buckets.tabLists[tabType] = list
     end
     buckets.tabIndex[cfg.Id] = tabType
+    -- 列表归类可能晚于建树；只记归属偏差，不在查询途中迁移或触发红点回调。
+    if not self._TabRedPointOwnershipDirty and self._NodeByKey then
+        local node = self._NodeByKey[tostring(cfg.Id)]
+        if node and node.Parent ~= self._TabNodeByType[tabType] then
+            self._TabRedPointOwnershipDirty = true
+        end
+    end
 
     -- 完成置底：先进置底组，排序阶段统一拼到正表末尾
     if showType == CompleteShowType.KeepAtEnd and isClear then
@@ -616,13 +626,26 @@ end
 
 ---打开活动中心并跳转指定活动 Entry（自动反查所在页签 + 选中 + 列表高亮）
 ---@param activityId number 活动 id
-function XActivityCenterAgency:ExOpenActivityByActivityId(activityId)
+---@param entryParams table 目标活动首次打开时的参数
+function XActivityCenterAgency:ExOpenActivityByActivityId(activityId, entryParams)
     if not XTool.IsNumberValid(activityId) then
         self:ExOpenActivityCenter()
         return
     end
     -- tabType 传 nil：OnStart 内部据 activityId 反查页签，确保列表/页签/Entry 三者一致
-    XLuaUiManager.Open("UiActivityCenter", nil, activityId)
+    XLuaUiManager.Open("UiActivityCenter", nil, activityId, entryParams)
+end
+
+function XActivityCenterAgency:ExOpenSignCardForRetroactiveGuide(packageId, playGuide)
+    for _, cfg in pairs(self:GetAllActivityCfgs()) do
+        if cfg.EntryClassName == "XUiActivityEntrySignCard" then
+            local signCard = XSignInConfigs.GetSignCardConfig(tonumber(cfg.SubTableKey))
+            if signCard and signCard.Param[2] == packageId then
+                self:ExOpenActivityByActivityId(cfg.Id, { PlayRetroactiveGuide = playGuide })
+                return
+            end
+        end
+    end
 end
 
 ---打开活动中心并跳转指定页签（选中该页签首个活动）

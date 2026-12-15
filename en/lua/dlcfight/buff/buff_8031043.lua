@@ -8,7 +8,7 @@ local XBuffScript8031043 = XDlcScriptManager.RegBuffScript(8031043, "XBuffScript
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 -- 100108 关卡原 PB1 (2.2, 2, 20.12) 偏移对应的世界坐标。
-local TARGET_X = 1701.83
+local TARGET_X = 1700.83
 local TARGET_Y = 427.72900390625
 local TARGET_Z = 6776.3696
 local GROUND_PROBE_HEIGHT = 3

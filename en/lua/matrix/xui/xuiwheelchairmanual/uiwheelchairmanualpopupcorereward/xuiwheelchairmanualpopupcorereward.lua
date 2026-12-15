@@ -3,6 +3,7 @@
 local XUiWheelChairManualPopupCoreReward = XLuaUiManager.Register(XLuaUi, "UiWheelChairManualPopupCoreReward")
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 local XUiGridWheelChairManualCoreReward = require("XUi/XUiWheelchairManual/UiWheelChairManualPopupCoreReward/XUiGridWheelChairManualCoreReward")
+local GridShowAnimationInterval = 0.05
 
 function XUiWheelChairManualPopupCoreReward:OnAwake()
     self.BtnCancel.CallBack = handler(self, self.Close)
@@ -22,13 +23,14 @@ function XUiWheelChairManualPopupCoreReward:OnStart()
 end
 
 function XUiWheelChairManualPopupCoreReward:OnEnable()
-    self:RefreshRewardList()
+    self:RefreshRewardList(true)
     if not XTool.IsTableEmpty(self._CoreRewardTimeStates) then
         XScheduleManagerPro.ScheduleForever(self.OnRewardTimeTick, self, XScheduleManagerPro.SECOND)
     end
 end
 
 function XUiWheelChairManualPopupCoreReward:OnDisable()
+    self:StopGridEnterAnimation()
     XScheduleManagerPro.UnSchedule(self.OnRewardTimeTick, self)
 end
 
@@ -54,7 +56,9 @@ function XUiWheelChairManualPopupCoreReward:InitRewardList()
     self._AllRewardConfigs = self._Control:GetWheelchairManualCoreRewardCfgs()
 end
 
-function XUiWheelChairManualPopupCoreReward:RefreshRewardList()
+function XUiWheelChairManualPopupCoreReward:RefreshRewardList(playAnimation)
+    self:StopGridEnterAnimation()
+    self._PlayGridEnterAnimation = playAnimation == true
     local agency = XMVCA.XWheelchairManual
     local receivedCount = 0
     local totalCount = 0
@@ -97,7 +101,7 @@ function XUiWheelChairManualPopupCoreReward:RefreshRewardList()
     self.TxtRewardNum2.text = "/" .. tostring(totalCount)
 
     self.DynamicTable:SetDataSource(self._RewardConfigs)
-    self.DynamicTable:ReloadDataASync()
+    self.DynamicTable:ReloadDataSync()
 end
 
 function XUiWheelChairManualPopupCoreReward:OnRewardTimeTick()
@@ -116,8 +120,67 @@ function XUiWheelChairManualPopupCoreReward:OnRewardTimeTick()
 end
 
 function XUiWheelChairManualPopupCoreReward:OnDynamicTableEvent(event, index, grid)
-    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        grid:Refresh(self._RewardConfigs[index])
+    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_INIT then
+        grid:Open()
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
+        grid:StopAnimation("GridEnable", false, false)
+        grid:ForceSkipToEndAnimation("GridEnable")
+        grid:Refresh(self.DynamicTable.DataSource[index])
+        grid:SetRootCanvasGroupAlpha(self._PlayGridEnterAnimation and 0 or 1)
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
+        -- 滚动回收时，结束旧队列，避免操作已复用的格子。
+        if self._GridEnterAnimationTimer then
+            self:StopGridEnterAnimation()
+        end
+        grid:SetRootCanvasGroupAlpha(1)
+        grid:Close()
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        if not self._PlayGridEnterAnimation then
+            return
+        end
+        self._PlayGridEnterAnimation = false
+
+        local indexes = {}
+        for gridIndex in pairs(self.DynamicTable:GetGrids()) do
+            indexes[#indexes + 1] = gridIndex
+        end
+        table.sort(indexes)
+
+        if #indexes == 0 then
+            return
+        end
+
+        local position = 1
+        self._GridEnterAnimationTimer = XScheduleManager.Schedule(function()
+            local item = self.DynamicTable:GetGridByIndex(indexes[position])
+            if item then
+                item:SetRootCanvasGroupAlpha(1)
+                item:PlayAnimation("GridEnable")
+            end
+
+            position = position + 1
+            if position > #indexes then
+                self._GridEnterAnimationTimer = nil
+            end
+        end, GridShowAnimationInterval * XScheduleManager.SECOND, #indexes, 0)
+    end
+end
+
+function XUiWheelChairManualPopupCoreReward:StopGridEnterAnimation()
+    if self._GridEnterAnimationTimer then
+        XScheduleManager.UnSchedule(self._GridEnterAnimationTimer)
+        self._GridEnterAnimationTimer = nil
+    end
+
+    self._PlayGridEnterAnimation = false
+
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grid:StopAnimation("GridEnable", false, false)
+        grid:ForceSkipToEndAnimation("GridEnable")
+        grid:SetRootCanvasGroupAlpha(1)
     end
 end
 

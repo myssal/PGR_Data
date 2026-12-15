@@ -45,6 +45,7 @@ end
 
 function XUiMainLineBWDetailStory:OnBtnPlayClick()
     local stageId = self.StageId
+    local isStagePassed = self._Control.StageControl:IsStagePassed(stageId)
     local stageConfig = self._Control.StageControl:GetStageConfig(stageId)
     local detailType = stageConfig.StageDetailType
     local beginStoryId = self._Control.StageControl:GetBeginStoryId(stageId)
@@ -56,14 +57,10 @@ function XUiMainLineBWDetailStory:OnBtnPlayClick()
         return
     end
 
-    if self._Control.StageControl:IsStagePassed(stageId) then
-        self:Close()
-        self:PlayStory(detailType, beginStoryId, videoId)
-    else
-        XMVCA.XMainLineBW:RequestCompleteStoryStage(stageId, function()
-            self:Close()
-            self:PlayStory(detailType, beginStoryId, videoId)
-        end)
+    self:Close()
+    self:PlayStory(detailType, beginStoryId, videoId)
+    if not isStagePassed then
+        XMVCA.XMainLineBW:RequestCompleteStoryStage(stageId)
     end
 end
 

@@ -4131,6 +4131,7 @@ XEnumConst = {
             HitMouse = 7, -- 打地鼠
             DiceGame = 8, -- 骰子
             BodyCombine = 9, -- 接头
+            Anniversary = 10, -- 周年预热
         },
     },
 }

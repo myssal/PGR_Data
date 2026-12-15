@@ -77,6 +77,10 @@ function XUiSignBanner:SetInfo(configId)
     
     prefab.gameObject:SetLayerRecursively(self.PanelSigGrid.gameObject.layer)
 
+    -- isShow 对各驱动语义不同：普通签到/周卡表示"弹窗入口"（可领取），三日卡表示"月卡 Plus 组合态"
+    -- （true 会关掉 PanelCardGain/Bg3，看不到三日领取区）。三日卡任何入口都只显示领取区。
+    local isShow = true
+
     if self.Config.FunctionType == XAutoWindowConfigs.AutoFunctionType.Sign then
         self.SignPrefabContent = XUiSignPrefabContent.New(prefab, self)
     elseif self.Config.FunctionType == XAutoWindowConfigs.AutoFunctionType.SClassConstructNovice then
@@ -91,9 +95,10 @@ function XUiSignBanner:SetInfo(configId)
         self.SignPrefabContent = XUiSignWeekCard.New(prefab, self)
     elseif self.Config.FunctionType == XAutoWindowConfigs.AutoFunctionType.ThreeDayCard then
         self.SignPrefabContent = require("XUi/XUiSignIn/XUiSignThreeDay").New(prefab, self)
+        isShow = false
     end
 
-    self.SignPrefabContent:Refresh(self.Config.SubConfigId, true)
+    self.SignPrefabContent:Refresh(self.Config.SubConfigId, isShow)
 end
 
 function XUiSignBanner:SetBtnActive(active, dayRewardConfig)

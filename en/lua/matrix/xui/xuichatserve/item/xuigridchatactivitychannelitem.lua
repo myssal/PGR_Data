@@ -30,7 +30,7 @@ end
 
 --region 数据刷新
 
----@param itemData table 含ChannelId(string)、GroupId、Index(组内序号)、IsSelected
+---@param itemData table 含ChannelId(string)、Index(组内序号)、IsSelected
 function XUiGridChatActivityChannelItem:SetItemData(itemData)
     self.GridChannelItem:SetNameByGroup(0, CS.XTextManager.GetText("ChannelLabel"))
     --活动频道Id是字符串，不适合直接显示，改用组内序号
@@ -38,7 +38,7 @@ function XUiGridChatActivityChannelItem:SetItemData(itemData)
     --活动频道不下发在线人数
     self.GridChannelItem:SetNameByGroup(2, "")
 
-    local isCurrentChannel = itemData.ChannelId == XDataCenter.ChatManager.GetActivityChatChannelId(itemData.GroupId)
+    local isCurrentChannel = itemData.ChannelId == XDataCenter.ChatManager.GetCurrentActivityChannelId()
     self.GridChannelItem:ShowTag(isCurrentChannel)
     self:SetChannelSelected(itemData.IsSelected)
 end

@@ -3,6 +3,10 @@ local XUiBigWorldDIY = require("XUi/XUiBigWorld/XCommanderDIY/XUiBigWorldDIY")
 ---@class XUiMainLineBWDIY : XUiBigWorldDIY
 local XUiMainLineBWDIY = XMVCA.XBigWorldUI:Register(XUiBigWorldDIY, "UiMainLineBWDIY")
 
+function XUiMainLineBWDIY:GetConfirmPopupUiName()
+    return "UiMainLineBWPopupConfirm"
+end
+
 ---@param isEnterStagePopup boolean|nil 是否主线进关前弹窗入口，该入口禁止返回
 function XUiMainLineBWDIY:OnStart(isEnterStagePopup)
     self._IsEnterStagePopup = isEnterStagePopup
@@ -14,6 +18,20 @@ function XUiMainLineBWDIY:OnStart(isEnterStagePopup)
     self.BtnMainUi.gameObject:SetActiveEx(not isEnterStagePopup and not XMVCA.XBigWorldGamePlay:IsInGame())
     self.BtnChange.gameObject:SetActiveEx(not XMVCA.XBigWorldGamePlay:IsInGame())
     self.TxtTips.text = XUiHelper.GetText("MainLineCommanderDiyTipContent")
+end
+
+---主线保存退出使用带手柄按键映射的主线确认框，其余保存流程沿用基类
+function XUiMainLineBWDIY:OnBtnBackClick()
+    self._Control:AskSaveAndFinishCallBack(function(isSuccess)
+        if isSuccess then
+            if not XMVCA.XBigWorldCommanderDIY:IsFromOpenGuide() then
+                XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("DIYSaveSuccessTip"))
+            end
+        else
+            self._Control:ResetCommanderFashion()
+        end
+        self:Close()
+    end, self:GetConfirmPopupUiName())
 end
 
 ---主线进关弹窗中，已初始化保存成功后关闭并继续进关；其他入口沿用基类保存逻辑
@@ -32,7 +50,7 @@ function XUiMainLineBWDIY:OnBtnSaveClick()
             XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("DIYSaveSuccessTip"))
         end
         self:Close()
-    end)
+    end, nil, self:GetConfirmPopupUiName())
 end
 
 function XUiMainLineBWDIY:_InitFirstPanel()
@@ -110,7 +128,7 @@ function XUiMainLineBWDIY:OnOutfitTabChanged(tabIndex)
     if self._Control:CheckNeedSyncInfo() then
         self._Control:OpenConfirmDiscardChangesPopup(nil, function(_, isCancel)
             self:_OnMainLineOutfitTabSwitch(tabIndex, isCancel)
-        end)
+        end, self:GetConfirmPopupUiName())
     else
         self:_OnMainLineOutfitTabSwitch(tabIndex, false)
     end

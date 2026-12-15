@@ -224,9 +224,9 @@ function XRacePredictControl:GetVoteTypeByGuessId(guessId)
         return nil
     end
     local XRaceEnum = XMVCA.XRace.Enum
-    if guessCfg.GuessType == 14 then
+    if guessCfg.GuessType == XRaceEnum.GuessType.RoleRank then
         return XRaceEnum.VoteType.Character
-    elseif guessCfg.GuessType == 51 then
+    elseif guessCfg.GuessType == XRaceEnum.GuessType.TeamWin then
         return XRaceEnum.VoteType.Team
     end
     return XRaceEnum.VoteType.Special

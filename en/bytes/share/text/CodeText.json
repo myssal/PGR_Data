@@ -3722,6 +3722,31 @@
         "Text": "20033018 Not in the dormitory. Cannot speak."
     },
     {
+        "Id": 20033019,
+        "Key": "ChatActivityChannelPlayerNotFound",
+        "Text": "20033019 Event channel player does not exist"
+    },
+    {
+        "Id": 20033020,
+        "Key": "ChatActivityChannelNotExist",
+        "Text": "20033020 Event channel does not exist or is not open"
+    },
+    {
+        "Id": 20033021,
+        "Key": "ChatActivityChannelNotJoined",
+        "Text": "20033021 Join this event channel before sending messages"
+    },
+    {
+        "Id": 20033022,
+        "Key": "ChatActivityChannelGroupMismatch",
+        "Text": "20033022 Incorrect event channel group"
+    },
+    {
+        "Id": 20033023,
+        "Key": "ChatActivityChannelJoining",
+        "Text": "20033023 Joining event channel. Please wait..."
+    },
+    {
         "Id": 20034001,
         "Key": "ConditionManagerParamsError",
         "Text": "Requirement parameter error"
@@ -5191,32 +5216,32 @@
     {
         "Id": 20045049,
         "Key": "MatchFrequentOperation",
-        "Text": "操作频繁，请稍后再试"
+        "Text": "Action too frequent. Please try again later."
     },
     {
         "Id": 20045050,
         "Key": "MatchRecruitChannelError",
-        "Text": "此频道不可发布招募信息"
+        "Text": "Recruitment info cannot be posted in this channel"
     },
     {
         "Id": 20045051,
         "Key": "MatchRecruitMsgError",
-        "Text": "招募信息错误"
+        "Text": "Recruitment info error"
     },
     {
         "Id": 20045052,
         "Key": "MatchRecruitMsgMiss",
-        "Text": "招募信息缺失"
+        "Text": "Missing recruitment info"
     },
     {
         "Id": 20045053,
         "Key": "MatchRecruitAbilityDissatisfy",
-        "Text": "招募战力需求不满足"
+        "Text": "You do not meet the Battle Power requirement for this recruitment"
     },
     {
         "Id": 20045054,
         "Key": "MatchRecruitMsgInvalid",
-        "Text": "招募信息已过期"
+        "Text": "Recruitment info expired"
     },
     {
         "Id": 20046001,
@@ -32211,73 +32236,108 @@
     },
     {
         "Id": 25212009,
+        "Key": "BigWorldStagePreStageNotPass",
+        "Text": "25212009Clear the prerequisite stage first."
+    },
+    {
+        "Id": 25212010,
+        "Key": "BigWorldStageNotUnlock",
+        "Text": "25212010This stage is locked."
+    },
+    {
+        "Id": 25212011,
         "Key": "BigWorldEnterWorldStageLevelMismatch",
         "Text": "25212008 Requested scene does not match stage entry record"
     },
     {
-        "Id": 25212010,
+        "Id": 25212012,
         "Key": "BigWorldStageSwitchLevelFailed",
         "Text": "25212009 Stage transition failed"
     },
     {
-        "Id": 25212011,
+        "Id": 25212013,
         "Key": "BigWorldMainlineAchievementCfgNotFound",
         "Text": "25212010 Main achievement config not found"
     },
     {
-        "Id": 25212012,
+        "Id": 25212014,
         "Key": "BigWorldMainlineStageTypeNotMatch",
         "Text": "25212011 Stage type mismatch"
     },
     {
-        "Id": 25212013,
+        "Id": 25212015,
         "Key": "BigWorldMainlineAchievementNotBelongToStage",
         "Text": "25212012 Main achievement does not belong to current stage"
     },
     {
-        "Id": 25212014,
+        "Id": 25212016,
         "Key": "BigWorldMainlineAchievementAlreadyCompleted",
         "Text": "25212014 Main story achievement already completed"
     },
     {
-        "Id": 25212015,
+        "Id": 25212017,
         "Key": "BigWorldMainlineMainConfigNotFound",
         "Text": "25212013 Main story Main configuration not found"
     },
     {
-        "Id": 25212016,
+        "Id": 25212018,
         "Key": "BigWorldMainlineAchievementRewardCfgNotFound",
         "Text": "25212014 Main story achievement reward configuration not found"
     },
     {
-        "Id": 25212017,
+        "Id": 25212019,
         "Key": "BigWorldMainlineAchievementRewardAlreadyReceived",
         "Text": "25212015 Main Story achievement reward already claimed"
     },
     {
-        "Id": 25212018,
+        "Id": 25212020,
         "Key": "BigWorldMainlineAchievementCountNotEnough",
         "Text": "25212016 Insufficient Main Story achievements completed"
     },
     {
-        "Id": 25212019,
+        "Id": 25212021,
         "Key": "BigWorldMainlineTreasureCfgNotFound",
         "Text": "25212017 Main Story clear reward configuration not found"
     },
     {
-        "Id": 25212020,
+        "Id": 25212022,
         "Key": "BigWorldMainlineTreasureCfgInvalid",
         "Text": "25212018 Main Story clear reward configuration error"
     },
     {
-        "Id": 25212021,
+        "Id": 25212023,
         "Key": "BigWorldMainlineTreasureAlreadyReceived",
         "Text": "25212019 Main Story clear reward claimed"
     },
     {
-        "Id": 25212022,
+        "Id": 25212024,
         "Key": "BigWorldMainlineTreasureStageCountNotEnough",
         "Text": "25212020 Insufficient stage completions"
+    },
+    {
+        "Id": 25212025,
+        "Key": "BigWorldMainlineMessageNotFound",
+        "Text": "25212025 Main story interaction point does not exist"
+    },
+    {
+        "Id": 25212026,
+        "Key": "BigWorldMainlineMessageStateNotFound",
+        "Text": "25212026 Main story interaction point status does not exist"
+    },
+    {
+        "Id": 25212027,
+        "Key": "BigWorldMainlineMessageConditionNotMeet",
+        "Text": "25212027 Main story interaction point requirements not met"
+    },
+    {
+        "Id": 25212028,
+        "Key": "BigWorldMainlineMessageRepeatStateError",
+        "Text": "25212028 Duplicate main story interaction point status"
+    },
+    {
+        "Id": 25212029,
+        "Key": "BigWorldMainlineMessageStateError",
+        "Text": "25212029 Invalid main story interaction point status"
     },
     {
         "Id": 25300001,
@@ -32671,8 +32731,8 @@
     },
     {
         "Id": 25300079,
-        "Key": "RelinkEquipLevelNotStatisfied",
-        "Text": "Equipment level does not meet stage requirements"
+        "Key": "RelinkTotalScoreNotSatisfied",
+        "Text": "25300079 Character rating does not meet stage requirements"
     },
     {
         "Id": 25300080,
@@ -32995,6 +33055,11 @@
         "Text": "Cannot switch stages or modes while members are in combat"
     },
     {
+        "Id": 25301018,
+        "Key": "RelinkTalentTemplateNotExist",
+        "Text": "25301018 Talent template does not exist"
+    },
+    {
         "Id": 25301101,
         "Key": "RelinkItemTemplateNotFound",
         "Text": "Item configuration not found"
@@ -33153,6 +33218,11 @@
         "Id": 25400019,
         "Key": "CommanderNpcMappingNotExist",
         "Text": "25400019 Commandant character-NPC mapping configuration not found"
+    },
+    {
+        "Id": 25400020,
+        "Key": "CommanderSkillTemplateNotExist",
+        "Text": "25400020 Commandant skill configuration not found"
     },
     {
         "Id": 30002001,

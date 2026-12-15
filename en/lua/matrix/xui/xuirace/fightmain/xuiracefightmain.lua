@@ -102,10 +102,8 @@ function XUiRaceFightMain:OnStart(roundId, ids, sceneType)
     self._CurrentTime = XTime.GetServerNowTimestamp()
     if sceneType == XEnumConst.Race.GameMode.LiveStream then
         if not XMVCA.XRace:IsRunninghMatch() then
-            XMVCA.XRace:CloseLoading()
-            XUiManager.DialogTip(nil, XUiHelper.GetText("RaceErrorDesc"), XUiManager.DialogType.OnlySure, nil, function()
-                self:_OnBtnRaceExitClick()
-            end)
+            XUiManager.TipText("RaceErrorDesc")
+            self:_NormalClose()
             return
         end
 
@@ -113,38 +111,8 @@ function XUiRaceFightMain:OnStart(roundId, ids, sceneType)
         local delayTime = tonumber(self._Control:GetClientConfig("RaceStartTime")) or 0
         local activeTime = XMVCA.XRace:GetRaceStartTime()
         self._StartTime = activeTime + delayTime / 1000
-        self._GapTime = self._CurrentTime - self._StartTime
-        if self._GapTime < 0 then
-            local leftTime = -self._GapTime
-            self._StartCountTime = math.min(leftTime, self._StartCountTime)
-            leftTime = math.max(leftTime - self._StartCountTime, 0)
-            self._ExtraChangeWaitTime = math.min(leftTime, self._ExtraChangeWaitTime)
-            leftTime = math.max(leftTime - self._StartCountTime, 0)
-            self._WaitingTime = leftTime
-        else
-            self._StartCountTime = 0
-        end
-        -- XLog.Warning("[XUiRaceFightMain] OnStart: activeTime ", activeTime)
-        -- XLog.Warning("[XUiRaceFightMain] OnStart: _CurrentTime ", self._CurrentTime)
-        -- XLog.Warning("[XUiRaceFightMain] OnStart: _GapTime ", self._GapTime)
-        -- XLog.Warning("[XUiRaceFightMain] OnStart: _WaitingTime ", self._WaitingTime)
-        -- XLog.Warning("[XUiRaceFightMain] OnStart: delayTime ", delayTime)
-        self._IsHide = self._WaitingTime > 0 or self._ExtraChangeWaitTime > 0 or self._StartCountTime > 0
     else
-        self._WaitingTime = 0
         self._ExtraChangeWaitTime = 1
-        -- self._GapTime = -20
-        -- if self._GapTime < 0 then
-        --     local leftTime = -self._GapTime
-        --     self._StartCountTime = math.min(leftTime, self._StartCountTime)
-        --     leftTime = math.max(leftTime - self._StartCountTime, 0)
-        --     self._ExtraChangeWaitTime = math.min(leftTime, self._ExtraChangeWaitTime)
-        --     leftTime = math.max(leftTime - self._StartCountTime, 0)
-        --     self._WaitingTime = leftTime
-        -- else
-        --     self._StartCountTime = 0
-        -- end
-        self._GapTime = 0
     end
 
     self._Heads = {}
@@ -191,18 +159,24 @@ function XUiRaceFightMain:OnStart(roundId, ids, sceneType)
 end
 
 function XUiRaceFightMain:OnEnable()
+    if not self._IsRaceInitialized then return end
     self:_SetEvent(true)
     self:_RefreshSelection(true)
+    if self._SceneType ~= XEnumConst.Race.GameMode.LiveStream then
+        self:_NotifyMatchViewReady()
+    end
 end
 
 function XUiRaceFightMain:OnDisable()
-    self:_SetEvent(false)
+    if self._IsRaceInitialized then
+        self:_SetEvent(false)
+    end
 end
 
 function XUiRaceFightMain:OnDestroy()
-    XMVCA.XRace:LeaveMatchScene()
-    self:_ShowLoadingMask(false)
     self._IsDestroyUi = true
+    self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_MATCH_VIEW_EXIT)
+    self:_ShowLoadingMask(false)
     self:_RemoveTimer()
     self:_RemoveDelayTimer()
     self:_RemoveCheckTimer()
@@ -242,7 +216,7 @@ end
 
 function XUiRaceFightMain:_OnBtnHideClick()
     self:PlayAnimation("Disable", function()
-        self.PanelWait.gameObject:SetActive(false)
+        self:_SetPanelUiShow(false, true)
         self._MiniMapView:Close()
         self.PanelRaceMatch.gameObject:SetActive(false)
         self.BtnExit.gameObject:SetActive(false)
@@ -280,6 +254,7 @@ end
 function XUiRaceFightMain:_SetEvent(flag)
     local EventId = XMVCA.XRace.EventIds
     if flag then
+        self._Control:AddEventListener(EventId.EVENT_MATCH_START_AFTER_LOADING, self._OnMatchStartAfterLoading, self)
         self._Control:AddEventListener(EventId.EVENT_CS_INIT_SERVER_DATA_FINISH, self._OnInitServerDataFinish, self)
         self._Control:AddEventListener(EventId.EVENT_CS_PAUSE, self._OnC2LPause, self)
         self._Control:AddEventListener(EventId.EVENT_CS_RESUME, self._OnC2LResume, self)
@@ -293,7 +268,10 @@ function XUiRaceFightMain:_SetEvent(flag)
         self._Control:AddEventListener(EventId.EVENT_TIMELINE_RANK_SHOW, self._OnTimelineRankShow, self)
         XEventManager.AddEventListener(XEventId.EVENT_RACE_GAME_END_IN_SCENE, self._OnRaceGameEndInScene, self)
         self:AddUIEventListener(XMVCA.XRace.EventIds.EVENT_VIEW_PLAY_ROOT_UI_ANIM, self._OnPlayRootUiAnim, self)
+        XScheduleManagerPro.ScheduleForever(XUiRaceFightMain._OnActivityEndScheduleCb, self, 1000)
     else
+        XScheduleManagerPro.UnSchedule(XUiRaceFightMain._OnActivityEndScheduleCb, self)
+        self._Control:RemoveEventListener(EventId.EVENT_MATCH_START_AFTER_LOADING, self._OnMatchStartAfterLoading, self)
         self._Control:RemoveEventListener(EventId.EVENT_CS_INIT_SERVER_DATA_FINISH, self._OnInitServerDataFinish, self)
         self._Control:RemoveEventListener(EventId.EVENT_CS_PAUSE, self._OnC2LPause, self)
         self._Control:RemoveEventListener(EventId.EVENT_CS_RESUME, self._OnC2LResume, self)
@@ -378,7 +356,7 @@ end
 ---endregion
 
 ---@param isInit boolean|nil
-function XUiRaceFightMain:_RefreshSelection(isInit)
+function XUiRaceFightMain:_RefreshSelection(isInit) 
     local index = self._Control:GetFightControl():GetSelectedIndex()
     if not index or not self._Scene or self._AppliedSelectionIndex == index then return end
     self._AppliedSelectionIndex = index
@@ -407,42 +385,92 @@ function XUiRaceFightMain:_RefreshSelection(isInit)
     end
 end
 
--- live初始化结束
+---直播要等到服务器数据对齐才能开播
 function XUiRaceFightMain:_OnInitServerDataFinish()
-    if self._GapTime < 0 then
-        return
+    self:_NotifyMatchViewReady()
+end
+
+function XUiRaceFightMain:_NotifyMatchViewReady()
+    self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_MATCH_VIEW_READY, true)
+end
+
+function XUiRaceFightMain:_OnMatchStartAfterLoading()
+    if self._SceneType == XEnumConst.Race.GameMode.LiveStream then
+        local leftTime = math.max(0, math.ceil(self._StartTime - XTime.GetServerNowTimestamp()))
+        if leftTime <= 0 then
+            self:_SetPanelUiShow(false, true)
+            self:_StartMatch()
+            if self.XAudioObjectPlayer then
+                self.XAudioObjectPlayer:PlayByKeyName("BGMStart")
+            end
+            return
+        end
+        self._StartCountTime = math.min(leftTime, self._StartCountTime)
+        leftTime = leftTime - self._StartCountTime
+        self._ExtraChangeWaitTime = math.min(leftTime, self._ExtraChangeWaitTime)
+        self._WaitingTime = leftTime - self._ExtraChangeWaitTime
+        self._IsHide = true
     end
-    self._IsPlaying = true
-    self:_SetMatchStatus(MatchStatus.Matching)
-    self._Scene:PlayMatch()
-    self:_AddCheckTimer()
-    -- finish
-    XMVCA.XRace:CloseLoading()
-    if self.XAudioObjectPlayer then
-        self.XAudioObjectPlayer:PlayByKeyName("BGMStart")
+
+    if self._SceneType == XEnumConst.Race.GameMode.Playback then
+        self:ForceSkipToEndAnimation("PanelUiShowDisable")
+        self:_SetPanelUiShow(false, true)
+        self:_ShowCountDown(self._StartCountTime)
+    elseif self._WaitingTime > 0 then
+        self:_ShowWaiting()
+    elseif self._ExtraChangeWaitTime > 0 then
+        self:_ShowExtraWaiting()
+    else
+        self:_ShowCountDown(self._StartCountTime)
     end
 end
 
-function XUiRaceFightMain:_SetPanelUiShow(isShow)
-    if self.PanelUiShow.gameObject.activeSelf == isShow then
+function XUiRaceFightMain:_StartMatch()
+    if self._IsPlaying or self._IsDestroyUi or self._IsCloseUiRaceFightMain then return end
+    self._IsPlaying = true
+    self._IsHide = false
+    self:_SetMatchStatus(MatchStatus.Matching)
+    self._Scene:PlayMatch()
+    self:_AddCheckTimer()
+end
+
+---PanelWait 与 PanelUiShow 统一绑定显隐入口
+---@param isShow boolean
+---@param immediate boolean|nil 隐藏时是否跳过退场动画直接关闭
+function XUiRaceFightMain:_SetPanelUiShow(isShow, immediate)
+    local isPanelUiShown = self.PanelUiShow.gameObject.activeSelf
+    local isPanelWaitShown = self.PanelWait.gameObject.activeSelf
+    if isPanelUiShown == isShow and isPanelWaitShown == isShow then
         return
     end
-    
+
     if isShow then
-        self.PanelUiShow.gameObject:SetActive(isShow)
-        self:PlayAnimation("PanelUiShowEnable")
+        self.PanelWait.gameObject:SetActive(true)
+        self.PanelUiShow.gameObject:SetActive(true)
+        if self._SceneType ~= XEnumConst.Race.GameMode.Playback then
+            self:PlayAnimation("PanelUiShowEnable")
+        else
+            self:ForceSkipToEndAnimation("PanelUiShowDisable")
+        end
+    elseif immediate then
+        self.PanelUiShow.gameObject:SetActive(false)
+        self.PanelWait.gameObject:SetActive(false)
     else
         self:PlayAnimation("PanelUiShowDisable", function()
-            self.PanelUiShow.gameObject:SetActive(isShow)
+            if not XTool.UObjIsNil(self.PanelUiShow) then
+                self.PanelUiShow.gameObject:SetActive(false)
+            end
+            if not XTool.UObjIsNil(self.PanelWait) then
+                self.PanelWait.gameObject:SetActive(false)
+            end
         end)
     end
 end
 
 -- 没数据暂停
 function XUiRaceFightMain:_OnC2LPause()
-    -- self:_SetPanelUiShow(true)
+    if not self._IsPlaying then return end
     self:_ShowLoadingMask(true)
-    XMVCA.XRace:CloseLoading()
     self:_AddWaitExitTimer()
 end
 
@@ -478,8 +506,9 @@ function XUiRaceFightMain:_OnC2LFinishHalf()
 end
 
 function XUiRaceFightMain:_OnC2LError()
+    if self._IsCloseUiRaceFightMain then return end
+    self._IsCloseUiRaceFightMain = true
     self:Close()
-    XMVCA.XRace:CloseLoading()
     self:_Record(7)
 end
 
@@ -623,18 +652,7 @@ function XUiRaceFightMain:_InitRace()
     -- 切换默认目标
     self:_RefreshSelection(true)
 
-    -- 显示等待界面
-    if self._WaitingTime > 0 then
-        self:_ShowWaiting()
-    elseif self._ExtraChangeWaitTime > 0 then
-        self:_ShowExtraWaiting()
-    elseif self._StartCountTime > 0 then
-        self:_ShowCountDown(self._StartCountTime)
-    end
-
-    if self._GapTime <= 0 then
-        XMVCA.XRace:CloseLoading(self._SceneType == XEnumConst.Race.GameMode.Playback)
-    end
+    self._IsRaceInitialized = true
 end
 
 -- set loadingMask
@@ -679,10 +697,21 @@ function XUiRaceFightMain:_RemoveRankShowTimer()
     XScheduleManagerPro.UnSchedule(XUiRaceFightMain._OnRankShowEndScheduleCb, self)
 end
 
+--region 活动到期自查
+---@param self XUiRaceFightMain
+function XUiRaceFightMain._OnActivityEndScheduleCb(self)
+    local endTime = XFunctionManager.GetEndTimeByTimeId(XMVCA.XRace:GetActivityTimeId())
+    if endTime <= 0 or XTime.GetServerNowTimestamp()  < endTime then
+        return
+    end
+    XScheduleManagerPro.UnSchedule(XUiRaceFightMain._OnActivityEndScheduleCb, self)
+    self:_NormalClose()
+end
+
+--endregion
+
 function XUiRaceFightMain:_ShowWaiting()
     self:_SetMatchStatus(MatchStatus.Wait)
-    
-    self:_SetPanelUiShow(true)
     self._Scene:PlayTrackAnim(true)
 
     self:_RemoveTimer()
@@ -692,7 +721,6 @@ end
 
 function XUiRaceFightMain:_ShowExtraWaiting()
     self:_SetMatchStatus(MatchStatus.Wait)
-    self:_SetPanelUiShow(false)
     self._Scene:PlayTrackAnim(false)
 
     self:_RemoveTimer()
@@ -784,8 +812,7 @@ end
 ---延迟开赛：正式播放比赛并开启地图特效轮询
 ---@param self XUiRaceFightMain
 function XUiRaceFightMain._OnDelayStartRaceScheduleCb(self)
-    self._Scene:PlayMatch()
-    self:_AddCheckTimer()
+    self:_StartMatch()
 end
 
 ---断流等待超时：停止比赛并弹窗引导退出
@@ -813,7 +840,7 @@ end
 ---endregion
 
 function XUiRaceFightMain:_SetMatchStatus(status)
-    self.PanelWait.gameObject:SetActive(status == MatchStatus.Wait)
+    self:_SetPanelUiShow(status == MatchStatus.Wait)
     self._MiniMapView:SetVisible(status == MatchStatus.Matching and not self._ClientFinish)
     local isMatching = status == MatchStatus.Matching
     self.PanelRaceMatch.gameObject:SetActive(isMatching)

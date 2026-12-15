@@ -1,4 +1,4 @@
---v54
+--v86
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XRelinkMonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -8,7 +8,10 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@class XChar8112 : XRelinkMonsterBase
 ---@field _breakMirrorRearm fun()|false 换端时仅挂到三段Break动作，首次镜像起播即拆除。
 ---@field _combatPhaseBuffNextPollTime number
+---@field _offlineThreatNextCheckTime number
+---@field _offlineThreatBuffIds number[]
 ---@field _mechanismImmunityRebindPending boolean 换端后首次非暂停Update重建独立Lua免疫。
+---@field _birthArmorCheckPending boolean 接管后首个非暂停帧检查出生霸体。
 ---@field _threatRefreshCallback fun()
 ---@field PlayUUID number[]
 ---@field _counterEagleFeedbackPending boolean
@@ -16,6 +19,7 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _counterHitFeedbackDelivered boolean
 ---@field _counterHitFeedbackTargetUUID number
 ---@field _deathBehaviorStopped boolean
+---@field _openingAnimationPlayed boolean 记录实际起播过的8112051，换端时不重新入场。
 ---@field _defenseBarCastId number
 ---@field _defenseHongZhaCenterX number
 ---@field _defenseHongZhaCenterY number
@@ -34,7 +38,7 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _initialThreatTargetCount number
 ---@field _initialThreatTargetUUIDs table
 ---@field _initialThreatTargets table
----@field _laoYingBarCastId number -1未显示，非负值为已显示CastId，-2为换端后等待动作实际重播。
+---@field _laoYingBarCastId number -1未显示，非负值为已显示CastId，-2为换端后等待旧蓄力清理。
 ---@field _laoYingHongZhaPendingRound number
 ---@field _laoYingHongZhaRound number
 ---@field _laoYingLinkId number
@@ -64,6 +68,11 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _newEagleLinkNextCheck number
 ---@field _newEagleLinksActive boolean
 ---@field _newEagleOpeningLinksFinished boolean
+---@field _newEagleODSource number 独立于状态树保存本轮OD来源，树退出清表现时不清它。
+---@field _newEagleHandoverPending boolean 接管时等待把重开请求发布给状态树。
+---@field _handoverSkillTicket number NPC同步黑板：被打断的动作叶、组别及原序号。
+---@field _pendingSkillTicket number 接管时冻结的记录，等待新树确认恢复。
+---@field _leavingControl boolean 旧主端停树时不再结算技能或拆除新主端将接手的老鹰机制。
 ---@field _newEaglePreviewAdvancedLeg number
 ---@field _newEaglePreviousTarget number
 ---@field _newEagleRosterCheckTime number|false
@@ -91,10 +100,19 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _odComboAimActionStarted boolean
 ---@field _sequenceActionWatch table|false
 ---@field _sequenceExitedState table|false
+---@field _recordedTargetStartAction XSkillAction|false
+---@field _recordedTargetStartCastId number
+---@field _recordedTargetStartPosition Vector3|false
 ---@field _recordedTargetMoveAction XSkillAction|false
 ---@field _recordedTargetMoveCastId number
+---@field _recordedTargetMovePosition Vector3|false
+---@field _recordedTargetMoveSnapToPosition boolean
 ---@field _recordedTargetMoveRemaining number
 ---@field _recordedTargetMoveCallback fun(deltaTime: number)|false
+---@field _returnToCenterPending boolean 跨换端保存的回场请求。
+---@field _returnToCenterNeedsPublish boolean 等状态树上下文可用后写入开关。
+---@field _returnToCenterActive boolean 本端正在执行专用的8112036回场叶。
+---@field _returnToCenterStarted boolean 专用回场动作已实际起播。
 ---@field _skill36PreviousTarget number
 ---@field _skill36TargetActive boolean
 ---@field _skill36TargetUUID number
@@ -102,6 +120,8 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _stateTreeHongZhaOwner number
 ---@field _threatRefreshPending boolean
 ---@field _wrestle2Active boolean
+---@field _wrestle2RestorePending boolean 接管后等待原生角力快照确认。
+---@field _wrestle2NativeExitDeadline number 原生角力退出确认时间。
 ---@field _wrestle2TryStateGuid number 本端角力前置动作叶，不随换端继承旧动作证明。
 ---@field _wrestle2TryCastId number 本端实际起播的CastId，-1表示尚未起播。
 ---@field _wrestle2TryEndedNormally boolean
@@ -128,8 +148,11 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _wrestle2TargetUUID number
 ---@field _wrestleCamSet string|false
 ---@field _wrestleCamTarget number|false
+---@field _wrestleCamDelayToken number 僵持镜头延迟任务代际，清理后旧回调失效。
+---@field _wrestleCamDelayTarget number|false 正在等待切换僵持镜头的T位。
 ---@field _wrestleShakeLooping boolean
 ---@field _wrestleShakeTarget number|false
+---@field _wrestleShakeMagic number|false 当前持续震屏Magic，区分僵持与惩罚。
 ---@field _hongZhaAngle number
 ---@field _hongZhaLaunchInterval number
 ---@field _hongZhaPointCount number
@@ -143,6 +166,7 @@ local XChar8112 = XDlcScriptManager.RegCharScript(8112, "XChar8112", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local BLACKBOARD_KIND_INT = CS.StatusSyncFight.EBlackboardKind.Int
+local BLACKBOARD_KIND_BOOL = CS.StatusSyncFight.EBlackboardKind.Bool
 local EStateTreeRunStatus = EStateTreeRunStatus
 local CSMatchAnyTag = GameplayTag.CSMatchAnyTag
 local Error = XLog.Error
@@ -160,7 +184,6 @@ local NpcOverDriveFull = EWorldEvent.NpcOverDriveFull
 local NpcEnterOverDrive = EWorldEvent.NpcEnterOverDrive
 local NpcODBreakBefore = EWorldEvent.NpcODBreakBefore
 local NpcODBreakAfter = EWorldEvent.NpcODBreakAfter
-local NpcODExitBreakAfter = EWorldEvent.NpcODExitBreakAfter
 local Paralysis = CS.StatusSyncFight.ENpcFlag.Paralysis
 local NpcBrokenAfter = EWorldEvent.NpcBrokenAfter
 local NpcGoingDie = EWorldEvent.NpcGoingDie
@@ -189,6 +212,8 @@ local Succeeded = EStateTreeRunStatus.Succeeded
 local Running = EStateTreeRunStatus.Running
 local Failed = EStateTreeRunStatus.Failed
 local OverDrive = ENpcOverDriveState.OverDrive
+local Accumulate = ENpcOverDriveState.Accumulate
+local ToInt32 = CS.System.Convert.ToInt32
 local Npc = XVarDomain.Npc
 local floor = math.floor
 local Break = ENpcOverDriveState.Break
@@ -208,15 +233,27 @@ local IsDebug = XMain.IsDebug
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 
-local INITIAL_THREAT_MIN = 10
+local COUNTER_WARNING_MAGIC_ID = 1000507
+local HIGH_DMG_SKILL_WARNING_MAGIC_ID = 1000508
+local HIGH_DMG_DEFENSE_START_ACTION_ID = 8112025
+local HIGH_DMG_EAGLE_LINK_START_ACTION_ID = 8112028
+-- 已核对实际子弹的弹刀标签，老鹰只在可弹刀分支起播时通知。
+local COUNTER_WARNING_ACTIONS = {
+    [8112001] = true,
+    [8112003] = true,
+    [8112005] = true,
+    [8112007] = true,
+    [8112030] = true,
+    [8112031] = true,
+    [8112034] = true,
+    [8112041] = true,
+}
 local FC_PARALYSIS_BUFF_ID = 1200028
 local MECHANISM_PARALYSIS_IMMUNITY_BUFF_ID = 8053088
 local FC_PARALYSIS_ACTIVE_KEY = "FC瘫痪等待中"
 local BREAK_FC_HOLD_KEY = "Break与FC保持中"
 local OD_BREAK_EFFECTS_KEY = "Break反馈阶段"
 local OD_BREAK_LOCKS_KEY = "Break自持锁"
-local COMBAT_PHASE_BUFF_POLL_INTERVAL = 0.25
-local INITIAL_THREAT_MAX = 15
 local INITIAL_THREAT_TARGET_CAPACITY = 8
 local LAO_YING_STATE_TREE_BUFF_ID = 81120007
 local DEFENSE_MECHANISM_BAR_ID = 10
@@ -224,22 +261,31 @@ local DEFENSE_MECHANISM_BAR_ID = 10
 local LAO_YING_MECHANISM_BAR_ID = 9
 -- 老鹰机制条。
 local LAO_YING_BAR_SUPPRESSED_CAST_ID = -2
--- 复用同步Cast记录：本轮换端后隐藏的蓄力条不再补播，下一次机制开始才重置。
+-- 换端时屏蔽旧动作刷回机制条；新一轮重新起手后可以从满进度显示。
 local COUNTER_ACCEPT_RADIUS = 5
 -- 非仇恨目标：水平前方120度、半径5米。
 local COUNTER_INTERRUPT_MAGIC_ID = 81120023
--- 成功的重弹刀/精准格挡通知状态树；轻弹刀/普通格挡仅使用轻反馈。
-local LIGHT_COUNTER_CAMERA_MAGIC_ID = 81120024
--- 独立镜头，优先级0。
-local LIGHT_COUNTER_SHAKE_DOWN_MAGIC_ID = 81120025
-local LIGHT_COUNTER_SHAKE_FORWARD_MAGIC_ID = 81120026
--- 按当前攻击方向选择轻反馈；铁山靠前冲，其余暂用下砸方向，可按动作扩充。
-local LIGHT_COUNTER_SHAKE_BY_ACTION = {
-    [8112034] = LIGHT_COUNTER_SHAKE_FORWARD_MAGIC_ID,
-}
+-- 可打断攻击被成功弹刀时通知状态树，不再区分轻重或格挡类型。
 -- 沿用8056的角力Buff流程，镜头/震屏使用8112对应配置；只处理BossUUID为自身的角力。
 -- T位成功拼刀后申请角力；Start确认后由角力系统负责动作，状态树独立等待真实End。
 local WRESTLE2_CONFIG_ID = 3
+local WRESTLE2_BOSS_CONTROLLER_CHANGED = EWrestle2AbortReason.BossControllerChanged
+local WRESTLE2_T_ROLE_OFFLINE = EWrestle2AbortReason.TRoleOffline
+local WRESTLE2_NATIVE_T_FLOW = EWrestle2FlowType.TWrestle
+local WRESTLE2_TARGET_SYNC_KEY = 13139 -- 怪物子类同步键13拼接目标字段139，镜像端无需MonsterConfigMain初始化。
+local WRESTLE2_NATIVE_EXIT_GRACE_TIME = 1
+local WRESTLE2_PLAYER_UI_SYNC_KEY = 1000550 -- 与玩家脚本的角力UI黑板键一致，不是Buff ID。
+local WRESTLE2_HIDDEN_UI_TYPES = {
+    EFightUiType.CommonJoystick, EFightUiType.CommonControl, EFightUiType.CommonTargetInfo,
+    EFightUiType.CommonTip, EFightUiType.CommonRollNumber, EFightUiType.CommonBuff,
+    EFightUiType.CommonLockTarget, EFightUiType.CommonMenu, EFightUiType.CommonEnergy,
+    EFightUiType.RelinkGameplay, EFightUiType.RelinkChat, EFightUiType.RelinkRoulette,
+    EFightUiType.RelinkTips, EFightUiType.RelinkMechanicInfo,
+}
+local WRESTLE2_HIDDEN_CONTROL_KEYS = {
+    ENpcOperationKey.Attack, ENpcOperationKey.Dodge, ENpcOperationKey.Focus, ENpcOperationKey.ExSkill,
+    ENpcOperationKey.Ball1, ENpcOperationKey.Ball2, ENpcOperationKey.Ball3, ENpcOperationKey.Ball4,
+}
 -- Wrestle2Config：8112角力动作与参数。
 local WRESTLE2_REQUEST_CONFIRM_TIMEOUT = 1
 local WRESTLE2_SUCCESS_OD_MAGIC = 8006105 -- 玩家角力成功：直接扣除BOSS 5000 OD。
@@ -253,6 +299,10 @@ local NON_T_PARRY_LOCK_COUNT = 3 -- 共用角力的OD、破韧、削韧保护，
 local WRESTLE2_TANK_BUFF_KIND = 1000487
 -- T位身份标记，沿用8005的准入规则。
 local WRESTLE2_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_MultiInteract }
+local HIT_TAGS = {
+    BreakQte = { EGameplayTag.Magic_RelinkDamage_HitType_Break },
+    Ultra = { EGameplayTag.Magic_RelinkDamage_HitType_Ultra },
+}
 local WRESTLE2_COUNTER_TAGS = {
     EGameplayTag.Missile_Parry_Counter_Heavy,
     EGameplayTag.Missile_Parry_Counter_Block_Precise,
@@ -270,27 +320,40 @@ local WRESTLE2_LOCKS = {
 }
 local WRESTLE2_CAMERA_SETS = {
     Enter = {
-        81120037, -- 角力进入：相机偏移（原80560072）。
-        81120038, -- 角力进入：相机旋转（原80560073）。
-        81120039, -- 角力进入：相机FOV（原80560074）。
+        81120037, -- 角力进入：相机偏移。
+        81120038, -- 角力进入：相机旋转。
+        81120039, -- 角力进入：相机FOV。
+    },
+    Dash = {
+        81120034, -- 角力冲刺：相机偏移。
+        81120035, -- 角力冲刺：相机旋转。
+        81120036, -- 角力冲刺：相机FOV。
     },
     Clash = {
-        81120034, -- 冲刺/僵持/惩罚：相机偏移（原80560069）。
-        81120035, -- 冲刺/僵持/惩罚：相机旋转（原80560070）。
-        81120036, -- 冲刺/僵持/惩罚：相机FOV（原80560071）。
+        81120057, -- 角力僵持：相机偏移。
+        81120058, -- 角力僵持：相机旋转。
+        81120059, -- 角力僵持：相机FOV。
+    },
+    Punish = {
+        81120060, -- 角力惩罚：相机偏移。
+        81120061, -- 角力惩罚：相机旋转。
+        81120062, -- 角力惩罚：相机FOV。
     },
     Exit = {
-        81120040, -- 角力结束表演：相机偏移（原80560075）。
-        81120041, -- 角力结束表演：相机旋转（原80560076）。
-        81120042, -- 角力结束表演：相机FOV（原80560077）。
+        81120040, -- 角力结束表演：相机偏移。
+        81120041, -- 角力结束表演：相机旋转。
+        81120042, -- 角力结束表演：相机FOV。
     },
 }
+local WRESTLE2_CAMERA_CLASH_DELAY = 1 -- 首次僵持保留冲刺镜头1秒，惩罚返回立即切换。
+local WRESTLE2_ENTRY_CAMERA_BUFFS = { 80560065, 80560066 }
 local WRESTLE2_SHAKE_ENTER_MAGIC = 81120043
 -- 进入接触瞬间震屏（原80560078）。
 local WRESTLE2_SHAKE_DASH_MAGIC = 81120044
 -- 冲刺瞬间震屏（原80560079）。
 local WRESTLE2_SHAKE_LOOP_MAGIC = 81120045
--- 僵持/惩罚持续震屏（原80560080）。
+-- 僵持阶段持续震屏。
+local WRESTLE2_SHAKE_PUNISH_MAGIC = 81120063 -- 惩罚持续震屏，与僵持震/收尾震同Kind。
 local WRESTLE2_SHAKE_STOP_MAGIC = 81120046
 local SKILL36_ACTION_ID = 8112036
 local SKILL47_ACTION_ID = 8112047
@@ -348,17 +411,33 @@ local DEFENSE_MISSILE_ID = 81120001
 -- 发射配置与子弹配置使用同一ID。
 local DEFENSE_MISSILE_MAX_TARGET_COUNT = 3
 -- 防御点名按进入时的存活人数确定次数，每人最多一次，跳过也计入轮次。
+local DEFENSE_LAUNCHED_MISSILE_KEYS = { "_defenseLaunchedMissileUUID1", "_defenseLaunchedMissileUUID2", "_defenseLaunchedMissileUUID3" }
 local DEFENSE_MISSILE_INTERVAL = 10
-local DEFENSE_MISSILE_RETRY_INTERVAL = 0.5
 local DEFENSE_MISSILE_TARGET_CAPACITY = INITIAL_THREAT_TARGET_CAPACITY
 local DEFENSE_THRESHOLD_BLACKBOARD_KEY = "防御机制韧性阈值"
 local DEFENSE_THRESHOLD_ARMED_KEY = "本轮防御阈值已激活"
 local DEFENSE_ENTERED_BLACKBOARD_KEY = "本轮常态已进入防御"
+local DEFENSE_ACTIVE_KEY = "防御机制执行中"
 local DEFENSE_TERMINAL_STAGE_KEY = "防御收尾阶段"
+local DEFENSE_PENALTY_STAGE = 1
+local DEFENSE_BROKEN_STAGE = 2
+local DEFENSE_ACTION_STATES = {
+    [8112025] = 811285010,
+    [8112026] = 811285011,
+    [8112015] = 811285015,
+}
+local MECHANISM_CAST_START_TIMEOUT = 1
+local DEFENSE_PENALTY_STATES = {
+    ["811285013"] = true, -- 超时惩罚父状态，包含等目标与8112015。
+    ["811600751"] = true, -- 换端后等待旧动作清理，再重播8112015。
+}
 local NORMAL_STATE_BLACKBOARD_KEY = "常态开关"
 -- 序号试验：当前序号仍由状态树选技；这里只提交起播时捕获的固定下一序号。
 -- 待提交账目放在状态树黑板，换端不丢；动作实例证明和退出标记仅留在本端。
 local SEQUENCE_KEYS = { "常态技能序号", "1次OD技能序号", "2次OD技能序号", "空手技能序号" }
+local WRESTLE_TRY_52_STEP = -1
+local WRESTLE_TRY_54_STEP = -2
+local WRESTLE_TRY_FINISH_STEP = -3
 local SEQUENCE_PENDING_GROUP = "SequencePendingGroup"
 local SEQUENCE_PENDING_CURRENT = "SequencePendingCurrent"
 local SEQUENCE_PENDING_NEXT = "SequencePendingNext"
@@ -381,8 +460,6 @@ local DEFENSE_HONG_ZHA_CENTER_DISTANCE = 7
 -- X型轰炸中心距进入防御时的BOSS正前方7米。
 local OD_HONG_ZHA_INTERVAL = 10
 -- 从进入OD常规技能组开始计时；进入OD动作和老鹰机制不计时。
-local OD_HONG_ZHA_RETRY_INTERVAL = 0.5
--- 玩家列表/位置暂未就绪时短间隔重试，不再空等10秒。
 local OD_HONG_ZHA_TARGET_OFFSET = 4
 -- 点名时以玩家当前位置向任意方向固定偏移4米。
 local LAO_YING_HONG_ZHA_CENTER_DISTANCE = 7
@@ -390,15 +467,7 @@ local STATE_TREE_HONG_ZHA_LINE_CAPACITY = 2
 -- OD2最多两名玩家；老鹰每轮两条线组成X。
 local HONG_ZHA_OWNER_OD = 1
 local HONG_ZHA_OWNER_LAO_YING = 2
-local ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_1 = {
-    EGameplayTag.Missile_Parry_Counter_Light,
-    EGameplayTag.Missile_Parry_Counter_Block_Normal,
-}
-local ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_2 = {
-    EGameplayTag.Missile_Parry_Counter_Heavy,
-    EGameplayTag.Missile_Parry_Counter_Block_Precise,
-}
-local ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_3 = { EGameplayTag.Missile_Parry_Trigger_Interrupt }
+local INTERRUPT_COUNTER_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_Interrupt }
 local MONSTER_CONFIG_MAIN_LINK_FIELDS = { "Id", "TargetUUID", "EndTime", "CastId" }
 local MONSTER_CONFIG_MAIN_VALUES_5 = { 8112034, 8112036 }
 local MONSTER_CONFIG_MAIN_LINE_FIELDS = { "CenterX", "CenterY", "CenterZ", "DirX", "DirZ", "NextIndex", "NextTime" }
@@ -449,22 +518,42 @@ local _odHongZhaPositionZ = {}
 local WrestleCameraSetFromStage
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
----镜像不跑Init；这里只订阅动作前事件，不读取尚未绑定的宿主，也不启动AI。
+---镜像不跑Init；这里只订阅事件，不读取尚未绑定的宿主，也不启动AI。
 ---@param proxy XDlcCSharpFuncs
+---@return nil
 function XChar8112:Ctor(proxy)
+    self._wrestleCamDelayToken = 0
+    self._wrestleCamDelayTarget = false
+    self._wrestleShakeMagic = false
     self._breakMirrorRearm = false
     proxy:RegisterEvent(NpcCastActionBefore)
+    if XMain.IsClient then
+        proxy:RegisterEvent(EWorldEvent.EnterLevel)
+        proxy:RegisterEvent(NpcLoadComplete)
+        proxy:RegisterEvent(EWorldEvent.MasterControllerChanged)
+        proxy:RegisterEvent(Wrestle2End)
+    end
 end
 
 ---@param isGainControl boolean
 ---@return nil
 function XChar8112:ScriptInit(isGainControl)
+    self._leavingControl = false
+    self._returnToCenterPending = false -- Base.ScriptInit再恢复NPC同步黑板上的请求。
+    self._returnToCenterActive = false
+    self._returnToCenterStarted = false
+    self._returnToCenterNeedsPublish = true
+    self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+    self._wrestleCamDelayTarget = false
     if self._breakMirrorRearm then
         self._breakMirrorRearm()
     end
     self:StopRecordedTargetMove()
     self._combatPhaseBuffNextPollTime = 0
+    self._offlineThreatNextCheckTime = 0
+    self._offlineThreatBuffIds = self._offlineThreatBuffIds or {}
     self:ResetWrestle2TryProof()
+    self._defenseActionWatch = nil
     Base.ScriptInit(self, isGainControl)
     if isGainControl then
         -- 接管时清旧线；重播起手时只恢复本次动作需要的线。
@@ -472,13 +561,22 @@ function XChar8112:ScriptInit(isGainControl)
         self:ReleaseODComboAim()
     end
     self._mechanismImmunityRebindPending = isGainControl
+    self._birthArmorCheckPending = isGainControl
     if self._deathBehaviorStopped or self._proxy:IsNpcDead(self._uuid) then
         self:StopDeathBehaviors()
         return
     end
+    self:TryApplyOpeningCameraProtection()
+    self._newEagleHandoverPending = isGainControl and (self._newEagleODSource == 2 or self._newEagleActive
+        or self._proxy:CheckNpcCurrentAction(self._uuid, 8112028) or self._proxy:CheckNpcCurrentAction(self._uuid, 8112029)
+        or self._proxy:CheckNpcCurrentAction(self._uuid, 8112030) or self._proxy:CheckNpcCurrentAction(self._uuid, 8112031) or self._proxy:CheckNpcCurrentAction(self._uuid, 8112032))
+    self._pendingSkillTicket = isGainControl and not self._newEagleHandoverPending and self._handoverSkillTicket or 0
+    if isGainControl and IsDebug then
+        Debug(format("[8112Handover] gain npc=%d eagle=%s source=%d skillTicket=%d", self._uuid, tostring(self._newEagleHandoverPending), self._newEagleODSource or 0, self._pendingSkillTicket))
+    end
     if isGainControl and (self._proxy:CheckNpcCurrentAction(self._uuid, 8112029)
         or (self._newEagleActive or self._laoYingStateTreeActive) and self._laoYingBarCastId >= 0) then
-        -- 已显示记录也能识别旧蓄力；先清条，等重播确认，不能被旧动作的逐帧补查刷回。
+        -- 已显示记录也能识别旧蓄力；先清条，不能被旧动作的逐帧补查刷回。
         self:SetHongZhaSyncValue("_laoYingBarCastId", LAO_YING_BAR_SUPPRESSED_CAST_ID)
         self._proxy:HideMechanismBar(LAO_YING_MECHANISM_BAR_ID)
     end
@@ -499,6 +597,12 @@ function XChar8112:ScriptInit(isGainControl)
     self._wrestleCamTarget = false
     self._wrestleShakeLooping = false
     self._wrestleShakeTarget = false
+    self._wrestleShakeMagic = false
+    self._wrestle2RestorePending = self._wrestle2Active
+    self._wrestle2NativeExitDeadline = 0
+    if XMain.IsClient then
+        self:ScheduleLocalWrestle2Cleanup()
+    end
     self._wrestle2RequestTimerId = self._wrestle2RequestTimerId or 0
     self._wrestle2RequestTimerEpoch = self._wrestle2RequestTimerEpoch or 0
     if self._wrestle2Active or self._deathBehaviorStopped or self._proxy:IsNpcDead(self._uuid) then
@@ -508,11 +612,6 @@ function XChar8112:ScriptInit(isGainControl)
         self:ArmWrestle2RequestTimeout()
     else
         self:ClearWrestle2Request()
-    end
-    if self._wrestle2Active and not self._proxy:IsNpcDead(self._uuid) then
-        self:ApplyWrestle2Locks()
-        self:EnsureWrestle2TargetBuffs(true)
-        self:UpdateWrestle2CameraStage(self._wrestle2Stage, self._wrestle2TargetUUID, true)
     end
     self:SyncWrestle2StateTree()
 
@@ -557,6 +656,22 @@ function XChar8112:ScriptInit(isGainControl)
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
+function XChar8112:OnEnterLevel(npcUUID, isPlayer, isMasterPlayer, levelId)
+    Base.OnEnterLevel(self, npcUUID, isPlayer, isMasterPlayer, levelId)
+    if XMain.IsClient and npcUUID == self._proxy:GetLocalPlayerNpcId() then
+        -- 镜像Boss不执行Update/Timer，进关事件直接清理本地玩家。
+        self:ClearLocalWrestle2Residue()
+        self:TryApplyOpeningCameraProtection()
+    end
+end
+
+function XChar8112:OnMasterControllerChanged(levelId)
+    Base.OnMasterControllerChanged(self, levelId)
+    if XMain.IsClient then
+        self:ClearLocalWrestle2Residue()
+    end
+end
+
 ---保留怪物基类Buff逻辑；FC到达时只撤销本脚本申请暂停与遗留弹刀请求。
 ---@param casterNpcUUID number
 ---@param npcUUID number
@@ -566,6 +681,14 @@ end
 ---@return nil
 function XChar8112:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     Base.OnNpcAddBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
+    if npcUUID == self._uuid and buffId == 81120051 and not self._leavingControl and not self._deathBehaviorStopped then
+        local npc = self._proxy.Level:GetActor(self._uuid)
+        if npc and npc.IsLocalControl and not self._returnToCenterPending then
+            self:SetHongZhaSyncValue("_returnToCenterPending", true)
+            self._returnToCenterNeedsPublish = true
+            self:PublishReturnToCenter()
+        end
+    end
     local missileId = WRESTLE2_PUNISH_BUFF_MISSILES[buffId]
     if missileId and casterNpcUUID == self._uuid and self._wrestle2Active then
         local targetUUID = self._wrestle2TargetUUID
@@ -581,6 +704,7 @@ function XChar8112:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
         self:ClearWrestle2Request()
         self._counterHitFeedbackTargetUUID = 0
         self._proxy:RemoveBuffByKindAndCount(self._uuid, COUNTER_INTERRUPT_MAGIC_ID, 0)
+        self:EnsureFcParalysisPlayback()
     end
 end
 
@@ -669,7 +793,14 @@ end
 ---@param isPlayer boolean
 ---@return nil
 function XChar8112:OnNpcLoadCompleteEvent(npcUUID, npcPlaceId, npcKind, isPlayer)
-    if isPlayer then
+    local proxy = self._proxy
+    local bossUUID = proxy:GetSelfNpcId()
+    if npcUUID == bossUUID or npcUUID == proxy:GetLocalPlayerNpcId() then
+        self:TryApplyOpeningCameraProtection()
+    end
+    -- 该事件也在镜像端订阅；原有仇恨补发仍只由Boss主控执行。
+    local boss = proxy.Level:GetActor(bossUUID)
+    if isPlayer and boss and boss.IsLocalControl then
         self:ScheduleThreatRefresh()
     end
 end
@@ -697,6 +828,44 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
     if self:HandleSequenceTask(contextId, eventName) then
         return
     end
+    if eventName == "ConsumeTaggedHit" then
+        local context = self:GetSequenceContext()
+        if context then
+            local state = context.Blackboard:GetInt("TaggedHitState")
+            if state > 0 then
+                self:SetSequenceInt(context, "TaggedHitState", -state)
+            end
+        end
+        self._taggedHitDeadline = nil
+        self:HandleSequenceTask(contextId, "SequenceDiscard")
+        return
+    end
+    if eventName == "BeginReturnToCenter" then
+        self._returnToCenterActive = true
+        self._returnToCenterStarted = false
+        -- 回场不是技能序列的一招；后续破韧、弹刀等不能拿上一个动作的旧账目结算它。
+        self:HandleSequenceTask(contextId, "SequenceDiscard")
+        return
+    elseif eventName == "CompleteReturnToCenter" then
+        if not self._returnToCenterStarted and not self._leavingControl then
+            -- 起播失败也只消费一次，不让置顶的回场分支挡住正常选技。
+            self:ConsumeReturnToCenter()
+        end
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+        return
+    elseif eventName == "ExitReturnToCenter" then
+        if self._returnToCenterActive then
+            self:StopRecordedTargetMove()
+        end
+        self._returnToCenterActive = false
+        self._returnToCenterStarted = false
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+        return
+    elseif eventName == "PollReturnToCenterReady" then
+        -- 选技边界和换端都在首个Tick放行，不在快照还原时抢跑。
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+        return
+    end
     if eventName == "BeginWrestle2Try52" or eventName == "BeginWrestle2Try54" then
         self:BeginWrestle2Try(contextId, eventName == "BeginWrestle2Try52" and 811490020 or 811490030)
         return
@@ -706,6 +875,14 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
         return
     end
     if eventName == "ExitWrestle2Try" then
+        -- 破韧/弹刀/FC可先切出旧叶，动作Abort通知不一定先到；记下本轮前置的后续入口。
+        local context = self:GetSequenceContext()
+        if context then
+            local runtime = self:GetSequenceActionRuntime(context, self._wrestle2TryStateGuid, 1)
+            if self._wrestle2TryCastId >= 0 or runtime and runtime.CastStarted then
+                self:AdvanceWrestle2Try(context)
+            end
+        end
         self:ResetWrestle2TryProof()
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
         return
@@ -714,10 +891,47 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
         self:FinishWrestle2TryChain(contextId)
         return
     end
-    if eventName == "Wrestle2TryRestoreWait" or eventName == "Wrestle2TryRestoreReady" then
-        -- 不写常规技能重播黑板；首个Tick后才重进原叶，避开换端末尾的强制Abort。
-        local ready = eventName == "Wrestle2TryRestoreReady" and self:GetSequenceContext()
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, ready and Succeeded or Running)
+    if eventName == "BeginNonTParryReaction52" or eventName == "BeginNonTParryReaction54" or eventName == "ExitNonTParryReaction"
+        or eventName == "BeginNonTParryVictory" then
+        local context = self:GetSequenceContext()
+        if context then
+            if eventName == "ExitNonTParryReaction" then
+                self:SetSequenceInt(context, "NonTParryReactionAction", 0)
+            else
+                self:SetSequenceInt(context, SEQUENCE_KEYS[2], eventName == "BeginNonTParryReaction52" and WRESTLE_TRY_54_STEP or WRESTLE_TRY_FINISH_STEP)
+                if eventName == "BeginNonTParryVictory" then
+                    self:GrantWrestle2SuccessReward(true)
+                end
+            end
+        end
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+        return
+    end
+    if eventName == "Wrestle2TryRestoreWait" or eventName == "Wrestle2TryRestore52" or eventName == "Wrestle2TryRestore54" then
+        -- 换端只恢复快照所在的尝试动作，不能把换端强制Abort当作正常打断。
+        local context = eventName ~= "Wrestle2TryRestoreWait" and self:GetSequenceContext()
+        if context then
+            self:SetSequenceInt(context, SEQUENCE_KEYS[2], eventName == "Wrestle2TryRestore52" and WRESTLE_TRY_52_STEP or WRESTLE_TRY_54_STEP)
+        end
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, context and Succeeded or Running)
+        return
+    end
+    if eventName == "BeginDefenseAction25" or eventName == "BeginDefenseAction26" or eventName == "BeginDefenseAction15" then
+        local actionId = tonumber(sub(eventName, -2)) + 8112000
+        self._defenseActionWatch = { ActionId = actionId, StartDeadline = self._proxy:GetFightTime() + MECHANISM_CAST_START_TIMEOUT }
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+        return
+    end
+    if eventName == "PollDefenseAction" then
+        self:PollDefenseAction(contextId)
+        return
+    end
+    if eventName == "ExitDefenseAction" then
+        if self._defenseActionWatch and self._defenseActionWatch.ActionId == 8112015 and self:GetSequenceContext() then
+            self:ReleaseDefensePenaltyLocks()
+        end
+        self._defenseActionWatch = nil
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
         return
     end
     if eventName == "BeginFcParalysisWait" or eventName == "ResumeFcParalysisAfterBroken" then
@@ -728,20 +942,8 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
         self:PollFcParalysisWait(contextId)
         return
     end
-    if eventName == "BeginBreakFcHold" then
-        self:BeginBreakFcHold(contextId)
-        return
-    end
-    if eventName == "PrepareFcAfterBreak" then
-        self:PrepareFcAfterBreak(contextId)
-        return
-    end
-    if eventName == "PollBreakFcHold" then
-        self:PollBreakFcHold(contextId)
-        return
-    end
-    if eventName == "ExitBreakFcHold" then
-        self:ExitBreakFcHold(contextId)
+    if eventName == "PollBreakRecovery" then
+        self:PollBreakRecovery(contextId)
         return
     end
     if eventName == "BeginWrestle2StateTreeWait" then
@@ -866,7 +1068,9 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
     end
 
     if eventName == "EndDefenseMissiles" then
-        self:EndDefenseMissiles()
+        local context = self:GetSequenceContext()
+        -- 防御破韧叶先写入阶段2，再进入该任务；超时阶段1只停发，不销毁已发弹体。
+        self:EndDefenseMissiles(context and context.Blackboard:GetInt(DEFENSE_TERMINAL_STAGE_KEY) == DEFENSE_BROKEN_STAGE)
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
         return
     end
@@ -885,7 +1089,17 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
 
     if eventName == "ResetNormalDefenseThreshold" or eventName == "PollNormalDefenseThreshold" then
         local newRound = eventName == "ResetNormalDefenseThreshold"
+        if self._returnToCenterNeedsPublish then
+            self:PublishReturnToCenter()
+        end
         local context = self:GetSequenceContext()
+        if context and not newRound then
+            if self._newEagleHandoverPending then
+                self:PublishNewEagleRestart()
+            elseif (self._pendingSkillTicket or 0) > 0 then
+                self:RestoreSkillTicket(context)
+            end
+        end
         local updated = false
         if context and (newRound or context.Blackboard:GetBool(NORMAL_STATE_BLACKBOARD_KEY)) then
             updated = self:UpdateNormalDefenseThreshold(context, newRound)
@@ -901,7 +1115,7 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
 
     if eventName == "PlayDefenseEntryCv" then
         -- 仅真实的防御入口播放；收尾或换端重进防御父状态不重播。
-        self._proxy:ShowCvTips(1202, 0, 12)
+        self:PlayActionCv(12) -- 防御机制CV。
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
         return
     end
@@ -951,7 +1165,7 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
 
     if eventName == "CommitOverDrive" then
         -- 8112011结束后确认进入OD；第一次接8112052→8112054，第二次只接老鹰首轮，再进正式组。
-        if self._proxy:GetNpcOverDriveState(self._uuid) ~= OverDrive then
+        if self:GetOverDriveStateValue() ~= OverDrive then
             self._proxy:ApplyMagic(self._uuid, self._uuid, 1000464, 1, 0, 0)
         end
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
@@ -964,6 +1178,7 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
     end
 
     if eventName == "ApplyBreakExitEffects" then
+        self:SetCurOverDriveState(Base.OverDriveState.None)
         self:ReleaseBreakGameplayLocks()
         local context = self:GetSequenceContext()
         if context and context.Blackboard:GetInt(OD_BREAK_EFFECTS_KEY) == 1 then
@@ -1069,6 +1284,20 @@ function XChar8112:StateTreeTask(npcUUID, contextId, eventName)
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
         return
     end
+    if eventName == "BeginOpeningAnimationGate" then
+        -- 换端的强制Abort在恢复状态树后发生；等到首次Tick再决定去播动作或收尾。
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+        return
+    end
+    if eventName == "PollOpeningAnimationGate" then
+        self:PollOpeningAnimationGate(contextId)
+        return
+    end
+    if eventName == "RecordOpeningAnimationPlayed" then
+        self:RecordOpeningAnimationPlayed()
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+        return
+    end
 
     Error(format("8112 收到未知状态树任务: %s", tostring(eventName)))
     self._proxy:SetStateTreeTaskContextOptimise(contextId, Failed)
@@ -1098,6 +1327,8 @@ function XChar8112:OnWrestle2Start(bossUUID, tRoleUUID, wrestleId, isResume)
         self:SetHongZhaSyncValue("_wrestle2ResultSettled", false)
         self:SetHongZhaSyncValue("_wrestle2Stage", 0)
     end
+    self._wrestle2RestorePending = false
+    self._wrestle2NativeExitDeadline = 0
     self:SetHongZhaSyncValue("_wrestle2ConfigId", wrestleId)
     self:SetHongZhaSyncValue("_wrestle2TargetUUID", tRoleUUID or 0)
     self:SetHongZhaSyncValue("_wrestle2ReturnPending", false)
@@ -1168,8 +1399,30 @@ end
 ---@param abortReason number
 ---@return nil
 function XChar8112:OnWrestle2End(bossUUID, tRoleUUID, wrestleId, result, failReason, abortReason)
-    if bossUUID ~= self._uuid or wrestleId ~= self._wrestle2ConfigId or not self._wrestle2Active then
+    if XMain.IsClient then
+        if bossUUID ~= self._proxy:GetSelfNpcId() then
+            return
+        end
+        if result ~= Success then
+            self:RestoreLocalWrestle2Hud(tRoleUUID, abortReason == WRESTLE2_BOSS_CONTROLLER_CHANGED)
+        end
+        -- 镜像监听End仅为了恢复本地T位UI；锁和机制结算仍归Boss主控。
+        local boss = self._proxy.Level:GetActor(bossUUID)
+        if not boss or not boss.IsLocalControl then
+            return
+        end
+    end
+    if bossUUID ~= self._uuid then
         return
+    end
+    if not self._wrestle2Active or wrestleId ~= self._wrestle2ConfigId or tRoleUUID ~= self._wrestle2TargetUUID then
+        if not self._wrestle2Active and abortReason == WRESTLE2_BOSS_CONTROLLER_CHANGED then
+            self:ClearInterruptedWrestle2Camera(tRoleUUID, true)
+        end
+        return
+    end
+    if abortReason == WRESTLE2_BOSS_CONTROLLER_CHANGED or abortReason == WRESTLE2_T_ROLE_OFFLINE then
+        self:ClearInterruptedWrestle2Effects(tRoleUUID)
     end
     if result ~= Success then
         self:SetHongZhaSyncValue("_wrestle2RewardTime", -1)
@@ -1192,7 +1445,8 @@ end
 ---@param counterTag table
 ---@return nil
 function XChar8112:OnNpcCounterSuccessBroadcast(triggerNpcUUID, counterNpcUUID, triggerMissileUUID, triggerMissileTemplateId, counterMissileUUID, counterMissileTemplateId, triggerTag, counterTag)
-    if triggerNpcUUID ~= self._uuid or not self._nonTParryActive or self._nonTParryFlowState == 3 or self._wrestle2Active or self._wrestle2RequestDeadline > self._proxy:GetFightTime() then
+    if triggerNpcUUID ~= self._uuid or not self._nonTParryActive or self._nonTParrySuccessCount >= NON_T_PARRY_REQUIRED_COUNT
+        or self._nonTParryFlowState == 3 or self._wrestle2Active or self._wrestle2RequestDeadline > self._proxy:GetFightTime() then
         return
     end
     local npc = self._proxy.Level:GetActor(self._uuid)
@@ -1202,13 +1456,23 @@ function XChar8112:OnNpcCounterSuccessBroadcast(triggerNpcUUID, counterNpcUUID, 
     if self._proxy:CheckBuffByKind(counterNpcUUID, 1000487) or not CSMatchAnyTag(triggerTag, WRESTLE2_TRIGGER_TAGS) or not CSMatchAnyTag(counterTag, WRESTLE2_COUNTER_TAGS) then
         return
     end
-    if not self._proxy:CheckNpcCurrentAction(self._uuid, 8112052) and not self._proxy:CheckNpcCurrentAction(self._uuid, 8112054) or triggerMissileUUID <= 0 then
+    local found, actionId = self._proxy:TryGetCurrentAction(self._uuid)
+    if not found or triggerMissileUUID <= 0 or not (actionId == 8112052 and triggerMissileTemplateId == 81125206
+        or actionId == 8112054 and triggerMissileTemplateId == 81120405) then
         return
     end
     if triggerMissileUUID == self._nonTParryMissile1UUID or triggerMissileUUID == self._nonTParryMissile2UUID or triggerMissileUUID == self._nonTParryMissile3UUID then
         return
     end
-    -- 同一个攻击子弹被多人/多个判定盒弹中只计一次；六个不同发射段可以分别计数。
+    local context = self:GetSequenceContext()
+    if not context or self._wrestle2TryStateGuid ~= (actionId == 8112052 and 811490020 or 811490030)
+        or context.Blackboard:GetInt("NonTParryReactionAction") ~= 0 then
+        return
+    end
+    -- 正值进普通受击，负值进Boss角力失败；保留动作ID供换端时重选。
+    local reactionAction = self._nonTParrySuccessCount + 1 >= NON_T_PARRY_REQUIRED_COUNT and -actionId or actionId
+    self:SetSequenceInt(context, "NonTParryReactionAction", reactionAction)
+    -- 同一次出招只能承接一次受击，同一发子弹被多个玩家弹中也只扣一点。
     if self._nonTParrySuccessCount == 0 then
         self:SetHongZhaSyncValue("_nonTParryMissile1UUID", triggerMissileUUID)
     elseif self._nonTParrySuccessCount == 1 then
@@ -1271,12 +1535,9 @@ function XChar8112:OnWrestle2NonTParryCountChanged(count, isResume)
     elseif isResume and accepted < self._nonTParrySuccessCount then
         self._proxy:Wrestle2AddNonTParryCount(accepted - self._nonTParrySuccessCount)
     end
-    if self._nonTParrySuccessCount >= NON_T_PARRY_REQUIRED_COUNT then
-        self:FinishNonTParry(true)
-    end
 end
 
----主动清理不重复结算；T位抢占由T位Start承接，外部结束才按失败返回。
+---主动清理不重复结算；T位抢占由T位Start承接，未达标的非T流程不跳过后续尝试。
 ---@return nil
 function XChar8112:OnWrestle2NonTParryEnd()
     if self._nonTParryFlowState ~= 2 then
@@ -1286,7 +1547,7 @@ function XChar8112:OnWrestle2NonTParryEnd()
     if not npc or not npc.IsLocalControl then
         return
     end
-    -- 此事件派发时FlowType仍为旧非T值；下一帧读取切换后的类型，避免把T位抢占结算为失败。
+    -- 此事件派发时FlowType仍为旧非T值；下一帧区分T位接手和非T流程单独结束。
     self:SetHongZhaSyncValue("_nonTParryFlowState", 3)
 end
 
@@ -1323,7 +1584,7 @@ function XChar8112:OnNpcBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, tri
         return
     end
     -- 普通弹刀请求不排队；老鹰和角力已在上方按各自规则处理。
-    if GameplayTag.CSMatchAnyTag(triggerTag, ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_3) and GameplayTag.CSMatchAnyTag(counterTag, ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_2) and self:IsNormalCounterPendingOrPlaying() then
+    if CSMatchAnyTag(triggerTag, INTERRUPT_COUNTER_TRIGGER_TAGS) and self:IsNormalCounterPendingOrPlaying() then
         self._proxy:SetTriggerCounterContextValue(contextId, false)
         return
     end
@@ -1332,7 +1593,7 @@ function XChar8112:OnNpcBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, tri
     end
 end
 
----给真正实施弹刀的角色加反馈；打断反馈等8112018起播，轻弹刀保持独立表现。
+---普通弹刀成功统一走重弹刀反馈；可打断攻击等8112018实际起播再发反馈。
 ---@param triggerNpcUUID number
 ---@param counterNpcUUID number
 ---@param triggerTag table
@@ -1350,47 +1611,67 @@ function XChar8112:OnNpcAfterTriggerCounter(triggerNpcUUID, counterNpcUUID, trig
     if type(counterNpcUUID) ~= "number" or counterNpcUUID <= 0 or not self._proxy:CheckActorExist(counterNpcUUID) then
         return
     end
-    if not isEagleCounter and (self._wrestle2Active or CSMatchAnyTag(triggerTag, WRESTLE2_TRIGGER_TAGS)) then
-        -- 角力入口不等待8112018，也不进入普通重/轻弹刀分流；老鹰仍完整使用原分支。
+    local isMultiInteract = not isEagleCounter and CSMatchAnyTag(triggerTag, WRESTLE2_TRIGGER_TAGS)
+    if not isEagleCounter and (self._wrestle2Active or isMultiInteract) then
+        -- 角力入口不等待8112018，也不叠加普通弹刀的即时反馈；老鹰仍走自己的受击分支。
         self._counterHitFeedbackTargetUUID = 0
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560065, 1, 0, 0) -- 角力入口：拉近镜头。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560066, 1, 0, 0) -- 角力入口：震屏。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560067, 1, 0, 0) -- 角力入口：顿帧；8056此处分支没有旋转镜头68。
+        -- self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560065, 1, 0, 0) -- 拉近镜头。
+        -- self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560066, 1, 0, 0) -- 震屏。
+        -- self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560067, 1, 0, 0) -- 顿帧。
         return
     end
     if isEagleCounter then
-        -- 老鹰仍保留原受击动作反馈归属，不参与普通轻重分流。
+        -- 老鹰仍保留原受击动作和反馈归属。
         self._counterHitFeedbackTargetUUID = counterNpcUUID
         self:TryPlayCounterHitFeedback()
         return
     end
 
-    local isLight = GameplayTag.CSMatchAnyTag(counterTag, ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_1)
-    if isLight then
-        local success, actionId = self._proxy:TryGetCurrentAction(self._uuid)
-        local shakeMagicId = success and LIGHT_COUNTER_SHAKE_BY_ACTION[actionId] or LIGHT_COUNTER_SHAKE_DOWN_MAGIC_ID
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, LIGHT_COUNTER_CAMERA_MAGIC_ID, 1, 0, 0)
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, shakeMagicId, 1, 0, 0)
-        return
-    end
-    local isHeavy = GameplayTag.CSMatchAnyTag(counterTag, ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_2)
-    if not isHeavy then
-        return
-    end
-    if GameplayTag.CSMatchAnyTag(triggerTag, ON_NPC_AFTER_TRIGGER_COUNTER_VALUES_3) then
+    if CSMatchAnyTag(triggerTag, INTERRUPT_COUNTER_TRIGGER_TAGS) then
         -- 防止重复成功通知在8112018期间重新添加已消费的81120023。
         if self:IsNormalCounterPendingOrPlaying() then
             return
         end
-        -- 重弹刀/精准格挡成功时登记真实弹刀者，等受击动作起播后发送四种反馈。
+        -- 登记真实弹刀者，等受击动作起播后发送四种反馈。
         self._counterHitFeedbackTargetUUID = counterNpcUUID
         self._proxy:ApplyMagic(self._uuid, self._uuid, COUNTER_INTERRUPT_MAGIC_ID, 1, 0, 0)
         self:TryPlayCounterHitFeedback()
     elseif not self._counterHitFeedbackDelivered then
-        -- 不进入弹刀受击动作的重弹刀，保留原即时反馈。
+        -- 不可打断的攻击保留原重弹刀即时反馈。
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560065, 1, 0, 0)
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560066, 1, 0, 0)
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, 80560067, 1, 0, 0)
+    end
+end
+
+---防御期间只拦最终血量伤害，不覆写削韧倍率或使用硬免伤。
+---@param eventArgs AfterDamageCalcEventArgs
+---@return nil
+function XChar8112:AfterDamageCalc(eventArgs)
+    if eventArgs.Target ~= self._uuid then
+        return
+    end
+    local context = self:GetSequenceContext()
+    if not context then
+        return
+    end
+    local stage = context.Blackboard:GetInt(DEFENSE_TERMINAL_STAGE_KEY)
+    if stage == DEFENSE_BROKEN_STAGE then
+        return -- 触发防御破韧的那一击不掉血，之后的攻击恢复扣血。
+    end
+    local protectLife = self._defenseStateTreeActive
+    if not protectLife and stage == DEFENSE_PENALTY_STAGE then
+        -- 惩罚在防御父状态之外；只在实际惩罚/换端重播路径上延续保护，避免旧标记影响普通战斗。
+        for i = context.ActivePath.Count - 1, 0, -1 do
+            local stateId = context.Tree.States[context.ActivePath[i]].Id
+            if DEFENSE_PENALTY_STATES[stateId] then
+                protectLife = true
+                break
+            end
+        end
+    end
+    if protectLife then
+        self._proxy:SetAfterDamageMagicContext(eventArgs.ContextId, 0, 0, eventArgs.FinalHackDamage)
     end
 end
 
@@ -1400,18 +1681,19 @@ end
 ---@param magicId number
 ---@return nil
 function XChar8112:OnNpcBrokenAfter(launcherUUID, targetUUID, magicId)
-    if self._deathBehaviorStopped or self._proxy:IsNpcDead(self._uuid) then
+    if targetUUID ~= self._uuid or self._deathBehaviorStopped or self._proxy:IsNpcDead(self._uuid) then
         return
     end
-    if targetUUID ~= self._uuid or self:IsOdBreakExclusive() then
+    self:ApplyBrokenEffectBuffs()
+    if self:IsOdBreakExclusive() then
         return
     end
     -- FC期间同样保留真实破韧的QTE标记；状态树播完破韧后再恢复仍有效的瘫痪。
     -- 状态树可在NpcBrokenBefore就进入普通破韧；先补Buff，不能被已接管动作的标记挡住。
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000494, 1, 0, 0)
     if self._defenseStateTreeActive then
-        -- 防御破韧即时停止点名并移除机制条，8112027结束后由树进入空手组。
-        self:EndDefenseMissiles()
+        -- 防御破韧即时停发、销毁已发跟随弹并移除机制条。
+        self:EndDefenseMissiles(true)
         self._proxy:HideMechanismBar(DEFENSE_MECHANISM_BAR_ID)
         return
     end
@@ -1419,6 +1701,38 @@ function XChar8112:OnNpcBrokenAfter(launcherUUID, targetUUID, magicId)
         return
     end
     -- 不调用Base.OnNpcBrokenAfter，避免基类再选一次受击动作。
+end
+
+---@param magicTags table
+function XChar8112:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical, skillActionId, magicTags)
+    -- 破韧QTE特效按命中触发，不受受击动作的阶段限制。
+    if targetId == self._uuid and CSMatchAnyTag(magicTags, HIT_TAGS.BreakQte) then
+        self:ApplyBrokenEffectBuffs()
+    end
+    -- 只认大招受击判定，不按必杀伤害分类或动作ID放行。
+    if targetId ~= self._uuid or not CSMatchAnyTag(magicTags, HIT_TAGS.Ultra) then
+        return
+    end
+    local context = self:GetSequenceContext()
+    local proxy, uuid = self._proxy, self._uuid
+    if not context or not context.Tree.Blackboard:TryGetIndex("TaggedHitState")
+        or self._defenseStateTreeActive or self._newEagleActive or self._laoYingStateTreeActive
+        or self._wrestle2Active or self._normalBrokenStateTreeActive or self:IsOdBreakExclusive()
+        or proxy:GetNpcInBrokenState(uuid) or proxy:CheckBuffByKind(uuid, FC_PARALYSIS_BUFF_ID)
+        or proxy:CheckBuffByKind(uuid, 1000465) or proxy:CheckBuffByKind(uuid, 1000467) or proxy:CheckBuffByKind(uuid, 1000469) then
+        return
+    end
+    for i = context.ActivePath.Count - 1, 0, -1 do
+        -- 运行态的状态ID是字符串，不能直接与编辑器的数字GUID比较。
+        local stateId = context.Tree.States[context.ActivePath[i]].Id
+        if stateId == "811200003" or stateId == "811285082" or stateId == "811310000" or stateId == "811310057" or stateId == "811299003" or stateId == "811960010" then
+            local state = context.Blackboard:GetInt("TaggedHitState")
+            if state <= 0 and self:SetSequenceInt(context, "TaggedHitState", state == -1 and 2 or 1) then
+                self._taggedHitDeadline = proxy:GetFightTime() + 0.2
+            end
+            return
+        end
+    end
 end
 
 ---保留基类的OD元数据与特效，同时添加白龙同款OD减伤。
@@ -1450,23 +1764,25 @@ function XChar8112:OnNpcODBreakAfter(targetUUID)
         return
     end
     self:SetHongZhaSyncValue("_odHongZhaInOverDrive", false)
+    if self._newEagleODSource == 2 then
+        self:SetHongZhaSyncValue("_newEagleODSource", 0)
+        self._newEagleHandoverPending = false
+        local context = self:GetSequenceContext()
+        if context then
+            self:WriteCombatBlackboard(context, "NewEagleRestartPending", false, BLACKBOARD_KIND_BOOL)
+        end
+    end
     self._proxy:ApplyMagic(self._uuid, self._uuid, 8005553, 1, 0, 0) -- 移除OD减伤。
     self:SetCurOverDriveState(Base.OverDriveState.BreakStart)
     self:ClearWrestle2Request()
     self:ApplyOdBreakFeedback()
 end
 
+---原生Break计时结束不等于恢复动作开始；起身及解锁统一由状态树的ApplyBreakExitEffects处理。
 ---@param targetUUID number
 ---@return nil
 function XChar8112:OnNpcODExitBreakAfter(targetUUID)
-    if self._deathBehaviorStopped or self._proxy:IsNpcDead(self._uuid) then
-        return
-    end
-    if targetUUID ~= self._uuid then
-        return
-    end
-    self:SetHongZhaSyncValue("_odHongZhaInOverDrive", false)
-    self:SetCurOverDriveState(Base.OverDriveState.None)
+    -- 不调用基类：旧流程会强制打断当前动作并尝试释放未配置的breakEndSkill。
 end
 
 ---@param skillActionId number
@@ -1498,6 +1814,7 @@ function XChar8112:OnNpcCastActionBeforeEvent(skillActionId, launcherId, targetI
         self:BeginOdEnterProtection()
     end
     if not isAbort then
+        self:RestoreBirthArmorFlag()
         if skillActionId == 8112015 then
             self:EnsureDefensePenaltyLocks()
         else
@@ -1521,8 +1838,41 @@ function XChar8112:OnNpcCastActionAfterEvent(skillActionId, launcherId, targetId
         return
     end
 
+    local returnToCenter = skillActionId == SKILL36_ACTION_ID and self._returnToCenterActive
     if not isAbort then
-        self:MarkSequenceActionStarted(skillActionId)
+        if skillActionId == SKILL36_ACTION_ID or skillActionId == SKILL47_ACTION_ID then
+            self:CaptureRecordedTargetStartPosition(skillActionId)
+        end
+        if IsDebug and self._newEagleActive and self._newEagleLeg == 1 and (skillActionId == 8112019 or skillActionId == 8112028 or skillActionId == 8112029) then
+            Debug(format("[8112Handover] eagle action started npc=%d action=%d target=%d", self._uuid, skillActionId, targetId or 0))
+        end
+        if skillActionId == 8112051 and self:GetSequenceContext() then
+            self:RecordOpeningAnimationPlayed()
+        end
+        if returnToCenter then
+            self._returnToCenterStarted = true
+            self:ConsumeReturnToCenter()
+        else
+            self:MarkSequenceActionStarted(skillActionId)
+        end
+        if COUNTER_WARNING_ACTIONS[skillActionId] then
+            self:NotifyCounterSkillWarning(targetId)
+        end
+        -- 防御和47技能起手通知；三重连线仅首段首次建串联前通知，补冲和后续段不重复。
+        if skillActionId == HIGH_DMG_DEFENSE_START_ACTION_ID
+            or skillActionId == SKILL47_ACTION_ID
+            or skillActionId == HIGH_DMG_EAGLE_LINK_START_ACTION_ID and self._newEagleActive and self._newEagleLeg == 1 and not self._newEagleLinksActive and self._newEaglePreviewAdvancedLeg == 0 then
+            local proxy = self._proxy
+            local npc = proxy.Level:GetActor(self._uuid)
+            if npc and npc.IsLocalControl then
+                proxy:ApplyMagic(self._uuid, self._uuid, HIGH_DMG_SKILL_WARNING_MAGIC_ID, 1, 0, 1)
+            end
+        end
+        local defenseWatch = self._defenseActionWatch
+        if defenseWatch and defenseWatch.ActionId == skillActionId and self:GetSequenceContext() then
+            defenseWatch.CastId = self._proxy:GetNpcSkillActionCastId(self._uuid, skillActionId)
+            defenseWatch.ExitStatus = nil
+        end
         if skillActionId == self._odComboAimActionId then
             self._odComboAimActionStarted = true
         end
@@ -1533,15 +1883,17 @@ function XChar8112:OnNpcCastActionAfterEvent(skillActionId, launcherId, targetId
         end
     end
     if not isAbort and (skillActionId == 8112052 or skillActionId == 8112054) then
+        -- 52到54共用一轮多人弹刀，初始化前判断，后续动作及换端重播不重复挂标记。
+        if not self._nonTParryActive and not self._wrestle2Active then
+            self:NotifyCounterSkillWarning(targetId)
+        end
         local stateGuid = skillActionId == 8112052 and 811490020 or 811490030
         if self._wrestle2TryStateGuid == stateGuid and self:GetSequenceContext() then
             self._wrestle2TryCastId = self._proxy:GetNpcSkillActionCastId(self._uuid, skillActionId)
             self._wrestle2TryEndedNormally = false
             self._wrestle2TryInterrupted = false
         end
-        self:BeginNonTParry()
-    elseif not isAbort and self._nonTParryActive and not self._wrestle2Active and self._wrestle2RequestDeadline <= self._proxy:GetFightTime() then
-        self:FinishNonTParry(false)
+        self:BeginNonTParry(skillActionId == 8112054)
     end
 
     if skillActionId == 8112018 then
@@ -1569,7 +1921,7 @@ function XChar8112:OnNpcCastActionAfterEvent(skillActionId, launcherId, targetId
         self:BeginOdEnterProtection()
     end
 
-    if not isAbort and SKILL_TARGET_LINKS[skillActionId] then
+    if not isAbort and not returnToCenter and SKILL_TARGET_LINKS[skillActionId] then
         -- 动作事件的目标优先；部分动作事件只给0，此时沿用释放前选中的目标。
         local linkTarget = targetId
         if not linkTarget or linkTarget <= 0 then
@@ -1613,8 +1965,15 @@ function XChar8112:OnNpcExitActionEvent(skillActionId, launcherId, targetId, tar
     if skillActionId == SKILL36_ACTION_ID or skillActionId == SKILL47_ACTION_ID then
         self:StopRecordedTargetMove()
     end
-    if skillActionId == 8112015 and not isAbort and self:GetSequenceContext() then
-        self:ReleaseDefensePenaltyLocks()
+    if DEFENSE_ACTION_STATES[skillActionId] and self:GetSequenceContext() then
+        local watch = self._defenseActionWatch
+        if watch and watch.ActionId == skillActionId and watch.CastId and watch.CastId >= 0
+            and watch.CastId == self._proxy:GetNpcSkillActionCastId(self._uuid, skillActionId) then
+            watch.ExitStatus = isAbort and Failed or Succeeded
+        end
+        if skillActionId == 8112015 then
+            self:ReleaseDefensePenaltyLocks()
+        end
     end
     if skillActionId == 8112052 or skillActionId == 8112054 then
         local stateGuid = skillActionId == 8112052 and 811490020 or 811490030
@@ -1640,10 +1999,7 @@ function XChar8112:OnNpcExitActionEvent(skillActionId, launcherId, targetId, tar
             self:SetSequenceInt(watch.Context, SEQUENCE_PENDING_COMPLETED, 1)
         end
     end
-    -- 52正常结束后保留本轮非T次数/UI，继续54；只有两次成功、54结束或真实中断才结束整条机会链。
-    if (skillActionId == 8112054 or skillActionId == 8112052 and isAbort) and self._nonTParryActive and self._wrestle2RequestDeadline <= self._proxy:GetFightTime() then
-        self:FinishNonTParry(false)
-    end
+    -- 52→54及整条尝试链退出统一由状态树结算；退出事件不提前解除双锁。
 
     if skillActionId == 8112018 then
         -- 正常结束和被其他动作打断都清理普通弹刀通知，不动老鹰轮次或角力标记。
@@ -1707,12 +2063,12 @@ function XChar8112:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillA
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
----死亡后只放行死亡叶的任务，不再处理旧技能关键帧、Buff或角力返场事件。
+---死亡后保留死亡叶任务和本端角力清理事件，停止其他业务事件。
 ---@param eventType number
 ---@param eventArgs userdata
 ---@return nil
 function XChar8112:HandleEvent(eventType, eventArgs)
-    if self._deathBehaviorStopped and eventType ~= StateTreeTask then
+    if self._deathBehaviorStopped and eventType ~= StateTreeTask and eventType ~= EWorldEvent.EnterLevel and eventType ~= EWorldEvent.MasterControllerChanged and eventType ~= Wrestle2End then
         return
     end
     Base.HandleEvent(self, eventType, eventArgs)
@@ -1739,6 +2095,21 @@ function XChar8112:Update(dt)
     if dt == 0 then
         return
     end
+    if self._birthArmorCheckPending then
+        self._birthArmorCheckPending = false
+        local npc = self._proxy.Level:GetActor(self._uuid)
+        if npc and npc.IsLocalControl then
+            self:RestoreBirthArmorFlag()
+        end
+    end
+    if self._newEagleHandoverPending then
+        self:PublishNewEagleRestart()
+    elseif self._pendingSkillTicket > 0 then
+        local context = self:GetSequenceContext()
+        if context then
+            self:RestoreSkillTicket(context)
+        end
+    end
     local rebindImmunity = self._mechanismImmunityRebindPending
     self._mechanismImmunityRebindPending = false
     self:RefreshMechanismParalysisImmunity(rebindImmunity)
@@ -1749,9 +2120,21 @@ function XChar8112:Update(dt)
         self:SetAiActive(false)
     end
     Base.Update(self, dt)
+    if self._taggedHitDeadline and self._proxy:GetFightTime() >= self._taggedHitDeadline then
+        local context = self:GetSequenceContext()
+        if context then
+            self:SetSequenceInt(context, "TaggedHitState", 0)
+            self._taggedHitDeadline = nil
+        end
+    end
+    self:RefreshDisconnectedThreat()
     self:RefreshCombatPhaseBuffs()
     self:RefreshDefensePenaltyLocks()
+    self:RefreshWrestle2TryLocks()
     self:PollNonTParryEnd()
+    if self._wrestle2Active then
+        self:PollWrestle2NativeExit()
+    end
     if self._wrestle2Active or self._wrestle2ReturnPending then
         self:SyncWrestle2StateTree()
     end
@@ -1768,9 +2151,23 @@ function XChar8112:Update(dt)
     self:TickODHongZha()
 end
 
----换端只清理本端动作证明，保留同步的角力结算和机制状态。
+---换端清理本端动作证明和角力镜头，保留同步的角力结算和机制状态。
 ---@return nil
 function XChar8112:CancelControl()
+    self._leavingControl = true
+    self._birthArmorCheckPending = false
+    self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+    self._wrestleCamDelayTarget = false
+    if self._wrestle2Active then
+        self:RestoreLocalWrestle2Hud(self._wrestle2TargetUUID, false)
+        self:ClearInterruptedWrestle2Camera(self._wrestle2TargetUUID)
+    end
+    if XMain.IsClient then
+        local localPlayerUUID = self._proxy:GetLocalPlayerNpcId()
+        if not self._wrestle2Active or localPlayerUUID ~= self._wrestle2TargetUUID then
+            self:ClearInterruptedWrestle2Camera(localPlayerUUID)
+        end
+    end
     self:ArmBreakMirrorCastListener()
     self:StopRecordedTargetMove()
     self:ResetWrestle2TryProof()
@@ -1783,6 +2180,9 @@ end
 
 ---@return nil
 function XChar8112:Terminate()
+    if XMain.IsClient then
+        self:ClearInterruptedWrestle2Camera(self._proxy:GetLocalPlayerNpcId())
+    end
     if self._breakMirrorRearm then
         self._breakMirrorRearm()
     end
@@ -1805,18 +2205,102 @@ function XChar8112:Terminate()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
--- 停止持续震屏并播放结束反馈（原80560081）。
 
+---仅由Boss主控修复出生霸体效果丢失；不重复添加Buff，仍由原Buff负责清理。
+---@return nil
+function XChar8112:RestoreBirthArmorFlag()
+    if self._leavingControl then
+        return
+    end
+    local proxy, uuid = self._proxy, self._uuid
+    if not proxy:CheckNpcFlagOptimise(uuid, 27) and proxy:CheckBuffByKind(uuid, 8053001) then
+        proxy:ApplyMagic(uuid, uuid, 805300100, 1, 0, 1)
+    end
+end
+
+---破韧成立和破韧QTE命中共用特效；仅由Boss主控施加。
+---@return nil
+function XChar8112:ApplyBrokenEffectBuffs()
+    local proxy, uuid = self._proxy, self._uuid
+    local boss = proxy.Level:GetActor(uuid)
+    if boss and boss.IsLocalControl then
+        proxy:ApplyMagic(uuid, uuid, 81120064, 1, 0, 1)
+        proxy:ApplyMagic(uuid, uuid, 81120065, 1, 0, 1)
+    end
+end
+
+---只清掉线玩家施加在本体上的嘲讽Buff，不移除同类的其他施放者实例。
+---@param playerUUID number
+---@return nil
+function XChar8112:RemoveDisconnectedForceThreatBuffs(playerUUID)
+    local exists, npc = self._proxy.Level:TryGetActor(self._uuid)
+    if not exists then
+        return
+    end
+    local component = npc.BuffComponent
+    local buffs = component:GetBuffTable():Copy()
+    local buffIds = self._offlineThreatBuffIds
+    -- 本脚本已接近Lua的主块局部变量上限，嘲讽Magic在此处判定。
+    local forceThreatEndType = CS.StatusSyncFight.EBuffEndType.RemoveByForceThreat
+    for i = 0, buffs.Count - 1 do
+        local buff = buffs[i]
+        local template = buff.Template
+        local caster = buff.Caster
+        if template and caster and caster.UUID == playerUUID then
+            local magicId = template.Magic
+            -- Magic表的MockingTarget，Buff在被嘲讽的本体上。
+            if magicId == 10525700 or magicId == 105283600 or magicId == 1054051800 or magicId == 805205500 then
+                buffIds[#buffIds + 1] = buff.Id
+            end
+        end
+    end
+    for i = #buffIds, 1, -1 do
+        local buffId = buffIds[i]
+        buffIds[i] = nil
+        component:TryRemoveBuff(buffId, forceThreatEndType)
+    end
+end
+
+---主控换端后也会重新检查；已经被引擎移除的仇恨条目不补回。
+---@return nil
+function XChar8112:RefreshDisconnectedThreat()
+    local proxy = self._proxy
+    local now = proxy:GetFightTime()
+    local offlineThreatCheckInterval = 0.25
+    if now < self._offlineThreatNextCheckTime then
+        return
+    end
+    self._offlineThreatNextCheckTime = now + offlineThreatCheckInterval
+    local bossUUID = self._uuid
+    if not proxy:CheckThreatList(bossUUID) then
+        return
+    end
+    local players = proxy:GetPlayerNpcList(true)
+    for i = 1, #players do
+        local playerUUID = players[i]
+        if proxy:CheckNpcIsDisconnect(playerUUID) then
+            if proxy:CheckNpcInThreatForceList(bossUUID, playerUUID) then
+                self:RemoveDisconnectedForceThreatBuffs(playerUUID)
+            end
+            local threat = proxy:GetThreatValue(bossUUID, playerUUID)
+            if threat > 1 then
+                proxy:AddThreat(bossUUID, playerUUID, 0, 1 - threat)
+            end
+        end
+    end
+end
 ---@param stage number
----@return string|boolean
+---@return string|nil
 function WrestleCameraSetFromStage(stage)
     if stage == EnterPerform then
         return "Enter"
-    end
-    if stage == EnterDash or stage == Clash or stage == Punish then
+    elseif stage == EnterDash then
+        return "Dash"
+    elseif stage == Clash then
         return "Clash"
-    end
-    if stage == EndPerform then
+    elseif stage == Punish then
+        return "Punish"
+    elseif stage == EndPerform then
         return "Exit"
     end
     return nil
@@ -1960,8 +2444,16 @@ function XChar8112:MonsterConfigMain(isGainControl)
         _skill47LinkTargetUUID = 172,
         _skill47LinkEndTime = 173,
         _skill47LinkCastId = 174,
+        _openingAnimationPlayed = 178, -- 175～177保留给防御导弹。
+        _newEagleODSource = 179,
+        _handoverSkillTicket = 180,
+        _returnToCenterPending = 181,
     }
     self.monsterSubSyncValueDic = {
+        _openingAnimationPlayed = { Base.SyncValueType.bool, false },
+        _newEagleODSource = { Base.SyncValueType.int, 0 },
+        _handoverSkillTicket = { Base.SyncValueType.int, 0 },
+        _returnToCenterPending = { Base.SyncValueType.bool, false },
         _defensePenaltyOwnedLocks = { Base.SyncValueType.int, 0 },
         _eagleCvFollowupDeadline = { Base.SyncValueType.float, 0 },
         _initialThreatTargetCount = { Base.SyncValueType.int, 0 },
@@ -2083,6 +2575,10 @@ function XChar8112:MonsterConfigMain(isGainControl)
         self.monsterSubVarSyncKeyDicInitial[varName] = 17 + i
         self.monsterSubSyncValueDic[varName] = { Base.SyncValueType.int, 0 }
     end
+    for i, varName in ipairs(DEFENSE_LAUNCHED_MISSILE_KEYS) do
+        self.monsterSubVarSyncKeyDicInitial[varName] = 174 + i
+        self.monsterSubSyncValueDic[varName] = { Base.SyncValueType.int, 0 }
+    end
     local lineFields = MONSTER_CONFIG_MAIN_LINE_FIELDS
     for i = 1, STATE_TREE_HONG_ZHA_LINE_CAPACITY do
         for fieldIndex, field in ipairs(lineFields) do
@@ -2099,6 +2595,10 @@ end
 
 ---@return nil
 function XChar8112:InitEventCallBackRegister()
+    if XMain.IsClient then
+        self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
+        self._proxy:RegisterEvent(EWorldEvent.MasterControllerChanged)
+    end
     Base.InitEventCallBackRegister(self) -- 注册怪物基类通用事件
 
     self._proxy:RegisterEvent(NpcCastActionBefore) -- 监听Npc释放Action前事件
@@ -2108,8 +2608,8 @@ function XChar8112:InitEventCallBackRegister()
     self._proxy:RegisterEvent(NpcEnterOverDrive) -- 实际进入OD时添加减伤。
     self._proxy:RegisterEvent(NpcODBreakBefore) -- 监听Npc进入OD Break前事件
     self._proxy:RegisterEvent(NpcODBreakAfter) -- Break成立时移除OD减伤并维护状态。
-    self._proxy:RegisterEvent(NpcODExitBreakAfter) -- 监听Npc退出OD Break后事件
     self._proxy:RegisterEvent(NpcBrokenAfter) -- 监听Npc破韧后事件
+    self._proxy:RegisterEvent(EWorldEvent.NpcDamage) -- 受击Tag由当前战斗主控处理。
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcRemoveBuff, self._uuid)
     self._proxy:RegisterEvent(NpcGoingDie) -- 自身开始死亡时立即停止机制表现
     self._proxy:RegisterEvent(NpcDying)
@@ -2124,15 +2624,37 @@ function XChar8112:InitEventCallBackRegister()
 
     self._proxy:RegisterEventByTarget(NpcCounterSuccess, self._uuid) -- 监听自身弹反成功事件
     self._proxy:RegisterEventByTarget(NpcCalcDamageBefore, self._uuid) -- 监听自身伤害计算前事件
+    self._proxy:RegisterEventByTarget(EWorldEvent.NpcCalcDamageAfter, self._uuid) -- 防御只免最终血量伤害。
     self._proxy:RegisterEventByTarget(NpcSkillActionKeyframeSendEvent, self._uuid) -- 监听自身Action关键帧事件
     self._proxy:RegisterEventByTarget(NpcBeforeTriggerCounter, self._uuid) -- 监听自身触发弹反前事件
     self._proxy:RegisterEventByTarget(NpcAfterTriggerCounter, self._uuid) -- 监听自身触发弹反后事件
     self._proxy:RegisterEventByTarget(StateTreeTask, self._uuid) -- 接收状态树 AI 总开关任务
     self._proxy:RegisterEvent(NpcWaitRevive)
-    self._proxy:RegisterEvent(NpcLoadComplete)
 
     -- 8112 的 AI 总开关只由状态树黑板“AI开关”控制，
     -- 不再注册 RelinkSetAIActivate，避免其他 Lua 事件绕过手动勾选。
+end
+
+---每个客户端只给已完成本地资源加载的当前露西亚角色挂一次镜头屏蔽。
+---@return nil
+function XChar8112:TryApplyOpeningCameraProtection()
+    if not XMain.IsClient or self._deathBehaviorStopped then
+        return
+    end
+    local proxy = self._proxy
+    local playerUUID = proxy:GetLocalPlayerNpcId()
+    if playerUUID <= 0 then
+        return
+    end
+    local player = proxy.Level:GetActor(playerUUID)
+    local model = player and player.RLNpc
+    if not player or not player.IsLocalControl or not model or not model.LoadCompleted then
+        return
+    end
+    local template = proxy:GetNpcTemplate(playerUUID)
+    if template and (template.Id == 1051 or template.Id == 1056) and not proxy:CheckBuffByKind(playerUUID, 80560096) then
+        proxy:ApplyMagic(proxy:GetSelfNpcId(), playerUUID, 80560096, 1)
+    end
 end
 
 ---死亡/等待复活事件与引擎清仇恨存在先后顺序；下一帧再补仍可战斗的玩家。
@@ -2173,11 +2695,51 @@ function XChar8112:GetSequenceContext()
     return executor.Context
 end
 
+---只同步确实播放过的入场动作；等待叶未起播不消费首次入场。
+---@return nil
+function XChar8112:RecordOpeningAnimationPlayed()
+    if not self._openingAnimationPlayed then
+        self._openingAnimationPlayed = true
+        self:MonsterSubSetVarSyncValue("_openingAnimationPlayed", true)
+    end
+end
+
+---首次走原入场动作；接管已起播的入场则等待剩余表现，不重新释放动作的Timeline Buff。
+---@param contextId number
+---@return nil
+function XChar8112:PollOpeningAnimationGate(contextId)
+    local context = self:GetSequenceContext()
+    if not context then
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+        return
+    end
+    local proxy, uuid = self._proxy, self._uuid
+    local actionActive = proxy:CheckNpcCurrentAction(uuid, 8112051) and not proxy:CheckNpcCurActionIsDone(uuid)
+    local timelineActive = proxy:CheckBuffByKind(uuid, 81120020)
+    if actionActive or timelineActive then
+        self:RecordOpeningAnimationPlayed()
+        proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+        return
+    end
+    local found, played = self:MonsterSubTryGetVarSyncValue("_openingAnimationPlayed")
+    if self._openingAnimationPlayed or found and played or context.Blackboard:GetBool("入场动画已完成")
+        or proxy:GetNpcSkillActionCastId(uuid, 8112051) > 0 then
+        self:RecordOpeningAnimationPlayed()
+        proxy:SetStateTreeTaskContextOptimise(contextId, Failed)
+        return
+    end
+    proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+end
+
 ---@param context CS.StatusSyncFight.XStateTreeContext
 ---@param key string
 ---@param value number
 ---@return boolean
 function XChar8112:SetSequenceInt(context, key, value)
+    return self:WriteCombatBlackboard(context, key, value, BLACKBOARD_KIND_INT)
+end
+
+function XChar8112:WriteCombatBlackboard(context, key, value, kind)
     local tree = context.Tree
     local definition = tree and tree.Blackboard
     if not definition then
@@ -2187,11 +2749,11 @@ function XChar8112:SetSequenceInt(context, key, value)
     if not foundKey then
         return false
     end
-    local foundSlot, slot = definition:TryGetSlot(keyIndex, BLACKBOARD_KIND_INT)
+    local foundSlot, slot = definition:TryGetSlot(keyIndex, kind)
     if not foundSlot then
         return false
     end
-    local values = context.BlackboardInts
+    local values = kind == BLACKBOARD_KIND_INT and context.BlackboardInts or context.BlackboardBools
     if values[slot] ~= value then
         values[slot] = value
         context.DirtyBlackboardKeys:Add(keyIndex)
@@ -2217,6 +2779,41 @@ function XChar8112:GetSequenceActionRuntime(context, stateGuid, taskIndex)
     return nil
 end
 
+---只认可本端这次防御动作的结束。动作被清空而没有正常结束证明时，按意外中断清理。
+function XChar8112:PollDefenseAction(contextId)
+    local context = self:GetSequenceContext()
+    local watch = self._defenseActionWatch
+    local status = Running
+    if context and watch then
+        local runtime = self:GetSequenceActionRuntime(context, DEFENSE_ACTION_STATES[watch.ActionId], 1)
+        local nativeStatus = runtime and runtime.CompletionStatus
+        if watch.ExitStatus == Failed or runtime and runtime.ActionInterrupted then
+            status = Failed
+        elseif watch.ExitStatus == Succeeded then
+            status = Succeeded
+        elseif nativeStatus == CS.StatusSyncFight.EStateTreeRunStatus.Failed or nativeStatus == Failed then
+            status = Failed
+        elseif runtime and runtime.CastStarted then
+            local npc = self._proxy.Level:GetActor(self._uuid)
+            local action = npc and npc.SkillActionComponent.CurrentSkillAction
+            if not action or action.Id ~= watch.ActionId or action.CastId ~= runtime.TrackedCastId then
+                -- 让原生动作任务先补一帧退出信息；空动作不能冒充防御自然超时。
+                status = runtime.ActionEnded and Failed or Running
+            elseif action.AbortCache then
+                status = Failed
+            elseif action.IsDone then
+                status = Succeeded
+            end
+        elseif self._proxy:GetFightTime() >= watch.StartDeadline then
+            status = Failed
+        end
+    end
+    if status ~= Running and watch.ActionId == 8112015 then
+        self:ReleaseDefensePenaltyLocks()
+    end
+    self._proxy:SetStateTreeTaskContextOptimise(contextId, status)
+end
+
 ---只认可本轮动作正常退出，或同一次释放仍在场且原生任务已正常完成。
 ---@param context CS.StatusSyncFight.XStateTreeContext
 ---@param stateGuid number
@@ -2228,7 +2825,7 @@ function XChar8112:GetSequenceCompletion(context, stateGuid, taskIndex)
         return Failed
     end
     local runtime = self:GetSequenceActionRuntime(context, stateGuid, taskIndex)
-    if not runtime or not runtime.CastStarted then
+    if not runtime then
         return Running
     end
     local sameCast = watch.CastId == runtime.TrackedCastId
@@ -2236,6 +2833,12 @@ function XChar8112:GetSequenceCompletion(context, stateGuid, taskIndex)
         return Failed
     end
     local status = runtime.CompletionStatus
+    if status == CS.StatusSyncFight.EStateTreeRunStatus.Failed or status == Failed then
+        return Failed
+    end
+    if not runtime.CastStarted then
+        return Running
+    end
     if status ~= CS.StatusSyncFight.EStateTreeRunStatus.Succeeded and status ~= Succeeded then
         return Running
     end
@@ -2246,12 +2849,75 @@ function XChar8112:GetSequenceCompletion(context, stateGuid, taskIndex)
     return Failed
 end
 
+---8112叶ID的后六位、组别和序号合并为一次NPC黑板写入，防止换端读到半条记录。
+---@param stateGuid number
+---@param group number
+---@param current number
+function XChar8112:SaveSkillTicket(stateGuid, group, current)
+    if (self._pendingSkillTicket or 0) > 0 or self._newEagleHandoverPending then
+        return
+    end
+    if stateGuid ~= 0 and (current < 0 or current >= 32) then
+        return -- -1/-2属于前置机制，不是正式技能的序号。
+    end
+    local ticket = stateGuid ~= 0 and ((stateGuid - 811000000) * 4 + group - 1) * 32 + current or 0
+    if ticket ~= self._handoverSkillTicket then
+        self:SetHongZhaSyncValue("_handoverSkillTicket", ticket)
+    end
+end
+
+---树快照缺失/落后一帧也要重放同一个动作叶，不能按默认常态或重新掷骰选技。
+---@param context CS.StatusSyncFight.XStateTreeContext
+function XChar8112:RestoreSkillTicket(context)
+    local ticket = self._pendingSkillTicket
+    if ticket <= 0 then
+        return
+    end
+    if self:IsOdBreakExclusive() or self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) or self._normalBrokenStateTreeActive or self._defenseStateTreeActive or self._wrestle2Active then
+        self._pendingSkillTicket = 0
+        self:SaveSkillTicket(0, 0, 0)
+        self:SetSequenceInt(context, SEQUENCE_REPLAY_STATE, 0)
+        return
+    end
+    local stateGuid = 811000000 + floor(ticket / 128)
+    local replay = context.Blackboard:GetInt(SEQUENCE_REPLAY_STATE)
+    if replay == -stateGuid then
+        return
+    end
+    local group = floor(ticket / 32) % 4 + 1
+    local current = ticket % 32
+    self:WriteCombatBlackboard(context, "AI开关", true, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "入场动画开关", false, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "入场动画已完成", true, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, NORMAL_STATE_BLACKBOARD_KEY, group == 1 or group == 4, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "1次OD开关", group == 2, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "2次OD开关", group == 3, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "空手技能组开关", group == 4, BLACKBOARD_KIND_BOOL)
+    if group == 4 then
+        self:WriteCombatBlackboard(context, DEFENSE_ENTERED_BLACKBOARD_KEY, true, BLACKBOARD_KIND_BOOL)
+    end
+    if group == 2 or group == 3 or (self._odHongZhaODCount or 0) > 0 then
+        self:WriteCombatBlackboard(context, "已经进入过OD", true, BLACKBOARD_KIND_BOOL)
+    end
+    self:SetSequenceInt(context, SEQUENCE_KEYS[group], current)
+    self:SetSequenceInt(context, SEQUENCE_PENDING_GROUP, group)
+    self:SetSequenceInt(context, SEQUENCE_PENDING_STATE, stateGuid)
+    self:SetSequenceInt(context, SEQUENCE_PENDING_CURRENT, current)
+    self:SetSequenceInt(context, SEQUENCE_PENDING_NEXT, current + 1)
+    self:SetSequenceInt(context, SEQUENCE_PENDING_STARTED, 0)
+    self:SetSequenceInt(context, SEQUENCE_PENDING_COMPLETED, 0)
+    self:SetSequenceInt(context, SEQUENCE_REPLAY_STATE, -stateGuid)
+end
+
 ---固定赋值，重复完成回调、恢复完成节点、弹刀补交都不会再次+1。
 ---@param context CS.StatusSyncFight.XStateTreeContext
 ---@param expectedGroup number|nil
 ---@param combatInterrupt boolean|nil
 ---@return nil
 function XChar8112:CommitSequence(context, expectedGroup, combatInterrupt)
+    if (self._pendingSkillTicket or 0) > 0 then
+        return
+    end
     local bb = context.Blackboard
     local group = bb:GetInt(SEQUENCE_PENDING_GROUP)
     if not SEQUENCE_KEYS[group] or (expectedGroup and group ~= expectedGroup) then
@@ -2261,6 +2927,7 @@ function XChar8112:CommitSequence(context, expectedGroup, combatInterrupt)
     local nextIndex = bb:GetInt(SEQUENCE_PENDING_NEXT)
     local actual = bb:GetInt(SEQUENCE_KEYS[group])
     if combatInterrupt then
+        self:SaveSkillTicket(0, 0, 0)
         local interruptNext = bb:GetInt(SEQUENCE_PENDING_INTERRUPT_NEXT)
         if interruptNext >= 0 and (bb:GetInt(SEQUENCE_PENDING_STARTED) == 1 and actual == current or actual == nextIndex) then
             self:SetSequenceInt(context, SEQUENCE_KEYS[group], interruptNext)
@@ -2273,6 +2940,7 @@ function XChar8112:CommitSequence(context, expectedGroup, combatInterrupt)
         return
     end
     if self:SetSequenceInt(context, SEQUENCE_KEYS[group], nextIndex) then
+        self:SaveSkillTicket(0, 0, 0)
         self:SetSequenceInt(context, SEQUENCE_PENDING_STARTED, 0)
         self:SetSequenceInt(context, SEQUENCE_PENDING_COMPLETED, 0)
         if IsDebug then
@@ -2315,6 +2983,7 @@ function XChar8112:BeginSequence(context, group, stateGuid, continuation, action
         self:SetSequenceInt(context, SEQUENCE_PENDING_NEXT, current + 1)
     end
     -- 追加铁山靠仍共用同一招；正常逐段推进与整招打断出口分别保存。
+    self:SaveSkillTicket(stateGuid, group, current)
     self:SetSequenceInt(context, SEQUENCE_PENDING_INTERRUPT_NEXT, interruptNext or bb:GetInt(SEQUENCE_PENDING_NEXT))
     self:SetSequenceInt(context, SEQUENCE_PENDING_STATE, stateGuid)
     self:SetSequenceInt(context, SEQUENCE_PENDING_STARTED, 0)
@@ -2352,15 +3021,66 @@ function XChar8112:HandleSequenceTask(contextId, eventName)
     if sub(eventName, 1, 8) ~= "Sequence" then
         return false
     end
+    if self._leavingControl then
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+        return true
+    end
     local context = self:GetSequenceContext()
     local verifyState, verifyTask = match(eventName, "^SequenceVerify:(%d+):(%d+)$")
     if verifyState then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, context and self:GetSequenceCompletion(context, tonumber(verifyState), tonumber(verifyTask)) or Running)
+        if (self._pendingSkillTicket or 0) > 0 or self._newEagleHandoverPending then
+            self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+            return true
+        end
+        local stateGuid, taskIndex = tonumber(verifyState), tonumber(verifyTask)
+        local status = context and self:GetSequenceCompletion(context, stateGuid, taskIndex) or Running
+        if context and status == Failed then
+            local bb = context.Blackboard
+            local group = bb:GetInt(SEQUENCE_PENDING_GROUP)
+            local runtime = self:GetSequenceActionRuntime(context, stateGuid, taskIndex)
+            if group >= 2 and group <= 4 and bb:GetInt(SEQUENCE_PENDING_STATE) == stateGuid
+                and runtime and runtime.CastStarted then
+                -- 真实出招后的中断跳到整招出口；未起播和换端恢复不消费序号。
+                self:SetSequenceInt(context, SEQUENCE_PENDING_STARTED, 1)
+                self:CommitSequence(context, group, true)
+            end
+        end
+        self._proxy:SetStateTreeTaskContextOptimise(contextId, status)
         return true
     end
-    local restoreState = match(eventName, "^SequenceRestoreWait:(%d+)$") or match(eventName, "^SequenceRestoreReady:(%d+)$")
+    local restoreState, restoreGroup, restoreIndex = match(eventName, "^SequenceRestoreReady:(%d+):(%d+):(%-?%d+)$")
+    restoreState = restoreState or match(eventName, "^SequenceRestoreWait:(%d+)$") or match(eventName, "^SequenceRestoreReady:(%d+)$")
     if restoreState or eventName == "SequenceRestoreWait" or eventName == "SequenceRestoreReady" then
         local ready = sub(eventName, 1, 20) == "SequenceRestoreReady"
+        if ready and self._newEagleHandoverPending then
+            self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+            return true
+        end
+        if ready and context and restoreGroup then
+            -- 有动作叶快照时，以实际命中的等待叶为准；NPC同步记录是缺快照时的后备，不覆盖更新的路径。
+            local stateGuid, group, index = tonumber(restoreState), tonumber(restoreGroup), tonumber(restoreIndex)
+            if index < 0 then
+                local ticket = self._pendingSkillTicket or 0
+                if ticket > 0 and 811000000 + floor(ticket / 128) == stateGuid then
+                    index = ticket % 32
+                else
+                    index = context.Blackboard:GetInt(SEQUENCE_KEYS[group])
+                end
+            end
+            self._pendingSkillTicket = ((stateGuid - 811000000) * 4 + group - 1) * 32 + index
+        end
+        if ready and context and (self._pendingSkillTicket or 0) > 0 then
+            local wanted = 811000000 + floor(self._pendingSkillTicket / 128)
+            self:RestoreSkillTicket(context)
+            if wanted ~= tonumber(restoreState) or self._pendingSkillTicket == 0 then
+                self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
+                return true
+            end
+            self._pendingSkillTicket = 0
+            if IsDebug then
+                Debug(format("[8112Handover] replay npc=%d leaf=%d group=%d index=%d", self._uuid, wanted, context.Blackboard:GetInt(SEQUENCE_PENDING_GROUP), context.Blackboard:GetInt(SEQUENCE_PENDING_CURRENT)))
+            end
+        end
         if ready and context and restoreState then
             -- 只供返回原随机分支时绕过重新掷骰，原技能起播记账后立即清除。
             local stateGuid = tonumber(restoreState)
@@ -2373,6 +3093,9 @@ function XChar8112:HandleSequenceTask(contextId, eventName)
                 self:SetSequenceInt(context, key, current)
             end
             self:SetSequenceInt(context, SEQUENCE_REPLAY_STATE, stateGuid)
+            if self._openingAnimationPlayed then
+                self:WriteCombatBlackboard(context, "入场动画已完成", true, BLACKBOARD_KIND_BOOL)
+            end
         end
         self._proxy:SetStateTreeTaskContextOptimise(contextId, ready and context and Succeeded or Running)
         return true
@@ -2390,8 +3113,13 @@ function XChar8112:HandleSequenceTask(contextId, eventName)
             if pursuitGroup == "1" then
                 self:BeginSequence(context, 1, tonumber(pursuitState), false, 8112019)
             else
+                self:SaveSkillTicket(tonumber(pursuitState), 1, context.Blackboard:GetInt(SEQUENCE_KEYS[1]))
                 self:SetSequenceInt(context, SEQUENCE_REPLAY_STATE, 0)
             end
+        elseif eventName == "SequenceRangedFollowup" then
+            self:SaveSkillTicket(811790087, 1, context.Blackboard:GetInt(SEQUENCE_KEYS[1]))
+        elseif eventName == "SequenceRangedFinished" then
+            self:SaveSkillTicket(0, 0, 0)
         elseif pursuitCompletedState then
             local runtime = self:GetSequenceActionRuntime(context, tonumber(pursuitCompletedState), 1)
             local watch = self._sequenceActionWatch
@@ -2444,12 +3172,15 @@ function XChar8112:HandleSequenceTask(contextId, eventName)
             self:CommitSequence(context, nil, true)
             self:SetSequenceInt(context, SEQUENCE_PENDING_GROUP, 0)
             self:SetSequenceInt(context, SEQUENCE_REPLAY_STATE, 0)
-            if not context.Blackboard:GetBool("防御机制执行中") and context.Blackboard:GetInt(DEFENSE_TERMINAL_STAGE_KEY) == 1 then
-                -- 惩罚已经退出防御；被普通破韧/FC/Break接管后不能再恢复旧8112015。
+            local defenseStage = context.Blackboard:GetInt(DEFENSE_TERMINAL_STAGE_KEY)
+            if context.Blackboard:GetBool(DEFENSE_ACTIVE_KEY) or defenseStage == DEFENSE_PENALTY_STAGE then
+                -- 此处是普通战斗接管，不是防御专属破韧8112027；不能在恢复后重开旧防御。
+                self:WriteCombatBlackboard(context, DEFENSE_ACTIVE_KEY, false, BLACKBOARD_KIND_BOOL)
                 self:SetSequenceInt(context, DEFENSE_TERMINAL_STAGE_KEY, 0)
             end
             self._sequenceActionWatch = false
         elseif eventName == "SequenceDiscard" then
+            self:SaveSkillTicket(0, 0, 0)
             self:SetSequenceInt(context, SEQUENCE_PENDING_GROUP, 0)
             self:SetSequenceInt(context, SEQUENCE_PENDING_STARTED, 0)
             self:SetSequenceInt(context, SEQUENCE_PENDING_COMPLETED, 0)
@@ -2496,13 +3227,14 @@ function XChar8112:PollNewEagleDebugRequest()
     end
 end
 
+---@param useLiveRoster boolean|nil 换端重开时按实际在场玩家选人，不沿用调试固定名单。
 ---@return boolean
-function XChar8112:BuildNewEagleRoster()
+function XChar8112:BuildNewEagleRoster(useLiveRoster)
     if self._newEagleRosterReady then
         return true
     end
     local players = self:GetAliveRandomTargetPlayers()
-    local debugRoster = self:GetNewEagleDebugInt(NEW_EAGLE_DEBUG_ENABLED) ~= 0
+    local debugRoster = not useLiveRoster and self:GetNewEagleDebugInt(NEW_EAGLE_DEBUG_ENABLED) ~= 0
     if debugRoster then
         local first = self:GetNewEagleDebugInt(NEW_EAGLE_DEBUG_PLAYER1)
         if first == 0 then
@@ -2615,6 +3347,16 @@ function XChar8112:RefreshNewEagleRoster(force, dyingNpcUUID)
         local inLevel = present[uuid] or (self._newEagleDebugRoster and self._proxy:CheckActorExist(uuid) and not self._proxy:IsPlayerNpc(uuid))
         if uuid > 0 and (uuid == dyingNpcUUID or not inLevel or not self:IsAliveRandomTarget(uuid)) then
             self:SetHongZhaSyncValue(key, 0)
+            if self._newEagleTargetUUID == uuid then
+                self:SetHongZhaSyncValue("_newEagleTargetUUID", 0)
+                local context = self:GetSequenceContext()
+                if context then
+                    self:SetSequenceInt(context, "NewEagleActionTarget", 0)
+                end
+                if self._proxy:GetFightTargetId(self._uuid) == uuid then
+                    self._proxy:RemoveFightTarget(self._uuid)
+                end
+            end
         end
     end
     for i = 1, 3 do
@@ -2879,8 +3621,8 @@ function XChar8112:BeginEagleCvTips()
     if (self._eagleCvFollowupDeadline or 0) ~= 0 then
         return
     end
-    self:SetHongZhaSyncValue("_eagleCvFollowupDeadline", self._proxy:GetFightTime() + 4)
-    self._proxy:ShowCvTips(1202, 0, 10)
+    self:SetHongZhaSyncValue("_eagleCvFollowupDeadline", self._proxy:GetFightTime() + 6)
+    self:PlayActionCv(10) -- 老鹰捉小鸡第1句CV。
 end
 
 ---绝对时间随换端恢复；-1表示本轮续句已播，防止重入回调重复播放。
@@ -2888,20 +3630,54 @@ function XChar8112:TickEagleCvTips()
     local deadline = self._eagleCvFollowupDeadline or 0
     if deadline > 0 and (self._newEagleActive or self._laoYingStateTreeActive) and self._proxy:GetFightTime() >= deadline then
         self:SetHongZhaSyncValue("_eagleCvFollowupDeadline", -1)
-        self._proxy:ShowCvTips(1202, 0, 11)
+        self:PlayActionCv(11) -- 老鹰捉小鸡第2句CV。
     end
 end
 
+---怪物主控向技能目标玩家挂通用弹刀预警标记，由关卡音频播放器选取角色语音。
+---@param targetId number
 ---@return nil
-function XChar8112:BeginNewEagle()
-    if self._newEagleActive then
+function XChar8112:NotifyCounterSkillWarning(targetId)
+    local proxy = self._proxy
+    local npc = proxy.Level:GetActor(self._uuid)
+    if not npc or not npc.IsLocalControl or proxy:IsNpcDead(self._uuid) then
         return
     end
-    self:SetHongZhaSyncValue("_laoYingBarCastId", -1)
-    self:EndODHongZha()
+    -- 位置型动作没有事件目标时，沿用出招前已选中的战斗目标，不另选玩家。
+    local targetUUID = targetId or 0
+    if targetUUID <= 0 then
+        targetUUID = proxy:GetFightTargetId(self._uuid)
+    end
+    if not proxy:IsPlayerNpc(targetUUID) or proxy:IsNpcDead(targetUUID) then
+        return
+    end
+    proxy:ApplyMagic(self._uuid, targetUUID, COUNTER_WARNING_MAGIC_ID, 1, 0, 1)
+end
+
+---由90011的各端Present播放，不再附加旧语音Buff。
+---@param actionId number
+function XChar8112:PlayActionCv(actionId)
+    -- 槽位协议须与对应关卡 Present 一致：8 槽、每槽 5 个整数。
+    local proxy, channel = self._proxy, 8112800
+    local sequence = (proxy:CheckLevelMemoryInt(channel) and proxy:GetLevelMemoryInt(channel) or 0) + 1
+    local slotKey = channel + 1 + (sequence - 1) % 8 * 5
+    if sequence > 8 then
+        proxy:SetLevelMemoryInt(slotKey, 0) -- 先撤销旧槽位的提交标记。
+    end
+    proxy:SetLevelMemoryInt(slotKey + 1, 1202)
+    proxy:SetLevelMemoryInt(slotKey + 2, 0)
+    proxy:SetLevelMemoryInt(slotKey + 3, actionId)
+    proxy:SetLevelMemoryInt(slotKey + 4, math.floor(proxy:GetFightTime() * 1000))
+    proxy:SetLevelMemoryInt(slotKey, sequence)
+    proxy:SetLevelMemoryInt(channel, sequence)
+end
+
+---新开或换端重开一轮时统一清理旧名单、攻击段与连线。
+---@return nil
+function XChar8112:ResetNewEagleRoster()
     self:ClearNewEagleLinks()
-    self:SetHongZhaSyncValue("_newEaglePreviousTarget", self._proxy:GetFightTargetId(self._uuid))
     self:SetHongZhaSyncValue("_newEagleRosterReady", false)
+    self:SetHongZhaSyncValue("_newEagleDebugRoster", false)
     self:SetHongZhaSyncValue("_newEagleTargetCount", 0)
     self:SetHongZhaSyncValue("_newEagleTargetUUID", 0)
     self:SetHongZhaSyncValue("_newEagleLeg", 0)
@@ -2913,23 +3689,105 @@ function XChar8112:BeginNewEagle()
         self:SetHongZhaSyncValue(NEW_EAGLE_TARGET_KEYS[i] or "_newEagleTarget" .. i, 0)
         self:SetHongZhaSyncValue(NEW_EAGLE_LEG_TARGET_KEYS[i] or "_newEagleLegTarget" .. i, 0)
     end
+    self._newEagleLinkNextCheck = 0
+    self._newEagleRosterCheckTime = false
+end
+
+---@param isRestart boolean|nil 接管等待叶的首次Tick，已避开引擎强制打断的阶段。
+---@return nil
+function XChar8112:BeginNewEagle(isRestart)
+    local context = self:GetSequenceContext()
+    if context and not isRestart and self:IsInNewEagleRestartLeaf(context) then
+        -- 恢复会先进入父状态，接管初始化留给等待叶的Tick，不在快照还原途中打断旧动作。
+        return
+    end
+    if context and context.Blackboard:GetInt("老鹰捉小鸡OD来源") == 2 and self._newEagleODSource ~= 2 then
+        self:SetHongZhaSyncValue("_newEagleODSource", 2)
+    end
+    self:SaveSkillTicket(0, 0, 0)
+    if self._newEagleActive then
+        return
+    end
+    self:SetHongZhaSyncValue("_laoYingBarCastId", -1)
+    self:EndODHongZha()
+    self:SetHongZhaSyncValue("_newEaglePreviousTarget", self._proxy:GetFightTargetId(self._uuid))
+    self:ResetNewEagleRoster()
     self:SetHongZhaSyncValue("_newEagleActive", true)
     self:BeginEagleCvTips()
     self:RefreshMechanismParalysisImmunity()
-    self._newEagleLinkNextCheck = 0
-    self._newEagleRosterCheckTime = false
     self._stateTreeAiEnabled = false
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000465, 1, 0, 0)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000467, 1, 0, 0)
-    self._proxy:AbortAction(self._uuid, true)
+    if not isRestart then
+        self._proxy:AbortAction(self._uuid, true)
+    end
     self._proxy:RemoveBuffByKindAndCount(self._uuid, LAO_YING_STATE_TREE_BUFF_ID, 0)
     self._proxy:RemoveBuffByKindAndCount(self._uuid, 81120006, 0)
 end
 
+---第二次OD的老鹰是正式技能组的前置；恢复时只校正选技开关，不重进OD或增加OD计数。
+---@param context CS.StatusSyncFight.XStateTreeContext
+---@return nil
+function XChar8112:RestoreNewEagleSecondOD(context)
+    self:WriteCombatBlackboard(context, "AI开关", true, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "入场动画开关", false, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "入场动画已完成", true, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "空手技能组开关", false, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, NORMAL_STATE_BLACKBOARD_KEY, false, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "1次OD开关", false, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "2次OD开关", true, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "已经进入过OD", true, BLACKBOARD_KIND_BOOL)
+end
+
+---接管等待是叶节点；同一端已有恢复叶时不重复发布重开请求。
+---@param context CS.StatusSyncFight.XStateTreeContext
+---@return boolean
+function XChar8112:IsInNewEagleRestartLeaf(context)
+    local path = context.ActivePath
+    return path.Count > 0 and context.Tree.States[path[path.Count - 1]].Id == "811790521"
+end
+
+---快照丢失或落在机制入口附近时，给根节点补一次重开请求；已有恢复叶则不重复跳转。
+---@return nil
+function XChar8112:PublishNewEagleRestart()
+    local context = self:GetSequenceContext()
+    if not context then
+        return
+    end
+    if self:IsOdBreakExclusive() or self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) then
+        self._newEagleHandoverPending = false
+        self:WriteCombatBlackboard(context, "NewEagleRestartPending", false, BLACKBOARD_KIND_BOOL)
+        return
+    end
+    if self:IsInNewEagleRestartLeaf(context) then
+        return
+    end
+    -- 不在发布时消费；快照恢复或旧叶退出都可能覆盖黑板，只有新等待叶的Tick才确认接管。
+    local secondOD = self._newEagleODSource == 2 or context.Blackboard:GetInt("老鹰捉小鸡OD来源") == 2
+        or self._odHongZhaInOverDrive and self._odHongZhaODCount >= 2
+    if secondOD then
+        if self._newEagleODSource ~= 2 then
+            self:SetHongZhaSyncValue("_newEagleODSource", 2)
+        end
+        self:RestoreNewEagleSecondOD(context)
+        self:SetSequenceInt(context, "老鹰捉小鸡OD来源", 2)
+        self:SetSequenceInt(context, "2次OD技能序号", -1)
+    end
+    self:WriteCombatBlackboard(context, "老鹰捉小鸡执行中", true, BLACKBOARD_KIND_BOOL)
+    self:WriteCombatBlackboard(context, "NewEagleRestartPending", true, BLACKBOARD_KIND_BOOL)
+end
+
 ---@return nil
 function XChar8112:EndNewEagle()
+    if self._leavingControl then
+        return
+    end
     local active = self._newEagleActive
     self:SetHongZhaSyncValue("_newEagleActive", false)
+    local context = self:GetSequenceContext()
+    if context then
+        self:SetSequenceInt(context, "NewEagleActionTarget", 0)
+    end
     if active and not self._laoYingStateTreeActive then
         self:SetHongZhaSyncValue("_eagleCvFollowupDeadline", 0)
     end
@@ -2971,25 +3829,97 @@ function XChar8112:HandleNewEagleTask(contextId, eventName)
         self:BeginNewEagle()
         status = Running
     elseif eventName == "TickNewEagle" then
-        self:UpdateNewEagleLinks()
+        if not self._newEagleActive and not self._leavingControl then
+            -- 父状态仍在执行，但Enter没有建立本端运行数据；让树重开，首段选人不能永远Running。
+            self._newEagleHandoverPending = true
+            self:PublishNewEagleRestart()
+        else
+            self:UpdateNewEagleLinks()
+        end
         local target = self._newEagleTargetUUID or 0
-        if self._newEagleActive and target > 0 and self._proxy:CheckActorExist(target) and self._proxy:GetFightTargetId(self._uuid) ~= target then
+        if self._newEagleActive and self:IsAliveRandomTarget(target) and self._proxy:GetFightTargetId(self._uuid) ~= target then
             self._proxy:SetFightTarget(self._uuid, target)
         end
         status = Running
     elseif eventName == "EndNewEagle" then
         self:EndNewEagle()
-    elseif eventName == "EagleChargeRestoreWait" or eventName == "EagleChargeRestoreReady" then
-        -- 同角力重播：等接管后的首个可用Tick，避开换端末尾的强制Abort。
-        if eventName == "EagleChargeRestoreWait" or not self:GetSequenceContext() then
+    elseif eventName == "EagleChargeRestoreWait" then
+        -- 避开换端末尾的强制Abort，不在恢复Enter阶段选人或起播。
+        status = Running
+    elseif eventName == "EagleChargeRestoreReady" or eventName == "EagleChargeRestartReady" then
+        local proxy = self._proxy
+        local context = self:GetSequenceContext()
+        if not context then
             status = Running
+        else
+            proxy:HideMechanismBar(LAO_YING_MECHANISM_BAR_ID)
+            local oldTarget = self._newEagleTargetUUID or 0
+            local wasActive = self._newEagleActive
+            -- 旧主端退出状态时可能清掉机制标记；新端在Tick重新认领，不让首段因标记缺失一直等待。
+            self:BeginNewEagle(true)
+            -- 旧导出文件仍直返蓄力叶，只有新树确认返回首段才清空并重建名单。
+            if eventName == "EagleChargeRestartReady" then
+                -- 旧蓄力仍在新端当前动作槽时，不能被Update补画旧进度条。
+                self:SetHongZhaSyncValue("_laoYingBarCastId", LAO_YING_BAR_SUPPRESSED_CAST_ID)
+                if proxy:CheckNpcCurrentAction(self._uuid, 8112029) then
+                    proxy:AbortAction(self._uuid, true)
+                end
+                self._newEagleHandoverPending = false
+                self._pendingSkillTicket = 0
+                self:SaveSkillTicket(0, 0, 0)
+                self:WriteCombatBlackboard(context, "NewEagleRestartPending", false, BLACKBOARD_KIND_BOOL)
+                if self._newEagleODSource == 2 or context.Blackboard:GetInt("老鹰捉小鸡OD来源") == 2 or self._odHongZhaInOverDrive and self._odHongZhaODCount >= 2 then
+                    self:SetHongZhaSyncValue("_newEagleODSource", 2)
+                    self:RestoreNewEagleSecondOD(context)
+                    self:SetSequenceInt(context, "老鹰捉小鸡OD来源", 2)
+                    self:SetSequenceInt(context, "2次OD技能序号", -1)
+                end
+                self:WriteCombatBlackboard(context, "老鹰捉小鸡执行中", true, BLACKBOARD_KIND_BOOL)
+                if not proxy:CheckBuffByKind(self._uuid, 1000465) then
+                    proxy:ApplyMagic(self._uuid, self._uuid, 1000465, 1, 0, 0)
+                end
+                if not proxy:CheckBuffByKind(self._uuid, 1000467) then
+                    proxy:ApplyMagic(self._uuid, self._uuid, 1000467, 1, 0, 0)
+                end
+                if wasActive then
+                    self:ResetNewEagleRoster()
+                end
+                -- 引擎换端时已发起打断，重播首个后跳也是ForceAbort。旧动作ID未清时不能卡在等待叶。
+                if oldTarget > 0 and proxy:GetFightTargetId(self._uuid) == oldTarget then
+                    proxy:RemoveFightTarget(self._uuid)
+                end
+                proxy:RemoveBuffByKindAndCount(self._uuid, 81120006, 0)
+                self:SetSequenceInt(context, "NewEagleActionTarget", 0)
+                if not self:BuildNewEagleRoster(true) then
+                    -- 已按换端后的在场名单确认无人可打，首段按缺目标收尾，不无限等待。
+                    self:SetHongZhaSyncValue("_newEagleRosterReady", true)
+                end
+                if IsDebug then
+                    Debug(format("[8112Handover] eagle restart npc=%d source=%d targets=%d", self._uuid, self._newEagleODSource or 0, self._newEagleTargetCount or 0))
+                end
+            else
+                self:SetHongZhaSyncValue("_laoYingBarCastId", -1)
+            end
         end
+    elseif eventName == "FinishNewEagleSecondOD" then
+        local context = self:GetSequenceContext()
+        if context then
+            self:RestoreNewEagleSecondOD(context)
+            self:WriteCombatBlackboard(context, "NewEagleRestartPending", false, BLACKBOARD_KIND_BOOL)
+        end
+        self._newEagleHandoverPending = false
+        self:SetHongZhaSyncValue("_newEagleODSource", 0)
     elseif eventName == "NewEagleTarget1" or eventName == "NewEagleTarget2" or eventName == "NewEagleTarget3" then
         status = self:PrepareNewEagleLeg(tonumber(sub(eventName, -1)))
         if status ~= Running then
             local context = self:GetSequenceContext()
             -- 无有效目标是正常跳段；旧树缺少此键时保留原有失败收尾路径。
             if context and self:SetSequenceInt(context, NEW_EAGLE_SKIP_LEG_KEY, status == Failed and 1 or 0) then
+                -- 技能读本机制刚校验的名单，而不是镜像同步/清理可能变更的FightTarget。
+                self:SetSequenceInt(context, "NewEagleActionTarget", self._newEagleTargetUUID or 0)
+                if IsDebug and eventName == "NewEagleTarget1" then
+                    Debug(format("[8112Handover] eagle first target npc=%d target=%d skip=%s", self._uuid, self._newEagleTargetUUID or 0, tostring(status == Failed)))
+                end
                 status = Succeeded
             end
         end
@@ -3314,29 +4244,34 @@ function XChar8112:RequestWrestle2(targetUUID)
     self:ArmWrestle2RequestTimeout()
 end
 
----原生结束后的类型已切换；T位接手时保留锁，普通结束才按失败返回。
+---一次多人弹刀开始的非T原生流程结束，不等于正式角力已结算；仍继续本轮尝试链。
 ---@return nil
 function XChar8112:PollNonTParryEnd()
     if self._nonTParryActive and self._nonTParryFlowState == 3 and not self._wrestle2Active and self._wrestle2RequestDeadline <= self._proxy:GetFightTime() and self._proxy:Wrestle2GetFlowType() ~= 1 then
-        self:FinishNonTParry(false)
+        self:SetHongZhaSyncValue("_nonTParryFlowState", 0)
     end
 end
 
 ---攻击链实际起播后初始化；换端重播同一链时保留已成功的次数。
 ---@return nil
-function XChar8112:BeginNonTParry()
+function XChar8112:BeginNonTParry(isSecondTry)
     if self._nonTParryActive or self._wrestle2Active or self._proxy:IsNpcDead(self._uuid) then
         return
     end
     self:SetHongZhaSyncValue("_wrestle2RewardTime", 0)
-    self:SetHongZhaSyncValue("_nonTParrySuccessCount", 0)
+    -- 52遭受普通打断时先关旧UI和解锁；接54时仍保留本轮已确认的弹刀次数。
+    local accepted = isSecondTry and self._nonTParrySuccessCount or 0
+    self:SetHongZhaSyncValue("_nonTParrySuccessCount", accepted)
     self:SetHongZhaSyncValue("_nonTParryFlowState", 0)
     self:SetHongZhaSyncValue("_nonTParryMissile1UUID", 0)
     self:SetHongZhaSyncValue("_nonTParryMissile2UUID", 0)
     self:SetHongZhaSyncValue("_nonTParryMissile3UUID", 0)
     self:SetHongZhaSyncValue("_nonTParryActive", true)
-    -- 8112052到8112054共用本轮2个机制点；成功两次跳过剩余起手，同一链重播或进入54不重新填满。
+    -- 8112052到8112054共用本轮2个机制点；第二次成功时走Boss角力失败演出，同一链重播不重新填满。
     self._proxy:SetBossMechanismPoints(self._uuid, true, NON_T_PARRY_REQUIRED_COUNT)
+    if accepted > 0 then
+        self._proxy:EmptyBossMechanismPoints(self._uuid, accepted)
+    end
     self:EnsureNonTParryLocks()
 end
 
@@ -3347,6 +4282,18 @@ function XChar8112:ResetWrestle2TryProof()
     self._wrestle2TryCastId = -1
     self._wrestle2TryEndedNormally = false
     self._wrestle2TryInterrupted = false
+    self._wrestle2TryStartDeadline = 0
+end
+
+---前置进度和正式技能序号共用黑板负值；反应叶退出后仍能选到正确的下一段。
+function XChar8112:AdvanceWrestle2Try(context)
+    local key = SEQUENCE_KEYS[2]
+    local step = context.Blackboard:GetInt(key)
+    if self._wrestle2TryStateGuid == 811490020 and step == WRESTLE_TRY_52_STEP then
+        self:SetSequenceInt(context, key, WRESTLE_TRY_54_STEP)
+    elseif self._wrestle2TryStateGuid == 811490030 and step == WRESTLE_TRY_54_STEP then
+        self:SetSequenceInt(context, key, WRESTLE_TRY_FINISH_STEP)
+    end
 end
 
 ---@param contextId number
@@ -3355,6 +4302,11 @@ end
 function XChar8112:BeginWrestle2Try(contextId, stateGuid)
     self:ResetWrestle2TryProof()
     self._wrestle2TryStateGuid = stateGuid
+    self._wrestle2TryStartDeadline = self._proxy:GetFightTime() + MECHANISM_CAST_START_TIMEOUT
+    if self:GetSequenceContext() then
+        -- 在同叶的施放任务之前就保护OD和韧性；不能等AfterCast才上锁。
+        self:EnsureNonTParryLocks()
+    end
     self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
 end
 
@@ -3363,30 +4315,38 @@ end
 ---@return nil
 function XChar8112:PollWrestle2Try(contextId)
     local context = self:GetSequenceContext()
-    if not context or self._wrestle2Active or self._wrestle2ReturnPending then
+    if not context or self._wrestle2Active or self._wrestle2ReturnPending
+        or self._wrestle2RequestDeadline > self._proxy:GetFightTime()
+        or context.Blackboard:GetInt("NonTParryReactionAction") ~= 0 then
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
         return
     end
     local runtime = self:GetSequenceActionRuntime(context, self._wrestle2TryStateGuid, 1)
-    if not runtime or not runtime.CastStarted then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
-        return
+    local status = Running
+    local nativeStatus = runtime and runtime.CompletionStatus
+    if self._wrestle2TryInterrupted or runtime and (runtime.ActionInterrupted
+        or nativeStatus == CS.StatusSyncFight.EStateTreeRunStatus.Failed or nativeStatus == Failed) then
+        status = Failed
+    elseif self._wrestle2TryEndedNormally then
+        status = Succeeded
+    elseif runtime and runtime.CastStarted then
+        local npc = self._proxy.Level:GetActor(self._uuid)
+        local action = npc and npc.SkillActionComponent.CurrentSkillAction
+        local actionMatches = action and action.Id == runtime.TrackedActionId and action.CastId == runtime.TrackedCastId
+        if not actionMatches then
+            status = Failed
+        elseif action.AbortCache then
+            status = Failed
+        elseif action.IsDone then
+            status = Succeeded
+        end
+    elseif self._proxy:GetFightTime() >= self._wrestle2TryStartDeadline then
+        status = Failed
     end
-    if self._wrestle2TryCastId < 0 or runtime.TrackedCastId ~= self._wrestle2TryCastId or runtime.ActionInterrupted or self._wrestle2TryInterrupted then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Failed)
-        return
+    if status ~= Running then
+        self:AdvanceWrestle2Try(context)
     end
-    local npc = self._proxy.Level:GetActor(self._uuid)
-    local action = npc and npc.SkillActionComponent.CurrentSkillAction
-    local actionMatches = action and action.Id == runtime.TrackedActionId and action.CastId == self._wrestle2TryCastId
-    local completed = self._wrestle2TryEndedNormally or actionMatches and action.IsDone
-    if runtime.ActionEnded and completed then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
-    elseif not actionMatches and not self._wrestle2TryEndedNormally then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Failed)
-    else
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
-    end
+    self._proxy:SetStateTreeTaskContextOptimise(contextId, status)
 end
 
 ---54真实结束或角力结算返回后进入正式组；只释放本轮拥有的锁，不无条件移除其他机制Buff。
@@ -3397,7 +4357,11 @@ function XChar8112:FinishWrestle2TryChain(contextId)
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
         return
     end
+    local success = self._nonTParryActive and self._nonTParrySuccessCount >= NON_T_PARRY_REQUIRED_COUNT
     self:ClearNonTParry()
+    if success then
+        self:GrantWrestle2SuccessReward(true)
+    end
     self:FinishWrestle2()
     self:ResetWrestle2TryProof()
     self:SyncWrestle2StateTree()
@@ -3421,32 +4385,44 @@ function XChar8112:EnsureNonTParryLocks()
     end
 end
 
+---前置链外兜底清锁；留在原链或换端恢复叶时保留，真正角力仍移交原生流程清理。
+function XChar8112:RefreshWrestle2TryLocks()
+    if not self._nonTParryActive and (self._wrestle2OwnedLocks or 0) == 0 then
+        return
+    end
+    if self._wrestle2Active or self._wrestle2ReturnPending
+        or self._wrestle2RequestDeadline > self._proxy:GetFightTime() then
+        return
+    end
+    local context = self:GetSequenceContext()
+    if not context then
+        return
+    end
+    local path = context.ActivePath
+    local leaf = path.Count > 0 and context.Tree.States[path[path.Count - 1]].Id
+    if leaf == "811490020" or leaf == "811490030" or leaf == "811610002" or leaf == "811610021"
+        or leaf == "811999001" or leaf == "811999002" or leaf == "811999003" or leaf == "811610039" then
+        self:EnsureNonTParryLocks()
+        return
+    end
+    -- 普通受击/FC/破韧期间清掉旧尝试的保护，不制造“角力已结束，直接进正式组”。
+    self:ClearNonTParry()
+    self:FinishWrestle2()
+end
+
 ---清非T流程但不释放共用锁；锁由角力结算清理或移交给T位Start。
 ---@return nil
 function XChar8112:ClearNonTParry()
     local flowState = self._nonTParryFlowState or 0
+    local context = self:GetSequenceContext()
+    if context then
+        self:SetSequenceInt(context, "NonTParryReactionAction", 0)
+    end
     self:SetHongZhaSyncValue("_nonTParryActive", false)
     self:SetHongZhaSyncValue("_nonTParryFlowState", 0)
     if flowState == 2 and self._proxy:Wrestle2GetFlowType() == 2 then
         self._proxy:Wrestle2EndNonTParry()
     end
-end
-
----真正申请/进入非T角力后才走角力返回；无人弹刀时不伪造返回，52结束仍能继续54。
----@param success boolean
----@return nil
-function XChar8112:FinishNonTParry(success)
-    if not self._nonTParryActive then
-        return
-    end
-    local entered = success or self._nonTParryFlowState ~= 0
-    self:ClearNonTParry()
-    if success then
-        self:GrantWrestle2SuccessReward(true)
-    end
-    self:FinishWrestle2()
-    self:SetHongZhaSyncValue("_wrestle2ReturnPending", entered)
-    self:SyncWrestle2StateTree()
 end
 
 ---本地成功计数先同步，再同步服务器非T UI次数；首发等待Start后扣除已累计的次数。
@@ -3462,9 +4438,6 @@ function XChar8112:CountNonTParrySuccess(counterNpcUUID)
         self._proxy:Wrestle2EnterNonTParry(WRESTLE2_CONFIG_ID, self._uuid, counterNpcUUID)
     elseif self._nonTParryFlowState == 2 then
         self._proxy:Wrestle2AddNonTParryCount(-1)
-    end
-    if count >= NON_T_PARRY_REQUIRED_COUNT then
-        self:FinishNonTParry(true)
     end
 end
 
@@ -3567,18 +4540,159 @@ end
 
 ---@return nil
 function XChar8112:DisableWrestle2Camera()
+    self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+    self._wrestleCamDelayTarget = false
     local buffs = WRESTLE2_CAMERA_SETS[self._wrestleCamSet]
     local targetUUID = self._wrestleCamTarget
     self._wrestleCamSet = false
     self._wrestleCamTarget = false
     if buffs and self:Wrestle2ActorExists(targetUUID) then
         for _, buffId in ipairs(buffs) do
-            self._proxy:RemoveBuff(targetUUID, buffId)
+            if buffId and buffId > 0 then
+                self._proxy:RemoveBuff(targetUUID, buffId)
+            end
         end
     end
 end
 
----@param setKey string
+---换端不用依赖旧端的阶段缓存，按角力目标清除所有可能残留的镜头。
+---@param targetUUID number
+---@param onlyIfPresent boolean|nil 仅发现残留镜头Buff时清理。
+---@return nil
+function XChar8112:ClearInterruptedWrestle2Camera(targetUUID, onlyIfPresent)
+    -- 即使T位已离场也先作废延迟任务，防止清理后重新挂回镜头。
+    if self._wrestleCamDelayTarget == targetUUID then
+        self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+        self._wrestleCamDelayTarget = false
+    end
+    if not self:Wrestle2ActorExists(targetUUID) then
+        return
+    end
+    local proxy = self._proxy
+    local hasTarget, syncedTargetUUID = proxy:TryGetBBInt(Npc, proxy:GetSelfNpcId(), WRESTLE2_TARGET_SYNC_KEY)
+    local hasEffects = hasTarget and syncedTargetUUID == targetUUID or self._wrestleCamTarget == targetUUID or self._wrestleShakeTarget == targetUUID
+    local removed = false
+    for _, buffs in pairs(WRESTLE2_CAMERA_SETS) do
+        for _, buffKind in ipairs(buffs) do
+            if buffKind and buffKind > 0 and proxy:CheckBuffByKind(targetUUID, buffKind) then
+                hasEffects = true
+                proxy:RemoveBuff(targetUUID, buffKind)
+                removed = true
+            end
+        end
+    end
+    for _, buffKind in ipairs(WRESTLE2_ENTRY_CAMERA_BUFFS) do
+        if proxy:CheckBuffByKind(targetUUID, buffKind) then
+            hasEffects = true
+            proxy:RemoveBuff(targetUUID, buffKind)
+            removed = true
+        end
+    end
+    if onlyIfPresent and not removed then
+        return
+    end
+    if self._wrestleCamTarget == targetUUID then
+        self._wrestleCamSet = false
+        self._wrestleCamTarget = false
+    end
+    if self._wrestleShakeTarget == targetUUID then
+        self._wrestleShakeLooping = false
+        self._wrestleShakeTarget = false
+        self._wrestleShakeMagic = false
+    end
+    -- 异常清理用同Kind的零强度零时长震屏，不播放正常收尾反馈。
+    if hasEffects and XMain.IsClient and targetUUID == proxy:GetLocalPlayerNpcId() then
+        local camera = CS.StatusSyncFight.XFightRLManager.Camera
+        if camera ~= nil then
+            camera:Shake(1, 0, 0, 15, 0, 0, 0, 0, 0, 0)
+        end
+    end
+end
+
+---镜像端重连同样补查，但只处理本地玩家身上的角力残留。
+function XChar8112:ScheduleLocalWrestle2Cleanup()
+    self._proxy:AddTimerTask(WRESTLE2_NATIVE_EXIT_GRACE_TIME, function()
+        self:ClearLocalWrestle2Residue()
+    end)
+end
+
+---只释放角力隐藏的本地操作面板和输入；不触发角力结算或追击QTE。
+function XChar8112:RestoreLocalWrestle2Hud(targetUUID, controllerAbort)
+    local proxy = self._proxy
+    if not XMain.IsClient or targetUUID ~= proxy:GetLocalPlayerNpcId() or not self:Wrestle2ActorExists(targetUUID) then
+        return
+    end
+    if not controllerAbort then
+        local found, hidden = proxy:TryGetBBBoolean(Npc, targetUUID, WRESTLE2_PLAYER_UI_SYNC_KEY)
+        if not found or not hidden then
+            return
+        end
+    end
+    for _, uiType in ipairs(WRESTLE2_HIDDEN_UI_TYPES) do
+        proxy:SetLevelUiState(uiType, targetUUID, 1)
+    end
+    for _, key in ipairs(WRESTLE2_HIDDEN_CONTROL_KEYS) do
+        proxy:SetLevelButtonOpEnabled(key, targetUUID, true)
+        proxy:SetLevelOperationUiState(EFightUiType.CommonControl, key, targetUUID, 1)
+    end
+    proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Jump, targetUUID, true)
+    proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Move, targetUUID, true)
+    proxy:SetLevelOperationUiState(EFightUiType.CommonJoystick, ENpcOperationKey.Move, targetUUID, 1)
+    proxy:SetBBBoolean(Npc, targetUUID, WRESTLE2_PLAYER_UI_SYNC_KEY, false)
+end
+
+function XChar8112:ClearLocalWrestle2Residue()
+    local proxy = self._proxy
+    local targetUUID = proxy:GetLocalPlayerNpcId()
+    if proxy:Wrestle2GetFlowType() == WRESTLE2_NATIVE_T_FLOW
+        or not self:Wrestle2ActorExists(proxy:GetSelfNpcId()) or not self:Wrestle2ActorExists(targetUUID) then
+        return
+    end
+    self:RestoreLocalWrestle2Hud(targetUUID, false)
+    -- 角力标记仅持续1秒，掉线归来可能已经消失，但两种保护Buff是永久的。
+    local hasProtection = proxy:CheckBuffByKind(targetUUID, 8006115) or proxy:CheckBuffByKind(targetUUID, 8005980)
+    self:ClearInterruptedWrestle2Camera(targetUUID, not hasProtection)
+    if hasProtection then
+        proxy:RemoveBuff(targetUUID, 8006115)
+        proxy:RemoveBuff(targetUUID, 8005980)
+    end
+    proxy:RemoveBuff(targetUUID, 80560084)
+end
+
+function XChar8112:ClearInterruptedWrestle2Effects(targetUUID)
+    self:ClearInterruptedWrestle2Camera(targetUUID)
+    if self:Wrestle2ActorExists(targetUUID) then
+        self._proxy:RemoveBuff(targetUUID, 80560084)
+    end
+    self._proxy:RemoveBuff(self._uuid, 81120047)
+    self._proxy:RemoveBuff(self._uuid, 81120048)
+end
+
+---只有已经进入的T位角力才参与检查，不打断Try技能或非T连续弹刀。
+function XChar8112:PollWrestle2NativeExit()
+    if self._proxy:Wrestle2GetFlowType() == WRESTLE2_NATIVE_T_FLOW then
+        self._wrestle2NativeExitDeadline = 0
+        if self._wrestle2RestorePending then
+            self._wrestle2RestorePending = false
+            self:ApplyWrestle2Locks()
+            self:EnsureWrestle2TargetBuffs(true)
+            self:UpdateWrestle2CameraStage(self._wrestle2Stage, self._wrestle2TargetUUID, true)
+        end
+        return
+    end
+    local now = self._proxy:GetFightTime()
+    if self._wrestle2NativeExitDeadline == 0 then
+        self._wrestle2NativeExitDeadline = now + WRESTLE2_NATIVE_EXIT_GRACE_TIME
+    elseif now >= self._wrestle2NativeExitDeadline then
+        self:RestoreLocalWrestle2Hud(self._wrestle2TargetUUID, false)
+        self:ClearInterruptedWrestle2Effects(self._wrestle2TargetUUID)
+        self:SetHongZhaSyncValue("_wrestle2RewardTime", -1)
+        self:FinishWrestle2()
+        self:SetHongZhaSyncValue("_wrestle2ReturnPending", true)
+    end
+end
+
+---@param setKey string|nil
 ---@param targetUUID number
 ---@return nil
 function XChar8112:SwitchWrestle2CameraSet(setKey, targetUUID)
@@ -3592,7 +4706,7 @@ function XChar8112:SwitchWrestle2CameraSet(setKey, targetUUID)
     end
     -- 换端只补丢失的镜头Buff，不刷新已经存在的同组Buff。
     for _, buffId in ipairs(buffs) do
-        if not self._proxy:CheckBuffByKind(targetUUID, buffId) then
+        if buffId and buffId > 0 and not self._proxy:CheckBuffByKind(targetUUID, buffId) then
             self._proxy:ApplyMagic(self._uuid, targetUUID, buffId, 1, 0, 0)
         end
     end
@@ -3601,10 +4715,10 @@ function XChar8112:SwitchWrestle2CameraSet(setKey, targetUUID)
 end
 
 ---@param targetUUID number
----@param magicId number
+---@param magicId number|false
 ---@return boolean
 function XChar8112:PlayWrestle2Shake(targetUUID, magicId)
-    if not self:Wrestle2ActorExists(targetUUID) then
+    if not magicId or magicId <= 0 or not self:Wrestle2ActorExists(targetUUID) then
         return false
     end
     self._proxy:ApplyMagic(self._uuid, targetUUID, magicId, 1, 0, 0)
@@ -3619,7 +4733,38 @@ function XChar8112:StopWrestle2Shake()
     local targetUUID = self._wrestleShakeTarget
     self._wrestleShakeLooping = false
     self._wrestleShakeTarget = false
+    self._wrestleShakeMagic = false
     self:PlayWrestle2Shake(targetUUID, WRESTLE2_SHAKE_STOP_MAGIC)
+end
+
+---首次僵持延迟切镜头；同目标等待中不重新计时，阶段切换或清理使旧回调失效。
+---@param targetUUID number
+---@return nil
+function XChar8112:DelaySwitchWrestle2ClashCamera(targetUUID)
+    if not self:Wrestle2ActorExists(targetUUID) then
+        self:DisableWrestle2Camera()
+        return
+    end
+    if self._wrestleCamDelayTarget == targetUUID then
+        return
+    end
+    if self._wrestleCamTarget ~= targetUUID then
+        self:DisableWrestle2Camera()
+    end
+    self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+    self._wrestleCamDelayTarget = targetUUID
+    local token = self._wrestleCamDelayToken
+    -- 每次调度独立捕获token和T位，复用闭包会覆盖旧任务尚未结束的上下文。
+    local timerId = self._proxy:AddTimerTask(WRESTLE2_CAMERA_CLASH_DELAY, function()
+        if self._wrestleCamDelayToken ~= token or self._wrestleCamDelayTarget ~= targetUUID or not self._wrestle2Active or self._wrestle2TargetUUID ~= targetUUID then
+            return
+        end
+        self:SwitchWrestle2CameraSet("Clash", targetUUID)
+    end)
+    if timerId <= 0 then
+        -- 当前运行端不支持Timer时立即对齐，避免一直停留在冲刺镜头。
+        self:SwitchWrestle2CameraSet("Clash", targetUUID)
+    end
 end
 
 ---快照恢复只对齐镜头和持续震屏，不重放接触、冲刺瞬间震屏。
@@ -3632,7 +4777,16 @@ function XChar8112:UpdateWrestle2CameraStage(stage, tRoleUUID, isResume)
     if not targetUUID or targetUUID == 0 then
         targetUUID = self._wrestle2TargetUUID
     end
-    self:SwitchWrestle2CameraSet(WrestleCameraSetFromStage(stage), targetUUID)
+    local setKey = WrestleCameraSetFromStage(stage)
+    local sameTarget = self._wrestleCamTarget == targetUUID
+    if setKey == "Clash" and not isResume and not (sameTarget and (self._wrestleCamSet == "Punish" or self._wrestleCamSet == "Clash")) then
+        self:DelaySwitchWrestle2ClashCamera(targetUUID)
+    else
+        -- 惩罚返回僵持立即切换；快照恢复也不重新等待1秒。
+        self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+        self._wrestleCamDelayTarget = false
+        self:SwitchWrestle2CameraSet(setKey, targetUUID)
+    end
     if not isResume then
         if stage == EnterPerform then
             self:PlayWrestle2Shake(targetUUID, WRESTLE2_SHAKE_ENTER_MAGIC)
@@ -3640,13 +4794,21 @@ function XChar8112:UpdateWrestle2CameraStage(stage, tRoleUUID, isResume)
             self:PlayWrestle2Shake(targetUUID, WRESTLE2_SHAKE_DASH_MAGIC)
         end
     end
-    if stage == Clash or stage == Punish then
+    -- 持续震屏按阶段即时切换，不跟随首次僵持镜头延迟；同Kind的新长震直接替换旧长震。
+    local loopMagic = 0
+    if stage == Clash then
+        loopMagic = WRESTLE2_SHAKE_LOOP_MAGIC
+    elseif stage == Punish and WRESTLE2_SHAKE_PUNISH_MAGIC then
+        loopMagic = WRESTLE2_SHAKE_PUNISH_MAGIC
+    end
+    if loopMagic > 0 then
         if self._wrestleShakeLooping and self._wrestleShakeTarget ~= targetUUID then
             self:StopWrestle2Shake()
         end
-        if not self._wrestleShakeLooping and self:PlayWrestle2Shake(targetUUID, WRESTLE2_SHAKE_LOOP_MAGIC) then
+        if (not self._wrestleShakeLooping or self._wrestleShakeMagic ~= loopMagic) and self:PlayWrestle2Shake(targetUUID, loopMagic) then
             self._wrestleShakeLooping = true
             self._wrestleShakeTarget = targetUUID
+            self._wrestleShakeMagic = loopMagic
         end
     else
         self:StopWrestle2Shake()
@@ -3656,6 +4818,8 @@ end
 ---正常End、异常Abort、死亡及卸载共用；不重置技能序号，也不恢复/启动AI。
 ---@return nil
 function XChar8112:FinishWrestle2()
+    self._wrestle2RestorePending = false
+    self._wrestle2NativeExitDeadline = 0
     -- 正常结束、失败、Break打断、死亡和卸载均关闭机制点；旧镜像清理不能影响新主控。
     local npc = self._proxy.Level:GetActor(self._uuid)
     if npc and npc.IsLocalControl then
@@ -3702,6 +4866,11 @@ function XChar8112:FinishWrestle2()
     self:SetHongZhaSyncValue("_wrestle2ReturnPending", false)
 end
 
+function XChar8112:GetOverDriveStateValue()
+    local state = self._proxy:GetNpcOverDriveState(self._uuid)
+    return type(state) == "number" and state or ToInt32(state)
+end
+
 ---Break起手/持续期间独占；反馈阶段2表示恢复动作已开始，允许普通破韧。
 ---@return boolean
 function XChar8112:IsOdBreakExclusive()
@@ -3709,7 +4878,7 @@ function XChar8112:IsOdBreakExclusive()
     if context and context.Blackboard:GetInt(OD_BREAK_EFFECTS_KEY) == 2 then
         return false
     end
-    if self._proxy:GetNpcOverDriveState(self._uuid) == Break then
+    if self:GetOverDriveStateValue() == Break then
         return true
     end
     return context and context.Blackboard:GetInt(OD_BREAK_EFFECTS_KEY) ~= 0 or false
@@ -3726,11 +4895,12 @@ function XChar8112:RefreshCombatPhaseBuffs()
     if now < self._combatPhaseBuffNextPollTime then
         return
     end
-    self._combatPhaseBuffNextPollTime = now + COMBAT_PHASE_BUFF_POLL_INTERVAL
+    local combatPhaseBuffPollInterval = 0.25
+    self._combatPhaseBuffNextPollTime = now + combatPhaseBuffPollInterval
     if self._proxy:CheckBuffByKind(self._uuid, 8005556) then
         self._proxy:ApplyMagic(self._uuid, self._uuid, 8005557, 1, 0, 0) -- 清除旧逻辑遗留的Break易伤。
     end
-    local odState = self._proxy:GetNpcOverDriveState(self._uuid)
+    local odState = self:GetOverDriveStateValue()
     local effects = context.Blackboard:GetInt(OD_BREAK_EFFECTS_KEY)
     local breakHolding = (odState == Break or effects == 1) and effects ~= 2 and not self._proxy:CheckNpcCurrentAction(self._uuid, 8112044)
     if breakHolding then
@@ -3844,6 +5014,7 @@ function XChar8112:YieldFcAnimationToBreak(npc)
         return
     end
     -- 只让出这一次由FC独占的动作层，不改Buff或Flag计数。死亡、投技和其他来源的禁止施法仍优先。
+    -- 原生瘫痪只允许从ExitParalysis切技能；同一次施放紧接着覆盖为Break动画。
     npc.ParalysisComponent:ChangeParalysisState(CS.StatusSyncFight.EParalysisState.ExitParalysis)
     fsm.ActionFSM:Switch(CS.StatusSyncFight.ENpcAction.Skill)
 end
@@ -3902,6 +5073,69 @@ function XChar8112:IsFcParalysisPending()
     return npc ~= nil and (npc:CheckFlag(Paralysis) or npc.FSMComponent:IsNpcParalyzed())
 end
 
+---仅替换8112的本地FC表现；仍由原生瘫痪组件推进起手、循环和退出，不释放Break/破韧技能。
+function XChar8112:PlayFcParalysisAnimation(npc)
+    if not XMain.IsClient or not npc.FSMComponent:IsNpcParalyzed() then
+        return
+    end
+    local paralysis = npc.ParalysisComponent
+    local animator = npc.AnimatorComponent
+    local animation
+    -- 巴拉德控制器的循环状态实际拼作Lopping；默认起手在实战包里无法播放。
+    if paralysis:IsCurrentState(EParalysisState.EnterParalysis) then
+        animation = "Attack40"
+    elseif paralysis:IsCurrentState(EParalysisState.EnterParalysisLooping) then
+        animation = animator:HasState("EnterParalysisLopping") and "EnterParalysisLopping" or "Attack41"
+    end
+    if animation and animator.CurAnimation ~= animation and animator:HasState(animation) then
+        animator:PlayAnimationInFixedTime(animation, 0)
+    end
+end
+
+---独立FC叶持续确认技能已退出且原生动作状态确实进入瘫痪。
+---若同帧在施放占用中不能立即Abort，下一次Tick继续；不重新施加Buff。
+function XChar8112:EnsureFcParalysisPlayback()
+    if self._deathBehaviorStopped or self._normalBrokenStateTreeActive or self:IsOdBreakExclusive()
+        or not self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) then
+        return
+    end
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    if not npc or not npc.IsLocalControl or npc.IsDead or npc.IsInThrow or not npc:CheckFlag(Paralysis) then
+        return
+    end
+    if self._proxy:CheckNpcAction(self._uuid, ENpcAction.Perform)
+        or self._proxy:CheckNpcAction(self._uuid, ENpcAction.Caught)
+        or self._proxy:CheckNpcAction(self._uuid, ENpcAction.Revive) then
+        return
+    end
+    local fsm = npc.FSMComponent
+    local wasParalyzed = fsm:IsNpcParalyzed()
+    local skills = npc.SkillActionComponent
+    local hadAction = skills.CurrentSkillAction ~= nil
+    if hadAction then
+        if self._proxy:CheckNpcAction(self._uuid, ENpcAction.Skill) then
+            self._proxy:AbortAction(self._uuid, true)
+        else
+            -- 原生AbortSkill在已切瘫痪/受击状态时不会清理仍挂着的技能。
+            skills:Abort(true, false)
+        end
+        if skills.CurrentSkillAction then
+            return
+        end
+    end
+    local restartEnter = self._fcRestartEnterPending or (hadAction and wasParalyzed)
+    self._fcRestartEnterPending = false
+    if restartEnter then
+        npc:ChangeParalysisState(CS.StatusSyncFight.EParalysisState.None)
+    end
+    if not fsm:IsNpcParalyzed() then
+        fsm:DoParalyzed()
+    elseif restartEnter then
+        npc.ParalysisComponent:OnParalyzedEnter()
+    end
+    self:PlayFcParalysisAnimation(npc)
+end
+
 ---FC仅接管动作，不重复施加瘫痪；中断旧弹刀/轰炸表现并保留真实角力结果等待。
 ---@param contextId number
 ---@param restartEnter boolean|nil 破韧结束回到FC时重播起始动画，不重加Buff或增加瘫痪Flag计数。
@@ -3920,27 +5154,7 @@ function XChar8112:BeginFcParalysisWait(contextId, restartEnter)
     self:EndODHongZha()
     self:EndDefenseMissiles()
     self._proxy:HideMechanismBar(DEFENSE_MECHANISM_BAR_ID)
-    local npc = self._proxy.Level:GetActor(self._uuid)
-    local hasAction = self._proxy:TryGetCurrentAction(self._uuid)
-    if hasAction and npc and not npc.IsInThrow and not self._proxy:IsNpcDead(self._uuid) then
-        if npc.FSMComponent:IsNpcParalyzed() then
-            npc.SkillActionComponent:Abort(true, false)
-        else
-            self._proxy:AbortAction(self._uuid, true)
-        end
-        if npc.FSMComponent:IsNpcParalyzed() then
-            npc.ParalysisComponent:OnParalyzedEnter()
-        end
-    end
-    if restartEnter and self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) and npc and not npc.IsInThrow and not self._proxy:IsNpcDead(self._uuid) then
-        -- 不调用Enter(reenter=true)，避免增加一次无法配对移除的瘫痪Flag；只重置同步动画子状态。
-        npc:ChangeParalysisState(CS.StatusSyncFight.EParalysisState.None)
-        if npc.FSMComponent:IsNpcParalyzed() then
-            npc.ParalysisComponent:OnParalyzedEnter()
-        else
-            npc.FSMComponent:DoParalyzed()
-        end
-    end
+    self._fcRestartEnterPending = restartEnter == true
     self:PollFcParalysisWait(contextId)
 end
 
@@ -3957,17 +5171,20 @@ function XChar8112:PollFcParalysisWait(contextId)
     -- 已接管的Break（包括恢复段）不能被当成新的起手。
     local blackboard = context.Blackboard
     local effects = blackboard:GetInt(OD_BREAK_EFFECTS_KEY)
-    if effects ~= 2 and not blackboard:GetBool("OD后Break等待中") and (effects == 1 or self._proxy:GetNpcOverDriveState(self._uuid) == Break) then
+    if effects ~= 2 and not blackboard:GetBool("OD后Break等待中") and (effects == 1 or self:GetOverDriveStateValue() == Break) then
+        self._fcRestartEnterPending = false
         if effects == 0 then
             self:ApplyOdBreakFeedback()
         end
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
         return
     end
+    self:EnsureFcParalysisPlayback()
     if self:IsFcParalysisPending() then
         self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
         return
     end
+    self._fcRestartEnterPending = false
     self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 0)
     self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
     self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
@@ -3978,9 +5195,10 @@ end
 ---@return nil
 function XChar8112:ApplyBreakStartEffects(contextId)
     self:ApplyOdBreakFeedback()
+    self._fcRestartEnterPending = false
     local context = self:GetSequenceContext()
     if context then
-        -- Break完整动作链优先于FC等待；瘫痪Buff保留，结束后再恢复瘫痪动作。
+        -- Break动作链接管FC等待；保留瘫痪Buff，但不再切回原生瘫痪动画。
         self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 0)
         self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
     end
@@ -4001,57 +5219,15 @@ function XChar8112:ApplyBreakStartEffects(contextId)
     end
 end
 
----Break全部结束后设置FC恢复门闩，防止Root先选普通FC入口而漏掉瘫痪起手重播。
+---循环叶唯一的恢复入口：FC和原生Break都结束才播放8112044。
 ---@param contextId number
----@return nil
-function XChar8112:PrepareFcAfterBreak(contextId)
-    local context = self:GetSequenceContext()
-    if not context then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Failed)
-        return
-    end
-    local active = self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) and 1 or 0
-    self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, active)
-    self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, active)
-    self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
-end
-
----Break结束后仍有FC瘫痪才重播瘫痪起始；不重新施加Buff或增加瘫痪Flag计数。
----@param contextId number
----@return nil
-function XChar8112:BeginBreakFcHold(contextId)
+function XChar8112:PollBreakRecovery(contextId)
     local context = self:GetSequenceContext()
     if context then
-        self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 1)
-        self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 1)
+        local ready = self:GetOverDriveStateValue() == Accumulate and not self:IsFcParalysisPending()
+        self:WriteCombatBlackboard(context, "BreakRecoveryReady", ready, BLACKBOARD_KIND_BOOL)
     end
-    self:BeginFcParalysisWait(contextId, true)
-end
-
----Break已结算；只等待剩余FC瘫痪及演出时停结束，再恢复常态战斗。
----@param contextId number
----@return nil
-function XChar8112:PollBreakFcHold(contextId)
-    local context = self:GetSequenceContext()
-    if not context or self:IsFcParalysisPending() then
-        self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
-        return
-    end
-    -- 两个等待标记必须在报告完成前清掉，不能依赖选中收尾节点之后的ExitTask。
-    self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 0)
-    self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
-    self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
-end
-
----退出重叠保持只释放同步门闩；死亡优先，不恢复战斗行为。
----@param contextId number
----@return nil
-function XChar8112:ExitBreakFcHold(contextId)
-    local context = self:GetSequenceContext()
-    if context then
-        self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
-    end
-    self._proxy:SetStateTreeTaskContextOptimise(contextId, Succeeded)
+    self._proxy:SetStateTreeTaskContextOptimise(contextId, Running)
 end
 
 ---同步接管门闩；只在角力/返回期间重试，兼容Start先于状态树启动及换端重建。
@@ -4199,7 +5375,7 @@ function XChar8112:TickODHongZha()
     end
     -- 启停以状态树OD技能组为准，不用组件瞬时OD枚举重复判定并永久清零。
     -- 机制/Break切换帧只暂停；真正离开OD组时由ExitTask调用EndODHongZha清理。
-    if self._wrestle2Active or self._wrestle2ReturnPending or self._laoYingStateTreeActive or self._defenseStateTreeActive or self._normalBrokenStateTreeActive or self._proxy:GetNpcOverDriveState(self._uuid) == Break then
+    if self._wrestle2Active or self._wrestle2ReturnPending or self._laoYingStateTreeActive or self._defenseStateTreeActive or self._normalBrokenStateTreeActive or self:GetOverDriveStateValue() == Break then
         return
     end
     local now = self._proxy:GetFightTime()
@@ -4226,7 +5402,9 @@ function XChar8112:TickODHongZha()
     -- 每次从当前存活名单无放回抽取；不足两人就按实际存活人数。
     local count = min(targetCount, #positionsX, STATE_TREE_HONG_ZHA_LINE_CAPACITY)
     if count == 0 then
-        self:SetHongZhaSyncValue("_odHongZhaNextTime", now + OD_HONG_ZHA_RETRY_INTERVAL)
+        -- 玩家列表或位置尚未就绪时短间隔重试，不再空等10秒。
+        local retryInterval = 0.5
+        self:SetHongZhaSyncValue("_odHongZhaNextTime", now + retryInterval)
         return
     end
     self:SetHongZhaSyncValue("_odHongZhaNextTime", now + OD_HONG_ZHA_INTERVAL)
@@ -4290,6 +5468,9 @@ function XChar8112:BeginDefenseMissiles()
         return
     end
 
+    for _, varName in ipairs(DEFENSE_LAUNCHED_MISSILE_KEYS) do
+        self:SetDefenseMissileSyncValue(varName, 0)
+    end
     local players = self:GetAliveRandomTargetPlayers()
     local playerCount = min(DEFENSE_MISSILE_MAX_TARGET_COUNT, #players)
     if playerCount == 2 then
@@ -4371,25 +5552,38 @@ function XChar8112:TickDefenseMissiles()
         self:SetDefenseMissileSyncValue("_defenseMissileNextTime", now + DEFENSE_MISSILE_INTERVAL)
         return
     end
-    local launched = self._proxy:LaunchMissile(self._uuid, targetUUID, DEFENSE_MISSILE_ID, DEFENSE_MISSILE_ID, 1)
+    local launched, missileUUID = self._proxy:LaunchMissile(self._uuid, targetUUID, DEFENSE_MISSILE_ID, DEFENSE_MISSILE_ID, 1)
     if launched then
+        self:SetDefenseMissileSyncValue(DEFENSE_LAUNCHED_MISSILE_KEYS[index], missileUUID)
         self:SetDefenseMissileSyncValue("_defenseMissileNextIndex", index + 1)
         -- 从本次实际发射计时，不因卡帧或换端在一帧补射多名玩家。
         self:SetDefenseMissileSyncValue("_defenseMissileNextTime", now + DEFENSE_MISSILE_INTERVAL)
     else
         -- 发射失败不消耗轮次；短间隔重试时仍先复查目标存活状态。
-        self:SetDefenseMissileSyncValue("_defenseMissileNextTime", now + DEFENSE_MISSILE_RETRY_INTERVAL)
+        local retryInterval = 0.5
+        self:SetDefenseMissileSyncValue("_defenseMissileNextTime", now + retryInterval)
     end
 end
 
+---停止点名和X型阵；只有防御破韧才清掉本轮已发射的81120001。
+---@param destroyLaunched boolean|nil
 ---@return nil
-function XChar8112:EndDefenseMissiles()
+function XChar8112:EndDefenseMissiles(destroyLaunched)
     self:SetDefenseMissileSyncValue("_defenseMissileActive", false)
     self:SetDefenseMissileSyncValue("_defenseMissileTargetCount", 0)
     self:SetDefenseMissileSyncValue("_defenseMissileNextIndex", 1)
     self:SetDefenseMissileSyncValue("_defenseMissileNextTime", 0)
     self:SetDefenseMissileSyncValue("_defenseHongZhaNextIndex", 0)
     self:SetDefenseMissileSyncValue("_defenseHongZhaNextTime", 0)
+    if destroyLaunched then
+        for _, varName in ipairs(DEFENSE_LAUNCHED_MISSILE_KEYS) do
+            local missileUUID = self[varName] or 0
+            if missileUUID > 0 then
+                self:SetDefenseMissileSyncValue(varName, 0)
+                self._proxy:DestroyMissileByUUID(missileUUID)
+            end
+        end
+    end
 end
 
 ---进入防御时固定BOSS前方7米为中心；之后BOSS转身或移动都不改变本轮阵形。
@@ -4496,7 +5690,9 @@ function XChar8112:TryAddInitialThreatToPlayer(playerUUID)
         return true
     end
 
-    local threat = self._initialThreatTargets[playerUUID] == true and 1 or self._proxy:Random(INITIAL_THREAT_MIN, INITIAL_THREAT_MAX)
+    local initialThreatMin = 10
+    local initialThreatMax = 15
+    local threat = self._initialThreatTargets[playerUUID] == true and 1 or self._proxy:Random(initialThreatMin, initialThreatMax)
     self._proxy:AddThreat(self._uuid, playerUUID, 0, threat)
 
     if self._proxy:CheckNpcInThreatList(self._uuid, playerUUID) then
@@ -4646,7 +5842,48 @@ function XChar8112:FinishSkill36Target()
     self:SetHongZhaSyncValue("_skill36PreviousTarget", 0)
 end
 
----8112036/8112047共用原1.12秒移动帧，读取各自动作的81123605记录，不重新取玩家当前坐标。
+---Buff收到时立即发布；暂停或换端尚无上下文时，由Root任务在恢复后补写。
+---@return nil
+function XChar8112:PublishReturnToCenter()
+    if self._leavingControl then
+        return
+    end
+    local context = self:GetSequenceContext()
+    if context and self:WriteCombatBlackboard(context, "回到场中", self._returnToCenterPending, BLACKBOARD_KIND_BOOL) then
+        self._returnToCenterNeedsPublish = false
+    end
+end
+
+---真正起播时消费开关并移除触发标记，下一次进入边界仍能触发NpcAddBuff。
+---@return nil
+function XChar8112:ConsumeReturnToCenter()
+    if not self._returnToCenterPending then
+        return
+    end
+    self:SetHongZhaSyncValue("_returnToCenterPending", false)
+    self._returnToCenterNeedsPublish = true
+    self:PublishReturnToCenter()
+    self._proxy:RemoveBuffByKindAndCount(self._uuid, 81120051, 0)
+end
+
+---起手留存本次动作的实体目标落点；原生记录缺失时不重新索敌或追踪玩家。
+---@param skillActionId number
+---@return nil
+function XChar8112:CaptureRecordedTargetStartPosition(skillActionId)
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    local action = npc and npc.SkillActionComponent and npc.SkillActionComponent.CurrentSkillAction
+    if not npc or not npc.IsLocalControl or not action or action.Id ~= skillActionId or action.AbortCache then
+        return
+    end
+    local target = action.UnifiedTarget
+    if target and target.TargetType ~= CS.StatusSyncFight.EUnifiedTargetType.Position and target.IsValid then
+        self._recordedTargetStartAction = action
+        self._recordedTargetStartCastId = action.CastId
+        self._recordedTargetStartPosition = target.Position
+    end
+end
+
+---8112036/8112047共用原1.12秒移动帧：定点取施放坐标，实体优先取81123605记录。
 ---@param skillActionId number
 ---@return nil
 function XChar8112:BeginRecordedTargetMove(skillActionId)
@@ -4658,9 +5895,28 @@ function XChar8112:BeginRecordedTargetMove(skillActionId)
     if self._recordedTargetMoveAction == action and self._recordedTargetMoveCastId == action.CastId then
         return
     end
+    local target = action.UnifiedTarget
+    local isPositionTarget = target ~= nil and target.TargetType == CS.StatusSyncFight.EUnifiedTargetType.Position
+    local found, landingPosition
+    if isPositionTarget then
+        -- 引擎不为定点施放写入RecordTargetPos。
+        landingPosition = target.Position
+    else
+        found, landingPosition = action:TryGetRecoverTargetPos(RECORDED_TARGET_MOVE_RECORD_ID)
+        if not found then
+            landingPosition = self._recordedTargetStartAction == action and self._recordedTargetStartCastId == action.CastId
+                and self._recordedTargetStartPosition or false
+        end
+    end
     self:StopRecordedTargetMove()
+    if not landingPosition then
+        Warning(format("[8112RecordedTargetMove] 缺少落点，跳过本次移动。action=%d cast=%d", skillActionId, action.CastId))
+        return
+    end
     self._recordedTargetMoveAction = action
     self._recordedTargetMoveCastId = action.CastId
+    self._recordedTargetMovePosition = landingPosition
+    self._recordedTargetMoveSnapToPosition = isPositionTarget and skillActionId == SKILL36_ACTION_ID and self._returnToCenterActive
     self._recordedTargetMoveRemaining = RECORDED_TARGET_MOVE_DURATION
     if not self._recordedTargetMoveCallback then
         -- 回调只创建一次并由当前NPC持有，使用动作原生缩放后的delta以跟随时停和变速。
@@ -4671,7 +5927,7 @@ function XChar8112:BeginRecordedTargetMove(skillActionId)
     action:AddSkillFunc(self._recordedTargetMoveCallback)
 end
 
----和原Move一样在记录位置刷新后执行；仅将本帧正向位移限制到剩余XZ距离。
+---每帧将正向位移限制到剩余XZ距离，不再变更已选定的落点。
 ---@param deltaTime number
 ---@return nil
 function XChar8112:TickRecordedTargetMove(deltaTime)
@@ -4684,15 +5940,16 @@ function XChar8112:TickRecordedTargetMove(deltaTime)
     if deltaTime <= 0 then
         return
     end
-    local found, recordedPosition = action:TryGetRecoverTargetPos(RECORDED_TARGET_MOVE_RECORD_ID)
-    if not found then
-        Error("[8112RecordedTargetMove] 未找到记录落点81123605，停止本次移动。")
-        self:StopRecordedTargetMove()
-        return
-    end
+    local recordedPosition = self._recordedTargetMovePosition
     local npcPosition = action.Npc.Position
     local offsetX = recordedPosition.x - npcPosition.x
     local offsetZ = recordedPosition.z - npcPosition.z
+    if self._recordedTargetMoveSnapToPosition and deltaTime >= self._recordedTargetMoveRemaining then
+        -- 移动有碰撞；最后一帧校准高度和坐标，确保卡在边界时也能回到指定点。
+        self._proxy:SetNpcPositionOptimise(self._uuid, recordedPosition.x, recordedPosition.y, recordedPosition.z, false)
+        self:StopRecordedTargetMove()
+        return
+    end
     local distance = sqrt(offsetX * offsetX + offsetZ * offsetZ)
     if distance > 0.000001 then
         local moveDistance = min(RECORDED_TARGET_MOVE_SPEED * deltaTime, distance)
@@ -4708,8 +5965,13 @@ function XChar8112:StopRecordedTargetMove()
     if action and action.CastId == self._recordedTargetMoveCastId and self._recordedTargetMoveCallback then
         action:RemoveSkillFunc(self._recordedTargetMoveCallback)
     end
+    self._recordedTargetStartAction = false
+    self._recordedTargetStartCastId = -1
+    self._recordedTargetStartPosition = false
     self._recordedTargetMoveAction = false
     self._recordedTargetMoveCastId = -1
+    self._recordedTargetMovePosition = false
+    self._recordedTargetMoveSnapToPosition = false
     self._recordedTargetMoveRemaining = 0
     self._recordedTargetMoveCallback = self._recordedTargetMoveCallback or false
 end
@@ -4912,6 +6174,9 @@ function XChar8112:StopDeathBehaviors()
         return
     end
     self._deathBehaviorStopped = true
+    self._birthArmorCheckPending = false
+    self._newEagleHandoverPending = false
+    self:SetHongZhaSyncValue("_newEagleODSource", 0)
     self:StopRecordedTargetMove()
     self:ReleaseDefensePenaltyLocks()
     self:RefreshMechanismParalysisImmunity()
@@ -4987,23 +6252,20 @@ function XChar8112:ReleaseDefensePenaltyLocks()
     end
 end
 
----读取当前主控树路径而非旧动作：换端等待/重试保留，离开惩罚后立即兜底解锁。
+---只在8112015实际播放期间续锁；等目标、换端清理和意外中断都不能持锁。
 ---@return nil
 function XChar8112:RefreshDefensePenaltyLocks()
     local context = self:GetSequenceContext()
     if not context then
         return
     end
-    for i = context.ActivePath.Count - 1, 0, -1 do
-        local stateId = context.Tree.States[context.ActivePath[i]].Id
-        if stateId == "811285015" or stateId == "811285014" or stateId == "811600751" then
-            if stateId ~= "811285015" or self._proxy:CheckNpcCurrentAction(self._uuid, 8112015) then
-                self:EnsureDefensePenaltyLocks()
-            end
-            return
-        end
+    local watch = self._defenseActionWatch
+    if watch and watch.ActionId == 8112015 and not watch.ExitStatus
+        and self._proxy:CheckNpcCurrentAction(self._uuid, 8112015) then
+        self:EnsureDefensePenaltyLocks()
+    else
+        self:ReleaseDefensePenaltyLocks()
     end
-    self:ReleaseDefensePenaltyLocks()
 end
 
 ---两次OD进入共用8112011：仅获取当前未被其他机制持有的锁，不重置原有锁。

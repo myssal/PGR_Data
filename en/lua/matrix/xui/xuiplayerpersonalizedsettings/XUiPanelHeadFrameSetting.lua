@@ -199,6 +199,21 @@ function XUiPanelHeadFrameSetting:RefreshHeadFrameDynamicTable()
     self._HeadFrameDynamicTable:ReloadDataSync()
 end
 
+--- 点击后只重算锁定/限时、选中、红点等轻量状态
+--- 不重刷 CommonPlayerHead 头像资源(UpdateGrid 中最重的一步), 也不整表 ReloadDataSync;
+--- 数据源/穿戴态变更仍走 RefreshHeadFrameDynamicTable
+function XUiPanelHeadFrameSetting:RefreshHeadFrameSelectState()
+    local grids = self._HeadFrameDynamicTable:GetGrids()
+    for _, grid in pairs(grids) do
+        if grid.Base then
+            -- 限时过期会改变锁定态, 每次点击按当前时间重算
+            grid:ShowLock(XDataCenter.HeadPortraitManager.IsHeadPortraitValid(grid.HeadFrameId))
+            grid:SetSelectShow(self)
+            self:SetHeadFrameRedPoint(grid)
+        end
+    end
+end
+
 function XUiPanelHeadFrameSetting:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         grid:UpdateGrid(self.PageDatas[index], self)
@@ -210,10 +225,13 @@ function XUiPanelHeadFrameSetting:SetHeadFrameRedPoint(grid)
     grid:ShowRedPoint(XDataCenter.HeadPortraitManager.CheckIsNewHeadPortraitById(grid.HeadFrameId), false)
 end
 
-function XUiPanelHeadFrameSetting:ShowPreviewHeadFrame()
+---@param headId number|nil 指定预览头像框, 缺省沿用临时选中/当前穿戴
+function XUiPanelHeadFrameSetting:ShowPreviewHeadFrame(headId)
     self.Parent.CurrHeadFrameId = XPlayer.CurrHeadFrameId or 0
     self.Parent.OldFrameSelectGrig = nil
-    local IsTrueHeadFrame =self:SetHeadFrameImgRole(self.Parent.TempHeadFrameId ~= 0 and self.Parent.TempHeadFrameId or self.Parent.CurrHeadFrameId)
+    local previewFrameId = headId
+            or (self.Parent.TempHeadFrameId ~= 0 and self.Parent.TempHeadFrameId or self.Parent.CurrHeadFrameId)
+    local IsTrueHeadFrame = self:SetHeadFrameImgRole(previewFrameId)
     return IsTrueHeadFrame
 end
 
@@ -234,8 +252,9 @@ function XUiPanelHeadFrameSetting:ShowPreviewHeadFrameInPreviewPanelOnly()
     end
 end
 
-function XUiPanelHeadFrameSetting:ShowHeadFramePanel()
-    local isTrueHeadFrame = self:ShowPreviewHeadFrame()
+---@param headId number|nil 点击指定头像框时直传, 避免先 SetHeadFrameImgRole 再 Show 造成预览二次刷新
+function XUiPanelHeadFrameSetting:ShowHeadFramePanel(headId)
+    local isTrueHeadFrame = self:ShowPreviewHeadFrame(headId)
     
     if isTrueHeadFrame then
         self._PanelHeadFrameInfo:Open()

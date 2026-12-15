@@ -1,12 +1,16 @@
---v28
+--v37
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XChar8031 : XHaru20MonsterBase
+---@field _topHpGlobalUiRestored boolean 是否已清除旧召唤物残留的全局顶部血条隐藏位
+---@field private _cameraHardLockTargetUID number 本端硬锁本Boss时的搜索目标UID，0表示未硬锁本Boss
+---@field private _cameraUnlockedPlayerUUID number 主动解锁后使用平地中距镜头的本端玩家UUID，0表示使用原分档
 ---@field _cameraUpdateTime number
 ---@field _lockUiHidden boolean 是否已成功提交本客户端的单目标锁定图标隐藏请求
+---@field _lockEffectPendingClear boolean 锁定变更后是否需在下一有效帧补清世界锁定特效
 ---@field _lastResilienceHitTime number 最后受击的战斗时间，-1表示尚未受击
 ---@field _resilienceUiState number 本客户端已提交的韧性条权限状态，0表示尚未提交
 ---@field _resilienceForceShowState number 本客户端已提交的韧性条强显状态，0表示尚未提交
@@ -15,6 +19,8 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _hp70Protected boolean
 ---@field _hp35Protected boolean
 ---@field _defenseBuffRemoveTime number
+---@field _pendingGuard boolean 是否待在下一有效帧进入格挡状态
+---@field _pendingGuardTargetUUID number 格挡请求的伤害来源，0表示无待执行目标
 ---@field _vortexHitMissiles table<number, boolean>|false
 ---@field _vortexRemovalUUIDs number[]|false
 ---@field _twinParryHitStopTime number 合击顿帧待执行的战斗时间，-1表示无待执行请求
@@ -22,6 +28,11 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _phaseTimerStage number 0表示尚未开始，1至3对应三个阶段
 ---@field _phaseTimerStartTime number 当前阶段的起始NPC时间
 ---@field _phaseTimerTriggered boolean 当前阶段的释放标记是否已经处理
+---@field _whaleSequenceActive boolean 是否仍在造鱼到回地的完整流程中
+---@field _whaleCleanupPending boolean 已确认死亡或退出造鱼流程，待在安全更新中清理
+---@field _whaleActionInterrupted boolean 造鱼动作疑似被中断，待事件栈结束后检查后续动作
+---@field _whalePlayerUUID number 本次造鱼流程的主控玩家UUID，0表示尚未记录
+---@field _whaleCleanupNpcUUIDs number[]|false 回收本Boss造鱼召唤物时复用的UUID缓冲
 local XChar8031 = XDlcScriptManager.RegCharScript(8031, "XChar8031", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -41,6 +52,11 @@ local Missile = CS.StatusSyncFight.EActorType.Missile
 local NpcAddBuff = EWorldEvent.NpcAddBuff
 local Haru20ParrySuccess = EFightLuaEvent.Haru20ParrySuccess
 local Npc = CS.StatusSyncFight.EActorType.Npc
+local Success = CS.StatusSyncFight.EStateTreeForceEnterResult.Success
+local Busy = CS.StatusSyncFight.EStateTreeForceEnterResult.Busy
+local NpcDie = EWorldEvent.NpcDie
+local NpcCastActionBefore = EWorldEvent.NpcCastActionBefore
+local NpcExitAction = EWorldEvent.NpcExitAction
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 -- 仅修正后拉左右闪的远程弹；共享子弹在其他动作中仍沿用原生朝向。
@@ -85,13 +101,37 @@ local TWIN_PARRY_HIT_STOP_MAGIC_ID = 802009600
 -- 保留8020096的0.5秒去重窗口；实际暂停时长仍由802009600配置的0.4秒决定。
 local TWIN_PARRY_HIT_STOP_COOLDOWN = 0.5
 local TWIN_CHAOS_NPC_ID = 8036
-local TWIN_COMMANDER_NPC_ID = 8037
+-- 四种指挥官模板共用脚本8037；事件识别与统一顿帧使用同一模板集合。
+local TWIN_COMMANDER_NPC_IDS = {
+    [8037] = true,
+    [8049] = true,
+    [8050] = true,
+    [8065] = true,
+}
 -- 8031001～8031015 是相机参数 ID；镜头 Buff 使用独立的 8031101～8031115。
 local CAMERA_BUFF_BASE_ID = 8031100
 local CAMERA_NORMAL_KIND = 8031101
 local CAMERA_OVERRIDE_KIND = 8031102
+local CAMERA_OVERRIDE_BUFF_ID_1 = 8031116
+local CAMERA_OVERRIDE_BUFF_ID_2 = 8031117
+local CAMERA_OVERRIDE_BUFF_ID_3 = 8031118
+local CAMERA_CLOSE_UP_BUFF_ID = 8031121
 local CAMERA_DISABLE_KIND = 8031120
+-- 造鱼结束后原本经8031038恢复重力、移除无敌并回场地中心；中断时复用同一配置。
+local WHALE_START_ACTION_ID = 8031021
+local WHALE_LOOP_ACTION_ID = 8031022
+local WHALE_END_ACTION_ID = 8031023
+local WHALE_RETURN_ACTION_ID = 8031038
+local WHALE_NPC_ID = 8035
+local WHALE_LOCK_NPC_ID = 8038
+local WHALE_PROJECTION_BUFF_ID = 8031079
+local WHALE_CLEAR_PROJECTION_MAGIC_ID = 8031080
+local WHALE_RESTORE_GRAVITY_MAGIC_ID = 8031005
+local WHALE_REMOVE_INVINCIBLE_MAGIC_ID = 8031071
+local WHALE_RETURN_MAGIC_ID = 8031059
 local CAMERA_UPDATE_INTERVAL = 0.2
+local CAMERA_UNLOCKED_TIER = 2 -- 平地中距
+local HARD_LOCK_TARGET_TYPE = 2 -- ELockTargetType.HardLock；强制锁定类型为3
 local CAMERA_NEAR_DISTANCE = 10
 local CAMERA_FAR_DISTANCE = 25
 local CAMERA_LEVEL_HEIGHT = 1.2
@@ -100,6 +140,13 @@ local CAMERA_HIGH_HEIGHT = 3.2
 local MONSTER_UI_HIDE = 2
 local MONSTER_UI_SHOW = 1
 local MONSTER_UI_CONTROL_SOURCE = 8 -- EUiStateControlSource.Monster
+local COMMON_TARGET_UI_TYPE = 30 -- EFightUiType.CommonTargetInfo。
+local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
+-- 100108使用UI资源组10，底层仍会创建这些不受Haru2图标权限控制的世界特效。
+local SOFT_LOCK_START_EFFECT = "FxSuodibiaoji"
+local SOFT_LOCK_LOOP_EFFECT = "FxSuodibiaojiLoop"
+local HARD_LOCK_START_EFFECT = "FxSuodibiaojiRed"
+local HARD_LOCK_LOOP_EFFECT = "FxSuodibiaojiRedLoop"
 local RESILIENCE_HIT_SHOW_DURATION = 2
 local RESILIENCE_FORCE_SHOW_ENABLE = 1
 local RESILIENCE_FORCE_SHOW_RELEASE = 2
@@ -110,22 +157,27 @@ local SUPER_ARMOR_BUFF_ID = 8038002
 local DEFENSE_BUFF_ID = 8031011
 local DEFENSE_BLOCK_BUFF_ID = 8031095
 local DEFENSE_ACTION_ID = 8031028
-local DEFENSE_START_TIME = 0.267
-local DEFENSE_END_TIME = 0.9
+local DEFENSE_STATE_ID = "803100100"
+local DEFENSE_TARGET_NOTE_KEY = 8031028
 local DEFENSE_BUFF_DURATION = 0.5
 local DEFENSE_DAMAGE_MULTIPLIER = 0.5
 local NORMAL_BREAK_STATE_BUFF_ID = 1000523
 local BROKEN_VULNERABLE_BUFF_ID = 8033001
 local BROKEN_RECOVERY_IMMUNE_BUFF_ID = 1000418
+-- 正式破韧只播放一次右轻受击（Hit2）；使用已有受击模板，不结算伤害、不附加位移或转向。
+local NORMAL_BREAK_HIT_TEMPLATE_ID = 8031000
+local NORMAL_BREAK_HIT_CONFIG_TYPE = CS.StatusSyncFight.EConfigHitType.HitRight
+local NORMAL_BREAK_HIT_LOGIC_TYPE = CS.StatusSyncFight.LogicHitFSMType.None
+local NORMAL_BREAK_HIT_ANIM_TYPE = CS.StatusSyncFight.EHitType.HitRight
 local PHASE_TIMER_START_BUFF_ID = 8031089
 local PHASE_ONE_MARKER_BUFF_ID = 8031091
 local PHASE_TWO_MARKER_BUFF_ID = 8031092
 local PHASE_ONE_READY_MAGIC_ID = 8031086
 local PHASE_TWO_READY_MAGIC_ID = 8031087
 local PHASE_THREE_READY_MAGIC_ID = 8031088
-local PHASE_ONE_DELAY = 20
-local PHASE_TWO_DELAY = 20
-local PHASE_THREE_DELAY = 30
+local PHASE_ONE_DELAY = 40
+local PHASE_TWO_DELAY = 40
+local PHASE_THREE_DELAY = 40
 -- 普通伤害在扣血前触发一次阶段保底，分别记录两个血线是否已触发。
 local INVINCIBLE_BUFF_ID = 7008001
 local HP_GATES = {
@@ -136,6 +188,11 @@ local HP_GATES = {
 --------------------------------------------------------------------临时变量--------------------------------------------------------------------
 -- 原生Quaternion字段按值接收，不持有Lua table；出生回调之间复用同一参数缓冲。
 local _tempBodyAimRotation = { x = 0, y = 0, z = 0, w = 1 }
+-- NpcBeHit的Vector2、Vector3参数按值转换；固定零值缓冲可跨回调复用，不持有实例状态。
+---@type table<string, number>
+local _tempNormalBreakHitDirection = { x = 0, y = 0 }
+---@type table<string, number>
+local _tempNormalBreakHitPosition = { x = 0, y = 0, z = 0 }
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---启用普通韧性，关闭 OD，保留受击、血量伤害等其他基础模块。
@@ -157,21 +214,28 @@ end
 
 ---基类完成仇恨模块初始化后，初始化镜头分档状态。
 function XChar8031:OnInit()
+    self._topHpGlobalUiRestored = false
+    self:InitCameraLockState()
     self._proxy:RegisterEvent(EWorldEvent.MissileCreate)
     self._lastResilienceHitTime = -1
     self._resilienceUiState = 0
     self._resilienceForceShowState = 0
     self:UpdateResilienceUi()
     self._lockUiHidden = false
+    self._lockEffectPendingClear = true
     if IsClient then
+        self._proxy:RegisterEvent(EWorldEvent.LockTargetChanged)
         self._lockUiHidden = self._proxy:SetHaru2LockUiState(MONSTER_UI_HIDE, self._uuid, MONSTER_UI_CONTROL_SOURCE)
     end
     self._proxy:SetNpcOverDriveActive(self._uuid, false)
     self._cameraUpdateTime = 0
     self._cameraTargetUUID = 0
     self._cameraBuffId = 0
+    self:InitWhaleSequenceTracking()
     self._hp70Protected = false
     self._hp35Protected = false
+    self._pendingGuard = false
+    self._pendingGuardTargetUUID = 0
     self._phaseTimerStage = 0
     self._phaseTimerStartTime = 0
     self._phaseTimerTriggered = false
@@ -196,6 +260,20 @@ end
 ---每 0.2 秒检查一次；只在档位变化时切换 Buff，避免逐帧重复添加。
 ---@param dt number
 function XChar8031:OnUpdate(dt)
+    -- 只释放旧召唤物写入的Monster来源全局遮挡，保留演出等其他来源的UI控制。
+    if IsClient and not self._topHpGlobalUiRestored then
+        local uiManager = self._proxy.Level.Fight.UiManager
+        if uiManager ~= nil then
+            self._proxy:SetFightUiState(COMMON_TARGET_UI_TYPE, self._uuid, MONSTER_UI_CONTROL_SOURCE, MONSTER_UI_SHOW)
+            self._proxy:SetFightUiState(HARU2_TARGET_UI_TYPE, self._uuid, MONSTER_UI_CONTROL_SOURCE, MONSTER_UI_SHOW)
+            self._topHpGlobalUiRestored = true
+        end
+    end
+    -- 事件内先清一次，下一有效帧再补清，避免C#与Lua事件分发顺序导致本帧重新创建。
+    if IsClient and self._lockEffectPendingClear then
+        self._lockEffectPendingClear = false
+        self:ClearWorldLockEffects()
+    end
     -- 韧性条独立于镜头节流，破韧切换和受击满2秒都在下一有效帧生效。
     self:UpdateResilienceUi()
     -- 格挡窗口独立于镜头节流，按自身逻辑时间在 0.5 秒后移除。
@@ -209,19 +287,32 @@ function XChar8031:OnUpdate(dt)
     self:UpdatePhaseTimer()
     -- 漩涡使用自身逻辑时间逐帧检查，不受镜头的 0.2 秒节流或提前返回影响。
     self:UpdateVortexLifetime(false)
+    -- 热更时为已有实例补建解锁状态，并识别当前已存在的硬锁。
+    if self._cameraHardLockTargetUID == nil then
+        self:InitCameraLockState()
+    end
     self._cameraUpdateTime = self._cameraUpdateTime + dt
     if self._cameraUpdateTime < CAMERA_UPDATE_INTERVAL then
         return
     end
     self._cameraUpdateTime = self._cameraUpdateTime % CAMERA_UPDATE_INTERVAL
-    -- UI未就绪时按现有0.2秒节流重试；类热更的在场实例也能补上请求。
-    if IsClient and not self._lockUiHidden then
+    -- 按现有0.2秒节流重申权限，兼容UI重建或切阶段时隐藏权限被清空。
+    if IsClient then
         self._lockUiHidden = self._proxy:SetHaru2LockUiState(MONSTER_UI_HIDE, self._uuid, MONSTER_UI_CONTROL_SOURCE)
     end
     self:TryApplyLowHpInvincibility()
 
     local target = self:GetMaxThreatNpc()
-    if target == 0 or not self._proxy:CheckNpc(target) or not self._proxy:IsPlayerNpc(target) then
+    if IsClient and self._cameraUnlockedPlayerUUID ~= 0 then
+        local localPlayerUUID = self._proxy:GetLocalPlayerNpcId()
+        if self._cameraUnlockedPlayerUUID == localPlayerUUID then
+            target = localPlayerUUID
+        else
+            -- 玩家切换控制角色后，不再把本端的解锁档位施加到旧角色。
+            self._cameraUnlockedPlayerUUID = 0
+        end
+    end
+    if target == 0 or not self._proxy:CheckNpc(target) or not self._proxy:IsPlayerNpc(target) or self._proxy:IsNpcDead(target) then
         self:ClearCameraBuff()
         return
     end
@@ -238,8 +329,8 @@ function XChar8031:OnUpdate(dt)
         return
     end
 
-    -- 优先镜头接管时只清理普通类型；避免 0.2 秒后又把普通镜头加回玩家身上。
-    if self:HasOverrideCameraBuff(target) then
+    -- Boss 或玩家持有指定优先镜头 Buff 时，清理普通档位并暂停距离分档，不按类型判断接管。
+    if self:HasOverrideCameraBuff(self._uuid) or self:HasOverrideCameraBuff(target) then
         self:ClearCameraBuff()
         if self._proxy:CheckBuffByKind(target, CAMERA_NORMAL_KIND) then
             self._proxy:RemoveBuff(target, CAMERA_NORMAL_KIND)
@@ -265,6 +356,23 @@ end
 
 ---Boss 离场时清理玩家身上残留的镜头档位。
 function XChar8031:OnTerminate()
+    self:ClearWhaleCameraBuff(self._uuid)
+    self:ClearWhaleCameraBuff(self._whalePlayerUUID or 0)
+    self:ClearWhaleCameraBuff(self._proxy:GetLocalPlayerNpcId())
+    self._whaleSequenceActive = false
+    self._whaleCleanupPending = false
+    self._whaleActionInterrupted = false
+    self._whalePlayerUUID = 0
+    self._whaleCleanupNpcUUIDs = false
+    self._proxy:UnregisterEvent(NpcDie)
+    self._proxy:UnregisterEvent(NpcCastActionBefore)
+    self._proxy:UnregisterEvent(NpcExitAction)
+    self._cameraHardLockTargetUID = 0
+    self._cameraUnlockedPlayerUUID = 0
+    if IsClient then
+        self._proxy:UnregisterEvent(EWorldEvent.LockTargetChanged)
+    end
+    self._lockEffectPendingClear = false
     if IsClient then
         if self._resilienceUiState == MONSTER_UI_HIDE then
             self._proxy:SetHaru2ResilienceUiState(MONSTER_UI_SHOW, self._uuid, MONSTER_UI_CONTROL_SOURCE)
@@ -283,6 +391,8 @@ function XChar8031:OnTerminate()
     self._twinParryHitStopTime = -1
     self._twinParryHitStopUntil = 0
     self._defenseBuffRemoveTime = -1
+    self._pendingGuard = false
+    self._pendingGuardTargetUUID = 0
     self:UpdateVortexLifetime(true)
     self._vortexHitMissiles = false
     self._vortexRemovalUUIDs = false
@@ -291,6 +401,96 @@ function XChar8031:OnTerminate()
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---动作事件只记录流程状态，不在技能分发栈中打断或传送。
+---@param skillActionId number
+---@param launcherId number
+---@param targetId number
+---@param targetSceneObjId number
+---@param isAbort boolean
+function XChar8031:OnNpcCastActionBeforeEvent(skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    Base.OnNpcCastActionBeforeEvent(self, skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    if launcherId ~= self._uuid or self._whaleCleanupPending or not self:IsWhaleSequenceAction(skillActionId) or skillActionId == WHALE_RETURN_ACTION_ID then
+        return
+    end
+    self._whaleSequenceActive = true
+    local playerUUID = self._proxy:GetLocalPlayerNpcId()
+    if playerUUID ~= 0 and self._proxy:CheckNpc(playerUUID) then
+        self._whalePlayerUUID = playerUUID
+    end
+end
+
+---正常切技也会先Abort旧动作；只记录疑似中断，在下一安全更新确认是否已衔接后续技能。
+---@param skillActionId number
+---@param launcherId number
+---@param targetId number
+---@param targetSceneObjId number
+---@param isAbort boolean
+function XChar8031:OnNpcExitActionEvent(skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    Base.OnNpcExitActionEvent(self, skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    if launcherId ~= self._uuid or not self._whaleSequenceActive or not self:IsWhaleSequenceAction(skillActionId) then
+        return
+    end
+    if isAbort then
+        self._whaleActionInterrupted = true
+    elseif skillActionId == WHALE_RETURN_ACTION_ID and not self._whaleCleanupPending then
+        self._whaleSequenceActive = false
+        self._whaleActionInterrupted = false
+        self._whalePlayerUUID = 0
+    end
+end
+
+---仅主控或本次造鱼玩家死亡时取消流程，助战或召唤物死亡不触发。
+---@param npcUUID number
+---@param npcPlaceId number
+---@param npcKind number
+---@param isPlayer boolean
+---@param killerUUID number
+---@param magicId number
+---@param deathType number
+---@param deathId number
+---@param rebootType number
+---@param rebootId number
+function XChar8031:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
+    Base.OnNpcDieEvent(self, npcUUID, npcPlaceId, npcKind, isPlayer, killerUUID, magicId, deathType, deathId, rebootType, rebootId)
+    if self._whaleSequenceActive and isPlayer and (npcUUID == self._whalePlayerUUID or npcUUID == self._proxy:GetLocalPlayerNpcId()) then
+        self._whaleCleanupPending = true
+    end
+end
+
+---保留锁定表现清理；主动解除本Boss硬锁后，将本端玩家镜头保持在平地中距。
+---@param lockTargetType number
+---@param lastTargetUID number
+---@param curTargetUID number
+---@return nil
+function XChar8031:OnLockTargetChanged(lockTargetType, lastTargetUID, curTargetUID)
+    Base.OnLockTargetChanged(self, lockTargetType, lastTargetUID, curTargetUID)
+    if not IsClient then
+        return
+    end
+    local targetUID, actorUUID = self._proxy:GetLockTarget()
+    local curLockTargetType = self._proxy:GetCurLockTargetType()
+    -- 显式取消硬锁携带旧目标UID；被动失效通知或软锁取消不触发回档。
+    if lockTargetType == HARD_LOCK_TARGET_TYPE and lastTargetUID ~= 0 and curTargetUID == 0
+        and lastTargetUID == self._cameraHardLockTargetUID and curLockTargetType < HARD_LOCK_TARGET_TYPE then
+        self._cameraUnlockedPlayerUUID = self._proxy:GetLocalPlayerNpcId()
+        self._cameraUpdateTime = CAMERA_UPDATE_INTERVAL
+    elseif targetUID ~= 0 and curLockTargetType >= HARD_LOCK_TARGET_TYPE then
+        -- 重新硬锁或强制锁定后恢复原有距离、高度分档。
+        self._cameraUnlockedPlayerUUID = 0
+        self._cameraUpdateTime = CAMERA_UPDATE_INTERVAL
+    end
+    self._cameraHardLockTargetUID = 0
+    if actorUUID == self._uuid and curLockTargetType == HARD_LOCK_TARGET_TYPE then
+        self._cameraHardLockTargetUID = targetUID
+    end
+    if targetUID == 0 or actorUUID ~= self._uuid then
+        return
+    end
+    self._lockUiHidden = self._proxy:SetHaru2LockUiState(MONSTER_UI_HIDE, self._uuid, MONSTER_UI_CONTROL_SOURCE)
+    self._lockEffectPendingClear = true
+    self:ClearWorldLockEffects()
+end
+
 ---原生出弹后、首次位移前修正初始方向，保留原子弹的出生位置、发射ID和技能来源。
 ---@param missileUUID number
 function XChar8031:OnMissileCreateEvent(missileUUID)
@@ -332,7 +532,7 @@ function XChar8031:OnMissileCreateEvent(missileUUID)
     missile.MoveComponent.Rotation = rotation
 end
 
----仅处理本Boss生成的8036/8037成功拼刀；请求合并到召唤者的同一更新点，不在双方脚本各自顿帧。
+---仅处理本Boss生成的8036及四种指挥官成功拼刀；请求合并到召唤者的同一更新点，不在双方脚本各自顿帧。
 ---@param eventType number
 ---@param eventArgs XHaru20ParryContext
 function XChar8031:OnLuaEvent(eventType, eventArgs)
@@ -347,7 +547,7 @@ function XChar8031:OnLuaEvent(eventType, eventArgs)
     end
     local parent = triggerNpc.Parent
     local templateId = triggerNpc.Template.Id
-    if not parent or parent.UUID ~= self._uuid or templateId ~= TWIN_CHAOS_NPC_ID and templateId ~= TWIN_COMMANDER_NPC_ID then
+    if not parent or parent.UUID ~= self._uuid or templateId ~= TWIN_CHAOS_NPC_ID and not TWIN_COMMANDER_NPC_IDS[templateId] then
         return
     end
 
@@ -425,7 +625,7 @@ function XChar8031:OnDamageReceived(...)
     self:TryApplyLowHpInvincibility()
 end
 
----普通破韧时交由引擎处理受击；其余状态沿用受击窗口逻辑，格挡动作延后到本次伤害结算时触发。
+---普通破韧交由引擎处理；其他技能进行中拒绝格挡，格挡动作与空闲时沿用受击窗口。
 ---@param launcherUUID number
 ---@param targetUUID number
 ---@param hitType number
@@ -446,12 +646,17 @@ function XChar8031:OnHitBegin(launcherUUID, targetUUID, hitType)
     if self.isNormalBroken or proxy:GetNpcInBrokenState(npcUUID) or proxy:CheckBuffByKind(npcUUID, NORMAL_BREAK_STATE_BUFF_ID) then
         return
     end
+    -- 正在释放格挡技能时不拒绝格挡；残留窗口仍不能抢占其他技能。
+    local hasCurrentAction, currentActionId = proxy:TryGetCurrentAction(npcUUID)
+    if hasCurrentAction and currentActionId ~= DEFENSE_ACTION_ID then
+        return
+    end
     if not proxy:CheckBuffByKind(npcUUID, SUPER_ARMOR_BUFF_ID) then
         proxy:ApplyMagic(npcUUID, npcUUID, HIT_WINDOW_BUFF_MAGIC_ID, 1, 0, 0)
     end
 
     if proxy:GetBuffStacks(npcUUID, DEFENSE_BUFF_ID) > 0 and proxy:GetBuffStacks(npcUUID, DEFENSE_BLOCK_BUFF_ID) == 0 then
-        -- 保留格挡优先级；这里只等待伤害结算，不提前释放格挡或执行普通受击中断。
+        -- 保留格挡优先级；这里只等待伤害结算记录请求，不提前跳转状态树或执行普通受击中断。
         return
     end
 
@@ -461,7 +666,7 @@ function XChar8031:OnHitBegin(launcherUUID, targetUUID, hitType)
     end
 end
 
----普通伤害扣血前尝试格挡；释放成功后本次伤害减半，再执行首次跨越血线的保底。
+---普通伤害扣血前确认格挡请求并减伤；技能在下一有效帧交给状态树释放，再执行首次跨越血线的保底。
 ---@param eventArgs table
 function XChar8031:AfterDamageCalc(eventArgs)
     Base.AfterDamageCalc(self, eventArgs)
@@ -486,31 +691,28 @@ function XChar8031:AfterDamageCalc(eventArgs)
         return
     end
 
-    if not proxy:IsNpcDead(npcUUID)
-        and not self.isNormalBroken
-        and not proxy:GetNpcInBrokenState(npcUUID)
-        and not proxy:CheckBuffByKind(npcUUID, NORMAL_BREAK_STATE_BUFF_ID)
-        and proxy:GetBuffStacks(npcUUID, DEFENSE_BUFF_ID) > 0
-        and proxy:GetBuffStacks(npcUUID, DEFENSE_BLOCK_BUFF_ID) == 0 then
+    local canTriggerGuard, isGuarding = self:CanTriggerGuard()
+    if canTriggerGuard then
         local defenseTargetUUID = eventArgs.Launcher or 0
-        local defenseTargetValid = defenseTargetUUID ~= npcUUID and proxy:CheckNpc(defenseTargetUUID) and not proxy:IsNpcDead(defenseTargetUUID)
-        -- 优先面向本次伤害发起者；无效时沿用最高仇恨目标，回退失败也不跳过血线保护。
-        if not defenseTargetValid then
-            defenseTargetUUID = self:GetMaxThreatNpc()
+        local defenseTargetValid = isGuarding
+        if not isGuarding then
             defenseTargetValid = defenseTargetUUID ~= npcUUID and proxy:CheckNpc(defenseTargetUUID) and not proxy:IsNpcDead(defenseTargetUUID)
-        end
-
-        if defenseTargetValid then
-            proxy:AbortAction(npcUUID, true)
-            if proxy:CastActionToTargetEx(npcUUID, DEFENSE_ACTION_ID, defenseTargetUUID, DEFENSE_START_TIME, DEFENSE_END_TIME) then
-                -- 与代理的整数四舍五入规则一致，血线判断也使用实际写入的减伤结果。
-                physical = floor(physical * DEFENSE_DAMAGE_MULTIPLIER + 0.5)
-                elemental = floor(elemental * DEFENSE_DAMAGE_MULTIPLIER + 0.5)
-                damage = physical + elemental
-                proxy:SetAfterDamageMagicContext(eventArgs.ContextId, physical, elemental, eventArgs.FinalHackDamage or 0)
-            else
-                Error("Char_8031 防御技能释放失败", DEFENSE_ACTION_ID, npcUUID, defenseTargetUUID, eventArgs.ContextId)
+            -- 优先记录本次伤害发起者；无效时沿用最高仇恨目标，不跨回调保存伤害上下文。
+            if not defenseTargetValid then
+                defenseTargetUUID = self:GetMaxThreatNpc()
+                defenseTargetValid = defenseTargetUUID ~= npcUUID and proxy:CheckNpc(defenseTargetUUID) and not proxy:IsNpcDead(defenseTargetUUID)
             end
+            if defenseTargetValid then
+                self._pendingGuardTargetUUID = defenseTargetUUID
+                self._pendingGuard = true
+            end
+        end
+        if defenseTargetValid then
+            -- 状态树异步接管释放；本次减伤仍在扣血前结算，不能等待下一帧，也不跳过血线保底。
+            physical = floor(physical * DEFENSE_DAMAGE_MULTIPLIER + 0.5)
+            elemental = floor(elemental * DEFENSE_DAMAGE_MULTIPLIER + 0.5)
+            damage = physical + elemental
+            proxy:SetAfterDamageMagicContext(eventArgs.ContextId, physical, elemental, eventArgs.FinalHackDamage or 0)
         end
     end
 
@@ -528,8 +730,9 @@ function XChar8031:AfterDamageCalc(eventArgs)
     for _, gate in ipairs(HP_GATES) do
         -- 与状态树的千分比求值器一致：整数除法向下取整。
         local threshold = floor(maxHp * gate.Permille / 1000)
-        -- 释放8031024或持有8031092时跳过35%锁血和无敌，不消耗该血线的首次触发标记。
+        -- 持有8031091时跳过70%保护；释放8031024或持有8031092时跳过35%保护，均不消耗首次触发标记。
         if not self[gate.TriggeredKey] and currentHp >= threshold and currentHp - damage <= threshold
+            and (gate.Permille ~= 700 or proxy:GetBuffStacks(npcUUID, PHASE_ONE_MARKER_BUFF_ID) == 0)
             and (gate.Permille ~= 350 or not proxy:CheckNpcCurrentAction(npcUUID, 8031024) and proxy:GetBuffStacks(npcUUID, PHASE_TWO_MARKER_BUFF_ID) == 0) then
             local cappedDamage = currentHp - threshold
             proxy:SetAfterDamageMagicContext(eventArgs.ContextId, physical > 0 and cappedDamage or 0, elemental > 0 and cappedDamage or 0, eventArgs.FinalHackDamage or 0)
@@ -548,11 +751,13 @@ end
 function XChar8031:OnNormalBrokenBefore(launcherUUID, targetUUID, magicId)
     -- 保留基类破韧通知与标记，不添加通用瘫痪，让状态树继续战斗。
     Base.OnNormalBrokenBefore(self, launcherUUID, targetUUID, magicId)
+    self._pendingGuard = false
+    self._pendingGuardTargetUUID = 0
 
     local proxy = self._proxy
     local npcUUID = self._uuid
     proxy:RemoveBuff(npcUUID, BROKEN_RECOVERY_IMMUNE_BUFF_ID)
-    -- 本次伤害结算先于削韧，可能已经启动格挡；只中断该动作，不影响其他战斗技能。
+    -- 本次伤害结算先于削韧；待执行请求已取消，已有格挡只中断该动作，不影响其他战斗技能。
     if proxy:CheckNpcCurrentAction(npcUUID, DEFENSE_ACTION_ID) then
         proxy:AbortAction(npcUUID, true)
     end
@@ -562,7 +767,7 @@ function XChar8031:OnNormalBrokenBefore(launcherUUID, targetUUID, magicId)
     end
 end
 
----破韧正式生效后添加易伤，并立即刷新韧性条显示。
+---破韧正式生效后添加易伤、刷新韧性条，并触发一次无位移的原生受击。
 ---@param launcherUUID number
 ---@param targetUUID number
 ---@param magicId number
@@ -572,6 +777,14 @@ function XChar8031:OnNormalBrokenAfter(launcherUUID, targetUUID, magicId)
         self._proxy:ApplyMagic(self._uuid, self._uuid, BROKEN_VULNERABLE_BUFF_ID, 1, 0, 0)
     end
     self:UpdateResilienceUi()
+    -- 仅控制端启动原生受击，镜像端沿用FSM同步；None逻辑受击不改变位置或朝向。
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    if npc.IsLocalControl then
+        npc.HitComponent:NpcBeHit(NORMAL_BREAK_HIT_TEMPLATE_ID, NORMAL_BREAK_HIT_CONFIG_TYPE, NORMAL_BREAK_HIT_LOGIC_TYPE, NORMAL_BREAK_HIT_ANIM_TYPE, _tempNormalBreakHitDirection, _tempNormalBreakHitPosition, 0)
+        if not npc.FSMComponent:IsNpcBeHit() then
+            Error("[XChar8031] 正式破韧受击未进入，请检查免疫受击标记或投技状态", self._uuid, NORMAL_BREAK_HIT_TEMPLATE_ID)
+        end
+    end
 end
 
 ---破韧恢复完成后移除易伤，并补回霸体 Buff 1000418。
@@ -633,6 +846,15 @@ end
 ---帧更新入口：转调 Base Update；镜头分档在 OnUpdate 中低频更新。
 ---@param dt number
 function XChar8031:Update(dt)
+    -- 兼容在场实例热更；安全更新先回收演出，随后基类才更新仇恨与镜头。
+    if self._whaleSequenceActive == nil then
+        self:InitWhaleSequenceTracking()
+    end
+    if self._whaleActionInterrupted == nil then
+        self._whaleActionInterrupted = false
+    end
+    -- 死亡后NPC时间可能停在0；清理不计时，只要求事件分发已退出。
+    self:UpdateWhaleSequenceCleanup()
     -- 类热更不会重跑已在场实例的OnInit；首次更新补齐新状态和监听，避免旧实例字段缺失。
     if self._twinParryHitStopTime == nil then
         self._twinParryHitStopTime = -1
@@ -651,16 +873,231 @@ function XChar8031:Update(dt)
         end
     end
     Base.Update(self, dt)
+    -- 伤害事件已退出后才切树，避免在伤害分发栈内重建技能任务。
+    if dt > 0 and self._pendingGuard then
+        local defenseTargetUUID = self._pendingGuardTargetUUID
+        self._pendingGuard = false
+        self._pendingGuardTargetUUID = 0
+        local canTriggerGuard, isGuarding = self:CanTriggerGuard()
+        if canTriggerGuard and not isGuarding then
+            self:EnterGuardState(defenseTargetUUID)
+        end
+    end
 end
 
----交出控制权时取消尚未执行的合击顿帧；已触发的原生时间缩放自行到期。
+---交出控制权时取消尚未执行的格挡和合击顿帧；已触发的原生时间缩放自行到期。
 function XChar8031:CancelControl()
+    self._pendingGuard = false
+    self._pendingGuardTargetUUID = 0
     self._twinParryHitStopTime = -1
     self._twinParryHitStopUntil = 0
     Base.CancelControl(self)
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---初始化并监听全局动作/死亡事件；动作事件底层不派发到Npc个人通道。
+---@return nil
+function XChar8031:InitWhaleSequenceTracking()
+    local proxy = self._proxy
+    local hasAction, actionId = proxy:TryGetCurrentAction(self._uuid)
+    self._whaleSequenceActive = hasAction and self:IsWhaleSequenceAction(actionId) and actionId ~= WHALE_RETURN_ACTION_ID or proxy:GetBuffStacks(self._uuid, WHALE_PROJECTION_BUFF_ID) > 0
+    self._whaleCleanupPending = false
+    self._whaleActionInterrupted = false
+    self._whalePlayerUUID = 0
+    if self._whaleSequenceActive then
+        self._whalePlayerUUID = proxy:GetLocalPlayerNpcId()
+    end
+    if not self._whaleCleanupNpcUUIDs then
+        self._whaleCleanupNpcUUIDs = {}
+    end
+    proxy:RegisterEvent(NpcDie)
+    proxy:RegisterEvent(NpcCastActionBefore)
+    proxy:RegisterEvent(NpcExitAction)
+end
+
+---回地技能只在已进入造鱼流程后属于本次清理链，不单独开启造鱼追踪。
+---@param actionId number
+---@return boolean
+function XChar8031:IsWhaleSequenceAction(actionId)
+    return actionId == WHALE_START_ACTION_ID or actionId == WHALE_LOOP_ACTION_ID or actionId == WHALE_END_ACTION_ID or actionId == WHALE_RETURN_ACTION_ID
+end
+
+---造鱼取消或离场时清除技能镜头组，覆盖Buff挂在Boss、旧主控或当前主控的情况。
+---@param npcUUID number
+---@return nil
+function XChar8031:ClearWhaleCameraBuff(npcUUID)
+    if npcUUID ~= 0 and self._proxy:CheckNpc(npcUUID) and self._proxy:CheckBuffByKind(npcUUID, CAMERA_OVERRIDE_KIND) then
+        self._proxy:RemoveBuff(npcUUID, CAMERA_OVERRIDE_KIND)
+    end
+end
+
+---只有确认死亡或实际退出造鱼链才清理；玩家短暂缺失不等于死亡，切技Abort也不等于取消。
+---@return nil
+function XChar8031:UpdateWhaleSequenceCleanup()
+    if not self._whaleSequenceActive then
+        return
+    end
+    local proxy = self._proxy
+    local playerUUID = proxy:GetLocalPlayerNpcId()
+    local playerExists = playerUUID ~= 0 and proxy:CheckNpc(playerUUID)
+    if playerExists then
+        if proxy:IsNpcDead(playerUUID) then
+            self._whaleCleanupPending = true
+        end
+    elseif self._whalePlayerUUID ~= 0 and proxy:CheckNpc(self._whalePlayerUUID) and proxy:IsNpcDead(self._whalePlayerUUID) then
+        -- 主控UUID短暂缺失时，只认已记录玩家的明确死亡；已回收的死亡由NpcDie事件锁存。
+        self._whaleCleanupPending = true
+    end
+    if not self._whaleCleanupPending and self._whaleActionInterrupted then
+        self._whaleActionInterrupted = false
+        local hasAction, actionId = proxy:TryGetCurrentAction(self._uuid)
+        if not hasAction or not self:IsWhaleSequenceAction(actionId) then
+            self._whaleCleanupPending = true
+        end
+        -- 21→22、22重入/转23以及回地衔接：新动作已提交，不删除投影或打断它。
+    end
+    if not self._whaleCleanupPending then
+        if playerExists then
+            self._whalePlayerUUID = playerUUID
+        end
+        return
+    end
+
+    -- 先关闭本次流程，清理请求保留到最后，避免同步事件重新开启造鱼。
+    self._whaleSequenceActive = false
+    self._whaleActionInterrupted = false
+    self._pendingGuard = false
+    self._pendingGuardTargetUUID = 0
+    self._twinParryHitStopTime = -1
+    self._twinParryHitStopUntil = 0
+    self:ClearWhaleCameraBuff(self._uuid)
+    self:ClearWhaleCameraBuff(self._whalePlayerUUID)
+    self:ClearWhaleCameraBuff(playerUUID)
+    self:ClearWhaleCameraBuff(self._cameraTargetUUID)
+    self:ClearCameraBuff()
+    self._whalePlayerUUID = 0
+
+    if not proxy:CheckNpc(self._uuid) or proxy:IsNpcDead(self._uuid) then
+        self._whaleCleanupPending = false
+        return
+    end
+    local hasAction, actionId = proxy:TryGetCurrentAction(self._uuid)
+    if hasAction and self:IsWhaleSequenceAction(actionId) then
+        proxy:AbortAction(self._uuid, true)
+    end
+
+    -- 只回收本Boss的造鱼召唤物，不枚举全场，也不销毁其他角色的同模板单位。
+    local found, npc = proxy.Level:TryGetActor(self._uuid)
+    if found then
+        local removalUUIDs = self._whaleCleanupNpcUUIDs
+        local removalCount = 0
+        local children = npc.Children:GetEnumerator()
+        while children:MoveNext() do
+            local child = children.Current
+            if child.ActorType == Npc and child.IsLocalControl then
+                local templateId = child.Template.Id
+                if templateId == WHALE_NPC_ID or templateId == WHALE_LOCK_NPC_ID or templateId == TWIN_CHAOS_NPC_ID or TWIN_COMMANDER_NPC_IDS[templateId] then
+                    removalCount = removalCount + 1
+                    removalUUIDs[removalCount] = child.UUID
+                end
+            end
+        end
+        children:Dispose()
+        for index = 1, removalCount do
+            local childUUID = removalUUIDs[index]
+            removalUUIDs[index] = nil
+            proxy:DestroyNpc(childUUID)
+        end
+    end
+
+    -- 重力是直接修改属性的瞬时Magic，移除Buff不能还原，必须复用原恢复Magic。
+    proxy:ApplyMagic(self._uuid, self._uuid, WHALE_CLEAR_PROJECTION_MAGIC_ID, 1)
+    proxy:ApplyMagic(self._uuid, self._uuid, WHALE_RESTORE_GRAVITY_MAGIC_ID, 1)
+    proxy:ApplyMagic(self._uuid, self._uuid, WHALE_REMOVE_INVINCIBLE_MAGIC_ID, 1)
+    proxy:ApplyMagic(self._uuid, self._uuid, WHALE_RETURN_MAGIC_ID, 1)
+    proxy:TeleportResetNpcOnGround(self._uuid)
+    self._whaleCleanupPending = false
+end
+
+---确认格挡窗口及当前动作；不抢占其他技能，已经格挡时仅保留减伤，不重播。
+---@return boolean canTriggerGuard
+---@return boolean isGuarding
+function XChar8031:CanTriggerGuard()
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    if proxy:IsNpcDead(npcUUID) then
+        return false, false
+    end
+    if proxy:GetBuffStacks(npcUUID, DEFENSE_BUFF_ID) == 0 or proxy:GetBuffStacks(npcUUID, DEFENSE_BLOCK_BUFF_ID) > 0 then
+        return false, false
+    end
+    if self.isNormalBroken or proxy:GetNpcInBrokenState(npcUUID) or proxy:CheckBuffByKind(npcUUID, NORMAL_BREAK_STATE_BUFF_ID) then
+        return false, false
+    end
+    local hasCurrentAction, currentActionId = proxy:TryGetCurrentAction(npcUUID)
+    if hasCurrentAction and currentActionId ~= DEFENSE_ACTION_ID then
+        return false, false
+    end
+    return true, hasCurrentAction
+end
+
+---在有效更新中进入格挡状态；动作区间、释放和结束过渡统一由状态树任务管理。
+---@param defenseTargetUUID number
+---@return nil
+function XChar8031:EnterGuardState(defenseTargetUUID)
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    local npc = proxy.Level:GetActor(npcUUID)
+    local stateTree = npc.StateTreeComponent
+    if not stateTree then
+        Error("Char_8031 格挡跳转失败：没有战斗状态树", npcUUID, DEFENSE_STATE_ID)
+        return
+    end
+    -- 与8032一致，不恢复关闭AI或被其他逻辑暂停的状态树。
+    if not stateTree.IsRunning then
+        return
+    end
+    if defenseTargetUUID == npcUUID or not proxy:CheckNpc(defenseTargetUUID) or proxy:IsNpcDead(defenseTargetUUID) then
+        defenseTargetUUID = self:GetMaxThreatNpc()
+        if defenseTargetUUID == npcUUID or not proxy:CheckNpc(defenseTargetUUID) or proxy:IsNpcDead(defenseTargetUUID) then
+            return
+        end
+    end
+    -- 只保存目标UUID，不持有伤害事件；状态树通过Npc整数记录读取本次目标。
+    proxy:SetNpcNoteInt(npcUUID, DEFENSE_TARGET_NOTE_KEY, defenseTargetUUID)
+    local result = stateTree.Executor:ForceEnterState(DEFENSE_STATE_ID)
+    if result == Busy then
+        self._pendingGuardTargetUUID = defenseTargetUUID
+        self._pendingGuard = true
+    elseif result ~= Success then
+        Error("Char_8031 格挡状态跳转失败", npcUUID, DEFENSE_STATE_ID, defenseTargetUUID, result)
+    end
+end
+
+---只移除标准锁定的开场与循环特效，不移除攻击特效，也不解除软锁、硬锁或强制锁。
+---@return nil
+function XChar8031:ClearWorldLockEffects()
+    local proxy = self._proxy
+    local placeId = proxy:GetNpcPlaceId()
+    if placeId > 0 then
+        proxy:UnBindNpcEffect(placeId, SOFT_LOCK_START_EFFECT)
+        proxy:UnBindNpcEffect(placeId, SOFT_LOCK_LOOP_EFFECT)
+        proxy:UnBindNpcEffect(placeId, HARD_LOCK_START_EFFECT)
+        proxy:UnBindNpcEffect(placeId, HARD_LOCK_LOOP_EFFECT)
+        return
+    end
+    -- UnBindNpcEffect只支持布设PlaceId；动态生成实例按UUID访问自身现有特效组件。
+    local found, npc = proxy.Level:TryGetActor(self._uuid)
+    if not found then
+        return
+    end
+    local effectComponent = npc.EffectComponent
+    effectComponent:Remove(SOFT_LOCK_START_EFFECT)
+    effectComponent:Remove(SOFT_LOCK_LOOP_EFFECT)
+    effectComponent:Remove(HARD_LOCK_START_EFFECT)
+    effectComponent:Remove(HARD_LOCK_LOOP_EFFECT)
+end
+
 ---8031089 启动计时；8031091、8031092 各将计时重置到下一阶段，标记每阶段只发一次。
 function XChar8031:UpdatePhaseTimer()
     local proxy = self._proxy
@@ -779,7 +1216,7 @@ function XChar8031:ApplyTwinParryHitStop()
         local child = children.Current
         if child.ActorType == Npc and not child.IsDead then
             local templateId = child.Template.Id
-            if templateId == TWIN_CHAOS_NPC_ID or templateId == TWIN_COMMANDER_NPC_ID then
+            if templateId == TWIN_CHAOS_NPC_ID or TWIN_COMMANDER_NPC_IDS[templateId] then
                 self._proxy:ApplyMagic(self._uuid, child.UUID, TWIN_PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
             end
         end
@@ -884,19 +1321,34 @@ function XChar8031:ClearCameraBuff()
     self._cameraBuffId = 0
 end
 
----普通镜头的第二档 8031102 也含优先类型，需从该类型的 Buff 数量中扣除。
+---仅按优先镜头与技能特写的 Buff ID 检查，普通第二档 8031102 不会触发镜头接管。
 ---@param target number
 ---@return boolean
 function XChar8031:HasOverrideCameraBuff(target)
-    local overrideCount = self._proxy:GetBuffCountByKind(target, CAMERA_OVERRIDE_KIND)
-    local normalTierTwoCount = self._proxy:GetBuffStacks(target, CAMERA_BUFF_BASE_ID + 2) > 0 and 1 or 0
-    return overrideCount > normalTierTwoCount
+    return self._proxy:GetBuffStacks(target, CAMERA_OVERRIDE_BUFF_ID_1) > 0 or self._proxy:GetBuffStacks(target, CAMERA_OVERRIDE_BUFF_ID_2) > 0
+        or self._proxy:GetBuffStacks(target, CAMERA_OVERRIDE_BUFF_ID_3) > 0 or self._proxy:GetBuffStacks(target, CAMERA_CLOSE_UP_BUFF_ID) > 0
 end
 
----高度和空地状态分五组，水平距离分三档，映射到 8031001～8031015。
+---初始化本端镜头解锁状态；兼容脚本初始化前已硬锁本Boss的情况。
+---@return nil
+function XChar8031:InitCameraLockState()
+    self._cameraHardLockTargetUID = 0
+    self._cameraUnlockedPlayerUUID = 0
+    if IsClient then
+        local targetUID, actorUUID = self._proxy:GetLockTarget()
+        if actorUUID == self._uuid and self._proxy:GetCurLockTargetType() == HARD_LOCK_TARGET_TYPE then
+            self._cameraHardLockTargetUID = targetUID
+        end
+    end
+end
+
+---主动解锁后使用平地中距；其余情况按高度、空地和水平距离分档，映射到 8031001～8031015。
 ---@param target number
 ---@return number
 function XChar8031:GetCameraTier(target)
+    if target == self._cameraUnlockedPlayerUUID then
+        return CAMERA_UNLOCKED_TIER
+    end
     local bossX, bossY, bossZ = self._proxy:GetNpcPositionOptimise(self._uuid)
     local targetX, targetY, targetZ = self._proxy:GetNpcPositionOptimise(target)
     local dx = bossX - targetX

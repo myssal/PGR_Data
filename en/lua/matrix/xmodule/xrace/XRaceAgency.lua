@@ -1,5 +1,4 @@
 local XFubenActivityAgency = require("XModule/XBase/XFubenActivityAgency")
-local SceneIds = require("XModule/XScene/XScene/XLuaSceneDefine").SceneIds
 local TitleRequestTimeout = 15000 --毫秒；编码/解码失败时网络层不一定回调，避免永久锁住操作
 local TitleRefreshDelay = 500 --毫秒；与Race协议限频保持一致
 local ChampionTitleLevel = 2 --支持队伍头衔达到该等级时改用冠军样式展示
@@ -41,19 +40,17 @@ local ChatNameplateDetailSecondLimitIndex = 2
 ---@field private _TitleWearRequest table|nil 当前铭牌穿戴请求
 ---@field private _TitleRefreshTimer number|nil 合并增量通知后的刷新计时器
 ---@field private _IsTitleRefreshPending boolean 是否有查询需求等待穿戴请求结束
----@field private _IsEnterScene boolean 是否进入比赛场景
 ---@field private _WaitTimers table<number,number> 播报等待计时器
 ---@field private _IsRunningMatch boolean|nil 比赛是否进行中
----@field private _IsShowLoading boolean|nil 是否正在显示加载界面
 ---@field private _TipShowDict table|nil 各场景的播报显示状态
 ---@field private _ChatChannelBoundGroupId number|nil 已绑定的活动聊天频道分组Id，用于去重与活动轮替时解绑旧组
+---@field private _IsOpeningMain boolean OpenMain 两跳协议请求是否在途（防连点重复打开主界面）
 local XRaceAgency = XClass(XFubenActivityAgency, "XRaceAgency")
 
 function XRaceAgency:OnInit()
     self.EventIds = require("XModule/XRace/XRaceEventId")
     self.Enum = require("XModule/XRace/XRaceEnum")
     self.Util = require("XModule/XRace/XRaceUtil")
-    self._IsEnterScene = false
     self._WaitTimers = {}
     self._IsTitleRefreshPending = false
     self._ChatRoundResultSequence = 0
@@ -72,7 +69,6 @@ function XRaceAgency:InitRpc()
     XRpc.NotifyRaceTitleWearChange = handler(self, self.NotifyRaceTitleWearChange)
     XRpc.NotifyRacePlayerDataDb = handler(self, self.NotifyRacePlayerDataDb)
     XRpc.NotifyRaceRoundConfig = handler(self, self.NotifyRaceRoundConfig) --RaceRound表被放到etcd里面（热更） 客户端读不到 由服务端下发
-    XRpc.NotifyRaceTimelineConfig = handler(self, self.NotifyRaceTimelineConfig)
     XRpc.NotifyRaceRoundStart = handler(self, self.NotifyRaceRoundStart)
     XRpc.NotifyRaceRoundEnd = handler(self, self.NotifyRaceRoundEnd)
 end
@@ -103,7 +99,6 @@ function XRaceAgency:ResetAll()
         XScheduleManager.UnSchedule(timerId)
     end
     self._WaitTimers = {}
-    self._IsEnterScene = false
     self._ChatChannelBoundGroupId = nil
 end
 
@@ -125,17 +120,31 @@ function XRaceAgency:IsInActivity()
 end
 
 function XRaceAgency:OpenMain()
+    if self._IsOpeningMain then
+        return
+    end
+    self._IsOpeningMain = true
     local emptyReq = {}
-    XNetwork.CallWithAutoHandleErrorCode("RaceGetMainPlainRequest", emptyReq, function(res)
+    XNetwork.Call("RaceGetMainPlainRequest", emptyReq, function(res)
+        if res.Code ~= XCode.Success then
+            self._IsOpeningMain = false
+            XUiManager.TipCode(res.Code)
+            return
+        end
         self._Model:UpdateBasePlayerData(res.RaceDataDb, res.RoundId)
         self:_TryBindActivityChatChannel()
         self:_DispatchRaceDataChanged()
         local activityId = self:GetTitleActivityId()
         local playerId = XPlayer.Id
         local sequence = self:BeginChatRoundResultRequest()
-        XNetwork.CallWithAutoHandleErrorCode("RaceGetAllRoundResultRequest", emptyReq, function(res)
-            self._Model:UpdateAllRoundResult(res)
-            self:PublishChatRoundResults(res, activityId, playerId, sequence)
+        XNetwork.Call("RaceGetAllRoundResultRequest", emptyReq, function(roundRes)
+            self._IsOpeningMain = false
+            if roundRes.Code ~= XCode.Success then
+                XUiManager.TipCode(roundRes.Code)
+                return
+            end
+            self._Model:UpdateAllRoundResult(roundRes)
+            self:PublishChatRoundResults(roundRes, activityId, playerId, sequence)
             XLuaUiManager.Open("UiRaceMain")
         end)
     end)
@@ -174,42 +183,6 @@ function XRaceAgency:GetCurRoundInfo()
         info.State = XEnumConst.Race.RoundState.InProgress
     end
     return info
-end
-
---region 场景相关--------------------------------------------------
-function XRaceAgency:OpenLoading(maxPercentage, time)
-    if self._IsShowLoading then return end
-    self._IsShowLoading = true
-    XLuaUiManager.Open("UiRaceFightLoading")
-end
-
----@param skipAnimation boolean|nil
-function XRaceAgency:CloseLoading(skipAnimation)
-    if not self._IsShowLoading then return end
-    if skipAnimation then
-        XLuaUiManager.CloseImmediately("UiRaceFightLoading")
-    else
-        XLuaUiManager.Close("UiRaceFightLoading")
-    end
-    self._IsShowLoading = false
-end
-
-function XRaceAgency:IsEnterScene()
-    return self._IsEnterScene
-end
-
--- 进入场景
-function XRaceAgency:EnterMatchScene(...)
-    if self._IsEnterScene then return end
-    self._IsEnterScene = true
-    self:OpenLoading()
-    XMVCA.XScene:LoadScene(SceneIds.XRaceScene, true, nil, nil, ...)
-end
-
--- 离开场景
-function XRaceAgency:LeaveMatchScene()
-    XMVCA.XScene:ExitScene(SceneIds.XRaceScene)
-    self._IsEnterScene = false
 end
 
 function XRaceAgency:GetRaceStartTime()
@@ -474,15 +447,13 @@ function XRaceAgency:_TryBindActivityChatChannel()
         return
     end
 
-    if boundGroupId == groupId then
-        return
-    end
-
     --活动轮替到新分组：先退旧组，避免两个活动的消息同时落进活动页签
-    if boundGroupId then
+    if boundGroupId and boundGroupId ~= groupId then
         XDataCenter.ChatManager.DeactivateActivityChannelGroup(boundGroupId)
     end
 
+    --不再因 boundGroupId == groupId 提前短路：由 XChatActivityChannel:_AlignGroup 内部做幂等收敛，
+    --确保首次因网络失败或频道未到开放时间未订上时，后续进入可自动补订
     self._ChatChannelBoundGroupId = groupId
     XDataCenter.ChatManager.ActivateActivityChannelGroup(groupId)
 end
@@ -513,9 +484,6 @@ function XRaceAgency:IsRunninghMatch()
     return self._IsRunningMatch
 end
 
-function XRaceAgency:NotifyRaceTimelineConfig(data)
-    self._Model:NotifyRaceTimelineConfig(data)
-end
 
 function XRaceAgency:NotifyRaceRoundStart(data)
     if not self:GetIsOpen(true) then
@@ -532,7 +500,7 @@ function XRaceAgency:NotifyRaceRoundEnd(data)
     end
     self._IsRunningMatch = false
     self._Model:SetRoleRandomSite(nil)
-    if self:IsEnterScene() then
+    if self._Model:IsInMatchScene() then
         XEventManager.DispatchEvent(XEventId.EVENT_RACE_GAME_END_IN_SCENE, data.RoundId)
         return --走局内的结算逻辑
     end

@@ -105,6 +105,11 @@ function XUiHaru2CommanderCultureMainSpecialEnhance:OnGridProgressClick(index, a
     end
 end
 
+---@param skillShow CommanderModuleSkillShow
+function XUiHaru2CommanderCultureMainSpecialEnhance:OnSpecialSkillClick(skillShow, anchorRect)
+    self.Parent:ShowBubbleSkillDetail(skillShow, anchorRect)
+end
+
 ---切换部件强化面板/属性增幅面板（容器显隐时同步切换在用子节点的Open/Close，保证节点生命周期）
 function XUiHaru2CommanderCultureMainSpecialEnhance:SwitchPartPanel(isShowAttrBoost)
     self._IsShowAttrBoost = isShowAttrBoost

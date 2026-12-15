@@ -22,6 +22,30 @@ function XBuffScript10531218:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)
 end
 
+--[天赋树] 重连会恢复武装标记，但不会重跑它的按钮特效；拿回主控后重建现存标记。
+function XBuffScript10531218:ScriptInit(isGainControl)
+    Base.ScriptInit(self, isGainControl)
+
+    if not isGainControl then
+        return
+    end
+
+    -- GainControl 正在遍历 Buff，延到后续脚本更新再摘挂。
+    self._proxy:AddTimerTask(0, function()
+        self:RestoreArmedMark()
+    end)
+end
+
+function XBuffScript10531218:RestoreArmedMark()
+    if not self._proxy:CheckBuffByKind(self._uuid, LivMod1)
+        or not self._proxy:CheckBuffByKind(self._uuid, ArmedMarkBuff) then
+        return
+    end
+
+    self._proxy:RemoveBuff(self._uuid, ArmedMarkBuff)
+    self._proxy:ApplyMagic(self._uuid, self._uuid, ArmedMarkBuff, 1)
+end
+
 -- 进入极昼形态 → 挂武装标记（重复进极昼=重复挂，Limit=1天然幂等）
 function XBuffScript10531218:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     Base.OnNpcAddBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)

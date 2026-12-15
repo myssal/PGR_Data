@@ -28,6 +28,10 @@ function XUiPanelRace3DCamera:OnStart(sceneType)
     self._MainRoleIds = { [teamColor.Blue] = {}, [teamColor.Red] = {} }
     self._RoleUnitById = {}
     if sceneType == SceneType.Main then
+        local configControl = self._Control:GetConfigControl()
+        local preDelay = configControl:GetIntClientConfig("MainViewCharPreDelay")
+        self._MainRoleLoadInterval = configControl:GetIntClientConfig("MainViewCharLoadDelay")
+        self._MainRoleLoadReadyTime = CS.UnityEngine.Time.realtimeSinceStartup + preDelay / XScheduleManagerPro.SECOND
         local root = self.MainViewRole3DCharRoot.transform
         for i = 1, 13 do
             local node = root:GetChild(i - 1)
@@ -63,6 +67,7 @@ function XUiPanelRace3DCamera:PlaySettleEffect()
 end
 
 function XUiPanelRace3DCamera:ShowRoundRole()
+    self:_CancelMainRoleLoading()
     self:_ShowMainViewChar3D()
 end
 
@@ -130,8 +135,9 @@ function XUiPanelRace3DCamera:_ApplyMainViewCharData(roles)
         XLog.Error(string.format("RaceMainViewStandPos 未配置主界面站位组合：蓝队=%s，红队=%s", blueCount, redCount))
         return
     end
-    self:_LoadMainTeamCharUnits(positions[teamColor.Blue], roles[teamColor.Blue])
-    self:_LoadMainTeamCharUnits(positions[teamColor.Red], roles[teamColor.Red])
+    local queue = {}
+    self:_QueueMainTeamCharUnits(queue, positions[teamColor.Blue], roles[teamColor.Blue])
+    self:_QueueMainTeamCharUnits(queue, positions[teamColor.Red], roles[teamColor.Red])
     if roles.Champion then
         local position = self._Control:GetConfigControl():GetIntClientConfig("MainWinnerPos")
         local unit = self._CharUnits[position]
@@ -139,10 +145,15 @@ function XUiPanelRace3DCamera:_ApplyMainViewCharData(roles)
             XLog.Error("MainWinnerPos 冠军点位不存在：" .. tostring(position))
             return
         end
-        unit:SetRoleId(roles.Champion, true)
-        self._RoleUnitById[roles.Champion] = unit
+        queue[#queue + 1] = { unit, roles.Champion, true }
     end
     self:_ShowCamera(MainCam)
+    if #queue > 0 then
+        self._MainRoleLoadQueue = queue
+        self._MainRoleLoadIndex = 1
+        local delay = math.max(0, self._MainRoleLoadReadyTime - CS.UnityEngine.Time.realtimeSinceStartup)
+        XScheduleManagerPro.ScheduleOnce(self._LoadNextMainRole, self, math.ceil(delay * XScheduleManagerPro.SECOND))
+    end
 end
 
 ---@return boolean
@@ -150,15 +161,40 @@ function XUiPanelRace3DCamera:IsMainViewFinished()
     return self._IsMainViewFinished == true
 end
 
-function XUiPanelRace3DCamera:_LoadMainTeamCharUnits(positions, roleIds)
+function XUiPanelRace3DCamera:_QueueMainTeamCharUnits(queue, positions, roleIds)
     XTool.Shuffle(roleIds)
     for i, position in ipairs(positions) do
         local roleId = roleIds[i]
         if roleId ~= nil then
-            local unit = self._CharUnits[position]
-            unit:SetRoleId(roleId, false)
-            self._RoleUnitById[roleId] = unit
+            queue[#queue + 1] = { self._CharUnits[position], roleId, false }
         end
+    end
+end
+
+function XUiPanelRace3DCamera:_LoadNextMainRole()
+    local queue = self._MainRoleLoadQueue
+    if not queue then
+        return
+    end
+
+    local index = self._MainRoleLoadIndex
+    local unit, roleId, isChampion = table.unpack(queue[index])
+    unit:SetRoleId(roleId, isChampion)
+    self._RoleUnitById[roleId] = unit
+    if index < #queue then
+        self._MainRoleLoadIndex = index + 1
+        XScheduleManagerPro.ScheduleOnce(self._LoadNextMainRole, self, self._MainRoleLoadInterval)
+    else
+        self._MainRoleLoadQueue = nil
+        self._MainRoleLoadIndex = nil
+    end
+end
+
+function XUiPanelRace3DCamera:_CancelMainRoleLoading()
+    if self._MainRoleLoadQueue then
+        XScheduleManagerPro.UnSchedule(self._LoadNextMainRole, self)
+        self._MainRoleLoadQueue = nil
+        self._MainRoleLoadIndex = nil
     end
 end
 
@@ -299,7 +335,12 @@ function XUiPanelRace3DCamera:_SetViewPosToTransformLocalPosition(uiTransform, r
     CS.XUiHelper.SetViewPosToTransformLocalPosition(self.UiNearCamera, uiTransform, unit.Transform, self._Offset, self._Pivot)
 end
 
+function XUiPanelRace3DCamera:OnDisable()
+    self:_CancelMainRoleLoading()
+end
+
 function XUiPanelRace3DCamera:OnDestroy()
+    self:_CancelMainRoleLoading()
     self._CharUnits = nil
 end
 

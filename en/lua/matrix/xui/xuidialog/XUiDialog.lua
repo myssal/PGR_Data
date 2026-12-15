@@ -12,7 +12,6 @@ function XUiDialog:OnAwake()
 end
 
 function XUiDialog:OnStart(title, content, dialogType, closeCallback, sureCallback, data, cancelCallBack, isCallbackFirst)
-    self:InitInputBinder(data and data.InputBinder or CS.XUiManager.Instance.InputBinder)
     ---- 处理额外参数 -----
     local ItemIds, sureText, closeText
     local content2, content3    --content2存在时用TxtInfo2替换TxtInfoNormal显示
@@ -93,18 +92,6 @@ function XUiDialog:OnStart(title, content, dialogType, closeCallback, sureCallba
     self.IsCallbackFirst = isCallbackFirst
 
     self:AprilFoolShowHandle()
-end
-
--- 菜单传入专用绑定器；其他入口继续使用原有 UI 绑定器。
-function XUiDialog:InitInputBinder(inputBinder)
-    self._closeInputBinder = CS.XLuaInputBinder()
-    self._closeInputBinder:Init(inputBinder)
-    self._closeInputBinder:BindAction(CS.EnhancedInput.EInputActionKind.IA_UiClose,
-        function() self:PcClose() end, function()
-            -- 只允许当前可操作的界面响应，避免被覆盖时处理返回键。
-            local uiProperty = self.Ui.GameObject:GetComponent(typeof(CS.XUiExtensionProperty))
-            return uiProperty and uiProperty.Enabled and not CS.XUiManagerExtension.Masked
-        end)
 end
 
 function XUiDialog:AprilFoolShowHandle()
@@ -232,8 +219,6 @@ function XUiDialog:PcClose()
 end
 
 function XUiDialog:OnDestroy()
-    self._closeInputBinder:Dispose()
-    self._closeInputBinder = nil
     self:AutoRemoveListener()
     if CS.XInputManager.CurInputMapID ~= self.LastOperationType and self._IsChangeInputMap then
         CS.XInputManager.SetCurInputMap(self.LastOperationType)

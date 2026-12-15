@@ -131,7 +131,7 @@ end
 
 function XUiRaceFightPredictSettlement:OnEnable()
     self._IsPredictViewEnabled = true
-    if self._ReturnState and not XMVCA.XRace:IsEnterScene() then
+    if self._ReturnState and not self._Control:IsEnterScene() then
         local isRestored = self:_ApplyReturnState(self._ReturnState)
         self._ReturnState = nil
         if isRestored then
@@ -479,7 +479,7 @@ function XUiRaceFightPredictSettlement:OnBtnPlaybackClick()
         return
     end
     self._Control:OpenPopup(PlaybackTipTitleKey, PlaybackTipContentKey, nil, function()
-        if XTool.UObjIsNil(self.GameObject) or XMVCA.XRace:IsEnterScene() then
+        if XTool.UObjIsNil(self.GameObject) or self._Control:IsEnterScene() then
             return
         end
         if not self:_SaveReturnState(false) then

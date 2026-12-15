@@ -156,6 +156,12 @@ function XUiCharacterTowerPhotograph:PlayCross(element)
     if actionId then
         self.RoleModel:PlayAnimaCross(actionId, true)
         self.RoleModel:LoadCharacterUiEffect(tonumber(element.SignBoardConfig.RoleId), actionId)
+        -- 按预览模型实际加载的涂装查表，兼容未下载时的默认模型。
+        local pid = string.format("%s%s", self.RoleModel.NowFashionId, actionId)
+        local targetNodeEffectMappingConfig = XMVCA.XCharacter:GetModelCharacterModelNodeEffectMapping()[pid]
+        if targetNodeEffectMappingConfig then
+            self.RoleModel:SetCharacterModelNodeEffectMappingPrefab(targetNodeEffectMappingConfig)
+        end
     end
 end
 
@@ -163,6 +169,7 @@ end
 function XUiCharacterTowerPhotograph:OnStop(playingElement, force)
     if self.RoleModel then
         self.RoleModel:StopAllManagedAudio()
+        self.RoleModel:DisposeCharacterModelNodeEffectMappingPrefab()
     end
 
     if self.PlayingCv then

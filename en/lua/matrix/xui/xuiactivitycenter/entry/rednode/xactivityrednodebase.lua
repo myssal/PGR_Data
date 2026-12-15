@@ -24,7 +24,7 @@ function XActivityRedNodeBase:CheckConfigRedPoint()
     local agency = XMVCA.XActivityCenter
     local cfgRed = agency:ExCheckConfigRedPointOnly(self.Config)
     if cfgRed then return true end
-    if self.FirstCheckTimeType then
+    if self.FirstCheckTimeType and not agency:IsActivityHidden(self.Config) then
         return agency:_CheckFirst(self.Config, self.FirstCheckTimeType, self.FirstKey)
     end
     return false
@@ -55,7 +55,9 @@ end
 ---活动因"完成后隐藏"不再显示入口时，红点也不参与页签/根节点聚合，
 ---否则会出现没有入口却亮红点的幽灵红点（父链聚合读的就是本方法）
 function XActivityRedNodeBase:IsRed()
-    if XMVCA.XActivityCenter:ExIsActivityHiddenByComplete(self.ActivityId) then
+    local agency = XMVCA.XActivityCenter
+    -- 无入口不参与聚合：完成隐藏 + 列表门控隐藏（TST 失效 / OpenCondition 未通过）
+    if agency:ExIsActivityHiddenByComplete(self.ActivityId) or agency:IsActivityHidden(self.Config) then
         return false
     end
     return self._LastRed

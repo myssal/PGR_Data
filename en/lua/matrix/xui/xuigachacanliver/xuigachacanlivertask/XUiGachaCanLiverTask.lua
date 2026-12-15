@@ -124,17 +124,13 @@ end
 
 function XUiGachaCanLiverTask:OnBtnRecieveAllClick()
     if not XTool.IsTableEmpty(self._AllAchieveTaskIds) then
-        self._Control:SetLockTickout(true)
         XDataCenter.TaskManager.FinishMultiTaskRequest(self._AllAchieveTaskIds, function(rewardGoodsList)
             self:Refresh()
             self:CheckAndRefreshFreeItemCanGet(true)
             if not XTool.IsTableEmpty(rewardGoodsList) then
                 XUiManager.OpenUiObtain(rewardGoodsList, nil, function()
-                    self._Control:SetLockTickout(false)
                     self:CheckAndRefreshFreeItemCanGet()
                 end)
-            else
-                self._Control:SetLockTickout(false)    
             end
         end)
     end

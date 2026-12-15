@@ -66,10 +66,12 @@ function XUiDlcRelinkCharacterOther:RefreshModel()
         self.RoleModel = XUiPanelRoleModel.New(self.PanelRoleModel1, self.Name, nil, true)
     end
     self.RoleModel:ShowRoleModel()
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(self.Member:GetCharacterId()).DefaultNpcFashtionId
-    self.RoleModel:UpdateCharacterModel(self.Member:GetCharacterId(), self.PanelRoleModel1, self.Name, function(model)
+    local characterId = self.Member:GetCharacterId()
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(characterId)
+    local weaponId = XMVCA.XDlcRelink:GetCharacterWeaponId(characterId)
+    self.RoleModel:UpdateRobotModel(nil, characterId, nil, fashionId, weaponId, function(model)
         self.PanelDrag.Target = model.transform
-    end, nil, fashionId, nil, nil, true)
+    end, nil, self.PanelRoleModel1, self.Name)
 end
 
 function XUiDlcRelinkCharacterOther:RefreshPanelRight()
@@ -92,8 +94,7 @@ end
 
 -- 查看个人信息
 function XUiDlcRelinkCharacterOther:OnBtnPlayerClick()
-    if self._Control:IsInPrepProcess() then
-        self._Control:OpenCommonTipText("PlayerInfoInPreparing")
+    if not self._Control:CheckCanOpenOtherFunction() then
         return
     end
     XDataCenter.PersonalInfoManager.ReqShowInfoPanel(self.Member:GetPlayerId())

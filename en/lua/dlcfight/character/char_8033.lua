@@ -1,4 +1,4 @@
---v1
+--v2
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
@@ -50,7 +50,11 @@ function XChar8033:OnConfig()
 end
 
 function XChar8033:OnInit()
-    self._proxy:SetNpcBreakGaugeActive(self._uuid, false)
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    proxy:SetNpcBreakGaugeActive(npcUUID, false)
+    -- 只隐藏目标面板的血条、韧性条与OD条，不停用对应战斗模块。
+    proxy:SetNpcTopHpEnable(npcUUID, false)
 end
 
 ---脚本初始化入口：启动 Base 的 Awake → Config → Init 流程。

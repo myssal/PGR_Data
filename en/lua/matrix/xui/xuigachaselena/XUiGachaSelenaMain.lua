@@ -608,6 +608,9 @@ function XUiGachaSelenaMain:DoGacha(gachaCount, isSkipToShow)
                 end
                 if v.RewardType == XRewardManager.XRewardType.Background then
                     backgroundItem = v
+                elseif not backgroundItem then
+                    -- 主题场景包沿用原场景弹窗，直发场景优先。
+                    backgroundItem = XDataCenter.GachaManager.GetAutoUseThemePackSceneReward(v)
                 end
             end
 
@@ -793,6 +796,10 @@ function XUiGachaSelenaMain:OnBtnSkipGachaClick()
 end
 
 function XUiGachaSelenaMain:OnBtnStoryLineClick(isAutoOpen)
+    local functionId = XFestivalActivityConfig.GetFestivalById(self._GachaCfg.FestivalActivityId).FunctionOpenId
+    if not XMVCA.XSubPackage:CheckSubpackage(functionId) then
+        return
+    end
     self:SetSelfActive(false)
     -- 防止AnimEnableStory和AnimEnableLong冲突
     if not self._CanPlayEnableAnim or isAutoOpen then

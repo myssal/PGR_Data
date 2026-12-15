@@ -252,8 +252,9 @@ function XUiDlcRelinkChangeEquipment:RefreshModel()
         self.RoleModel = XUiPanelRoleModel.New(self.PanelRoleModel1, self.Name, nil, true)
     end
     self.RoleModel:ShowRoleModel()
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(self.CharacterId).DefaultNpcFashtionId
-    self.RoleModel:UpdateCharacterModel(self.CharacterId, self.PanelRoleModel1, self.Name, nil, nil, fashionId, nil, nil, true)
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(self.CharacterId)
+    local weaponId = XMVCA.XDlcRelink:GetCharacterWeaponId(self.CharacterId)
+    self.RoleModel:UpdateRobotModel(nil, self.CharacterId, nil, fashionId, weaponId, nil, nil, self.PanelRoleModel1, self.Name)
 end
 
 -- 构建穿戴当前选中装备后的装备快照（用于预览加成）

@@ -34,4 +34,18 @@ function XUiRacePopupMemberCellView:GetRoleId()
     return self._RoleId
 end
 
+function XUiRacePopupMemberCellView:DoBeforeGridEnableAnimPlay()
+    if not self:GetTimelineTransform("GridEnable") then return end
+    self._IsMemberEnterPrepared = true
+    self:PlayAnimation("GridEnable")
+    self:StopAnimation("GridEnable", true, true)
+end
+
+function XUiRacePopupMemberCellView:ResetMemberEnter()
+    if not self._IsMemberEnterPrepared or not self:GetTimelineTransform("GridEnable") then return end
+    self:StopAnimation("GridEnable", true, false)
+    self:ForceSkipToEndAnimation("GridEnable")
+    self._IsMemberEnterPrepared = nil
+end
+
 return XUiRacePopupMemberCellView

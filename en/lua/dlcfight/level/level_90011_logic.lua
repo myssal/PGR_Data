@@ -1,3 +1,4 @@
+--v1
 -- V7.0 巴拉德
 ---@class XLevelScript90011_Logic
 local XLevelScript90011 = XDlcScriptManager.RegLevelLogicScript(90011, "XLevelLogicScript90011") -- 注册脚本类到管理器（逻辑脚本注册
@@ -23,14 +24,20 @@ function XLevelScript90011:Ctor(proxy) -- 构造计时器、玩家容器、每�
     self._levelEntry = XRelinkLevelEntry.New(proxy)
 end
 
-function XLevelScript90011:Init() -- 开启团队技后按关卡ID映射选择BOSS并按目标朝向生成，其他关卡保底使用8112，初始化公共出生检测、Timeline入场和更新初速度倍率后的死亡掉落参数。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。
+function XLevelScript90011:Init() -- 开启团队技后按关卡ID映射选择BOSS并按目标朝向生成，其他关卡保底使用8112，初始化公共出生检测、Timeline入场和更新初速度倍率后的死亡掉落参数。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录；注册BOSS边界圈并初始化重叠触发记录。 重置本关逻辑停用状态。
+    self._isLevelLogicStopped = false -- 发起切关前保持结算、掉落及传送门正常运行。
     self._playerDefeat:Init()
     self._eventRecord:Init(self._proxy, "XLevelScript90011")
     -- 事件注册
     self._audioPlayer:Init(1200)                                   -- 默认是塞利卡
+    self._audioPlayer:DisableLegacyChainCastCv()
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)                  -- 事件注册：NPC死亡
     self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff)           -- 事件注册：BUFF移除
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)              -- 事件注册：BUFF添加
+    self._proxy:RegisterEvent(EWorldEvent.ActorTrigger) -- 巴拉德进入边界触发圈。
+    self._bossBoundaryTriggerId = 100010 -- 当前配置组的独立触发物件，不与玩家死区共用。
+    self._bossBoundaryMagicId = 81120051 -- 战斗侧待导出的边界Magic。
+    self._bossBoundaryEnteredTriggers = {} -- 记录BOSS所在的各段触发器，转角重叠只处理首次进入。
 
     self._localPlayerDeathTimes = 0                                -- 初始化本端玩家死亡次数
     self._spawnPoint = {}                                          -- 获取点位序号，初始化中获取
@@ -165,12 +172,14 @@ local Phase = {
 }
 
 ---@param dt int @ delta time
-function XLevelScript90011:Update(dt) -- 先请求BOSS出生Timeline，确认8112051实际起播后再传送玩家，玩家UI恢复后按公共延迟开启AI。 先按未缩放时间累计玩家掉线时长，再执行原流程。
+function XLevelScript90011:Update(dt) -- 先请求BOSS出生Timeline，确认8112051实际起播后再传送玩家，玩家UI恢复后按公共延迟开启AI。 先按未缩放时间累计玩家掉线时长，再执行原流程。 切关开始后停止更新，并在本帧切关后立即返回。
+    if self._isLevelLogicStopped then return end
     self._playerDefeat:Update()
     self._timer:Update(dt)
     self._levelCurrentTime = self._levelCurrentTime + dt -- 记录关卡已进行时间
     self._audioPlayer:Update(dt)
     self:OnUpdatePhase(dt)
+    if self._isLevelLogicStopped then return end -- 本帧已发起切关，不再执行后续旧关逻辑。
     if self._levelEntry:HasStartedTimeline() then self:BornTeleportUpdate() end
 end
 
@@ -270,11 +279,31 @@ end
 
 ---@param eventType number
 ---@param eventArgs userdata
-function XLevelScript90011:HandleEvent(eventType, eventArgs) -- 转发服务端事件；入场与开战由公共Entry推进，主控切换提示由Present响应。
+function XLevelScript90011:HandleEvent(eventType, eventArgs) -- 转发服务端事件，并处理巴拉德边界圈Magic；入场与开战由公共Entry推进，玩家触发不处理。 切关开始后忽略事件，不再转发给关卡模块。
+    if self._isLevelLogicStopped then return end
     self._playerNpcContainer:HandleEvent(eventType, eventArgs)
     self._eventRecord:HandleEvent(eventType, eventArgs)
     self._audioPlayer:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.ActorTrigger then
+        self:HandleBossBoundaryTrigger(eventArgs)
+    end
+end
 
+function XLevelScript90011:HandleBossBoundaryTrigger(eventArgs) -- 仅BOSS首次进入边界圈时给自身施加Magic；多盒重叠防重复，全部退出后允许再次进入触发。
+    if eventArgs.HostSceneObjectPlaceId ~= self._bossBoundaryTriggerId
+        or not self._monsterUUID or self._monsterUUID == 0
+        or eventArgs.EnteredActorUUID ~= self._monsterUUID then return end
+    local triggerId = eventArgs.TriggerId -- 每段触发器的运行时ID，框架事件保证提供。
+    if eventArgs.TriggerState == 1 then
+        if self._bossBoundaryEnteredTriggers[triggerId] then return end
+        local wasInside = next(self._bossBoundaryEnteredTriggers) ~= nil
+        self._bossBoundaryEnteredTriggers[triggerId] = true
+        if not wasInside and self._proxy:CheckNpc(self._monsterUUID) then
+            self._proxy:ApplyMagic(self._monsterUUID, self._monsterUUID, self._bossBoundaryMagicId, 1)
+        end
+    elseif eventArgs.TriggerState == 2 then
+        self._bossBoundaryEnteredTriggers[triggerId] = nil
+    end
 end
 
 function XLevelScript90011:BornTeleportUpdate() -- 复用公共Enter出生规则，仅回填累计人数以保持关卡原有启动条件。
@@ -319,6 +348,7 @@ function XLevelScript90011:RestoreInheritedTeamWorkEnergy(playerNpcId) -- 通过
 end
 
 function XLevelScript90011:Terminate() -- 脚本结束逻辑（脚本被卸载、Npc死亡、关卡结束......）
+    self._audioPlayer:Terminate()
     self._eventRecord:Destory()
 end
 
@@ -426,12 +456,13 @@ function XLevelScript90011:PlayBossDropEffect() -- 死亡延迟结束后按巴�
     )
 end
 
-function XLevelScript90011:LevelEnd(isPlayerWin) -- 结算出口只执行一次；胜利且有下一关时继承三项数据切关，否则结束战斗。
+function XLevelScript90011:LevelEnd(isPlayerWin) -- 结算出口只执行一次；胜利且有下一关时继承三项数据切关，否则结束战斗。 保存继承数据后先停用旧关逻辑，再发起全队切关。
     if not self._hasSettleLevel then
         self._hasSettleLevel = true
         self.isLeveEnd = true
         if isPlayerWin and self._nextLevelId then
             XRelinkLevelSettlement.SaveSwitchLevelData(self._proxy, self._playerNpcContainer:GetPlayerNpcList())
+            self._isLevelLogicStopped = true -- 先屏蔽切关中同步派发的新房间事件。
             XRelinkLevelSettlement.SwitchLevel(self._proxy, self._nextLevelId)
         else
             self._proxy:FinishFight() -- 失败、非连续作战或末关仍按原流程结束。

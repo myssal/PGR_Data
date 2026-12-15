@@ -1,5 +1,4 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
-local Alpha700Helper = require("XUi/XUiGachaAlpha700/XGachaAlpha700Helper")
 local XUiPanelGachaAlpha700Scene = require("XUi/XUiGachaAlpha700/Grid/XUiPanelGachaAlpha700Scene")
 
 ---@class XUiGachaAlpha700Main : XLuaUi
@@ -24,7 +23,8 @@ function XUiGachaAlpha700Main:OnStart(gachaId, sceneOptions)
     self._GachaId = gachaId
     self._GachaConfig = XGachaConfigs.GetGachas()[gachaId]
     self._SceneOptions = type(sceneOptions) == "table" and sceneOptions or {}
-    self._GourdPreview = { CurrentStage = XUiPanelGachaAlpha700Scene.GetGourdPreviewStage() }
+    self._GourdPreview = self._SceneOptions.GourdPreview or { CurrentStage = XUiPanelGachaAlpha700Scene.GetGourdPreviewStage() }
+    self._SceneOptions.GourdPreview = self._GourdPreview
     self._Scene = XUiPanelGachaAlpha700Scene.New(self.Transform, self, self._SceneOptions)
     local isSkip = XSaveTool.GetData(self._SkipBtnKey)
     self.BtnSkip.gameObject:SetActiveEx(true)
@@ -89,6 +89,9 @@ end
 
 function XUiGachaAlpha700Main:OnEnable()
     self._Active = true
+    if self._NeedRestoreGachaButtons then
+        self._GachaRequesting = false
+    end
     if self._StoryReturn and self._StoryReturn.RestoreLighting then
         self._StoryReturn = nil
         local setting = self.UiSceneInfo.SceneSetting
@@ -100,7 +103,11 @@ function XUiGachaAlpha700Main:OnEnable()
     end
     self:Refresh()
     -- 返回时只恢复界面控件，不重播长/短入场。
-    if self._HasEntered then
+    if self._NeedRestoreGachaButtons then
+        self._NeedRestoreGachaButtons = false
+        self._Scene:RestoreGachaScene()
+        self.GachaButtonsEnable:PlayTimelineAnimation()
+    elseif self._HasEntered then
         self:PlayAnimation("AnimStart1")
     end
     -- 公共入口负责取数，页面直接读取 Manager 缓存。
@@ -115,7 +122,11 @@ function XUiGachaAlpha700Main:OnEnable()
 end
 
 function XUiGachaAlpha700Main:OnDisable()
+    self.PanelEntryBlock.gameObject:SetActiveEx(false)
     self._Active = false
+    if self._NeedRestoreGachaButtons then
+        self._GachaRequesting = false
+    end
     XSaveTool.SaveData(self._SkipBtnKey, self.BtnSkip:GetToggleState())
     local entry = self._EntryAnimation
     self._EntryAnimation = nil
@@ -136,6 +147,7 @@ function XUiGachaAlpha700Main:PlayEnableAnim()
     local entry = { Name = name, UiFinished = false, SceneFinished = false }
     self._EntryAnimation = entry
     self._PageAnimating = true
+    self.PanelEntryBlock.gameObject:SetActiveEx(true)
     self.SafeAreaContentPane.blocksRaycasts = false
     self:RefreshDrawButtons()
 
@@ -150,6 +162,7 @@ function XUiGachaAlpha700Main:PlayEnableAnim()
         if not entry.UiFinished or not entry.SceneFinished then return end
         self._EntryAnimation = nil
         self._PageAnimating = false
+        self.PanelEntryBlock.gameObject:SetActiveEx(false)
         self.SafeAreaContentPane.blocksRaycasts = true
         if not isSkip then self._Volume:PlayEnd() end
         self:RefreshDrawButtons()
@@ -175,11 +188,15 @@ end
 
 -- 播放剧情可能释放界面实例；保留关闭剧情页时写入的同一份状态。
 function XUiGachaAlpha700Main:OnReleaseInst()
-    return self._StoryReturn
+    return {
+        StoryReturn = self._StoryReturn,
+        HasEntered = self._HasEntered,
+    }
 end
 
-function XUiGachaAlpha700Main:OnResume(storyReturn)
-    self._StoryReturn = storyReturn
+function XUiGachaAlpha700Main:OnResume(data)
+    self._StoryReturn = data.StoryReturn
+    self._HasEntered = data.HasEntered
 end
 
 function XUiGachaAlpha700Main:OnDestroy()
@@ -189,8 +206,17 @@ end
 function XUiGachaAlpha700Main:Refresh()
     XMVCA.XActivityCenter:ForceRefresh()
     if self._GachaConfig then
-        self.BtnStoryLine:ShowReddot(Alpha700Helper.CheckStoryRedPoint(self._GachaId))
-        local finished, total = Alpha700Helper.GetStoryProgress(self._GachaId)
+        self.BtnStoryLine:ShowReddot(XDataCenter.GachaManager.CheckGachaStoryRedPoint(self._GachaId))
+        local chapter = XFestivalActivityConfig.GetFestivalsTemplates()[self._GachaConfig.FestivalActivityId]
+        local finished, total = 0, 0
+        for _, stageId in ipairs(chapter and chapter.StageId or {}) do
+            total = total + 1
+
+            local passData = XDataCenter.FubenFestivalActivityManager.GetStagePassData(stageId)
+            if passData and passData.Passed then
+                finished = finished + 1
+            end
+        end
         for _, text in pairs(self._StoryProgressTexts or {}) do text.text = finished .. "/" .. total end
     end
     self:RefreshCourseRewards()
@@ -230,18 +256,11 @@ function XUiGachaAlpha700Main:RefreshCourseRewards()
             local node = slot == 1 and note.GridRewards or note.GridRewards2
             local grid = self._CourseGrids[index][slot]
             if not grid then
-                grid = XUiGridCommon.New(self, node)
-                grid:SetCustomItemTip(function(data, hideSkipBtn, rootUiName, lackNum)
-                    XLuaUiManager.Open("UiGachaAlpha700Tip", data, hideSkipBtn, rootUiName, lackNum)
-                end)
+                local XUiGridGachaAlpha700CourseReward = require("XUi/XUiGachaAlpha700/Grid/XUiGridGachaAlpha700CourseReward")
+                grid = XUiGridGachaAlpha700CourseReward.New(self, node)
                 self._CourseGrids[index][slot] = grid
             end
-            grid.GameObject:SetActiveEx(rewards[slot] ~= nil)
-            if rewards[slot] then
-                grid:Refresh(rewards[slot])
-                grid:SetReceived(received)
-                grid:ShowCount(not received)
-            end
+            grid:Refresh(rewards[slot], received)
         end
     end
 end
@@ -288,8 +307,8 @@ function XUiGachaAlpha700Main:RefreshDrawButtons()
         local isFinished = maxTimes and totalTimes >= maxTimes or false
         panel.Disable.gameObject:SetActiveEx(isFinished)
         panel.TxtBtn.gameObject:SetActiveEx(not isFinished)
-        panel.ImgUseItemIcon.gameObject:SetActiveEx(not isFinished)
-        panel.TxtUseItemCount.gameObject:SetActiveEx(not isFinished)
+        panel.ImgUseItemIcon.gameObject:SetActiveEx(true)
+        panel.TxtUseItemCount.gameObject:SetActiveEx(true)
         panel.TxtUseItemCount.text = count and config.ConsumeCount * count or "--"
         if config and config.ConsumeId > 0 then
             panel.ImgUseItemIcon:SetRawImage(XDataCenter.ItemManager.GetItemIcon(config.ConsumeId))
@@ -299,16 +318,17 @@ end
 
 function XUiGachaAlpha700Main:ShowPendingRewards()
     if not self._Active then
-        return
+        return false
     end
     if #self._PendingRewards == 0 and #self._PendingCourseRewards == 0 then
-        return
+        return false
     end
     local rewards = self._PendingRewards
     local courseRewards = self._PendingCourseRewards
     self._PendingRewards = {}
     self._PendingCourseRewards = {}
     self:QueueGachaRewards(rewards, courseRewards)
+    return true
 end
 
 function XUiGachaAlpha700Main:QueueGachaRewards(rewards, courseRewards)
@@ -319,7 +339,12 @@ function XUiGachaAlpha700Main:QueueGachaRewards(rewards, courseRewards)
     for _, reward in ipairs(rewards) do
         local canWear = reward.RewardType == XRewardManager.XRewardType.Fashion or reward.RewardType == XRewardManager.XRewardType.Background
         if canWear and not XTool.IsNumberValid(reward.ConvertFrom) then
-            XDataCenter.UiQueueManager.Open("UiGachaAlphaPassport", reward)
+            XDataCenter.UiQueueManager.Open("UiGachaAlpha700Passport", reward)
+        else
+            local sceneReward = XDataCenter.GachaManager.GetAutoUseThemePackSceneReward(reward)
+            if sceneReward then
+                XDataCenter.UiQueueManager.Open("UiGachaAlpha700Passport", sceneReward)
+            end
         end
     end
     if #courseRewards > 0 then
@@ -476,22 +501,37 @@ function XUiGachaAlpha700Main:PlayGachaAnimation(rewards)
         local override = XGachaConfigs.GetGachaShowRewardConfigById(id)
         maxQuality = math.max(maxQuality, override and override.EffectQualityType or quality)
     end
-    self.BtnSkipGacha.gameObject:SetActiveEx(true)
-    if not self._Scene:PlayGacha(maxQuality, function(isFinished) self:OnGachaAnimationFinish(isFinished) end) then
+    self._NeedRestoreGachaButtons = true
+    if not self._Scene:PlayGacha(maxQuality, function(isFinished)
+        self:OnGachaAnimationFinish(isFinished)
+    end) then
         XLog.Error("UiGachaAlpha700Main 抽卡镜头 Timeline 无效，直接进入专用结果页")
         self:OnGachaAnimationFinish(true)
+    else
+        self.GachaButtonsDisable:PlayTimelineAnimation()
     end
 end
 
 function XUiGachaAlpha700Main:OnGachaAnimationFinish(isFinished)
-    self._GachaRequesting = false
     if self._Destroyed then
         return
     end
     self.BtnSkipGacha.gameObject:SetActiveEx(false)
-    if self._Active and isFinished then
+    if isFinished then
+        if self._Active and self:ShowPendingRewards() then
+            -- 页面切换前继续禁止抽卡；
+            -- OnDisable / 返回 OnEnable 时解除。
+            return
+        end
+    end
+
+    self._GachaRequesting = false
+
+    if self._Active and self._NeedRestoreGachaButtons then
+        self._NeedRestoreGachaButtons = false
+        self._Scene:RestoreGachaScene()
+        self.GachaButtonsEnable:PlayTimelineAnimation()
         self:Refresh()
-        self:ShowPendingRewards()
     end
 end
 
@@ -499,12 +539,17 @@ function XUiGachaAlpha700Main:OnStoryClick()
     if not self._GachaConfig or self._GachaRequesting then
         return
     end
-    if not XFestivalActivityConfig.GetFestivalsTemplates()[self._GachaConfig.FestivalActivityId] then
+    local festivalConfig = XFestivalActivityConfig.GetFestivalsTemplates()[self._GachaConfig.FestivalActivityId]
+    if not festivalConfig then
         return
     end
     if XLuaUiManager.IsUiLoad("UiGachaAlpha700StageLine") then
         self:Close()
     else
+        local functionId = festivalConfig.FunctionOpenId
+        if XTool.IsNumberValid(functionId) and not XMVCA.XSubPackage:CheckSubpackage(functionId) then
+            return
+        end
         local storyReturn = {}
         self._StoryReturn = storyReturn
         XLuaUiManager.OpenWithCloseCallback("UiGachaAlpha700StageLine", function()

@@ -1,17 +1,5 @@
 [
     {
-        "UiName": "UiFightDlcCommonMenu",
-        "InputMappingContexts": "IMC_UiCommon"
-    },
-    {
-        "UiName": "UiSet",
-        "InputMappingContexts": "IMC_UiCommon"
-    },
-    {
-        "UiName": "UiDialog",
-        "InputMappingContexts": "IMC_UiCommon"
-    },
-    {
         "UiName": "UiMainLineBWHud",
         "InputMappingContexts": "IMC_UiCommon,IMC_Haru2HudCommon"
     },
@@ -43,6 +31,11 @@
     {
         "UiName": "UiMainLineBWTeachMain",
         "InputMappingContexts": "IMC_UiCommon",
+        "InputFloorType": 2
+    },
+    {
+        "UiName": "UiMainLineBWPopupTeach",
+        "InputMappingContexts": "IMC_UiCommon,IMC_RESERVED1",
         "InputFloorType": 2
     },
     {
@@ -78,5 +71,18 @@
         "UiName": "UiDramaVideoPlayer",
         "InputMappingContexts": "IMC_AVGVideo",
         "InputFloorType": 2
+    },
+    {
+        "UiName": "UiLuaDramaReview",
+        "InputMappingContexts": "IMC_UiCommon",
+        "InputFloorType": 2
+    },
+    {
+        "UiName": "UiFightDlcDramaLog",
+        "InputMappingContexts": "IMC_UiCommon"
+    },
+    {
+        "UiName": "UiHaru2ReviewDialogue",
+        "InputMappingContexts": "IMC_UiCommon"
     }
 ]

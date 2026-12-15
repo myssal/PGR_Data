@@ -172,6 +172,8 @@ function XUiPhotograph:UpdateView()
 end
 
 function XUiPhotograph:OnDisable()
+    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self)
+
     if self.Timer ~= nil then
         XScheduleManager.UnSchedule(self.Timer)
         self.Timer = nil
@@ -183,7 +185,6 @@ function XUiPhotograph:OnDisable()
 
     self.Enable = false
     XEventManager.DispatchEvent(XEventId.EVENT_PHOTO_LEAVE)
-    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self)
 
     -- 移除下载完成事件监听
     XEventManager.RemoveEventListener(XEventId.EVENT_RES_COMPLETE, self.OnFashionDownloadComplete, self)
@@ -481,6 +482,9 @@ function XUiPhotograph:_PlayAction(element, isCross)
     local actionId = element.SignBoardConfig.ActionId
     if not actionId then return end
 
+    if self.RoleModel:CheckAnimaCanPlay(actionId) then
+        self.RoleModel:StopCurrentAnimationSfx()
+    end
     if isCross then
         self.RoleModel:PlayAnimaCross(actionId, true)
         self:CheckToLoadPanelCharacterMappingPrefab(actionId)
@@ -562,7 +566,7 @@ function XUiPhotograph:OnStop(playingElement, force)
     end
     if playingElement then
         self.RoleAnimator.speed = 1
-        self:ChangeUiEffectAnimationSpeed(1)
+        self.RoleModel:SetUiEffectPaused(false)
         self.RoleModel:StopAnima(playingElement.SignBoardConfig.ActionId, force)
         self.RoleModel:LoadCurrentCharacterDefaultUiEffect()
         self.RoleModel:DisposeCharacterModelNodeEffectMappingPrefab()
@@ -578,6 +582,12 @@ function XUiPhotograph:ChangeAnimationState(pause)
         return
     end
 
+    if pause then
+        self.RoleModel:PauseCurrentAnimationSfx()
+    else
+        self.RoleModel:ResumeCurrentAnimationSfx()
+    end
+
     local speed = pause and 0 or 1
 	-- 特殊动作下Stand2时暂停，只需要暂停模型 Animator 和挂在模型上的 UI 特效：
     local isSpecialActionWaiting = self._SpecialActionConfig
@@ -585,7 +595,7 @@ function XUiPhotograph:ChangeAnimationState(pause)
             and self.SignBoardPlayer.PlayerData.PlayingElement == nil
     if isSpecialActionWaiting then
         self.RoleAnimator.speed = speed
-        self:ChangeUiEffectAnimationSpeed(speed)
+        self.RoleModel:SetUiEffectPaused(pause)
         return
     end
 
@@ -601,17 +611,8 @@ function XUiPhotograph:ChangeAnimationState(pause)
         end
     end
     self.RoleAnimator.speed = speed
-    self:ChangeUiEffectAnimationSpeed(speed)
+    self.RoleModel:SetUiEffectPaused(pause)
     self.CG:ChangeCGState(pause)
-end
-
-function XUiPhotograph:ChangeUiEffectAnimationSpeed(speed)
-    local roleUiEffectAnimators = self.RoleModel:GetUiEffectAnimators()
-    if not XTool.IsTableEmpty(roleUiEffectAnimators) then
-        for _, animator in pairs(roleUiEffectAnimators) do
-            animator.speed = speed
-        end
-    end
 end
 
 function XUiPhotograph:Replay()
@@ -835,6 +836,11 @@ function XUiPhotograph:PlayRoleActionUiDisableAnim(signBoardid)
 
     local specialActionConfig = XMVCA.XFavorability:GetSignBoardSpecialActionConfig(signBoardid)
     if specialActionConfig then
+        if XMVCA.XFavorability:CheckIsUseSelfUiAnim(signBoardid, self.SignBoardUiName) then
+            -- 停掉拍照自身的显隐动画，避免换镜头后末帧写回透明度
+            self:StopAnimation("UiDisable", true, false)
+            self:StopAnimation("UiEnable", true, false)
+        end
         self._SpecialActionConfig = specialActionConfig
         self._SpecialActionSignBoardId = signBoardid
         self._IsPlayingSpecialActionOption = false

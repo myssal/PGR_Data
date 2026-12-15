@@ -115,7 +115,7 @@ function XUiBigWorldDIYGridPosition:_ConfirmApplyDress(textKey)
         self:_ApplyDress(true)
     end)
     confirmData:InitToggleActive(true):InitKey("XUiBigWorldDIYGridPosition")
-    if not XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData) then
+    if not XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData, self.Parent:GetConfirmPopupUiName()) then
         self:_ApplyDress(true)
     end
 end

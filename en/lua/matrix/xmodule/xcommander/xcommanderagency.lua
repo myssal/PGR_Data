@@ -6,10 +6,16 @@ XClassPartialRequire("XModule/XCommander/Config/XCommanderAgencyConfig", "XComma
 
 function XCommanderAgency:OnInit()
     self:InitConfig()
+    self._IsDramaPlaying = false
+    self._IsExitingFight = false
+    self._UiAwakeHandler = Handler(self, self.OnUiAwake)
+    self._UiDestroyHandler = Handler(self, self.OnUiDestroy)
 end
 
 function XCommanderAgency:InitShieldController()
     self._PendingLevelTips = nil
+    self._IsDramaPlaying = false
+    self._IsExitingFight = false
     XMVCA.XBigWorldFunction:RegisterFunctionControllerByMethod(XMVCA.XBigWorldFunction.FunctionType.CommanderTraining, self,
         self.OnShieldControl)
 end
@@ -18,8 +24,10 @@ function XCommanderAgency:RemoveShieldController()
     XMVCA.XBigWorldFunction:RemoveFunctionControllerByMethod(XMVCA.XBigWorldFunction.FunctionType.CommanderTraining, self,
         self.OnShieldControl)
 
+    self._IsExitingFight = true
+    self._PendingLevelTips = nil
     self._Model:SetCommanderTrainingShielded(false)
-    self:_FlushLevelTips()
+    self:CloseLevelTips()
 end
 
 ---@param controlData XBWFunctionControlData
@@ -43,6 +51,43 @@ function XCommanderAgency:IsCommanderTrainingShielded()
     return self._Model:GetCommanderTrainingShielded()
 end
 
+---剧情或退出战斗时强制销毁经验提示；OnDestroy推进队列时会再次被当前屏蔽状态拦截。
+function XCommanderAgency:CloseLevelTips()
+    XLuaUiManager.Remove("UiHaru2CommanderLevelUp")
+    XLuaUiManager.Remove("UiHaru2CommanderEnhanceTip")
+end
+
+function XCommanderAgency:OnMovieBegin()
+    self._IsDramaPlaying = true
+    self._PendingLevelTips = nil
+    self:CloseLevelTips()
+end
+
+function XCommanderAgency:OnMovieEnd()
+    self._IsDramaPlaying = false
+end
+
+function XCommanderAgency:_IsDramaUiArgs(args)
+    if not args or args.Length <= 0 then
+        return false
+    end
+
+    local ui = args[0]
+    return ui and ui.UiData and ui.UiData.UiName == "UiDrama" or false
+end
+
+function XCommanderAgency:OnUiAwake(_, args)
+    if self:_IsDramaUiArgs(args) then
+        self:OnMovieBegin()
+    end
+end
+
+function XCommanderAgency:OnUiDestroy(_, args)
+    if self:_IsDramaUiArgs(args) then
+        self:OnMovieEnd()
+    end
+end
+
 function XCommanderAgency:InitRpc()
     -- 实现服务器事件注册
     self:AddRpc("NotifyCommanderLevelUpdate", Handler(self, self.OnNotifyCommanderLevelUpdate))
@@ -50,8 +95,17 @@ function XCommanderAgency:InitRpc()
 end
 
 function XCommanderAgency:InitEvent()
-    -- 实现跨Agency事件注册
-    -- self:AddAgencyEvent()
+    XEventManager.AddEventListener(XEventId.EVENT_MOVIE_BEGIN, self.OnMovieBegin, self)
+    XEventManager.AddEventListener(XEventId.EVENT_MOVIE_END, self.OnMovieEnd, self)
+    CS.XGameEventManager.Instance:RegisterEvent(CS.XEventId.EVENT_UI_AWAKE, self._UiAwakeHandler)
+    CS.XGameEventManager.Instance:RegisterEvent(CS.XEventId.EVENT_UI_DESTROY, self._UiDestroyHandler)
+end
+
+function XCommanderAgency:RemoveEvent()
+    XEventManager.RemoveEventListener(XEventId.EVENT_MOVIE_BEGIN, self.OnMovieBegin, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_MOVIE_END, self.OnMovieEnd, self)
+    CS.XGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_AWAKE, self._UiAwakeHandler)
+    CS.XGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_DESTROY, self._UiDestroyHandler)
 end
 
 -- region 数据读取
@@ -92,7 +146,7 @@ function XCommanderAgency:OnNotifyCommanderLevelUpdate(data)
 
     self._Model:UpdateCommanderLevelData(data)
 
-    if self:IsCommanderTrainingShielded() or not self:_IsMainLineHudShow() then
+    if self:IsCommanderTrainingShielded() or not self:_IsMainLineHudShow() or self:_IsInCombat() then
         self:_AccumulateLevelTips(oldData, data)
     else
         self:_PlayLevelTips(oldData, data)
@@ -147,16 +201,16 @@ function XCommanderAgency:_AccumulateLevelTips(oldData, data)
     end
 end
 
----主线HUD显示或退出战斗时尝试结算累计提示。
+---主线HUD显示或脱离战斗状态时尝试结算累计提示。
 function XCommanderAgency:FlushLevelTips()
     self:_FlushLevelTips()
 end
 
----HUD就绪后统一结算；HUD未显示时继续保留，剧情打开时直接丢弃本次累计提示。
+---完整门禁通过后统一结算；门禁未通过时继续保留，剧情打开时直接丢弃本次累计提示。
 function XCommanderAgency:_FlushLevelTips()
     local pending = self._PendingLevelTips
 
-    if not pending or not pending.NewData or not self:_IsMainLineHudShow() then
+    if not pending or not pending.NewData or not self:_CanOpenLevelTip() then
         return
     end
 
@@ -174,7 +228,7 @@ function XCommanderAgency:_FlushLevelTips()
 end
 
 function XCommanderAgency:_IsDramaOpening()
-    return XLuaUiManager.IsUiShow("UiDrama") or XLuaUiManager.IsUiPushing("UiDrama")
+    return self._IsDramaPlaying or XLuaUiManager.IsUiShow("UiDrama") or XLuaUiManager.IsUiPushing("UiDrama")
 end
 
 function XCommanderAgency:_IsMainLineHudShow()
@@ -182,8 +236,14 @@ function XCommanderAgency:_IsMainLineHudShow()
             and XLuaUiManager.IsUiShow("UiMainLineBWHud")
 end
 
+function XCommanderAgency:_IsInCombat()
+    local gameAgency = XMVCA.XBigWorldGamePlay:GetCurrentAgency()
+    return gameAgency and gameAgency.IsInCombat and gameAgency:IsInCombat() or false
+end
+
 function XCommanderAgency:_CanOpenLevelTip()
-    return self:_IsMainLineHudShow() and not self:_IsDramaOpening()
+    return self:_IsMainLineHudShow() and not self._IsExitingFight and not self:_IsDramaOpening()
+            and not self:_IsInCombat() and not XMVCA.XBigWorldUI:IsFightBigWorldReviveUiShow()
 end
 
 ---HUD就绪的非屏蔽通知立即入队，累计通知在HUD恢复显示后入队。

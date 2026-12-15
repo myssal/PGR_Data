@@ -16,8 +16,7 @@ function XUiGridDlcRelinkRoomSwitchCharacter:Refresh(characterId)
     self.CharacterId = characterId
     local styleType = self._Control:GetStyleTypeByCharacterId(characterId)
     -- 角色头像
-    local template = XMVCA.XCharacter:GetCharacterTemplate(characterId)
-    local fashionId = template and template.DefaultNpcFashtionId
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(characterId)
     if XTool.IsNumberValid(fashionId) then
         self.RImgHead:SetRawImageEx(XDataCenter.FashionManager.GetFashionSmallHeadIcon(fashionId))
     end

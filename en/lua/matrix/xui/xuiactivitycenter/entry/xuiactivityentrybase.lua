@@ -11,7 +11,8 @@ local XUiActivityEntryBase = XClass(XUiNode, "XUiActivityEntryBase")
 ---XUiNode 已在 InitNode 末尾自动 Open→CallStart→OnStart，故所有初始化挪到 OnStart。
 ---@param config XTableActivityCenter 主表整行
 ---@param subPrefabGo UnityEngine.GameObject|nil 子 Prefab 实例（无 Prefab 活动为 nil）
-function XUiActivityEntryBase:OnStart(config, subPrefabGo)
+---@param entryParams table|nil
+function XUiActivityEntryBase:OnStart(config, subPrefabGo, entryParams)
     self.RootUi = self.Parent     -- XUiActivityCenter（与历史字段名兼容，业务代码继续用 RootUi）
     self.Config = config
     self.SubPrefabGo = subPrefabGo
@@ -30,7 +31,7 @@ function XUiActivityEntryBase:OnStart(config, subPrefabGo)
     self:OnInitContent()          -- ② 驱动主面板共享区域
     self:_ResetFuncBtnState()     -- ③ 重置共享功能按钮默认状态
     self:OnInitFuncBtn()          -- ④ 子类驱动功能按钮
-    self:OnInitExtra()            -- ⑤ 子类扩展
+    self:OnInitExtra(entryParams) -- ⑤ 子类扩展
 end
 
 --region 生命周期（沿用 XUiNode 父子链）
@@ -69,8 +70,20 @@ end
 
 ---XUiNode 钩子：节点 Enable（Show/Open 后触发）
 ---注册要读的子表 + 子类内容初始化推数 + 播放入场动画
+---缓存复用的 Entry 会走第二次 Open：Close 时 OnHideContent 已把共享按钮反注册，
+---这里按 OnStart 的顺序把一次性交互初始化补一遍（OnInitContent → _ResetFuncBtnState → OnInitFuncBtn），
+---否则切回的 Entry 点 Goto/任务/商店按钮没反应；且 _ResetFuncBtnState 不补会让共享按钮的默认显隐
+---停在上一个活动的状态（SkipTo 有无不同时："前往"按钮消失、或留一个 skipId=0 点了没反应的死按钮），
+---组件 Refresh 只改状态/红点，不纠正显隐。
+---前提：这些钩子必须幂等（创建型初始化请挪到构造期的 _InitComponents 里）
 function XUiActivityEntryBase:OnEnable()
     self:OnRegisterTables()
+    if self._HasShownOnce then
+        self:OnInitContent()
+        self:_ResetFuncBtnState()
+        self:OnInitFuncBtn()
+    end
+    self._HasShownOnce = true
     self:OnShowContent()
     self:_PlayEnableAnimation()
 end
@@ -236,9 +249,10 @@ end
 
 ---Entry 隐藏时子类清理
 function XUiActivityEntryBase:OnHideContent()
-    self:GetCommonComp("GotoBtn"):UnregisterClick()
-    self:GetCommonComp("FuncBtnTask"):UnregisterClick()
-    self:GetCommonComp("FuncBtnShop"):UnregisterClick()
+    -- 带 self 反注册：共享按钮的回调槽可能已经被下一个 Entry 接管，非持有者不得摘除
+    self:GetCommonComp("GotoBtn"):UnregisterClick(self)
+    self:GetCommonComp("FuncBtnTask"):UnregisterClick(self)
+    self:GetCommonComp("FuncBtnShop"):UnregisterClick(self)
 end
 
 ---Entry Release 时子类清理

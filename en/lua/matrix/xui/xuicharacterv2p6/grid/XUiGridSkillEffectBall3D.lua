@@ -116,6 +116,13 @@ function XUiGridSkillEffectBall3D:Refresh(characterId, curQuality, isEvo)
 
 end
 
+-- 主动熄灭进化演出(锁爆)特效: 演出是一次性的, 界面隐藏时先关掉
+-- Lua 的 OnEnable 晚于 MonoBehaviour 的 OnEnable, 若只在重开后的整表刷新里关,
+-- 节点先被激活, 粒子组件会赶在 Lua 关闭之前自行播放一帧
+function XUiGridSkillEffectBall3D:HideEvoPerformEffect()
+    self.EffectBallSmallLockExplode.gameObject:SetActiveEx(false)
+end
+
 function XUiGridSkillEffectBall3D:RefreshByEvoPerform(characterId, curQuality)
     self.EffectBallBigExplode.gameObject:SetActiveEx(true)
     self:Refresh(characterId, curQuality)

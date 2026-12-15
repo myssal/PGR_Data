@@ -3,6 +3,7 @@
 local Base = require("Character/FightCharBase/XRelinkCharBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
+local QTE_GROUND_RAY_DISTANCE = 200
 local OdachiIaidoParrySourceActions = {
     [1051071] = true,
     [1051072] = true,
@@ -168,7 +169,6 @@ function XCharR5Lucia2:ScriptInit(isGainControl)
             detonatedTargets[npcUuid] = nil
         end
     end
-    self._canUseTeamSkill = true
     self._DodgeEffect = true
     --设置技能按键
     self._AttackButton = 105601
@@ -360,11 +360,10 @@ function XCharR5Lucia2:Update(dt)
         end
     end
 
-    if self._canUseTeamSkill then
-        if self._proxy:GetTeamWorkEnergy(self._uuid) >= 100 then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, 1051023)
-            self._canUseTeamSkill = false
-        end
+    if not self._proxy:CheckBuffByKind(self._uuid, 1051023)
+        and self._proxy:GetTeamWorkSkillNpcRemainUseCount(self._uuid) > 0
+        and self._proxy:GetTeamWorkEnergy(self._uuid) >= 100 then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, 1051023)
     end
 
     if self._DenglongX then
@@ -562,8 +561,18 @@ function XCharR5Lucia2:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId,
         --     self._proxy:ApplyMagic(self._uuid, self._uuid, 10510706, 1)
 
         -- end
-        --QTE双镜头
         if (SkillId == 1051092 or SkillId == 1051093) then
+            -- 空中破韧 QTE 先瞬移到脚下地面；找地失败时仍在原位继续释放。
+            if self._proxy:CheckNpcOnAir(self._uuid) then
+                local x, y, z = self._proxy:GetNpcPositionOptimise(self._uuid)
+                local found, groundX, groundY, groundZ = self._proxy:FixGroundPosByNpcOptimise(
+                    x, y, z, x, y, z, self._uuid, QTE_GROUND_RAY_DISTANCE, false)
+                if found then
+                    self._proxy:SetNpcPositionOptimise(self._uuid, groundX, groundY, groundZ, false)
+                    self._proxy:TeleportResetNpcOnGround(self._uuid)
+                end
+            end
+            -- QTE 双镜头
             local locktaregetid, npcid = self._proxy:GetLockTarget() --转换新索敌目标为npcuuid
             if npcid == 0 and locktaregetid == 0 then
                 return
@@ -687,9 +696,11 @@ function XCharR5Lucia2:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, 
             end
         end
 
-        if (SkillId == 1051096) then
-            self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
-        end
+        --[已废弃-待review] 极限技消耗已下沉基类XRelinkCharBase（Action表SkillType=60统一判定）
+        --原判定ID为1051096（1051的极限技），疑似抄错，下沉后按本角色表配置判定
+        --if (SkillId == 1051096) then
+        --    self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
+        --end
 
         if  SkillId ~= 1051027 and SkillId ~= 1051028 then
             ------XLog.Warning("NOT TANDAO  " ..SkillId)
@@ -1011,7 +1022,7 @@ function XCharR5Lucia2:ChangeDamageBeforeCalc(eventArgs)
         --剑损引爆
         if eventArgs.Id == SwordScarDetonationMagic then
             local FinalKenkiBuffDmg = self._proxy:GetBuffStacks(eventArgs.Target, ReleasedSwordScarMagic)
-            local FinalDMGRate = 1447 * FinalKenkiBuffDmg
+            local FinalDMGRate = 1505 * FinalKenkiBuffDmg
             self._proxy:SetBeforeDamageMagicContext(eventArgs.ContextId, FinalDMGRate, eventArgs.ElementPermyriad, eventArgs.HackDamage, eventArgs.HackPermyriad, eventArgs.IsCrit)
             self._proxy:RemoveBuffByKindAndCount(eventArgs.Target, ReleasedSwordScarMagic, 0)
         end

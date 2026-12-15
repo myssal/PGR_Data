@@ -162,10 +162,17 @@ end
 
 --region 进度文本
 
----刷新任务进度文本：total<=0 显示占位 0/0（与 prefab 默认一致），否则显示 done/total
----@param done number
----@param total number
+---刷新任务进度文本：done/total 均未传 → 隐藏进度数字（进度概念不适用的活动，避免"做完才能领全部"误导）
+---total<=0 显示占位 0/0（与 prefab 默认一致），否则显示 done/total
+---@param done number|nil
+---@param total number|nil
 function XUiActivityFuncBtnTaskComponent:_RefreshTaskNum(done, total)
+    if not done and not total then
+        self:SetTextActive(self.TxtType.TaskNum, false)
+        return
+    end
+
+    self:SetTextActive(self.TxtType.TaskNum, true)
     if total and total > 0 then
         self:SetText(self.TxtType.TaskNum, (done or 0) .. "/" .. total)
     else

@@ -1,5 +1,6 @@
 local XUiActivityEntryBase = require("XUi/XUiActivityCenter/Entry/XUiActivityEntryBase")
 local XUiActivityTagComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityTagComponent")
+local XUiActivityRewardListComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityRewardListComponent")
 local XUiPanelGachaLiverDrawBase = require("XUi/XUiGachaCanLiver/XUiGachaCanLiverMain/XUiPanelGachaLiverDrawBase")
 
 local CSLayoutRebuilder = CS.UnityEngine.UI.LayoutRebuilder
@@ -7,6 +8,7 @@ local CSLayoutRebuilder = CS.UnityEngine.UI.LayoutRebuilder
 -- 子节点 Key：红点树里声明的共享按钮节点（见 XActivityRedNodeGachaCanLiver:OnInitChildren）
 local FUNC_BTN_TASK_KEY = "FuncBtnTask"
 local FUNC_BTN_SHOP_KEY = "FuncBtnShop"
+local FUNC_BTN_GOTO_KEY = "GotoBtn"
 
 ---@class XUiActivityEntryGachaCanLiver : XUiActivityEntryBase
 ---可肝卡池 Entry：子 Prefab 承载卡池展示（抽卡/卡池切换/倒计时等由 XUiPanelGachaLiverDrawBase 驱动），
@@ -19,13 +21,18 @@ local XUiActivityEntryGachaCanLiver = XClass(XUiActivityEntryBase, "XUiActivityE
 ---标签组复用 XUiActivityTagComponent 私有实例，随 _Components 循环被 Entry:Refresh 驱动，无需手动刷
 function XUiActivityEntryGachaCanLiver:_InitComponents()
     self:_AddComp("TitleTag", XUiActivityTagComponent, true, self.GroupTag)
+    -- 特殊奖励栏：Entry 子 Prefab 自带的"特殊奖励"区（结构同共享 ComActivityReward），挂自定义奖励组件承接常驻池数据
+    self:_AddComp("SpecialRewardList", XUiActivityRewardListComponent, false, self.SpecialReward)
 
     self.TxtActivityName.text = self.Config.Name
     self.TxtActivityInfo.text = self.Config.ShortDes
 end
 
 ---先请求常驻卡池奖励信息（GetGachaRewardInfoRequest 30s 节流缓存），数据就绪后才实例化驱动 Panel
-function XUiActivityEntryGachaCanLiver:OnInitExtra()
+---只由 OnShowContent 触发：首次显示紧跟 OnStart 的 Enable 期、缓存复用走同一条链，
+---单次显示只发一次请求（节流时间戳要等成功回包才写，构造期再发一次会连发两条）
+function XUiActivityEntryGachaCanLiver:_RequestAndCreateDrawPanel()
+    if self._DrawPanel then return end
     -- 主表 OpenCondition(TimeId 908) 是静态功能时间，活动数据由服务器动态下发，两者错配时中心条目仍在；
     -- 未开（功能开关/活动数据/常驻卡池任一未就绪）不挂 Panel、不发注定被拒的请求，只显示共享区，
     -- GotoBtn 跳转由 OpenMainUi 内同款 GetIsOpen 把关并提示未开原因
@@ -35,9 +42,12 @@ function XUiActivityEntryGachaCanLiver:OnInitExtra()
 
     local gachaId = XMVCA.XGachaCanLiver:GetCurActivityResidentGachaId()
     XDataCenter.GachaManager.GetGachaRewardInfoRequest(gachaId, function()
-        -- 网络回调时 Entry 可能已被 Center 切换 Release（_EnsureSelected 直调 entry:Release）
-        if not self:IsValid() then return end
+        -- Release 后 IsValid 为 false；Entry 级缓存复用后"隐藏"仍 IsValid=true，
+        -- 所以还要判 IsNodeShow：隐藏期父 GO 未激活，此时建子节点会得到永不 Open 的半死节点
+        if not self:IsValid() or not self:IsNodeShow() then return end
+        if self._DrawPanel then return end
         self:_CreateDrawPanel(gachaId)
+        self:_RefreshSpecialRewardList()
     end)
 end
 
@@ -48,13 +58,66 @@ function XUiActivityEntryGachaCanLiver:OnRefreshExtraRedPoint()
     XMVCA.XActivityCenter:ForceRefreshActivity(self.Config.Id)
 end
 
+---从卡池界面（UiGachaCanLiverMain 是 Normal 全屏，会禁用本页面）回来只会走 OnEnable，
+---comps 循环不跑，节点缓存停在离开时的值；这里重算一次，领完奖的 GotoBtn 红点才会灭
+function XUiActivityEntryGachaCanLiver:OnShowContent()
+    if not self.Config then return end
+    XMVCA.XActivityCenter:ForceRefreshActivity(self.Config.Id)
+    -- 首次显示与缓存复用共用：回调可能在隐藏期被跳过（见 _RequestAndCreateDrawPanel 的 IsNodeShow 守卫），
+    -- 显示时补建卡池面板；已有 Panel 时函数内直接返回
+    self:_RequestAndCreateDrawPanel()
+end
+
 ---标题区（PanelTitle）挂 VerticalLayoutGroup、TxtActivityInfo 挂 ContentSizeFitter：
 ---标题/简介文本与标签文本同帧赋值后布局不会自动重排，简介会压在标签行上；
 ---标签文本由 _Components 先于本方法刷新，这里统一强制重建父级布局
 function XUiActivityEntryGachaCanLiver:OnRefreshExtra()
     self:_RebuildTitleLayout()
     self:_RefreshFuncBtns()
+    self:_RefreshSpecialRewardList()
     self:_RegisterRedPointGOs()
+end
+
+---特殊奖励栏：推常驻池特殊奖励（自定义奖励组件渲染，与完整卡池窗口常驻页对齐）
+function XUiActivityEntryGachaCanLiver:_RefreshSpecialRewardList()
+    local agency = XMVCA.XGachaCanLiver
+    local gachaId = agency:GetCurActivityResidentGachaId()
+    if not XTool.IsNumberValid(gachaId) then
+        return
+    end
+
+    local infoList = agency:GetGachaSpecialRewardInfoList(gachaId)
+    -- 特殊奖励全部抽完则隐藏整栏
+    local isSoldOut = XDataCenter.GachaManager.GetGachaIsSoldOutRare(gachaId)
+    local rewardList = {}
+    local stockSum = 0
+    if infoList and not isSoldOut then
+        for _, info in ipairs(infoList) do
+            local curCount = nil
+            if info.Cfg.RewardType == XGachaConfigs.RewardType.Count then
+                curCount = info.CurCount
+                stockSum = stockSum + curCount
+            end
+            rewardList[#rewardList + 1] = {
+                TemplateId = info.Cfg.TemplateId,
+                Count = info.Cfg.Count,
+                CurCount = curCount,
+            }
+        end
+    end
+
+    -- 数据未变跳过重载（同一卡池库存只减不增，总和不变即各项未变）
+    local rewardCount = #rewardList
+    if gachaId == self._LastSpecialRewardGachaId
+        and rewardCount == self._LastSpecialRewardCount
+        and stockSum == self._LastSpecialRewardStockSum then
+        return
+    end
+    self._LastSpecialRewardGachaId = gachaId
+    self._LastSpecialRewardCount = rewardCount
+    self._LastSpecialRewardStockSum = stockSum
+
+    self:GetComp("SpecialRewardList"):ShowRewardList(rewardList, self.RootUi)
 end
 
 function XUiActivityEntryGachaCanLiver:_RebuildTitleLayout()
@@ -81,6 +144,8 @@ end
 
 -- 任务按钮红点条件（与卡池界面 BtnTask 同源）
 local TASK_REDDOT_CONDITIONS = { XRedPointConditions.Types.CONDITION_GACHACANLIVER_TASK }
+-- 商店按钮红点条件（与卡池界面 BtnShop 同源）
+local SHOP_REDDOT_CONDITIONS = { XRedPointConditions.Types.CONDITION_GACHACANLIVER_SHOP }
 
 --region 通用任务/商店按钮
 
@@ -112,12 +177,13 @@ function XUiActivityEntryGachaCanLiver:_RefreshTaskBtn()
         return
     end
 
+    -- 本活动任务逐条独立领取，不展示完成进度数字（避免"做完才能领全部"误导）：done/total 传 nil 由组件隐藏数字
     if isAllDone then
         -- name 传空 → 落 SetDefaultNameKey 声明的默认文案
-        taskComp:ShowCompletedState(nil, done, total, reddot)
+        taskComp:ShowCompletedState(nil, nil, nil, reddot)
         taskComp:SetState(CS.UiButtonState.Disable)
     else
-        taskComp:ShowPermanentState(nil, done, total, reddot)
+        taskComp:ShowPermanentState(nil, nil, nil, reddot)
         taskComp:SetState(CS.UiButtonState.Normal)
     end
 end
@@ -155,9 +221,10 @@ function XUiActivityEntryGachaCanLiver:_RefreshShopBtn()
 
     local shopRewardShowId = XMVCA.XGachaCanLiver:GetCurActivityShopShowRewardId()
     local rewardItems = XTool.IsNumberValid(shopRewardShowId) and XRewardManager.GetRewardListNotCount(shopRewardShowId) or nil
+    local reddot = XRedPointManager.SafeCheckSingleRedCondition(SHOP_REDDOT_CONDITIONS[1])
 
     -- shopName 传空 → 落 SetDefaultShopNameKey 声明的默认文案
-    shopComp:ShowPermanentState(false, rewardItems)
+    shopComp:ShowPermanentState(reddot, rewardItems)
 end
 
 --endregion
@@ -176,15 +243,20 @@ function XUiActivityEntryGachaCanLiver:_RegisterRedPointGOs()
     -- 子节点在活动节点建树时才算过，注册前强制重算一次，避免把陈旧值应用到按钮（组件已推实时值）
     agency:ForceRefreshNode(id .. "." .. FUNC_BTN_TASK_KEY)
     agency:ForceRefreshNode(id .. "." .. FUNC_BTN_SHOP_KEY)
+    agency:ForceRefreshNode(id .. "." .. FUNC_BTN_GOTO_KEY)
 
     local taskBtn = self:GetCommonComp(FUNC_BTN_TASK_KEY):GetBtn()
     local shopBtn = self:GetCommonComp(FUNC_BTN_SHOP_KEY):GetBtn()
+    local gotoBtn = self:GetCommonComp(FUNC_BTN_GOTO_KEY):GetBtn()
 
     if taskBtn and taskBtn.ReddotObj then
         agency:RegisterRedPointGO(id .. "." .. FUNC_BTN_TASK_KEY, taskBtn.ReddotObj)
     end
     if shopBtn and shopBtn.ReddotObj then
         agency:RegisterRedPointGO(id .. "." .. FUNC_BTN_SHOP_KEY, shopBtn.ReddotObj)
+    end
+    if gotoBtn and gotoBtn.ReddotObj then
+        agency:RegisterRedPointGO(id .. "." .. FUNC_BTN_GOTO_KEY, gotoBtn.ReddotObj)
     end
 
     self._RedPointRegistered = true
@@ -199,12 +271,16 @@ function XUiActivityEntryGachaCanLiver:_UnregisterRedPointGOs()
     local id = self.Config.Id
     local taskBtn = self:GetCommonComp(FUNC_BTN_TASK_KEY):GetBtn()
     local shopBtn = self:GetCommonComp(FUNC_BTN_SHOP_KEY):GetBtn()
+    local gotoBtn = self:GetCommonComp(FUNC_BTN_GOTO_KEY):GetBtn()
 
     if taskBtn and taskBtn.ReddotObj then
         agency:UnregisterRedPointGO(id .. "." .. FUNC_BTN_TASK_KEY, taskBtn.ReddotObj)
     end
     if shopBtn and shopBtn.ReddotObj then
         agency:UnregisterRedPointGO(id .. "." .. FUNC_BTN_SHOP_KEY, shopBtn.ReddotObj)
+    end
+    if gotoBtn and gotoBtn.ReddotObj then
+        agency:UnregisterRedPointGO(id .. "." .. FUNC_BTN_GOTO_KEY, gotoBtn.ReddotObj)
     end
 
     self._RedPointRegistered = nil

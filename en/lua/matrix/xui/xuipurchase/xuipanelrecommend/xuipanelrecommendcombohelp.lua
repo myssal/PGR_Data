@@ -55,7 +55,8 @@ function XUiPanelRecommendComboHelp:SetTacticalData(data, skipFunc, buyFinished)
         local uiObject = self.BtnGiftBuy1.transform:GetComponent(typeof(CS.UiObject))
         local nameText = uiObject:GetObject("TxtName", false)
         local priceText = uiObject:GetObject("TxtPrice", false)
-        local buyLimitText = uiObject:GetObject("TxtBuyLimit", false)
+        -- 预制体里该节点已改名为 Txtlimit，UiObject 的键名还是旧名 TxtBuyLimit，取到的就是原价文本节点
+        local originalPriceText = uiObject:GetObject("TxtBuyLimit", false)
         local discountText = uiObject:GetObject("TxtDiscountDes", false)
         if nameText then
             nameText.text = comboData.Name
@@ -63,12 +64,16 @@ function XUiPanelRecommendComboHelp:SetTacticalData(data, skipFunc, buyFinished)
         if priceText then
             priceText.text = comboData.Price
         end
-        if buyLimitText then
-            buyLimitText.text = XUiHelper.GetText("PurchaseLimitBuy", comboData.BuyTimes, comboData.BuyLimitTimes)
+        if originalPriceText then
+            originalPriceText.text = tostring(comboData.OriginalPrice)
         end
         if discountText then
-            -- 全部子礼包售罄时原价为0，Discount 为 nil
-            discountText.text = comboData.Discount and XUiHelper.GetDiscountTextV2(comboData.Discount) or ""
+            if XOverseaManager.IsTWRegion() then
+                discountText.text = XPurchaseConfigs.GetTagDes(comboData.Tag)
+            else
+                local discount = comboData.Discount or math.floor(comboData.Price / comboData.OriginalPrice * 100)
+                discountText.text = XUiHelper.GetDiscountTextV2(discount)
+            end
         end
         self:ShowBuyBtnSoldOutOrOwned(self.BtnGiftBuy1.transform, comboData.IsSoldOut)
     end
@@ -114,9 +119,23 @@ function XUiPanelRecommendComboHelp:OnClickComboPackage()
     if self.RootUi.TrackHelper then
         self.RootUi.TrackHelper:StartDetailTimer(comboData.Name, 1)
     end
-    XLuaUiManager.Open("UiPurchaseBuyTips", comboData, function(tabType, _, payCount)
+    XDataCenter.PurchaseManager.OpenPurchaseBuyTips(comboData, function(tabType, _, payCount)
         self.SkipFunc(tabType, nil, payCount)
     end, self.BuyFinished)
+end
+
+---@param package XPurchasePackage
+function XUiPanelRecommendComboHelp:OnClickPackage(package)
+    local comboData = self:GetComboPackageData()
+    -- 捆绑包没折扣时不打扰，直接进小礼包详情
+    if not comboData or comboData.Price == comboData.OriginalPrice then
+        self.Super.OnClickPackage(self, package)
+        return
+    end
+
+    XLuaUiManager.Open("UiPurchaseDialog", function()
+        self.Super.OnClickPackage(self, package)
+    end, handler(self, self.OnClickComboPackage))
 end
 
 function XUiPanelRecommendComboHelp:OnClickHelp()

@@ -414,25 +414,19 @@ function XMainLineBWItemAgency:TryAutoEquip(oldTempItems, oldSaveItems, newItems
     return isSuccess
 end
 
---- 旧背包快照里某道具的总数：临时背包（数量 + 额外数量）与常驻背包数量之和，与 Model 的并集口径一致
+--- 旧背包快照里某道具的总数：临时条目存在时取临时数量与临时额外数量之和，否则取常驻数量
 ---@param tempItems table|nil 旧临时背包
 ---@param saveItems table|nil 旧常驻背包
 ---@param itemId number 道具Id
 ---@return number
 function XMainLineBWItemAgency:_GetItemCountInBags(tempItems, saveItems, itemId)
-    local count = 0
     local tempItem = tempItems and tempItems[itemId]
-    local saveItem = saveItems and saveItems[itemId]
-
     if tempItem then
-        count = count + (tempItem.Count or 0) + (tempItem.ExtraTempCount or 0)
+        return (tempItem.Count or 0) + (tempItem.ExtraTempCount or 0)
     end
 
-    if saveItem then
-        count = count + (saveItem.Count or 0)
-    end
-
-    return count
+    local saveItem = saveItems and saveItems[itemId]
+    return saveItem and saveItem.Count or 0
 end
 
 --- 槽位中的道具已不在当前背包（往关用光后未带入本关），或数量为0（用光后服务器仍保留条目）时视为空槽位

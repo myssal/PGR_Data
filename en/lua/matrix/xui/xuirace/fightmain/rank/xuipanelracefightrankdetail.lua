@@ -90,16 +90,25 @@ function XUiPanelRaceFightRankDetail:UpdateRank(selectIndex, skipAnim, isShowFor
     local rankCount = self._Scene:GetRankFinishCount()
     if rankCount ~= self._rankFinishCount then
         local rankData = self._Scene:GetRankData()
+        local minGapMs = XRaceEnum.MinRankPassTimeGapMs
         local add = 0
+        local prevPassTime = nil
         for i = 0, rankData.Count - 1 do
             local data = rankData[i]
             local rankInfo = self._rankData[i + 1] or {}
+            local passTime = data.PassTime
+            if passTime and passTime >= 0 then
+                if prevPassTime and passTime < prevPassTime + minGapMs then
+                    passTime = prevPassTime + minGapMs
+                end
+                prevPassTime = passTime
+            end
             rankInfo.CharacterId = data.CharacterId
             rankInfo.Rank = data.Rank
-            rankInfo.PassTime = data.PassTime
+            rankInfo.PassTime = passTime
             rankInfo.AddTime = add
             if add == 0 then
-                add = data.PassTime
+                add = passTime
             end
         end
         self._rankFinishCount = rankCount

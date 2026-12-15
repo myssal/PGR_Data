@@ -20,6 +20,10 @@ function XUiSceneMainPreview:OnStart(sceneId,openType)
         self.BtnLinkApply = self.ToggleSyncMainScene:GetComponent(typeof(CS.XUiComponent.XUiButton))
         -- 标准绑定：AddLuaEventListener(类级方法, self) 池化回调零 GC、随节点销毁自动回收；Toggle 回调参数为 0/1
         self.BtnLinkApply:AddLuaEventListener(self.OnToggleSyncMainSceneClick, self)
+        -- 进入时按共享勾选态补上预览皮肤，保持勾选与主界面涂装一致。
+        if self:IsLinkApplyShow() and XMVCA.XMainUiSkin:ExIsLinkApply() then
+            self:ApplyLinkSkinPreview(true)
+        end
     end
 end
 
@@ -164,8 +168,12 @@ end
 function XUiSceneMainPreview:OnToggleSyncMainSceneClick(state)
     local isOn = state == 1
     XMVCA.XMainUiSkin:ExSetLinkApply(isOn)
-    if isOn then
-        local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId)
+    self:ApplyLinkSkinPreview(isOn)
+end
+
+function XUiSceneMainPreview:ApplyLinkSkinPreview(isOn)
+    local linkSkinId = isOn and XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId) or 0
+    if XTool.IsNumberValid(linkSkinId) then
         XMVCA.XMainUiSkin:ExSetPreviewMainUiSkinId(linkSkinId)
     else
         XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
@@ -173,14 +181,18 @@ function XUiSceneMainPreview:OnToggleSyncMainSceneClick(state)
     XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, XMVCA.XMainUiSkin:ExGetCurMainUiSkinId())
 end
 
+function XUiSceneMainPreview:IsLinkApplyShow()
+    local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId)
+    return self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting
+        and XTool.IsNumberValid(linkSkinId)
+        and XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(linkSkinId)
+end
+
 function XUiSceneMainPreview:RefreshSyncBtnState()
     if not self.BtnLinkApply then
         return
     end
-    local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId)
-    local isShow = self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting
-        and XTool.IsNumberValid(linkSkinId)
-        and XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(linkSkinId)
+    local isShow = self:IsLinkApplyShow()
     self.BtnLinkApply.gameObject:SetActiveEx(isShow)
     if not isShow then
         return

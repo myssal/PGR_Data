@@ -147,6 +147,22 @@ function XRaceGuessModel:_BuildResultRoleIds(baseResultDatas)
     return roleIds
 end
 
+---汇总结果中的全部答案选项Id（队伍/选项类平局时会有多个，按下发顺序去重）
+---@param baseResultDatas table[] 服务端下发的RaceGuessFinalResult列表
+---@return number[]
+function XRaceGuessModel:_BuildResultOptionIds(baseResultDatas)
+    local optionIds = {}
+    local added = {}
+    for _, data in ipairs(baseResultDatas) do
+        local optionId = data.OptionId
+        if XTool.IsNumberValid(optionId) and optionId > 0 and not added[optionId] then
+            added[optionId] = true
+            optionIds[#optionIds + 1] = optionId
+        end
+    end
+    return optionIds
+end
+
 ---记录某个预测项目的实际结果
 function XRaceGuessModel:_SetResultData(roundKey, guessId, baseGuessData, baseResultDatas)
     local info = self:_GetOrCreateGuessInfo(roundKey, guessId)
@@ -176,6 +192,7 @@ function XRaceGuessModel:_SetResultData(roundKey, guessId, baseGuessData, baseRe
 
     -- 实际选项由服务端结果提供，未参与竞猜时也需要保留。
     info.ResultOptionIndex = baseResultData.OptionId
+    info.ResultOptionIds = self:_BuildResultOptionIds(baseResultDatas)
 end
 
 ---构建单场竞猜数据
@@ -368,6 +385,7 @@ return XRaceGuessModel
 ---@field GuessOptionIndex number 预测选项索引
 ---@field ResultRoleIds number[] 实际角色Id（可能有多个；含同名次角色及互相超越角色对双方，已去重）
 ---@field ResultOptionIndex number 实际选项索引
+---@field ResultOptionIds number[]|nil 实际选项Id列表（平局时有多个，已去重）
 ---@field GuessPropertyValue number 预测对象属性值
 ---@field ResultPropertyValue number 实际结果属性值
 ---@field IsGuessRoleRankParallel boolean|nil 排名类竞猜中所选角色是否与其他正确答案角色同名次

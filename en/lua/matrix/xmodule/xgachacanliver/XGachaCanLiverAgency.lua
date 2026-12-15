@@ -2,6 +2,17 @@
 ---@class XGachaCanLiverAgency : XAgency
 ---@field private _Model XGachaCanLiverModel
 local XGachaCanLiverAgency = XClass(XAgency, "XGachaCanLiverAgency")
+
+--- 限时卡池页开关：false 时独立卡池窗口不显示限时切换入口、不注册限时红点、不刷新限时倒计时/解锁态
+--- 限时池配表（TimeId）未就绪期间临时屏蔽；恢复限时页时改回 true 即可
+local TIMELIMIT_PAGE_ENABLED = false
+
+--- 限时卡池页当前是否开放（UI 侧统一读这里，勿各处散写）
+---@return boolean
+function XGachaCanLiverAgency:IsTimelimitPageEnabled()
+    return TIMELIMIT_PAGE_ENABLED
+end
+
 function XGachaCanLiverAgency:OnInit()
 
 end
@@ -46,6 +57,13 @@ function XGachaCanLiverAgency:GetIsOpen(activityId)
         return false, XFunctionManager.GetFunctionOpenCondition(XFunctionManager.FunctionName.ActivityDrawCard)
     end
     return true
+end
+
+--- 获取指定卡池的特殊奖励展示列表（供活动中心 Entry 特殊奖励栏等外部展示使用）
+---@param gachaId number
+---@return table|nil @Rare 奖励信息列表，元素含 Cfg.TemplateId/Cfg.Count/Cfg.RewardType/CurCount
+function XGachaCanLiverAgency:GetGachaSpecialRewardInfoList(gachaId)
+    return self._Model:GetGachaSpecialRewardInfoList(gachaId)
 end
 
 --- 打开独立的界面
@@ -229,36 +247,31 @@ end
 --endregion
 
 --region 活动中心通用按钮 -- 口径对齐卡池任务界面/关闭页按钮，供 Entry 推 FuncBtnTask/FuncBtnShop 三态
-
---- Control 只在界面上用到时按需取：直接引用会触发跨模块 control ref 检查（界面关掉后 control 已释放）
----@return XGachaCanLiverControl
-function XGachaCanLiverAgency:_GetControl()
-    return XMVCA:_GetOrRegisterControl(ModuleId.XGachaCanLiver)
-end
+-- 数据一律经 _Model 取：Agency 是长驻门面，不持有也不转发 Control（control 随界面释放，转发必踩空）
 
 --- 当前活动的任务数据列表（常驻任务 + 限时任务，与 UiGachaCanLiverTask 列表同源）
 ---@return table[]
 function XGachaCanLiverAgency:GetCurActivityTaskDataList()
-    return self:_GetControl():GetCurActivityTaskIds()
+    return self._Model:GetCurActivityTaskDataList()
 end
 
 --- 剩余可领取的免费次数：<=0 即任务按钮不可点（与 UiGachaCanLiverTask:CheckAndRefreshFreeItemCanGet 同口径）
 ---@return number
 function XGachaCanLiverAgency:GetLeftCanGetFreeItemCount()
-    return self:_GetControl():GetLeftCanGetFreeItemCount()
+    return self._Model:GetLeftCanGetFreeItemCount()
 end
 
 --- 当前活动的商店Id列表（ignoreClosed=true 时剔除已关闭的限时商店）
 ---@param ignoreClosed boolean|nil
 ---@return number[]
 function XGachaCanLiverAgency:GetCurActivityShopIds(ignoreClosed)
-    return self:_GetControl():GetCurActivityShopIds(ignoreClosed)
+    return self._Model:GetCurActivityShopIds(ignoreClosed)
 end
 
 --- 当前活动的商店入口奖励预览Id（GachaCanLiverShow.ShopShowRewardId）
 ---@return number|nil
 function XGachaCanLiverAgency:GetCurActivityShopShowRewardId()
-    return self:_GetControl():GetCurActivityShopShowRewardId()
+    return self._Model:GetCurActivityShopShowRewardId()
 end
 --endregion
 

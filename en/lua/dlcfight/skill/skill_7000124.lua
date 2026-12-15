@@ -1,9 +1,10 @@
---v5
+--v9
+-- 20261204_加速枪一闪流程：本轮正式输入、目标和模板复验后，动作提交前由523随机安全换位2米。
 -- 枪一闪1：本文件只处理正式输入、动作起手与本Skill输出轨的配对清理。
--- 普攻键1、蓝球键15、正式处决键200均可提交，兼容旧键105；第二枪可以换键接续。
--- 105的破韧入口门禁与实际射击目标选择由Buff523分别处理，预检和Begin须使用一致规则。
--- 子弹仅表现：本Skill不以碰撞命中作为开火依据，不发弹、不补伤害、不处理锁血或死亡。
--- 正式开火帧通知由Buff523核验来源，按固定目标点发射表现弹，并安排伤害时间与两枪统一结算。
+-- 只接受普攻键1、蓝球键15；处决200及旧105不进入523，第二枪可以在这两个键间换键接续。
+-- 普攻与蓝球共用目标规则，预检和Begin须使用一致规则。
+-- 本Skill仅负责正式输入和动作；开火前控制、定向表现弹及到点伤害由Buff523处理。
+-- 首枪开火0.2秒后Buff523开放蓝球和普攻打断接续；本Skill输出占用释放后，首枪Action仍可继续播放。
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local SkillBase = require("Skill/Common/XSkillBase")
 
@@ -18,8 +19,6 @@ local SkillBase = require("Skill/Common/XSkillBase")
 ---@field _gunFlashTargetId number Buff冻结的目标NpcUUID
 ---@field _operationAttack StatusSyncFight.ENpcOperationKey 运行时普攻键枚举
 ---@field _operationBall2 StatusSyncFight.ENpcOperationKey 运行时蓝球键枚举
----@field _operationPoiseBreak StatusSyncFight.ENpcOperationKey 运行时破韧键枚举
----@field _operationInteract StatusSyncFight.ENpcOperationKey 新版指挥官处决键枚举
 local SkillScript = XDlcScriptManager.RegSkillScript(7000124, "XSkillGunFlash1", SkillBase)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -38,8 +37,6 @@ function SkillScript:Ctor(proxy)
     self._gunFlashTargetId = 0
     self._operationAttack = CS.StatusSyncFight.ENpcOperationKey.Attack
     self._operationBall2 = CS.StatusSyncFight.ENpcOperationKey.Ball2
-    self._operationPoiseBreak = CS.StatusSyncFight.ENpcOperationKey.Haru2BreakPursuitStartSkill
-    self._operationInteract = CS.StatusSyncFight.ENpcOperationKey.InteractButton1
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
@@ -70,7 +67,7 @@ function SkillScript:IsReady()
         return false
     end
     -- 运行时IsReady(info)只暂存来源组，不传本次键给Lua；不得读取上一轮CastOperationKey冒充本次输入。
-    -- 普攻和蓝球共享索敌条件。处决键的破韧要求由Exec依据实际键交给Buff复验。
+    -- 普攻和蓝球共享索敌条件，Exec只按本次实际消费的这两个键复验。
     return buff:CanCastGunFlash(self.GunFlashStage, 15) and self:CheckGunFlashActionReady()
 end
 
@@ -88,9 +85,6 @@ function SkillScript:Exec()
         inputKey = 1
     elseif operationKey == self._operationBall2 then
         inputKey = 15
-    elseif operationKey == self._operationPoiseBreak or operationKey == self._operationInteract then
-        -- 新旧处决输入统一沿用主Buff的破韧门禁。
-        inputKey = 105
     end
     local buff = self:GetGunFlashBuff()
     if buff then
@@ -206,7 +200,7 @@ function SkillScript:ReleaseGunFlashCast(castId)
         return
     end
     if IsDebug then
-        XLog.Debug("[枪一闪]释放已确认动作退出的Skill上下文", self._uuid, self._gunFlashTargetId, self.SkillId, self.GunFlashAction, castId, self.GunFlashBuff)
+        XLog.Debug("[枪一闪]释放首枪末姿势后的输出占用", self._uuid, self._gunFlashTargetId, self.SkillId, self.GunFlashAction, castId, self.GunFlashBuff)
     end
     self:EndGunFlashOutput(castId)
     self._gunFlashCastId = 0

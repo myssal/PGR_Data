@@ -2403,6 +2403,39 @@ PlayerCondition = {
         return XMVCA.XStageMemory:CheckActivityComplete(activityId), condition.Desc
     end,
 
+    -- 预热进度完成，Params[1] = GameType，Params[2] = 对应玩法活动Id。
+    [10345] = function(condition)
+        local _, current, total = XMVCA.XPreHeatingTask:GetPreHeatingProgressByGameType(
+            condition.Params[1], condition.Params[2])
+        return total > 0 and current >= total, condition.Desc
+    end,
+
+    -- 指定礼包已购买，且购买当天起的 N 个活动日已结束。仅用于客户端展示条件。
+    [10346] = function(condition)
+        local packageId = tonumber(condition.Params[1])
+        local days = tonumber(condition.Params[2])
+        if not XTool.IsNumberValid(packageId) or not XTool.IsNumberValid(days) then
+            return false, condition.Desc
+        end
+
+        local package = XDataCenter.PurchaseManager.GetPurchasePackageById(packageId)
+        if not package or not XTool.IsNumberValid(package:GetCurrentBuyTime()) then
+            return false, condition.Desc
+        end
+
+        local lastBuyTime = package:GetLastBuyTime()
+        if not XTool.IsNumberValid(lastBuyTime) then
+            return false, condition.Desc
+        end
+
+        local daySeconds = XTime.Seconds.Day
+        local dayStart = XTime.GetTimeDayFreshTime(lastBuyTime)
+        if lastBuyTime < dayStart then
+            dayStart = dayStart - daySeconds
+        end
+        return XTime.GetServerNowTimestamp() >= dayStart + days * daySeconds, condition.Desc
+    end,
+
     -- 肉鸽4-本局内【持有/未持有】指定天赋
     [17401] = function(condition)
         ---@type XTheatre4Agency

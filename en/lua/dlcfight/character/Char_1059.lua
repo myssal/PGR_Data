@@ -1,4 +1,4 @@
---v5
+--v7
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XRelinkCharBase
 local Base = require("Character/FightCharBase/XRelinkCharBase")
@@ -12,6 +12,8 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _whipDanceTotalCost number 跨鞭舞的实际扣能累计
 ---@field _isRestoringControl boolean 首帧恢复完成前禁止重放Buff收益
 ---@field _needsControlRestore boolean 是否等待首帧恢复
+---@field _darkUltraPresentationActive boolean 是否持有暗大招或极限技的表现
+---@field _ultSkillUiHidden boolean 是否持有本角色大招的UI及按键屏蔽
 ---@field _actions table<string, number> 动作配置
 ---@field _magics table<string, number> 效果配置
 ---@field _removerMagics table<number, number> 效果移除配置
@@ -122,6 +124,16 @@ local WHIP_DANCE_TOTAL_COST_KEY = 10599987
 local WHIP_DANCE_STATE_KEY = 10599988
 local MULTI_INTERACT_TAGS = { EGameplayTag.Missile_Parry_Trigger_MultiInteract }
 local MULTI_PARRY_ACTION = 1059043
+local DARK_ULTRA_ACTION = 1059019
+local DARK_ULTRA_PRESENTATION_BUFFS = { 10591908, 10591909, 10591911, 10590032 }
+local NORMAL_ATTACK_CV_MAGICS = {
+    10545119, -- CV 162132
+    10545120, -- CV 162133
+    10545121, -- CV 162134
+    10545122, -- CV 162135
+    10545123, -- CV 162136
+    10545124, -- CV 162137
+}
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---@param isGainControl boolean
@@ -131,6 +143,8 @@ function XCharR5Bianka2:ScriptInit(isGainControl)
     self._curActionId = 0
     -- 字典先于父类就绪；同一实例反复重获控制不重复累加技能组前缀。
     if not self._actions then
+        self._darkUltraPresentationActive = false
+        self._ultSkillUiHidden = false
         self:InitCharacterConfig()
     end
     self._proxy:RegisterBBSync(XVarDomain.Npc, self._uuid, WHIP_DANCE_TOTAL_COST_KEY)
@@ -156,7 +170,8 @@ function XCharR5Bianka2:OnNpcAfterSyncCounterSuccess(triggerNpcUUID, counterNpcU
     if self:ContainsGameplayTag(counterTag, EGameplayTag.Missile_Parry_Counter_Heavy)
         and GameplayTag.CSMatchAnyTag(triggerTag, MULTI_INTERACT_TAGS) then
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastAction(self._uuid, MULTI_PARRY_ACTION)
+        --self._proxy:CastAction(self._uuid, MULTI_PARRY_ACTION)
+        self:CastActionToTarget(MULTI_PARRY_ACTION, triggerNpcUUID, true)
     end
 end
 
@@ -327,6 +342,7 @@ end
 function XCharR5Bianka2:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer)
     Base.OnNpcDieEvent(self, npcUUID, npcPlaceId, npcKind, isPlayer)
     if npcUUID == self._uuid then
+        self:RestoreDarkUltraPresentation()
         self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, WHIP_DANCE_STATE_KEY, self._magics.NormalStateMark)
     end
 end
@@ -468,11 +484,15 @@ function XCharR5Bianka2:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
     end
     -- 记录当前actionId
     self._curActionId = skillId
-
-    -- 极限技成功启动后，消耗该角色本次使用资格，与光比保持一致。
-    if skillId == self._actions.LimitSkill then
-        self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
+    if skillId == DARK_ULTRA_ACTION or skillId == self._actions.LimitSkill then
+        self._darkUltraPresentationActive = true
     end
+
+    --[已废弃-待review] 极限技消耗已下沉基类XRelinkCharBase（Action表SkillType=60统一判定）
+    -- 极限技成功启动后，消耗该角色本次使用资格，与光比保持一致。
+    --if skillId == self._actions.LimitSkill then
+    --    self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
+    --end
 
     --技能2第一段命中后给敌人上debuff
     --if skillId == self._actions.Skill21St then
@@ -493,8 +513,8 @@ function XCharR5Bianka2:OnNpcExitActionEvent(skillId, launcherId, targetId, targ
 
     -- 取消记录当前actionId
     self._curActionId = 0
-    if skillId == 1059019 or skillId == self._actions.LimitSkill then
-        self:RestoreActionPresentation()
+    if skillId == DARK_ULTRA_ACTION or skillId == self._actions.LimitSkill then
+        self:RestoreDarkUltraPresentation()
     end
 end
 
@@ -514,9 +534,20 @@ function XCharR5Bianka2:OnNpcDodge(SourceUUID, AttackerUUID, Type, MissileTempla
     end
 end
 
+---@param launcher number
+---@param eventName string
+---@param skillActionId number
+---@param keyFrameId number
+---@param skillId number
 function XCharR5Bianka2:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillActionId, keyFrameId, skillId)
     Base.OnNpcSkillActionKeyframeSendEvent(self, launcher, eventName, skillActionId, keyFrameId, skillId)
     if launcher ~= self._uuid then
+        return
+    end
+
+    if eventName == "DarkAtkCV" then
+        local magicId = NORMAL_ATTACK_CV_MAGICS[self._proxy:Random(1, #NORMAL_ATTACK_CV_MAGICS)]
+        self._proxy:ApplyMagic(self._uuid, self._uuid, magicId, 1)
         return
     end
 
@@ -537,10 +568,12 @@ function XCharR5Bianka2:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, s
         self:CastActionToTarget(1059030, curFocusTarget, true)
     end
 
-    if eventName == "openUi" then -- 大招裁剪
+    local isCinematicAction = (skillActionId == DARK_ULTRA_ACTION or skillActionId == self._actions.LimitSkill) and self._proxy:CheckNpcCurrentAction(self._uuid, skillActionId)
+    if eventName == "openUi" and isCinematicAction then -- 大招裁剪
         self._proxy:SetNpcDither(self._uuid, true)
     end
-    if eventName == "closeUi" then -- 大招裁剪
+    if eventName == "closeUi" and isCinematicAction then -- 大招裁剪
+        self._darkUltraPresentationActive = true
         self._proxy:SetNpcDither(self._uuid, false)
     end
 
@@ -579,11 +612,12 @@ function XCharR5Bianka2:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, s
 
 
 
-    if eventName == "UltSkillUiOff" then
+    if eventName == "UltSkillUiOff" and isCinematicAction then
+        self._darkUltraPresentationActive = true
         self:ControlUltSkillUI(0)
     end
         --极限技UI开
-    if eventName == "UltSkillUiOn" then
+    if eventName == "UltSkillUiOn" and isCinematicAction then
         self:ControlUltSkillUI(1)
     end
 
@@ -594,55 +628,61 @@ function XCharR5Bianka2:ChangeDamageBeforeCalc(eventArgs)
     Base.ChangeDamageBeforeCalc(self, eventArgs)
 end
 
+---@param SwitchType number
 function XCharR5Bianka2:ControlUltSkillUI(SwitchType)    --大招控制UI隐藏
-    if self._uuid ~= self._localNpc then
-        return
-    end
     if SwitchType == 0 then
-        self._proxy:SetNpcUiState(EFightUiType.CommonJoystick,self._localNpc,3)            --隐藏摇杆
-        self._proxy:SetNpcUiState(EFightUiType.CommonControl,self._localNpc,3)         --隐藏右侧面板
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball4,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,false)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,false)
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._localNpc,3)
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._localNpc,3) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._localNpc,3) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._localNpc,3) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._localNpc,3) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._localNpc,3) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._localNpc,3) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._localNpc,3)
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._localNpc,3) 
+        if self._uuid ~= self._localNpc or self._ultSkillUiHidden then
+            return
+        end
+        self._ultSkillUiHidden = true
+        self._proxy:SetNpcUiState(EFightUiType.CommonJoystick,self._uuid,3)            --隐藏摇杆
+        self._proxy:SetNpcUiState(EFightUiType.CommonControl,self._uuid,3)         --隐藏右侧面板
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Attack,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Dodge,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball1,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball2,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball3,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball4,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Focus,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Jump,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Move,self._uuid,false)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.ExSkill,self._uuid,false)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._uuid,3)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._uuid,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._uuid,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._uuid,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._uuid,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._uuid,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._uuid,3) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._uuid,3)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._uuid,3) 
 
     elseif SwitchType == 1 then
-        self._proxy:SetNpcUiState(EFightUiType.CommonJoystick,self._localNpc,1)            --隐藏摇杆
-        self._proxy:SetNpcUiState(EFightUiType.CommonControl,self._localNpc,1)         --隐藏右侧面板
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball4,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,true)
-        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,true)
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._localNpc,1)
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._localNpc,1) 
-        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._localNpc,1)
+        if not self._ultSkillUiHidden then
+            return
+        end
+        self._ultSkillUiHidden = false
+        self._proxy:SetNpcUiState(EFightUiType.CommonJoystick,self._uuid,1)            --恢复本角色摇杆权限
+        self._proxy:SetNpcUiState(EFightUiType.CommonControl,self._uuid,1)         --恢复本角色右侧面板权限
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Attack,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Dodge,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball1,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball2,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball3,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Ball4,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Focus,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Jump,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.Move,self._uuid,true)
+        self._proxy:SetNpcButtonOpEnabled(ENpcOperationKey.ExSkill,self._uuid,true)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonJoystick,ENpcOperationKey.Move,self._uuid,1)
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Dodge,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Focus,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.ExSkill,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball1,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball2,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball3,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Ball4,self._uuid,1) 
+        self._proxy:SetNpcOperationUiState(EFightUiType.CommonControl,ENpcOperationKey.Attack,self._uuid,1)
     end
 end
 
@@ -758,8 +798,15 @@ end
 
 function XCharR5Bianka2:CancelControl()
     self:RecordFormState()
+    self:RestoreDarkUltraPresentation()
     self._isRestoringControl = true
     Base.CancelControl(self)
+end
+
+---@return nil
+function XCharR5Bianka2:Terminate()
+    self:RestoreDarkUltraPresentation()
+    Base.Terminate(self)
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
@@ -836,7 +883,12 @@ end
 function XCharR5Bianka2:RestoreActionPresentation()
     local found, actionId = self._proxy:TryGetCurrentAction(self._uuid)
     local hasTime, elapsedTime = self._proxy:TryGetNpcCurrentActionElapsedTime(self._uuid)
-    local isCinematicAction = found and hasTime and (actionId == 1059019 or actionId == self._actions.LimitSkill)
+    local isCinematicAction = found and hasTime and (actionId == DARK_ULTRA_ACTION or actionId == self._actions.LimitSkill)
+    if isCinematicAction then
+        self._darkUltraPresentationActive = true
+    else
+        self:RestoreDarkUltraPresentation()
+    end
     -- 只补当前时间轴的显示状态，不重新施放动作或发放起手收益。
     self._proxy:SetNpcDither(self._uuid, not isCinematicAction or elapsedTime >= 2.6)
     if self._uuid ~= self._localNpc then
@@ -851,6 +903,20 @@ function XCharR5Bianka2:RestoreActionPresentation()
     else
         self:ControlUltSkillUI(1)
     end
+end
+
+---清理本次暗大招或极限技的表现，只释放本角色持有的UI权限。
+---@return nil
+function XCharR5Bianka2:RestoreDarkUltraPresentation()
+    if not self._darkUltraPresentationActive and not self._ultSkillUiHidden then
+        return
+    end
+    self._darkUltraPresentationActive = false
+    for _, buffKind in ipairs(DARK_ULTRA_PRESENTATION_BUFFS) do
+        self._proxy:RemoveBuff(self._uuid, buffKind)
+    end
+    self._proxy:SetNpcDither(self._uuid, true)
+    self:ControlUltSkillUI(1)
 end
 
 --region 重写

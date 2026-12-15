@@ -22,13 +22,11 @@ end
 ---@param items table<number, BigWorldMainlineItemProtocol>|nil 常驻背包全量数据
 function XMainLineBWItemModel:UpdateSaveItems(items)
     self._SaveItems = items
-    self._CurrentBackpackCache = nil
 end
 
 ---@param items table<number, BigWorldMainlineTempItemProtocol> 局内临时背包全量数据，nil表示清空
 function XMainLineBWItemModel:UpdateTempItems(items)
     self._TempItems = items
-    self._CurrentBackpackCache = nil
 end
 
 function XMainLineBWItemModel:GetTempItems()
@@ -52,7 +50,7 @@ function XMainLineBWItemModel:GetUnreadItemIds()
     local unreadItemIds = {}
 
     for itemId in pairs(self:GetCurrentBackpack()) do
-        if not readItemIds[itemId] then
+        if self:GetItemCurrentCount(itemId) > 0 and not readItemIds[itemId] then
             unreadItemIds[itemId] = true
         end
     end
@@ -69,52 +67,21 @@ function XMainLineBWItemModel:MarkAllItemsRead()
     end
 
     for itemId in pairs(self:GetCurrentBackpack()) do
-        newReadItemIds[itemId] = true
+        if self:GetItemCurrentCount(itemId) > 0 then
+            newReadItemIds[itemId] = true
+        end
     end
 
     self._SaveUtil:SaveData(READ_ITEM_IDS_KEY, newReadItemIds)
 end
 
---- 当前生效背包：常驻背包与局内临时背包相互独立，二者取并集为总背包数据。
---- 同一道具数量为 临时背包(Count+ExtraTempCount) + 常驻背包(Count) 之和。
---- 数量为0的道具不显示在背包、装配、快捷使用栏（服务器扣减到0后仍保留条目），这里统一过滤。
---- 结果做缓存，数据更新时失效，保证界面刷新拿到的是同一份表
+--- 当前生效背包：IsInGame为true时返回局内临时背包，否则返回常驻背包，直接使用服务端数据，不做缓存或合并。
 function XMainLineBWItemModel:GetCurrentBackpack()
-    if not self._CurrentBackpackCache then
-        local union = {}
-
-        if self._SaveItems ~= nil then
-            for id, item in pairs(self._SaveItems) do
-                if (item.Count or 0) > 0 then
-                    union[id] = item
-                end
-            end
-        end
-
-        if self._TempItems ~= nil then
-            for id, item in pairs(self._TempItems) do
-                local saveItem = union[id]
-
-                -- 同一道具数量为两个背包之和，ExtraTempCount并入Count，避免下游重复累加
-                local count = (item.Count or 0) + (item.ExtraTempCount or 0) + (saveItem and saveItem.Count or 0)
-
-                if count > 0 then
-                    union[id] = {
-                        Id = id,
-                        Count = count,
-                        BaseCount = item.BaseCount,
-                        ExtraTempCount = item.ExtraTempCount or 0,
-                    }
-                else
-                    union[id] = nil
-                end
-            end
-        end
-
-        self._CurrentBackpackCache = union
+    if XMVCA.XBigWorldGamePlay:IsInGame() then
+        return self._TempItems or table.empty
     end
 
-    return self._CurrentBackpackCache
+    return self._SaveItems or table.empty
 end
 
 function XMainLineBWItemModel:GetItemCurrentCount(id)
@@ -130,8 +97,8 @@ function XMainLineBWItemModel:GetItemCurrentCount(id)
         return 0
     end
 
-    -- 并集条目的Count已是 临时背包(Count+ExtraTempCount) + 常驻背包(Count) 之和
-    return item.Count or 0
+    -- Count已包含带入的常驻数量，只叠加系统发放的临时额外数量
+    return (item.Count or 0) + (item.ExtraTempCount or 0)
 end
 
 

@@ -136,8 +136,42 @@ function XUiActivityEntryAccumulateDraw:_RefreshList()
     end
     self._ListSignature = signature
 
+    local prevCount = self._DynamicTable.DataSource and #self._DynamicTable.DataSource or 0
     self._DynamicTable:SetDataSource(rewardList)
+
+    -- 档位数量不变时原地刷新可见 Grid：
+    -- 1. 避免 ReloadDataSync/ASync 触发 Recycle→SetActive(false→true) 重播 GridEnable(playOnAwake)，
+    --    导致一键领奖开 UiObtain 截屏时 ImgBlur 拍到 Grid 淡入第 0 帧空白；
+    -- 2. 避免 ReloadDataASync 被 IsBgAsyncLoading/XScreenCapture.Captureing 挂起，拍到旧未领状态。
+    local grids = self._DynamicTable:GetGrids()
+    if prevCount == #rewardList and not self._DynamicTable:IsAsyncLoading() and not XTool.IsTableEmpty(grids) then
+        for index, grid in pairs(grids) do
+            self:_RefreshGrid(grid, index)
+        end
+        self:_ScrollToFocusReward()
+        return
+    end
+
     self._DynamicTable:ReloadDataASync()
+end
+
+---@param grid XUiAccumulateDrawGrid
+---@param index number
+function XUiActivityEntryAccumulateDraw:_RefreshGrid(grid, index)
+    local reward = self._DynamicTable:GetData(index)
+    if not reward then
+        return
+    end
+
+    local preReward = index > 1 and self._DynamicTable:GetData(index - 1) or nil
+    local nextReward = self._DynamicTable:GetData(index + 1)
+
+    -- 奖励 Grid 通过 RootUi 获取品质图
+    grid:SetDataSource(self:_GetAccumulateAgency(), self.RootUi)
+    grid:Refresh(reward, preReward, nextReward)
+    if grid.CanvasGroup then
+        grid.CanvasGroup.blocksRaycasts = true
+    end
 end
 
 ---奖励列表内容签名：档位任务 Id + 状态 + 进度
@@ -168,20 +202,7 @@ end
 function XUiActivityEntryAccumulateDraw:OnDynamicTableEvent(event, index, grid)
     -- 首次创建时 INIT 与 ATINDEX 会连续派发，只按 ATINDEX 刷一次
     if event == DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        local reward = self._DynamicTable:GetData(index)
-        if not reward then
-            return
-        end
-
-        local preReward = index > 1 and self._DynamicTable:GetData(index - 1) or nil
-        local nextReward = self._DynamicTable:GetData(index + 1)
-
-        -- 奖励 Grid 通过 RootUi 获取品质图
-        grid:SetDataSource(self:_GetAccumulateAgency(), self.RootUi)
-        grid:Refresh(reward, preReward, nextReward)
-        if grid.CanvasGroup then
-            grid.CanvasGroup.blocksRaycasts = true
-        end
+        self:_RefreshGrid(grid, index)
         self:_RefreshBottomBar()
     elseif event == DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
         if grid == self._BottomRowGrid then

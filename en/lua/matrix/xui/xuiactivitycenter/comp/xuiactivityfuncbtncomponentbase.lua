@@ -54,13 +54,27 @@ function XUiActivityFuncBtnComponentBase:SetDisable(disable, needCallBack)
     self:GetBtn():SetDisable(disable, needCallBack)
 end
 
+---注册点击：走池化 Lua 回调（XLuaCallback 复用同一份委托 + LuaFunction 引用）
+---旧写法 AddEventListener(handler(obj, callback)) 每次都新建闭包 + C# Action<int> + LuaFunction 包装，
+---profiler 实测每次注册 Lua 侧 ~22KB、Mono 侧 ~7.8KB
 function XUiActivityFuncBtnComponentBase:RegisterClick(obj, callback)
     self._ClickObj = obj
     self._ClickCb = callback
-    self:GetBtn():AddEventListener(handler(obj, callback))
+    self:GetBtn():AddLuaEventListener(callback, obj)
 end
 
-function XUiActivityFuncBtnComponentBase:UnregisterClick()
+---反注册点击：必须真把监听摘掉，但只能由"当前注册者"摘
+---共享按钮只有一个池化回调槽：切活动时新 Entry 在构造期（InitNode 自动 Open → OnInitFuncBtn）已先注册，
+---紧接着旧 Entry 的 Close 若无条件摘除会把新 Entry 的注册抹掉，而新 Entry 的 Show 因 _IsNodeShow 已是 true
+---不会再走 OnEnable 补注册 → 首次切到新活动后 GotoBtn/FuncBtnTask/FuncBtnShop 三个按钮全哑。
+---@param clickObj table|nil 调用方 Entry；传 nil 表示强制摘除（组件自身销毁/释放路径）
+function XUiActivityFuncBtnComponentBase:UnregisterClick(clickObj)
+    if clickObj ~= nil and self._ClickObj ~= clickObj then
+        return
+    end
+    if self._ClickObj then
+        self:GetBtn():RemoveLuaEventListener()
+    end
     self._ClickObj = nil
     self._ClickCb = nil
 end

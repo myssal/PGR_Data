@@ -34,6 +34,8 @@ function XUiActivityEntryExperimentLevel:OnInitContent()
     self.PanelCondition.gameObject:SetActiveEx(false) --暂时用不到
     self.BtnExperiment.gameObject:SetActiveEx(false)
     self.GridReward.gameObject:SetActiveEx(false)
+    -- 幂等：Entry 缓存复用会二次 Open 再走一遍 OnInitContent，重复 New 会在同一节点上叠第二个列表
+    if self._DynamicTable then return end
     self._DynamicTable = XDynamicTableCurve.New(self.PanelExperimentList)
     self._DynamicTable.Imp.IsClickTweenToIndex = true
     self._DynamicTable.Imp.IsForceTweenOver = true -- 刚好拖到中心再松手时，也需要收到吸附结束事件。
@@ -46,11 +48,10 @@ function XUiActivityEntryExperimentLevel:OnInitFuncBtn()
     self._GotoBtn = self:GetCommonComp("GotoBtn")
     self._GotoBtn:RegisterClick(self, self.OnGotoBtnClick)
     ---@type XUiActivityFuncBtnShopComponent
-    local funcBtnShop = self:GetCommonComp("FuncBtnShop")
-    funcBtnShop:Show(true)
-    funcBtnShop:SetDefaultShopNameKey("ActivityEntryExperimentLevelShopName")
-    funcBtnShop:RegisterClick(self, self.OnFuncBtnShopClick)
-    funcBtnShop:ShowPermanentState(false, nil)
+    self._FuncBtnShop = self:GetCommonComp("FuncBtnShop")
+    self._FuncBtnShop:SetDefaultShopNameKey("ActivityEntryExperimentLevelShopName")
+    self._FuncBtnShop:Show(true)
+    self._FuncBtnShop:RegisterClick(self, self.OnFuncBtnShopClick)
 end
 
 function XUiActivityEntryExperimentLevel:OnShowContent()
@@ -86,6 +87,7 @@ function XUiActivityEntryExperimentLevel:OnBtnTabClick(levelId)
     self.RawImage.transform:SetLocalPosition(self._CurExperiment.OffsetX, self._CurExperiment.OffsetY, 0)
     self.RawImage.transform:SetLocalScale(self._CurExperiment.ScaleX, self._CurExperiment.ScaleY, 1)
     self.TxtActivityInfo.text = string.gsub(self._TrialLevelInfo.SingleDescription, "\\n", "\n")
+    self._FuncBtnShop:ShowPermanentState(false, nil, self._CurExperiment.ShopName)
 
     local color = XUiHelper.Hexcolor2Color(self._CurExperiment.MaskColor)
     self.RawImgBg.color = color
@@ -184,10 +186,12 @@ function XUiActivityEntryExperimentLevel:OnGotoBtnClick()
 end
 
 function XUiActivityEntryExperimentLevel:OnFuncBtnShopClick()
-    if not XFunctionManager.DetectionFunction(XFunctionManager.FunctionName.ShopCommon) then
+    local shopSkipId = self._CurExperiment.ShopSkipId
+    if not XTool.IsNumberValid(shopSkipId) then
+        XLog.Error("涂装试玩商店跳转Id未配置")
         return
     end
-    XLuaUiManager.Open("UiShop", XShopManager.ShopType.Skin)
+    XFunctionManager.SkipInterface(shopSkipId)
 end
 
 function XUiActivityEntryExperimentLevel:UpdateCenterSelection(centerIndex)

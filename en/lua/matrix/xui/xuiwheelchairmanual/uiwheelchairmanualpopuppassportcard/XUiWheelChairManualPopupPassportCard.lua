@@ -8,7 +8,8 @@ function XUiWheelChairManualPopupPassportCard:OnAwake()
 end
 
 function XUiWheelChairManualPopupPassportCard:OnStart(manualId)
-    local url = self._Control:GetCurActivityPassportCardPrefabAddress()
+    manualId = manualId or self._Control:GetLegacySeniorManualId()
+    local url = self._Control:GetCurActivityPassportCardPrefabAddress(manualId)
 
     if not string.IsNilOrEmpty(url) then
         local uiGo = self.PanelContent:LoadPrefab(url)

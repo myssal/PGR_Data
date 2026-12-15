@@ -118,7 +118,7 @@ function XUiGridDownload:Refresh(subpackageId)
         self.BtnPrepare.gameObject:SetActiveEx(false)
         self.BtnComplete.gameObject:SetActiveEx(false)
         self:_RefreshDeleteButton(state, subpackageId)
-        self:_RefreshCustomButton(subpackageId)
+        self:RefreshCustomButton(subpackageId)
     else
         self:RefreshButtons(state, subpackageId)
     end
@@ -227,7 +227,7 @@ function XUiGridDownload:OnBtnPrepareClick()
 end
 
 --- 刷新 BtnCustom 内部节点显隐（Desc 对与 Downloading 对互斥切换）
-function XUiGridDownload:_RefreshCustomButton(subpackageId)
+function XUiGridDownload:RefreshCustomButton(subpackageId)
     local isDownloading = self:_IsCustomDownloading(subpackageId)
     -- 下载中：显示 Downloading 对
     self._CustomNormalTxtDownloading.gameObject:SetActiveEx(isDownloading)

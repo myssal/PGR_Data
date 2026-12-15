@@ -66,7 +66,10 @@ function XSignBoardCamAnim:Resume()
 end
 
 function XSignBoardCamAnim:Close()
-    self:_ResetPlayingUiAnim()
+    -- 重复关闭不能中断首次关闭启动的 UiEnable，否则宿主射线可能无法恢复。
+    if self.IsPlaying then
+        self:_ResetPlayingUiAnim()
+    end
     if self:Exist() then
         self:_CheckResumeRoleShadow()
         self.FarCamRoot.gameObject:SetActiveEx(false)

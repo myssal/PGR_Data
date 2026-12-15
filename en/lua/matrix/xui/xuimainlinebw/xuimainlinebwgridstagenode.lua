@@ -1,9 +1,12 @@
 ---@class XMainLineBWStageNodeTaskUi
 ---@field RImgNormal CS.UnityEngine.UI.RawImage
 ---@field RImgNormalComplete CS.UnityEngine.UI.RawImage
+---@field FxComplete CS.UnityEngine.Transform|nil 旧资源可以没有任务完成特效
 
 ---@class XMainLineBWStageNodeTimeScoreUi
 ---@field RImgScoreIcon CS.UnityEngine.UI.RawImage
+---@field LevelSEffect CS.UnityEngine.Transform|nil 旧资源可以没有 S 特效
+---@field LevelSPlusEffect CS.UnityEngine.Transform|nil 旧资源可以没有 S+ 特效
 
 ---@class XUiMainLineBWGridStageNode : XUiNode
 ---@field private _Control XMainLineBWControl
@@ -13,9 +16,18 @@
 ---@field PanelTimeScore UiObject|nil 超难关绑定的时间评分面板
 ---@field PanelKillParent CS.UnityEngine.Transform|nil 通关标记挂点，超难关使用时间评分替代
 ---@field private _IsChallengeStage boolean 当前节点入口关卡是否为超难关，初始化后固定
+---@field private _HasChallengeClearPresentation boolean 只有正式超难关使用新增通关动效
+---@field private _IsChallengeTaskCompleted boolean 最近一次刷新读到的历史任务完成状态
+---@field private _IsChallengeRatingAnimationPlaying boolean 评级特效只在播放期间激活
+---@field private _BestRatingId number 最近一次刷新读到的历史最佳评级
 ---@field private _TaskUi XMainLineBWStageNodeTaskUi|nil 首次刷新超难关时绑定的任务图片引用
----@field private _TimeScoreUi XMainLineBWStageNodeTimeScoreUi|nil 首次刷新超难关时绑定的评分图片引用
+---@field private _TimeScoreUi XMainLineBWStageNodeTimeScoreUi|nil 首次刷新超难关时绑定的评分节点
 local XUiMainLineBWGridStageNode = XClass(XUiNode, "XUiMainLineBWGridStageNode")
+
+local ChallengeClearAnimation = {
+    Complete = "CompleteEnable",
+    Icon = "IconEnable",
+}
 
 --- 初始化章节地图中的单个关卡节点及其子预制体缓存。
 ---@param stageNodeData XMainLineBWStageNodeData 关卡节点展示数据
@@ -32,11 +44,22 @@ function XUiMainLineBWGridStageNode:OnStart(stageNodeData, mainId, parentGo, lin
     self.UiName = uiName
     self.SubPrefabs = {}
     self._IsChallengeStage = XMVCA.XMainLineBW:IsChallengeStage(self.EntryStageId)
+    self._HasChallengeClearPresentation = self._IsChallengeStage and not self._Control.StageControl:IsTrainingStage(self.EntryStageId)
+    self._IsChallengeTaskCompleted = false
+    self._IsChallengeRatingAnimationPlaying = false
+    self._BestRatingId = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID.NONE
     self._TaskUi = nil
     self._TimeScoreUi = nil
 
     self:InitViewCenterEffect()
     self:RegisterUiEvents()
+end
+
+--- 关闭或隐藏地图时，取消尚未播完的通关动画，避免延迟回调启动评分动画。
+function XUiMainLineBWGridStageNode:OnDisable()
+    if self._HasChallengeClearPresentation then
+        self:_StopChallengeClearAnimations()
+    end
 end
 
 --- 释放节点数据及子面板引用。
@@ -99,7 +122,7 @@ function XUiMainLineBWGridStageNode:RefreshPassMark(isPass)
     self:ShowSubPrefab("PanelKill", isShowKill)
 end
 
---- 超难关首次刷新时绑定任务组件，再按第一个任务配对显示累计完成状态。
+--- 超难关按第一个任务配对显示累计完成状态；未完成时隐藏完成图标和特效。
 function XUiMainLineBWGridStageNode:RefreshChallengeTask()
     if not self._IsChallengeStage then
         return
@@ -108,6 +131,10 @@ function XUiMainLineBWGridStageNode:RefreshChallengeTask()
     if not self._TaskUi then
         self._TaskUi = {}
         XTool.InitUiObjectByInstance(self.PanelTask, self._TaskUi)
+        if self._HasChallengeClearPresentation then
+            self._TaskUi.FxComplete = self.PanelTask.transform:Find("FxComplete")
+            self:_HideChallengeTaskEffect()
+        end
     end
 
     local config = self._Control.StageControl:GetChallengeRewardConfig(self.EntryStageId)
@@ -118,20 +145,34 @@ function XUiMainLineBWGridStageNode:RefreshChallengeTask()
         local objectiveId = config.ChallengeQuestObjectiveIds[1]
         hasTask = questId ~= nil and objectiveId ~= nil
         if hasTask then
-            local stageData = self._Control.StageControl:GetStageData(self.EntryStageId)
-            local completedTaskIds = stageData and stageData.CompletedChallengeTaskIds or table.empty
-            local completedObjectiveIds = completedTaskIds[questId] or table.empty
-            isCompleted = table.contains(completedObjectiveIds, objectiveId)
+            isCompleted = XMVCA.XMainLineBW:CheckStageChallengeTaskCompleted(self.EntryStageId, questId, objectiveId)
         end
     end
+
+    local shouldStopTaskAnimation = self._HasChallengeClearPresentation and self._IsChallengeTaskCompleted and not isCompleted
+    if shouldStopTaskAnimation then
+        self:_StopChallengeTaskAnimation()
+    end
+    self._IsChallengeTaskCompleted = isCompleted
 
     local isIncomplete = hasTask and not isCompleted
     self.PanelTask.gameObject:SetActiveEx(hasTask)
     self._TaskUi.RImgNormal.gameObject:SetActiveEx(isIncomplete)
     self._TaskUi.RImgNormalComplete.gameObject:SetActiveEx(isCompleted)
+    if not isCompleted and not shouldStopTaskAnimation then
+        self:_HideChallengeTaskEffect()
+    end
 end
 
---- 超难关首次刷新时绑定评分组件，有效历史毫秒记录决定面板显隐。
+--- 收起一次性任务特效，保留由历史数据决定的任务图标。
+function XUiMainLineBWGridStageNode:_HideChallengeTaskEffect()
+    local taskEffect = self._TaskUi and self._TaskUi.FxComplete
+    if not XTool.UObjIsNil(taskEffect) then
+        taskEffect.gameObject:SetActiveEx(false)
+    end
+end
+
+--- 首次绑定评分组件，历史最佳记录决定评分图片和特效的显隐。
 function XUiMainLineBWGridStageNode:RefreshTimeScore()
     if not self._IsChallengeStage then
         return
@@ -140,6 +181,14 @@ function XUiMainLineBWGridStageNode:RefreshTimeScore()
     if not self._TimeScoreUi then
         self._TimeScoreUi = {}
         XTool.InitUiObjectByInstance(self.PanelTimeScore, self._TimeScoreUi)
+        if self._HasChallengeClearPresentation then
+            local scoreTransform = self.PanelTimeScore.transform
+            self._TimeScoreUi.LevelSEffect = scoreTransform:Find("LevelSEffect")
+            if XTool.UObjIsNil(self._TimeScoreUi.LevelSEffect) then
+                self._TimeScoreUi.LevelSEffect = scoreTransform:Find("LevelSEffect ") -- 当前资源的节点名带尾随空格
+            end
+            self._TimeScoreUi.LevelSPlusEffect = scoreTransform:Find("LevelSPlusEffect")
+        end
     end
 
     local displayData = self._Control.StageControl:GetStageBestTimeScoreDisplay(self.EntryStageId)
@@ -150,6 +199,104 @@ function XUiMainLineBWGridStageNode:RefreshTimeScore()
     self._TimeScoreUi.RImgScoreIcon.gameObject:SetActiveEx(hasRating)
     if hasRating then
         self._TimeScoreUi.RImgScoreIcon:SetRawImage(ratingIcon)
+    end
+    if self._HasChallengeClearPresentation then
+        local ratingIds = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID
+        self._BestRatingId = displayData and displayData.RatingId or ratingIds.NONE
+        self:_RefreshRatingEffects()
+    end
+end
+
+--- 仅在评级动画播放期间显示对应特效；评分图片常驻，子粒子不会随地图重新激活。
+function XUiMainLineBWGridStageNode:_RefreshRatingEffects()
+    local timeScoreUi = self._TimeScoreUi
+    if not timeScoreUi then
+        return
+    end
+
+    local ratingIds = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID
+    if not XTool.UObjIsNil(timeScoreUi.LevelSEffect) then
+        local showSEffect = self._IsChallengeRatingAnimationPlaying and self._BestRatingId == ratingIds.S
+        timeScoreUi.LevelSEffect.gameObject:SetActiveEx(showSEffect)
+    end
+    if not XTool.UObjIsNil(timeScoreUi.LevelSPlusEffect) then
+        local showSPlusEffect = self._IsChallengeRatingAnimationPlaying and self._BestRatingId == ratingIds.S_PLUS
+        timeScoreUi.LevelSPlusEffect.gameObject:SetActiveEx(showSPlusEffect)
+    end
+end
+
+--- 地图已确认本节点可见且通关，按历史任务和评级依次播放动效。
+function XUiMainLineBWGridStageNode:PlayChallengeClearAnimations()
+    if not self._HasChallengeClearPresentation then
+        return
+    end
+
+    self:_StopChallengeClearAnimations()
+    if self._IsChallengeTaskCompleted then
+        local completeAnimation = self:GetTimelineTransform(ChallengeClearAnimation.Complete)
+        if not XTool.UObjIsNil(completeAnimation) then
+            local onComplete = handler(self, self._OnChallengeCompleteAnimationFinished)
+            local wrapMode = CS.UnityEngine.Playables.DirectorWrapMode.None
+            self:PlayAnimation(ChallengeClearAnimation.Complete, onComplete, nil, wrapMode)
+            return
+        end
+    end
+    self:_PlayChallengeRatingAnimation()
+end
+
+--- 停止未完成的播放并收起临时特效，防止离图后重新激活粒子。
+function XUiMainLineBWGridStageNode:_StopChallengeClearAnimations()
+    self:_StopChallengeTaskAnimation()
+    self:_StopChallengeRatingAnimation()
+end
+
+--- 停止 Timeline 对任务节点的控制后，隐藏一次性任务特效。
+function XUiMainLineBWGridStageNode:_StopChallengeTaskAnimation()
+    self:StopAnimation(ChallengeClearAnimation.Complete, false, false)
+    self:_HideChallengeTaskEffect()
+end
+
+--- 停止评级 Timeline 并隐藏粒子组，历史评级图标继续保留。
+function XUiMainLineBWGridStageNode:_StopChallengeRatingAnimation()
+    self:StopAnimation(ChallengeClearAnimation.Icon, false, false)
+    self._IsChallengeRatingAnimationPlaying = false
+    self:_RefreshRatingEffects()
+end
+
+--- 停止 Timeline 对节点的控制后收起任务特效，再按评级续播。
+---@param isFinished boolean 是否自然播完
+function XUiMainLineBWGridStageNode:_OnChallengeCompleteAnimationFinished(isFinished)
+    if not isFinished or not self:IsNodeShow() or not self.GameObject.activeInHierarchy then
+        return
+    end
+    self:_StopChallengeTaskAnimation()
+    self:RefreshChallengeTask()
+    self:_PlayChallengeRatingAnimation()
+end
+
+--- 只有历史 S 或 S+ 才播放 IconEnable。
+function XUiMainLineBWGridStageNode:_PlayChallengeRatingAnimation()
+    local ratingIds = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID
+    if self._BestRatingId ~= ratingIds.S and self._BestRatingId ~= ratingIds.S_PLUS then
+        return
+    end
+    local ratingAnimation = self:GetTimelineTransform(ChallengeClearAnimation.Icon)
+    if XTool.UObjIsNil(ratingAnimation) then
+        return
+    end
+
+    self._IsChallengeRatingAnimationPlaying = true
+    self:_RefreshRatingEffects()
+    local onComplete = handler(self, self._OnChallengeRatingAnimationFinished)
+    local wrapMode = CS.UnityEngine.Playables.DirectorWrapMode.None
+    self:PlayAnimation(ChallengeClearAnimation.Icon, onComplete, nil, wrapMode)
+end
+
+--- 停止 Timeline 的节点控制并收起一次性评级粒子，保留评分图片。
+---@param isFinished boolean 是否自然播完
+function XUiMainLineBWGridStageNode:_OnChallengeRatingAnimationFinished(isFinished)
+    if isFinished and self:IsNodeShow() and self.GameObject.activeInHierarchy then
+        self:_StopChallengeRatingAnimation()
     end
 end
 

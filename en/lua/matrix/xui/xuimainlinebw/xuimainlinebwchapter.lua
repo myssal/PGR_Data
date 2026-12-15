@@ -132,7 +132,8 @@ function XUiMainLineBWChapter:OnEnable()
     self._Control.ChapterControl:OpenEggTreasureTips(self.CurrentChapterId)
 end
 
----@return number[]
+--- 声明章节页启用期间监听的 Lua 事件。
+---@return (number|string)[]
 function XUiMainLineBWChapter:OnGetLuaEvents()
     return {
         XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_STAGE_DATA_UPDATE,
@@ -140,10 +141,12 @@ function XUiMainLineBWChapter:OnGetLuaEvents()
         XEventId.EVENT_COMMANDER_LEVEL_UPDATE,
         XEventId.EVENT_COMMANDER_PEAK_UPDATE,
         XEventId.EVENT_COMMANDER_SKILL_UNLOCK,
+        XEventId.EVENT_MAINLINE_BW_OPEN_STAGE,
     }
 end
 
----@param eventId number
+--- 响应关卡状态、指挥终端更新和打开关卡详情的请求。
+---@param eventId number|string
 function XUiMainLineBWChapter:OnNotify(eventId)
     if eventId == XMVCA.XBigWorldService.DlcEventId.EVENT_BIG_WORLD_STAGE_DATA_UPDATE then
         self:RefreshCurrentChapterStageNodes()
@@ -153,6 +156,12 @@ function XUiMainLineBWChapter:OnNotify(eventId)
             or eventId == XEventId.EVENT_COMMANDER_PEAK_UPDATE
             or eventId == XEventId.EVENT_COMMANDER_SKILL_UNLOCK then
         self:RefreshCommanderCultureEntry()
+    elseif eventId == XEventId.EVENT_MAINLINE_BW_OPEN_STAGE then
+        local stageIndex = 1
+        local chapterMap = self.ChapterMapUiNodes[self.CurrentChapterIndex]
+        if chapterMap then
+            chapterMap:OpenStageDetailByNodeIndex(stageIndex)
+        end
     end
 end
 
@@ -216,9 +225,21 @@ function XUiMainLineBWChapter:OnBtnTaskClick()
     XLuaUiManager.Open("UiMainLineBWTask", self.MainId)
 end
 
----直接进入当前章节配置的木桩关，不打开普通关卡详情。
+--- 木桩关固定打开支持单关展示的战斗详情。
 function XUiMainLineBWChapter:OnBtnTrainingClick()
-    XMVCA.XMainLineBW:RequestEnterTrainingStage(self.CurrentChapterId)
+    local chapterId = self.CurrentChapterId
+    local chapterConfig = self._Control.ChapterControl:GetChapterConfig(chapterId)
+    local stageId = chapterConfig.TrainingStageId
+    local stageControl = self._Control.StageControl
+    if not XTool.IsNumberValid(stageId)
+        or stageControl:GetStageChapterId(stageId) ~= chapterId
+        or stageControl:GetCommonStageConfig(stageId) == nil then
+        local errorMessage = string.format("MainLineBW无法打开训练场详情，关卡配置缺失或归属错误，ChapterId=%s，StageId=%s", tostring(chapterId), tostring(stageId))
+        XLog.Error(errorMessage)
+        return
+    end
+
+    XLuaUiManager.Open("UiMainLineBWDetailBattle", stageId, chapterId, self.MainId)
 end
 
 ---根据当前章节的独立木桩关配置刷新入口。
@@ -274,11 +295,11 @@ function XUiMainLineBWChapter:Refresh()
     self:RefreshChapterJumpEntries()
 end
 
---- 刷新当前章节地图中的关卡入口状态，不改变地图滑动位置。
+--- 把关卡推送交给当前地图刷新显示，并处理本次回图仍待播放的动效。
 function XUiMainLineBWChapter:RefreshCurrentChapterStageNodes()
     local chapterMapUiNode = self.ChapterMapUiNodes[self.CurrentChapterIndex]
     if chapterMapUiNode then
-        chapterMapUiNode:RefreshStageNodes()
+        chapterMapUiNode:OnStageDataUpdated()
     end
 end
 

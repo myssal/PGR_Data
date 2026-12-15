@@ -1,3 +1,4 @@
+--v2
 ---@class XHaru2CommanderFightSwitchCharContext
 ---@field ContextId integer
 ---@field KeyId ENpcOperationKey
@@ -297,7 +298,11 @@ function XHaru2CommanderFightControlCenter:ExecSwitchCharByNpc(npc, keyId, outSt
     switchContext.ExpectedSwitchInType = ECharSwitchInType.Move
     switchContext.ActualSwitchInType = ECharSwitchInType.NewSkill
     switchContext.ActualInPosition = switchInPosition or self:GetSwitchPosition(npc)
-    switchContext.SwitchInActionId = switchInActionId -- 修改
+    -- 在发出换人请求前确定本次登场动作，让同步消息和接管后的施放使用同一个动作 ID。
+    if not gameplayReturn and switchType == ECharSwitchType.Normal and self._level.GetNormalSwitchInActionOverride then
+        switchInActionId = self._level:GetNormalSwitchInActionOverride(outNpcUUID, npc.UUID) or switchInActionId
+    end
+    switchContext.SwitchInActionId = switchInActionId
     switchContext.IsInAir = isOutNpcInAir
     local _, targetNpcUUID = self._proxy:GetLockTarget()
     if targetNpcUUID ~= 0 then
@@ -878,8 +883,14 @@ end
 
 
 -- 结构锁/在途请求由C#保持；Lua每帧仅重试已存在的回归意图，不创建新集合。
+---@return nil
 function XHaru2CommanderFightControlCenter:UpdateCommanderReturn()
     if not self._proxy:Haru2IsCommanderReturnPending() then return end
+    -- 关卡可延迟自动回归；等待期间保留C#回归意图，不发换人请求，也不占用重试间隔。
+    local level = self._level
+    if level.ShouldDelayCommanderReturn and level:ShouldDelayCommanderReturn() then
+        return
+    end
     local now = self._proxy:GetFightTime()
     if self._nextReturnRetryTime and now < self._nextReturnRetryTime then return end
     self._nextReturnRetryTime = now + 0.25

@@ -1,4 +1,4 @@
---v2
+--v3
 -- @resource-collect magic 7100891 1
 -- @resource-collect magic 7100894 1
 -- @resource-collect reviewed fb86d870783101f592b3a0eec8cde2e6ec44077e1392791bdc78fb7ad3d98860
@@ -51,7 +51,7 @@ function XBuffScript7100805:ScriptInit(isGainControl)
     end
     Base.ScriptInit(self, isGainControl)
     if self._proxy:GetBuffLevel() ~= 1 then
-        XLog.Error("[装备攻破五级] 入口只支持等级1，角色=" .. self._uuid .. "，入口=" .. self._buffId)
+        XLog.Error("[装备攻破五级] 入口只支持等级1，角色=" .. tostring(self._uuid) .. "，入口=" .. tostring(self._buffId))
         return
     end
     self._hasControl = true
@@ -64,13 +64,13 @@ function XBuffScript7100805:ScriptInit(isGainControl)
     local hasOwner, ownerUUID = self._proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, self._ownerBBKey)
     if hasOwner and ownerUUID ~= 0 then
         if ownerUUID ~= self._buffUUID then
-            XLog.Error("[装备攻破五级] 同步贡献属于其他实例，停止补加，角色=" .. self._uuid .. "，入口=" .. self._buffId .. "，实例=" .. self._buffUUID .. "，记录实例=" .. ownerUUID)
+            XLog.Error("[装备攻破五级] 同步贡献属于其他实例，停止补加，角色=" .. tostring(self._uuid) .. "，入口=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID) .. "，记录实例=" .. ownerUUID)
             return
         end
         local hasAttack = self._proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, self._attackBBKey)
         local hasBreak = self._proxy:TryGetBBInt(XVarDomain.Npc, self._uuid, self._breakBBKey)
         if not hasAttack or not hasBreak then
-            XLog.Error("[装备攻破五级] 接管时同步贡献缺失，停止补加，角色=" .. self._uuid .. "，入口=" .. self._buffId .. "，实例=" .. self._buffUUID)
+            XLog.Error("[装备攻破五级] 接管时同步贡献缺失，停止补加，角色=" .. tostring(self._uuid) .. "，入口=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID))
             return
         end
     else
@@ -81,7 +81,8 @@ function XBuffScript7100805:ScriptInit(isGainControl)
     self._hasContributionRecord = true
     self._dirty = true
     if self._isDebug then
-        XLog.Debug("[装备攻破五级] 独立入口初始化，等待安全更新；角色=" .. self._uuid .. "，入口=" .. self._buffId .. "，实例=" .. self._buffUUID .. "，攻击万分比=" .. self._attackBonusPermyriad .. "，击破万分比=" .. self._breakBonusPermyriad .. "，重新接管=" .. tostring(isGainControl))
+        XLog.Debug("[装备攻破五级] 独立入口初始化，等待安全更新；角色=" .. tostring(self._uuid) .. "，入口=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID) .. "，攻击万分比=" .. self._attackBonusPermyriad .. "，击破万分比=" .. self._breakBonusPermyriad
+            .. "，重新接管=" .. tostring(isGainControl))
     end
 end
 
@@ -153,7 +154,7 @@ function XBuffScript7100805:Terminate()
                     self._proxy:AddNpcAttribAdditiveOptimise(self._uuid, ENpcAttrib.Attack, 0, -attackPercent)
                 end
             else
-                XLog.Error("[装备攻破五级] 移除时第一项属性贡献缺失，未猜测扣除量，角色=" .. self._uuid .. "，Buff=" .. self._buffId .. "，实例=" .. self._buffUUID .. "，属性=" .. ENpcAttrib.Attack)
+                XLog.Error("[装备攻破五级] 移除时第一项属性贡献缺失，未猜测扣除量，角色=" .. tostring(self._uuid) .. "，Buff=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID) .. "，属性=" .. ENpcAttrib.Attack)
             end
             if self._hasControl then
                 if hasBreak then
@@ -162,17 +163,17 @@ function XBuffScript7100805:Terminate()
                         self._proxy:AddNpcAttribAdditiveOptimise(self._uuid, ENpcAttrib.BreakDmg, 0, -breakPercent)
                     end
                 else
-                    XLog.Error("[装备攻破五级] 移除时第二项属性贡献缺失，未猜测扣除量，角色=" .. self._uuid .. "，Buff=" .. self._buffId .. "，实例=" .. self._buffUUID .. "，属性=" .. ENpcAttrib.BreakDmg)
+                    XLog.Error("[装备攻破五级] 移除时第二项属性贡献缺失，未猜测扣除量，角色=" .. tostring(self._uuid) .. "，Buff=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID) .. "，属性=" .. ENpcAttrib.BreakDmg)
                 end
                 if self._hasControl and hasAttack and hasBreak then
                     self._proxy:SetBBInt(XVarDomain.Npc, self._uuid, self._ownerBBKey, 0)
                     if self._isDebug then
-                        XLog.Debug("[装备攻破五级] 入口结束，只撤实际贡献；角色=" .. self._uuid .. "，Buff=" .. self._buffId .. "，实例=" .. self._buffUUID .. "，第一项撤还=" .. attackPercent .. "，第二项撤还=" .. breakPercent)
+                        XLog.Debug("[装备攻破五级] 入口结束，只撤实际贡献；角色=" .. tostring(self._uuid) .. "，Buff=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID) .. "，第一项撤还=" .. attackPercent .. "，第二项撤还=" .. breakPercent)
                     end
                 end
             end
         else
-            XLog.Error("[装备攻破五级] 移除时贡献归属缺失或不符，未撤其他实例加成，角色=" .. self._uuid .. "，Buff=" .. self._buffId .. "，实例=" .. self._buffUUID)
+            XLog.Error("[装备攻破五级] 移除时贡献归属缺失或不符，未撤其他实例加成，角色=" .. tostring(self._uuid) .. "，Buff=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID))
         end
     end
     self._hasControl = false

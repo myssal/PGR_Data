@@ -1,4 +1,4 @@
---v3
+--v5
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/Char_8005")
 
@@ -8,6 +8,8 @@ local Base = require("Character/Char_8005")
 ---@field _wrestle2Id number
 ---@field _useTrainingAIBuff boolean
 ---@field _trainingAIActive boolean
+---@field _isChasing boolean
+---@field _curChasingTarUUID number|false
 local XChar8012 = XDlcScriptManager.RegCharScript(8012, "XChar8012", Base)
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
@@ -53,7 +55,7 @@ function XChar8012:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
     end
 end
 
----保留基类Buff响应；自身移除系统AI Buff时直接关闭训练白龙AI。
+---保留基类Buff响应；自身移除系统AI Buff时关闭AI、立即停止跟随，并清除追逐目标与注视状态。
 ---@param casterNpcUUID number
 ---@param npcUUID number
 ---@param buffId number
@@ -65,6 +67,10 @@ function XChar8012:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buffKind
     if self._useTrainingAIBuff and npcUUID == self._uuid and buffId == TRAINING_AI_BUFF_ID then
         self._trainingAIActive = false
         self._bb:SetSyncVar(self._syncKeys.isAiActivated, false)
+        self._proxy:SetNpcStopFollow(self._uuid)
+        self._proxy:DisableNpcLookAt(self._uuid)
+        self._isChasing = false
+        self._curChasingTarUUID = false
     end
 end
 
@@ -114,13 +120,21 @@ function XChar8012:InitCoreCombatSkillCastSystem()
     Base.InitCoreCombatSkillCastSystem(self)
 end
 
----延迟任务正常执行后、基类AI判断前关闭无Buff的AI；有Buff时不覆盖角力等机制的临时暂停。
+---延迟任务正常执行后校准训练AI；关闭行动时仅推进Break倒地与起身，有Buff时保留基类机制暂停。
 ---@param dt number
 ---@return nil
 function XChar8012:UpdateDelayCallSystem(dt)
     Base.UpdateDelayCallSystem(self, dt)
-    if self._useTrainingAIBuff and not self._trainingAIActive and self._bb:GetSyncVarLocal(self._syncKeys.isAiActivated) then
-        self._bb:SetSyncVar(self._syncKeys.isAiActivated, false)
+    if self._useTrainingAIBuff and not self._trainingAIActive then
+        if self._bb:GetSyncVarLocal(self._syncKeys.isAiActivated) then
+            self._bb:SetSyncVar(self._syncKeys.isAiActivated, false)
+        end
+
+        -- 基类关闭AI后不更新状态机，训练木桩仍须完成倒地循环和退出起身。
+        local fightState = self._fightSM:GetCurStateId()
+        if fightState == Base.EFightState.ODBreakStart or fightState == Base.EFightState.ODBreaking then
+            self._fightSM:Update(dt)
+        end
     end
 end
 

@@ -83,7 +83,8 @@ function XUiActivityEntryAnniversary7th:OnRefreshExtra()
     if self._TimeTagText and XTool.IsNumberValid(self.Config.TemporaryShowTime) then
         local leftTime = XTimeUtil.GetLeftTimeByTimeId(self.Config.TemporaryShowTime)
         local value = XTimeUtil.IsExpired(leftTime) and ""
-            or XTimeUtil.FormatDuration(leftTime, XTimeUtil.DurationStyle.DayHour)
+            -- 时间为精度最小到秒的单单位显示
+            or XTimeUtil.FormatDurationSingle(leftTime, XTimeUtil.DurationStyle.Short)
         if self._TimeTagText.text ~= value then
             self._TimeTagText.text = value
         end
@@ -179,20 +180,16 @@ function XUiActivityEntryAnniversary7th:_GetOpenState(config)
 end
 
 function XUiActivityEntryAnniversary7th:_OnClick(config)
-    if config.ActivityId == XEnumConst.Anniversary.ActivityType.Video and not IsVideoChannelAllowed() then
-        return
-    end
     local canOpen, desc = self:_GetOpenState(config)
     if not canOpen then
         XUiManager.TipMsg(desc)
         return
     end
-    XFunctionManager.SkipInterface(GetAnniversaryConfig(config.ActivityId).SkipID)
-
-    if config.ActivityId == XEnumConst.Anniversary.ActivityType.ReCall then
-        XMVCA.XUiMain:SaveActivityBtnRedOnceClicked(self.Config.Id .. ".BtnRecall")
-        XMVCA.XActivityCenter:ForceRefreshActivity(self.Config.Id)
+    if config.ActivityId == XEnumConst.Anniversary.ActivityType.Video and not IsVideoChannelAllowed() then
+        XUiManager.TipMsg(XUiHelper.GetText("AnniversaryNotOfficial"))
+        return
     end
+    XFunctionManager.SkipInterface(GetAnniversaryConfig(config.ActivityId).SkipID)
 end
 
 return XUiActivityEntryAnniversary7th

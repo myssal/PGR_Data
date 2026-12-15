@@ -230,10 +230,9 @@ function XUiSceneTip:OnBtnBackClick()
     XDataCenter.PhotographManager.ClearPreviewSceneId()
     XLuaUiManager.Remove("UiSceneMainPreview")
     XDataCenter.GuideManager.SetDisableGuide(false)
-    -- 收主界面只限开过它的入口：SceneSetting（场景页预览链）与 ThemePack（主题包预览，ExOpenThemePackPreview 开的 UiMain）；
+    -- 收主界面只限开过它的入口：SceneSetting（场景页预览链）；
     -- nil 入口（获得弹窗普通场景预览）未开主界面，不收（参考 XUiSceneUiTip:OnBtnBackClick 同构收口）
-    if self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting
-            or self.OpenType == XPhotographConfigs.PreviewOpenType.ThemePack then
+    if self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting then
         XLuaUiManager.RemoveTopOne('UiMain')
     end
     self:Close()

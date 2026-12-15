@@ -1,4 +1,4 @@
---v9
+--v15
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 ---@type XRelinkCharBase
@@ -57,12 +57,15 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _dodgeStickDirectionStorage table
 ---@field _wrestleTierBoss number|false 当前角力对手，false表示未处于僵持。
 ---@field _wrestleTierCurrent number|false 当前显示档位。
+---@field _wrestleTierSoundCurrent number|false 当前已播放的音效档位，false表示已退出。
 ---@field _wrestleTierPending number|false 等待稳定后切换的档位。
 ---@field _wrestleTierWait number 待切换档位已稳定的时间。
 ---@field _wrestleTierEnding boolean 是否保留成功收尾的最后档位和火花。
 ---@field _wrestleStage number 当前角力2.0阶段。
 ---@field _excaliburTarget number|false 本次咖喱棒选中的敌人UUID
 ---@field _excaliburChaining boolean 是否正在切换咖喱棒接段
+---@field _lightUltraPresentationActive boolean 本次光大招是否仍需收尾表现
+---@field _ultSkillUiHidden boolean 是否持有本角色大招的UI及按键屏蔽
 local XCharR5Bianka1 = XDlcScriptManager.RegCharScript(1054, "XCharR5Bianka1", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -120,6 +123,10 @@ local DODGE_GUARD_COUNTER_TAGS = { EGameplayTag.Missile_Parry_Counter_Block_Prec
 local WRESTLE_TIER_MAGICS = { 10540074, 10540075, 10540076 }
 local WRESTLE_TIER_EXTRA_MAGICS = { 10540079, 10540080, 10540081 }
 local WRESTLE_TIER_EXTRA_MAGICSB = { 10540083, 10540084, 10540085 }
+local WRESTLE_TIER_ENTER_SOUND_MAGICS = { 10545126, 10545127, 10545128 }
+local WRESTLE_TIER_EXIT_SOUND_MAGICS = { 10545129, 10545130, 10545131 }
+local WRESTLE_TIER_EXIT_SOUND_DELAY = 0.2
+local WRESTLE_SUCCESS_EXIT_SOUND_DELAY = 0.5
 local WRESTLE_PARRY_MAGIC = 10540077
 local WRESTLE_IMPACT_MAGIC = 10540078
 local WRESTLE_SPARK_MAGIC = 10540082
@@ -131,6 +138,17 @@ local BLADE_DANCE_RESTORE_KEY = 10549989
 local EXCALIBUR_ENTRY_SKILL_ID = 105496
 local EXCALIBUR_START_SKILL_ID = 105493
 local EXCALIBUR_TARGET_MARK = 8053056
+local LIGHT_ULTRA_ACTION = 1054017
+local LIGHT_ULTRA_PRESENTATION_BUFFS = { 10541701, 1054134, 10541706, 10541707, 10541708 }
+local SKILL1_CV_MAGICS = { 10545112, 10545113 }
+local NORMAL_ATTACK_CV_MAGICS = {
+    10545119, -- CV 162132
+    10545120, -- CV 162133
+    10545121, -- CV 162134
+    10545122, -- CV 162135
+    10545123, -- CV 162136
+    10545124, -- CV 162137
+}
 
 --------------------------------------------------------------------临时变量--------------------------------------------------------------------
 
@@ -160,8 +178,11 @@ end
 function XCharR5Bianka1:InitCharacterConfig()
     -- 保存本轮光剑落点，光剑销毁后仍可完成前闪。
     self._lightSwordPosition = false
+    self._lightUltraPresentationActive = false
+    self._ultSkillUiHidden = false
     self._wrestleTierBoss = false
     self._wrestleTierCurrent = false
+    self._wrestleTierSoundCurrent = false
     self._wrestleTierPending = false
     self._wrestleTierWait = 0
     self._wrestleTierEnding = false
@@ -638,6 +659,7 @@ end
 function XCharR5Bianka1:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer)
     Base.OnNpcDieEvent(self, npcUUID, npcPlaceId, npcKind, isPlayer)
     if npcUUID == self._uuid then
+        self:RestoreLightUltraPresentation()
         self._excaliburTarget = false
         self._excaliburChaining = false
         self:ClearWrestleEffects()
@@ -707,7 +729,7 @@ function XCharR5Bianka1:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKi
         end
         -- 3技能 替换为 登龙
         self._proxy:SetSkillGroup(self._uuid, Ball3, self._skillGroupIds.LightHelmBreaker)
-        self:ApplyMagicToSelf(self._magics.DragonSwordCd, 1)
+        --self:ApplyMagicToSelf(self._magics.DragonSwordCd, 1)
         if self:HasBuffOnSelf(self._magics.HasEnergyMark) then
         end
     end
@@ -912,6 +934,9 @@ function XCharR5Bianka1:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
 
     -- 记录当前actionId
     self._curActionId = skillId
+    if skillId == LIGHT_ULTRA_ACTION then
+        self._lightUltraPresentationActive = true
+    end
 
     if skillId == self._actions.ForeSightSlash then
         -- 新一次见切不继承上次未获确认的弹刀资格。
@@ -919,10 +944,11 @@ function XCharR5Bianka1:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
         self._pendingForeSightCounterCastId = false
     end
 
+    --[已废弃-待review] 极限技消耗已下沉基类XRelinkCharBase（Action表SkillType=60统一判定）
     -- 极限技启动后，消耗该角色本次使用资格，与1051保持一致
-    if skillId == self._actions.LimitSkill then
-        self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
-    end
+    --if skillId == self._actions.LimitSkill then
+    --    self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
+    --end
 
     if skillId == self._actions.DefenseOn or skillId == self._defenseActionId.Left or skillId == self._defenseActionId.Right or skillId == self._heldDefenseActionId.Left or skillId == self._heldDefenseActionId.Right then
         self._dodgeDefenseStage = 1
@@ -964,6 +990,10 @@ function XCharR5Bianka1:OnNpcExitActionEvent(skillId, launcherId, targetId, targ
     Base.OnNpcExitActionEvent(self, skillId, launcherId, targetId, targetSceneObjId, isAbort)
     if launcherId ~= self._uuid then
         return
+    end
+
+    if skillId == LIGHT_ULTRA_ACTION then
+        self:RestoreLightUltraPresentation()
     end
 
     if not self._excaliburChaining and (skillId == self._actions.ExcaliburMove or skillId == self._actions.ExcaliburStart or skillId == self._actions.ExcaliburLoop or skillId == self._actions.ExcaliburEnd) then
@@ -1053,6 +1083,18 @@ end
 function XCharR5Bianka1:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillActionId, keyFrameId, skillId)
     Base.OnNpcSkillActionKeyframeSendEvent(self, launcher, eventName, skillActionId, keyFrameId, skillId)
     if launcher ~= self._uuid then
+        return
+    end
+
+    if eventName == "LightSkill1CV" then
+        local magicId = SKILL1_CV_MAGICS[self._proxy:Random(1, #SKILL1_CV_MAGICS)]
+        self._proxy:ApplyMagic(self._uuid, self._uuid, magicId, 1)
+        return
+    end
+
+    if eventName == "LightAtkCV" then
+        local magicId = NORMAL_ATTACK_CV_MAGICS[self._proxy:Random(1, #NORMAL_ATTACK_CV_MAGICS)]
+        self._proxy:ApplyMagic(self._uuid, self._uuid, magicId, 1)
         return
     end
 
@@ -1149,16 +1191,21 @@ function XCharR5Bianka1:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, s
 
     local isDodgeDefenseCharging = (self:IsInDodgeDefense() or self:IsInDodgeDefenseAction()) and self._proxy:CheckNpcCurrentAction(self._uuid, skillActionId)
 
+    if eventName == "ShanbiXuliInheritedFull" and isDodgeDefenseCharging and skillActionId == self._actions.DefenseOn
+        and self._dodgeDefensePaidStart and (self:HasDodgeChargeTalent(10549906) or self:HasDodgeChargeTalent(10549912))
+        and self:HasBuffOnSelf(10549929) then
+        self._proxy:RemoveBuff(self._uuid, 10549929)
+        self:UpgradeDodgeDefenseCharge(3)
+    end
+
     if eventName == "ShanbiXuliLevel1" and isDodgeDefenseCharging then
         if self:IsInDodgeDefenseAction() and not self._proxy:IsKeyHold(Dodge) then
             if self._dodgeDefensePendingReleaseStage == 0 then
                 self._dodgeDefensePendingReleaseStage = self._dodgeDefenseStage
             end
             self:ReleaseDodgeDefenseByStage(true)
-        elseif skillActionId == self._actions.DefenseStart and (self:HasDodgeChargeTalent(10549906) or self:HasDodgeChargeTalent(10549912)) and self:HasBuffOnSelf(10549929) then
-            self._proxy:RemoveBuff(self._uuid, 10549929)
+        elseif self:HasBuffOnSelf(10540066) or self:HasBuffOnSelf(10549949) then
             self:UpgradeDodgeDefenseCharge(3)
-            self:CastActionWithAbortToTarget(self._actions.DefenseLoop, curFocusTarget)
         else
             self:UpgradeDodgeDefenseCharge(2)
         end
@@ -1204,14 +1251,16 @@ function XCharR5Bianka1:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, s
         end
     end
 
-    if eventName == "openUi" then -- 大招裁剪
+    if eventName == "openUi" and skillActionId == LIGHT_ULTRA_ACTION and self._proxy:CheckNpcCurrentAction(self._uuid, LIGHT_ULTRA_ACTION) then -- 大招裁剪
         self._proxy:SetNpcDither(self._uuid, true)
     end
-    if eventName == "closeUi" then
+    if eventName == "closeUi" and skillActionId == LIGHT_ULTRA_ACTION and self._proxy:CheckNpcCurrentAction(self._uuid, LIGHT_ULTRA_ACTION) then
+        self._lightUltraPresentationActive = true
         self._proxy:SetNpcDither(self._uuid, false)
     end
 
-    if eventName == "UltSkillUiOff" then
+    if eventName == "UltSkillUiOff" and skillActionId == LIGHT_ULTRA_ACTION and self._proxy:CheckNpcCurrentAction(self._uuid, LIGHT_ULTRA_ACTION) then
+        self._lightUltraPresentationActive = true
         self:ControlUltSkillUI(0)
     end
 
@@ -1220,7 +1269,7 @@ function XCharR5Bianka1:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, s
     end
 
     --极限技UI开
-    if eventName == "UltSkillUiOn" then
+    if eventName == "UltSkillUiOn" and skillActionId == LIGHT_ULTRA_ACTION and self._proxy:CheckNpcCurrentAction(self._uuid, LIGHT_ULTRA_ACTION) then
         self:ControlUltSkillUI(1)
     end
 
@@ -1413,11 +1462,14 @@ function XCharR5Bianka1:OnWrestle2StageChanged(stage, bossUUID, tRoleUUID, wrest
     local previousStage = self._wrestleStage
     if stage == EWrestle2Stage.Clash or stage == EWrestle2Stage.Punish then
         if self._wrestleTierBoss ~= bossUUID or isResume then
+            if isResume then
+                self._wrestleTierSoundCurrent = false
+            end
             self:ClearWrestleEffects()
         end
         self._wrestleStage = stage
         self._wrestleTierBoss = bossUUID
-        self:QueueWrestleTier(playerAdvantage)
+        self:QueueWrestleTier(playerAdvantage, isResume)
         -- 当前引擎离开冲刺时已钉到对位终点；惩罚返回僵持和重连不重播碰撞。
         if stage == EWrestle2Stage.Clash and previousStage == EWrestle2Stage.EnterDash and not isResume then
             self._proxy:ApplyMagic(self._uuid, self._uuid, WRESTLE_IMPACT_MAGIC, 1, 0, 0)
@@ -1450,10 +1502,23 @@ end
 ---@param wrestleId number
 ---@param result number
 ---@param failReason number
+function XCharR5Bianka1:OnWrestle2Result(bossUUID, tRoleUUID, wrestleId, result, failReason)
+    Base.OnWrestle2Result(self, bossUUID, tRoleUUID, wrestleId, result, failReason)
+    if tRoleUUID == self._uuid and bossUUID == self._wrestleTierBoss then
+        self:ExitWrestleTierSound(result)
+    end
+end
+
+---@param bossUUID number
+---@param tRoleUUID number
+---@param wrestleId number
+---@param result number
+---@param failReason number
 ---@param abortReason number
 function XCharR5Bianka1:OnWrestle2End(bossUUID, tRoleUUID, wrestleId, result, failReason, abortReason)
     if tRoleUUID == self._uuid then
         if result ~= EWrestle2Result.Success or not self:RetainWrestleTierForSuccess() then
+            self:ExitWrestleTierSound(result)
             self:ClearWrestleEffects()
         end
     end
@@ -1515,11 +1580,13 @@ function XCharR5Bianka1:HandleEvent(eventType, eventArgs)
 end
 
 function XCharR5Bianka1:CancelControl()
+    self:RestoreLightUltraPresentation()
     self._excaliburTarget = false
     self._excaliburChaining = false
     self:RecordBladeDanceState(self._needsSkillGroupRestore)
     self._needsSkillGroupRestore = true
     self._proxy:SetBBBoolean(Npc, self._uuid, BLADE_DANCE_RESTORE_KEY, true)
+    self:StopWrestleTierSounds()
     self:ClearWrestleEffects()
     self._pendingForeSightCounterNpcUUID = false
     self._pendingForeSightCounterCastId = false
@@ -1541,8 +1608,10 @@ function XCharR5Bianka1:CancelControl()
 end
 
 function XCharR5Bianka1:Terminate()
+    self:RestoreLightUltraPresentation()
     self._excaliburTarget = false
     self._excaliburChaining = false
+    self:StopWrestleTierSounds()
     self:ClearWrestleEffects()
     self._pendingForeSightCounterNpcUUID = false
     self._pendingForeSightCounterCastId = false
@@ -1707,7 +1776,44 @@ function XCharR5Bianka1:RemoveWrestleTierBuffs()
     end
 end
 
+---@param result number|nil 不传表示普通退档，Success/Fail分别表示成功/失败结算。
+function XCharR5Bianka1:ExitWrestleTierSound(result)
+    local tier = self._wrestleTierSoundCurrent
+    if not tier then
+        return
+    end
+    local magicId = WRESTLE_TIER_EXIT_SOUND_MAGICS[tier]
+    local delaySeconds = WRESTLE_TIER_EXIT_SOUND_DELAY
+    if result == EWrestle2Result.Success then
+        magicId = WRESTLE_TIER_EXIT_SOUND_MAGICS[3]
+        delaySeconds = WRESTLE_SUCCESS_EXIT_SOUND_DELAY
+    elseif result == EWrestle2Result.Fail then
+        delaySeconds = 0
+    end
+    -- 结果、阶段和特效清理都可能退档，先失效音效状态避免重复播放。
+    self._wrestleTierSoundCurrent = false
+    if delaySeconds > 0 then
+        -- 独立捕获本次退出Magic，切入新档不会覆盖待播放的旧档停止音效。
+        self._proxy:AddTimerTask(delaySeconds, function()
+            if self._proxy:CheckActorExist(self._uuid) then
+                self._proxy:ApplyMagic(self._uuid, self._uuid, magicId, 1)
+            end
+        end)
+    else
+        self._proxy:ApplyMagic(self._uuid, self._uuid, magicId, 1)
+    end
+end
+
+function XCharR5Bianka1:StopWrestleTierSounds()
+    -- 代理随后取消全部计时器，立即停止三档，覆盖尚未到期的旧档停音任务。
+    self._wrestleTierSoundCurrent = false
+    self._proxy:ApplyMagic(self._uuid, self._uuid, WRESTLE_TIER_EXIT_SOUND_MAGICS[1], 1)
+    self._proxy:ApplyMagic(self._uuid, self._uuid, WRESTLE_TIER_EXIT_SOUND_MAGICS[2], 1)
+    self._proxy:ApplyMagic(self._uuid, self._uuid, WRESTLE_TIER_EXIT_SOUND_MAGICS[3], 1)
+end
+
 function XCharR5Bianka1:ClearWrestleEffects()
+    self:ExitWrestleTierSound()
     self._wrestleTierBoss = false
     self._wrestleTierCurrent = false
     self._wrestleTierPending = false
@@ -1725,6 +1831,7 @@ function XCharR5Bianka1:RetainWrestleTierForSuccess()
     if not self._wrestleTierCurrent or not self._proxy:CheckNpcCurrentAction(self._uuid, WRESTLE_SUCCESS_ACTION) then
         return false
     end
+    self:ExitWrestleTierSound(EWrestle2Result.Success)
     -- 只保留现有Buff，不重播最后档位或常驻火花；10545101通知负责清理。
     self._wrestleTierEnding = true
     self._wrestleTierPending = false
@@ -1733,7 +1840,9 @@ function XCharR5Bianka1:RetainWrestleTierForSuccess()
 end
 
 ---@param tier number
-function XCharR5Bianka1:ApplyWrestleTier(tier)
+---@param isResume boolean|nil 重连只恢复特效，不重播进入音效。
+function XCharR5Bianka1:ApplyWrestleTier(tier, isResume)
+    self:ExitWrestleTierSound()
     if not self._wrestleTierCurrent then
         -- 与七实的额外盾表现相同，首次选档添加；切档不重新播放。
         self._proxy:ApplyMagic(self._uuid, self._uuid, WRESTLE_SPARK_MAGIC, 1, 0, 0)
@@ -1746,10 +1855,15 @@ function XCharR5Bianka1:ApplyWrestleTier(tier)
     self._wrestleTierCurrent = tier
     self._wrestleTierPending = false
     self._wrestleTierWait = 0
+    if not isResume then
+        self._wrestleTierSoundCurrent = tier
+        self._proxy:ApplyMagic(self._uuid, self._uuid, WRESTLE_TIER_ENTER_SOUND_MAGICS[tier], 1)
+    end
 end
 
 ---@param advantage number
-function XCharR5Bianka1:QueueWrestleTier(advantage)
+---@param isResume boolean|nil 重连首次选档时不重播音效。
+function XCharR5Bianka1:QueueWrestleTier(advantage, isResume)
     local tier = 1
     if advantage >= 70 then
         tier = 3
@@ -1757,7 +1871,7 @@ function XCharR5Bianka1:QueueWrestleTier(advantage)
         tier = 2
     end
     if not self._wrestleTierCurrent then
-        self:ApplyWrestleTier(tier)
+        self:ApplyWrestleTier(tier, isResume)
     elseif tier == self._wrestleTierCurrent then
         self._wrestleTierPending = false
         self._wrestleTierWait = 0
@@ -2427,6 +2541,7 @@ function XCharR5Bianka1:ReactToDodgeGuard(isPrecise, hit)
         self:ApplyMagicToSelf(self._magics.SlashTime2, 1)
         self._proxy:StartButtonCountDown(self._uuid, Attack, 1)
     end
+    self:ApplyMagicToSelf(10541918, 1)
     self:CastActionWithAbort(self._lastDefenceActionId)
 end
 
@@ -2475,10 +2590,10 @@ function XCharR5Bianka1:ApplyDodgeDefenseCost(isGuardSuccess, isFrontDodge)
     elseif not isGuardSuccess and not isFrontDodge then
         local hasTalent8, level8 = self._proxy:TryQueryBuffLevel(self._uuid, 10549908)
         level8 = min(max(level8 or 0, 0), 5)
-        -- 只替换普通防御起手的250消耗，不影响普通闪避、构中前闪或格挡成功扣能。
-        self:ApplyMagicToSelf(hasTalent8 and level8 > 0 and 10549932 or 1000546, hasTalent8 and level8 > 0 and level8 or 1)
+        -- 只替换普通防御起手的200消耗，不影响普通闪避、构中前闪或格挡成功扣能。
+        self:ApplyMagicToSelf(hasTalent8 and level8 > 0 and 10549932 or 10541916, hasTalent8 and level8 > 0 and level8 or 1)
     else
-        self:ApplyMagicToSelf(isGuardSuccess and self._magics.NormalGuardDodgeEnergyCost or 1000546, 1)
+        self:ApplyMagicToSelf(isGuardSuccess and self._magics.NormalGuardDodgeEnergyCost or 1000545, 1)
     end
 end
 
@@ -2633,52 +2748,74 @@ function XCharR5Bianka1:ControlAccelerateMagic()
     end
 end
 
+---结束本次光大招拥有的表现，不强制恢复关卡或FC持有的场景隐藏。
+---@return nil
+function XCharR5Bianka1:RestoreLightUltraPresentation()
+    if not self._lightUltraPresentationActive then
+        return
+    end
+    self._lightUltraPresentationActive = false
+    for _, buffKind in ipairs(LIGHT_ULTRA_PRESENTATION_BUFFS) do
+        self._proxy:RemoveBuff(self._uuid, buffKind)
+    end
+    self._proxy:SetNpcDither(self._uuid, true)
+    self:ControlUltSkillUI(1)
+end
+
 ---@param SwitchType number
 function XCharR5Bianka1:ControlUltSkillUI(SwitchType) --大招控制UI隐藏
     if SwitchType == 0 then
-        self._proxy:SetLevelUiState(CommonJoystick, self._localNpc, 3) --隐藏摇杆
-        self._proxy:SetLevelUiState(CommonControl, self._localNpc, 3) --隐藏右侧面板
-        self._proxy:SetLevelButtonOpEnabled(Attack, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Dodge, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Ball1, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Ball2, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Ball3, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Ball4, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Focus, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Jump, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(Move, self._localNpc, false)
-        self._proxy:SetLevelButtonOpEnabled(ExSkill, self._localNpc, false)
-        self._proxy:SetLevelOperationUiState(CommonJoystick, Move, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Dodge, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Focus, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, ExSkill, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball1, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball2, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball3, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball4, self._localNpc, 3)
-        self._proxy:SetLevelOperationUiState(CommonControl, Attack, self._localNpc, 3)
+        if self._ultSkillUiHidden then
+            return
+        end
+        self._ultSkillUiHidden = true
+        self._proxy:SetNpcUiState(CommonJoystick, self._uuid, 3) --隐藏摇杆
+        self._proxy:SetNpcUiState(CommonControl, self._uuid, 3) --隐藏右侧面板
+        self._proxy:SetNpcButtonOpEnabled(Attack, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Dodge, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Ball1, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Ball2, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Ball3, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Ball4, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Focus, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Jump, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(Move, self._uuid, false)
+        self._proxy:SetNpcButtonOpEnabled(ExSkill, self._uuid, false)
+        self._proxy:SetNpcOperationUiState(CommonJoystick, Move, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Dodge, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Focus, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, ExSkill, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball1, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball2, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball3, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball4, self._uuid, 3)
+        self._proxy:SetNpcOperationUiState(CommonControl, Attack, self._uuid, 3)
     elseif SwitchType == 1 then
-        self._proxy:SetLevelUiState(CommonJoystick, self._localNpc, 1) --隐藏摇杆
-        self._proxy:SetLevelUiState(CommonControl, self._localNpc, 1) --隐藏右侧面板
-        self._proxy:SetLevelButtonOpEnabled(Attack, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Dodge, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Ball1, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Ball2, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Ball3, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Ball4, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Focus, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Jump, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(Move, self._localNpc, true)
-        self._proxy:SetLevelButtonOpEnabled(ExSkill, self._localNpc, true)
-        self._proxy:SetLevelOperationUiState(CommonJoystick, Move, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Dodge, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Focus, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, ExSkill, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball1, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball2, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball3, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Ball4, self._localNpc, 1)
-        self._proxy:SetLevelOperationUiState(CommonControl, Attack, self._localNpc, 1)
+        if not self._ultSkillUiHidden then
+            return
+        end
+        self._ultSkillUiHidden = false
+        self._proxy:SetNpcUiState(CommonJoystick, self._uuid, 1) --恢复摇杆的本角色权限
+        self._proxy:SetNpcUiState(CommonControl, self._uuid, 1) --恢复右侧面板的本角色权限
+        self._proxy:SetNpcButtonOpEnabled(Attack, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Dodge, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Ball1, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Ball2, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Ball3, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Ball4, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Focus, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Jump, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(Move, self._uuid, true)
+        self._proxy:SetNpcButtonOpEnabled(ExSkill, self._uuid, true)
+        self._proxy:SetNpcOperationUiState(CommonJoystick, Move, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Dodge, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Focus, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, ExSkill, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball1, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball2, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball3, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Ball4, self._uuid, 1)
+        self._proxy:SetNpcOperationUiState(CommonControl, Attack, self._uuid, 1)
     end
 end
 

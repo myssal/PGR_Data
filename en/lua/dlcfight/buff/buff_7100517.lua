@@ -1,4 +1,4 @@
---v1
+--v2
 -- @resource-collect magic 7100518 1
 -- @resource-collect reviewed 2b2358e7f767305d73a237c21d7671e20a76fad2b357ffb9597cbb2698e462c8
 -- 枪4解锁：本人用枪击杀或枪处决敌人，固定回复10点红球；只接受NpcDie真实死亡结果。
@@ -65,7 +65,7 @@ function XBuffScript7100517:ScriptInit(isGainControl)
     end
     self._isActive = true
     if self._isDebug then
-        XLog.Debug("[指挥官枪击杀回红能517] 监听启用，角色=" .. self._uuid .. "，主Buff=7100517，回能Magic=7100518，获得控制=" .. tostring(isGainControl))
+        XLog.Debug("[指挥官枪击杀回红能517] 监听启用，角色=" .. tostring(self._uuid) .. "，主Buff=7100517，回能Magic=7100518，获得控制=" .. tostring(isGainControl))
     end
 end
 
@@ -173,7 +173,7 @@ function XBuffScript7100517:CancelControl()
     self._isActive = false
     Base.CancelControl(self)
     if self._isDebug then
-        XLog.Debug("[指挥官枪击杀回红能517] 失去控制，保留旧死亡消费记录，角色=" .. self._uuid)
+        XLog.Debug("[指挥官枪击杀回红能517] 失去控制，保留旧死亡消费记录，角色=" .. tostring(self._uuid))
     end
 end
 

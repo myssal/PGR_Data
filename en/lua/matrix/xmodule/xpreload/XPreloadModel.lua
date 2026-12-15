@@ -88,7 +88,7 @@ function XPreloadModel:InitLocalConfig()
 end
 
 function XPreloadModel:GetPreloadEnable()
-    return self._PreloadEnable
+    return self._PreloadEnable and not string.IsNilOrEmpty(self._PreloadVersion)
 end
 
 function XPreloadModel:GetPreloadBaseVersion()

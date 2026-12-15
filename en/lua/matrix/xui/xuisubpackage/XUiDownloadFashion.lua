@@ -150,12 +150,20 @@ function XUiDownloadFashion:OnToggleSelectAllClick()
 end
 
 function XUiDownloadFashion:OnBtnDownloadClick()
+    self:ConfirmResDownload(handler(self, self.StartSelectedDownload), self._SelectedResIds)
+end
+
+function XUiDownloadFashion:ConfirmResDownload(startDownload, resIdSet)
     local download = function()
         if not XTool.UObjIsNil(self.GameObject) then
-            self:StartSelectedDownload()
+            startDownload()
         end
     end
     if XMVCA.XSubPackage:HasDownloadTask() then
+        if XMVCA.XSubPackage:AreSelectedResDownloading(resIdSet) then
+            XUiManager.TipText("SubpackageSelectedResDownloading")
+            return
+        end
         XUiManager.DialogTip(XUiHelper.GetText("TipTitle"), XUiHelper.GetText("SubpackageDownloadBusyConfirm"), nil, nil, download)
         return
     end
@@ -233,7 +241,22 @@ function XUiDownloadFashion:OnBtnContinueClick()
         self:ContinueSubMode()
         return
     end
-    -- Res模式：维持原行为
+
+    if XTool.IsTableEmpty(self._DownloadingResIds) then
+        return
+    end
+    local resIdSet = {}
+    for _, resId in ipairs(self._DownloadingResIds) do
+        resIdSet[resId] = true
+    end
+    self:ConfirmResDownload(handler(self, self.ContinueResMode), resIdSet)
+end
+
+function XUiDownloadFashion:ContinueResMode()
+    if self._DownloadMode ~= DownloadMode.Res or XTool.IsTableEmpty(self._DownloadingResIds) then
+        return
+    end
+
     for _, resId in ipairs(self._DownloadingResIds or {}) do
         if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
             XMVCA.XSubPackage:AddResToDownload(resId)
@@ -338,6 +361,7 @@ function XUiDownloadFashion:GetFashionDownloadList()
         -- 人工控制NotShow=1的涂装不在此界面展示。
         local control = XMVCA.XSubPackage:GetFashionDownloadDetailControl(fashionId)
         if control and control.NotShow then goto continue end
+        if not XTool.IsNumberValid(resId) or not XMVCA.XSubPackage:GetResIndexInfo()[resId] or XMVCA.XSubPackage:GetResourceItem(resId):IsStateEmpty() then goto continue end
 
         if XDataCenter.FashionManager.IsFashionInTime(fashionId) then
             local isOwn = XDataCenter.FashionManager.CheckHasFashion(fashionId)
@@ -545,6 +569,7 @@ end
 function XUiDownloadFashion:OnSubpackagePause(subpackageId)
     if self._DownloadMode == DownloadMode.Sub and self._DownloadSubId == subpackageId then
         self._IsPaused = true
+        self._IsPausing = false
         self:SaveDownloadSession(DownloadMode.Sub, subpackageId, self._DownloadingResIds)
         self:UpdateDownloadBtnState()
     end
@@ -757,7 +782,7 @@ function XUiDownloadFashion:_TryRestoreFromSession(session)
             self._IsDownloading = true
             self._DownloadingResIds = fullResIds
 
-            if subState == DOWNLOAD_STATE.DOWNLOADING then
+            if subState == DOWNLOAD_STATE.DOWNLOADING or subState == DOWNLOAD_STATE.PREPARE_DOWNLOAD then
                 self._IsPaused = false
                 self._IsPausing = false
             else

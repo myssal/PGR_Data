@@ -43,10 +43,11 @@ function XBuffScript7100543:ScriptInit(isGainControl)
     self._isRewardEnabled = false
     -- 接管同一实例时保留本套已经放开拾取的记录及聚怪消费标记，防止PT结束后回到同一动作漏恢复禁止拾取。
     local template = self._proxy:GetNpcTemplate(self._uuid)
-    self._isCommander = template ~= nil and (template.BaseNpcId == 7000 or template.Id == 7000)
+    self._isCommander = template ~= nil and (template.BaseNpcId == 7000 or template.Id == 7000
+        or template.BaseNpcId == 7101 or template.Id == 7101)
     -- 初始化只登记监听及状态；此时禁止经任何同步调用链施加AddBuff Magic。
     if self._isDebug then
-        XLog.Debug(string.format("[词缀UT超杀7100543] 初始化；角色=%s；实例=%s；指挥官=%s；接管=%s；聚怪Magic=7100643；恢复禁止Magic=7100644；修订=20261124", self._uuid, self._buffUUID, self._isCommander, isGainControl))
+        XLog.Debug(string.format("[词缀UT超杀7100543] 初始化；角色=%s；实例=%s；指挥官=%s；接管=%s；聚怪Magic=7100643；恢复禁止Magic=7100644；修订=20261202_女指适配", self._uuid, self._buffUUID, self._isCommander, isGainControl))
     end
 end
 

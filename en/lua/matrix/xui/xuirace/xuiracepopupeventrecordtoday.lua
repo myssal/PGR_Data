@@ -49,6 +49,8 @@ local EventRecordTitleIndex = {
     Today = 1, -- 今日小报
     History = 2, -- 赛事小报
 }
+-- 日期格式，斜杠加引号转义，避免被当成日期分隔符占位符替换成当前区域的分隔符
+local DayFormat = "MM'/'dd"
 
 --endregion 模块常量
 
@@ -265,11 +267,11 @@ function XUiRacePopupEventRecordToday:RefreshTitle(isToday)
     self.TxtTitle.text = self._Control:GetClientConfig(EventRecordTitleConfigKey, titleIndex) or ""
 end
 
----刷新日期显示，按“xxxx年x月x日”展示本场比赛的开赛日
+---刷新日期显示，全语种统一按“M/d”展示本场比赛的开赛日
 ---开赛时间要等etcd配置到达才补齐，缺时留空；直接交给取时间的工具会回落成服务器当天，反倒显示出一个假日期
 ---@param startTime number|nil 开赛时间戳
 function XUiRacePopupEventRecordToday:RefreshTime(startTime)
-    self.TxtTime.text = startTime and XUiHelper.GetTimeYearMonthDay(startTime) or ""
+    self.TxtTime.text = startTime and XTime.TimestampToGameDateTimeString(startTime, DayFormat) or ""
 end
 
 function XUiRacePopupEventRecordToday:_HideEventGrids()

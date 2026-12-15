@@ -491,7 +491,7 @@ function XBigWorldCommanderDIYControl:SaveFashionInfo(callback)
     self:RequestUpdate(self._CurrentModifiedIndex, self:GetCurrentGender(), self:GetDIYInfo(), callback)
 end
 
-function XBigWorldCommanderDIYControl:TrySaveFashionInfo(callback, tipText)
+function XBigWorldCommanderDIYControl:TrySaveFashionInfo(callback, tipText, popupUiName)
     self:TryOpenPreviewSavePopup(function(isSaveSuccess, isCancel)
         if isCancel then
             if callback then
@@ -500,13 +500,13 @@ function XBigWorldCommanderDIYControl:TrySaveFashionInfo(callback, tipText)
         else
             self:SaveFashionInfo(callback)
         end
-    end, tipText)
+    end, tipText, popupUiName)
 end
 
 --- 弹出「是否确认放弃修改」确认框（文案默认取 DiscardChanges，也可由 tipText 覆盖）。
 --- 确定：视为放弃修改，RestorePreviewPart 后 callback(true, false)。
 --- 取消：保留当前编辑，callback(false, true)。
-function XBigWorldCommanderDIYControl:OpenConfirmDiscardChangesPopup(tipText, callback)
+function XBigWorldCommanderDIYControl:OpenConfirmDiscardChangesPopup(tipText, callback, popupUiName)
     tipText = tipText or XMVCA.XBigWorldService:GetText("DIYDiscardChanges")
     local confirmData = XMVCA.XBigWorldCommon:GetPopupConfirmData()
     confirmData:InitInfo(nil, tipText)
@@ -527,11 +527,11 @@ function XBigWorldCommanderDIYControl:OpenConfirmDiscardChangesPopup(tipText, ca
         end
     end)
 
-    XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData)
+    XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData, popupUiName)
 end
 
 -- 问询是否恢复到可保存状态
-function XBigWorldCommanderDIYControl:TryOpenPreviewSavePopup(callback, tipText)
+function XBigWorldCommanderDIYControl:TryOpenPreviewSavePopup(callback, tipText, popupUiName)
     -- DIYPreviewConfirmTips 穿戴了未获得部件，是否恢复未获得部件并保存其他部件？
     tipText = tipText or XMVCA.XBigWorldService:GetText("DIYPreviewConfirmTips")
     if not self:CheckWearPreview() then
@@ -542,7 +542,7 @@ function XBigWorldCommanderDIYControl:TryOpenPreviewSavePopup(callback, tipText)
         end
         return
     end
-    self:OpenConfirmDiscardChangesPopup(tipText, callback)
+    self:OpenConfirmDiscardChangesPopup(tipText, callback, popupUiName)
 end
 
 function XBigWorldCommanderDIYControl:CheckIsInitDIY()
@@ -742,9 +742,10 @@ end
 
 --- 处理保存和完成回调
 --- 如果需要同步信息，则弹出确认框；否则直接调用回调
----@param callback function 完成后的回调函数 
+---@param callback function 完成后的回调函数
+---@param popupUiName string|nil 指定确认框界面，默认按当前大世界类型选择
 ---@return isSuccess boolean 是否发送协议保存成功
-function XBigWorldCommanderDIYControl:AskSaveAndFinishCallBack(callback)
+function XBigWorldCommanderDIYControl:AskSaveAndFinishCallBack(callback, popupUiName)
     if self:CheckNeedSyncInfo() then
         local confirmData = XMVCA.XBigWorldCommon:GetPopupConfirmData()
         -- DIYConfirmTips 是否保存修改？
@@ -756,9 +757,9 @@ function XBigWorldCommanderDIYControl:AskSaveAndFinishCallBack(callback)
             callback(isSaveSuccess, isCancel)
         end)
         confirmData:InitSureClick(nil, function()
-            self:TrySaveFashionInfo(callback)
+            self:TrySaveFashionInfo(callback, nil, popupUiName)
         end)
-        XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData)
+        XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData, popupUiName)
     else
         local isSaveSuccess = false
         local isCancel = false

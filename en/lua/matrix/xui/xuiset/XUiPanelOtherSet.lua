@@ -1,7 +1,9 @@
 ---@class XUiPanelOtherSet : XUiNode
+---@field private _lockRangeLevel number 面板暂存的锁定范围等级，点击保存后才写入本地设置。
 local XUiPanelOtherSet = XClass(XUiNode, "XUiPanelOtherSet")
 local XUiPanelAnimatedAvatarSet = require("XUi/XUiSet/ChildItem/XUiPanelAnimatedAvatarSet")
 local XUiSafeAreaAdapter = CS.XUiSafeAreaAdapter
+local XRLFightSettingsDLC = CS.StatusSyncFight.XRLFightSettingsDLC
 
 function XUiPanelOtherSet:OnStart()
     self:InitUi()
@@ -9,6 +11,8 @@ function XUiPanelOtherSet:OnStart()
     self.MaxOff = CS.XGame.ClientConfig:GetFloat("SpecialScreenOff")
     self.SetConfigs = XSetConfigs
     self._IsInitFocusTypeDlcHunt = false
+    self._lockRangeLevel = XRLFightSettingsDLC.SearchRangeLevel
+    self:InitLockRangeToggles()
 end
 
 function XUiPanelOtherSet:OnEnable()
@@ -109,6 +113,33 @@ function XUiPanelOtherSet:InitUi()
     end
     
     --endregion
+end
+
+---初始化锁定范围选项，只暂存选中的等级，保存前不影响战斗索敌。
+function XUiPanelOtherSet:InitLockRangeToggles()
+    self:UpdateLockRangeToggles()
+    self.TogLockRangeSmall.onValueChanged:AddListener(function(value)
+        if value then
+            self._lockRangeLevel = 1
+        end
+    end)
+    self.TogLockRangeMedium.onValueChanged:AddListener(function(value)
+        if value then
+            self._lockRangeLevel = 2
+        end
+    end)
+    self.TogLockRangeLarge.onValueChanged:AddListener(function(value)
+        if value then
+            self._lockRangeLevel = 3
+        end
+    end)
+end
+
+---按暂存等级刷新三个选项，不触发用户选择回调。
+function XUiPanelOtherSet:UpdateLockRangeToggles()
+    self.TogLockRangeSmall:SetIsOnWithoutNotify(self._lockRangeLevel == 1)
+    self.TogLockRangeMedium:SetIsOnWithoutNotify(self._lockRangeLevel == 2)
+    self.TogLockRangeLarge:SetIsOnWithoutNotify(self._lockRangeLevel == 3)
 end
 
 function XUiPanelOtherSet:AddListener()
@@ -282,6 +313,9 @@ function XUiPanelOtherSet:ShowFilings()
 end
 
 function XUiPanelOtherSet:GetCache()
+    -- 每次打开面板回读已保存的等级，丢弃上次未保存的选择。
+    self._lockRangeLevel = XRLFightSettingsDLC.SearchRangeLevel
+    self:UpdateLockRangeToggles()
     self.CustomLoadState = XDataCenter.LoadingManager.GetCustomLoadingState()
     self.DamageNumState = XSaveTool.GetData(self.SetConfigs.SelfNum) or self.SetConfigs.DamageNumSize.Middle
     self.CurNumStyle = XSaveTool.GetData(self.SetConfigs.NumStyleKey) or self.SetConfigs.NumStyleConfig.New
@@ -392,6 +426,10 @@ function XUiPanelOtherSet:ResetToDefault()
 
     self:SetUIVibrationSliderValue(self.SetConfigs.DefaultFightCameraVibration)
 
+    -- 与其他战斗选项一致，恢复默认后仍由保存按钮确认。
+    self._lockRangeLevel = XRLFightSettingsDLC.DEFAULT_SEARCH_RANGE_LEVEL
+    self:UpdateLockRangeToggles()
+
     --region 头像动态效果
     if self._AnimatedAvatarSet then
         --默认值：战斗界面关、空中花园开
@@ -436,6 +474,8 @@ function XUiPanelOtherSet:SaveChange()
     XDataCenter.SetManager.SetCaptionType(self.CaptionType)
     
     XDataCenter.SetManager.SetFightCameraVibration(self.FightCameraVibration)
+    -- 手机和 PC 都在点击保存后更新战斗索敌范围。
+    XRLFightSettingsDLC.SearchRangeLevel = self._lockRangeLevel
 
     --region 头像动态效果
     if self._AnimatedAvatarSet then
@@ -473,6 +513,7 @@ function XUiPanelOtherSet:CheckDataIsChange()
             self.InviteButton ~=XDataCenter.SetManager.InviteButton or
             self.WeaponTransType ~= XDataCenter.SetManager.WeaponTransType or
             self.FightCameraVibration ~= XDataCenter.SetManager.FightCameraVibration or
+            self._lockRangeLevel ~= XRLFightSettingsDLC.SearchRangeLevel or
             self:IsAnimatedAvatarChanged()
 end
 
@@ -500,6 +541,9 @@ end
 function XUiPanelOtherSet:CancelChange()
     self.ScreenOffValue = self.SaveScreenOffValue
     self:SetSliderValueChanged(self.SaveScreenOffValue)
+    -- 取消时恢复已保存的等级和选中状态。
+    self._lockRangeLevel = XRLFightSettingsDLC.SearchRangeLevel
+    self:UpdateLockRangeToggles()
 end
 
 function XUiPanelOtherSet:OnSliderValueChanged(value)

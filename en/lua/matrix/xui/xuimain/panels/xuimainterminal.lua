@@ -240,6 +240,7 @@ end
 ---@class XUiMainTerminalMusicNode
 ---@field Content UnityEngine.RectTransform 裁剪框容器（自带 RectMask2D，文本的父节点）
 ---@field FrameWidth number 绑定期缓存的裁剪框宽度
+---@field LayoutGroup XAutoLayoutGroup|nil 裁剪框上的横向布局组：对齐是居中，超框重排会把文本拉回中间，量完必须关掉
 ---@field Texts XUiMainTerminalMusicText[]
 ---@field TweenList table 本态在播的文字滚动补间，重开与禁用时按此收口
 
@@ -282,6 +283,7 @@ function XUiMainTerminal:InitMusicPlayerNodes()
                 node = {
                     Content = contentRect,
                     FrameWidth = self:CenterMusicClipFrame(contentRect),
+                    LayoutGroup = contentRect:GetComponent(typeof(CS.XAutoLayoutGroup)),
                     Texts = {},
                     TweenList = {},
                 }
@@ -323,15 +325,23 @@ function XUiMainTerminal:RefreshMusicPlayer()
         self.BtnMusicPlayer.gameObject:SetActiveEx(false)
     end
 
-    local albumId = XMVCA.XAudio:GetUiMainNeedPlayedAlbumId()
-    local template = XMVCA.XAudio:GetAlbumTemplateById(albumId)
+    -- 播放列表为空（如分包未下载）时取不到在播曲目，回退到专辑配置
+    local template = XMVCA.XMusicPlayer:GetCurCommonBgnCO()
+    if not template then
+        local albumId = XMVCA.XAudio:GetUiMainNeedPlayedAlbumId()
+        template = XMVCA.XAudio:GetAlbumTemplateById(albumId)
+    end
     if not template then
         return
     end
 
     -- 文本走 XUiButton 的文本分组：一次调用覆盖该组在 Normal/Press 等所有状态下的副本，状态增减都不用改这里
     self.BtnMusicPlayer:SetNameByGroup(MusicNameTextGroupId, string.gsub(XUiHelper.ReplaceTextNewLine(template.Name), "\n", ""))
-    self.BtnMusicPlayer:SetNameByGroup(MusicAuthorTextGroupId, string.gsub(XUiHelper.ReplaceTextNewLine(template.Composer), "\n", ""))
+    local author = template.Composer
+    if not string.IsNilOrEmpty(template.ComposeBrief) then
+        author = template.ComposeBrief
+    end
+    self.BtnMusicPlayer:SetNameByGroup(MusicAuthorTextGroupId, string.gsub(XUiHelper.ReplaceTextNewLine(author), "\n", ""))
 end
 
 ---切歌 / 关播放器后统一收口：重刷歌名作者并重排滚动
@@ -458,6 +468,10 @@ function XUiMainTerminal:StartMusicNameScroll()
     -- 先停上一轮补间，避免在滚动中途读到偏移后的位置当基准
     for _, node in ipairs(self._MusicPlayerNodes) do
         self:KillMusicPlayerNodeTween(node)
+        -- 上一轮结束时是关着的，量位置前先打开
+        if node.LayoutGroup then
+            node.LayoutGroup.enabled = true
+        end
     end
 
     local measureNode = self:GetMusicMeasureNode()
@@ -502,6 +516,10 @@ function XUiMainTerminal:StartMusicNameScroll()
             if overflow > 0 then
                 table.insert(node.TweenList, self:CreateMusicTextTween(rectTransform, startX - textWidth, duration))
             end
+        end
+        -- 量完就关：它居中对齐，之后任何一次重排都会把摆好的起点改回居中
+        if node.LayoutGroup then
+            node.LayoutGroup.enabled = false
         end
     end
 end

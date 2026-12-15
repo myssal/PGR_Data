@@ -95,7 +95,7 @@ function XUiGridRegression4Gift:OnBtnBuyClick()
     local check = function(count, discountCouponIndex)
         return self:OnCheckBeforeBuy(count, discountCouponIndex)
     end
-    XLuaUiManager.Open("UiPurchaseBuyTips", data, check, self.OnBuyCb, nil, XPurchaseConfigs.GetLBUiTypesList())
+    XDataCenter.PurchaseManager.OpenPurchaseBuyTips(data, check, self.OnBuyCb, nil, XPurchaseConfigs.GetLBUiTypesList())
 end
 
 --- 购买前校验：告罄/上下架/失效/重复拥有/货币

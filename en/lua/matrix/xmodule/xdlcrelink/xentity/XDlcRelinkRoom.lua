@@ -19,11 +19,8 @@ function XDlcRelinkRoom:OpenFightUiLoading()
 end
 
 function XDlcRelinkRoom:CloseFightUiLoading()
-    if XFightUtil.IsDlcSwitchLevel() then
-        XLuaUiManager.Close("UiDlcRelinkRankLoading")
-    else
-        XLuaUiManager.Close("UiDlcRelinkLoadingNew")
-    end
+    XLuaUiManager.SafeClose("UiDlcRelinkRankLoading")
+    XLuaUiManager.SafeClose("UiDlcRelinkLoadingNew")
 end
 
 function XDlcRelinkRoom:OnCreateRoom()

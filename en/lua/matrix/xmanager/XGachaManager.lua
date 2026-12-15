@@ -174,6 +174,44 @@ XGachaManagerCreator = function()
         return TotalGachaTimes[gachaId] or 0
     end
 
+    -- 抽到的是“自动使用的主题包礼包”时，礼包自己不会弹使用界面，这里反查出里面的场景，
+    -- 按“直发场景”的格式返回，让各卡池沿用原来的 Passport 弹窗。
+    -- 不是礼包、不是自动使用、或者已经被转化成别的东西，都返回 nil。
+    function XGachaManager.GetAutoUseThemePackSceneReward(reward)
+        if not reward or reward.RewardType ~= XRewardManager.XRewardType.Item or XTool.IsNumberValid(reward.ConvertFrom) then
+            return nil
+        end
+        local sceneId = XMVCA.XMainUiSkin:ExGetThemePackSceneIdByItemId(reward.TemplateId)
+        if sceneId == 0 then
+            return nil
+        end
+        local template = XDataCenter.ItemManager.GetItemTemplate(reward.TemplateId)
+        if template.GiftType ~= XDataCenter.ItemManager.GiftItemUseType.AutoUse then
+            return nil
+        end
+        return { RewardType = XRewardManager.XRewardType.Background, TemplateId = sceneId }
+    end
+
+    -- 只认本卡池的直发场景和自动使用主题礼包，不拦其他场景。
+    function XGachaManager.IsGachaSceneReward(gachaId, sceneId)
+        for _, entry in pairs(GetGachaRewardMap(gachaId)) do
+            local templateId = entry.Cfg.TemplateId
+            if templateId == sceneId then
+                return true
+            end
+            if XArrangeConfigs.GetType(templateId) == XArrangeConfigs.Types.Item then
+                local reward = XGachaManager.GetAutoUseThemePackSceneReward({
+                    RewardType = XRewardManager.XRewardType.Item,
+                    TemplateId = templateId,
+                })
+                if reward and reward.TemplateId == sceneId then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
     function XGachaManager.GetGachaRewardInfoById(gaChaId)
         local gachaCfg = XGachaConfigs.GetGachas()
         MaxCountOfAll[gaChaId] = 0
@@ -323,6 +361,42 @@ XGachaManagerCreator = function()
         --     XUiManager.TipText("GachaIsClose")
         -- end
         return IsInTime
+    end
+
+    -- 活动入口按跳转配置取卡池，不单独维护活动和卡池的对应关系。
+    function XGachaManager.GetGachaConfigBySkipId(skipId)
+        local skip = XFunctionConfig.GetSkipFuncCfg(skipId)
+        local id = skip and skip.CustomParams and skip.CustomParams[1]
+        local gacha = id and XGachaConfigs.GetGachas()[id]
+        return gacha, id
+    end
+
+    local function GetGachaStoryReadKey(gachaId)
+        return "GachaAlpha700Story_" .. XPlayer.Id .. "_" .. gachaId
+    end
+
+    -- 进入 StageLine 后记为当日已查看，清除剧情入口及外层活动中心的剧情红点。
+    function XGachaManager.MarkGachaStoryRead(gachaId)
+        XSaveTool.SaveData(GetGachaStoryReadKey(gachaId), XTime.GetSeverTomorrowFreshTime())
+    end
+
+    -- 剧情入口红点：当日未查看，且存在已开放、未完成的剧情关。
+    function XGachaManager.CheckGachaStoryRedPoint(gachaId)
+        if not XGachaManager.CheckGachaIsOpenById(gachaId) then return false end
+        local readUntil = XSaveTool.GetData(GetGachaStoryReadKey(gachaId))
+        if readUntil and XTime.GetServerNowTimestamp() < readUntil then return false end
+        local config = XGachaConfigs.GetGachas()[gachaId]
+        local chapter = config and XFestivalActivityConfig.GetFestivalsTemplates()[config.FestivalActivityId]
+        if not chapter or not XDataCenter.FubenFestivalActivityManager.IsFestivalInActivity(chapter.Id) then return false end
+        for _, stageId in ipairs(chapter.StageId) do
+            local cfg = XDataCenter.FubenManager.GetStageCfg(stageId)
+            local stage = XDataCenter.FubenFestivalActivityManager.GetFestivalStageByFestivalIdAndStageId(chapter.Id, stageId)
+            if cfg.StageType == XDataCenter.FubenFestivalActivityManager.StageStory and stage
+                and stage:GetCanOpen() and not stage:GetIsPass() then
+                return true
+            end
+        end
+        return false
     end
 
     --- 检查gacha卡池是否过期

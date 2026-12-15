@@ -11,7 +11,9 @@ local XUiBattleRoomRoleGrid = XClass(XGridCharacterV2P6, "XUiBattleRoomRoleGrid"
 ---@param characterViewModel XCharacterViewModel
 function XUiBattleRoomRoleGrid:SetCharacterViewModel(characterViewModel)
     if self.RoleHeadV2P0 then
-        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterViewModel.Id)
+        -- 非本人持有的角色(关卡/速通机器人、公会战助战等)按非自机口径显示默认涂装并恒定动态,
+        -- 与同格静态回退 GetSmallHeadIcon(not IsBelongPlayer) 的归属判定对齐
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterViewModel.Id, nil, not characterViewModel.IsBelongPlayer)
 
         if self.RImgHeadIcon then
             self.RImgHeadIcon.gameObject:SetActiveEx(false)

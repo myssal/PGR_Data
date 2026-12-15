@@ -217,6 +217,11 @@ function XUiPanelCharacterCard:Refresh(xTeamPrefab, pos)
         -- 品质
         self.RImgCharacterRank:SetRawImage(XMVCA.XCharacter:GetCharacterQualityIcon(XMVCA.XCharacter:GetCharacterQuality(characterId)))
 
+        local career = XMVCA.XCharacter:GetCharacterCareer(characterId)
+        if self.RImgType2 and XTool.IsNumberValid(career) then
+            self.RImgType2:SetRawImage(XMVCA.XCharacter:GetNpcTypeIcon(career))
+        end
+
         -- 1. 元素
         -- 元素转换只改变当前预设格子的显示，不修改角色原始元素数据
         local transformElement, targetPosList = xTeamPrefab:GetElementActiveTransform()

@@ -1,4 +1,4 @@
---v1
+--v2
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local XFightControlCenter = require("Gameplay/Haru2CommanderFight/XHaru2CommanderFightControlCenter")
 local XPlayerNpcContainer = require("Level/Common/XPlayerNpcContainer")
@@ -15,6 +15,7 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _pbRecoveryLockOwners table|boolean 各动作独立持有的怪物快照。
 ---@field _pbRecoveryLockNpcMap table|boolean 怪物恢复锁计数与Buff归属。
 ---@field _pbDirectEndRecoveryActions table|boolean 各释放者当前处决动作记录。
+---@field _knifeExecutionRecoveryOwners table<integer, XCharSir>|false 普通刀表现链独立持有的恢复锁；false表示关卡已结束。
 local XHaru2CommanderFightLevelBase_Present = XClass(nil, "XHaru2CommanderFightLevelBase_Present")
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -22,6 +23,7 @@ local pairs = pairs
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local EXECUTION_SCRIPT_TYPE = 11
+local NORMAL_KNIFE_SKILL_ID = 7000111
 local EXECUTION_TAG = EGameplayTag.Skill_Haru2_Type_PoiseBreakBoostEnd
 local PB_RECOVER_TARGET_EVENT = "Haru2PoiseBreakRecoverTarget"
 local PB_UNLOCK_EVENT = "Haru2PoiseBreakUnlock"
@@ -37,6 +39,7 @@ function XHaru2CommanderFightLevelBase_Present:Ctor(proxy)
     self._pbRecoveryLockOwners = {}
     self._pbRecoveryLockNpcMap = {}
     self._pbDirectEndRecoveryActions = {}
+    self._knifeExecutionRecoveryOwners = {}
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
@@ -61,6 +64,14 @@ function XHaru2CommanderFightLevelBase_Present:OnCommanderExecutionActionCommitt
     local tags = skill.Template.Tags
     for i = 0, tags.Count - 1 do
         if tags[i] == EXECUTION_TAG then
+            if skillId == NORMAL_KNIFE_SKILL_ID and not self._knifeExecutionRecoveryOwners[launcherNpcUUID] then
+                local commander = self._proxy:GetActorScriptObject(EScriptType.Npc, launcherNpcUUID, npc.Template.ScriptId)
+                if commander and commander.GetKnifeExecutionPresentationCastId and commander:GetKnifeExecutionPresentationCastId() > 0 then
+                    -- 先获取链锁，旧段退出与新段提交之间仍由同一持有者暂停自然恢复。
+                    self._knifeExecutionRecoveryOwners[launcherNpcUUID] = commander
+                    self:AcquireHaru2PBRecoveryLock(commander)
+                end
+            end
             self:BeginHaru2PBRecoveryAction(launcherNpcUUID, skillActionId, skillId, targetNpcUUID)
             return
         end
@@ -93,6 +104,7 @@ function XHaru2CommanderFightLevelBase_Present:Update(deltaTime)
     end
     self._fightControlCenter:Update(deltaTime)
     self:UpdateHaru2PBRecoveryActions()
+    self:UpdateKnifeExecutionRecoveryChains()
 end
 
 ---@param eventType EWorldEvent
@@ -108,12 +120,15 @@ function XHaru2CommanderFightLevelBase_Present:HandleEvent(eventType, eventArgs)
     elseif eventType == EWorldEvent.NpcExitAction then
         self:OnHaru2PBRecoveryActionExit(eventArgs.LauncherId, eventArgs.SkillActionId)
     elseif eventType == EWorldEvent.LevelDestroyNpc then
+        self:ReleaseKnifeExecutionRecoveryChain(eventArgs.NpcId)
         self:OnHaru2PBRecoveryNpcDestroyed(eventArgs.NpcId)
     elseif eventType == EWorldEvent.NpcSkillActionKeyframeSendEvent then
         if eventArgs.EventName == PB_RECOVER_TARGET_EVENT then
             self:OnHaru2PBRecoverTargetKeyframe(eventArgs.LauncherUUID, eventArgs.SkillActionId, eventArgs.SkillActionCastId, eventArgs.SkillId)
         elseif eventArgs.EventName == PB_UNLOCK_EVENT then
-            self:OnHaru2PBUnlockKeyframe(eventArgs.LauncherUUID, eventArgs.SkillActionId, eventArgs.SkillActionCastId, eventArgs.SkillId)
+            if self:OnHaru2PBUnlockKeyframe(eventArgs.LauncherUUID, eventArgs.SkillActionId, eventArgs.SkillActionCastId, eventArgs.SkillId) then
+                self:ReleaseKnifeExecutionRecoveryChain(eventArgs.LauncherUUID)
+            end
         end
     end
 end
@@ -132,6 +147,7 @@ function XHaru2CommanderFightLevelBase_Present:Terminate()
     for owner in pairs(self._pbRecoveryLockOwners) do
         self:ReleaseHaru2PBRecoveryLock(owner)
     end
+    self._knifeExecutionRecoveryOwners = false
     self._pbDirectEndRecoveryActions = false
     self._pbRecoveryLockOwners = false
     self._pbRecoveryLockNpcMap = false
@@ -150,6 +166,28 @@ function XHaru2CommanderFightLevelBase_Present:DispatchLuaEvent(eventType, event
     --由于lua事件不会发送给调用dispatch的proxy, 而子模块又和关卡脚本复用同一个proxy, 因此不得不在这里进行转发
     self._fightControlCenter:HandleLuaEvent(eventType, eventArgs)
     self._proxy:DispatchLuaEvent(targetType, eventType, eventArgs)
+end
+
+---只释放普通刀表现链的独立持有者，不改动当前动作与其他处决的恢复锁。
+---@param launcherNpcUUID integer
+function XHaru2CommanderFightLevelBase_Present:ReleaseKnifeExecutionRecoveryChain(launcherNpcUUID)
+    local commander = self._knifeExecutionRecoveryOwners[launcherNpcUUID]
+    if not commander then
+        return
+    end
+    self._knifeExecutionRecoveryOwners[launcherNpcUUID] = nil
+    self:ReleaseHaru2PBRecoveryLock(commander)
+end
+
+---失控、销毁或表现会话结束时兜底释放；内部换段不依赖当前Action是否仍在场。
+function XHaru2CommanderFightLevelBase_Present:UpdateKnifeExecutionRecoveryChains()
+    local controlNpcUUID = self._proxy:GetLocalPlayerNpcId()
+    for launcherNpcUUID, commander in pairs(self._knifeExecutionRecoveryOwners) do
+        if launcherNpcUUID ~= controlNpcUUID or not self._proxy:CheckNpc(launcherNpcUUID) or self._proxy:IsNpcDead(launcherNpcUUID)
+            or commander:GetKnifeExecutionPresentationCastId() == 0 then
+            self:ReleaseKnifeExecutionRecoveryChain(launcherNpcUUID)
+        end
+    end
 end
 
 -- 复用已有恢复实现；方法挂在本文件的类上，状态归当前指挥官关卡，导入模块保持只读。

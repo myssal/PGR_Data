@@ -8,10 +8,14 @@ function XUiActivityEntryCharacterStory:_InitComponents()
     self:_AddComp("TitleTag", XUiActivityTagComponent, true, self.GroupTag)
     self.BtnGoCharacterFile.CallBack = handler(self, self.OnBtnGoCharacterFileClick)
     self.BtnGoDate.CallBack = handler(self, self.OnBtnGoStoryClick)
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self.PanelTitle)
 end
 
 function XUiActivityEntryCharacterStory:OnShowContent()
     self._CharacterId = tonumber(self.Config.SubTableKey)
+    local activityId = XFubenNewCharConfig.GetActivityIdByCharacterId(self._CharacterId)
+    local isRed = XRedPointConditions.Check(XRedPointConditions.Types.CONDITION_KOROMCHARACTIVITYMAINRED, activityId)
+    self.BtnGoCharacterFile:ShowReddot(isRed)
 end
 
 function XUiActivityEntryCharacterStory:OnBtnGoCharacterFileClick()

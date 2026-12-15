@@ -19,6 +19,7 @@ local ConfigKey = {
     SpineLoopAnim = "UiLoginSpineLoopAnim",
     StartTransitionTime = "UiLoginStartTransitionTime",
     LoopStartTime = "UiLoginLoopStartTime",
+    BgmCueId = "UiLoginBgmCueId",
 }
 
 local function ReadConfigString(configKey)
@@ -102,6 +103,8 @@ function XLoginAnimationConfig:Ctor()
     self.LoopStartTime = ReadConfigFloat(ConfigKey.LoopStartTime)
     self.StartAnimationName = ReadConfigString(ConfigKey.SpineStartAnim)
     self.LoopAnimationName = ReadConfigString(ConfigKey.SpineLoopAnim)
+    -- 登录 BGM 曲目（0=不播）：B 段起播时从曲目头播放，不依赖 XPlayMusic 是否已起播
+    self.BgmCueId = ReadConfigInt(ConfigKey.BgmCueId) or 0
 end
 
 ---@return boolean
@@ -117,7 +120,7 @@ end
 ---@return string
 function XLoginAnimationConfig:Describe()
     return string.format(
-        "startType=%s startVideoId=%s startPath=%s loopType=%s loopVideoId=%s loopPath=%s startTransitionTime=%s loopStartTime=%s startAnim=%s loopAnim=%s",
+        "startType=%s startVideoId=%s startPath=%s loopType=%s loopVideoId=%s loopPath=%s startTransitionTime=%s loopStartTime=%s startAnim=%s loopAnim=%s bgmCueId=%s",
         tostring(self.StartResource.Type),
         tostring(self.StartResource.VideoId),
         tostring(self.StartResource.Path),
@@ -127,7 +130,8 @@ function XLoginAnimationConfig:Describe()
         tostring(self.StartTransitionTime),
         tostring(self.LoopStartTime),
         tostring(self.StartAnimationName),
-        tostring(self.LoopAnimationName)
+        tostring(self.LoopAnimationName),
+        tostring(self.BgmCueId)
     )
 end
 

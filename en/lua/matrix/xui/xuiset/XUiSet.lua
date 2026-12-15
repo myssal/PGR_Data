@@ -112,10 +112,7 @@ function XUiSet:OnAwake()
 end
 
 -- 注意：海外配表参数位与国服对齐，新参数一律追加在签名末尾，禁止插入到已有参数位中间
-function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount, inputBinder)
-    -- 保存同一实例，供保存、重开和退出确认弹窗使用。
-    self._inputBinder = inputBinder or CS.XUiManager.Instance.InputBinder
-    self:InitInputBinder(self._inputBinder)
+function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount)
     self.IsFight = isFight == true
     self.SecondIndex = secondIndex
 
@@ -181,18 +178,6 @@ function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount, inputBind
     self:AddRedPointEvent(self.BtnFight, self.OnCheckFightSetNews, self, { XRedPointConditions.Types.CONDITION_MAIN_SET })
 end
 
--- 菜单传入专用绑定器；其他入口继续使用原有 UI 绑定器。
-function XUiSet:InitInputBinder(inputBinder)
-    self._closeInputBinder = CS.XLuaInputBinder()
-    self._closeInputBinder:Init(inputBinder)
-    self._closeInputBinder:BindAction(CS.EnhancedInput.EInputActionKind.IA_UiClose,
-        function() self:Close() end, function()
-            -- 只允许当前可操作的界面响应，避免被覆盖时处理返回键。
-            local uiProperty = self.Ui.GameObject:GetComponent(typeof(CS.XUiExtensionProperty))
-            return uiProperty and uiProperty.Enabled and not CS.XUiManagerExtension.Masked
-        end)
-end
-
 function XUiSet:OnEnable()
     if self.MultiClickHelper then
         self.MultiClickHelper:OnEnable()
@@ -240,9 +225,6 @@ function XUiSet:OnDisable()
 end
 
 function XUiSet:OnDestroy()
-    self._closeInputBinder:Dispose()
-    self._closeInputBinder = nil
-    self._inputBinder = nil
     if self.Timer ~= nil then
         XScheduleManager.UnSchedule(self.Timer)
         self.Timer = nil
@@ -748,7 +730,7 @@ end
 
 --region Ui - Tip
 function XUiSet:TipDialog(cancelCb, confirmCb)
-    XLuaUiManager.Open("UiDialog", self.TipTitle, self.TipContent, XUiManager.DialogType.Normal, cancelCb, confirmCb, { InputBinder = self._inputBinder })
+    XLuaUiManager.Open("UiDialog", self.TipTitle, self.TipContent, XUiManager.DialogType.Normal, cancelCb, confirmCb)
 end
 --endregion
 
@@ -773,7 +755,7 @@ function XUiSet:OnBtnRestart()
             XDataCenter.FightWordsManager.Stop(true)
         end
     end
-    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb, { InputBinder = self._inputBinder })
+    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb)
 end
 
 function XUiSet:OnBtnDefaultClick()
@@ -803,7 +785,7 @@ function XUiSet:OnBtnRetreat()
         CS.XFightInterface.Exit(true)
         self.Super.Close(self)
     end
-    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb, { InputBinder = self._inputBinder })
+    XUiManager.DialogTip(title, content, XUiManager.DialogType.Normal, nil, confirmCb)
 end
 
 function XUiSet:OnBtnInfoTip()

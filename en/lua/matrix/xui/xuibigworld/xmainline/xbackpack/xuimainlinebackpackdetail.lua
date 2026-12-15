@@ -22,16 +22,16 @@ function XUiMainLineBackpackDetail:OnStart()
         self.TxtNumberGift = txtNumberGift:GetComponent(typeof(CS.UnityEngine.UI.Text))
         self.TxtNumberGift.gameObject:SetActiveEx(false)
 
-        local btnTip = txtNumberGift:Find("Image")
+        local btnTip = txtNumberGift:FindTransform("Image")
         if btnTip then
             self.BtnTip = btnTip:GetComponent(typeof(CS.UnityEngine.UI.Button))
         end
 
-        self.PanelGiftTips = txtNumberGift:Find("PanelGiftTips")
+        self.PanelGiftTips = txtNumberGift:FindTransform("PanelGiftTips")
         if self.PanelGiftTips then
             self.PanelGiftTips.gameObject:SetActiveEx(false)
 
-            local txtGiftTips = self.PanelGiftTips:Find("TxtGiftTips")
+            local txtGiftTips = self.PanelGiftTips:FindTransform("TxtGiftTips")
             if txtGiftTips then
                 self.TxtGiftTips = txtGiftTips:GetComponent(typeof(CS.UnityEngine.UI.Text))
                 self.TxtGiftTips.text = XUiHelper.GetText("MainLineBackpackGiftTips")
@@ -75,7 +75,8 @@ end
 
 function XUiMainLineBackpackDetail:OnBtnTipClick()
     if self.PanelGiftTips then
-        self.PanelGiftTips.gameObject:SetActiveEx(true)
+        self._IsGiftTipsShow = not self._IsGiftTipsShow
+        self.PanelGiftTips.gameObject:SetActiveEx(self._IsGiftTipsShow or false)
     end
 end
 
@@ -83,6 +84,7 @@ end
 
 function XUiMainLineBackpackDetail:Refresh(itemParams, goodsParams)
     if self.PanelGiftTips then
+        self._IsGiftTipsShow = false
         self.PanelGiftTips.gameObject:SetActiveEx(false)
     end
 
@@ -96,11 +98,11 @@ function XUiMainLineBackpackDetail:Refresh(itemParams, goodsParams)
 
     self._ItemId = itemId
     self.TxtItem.text = goodsParams.Name
-    self.TxtNumber.text = "x" .. math.min(count, maxCount)
+    self.TxtNumber.text = tostring(math.min(count, maxCount))
 
     if self.TxtNumberGift then
         local extraTempCount = self._Control:GetBackpackItemExtraTempCount(itemId)
-        self.TxtNumberGift.text = "+" .. tostring(extraTempCount)
+        self.TxtNumberGift.text = tostring(extraTempCount)
         self.TxtNumberGift.gameObject:SetActiveEx(extraTempCount > 0)
     end
 

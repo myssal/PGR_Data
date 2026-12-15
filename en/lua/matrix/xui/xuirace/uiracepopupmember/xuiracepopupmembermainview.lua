@@ -21,7 +21,12 @@ function XUiRacePopupMemberMainView:OnAwake()
     self:_BuildUIEvent(true)
 end
 
+function XUiRacePopupMemberMainView:OnDisable()
+    self:_StopMemberEnter()
+end
+
 function XUiRacePopupMemberMainView:OnDestroy()
+    self:_StopMemberEnter()
     self:_BuildUIEvent(false)
 end
 
@@ -47,6 +52,10 @@ function XUiRacePopupMemberMainView:OnStart(teamId)
     self._DynamicTable = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal").New(self.ScrollViewMemberList)
     self._DynamicTable:SetProxy(XUiRacePopupMemberCellView, self)
     self._DynamicTable:SetDelegate(self)
+    local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
+    local interval = self._Control:GetConfigControl():GetMemberEnterInterval()
+    self._MemberEnterInvoker = XUiStaggerInvoker.New(self, interval, nil, nil, nil, "RacePopupMemberEnter")
+    self._MemberEnterInvoker:SetOrderLinear()
     self.GridMember.gameObject:SetActiveEx(false)
     --列表复用表（OnStart 定义，_SelectTeam 里 clear 复用，不重复新建）
     self._TeamRoleIds = {}
@@ -135,19 +144,50 @@ function XUiRacePopupMemberMainView:_SelectTeam(teamId)
     end
 
     --成员列表经 DynamicTable 重载（格子代理=CellView，回调走 OnDynamicTableEvent）
+    self:_StopMemberEnter()
     self._DynamicTable:SetDataSource(self._MemberRoleIds)
     self._DynamicTable:ReloadDataSync(#self._MemberRoleIds > 0 and 1 or -1)
+end
+
+function XUiRacePopupMemberMainView:_PlayMemberEnter()
+    local grids = {}
+    for index = 1, #self._MemberRoleIds do
+        local grid = self._DynamicTable:GetGridByIndex(index)
+        if grid then
+            grids[#grids + 1] = grid
+        end
+    end
+    if #grids == 0 then
+        return
+    end
+    local delay = self._HasPlayedMemberEnter and 0 or self._Control:GetConfigControl():GetMemberEnterDelay()
+    self._HasPlayedMemberEnter = true
+    self._MemberEnterInvoker:Play(grids, nil, delay)
+end
+
+function XUiRacePopupMemberMainView:_StopMemberEnter()
+    if not self._MemberEnterInvoker then return end
+    self._MemberEnterInvoker:Reset()
+    for _, grid in pairs(self._DynamicTable:GetGrids()) do
+        grid:ResetMemberEnter()
+    end
 end
 
 --region 动态表回调
 
 function XUiRacePopupMemberMainView:OnDynamicTableEvent(event, index, grid)
-    if event ~= DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        return
-    end
-    local roleId = self._MemberRoleIds[index]
-    if roleId then
-        grid:Update(roleId)
+    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self:_PlayMemberEnter()
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
+        if self._MemberEnterInvoker:IsPlaying() then
+            self:_StopMemberEnter()
+        end
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
+        grid:ResetMemberEnter()
+        local roleId = self._MemberRoleIds[index]
+        if roleId then
+            grid:Update(roleId)
+        end
     end
 end
 

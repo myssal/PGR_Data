@@ -1,7 +1,7 @@
---v5
+--v12
 -- 【70102 关卡流程】
 -- 沧龙战节点运行并且编队加载完成后，初始化指挥官 PT、关卡技能和卡俄斯控制交接。
--- 玩家主控卡俄斯时暂停其战斗状态树并添加 8025054；切出时移除 Buff、释放本关的暂停。
+-- 指挥官切入卡俄斯后暂停状态树、添加 8025054；有二翅标记时以 7013007 登场，否则释放 7013501。
 -- 沧龙战中卡俄斯永久锁 1 血；非玩家主控时永久无敌，玩家接管时移除无敌。
 -- 沧龙达到斩杀血线时打断战斗，节点 44 先播演出；节点 49 再回归指挥官并通知任务。
 -- 本文件处理关卡表现；技能组、试用角色和任务节点的正式配置仍需在对应配置中维护。
@@ -26,8 +26,18 @@ local BT_QUEST_TYPE = 0
 local BT_NODE_RUNNING = 1
 -- 指挥官和卡俄斯按 NPC 类型（Kind）识别；试用编号用于找到本关加入编队的卡俄斯实例。
 local COMMANDER_NPC_KIND = 7000
+local COMMANDER_BACKGROUND_STATE = CS.StatusSyncFight.ECharState.Background
+local COMMANDER_BACKSTAGE_RETRY_INTERVAL = 0.25
 local CHAOS_NPC_KIND = 7013
 local CHAOS_TRIAL_ID = 3026
+local CHAOS_SWITCH_IN_ACTION_ID = 7013501
+local CHAOS_TWO_WING_SWITCH_IN_ACTION_ID = 7013007
+local CHAOS_TWO_WING_BUFF_KIND = 7013993
+local CHAOS_PT_RETURN_ACTION_ID = 7013803
+local PORTRAIT_NORMAL_STATE = 0
+local PORTRAIT_WEAK_LINK_STATE = 4
+-- 三段奥义使用独立动作；按完整动作寿命等待，不以可打断后摇或固定秒数放行。
+local CHAOS_ULTIMATE_ACTION_IDS = { [7013501] = true, [7013502] = true, [7013503] = true }
 -- 主控标记：现有 Magic ID 和 Buff Kind 都是 8025054；本关通过 Magic 添加、按 Kind 移除。
 local CHAOS_MANUAL_CONTROL_BUFF_ID = 8025054
 -- 两个 Magic 均为 AddBuff，Buff Kind 与 Magic ID 相同，持续时间和最大持续时间均为 -1。
@@ -93,6 +103,11 @@ local CLOSING_INPUT_KEYS = {
 ---@field _cinematicPTPaused boolean 演出期间只提交一次 PT 倒计时暂停。
 ---@field _chaosInvincibleBuffNpcUUID integer 本关实际添加无敌的卡俄斯实例，0 表示未持有。
 ---@field _chaosLockLifeBuffNpcUUID integer 本关实际添加锁 1 血的卡俄斯实例，0 表示未持有。
+---@field _chaosPTReturnNpcUUID integer PT 结束后等待退场动作的卡俄斯实例，0 表示无请求。
+---@field _chaosPTReturnCasting boolean 本次 PT 退场动作是否已接受施放。
+---@field _commanderBackstageRetryTime number 指挥官退到后台的下次重试时间，0表示尚未请求或已结束。
+---@field _chaosPTReturnDeadline number 本次退场动作未起手时的重试截止时间，0 表示尚未尝试。
+---@field _chaosPortraitSyncPending boolean 等待按当前 PT 状态同步卡俄斯头像。
 local XLevelScript70102 = XDlcScriptManager.RegLevelPresentScript(70102, "XLevelScript70102", Base)
 
 -- 初始化本段生命周期和资源记录；暂停、Buff、输入禁用都要在收尾时对应释放。
@@ -108,6 +123,7 @@ function XLevelScript70102:Ctor(proxy)
     self._cinematicPTPaused = false
     -- 固定指挥官实例，避免恢复现场时把当前主控卡俄斯误当成回归目标。
     self._commanderUUID = 0
+    self._commanderBackstageRetryTime = 0
     self._returnReadyUUID = 0
     -- 保存本关的暂停意图，以及成功直接暂停的状态树/执行器；不能据此恢复任意旧树。
     self._pausedChaosTreeNpcUUID = 0
@@ -116,6 +132,10 @@ function XLevelScript70102:Ctor(proxy)
     self._chaosManualBuffNpcUUID = 0
     self._chaosInvincibleBuffNpcUUID = 0
     self._chaosLockLifeBuffNpcUUID = 0
+    self._chaosPTReturnNpcUUID = 0
+    self._chaosPTReturnCasting = false
+    self._chaosPTReturnDeadline = 0
+    self._chaosPortraitSyncPending = true
     -- 指挥官尚无通用普通登场配置，沿用 6019 的普攻1回归动作。
     self._commanderSwitchInConfig = { ActionID = 7000001, Distance = 0, Angle = 0, Type = 1 }
 end
@@ -131,6 +151,12 @@ function XLevelScript70102:Init()
                 "version=20261102-2 event=" .. tostring(eventType) .. " registered=" .. registration)
         end
     end
+end
+
+-- 控制权恢复后按当前 PT 状态补同步，不重复初始化指挥官模块或事件。
+---@return nil
+function XLevelScript70102:GainControl()
+    self._chaosPortraitSyncPending = true
 end
 
 -- 诊断字段单独保护；桥接缺字段、Actor 销毁或调用栈不可用都不能中断原战斗流程。
@@ -306,6 +332,8 @@ function XLevelScript70102:Update(dt)
                 self:InitializeCommanderStage(controller, commander)
             end
             self:UpdateCommanderCenter(dt)
+            self:SyncCommanderBackstage()
+            self:UpdateChaosPTReturnAction()
             self:UpdateChaosLevelSkill()
             if self._fightControlCenter._commanderInitialized and not self._ptInitLogged then
                 self._ptInitLogged = true
@@ -371,6 +399,7 @@ function XLevelScript70102:InitializeCommanderStage(controller, commander)
     self:SetChaosFightStateTreeEnabled(self._proxy:GetLocalPlayerNpcId(), false, "StageInit")
     self:SetChaosManualControlBuff(self._proxy:GetLocalPlayerNpcId(), true)
     self:SyncChaosBattleProtection()
+    self:SyncChaosPortraitState(self._proxy:Haru2GetPTState())
 end
 
 -- PT 配置未就绪时继续重试；就绪后交给基类处理正常 PT、头像换人及登场动作。
@@ -380,6 +409,9 @@ function XLevelScript70102:UpdateCommanderCenter(dt)
         center._commanderInitialized = self._proxy:Haru2ConfigureCommanderPT(self._commanderUUID)
     end
     if center._commanderInitialized then
+        if self._chaosPortraitSyncPending then
+            self:SyncChaosPortraitState(self._proxy:Haru2GetPTState())
+        end
         Base.Update(self, dt)
     end
 end
@@ -397,6 +429,9 @@ function XLevelScript70102:HandleEvent(eventType, eventArgs)
         return
     end
     if not self._ptStageInitialized then return end
+    if eventType == EWorldEvent.PowerTimeStateChanged then
+        self:OnPowerTimeStateChanged(eventArgs.PlayerUUID, eventArgs.PrevState, eventArgs.NextState)
+    end
     local combatStopped = self._ptStageClosing or (self._finishThresholdReached and not self._finishHitInterrupted)
     if combatStopped then
         -- 强制打断可能执行动作的必跑帧。忽略战斗输入和 PT 启动/倒计时帧，保留处决解锁和动作退出。
@@ -416,8 +451,9 @@ function XLevelScript70102:HandleEvent(eventType, eventArgs)
         self:SetChaosManualControlBuff(eventArgs.OutNpcUUID, false)
         self:SetChaosManualControlBuff(eventArgs.InNpcUUID, true)
         self:SyncChaosBattleProtection()
-        -- 战斗中切出即恢复 AI，斩杀及回归期间继续暂停，避免重新出招。
-        self:SetChaosFightStateTreeEnabled(eventArgs.OutNpcUUID, not self._ptStageClosing, "SwitchOut")
+        -- 普通切出恢复 AI；PT 退场动作和斩杀收尾继续暂停，避免状态树抢动作。
+        self:SetChaosFightStateTreeEnabled(eventArgs.OutNpcUUID,
+            not self._ptStageClosing and eventArgs.OutNpcUUID ~= self._chaosPTReturnNpcUUID, "SwitchOut")
         -- 换人完成后按新主控的 NPC 类型刷新 SMPlay 按钮。
         self:RefreshChaosLevelSkillButton(true)
     end
@@ -428,6 +464,9 @@ function XLevelScript70102:HandleEvent(eventType, eventArgs)
         return
     end
     Base.HandleEvent(self, eventType, eventArgs)
+    if eventType == EWorldEvent.SwitchChar and eventArgs.InNpcUUID == self._proxy:GetLocalPlayerNpcId() then
+        self:SyncCommanderBackstage()
+    end
     if self._ptStageClosing then self:HoldClosingSwitchAndPT() end
     if eventType == EWorldEvent.SwitchChar then
         self:TraceChaosFightStateTree("SwitchHandled", eventArgs.InNpcUUID,
@@ -499,6 +538,23 @@ function XLevelScript70102:GetChaosNpcUUID(currentController)
     return uuid
 end
 
+-- PT 激活时恢复正常头像；其他初始状态使用弱连接暗罩，角色未加载时等待补同步。
+---@param ptState number|userdata
+---@return nil
+function XLevelScript70102:SyncChaosPortraitState(ptState)
+    local chaosUUID = self:GetChaosNpcUUID()
+    if chaosUUID == 0 then
+        self._chaosPortraitSyncPending = true
+        return
+    end
+    if self._fightControlCenter:IsHaru2PTActiveState(ptState) then
+        self._proxy:SetNpcPortraitState(PORTRAIT_NORMAL_STATE, chaosUUID)
+    else
+        self._proxy:SetNpcPortraitState(PORTRAIT_WEAK_LINK_STATE, chaosUUID)
+    end
+    self._chaosPortraitSyncPending = false
+end
+
 -- 供专用技能脚本判断是否由本关接管；接管期间禁用自然输入，由本关下发固定指令。
 function XLevelScript70102:IsChaosLevelSkillManaged()
     -- 战后仍屏蔽旧点击缓存，避免恢复自然输入后补放一次。
@@ -539,7 +595,10 @@ end
 
 -- 按键和排队执行共用此判定，切离指挥官后丢弃尚未施放的 SMPlay。
 function XLevelScript70102:GetChaosLevelSkillActors()
-    if not self._ptStageInitialized or self._ptStageClosing or self._ptStageClosed or self._terminated then return end
+    if not self._ptStageInitialized or self._ptStageClosing or self._ptStageClosed or self._terminated
+        or self._chaosPTReturnNpcUUID ~= 0 then
+        return
+    end
     local commander = self:GetChaosLevelSkillCommander()
     if not commander then
         return
@@ -640,7 +699,7 @@ function XLevelScript70102:CancelChaosLevelSkill(abortCast)
         if abortCast and request.CastId and request.Skill and request.Skill:IsCastActive(request.CastId) then
             self._proxy:AbortAction(request.NpcUUID, true)
         end
-        if request.TreePaused and not self._ptStageClosing and
+        if request.TreePaused and not self._ptStageClosing and request.NpcUUID ~= self._chaosPTReturnNpcUUID and
             request.NpcUUID ~= self._proxy:GetLocalPlayerNpcId() then
             self:SetChaosFightStateTreeEnabled(request.NpcUUID, true, "LevelSkillEnd")
         end
@@ -968,8 +1027,8 @@ function XLevelScript70102:SyncChaosFightStateTreeControl()
         self:ClearChaosManualControlBuff()
     end
     local request = self._levelSkillRequest
-    -- 手操或关卡技能占用期间都要停树；只有手操才添加 8025054，AI 施放请求不添加。
-    local shouldPause = isPlayer or self._ptStageClosing
+    -- 手操、关卡技能或 PT 退场动作期间停树；只有手操才添加 8025054。
+    local shouldPause = isPlayer or self._ptStageClosing or uuid == self._chaosPTReturnNpcUUID
         or (request and request.NpcUUID == uuid and request.TreePaused == true)
     local ai, tree = npc.AIComponent, npc.StateTreeComponent
     local owned = self._chaosDirectTreePause
@@ -1005,6 +1064,145 @@ end
 function XLevelScript70102:DispatchLuaEvent(eventType, eventArgs, targetType)
     if self._terminated or not self._ptStageInitialized then return end
     return Base.DispatchLuaEvent(self, eventType, eventArgs, targetType)
+end
+
+-- 仅本地玩家进入 SuperCombo 或结束 PT 时切换头像表现，保留控制中心原有 PT 处理。
+---@param playerUUID integer
+---@param prevState number|userdata
+---@param nextState number|userdata
+---@return nil
+function XLevelScript70102:OnPowerTimeStateChanged(playerUUID, prevState, nextState)
+    local center = self._fightControlCenter
+    local controller = center:GetSwitchController()
+    if not controller or not controller.Player or controller.Player.UUID ~= playerUUID then
+        return
+    end
+    local stateValue = center:GetHaru2PTStateValue(nextState)
+    if center:IsHaru2PTActiveState(stateValue) or stateValue == _G.EHaru2PTState.End then
+        self:SyncChaosPortraitState(stateValue)
+    end
+end
+
+-- 只记录正常激活态结束时的卡俄斯；回归交接在控制中心 Update 中完成，不在事件栈里施放。
+---@param prevState number|userdata
+function XLevelScript70102:OnCommanderPTEnd(prevState)
+    if not self._ptStageInitialized or self._ptStageClosing or self._ptStageClosed or self._terminated
+        or not self._fightControlCenter:IsHaru2PTActiveState(prevState) or self._chaosPTReturnNpcUUID ~= 0 then
+        return
+    end
+    local uuid = self:GetChaosNpcUUID()
+    if uuid ~= 0 and uuid == self._proxy:GetLocalPlayerNpcId() then
+        self._chaosPTReturnNpcUUID = uuid
+        self._chaosPTReturnCasting = false
+        self._chaosPTReturnDeadline = 0
+    end
+end
+
+-- PT普通切换会被C#强制留场；卡俄斯接管后通过正式三态接口让本人指挥官退到后台。
+-- 换人锁尚未释放或同步回滚时按间隔重试；恢复现场没有SwitchChar事件也能补齐。
+---@return nil
+function XLevelScript70102:SyncCommanderBackstage()
+    if not self._ptStageInitialized or self._ptStageClosing or self._ptStageClosed or self._terminated then
+        self._commanderBackstageRetryTime = 0
+        return
+    end
+    local proxy = self._proxy
+    local commanderUUID = self._commanderUUID
+    local currentUUID = proxy:GetLocalPlayerNpcId()
+    if commanderUUID == 0 or currentUUID == 0 or currentUUID == commanderUUID or not proxy:CheckNpc(currentUUID) or proxy:GetNpcKind(currentUUID) ~= CHAOS_NPC_KIND then
+        self._commanderBackstageRetryTime = 0
+        return
+    end
+    local commander = proxy.Level:GetActor(commanderUUID)
+    if not commander or not commander.IsLocalControl or commander.IsDead or proxy:IsNpcBackState(commanderUUID) then
+        self._commanderBackstageRetryTime = 0
+        return
+    end
+    local now = proxy:GetFightTime()
+    if now < self._commanderBackstageRetryTime then
+        return
+    end
+    self._commanderBackstageRetryTime = now + COMMANDER_BACKSTAGE_RETRY_INTERVAL
+    proxy:ChangeCharStayState(commanderUUID, COMMANDER_BACKGROUND_STATE, proxy:GetNpcPosition(commanderUUID))
+end
+
+-- PT能量已经耗尽时保留回归意图，当前主控卡俄斯的大招完整退出后才允许自动换人。
+---@return boolean
+function XLevelScript70102:ShouldDelayCommanderReturn()
+    if not self._ptStageInitialized or self._ptStageClosing or self._ptStageClosed or self._terminated then
+        return false
+    end
+    local proxy = self._proxy
+    local npcUUID = proxy:GetLocalPlayerNpcId()
+    if npcUUID == 0 or not proxy:CheckNpc(npcUUID) or proxy:IsNpcDead(npcUUID) or proxy:GetNpcKind(npcUUID) ~= CHAOS_NPC_KIND then
+        return false
+    end
+    local hasAction, actionId = proxy:TryGetCurrentAction(npcUUID)
+    return hasAction and CHAOS_ULTIMATE_ACTION_IDS[actionId] == true
+end
+
+-- 指挥官已接管后，卡俄斯留场强制释放一次 7013803；动作退出后才释放本段停树意图。
+function XLevelScript70102:UpdateChaosPTReturnAction()
+    local uuid = self._chaosPTReturnNpcUUID
+    if uuid == 0 then
+        return
+    end
+    local npc = self._proxy.Level:GetActor(uuid)
+    local currentUUID = self._proxy:GetLocalPlayerNpcId()
+    if not self._ptStageInitialized or self._ptStageClosing or self._ptStageClosed or self._terminated
+        or not npc or not npc.IsLocalControl or npc.IsDead or not npc.SkillActionComponent
+        or currentUUID ~= self._commanderUUID and currentUUID ~= uuid then
+        self:ClearChaosPTReturnAction()
+        return
+    end
+    if self._chaosPTReturnCasting then
+        if currentUUID == uuid or not self._proxy:CheckNpcCurrentAction(uuid, CHAOS_PT_RETURN_ACTION_ID) then
+            self:ClearChaosPTReturnAction()
+        end
+        return
+    end
+    if currentUUID ~= self._commanderUUID then
+        return
+    end
+    self:SetChaosFightStateTreeEnabled(uuid, false, "PTReturn")
+    local now = self._proxy:GetFightTime()
+    if self._chaosPTReturnDeadline == 0 then
+        self._chaosPTReturnDeadline = now + LEVEL_SKILL_ABORT_TIMEOUT
+    elseif now >= self._chaosPTReturnDeadline then
+        XLog.Error("[70102] PT 回归后卡俄斯退场动作 7013803 未能起手，已结束本次请求。")
+        self:ClearChaosPTReturnAction()
+        return
+    end
+    -- 强制动作入口会处理旧动作中断，保留 7013803 的动画、特效和 0.55 秒退一翅 Magic 帧。
+    self._chaosPTReturnCasting = true
+    local accepted = self._proxy:CastSkillActionNotCheck(uuid, CHAOS_PT_RETURN_ACTION_ID, 0, 0)
+    if self._chaosPTReturnNpcUUID == uuid then
+        self._chaosPTReturnCasting = accepted
+    end
+end
+
+-- 先清本次请求，再按主控、关卡技能和剧情收尾的现有规则恢复状态树。
+function XLevelScript70102:ClearChaosPTReturnAction()
+    self._chaosPTReturnNpcUUID = 0
+    self._chaosPTReturnCasting = false
+    self._chaosPTReturnDeadline = 0
+    self:SyncChaosFightStateTreeControl()
+end
+
+-- 沧龙战中，从本关指挥官切入试用卡俄斯时，根据当前二翅标记选择登场动作。
+-- 7013501 的 3.4 秒帧添加 7013993；正常切出保留，提前打断或形态变化后以实际 Buff 为准。
+-- 此处只选动作；换人完成事件确认本地主控并暂停卡俄斯状态树后，由控制中心施放一次。
+---@param outNpcUUID integer
+---@param inNpcUUID integer
+---@return integer|nil
+function XLevelScript70102:GetNormalSwitchInActionOverride(outNpcUUID, inNpcUUID)
+    if self._ptStageInitialized and not self._ptStageClosing and not self._ptStageClosed
+        and outNpcUUID == self._commanderUUID and inNpcUUID == self:GetChaosNpcUUID() then
+        if self._proxy:CheckBuffByKind(inNpcUUID, CHAOS_TWO_WING_BUFF_KIND) then
+            return CHAOS_TWO_WING_SWITCH_IN_ACTION_ID
+        end
+        return CHAOS_SWITCH_IN_ACTION_ID
+    end
 end
 
 -- 控制中心优先读取已有表格配置；此回调仅补充指挥官缺失的普通登场动作配置。
@@ -1156,6 +1354,7 @@ end
 ---@param interruptCombat boolean 是否还持有原战斗角色
 function XLevelScript70102:BeginMosasaurusCinematic(interruptCombat)
     self._ptStageClosing = true
+    self:ClearChaosPTReturnAction()
     self:ClearChaosBattleProtection()
     self:StopWatchingMosasaurusLife()
     self:AcquireClosingInput()
@@ -1223,6 +1422,7 @@ function XLevelScript70102:FinishCommanderStage(returnReady)
     if self._ptStageClosed or (not self._ptStageInitialized and not self._ptStageClosing) then return end
     self:CloseChaosLevelSkill(false)
     self._ptStageClosed = true
+    self:ClearChaosPTReturnAction()
     local controller = self._stageController
     self:StopCommanderPT()
     local pt = controller and controller.Player and controller.Player.PowerTimeComponent
@@ -1250,6 +1450,7 @@ end
 -- 关卡销毁兜底：先标记终止，再清 Buff、技能、PT 和输入，阻止后续事件重新接管。
 function XLevelScript70102:Terminate()
     self._terminated = true
+    self:ClearChaosPTReturnAction()
     self:ClearChaosBattleProtection()
     self:StopWatchingMosasaurusLife()
     self:ClearChaosManualControlBuff()

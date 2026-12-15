@@ -532,7 +532,7 @@ end
 
 function XUiPanelPlayerInfoEx:OnBtnGenerSettingEvent()
     if self._LockGenderSettings then
-        XUiManager.TipText('PlayerGenderSetLeftTimeTips', nil, nil, XUiHelper.GetTime(self._LeftTime or 0, XUiHelper.TimeFormatType.DAY_HOUR_2))
+        XUiManager.TipText('PlayerGenderSetLeftTimeTips', nil, nil, XUiHelper.GetTime(self._LeftTime or 0, XUiHelper.TimeFormatType.ACTIVITY))
     else
         XLuaUiManager.Open('UiPlayerPopupSetGender')
     end

@@ -108,9 +108,9 @@ function XUiPurchaseHKExchange:TryExchangeWithConfirm(data)
         getCount = getCount + firstRewardGoods.Count
     end
 
-    local content = XUiHelper.GetText("PurchaseHKExchangeConfirmTips",
-            data.ConsumeCount .. XDataCenter.ItemManager.GetItemName(data.ConsumeId),
-            getCount .. getName)
+    local content = XUiHelper.GetText("PurchaseHKExchangeConfirmTips", 
+        XUiHelper.GetText("PurchaseHKExchangeConfirmTipsCount", data.ConsumeCount, XDataCenter.ItemManager.GetItemName(data.ConsumeId)),
+        XUiHelper.GetText("PurchaseHKExchangeConfirmTipsCount", getCount, getName))
     XUiManager.DialogTip(XUiHelper.GetText("TipTitle"), content, XUiManager.DialogType.Normal, nil, function()
         if data.Id then
             self:ReqBuy(data.Id)

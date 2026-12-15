@@ -1,17 +1,20 @@
---v1
+--v2
 -- 7.0Relink小怪关_前端
 ---@class XLevelScript9025_Present
+---@field _chainAudioPlayer XRelinkChainAudioPlayer
 ---@field _firstWaveTipSoundId number 首波开场横幅出现时播放的音效ID。
 local XLevelScript9025 = XDlcScriptManager.RegLevelPresentScript(9025, "XLevelPresentScript9025")
 local Timer = require("Level/Common/XTaskScheduler")
 local EFightCVAction = require("Enum/XFightCVAction") -- CV播放插件
 local XRelinkLevelUI = require("Level/Common/XRelinkLevelUI")
 local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
+local XRelinkChainAudioPlayer = require("Tools/Audio/XRelinkChainAudioPlayer")
 
 -- 脚本构造函数
 ---@param proxy XDlcCSharpFuncs
 function XLevelScript9025:Ctor(proxy)
     self._proxy = proxy
+    self._chainAudioPlayer = XRelinkChainAudioPlayer.New(proxy)
     self._timer = Timer.New()
     self._levelUI = XRelinkLevelUI.New(proxy)
     self._enter = XRelinkLevelEntry.New(proxy, self._levelUI)
@@ -19,6 +22,7 @@ end
 
 -- 初始化事件、首波横幅及音效、入场运镜和波次提示与本关死区参数；9025～9029共用UI恢复后出现的四面空气墙连线。
 function XLevelScript9025:Init()
+    self._chainAudioPlayer:Init()
     self._proxy:RegisterEvent(EWorldEvent.ActorTrigger) -- 事件注册：触发区碰撞
     self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
     self._hasWinUiShown = false
@@ -113,6 +117,7 @@ end
 -- 每帧更新入场、UI、首波横幅、波次提示和9025～9029可视空气墙；Ball6一击必杀测试入口已屏蔽。
 ---@param dt int @ delta time
 function XLevelScript9025:Update(dt)
+    self._chainAudioPlayer:Update(dt)
     self._timer:Update(dt)
     self._enter:Update(dt)
     self:UpdateBoundaryLinks(dt)
@@ -197,6 +202,7 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript9025:HandleEvent(eventType, eventArgs)
+    self._chainAudioPlayer:HandleEvent(eventType, eventArgs)
     if eventType == EWorldEvent.EnterLevel then
         XLog.Warning("玩家进入了关卡" .. self._levelId)
         self._localPlayerNpc = self._enter:HandleEnterLevel()
@@ -239,6 +245,7 @@ end
 
 -- 离关时清除波次提示，并解除传送门施加的相机禁用。
 function XLevelScript9025:Terminate()
+    self._chainAudioPlayer:Terminate()
     self:ClearWaveStageInfo()
     self._enter:Terminate()
 end

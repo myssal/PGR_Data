@@ -13,7 +13,7 @@ local XUiGridRacePopupEventRecordLabel = XClass(XUiNode, "XUiGridRacePopupEventR
 --region 模块常量
 
 -- 页签日期格式，斜杠加引号转义，避免被当成日期分隔符占位符替换成当前区域的分隔符
-local DayFormat = "M'/'d"
+local DayFormat = "MM'/'dd"
 local XUiRespondBarrierType = CS.XUiComponent.XUiButton.XUiRespondBarrierType
 -- 选中页签要屏蔽的指针键：Mouse0对应左键与触屏点击，Mouse1右键，Mouse2中键
 -- 逐个传给SetBarrierType/RemoveBarrierType按位增删，不在Lua侧合并枚举值

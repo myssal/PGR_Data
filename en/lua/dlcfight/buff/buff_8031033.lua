@@ -7,8 +7,8 @@ local Base = require("Buff/BuffBase/XBuffBase")
 local XBuffScript8031033 = XDlcScriptManager.RegBuffScript(8031033, "XBuffScript8031033", Base)
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
-local FORWARD_DISTANCE = 17
-local SIDE_DISTANCE = 4
+local FORWARD_DISTANCE = 12
+local SIDE_DISTANCE = 2.5
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---@param isGainControl boolean

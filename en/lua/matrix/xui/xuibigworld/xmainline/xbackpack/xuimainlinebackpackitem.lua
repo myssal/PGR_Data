@@ -68,6 +68,7 @@ function XUiMainLineBackpackItem:Refresh(data, index, isSelect)
     if XTool.IsNumberValid(itemId) then
         self._Grid:Open()
         self._Grid:Refresh(data)
+        self._Grid:RefreshCount(self._Control:GetBackpackItemCount(itemId))
         if isSelect then
             self._Grid:OnClick()
         end
@@ -78,7 +79,7 @@ function XUiMainLineBackpackItem:Refresh(data, index, isSelect)
         self._Grid:Close()
         self.TagEquipped.gameObject:SetActiveEx(false)
         self.PanelEmpty.gameObject:SetActiveEx(true)
-        self:ShowReddot(false)
+        self:ShowReddot(self._Control:CheckItemIsRecord(itemId))
     end
     if self.BackPackGift then
         local hasExtraTempCount = XTool.IsNumberValid(itemId) and (data.ExtraTempCount or 0) ~= 0
@@ -97,6 +98,10 @@ end
 
 function XUiMainLineBackpackItem:ShowReddot(isShow)
     self.Grid:ShowReddot(isShow)
+
+    if self.Red then
+        self.Red.gameObject:SetActiveEx(isShow)
+    end
 end
 
 -- region 私有方法

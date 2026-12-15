@@ -2,7 +2,7 @@
 -- 9021单机教学关共享配置；文本、记忆键和战斗参数均在初始化时取得。
 local Config = {}
 
--- 创建本关配置和教学CV行为映射；引导ID按9021加101起顺延，点位沿用场景配置组9002。
+-- 创建本关配置和教学CV映射，包含键鼠轮盘文本；点位沿用场景配置组9002。
 ---@return table
 function Config.New()
     return {
@@ -55,7 +55,7 @@ function Config.New()
         BossNormalAttackInterval = 1.5, -- 教学白龙每次普通小技能结束后至少等待的秒数；不改变动作速度或强制技能时序。
         BossNormalSkillSequence = { { 28, 0 }, { 3, 0 }, { 4, 0 } }, -- 小挥爪、二连前咬、扫爪拍地；无OD技能。
         Guide = { Welcome = 9021101, Basic = 9021102, Boss = 9021103,
-            PartIntro = 9021104, LockPC = 9021105, LockMobile = 9021106,
+            PartIntro = 9021104, LockPC = 9021105, LockMobile = 9021106, LockKeyboard = 9021116,
             PartDamage = 9021107, PartPractice = 9021108, Pursuit = 9021109,
             ODWarning = 9021110, ODState = 9021111, Limit = 9021112,
             Chain = 9021113, End = 9021114, PartnerEntry = 9021115 }, -- 本关独立引导ID，丽芙登场文案及CV沿用旧教学。
@@ -277,6 +277,7 @@ function Config.New()
             [9021112] = 112, -- ac63_Relink_JiaoXue_012_Celica
             [9021113] = 113, -- ac63_Relink_JiaoXue_013_Celica
             [9021114] = 114, -- ac63_Relink_JiaoXue_014_Celica
+            [9021116] = 106, -- 键鼠轮盘提示沿用原滑动说明配音；新增O键文字不新增配音。
         },
     }
 end

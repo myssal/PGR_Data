@@ -42,6 +42,8 @@ function XUiHaru2CommanderPtAssignGridPart:OnStart()
 end
 
 function XUiHaru2CommanderPtAssignGridPart:OnEnable()
+    -- 节点禁用会停止Timeline，重新启用时补到末帧，避免升级动画卡在中间状态
+    self:FinishAnimation("LeveUp")
 end
 
 function XUiHaru2CommanderPtAssignGridPart:OnDisable()
@@ -57,6 +59,9 @@ end
 
 ---@param entity XCommanderModuleEntity
 function XUiHaru2CommanderPtAssignGridPart:Refresh(entity)
+    -- 其他点击触发刷新前先结束旧动画，避免动画继续覆写新状态
+    self:FinishAnimation("LeveUp")
+
     if not entity then
         return
     end

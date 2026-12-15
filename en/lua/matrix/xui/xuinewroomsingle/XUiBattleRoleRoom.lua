@@ -528,9 +528,14 @@ function XUiBattleRoleRoom:OpenCharacterAttributeDetail(pos, tabIndex)
     if not XTool.IsNumberValid(entityId) then
         return
     end
+    local characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(entityId)
+    if not characterViewModel then
+        return
+    end
+    local sourceEntityId = characterViewModel:GetSourceEntityId()
     local transformElement, targetPosList = self.Team:GetElementActiveTransform()
     transformElement = table.contains(targetPosList, pos) and transformElement or 0
-    XLuaUiManager.Open("UiCharacterAttributeDetail", entityId, tabIndex, nil, transformElement)
+    XLuaUiManager.Open("UiCharacterAttributeDetail", sourceEntityId, tabIndex, nil, transformElement)
 end
 
 function XUiBattleRoleRoom:RegisterListeners()
@@ -1363,13 +1368,14 @@ function XUiBattleRoleRoom:RefreshRoleDetalInfo(isShow)
         entityId = self.Team:GetEntityIdByTeamPos(pos)
         characterViewModel = self.Proxy:GetCharacterViewModelByEntityId(entityId)
         if characterViewModel then
-            local charId = XRobotManager.GetCharacterId(entityId)
+            local sourceEntityId = characterViewModel:GetSourceEntityId()
+            local charId = characterViewModel:GetId()
             self["TxtFight" .. pos].text = self.Proxy:GetRoleAbility(entityId)
 
             if self.Proxy:CheckShowRoleTypeInfo() then
                 panelElementGeneralSkill:Open()
-                -- 元素显示
-                panelElementGeneralSkill:RefreshElement(entityId, transformElement, table.contains(targetPosList, pos))
+                -- 元素显示（肉鸽等自定义实体Id需经ViewModel还原为真实角色/机器人Id）
+                panelElementGeneralSkill:RefreshElement(sourceEntityId, transformElement, table.contains(targetPosList, pos))
 
                 -- 效应显示
                 if isShow then

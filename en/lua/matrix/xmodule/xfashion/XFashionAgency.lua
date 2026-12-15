@@ -39,6 +39,8 @@ function XFashionAgency:FashionSwitchColorRequest(fashionId, colorId, cb)
             XUiManager.TipCode(res.Code)
             return
         end
+        local charId = XDataCenter.FashionManager.GetCharacterId(fashionId)
+        XDataCenter.DisplayManager.ClearSignBoardDisplayFashion(charId)
         if cb then
             cb()
         end

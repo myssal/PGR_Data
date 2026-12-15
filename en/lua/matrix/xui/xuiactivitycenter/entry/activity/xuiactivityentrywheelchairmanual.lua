@@ -44,6 +44,7 @@ function XUiActivityEntryWheelchairManual:OnInitExtra()
     self.BtnReward.CallBack = handler(self, self.OnCoreRewardClick)
 
     self.RewardLimitedTime.gameObject:SetActiveEx(false)
+    self.RewardCompleted.gameObject:SetActiveEx(false)
     self.RewardBubbleGridReward.gameObject:SetActiveEx(false)
 
     self._CoreRewardBubbleGrids = {}
@@ -81,6 +82,7 @@ function XUiActivityEntryWheelchairManual:OnRefreshExtra()
         1,
         XUiHelper.FormatText(self._CoreRewardProgressFormat, receivedCount, totalCount)
     )
+    self.RewardCompleted.gameObject:SetActiveEx(receivedCount == totalCount)
 
     self:RefreshCoreRewardTime()
     self:RefreshCoreRewardBubble()

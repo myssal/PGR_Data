@@ -2,7 +2,7 @@ local Base = require("Buff/BuffBase/XBuffBase")
 
 --[天赋树] Mod2 lv5 大节点（恒定1级，不读GetBuffLevel）：FC联动节点（LV5整层是FC节点，所有效果前置=处于FC期间）
 --效果①进入FC → 刷新技能4【赤染棘冠】CD（magic 10581253：G=技能组105806，I留空=原生清空）+ 立即获得1层【大颂奏】（存量10530804）
---  ⚠️这+1层大颂奏会天然触发LV2节点效果（用户定：存在即算"获得"）；isResume断线恢复跳过一次性收益（对齐10531210范式）
+--  ⚠️这+1层大颂奏会天然触发LV2节点效果（用户定：存在即算"获得"）；isResume断线恢复跳过一次性收益
 --  ⚠️扣CD时机=技能生效帧（前摇结束后）：进FC瞬间技能4还在前摇→此刻清CD会被随后的扣CD覆盖
 --    → 挂起刷新标记 _pendingRefreshCd，等动作退出事件（NpcExitAction，扣CD已发生）补刷（2026-11-10 bug修复）
 --效果②FC期间释放【赤染棘冠】（动作1053034）→ 立刻进入【极昼状态】：
@@ -22,10 +22,12 @@ local GrandSongAddMagic = 10530804    --[存量] 大颂奏+1（修改属性值 4
 local EnterCoreStateMarkBuff = 10581262 --[待配表] FC赤染进极昼标记A（Duration=2s，Limit=1，DyingRemove=1，无图标）
 local RefreshCoreStateMarkBuff = 10581263 --[待配表] 极昼刷新通知标记B（Duration=0即焚，Char_1053签收调RefreshCoreStateByTalent）
 
-function XBuffScript10581204:Init()
-    Base.Init(self)
+local FULL_CHAIN_HYPER_COMPUTE_STATE = 3 -- EFullChainState.InHyperCompute
 
-    self._inFullChain = false            --当前是否在FC超算空间中（对齐1055角色脚本 _isFullChainHyperComputeActive 的FC判断范式）
+--[断线重连兼容] 接管时也走 ScriptInit；FC 状态在技能释放时现读，不依赖恢复事件。
+function XBuffScript10581204:ScriptInit(isGainControl)
+    Base.ScriptInit(self, isGainControl)
+
     self._pendingRefreshCd = false       --[天赋树] 进FC时技能4前摇未结束（扣CD未发生）→ 挂起刷新，等动作退出后补刷
 end
 
@@ -38,11 +40,10 @@ function XBuffScript10581204:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.NpcExitAction) --[天赋树] 技能4前摇跨进FC的补刷出口
 end
 
--- 进入FC → 效果①（isResume断线恢复只恢复状态标记，一次性收益不重复发——106101712处理范式）
+-- 进入FC → 效果①（isResume断线恢复不重复发一次性收益）
 function XBuffScript10581204:OnEnterFullChainHyperCompute(isResume)
     Base.OnEnterFullChainHyperCompute(self, isResume)
 
-    self._inFullChain = true
     if isResume then
         --XLog.Warning("[天赋树Debug] Mod2 lv5 断线恢复进FC，跳过一次性收益")
         return
@@ -70,7 +71,6 @@ end
 function XBuffScript10581204:OnFullChainHyperComputeEnd()
     Base.OnFullChainHyperComputeEnd(self)
 
-    self._inFullChain = false
     self._pendingRefreshCd = false --[天赋树] 兜底清挂起标记，防残留到下一次FC
     --XLog.Warning("[天赋树Debug] Mod2 lv5 FC结束")
 end
@@ -105,7 +105,9 @@ function XBuffScript10581204:OnNpcCastActionBeforeEvent(skillId, launcherId, tar
         return
     end
 
-    if not self._inFullChain then
+    local context = self._proxy:GetFullChainContext()
+    if not context or not context.CurFullChainState
+        or context.CurFullChainState:GetHashCode() ~= FULL_CHAIN_HYPER_COMPUTE_STATE then
         return  --非FC期间的赤染棘冠，正常流程（不打日志防刷屏）
     end
 

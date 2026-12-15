@@ -14,27 +14,12 @@ function XGachaCanLiverControl:RemoveAgencyEvent()
 end
 
 function XGachaCanLiverControl:OnRelease()
-    self:StopTimelimitDrawLeftTimer()
 end
 
 --region ActivityData
 
 function XGachaCanLiverControl:GetGachaSpecialRewardInfoList(gachaId)
-    local dataList = XDataCenter.GachaManager.GetGachaRewardInfoById(gachaId)
-    
-    local result = nil
-
-    if not XTool.IsTableEmpty(dataList) then
-        result = {}
-
-        for i, v in pairs(dataList) do
-            if v.Cfg.Rare then
-                table.insert(result, v)
-            end
-        end
-    end
-    
-    return result
+    return self._Model:GetGachaSpecialRewardInfoList(gachaId)
 end
 
 function XGachaCanLiverControl:GetCurActivityFreeItemIdGainTimes()
@@ -43,11 +28,7 @@ end
 
 --- 获取剩余可领取的免费次数
 function XGachaCanLiverControl:GetLeftCanGetFreeItemCount()
-    local freeCoinLimit = self:GetCurActivityFreeItemGainUpLimit()
-    local hasGotFreeCount = self:GetCurActivityFreeItemIdGainTimes()
-    local leftCanGetCount = freeCoinLimit - hasGotFreeCount
-    
-    return leftCanGetCount
+    return self._Model:GetLeftCanGetFreeItemCount()
 end
 --endregion
 
@@ -57,15 +38,7 @@ end
 
 --- 获取当前活动的商店入口奖励预览的奖励Id
 function XGachaCanLiverControl:GetCurActivityShopShowRewardId()
-    local curActivityId = self._Model:GetCurActivityId()
-
-    if XTool.IsNumberValid(curActivityId) then
-        local cfg = self._Model:GetGachaCanLiverShowCfgById(curActivityId)
-
-        if cfg then
-            return cfg.ShopShowRewardId
-        end
-    end
+    return self._Model:GetCurActivityShopShowRewardId()
 end
 
 function XGachaCanLiverControl:GetCurActivityCharacterId()
@@ -152,25 +125,7 @@ function XGachaCanLiverControl:GetCurActivityTimelimitShopId()
 end
 
 function XGachaCanLiverControl:GetCurActivityTaskIds()
-    --- 常驻任务
-    local taskIds = self._Model:GetCurActivityTaskIds()
-    local taskDataList = XDataCenter.TaskManager.GetTaskIdListData(taskIds, false)
-    
-    -- 限时任务
-    local taskTimeLimitGroupIds = self._Model:GetCurActivityTaskTimeLimitGroupIds()
-    if not XTool.IsTableEmpty(taskTimeLimitGroupIds) then
-        for i, groupId in pairs(taskTimeLimitGroupIds) do
-            local timeLimitTaskDataList = XDataCenter.TaskManager.GetTimeLimitTaskListByGroupId(groupId, false, false)
-
-            if not XTool.IsTableEmpty(timeLimitTaskDataList) then
-                for i2, data in pairs(timeLimitTaskDataList) do
-                    table.insert(taskDataList, data)
-                end
-            end
-        end
-    end
-    
-    return taskDataList
+    return self._Model:GetCurActivityTaskDataList()
 end
 
 function XGachaCanLiverControl:GetCurActivityResidentGachaId()
@@ -333,49 +288,6 @@ end
 
 function XGachaCanLiverControl:GetCurShowGachaIsTimelimit()
     return self._CurShowGachaIsTimelimit or false
-end
---endregion
-
---region 踢出检查
-
-function XGachaCanLiverControl:SetLockTickout(isLock)
-    self._LockTickOut = isLock
-end
-
-function XGachaCanLiverControl:StopTimelimitDrawLeftTimer()
-    XScheduleManagerPro.UnSchedule(self.UpdateTimelimitDrawTimeShow, self)
-    XScheduleManagerPro.UnSchedule(self._OnStartTimelimitDrawLeftTimerScheduleCb, self)
-end
-
-function XGachaCanLiverControl:_OnStartTimelimitDrawLeftTimerScheduleCb()
-        self:UpdateTimelimitDrawTimeShow()
-end
-
-function XGachaCanLiverControl:StartTimelimitDrawLeftTimer()
-    self:StopTimelimitDrawLeftTimer()
-    XScheduleManagerPro.ScheduleForever(self.UpdateTimelimitDrawTimeShow, self, XScheduleManagerPro.SECOND)
-    XScheduleManagerPro.ScheduleNextFrame(self._OnStartTimelimitDrawLeftTimerScheduleCb, self)
-end
-
-function XGachaCanLiverControl:UpdateTimelimitDrawTimeShow()
-    local now = XTime.GetServerNowTimestamp()
-
-    --- 限时卡池时间统一
-    local gachaId = self:GetCurActivityTimelimitGachaIdByIndex(1)
-
-    ---@type XTableGacha
-    local gachaCfg = XGachaConfigs.GetGachaCfgById(gachaId)
-    local endTime = XFunctionManager.GetEndTimeByTimeId(gachaCfg.TimeId)
-
-    local leftTime = math.max(0, endTime - now)
-
-    if leftTime <= 0 then
-        if not self._LockTickOut then
-            self:StopTimelimitDrawLeftTimer()
-            XUiManager.TipMsg(XGachaConfigs.GetClientConfig('TimelimitDrawIsOver'))
-            XLuaUiManager.RunMain()
-        end
-    end
 end
 --endregion
 

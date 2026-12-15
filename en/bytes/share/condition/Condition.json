@@ -13008,7 +13008,7 @@
         "Params": [
             14000018
         ],
-        "Desc": "需要解锁场景【一剑祇心】"
+        "Desc": "Requires unlocking the scene [The Sword Within]"
     },
     {
         "Id": 14000001,
@@ -25908,7 +25908,7 @@
             1207,
             1
         ],
-        "Desc": "Unlocks from owning \"Fortune's Cast\""
+        "Desc": "Unlocks from owning <color=#C14F38>Fortune's Cast</color>"
     },
     {
         "Id": 812113,
@@ -52735,7 +52735,7 @@
         "Id": 84602907,
         "Type": 10105,
         "Params": [
-            30130701
+            30127001
         ],
         "Desc": "Unlocks after clearing [The Sword Within - Origin]"
     },
@@ -52743,7 +52743,7 @@
         "Id": 84602908,
         "Type": 10105,
         "Params": [
-            30130702
+            30127002
         ],
         "Desc": "Unlocks after clearing [The Sword Within - Changwu]"
     },
@@ -52751,7 +52751,7 @@
         "Id": 84602909,
         "Type": 10105,
         "Params": [
-            30130703
+            30127003
         ],
         "Desc": "Unlocks after clearing [The Sword Within - Choice]"
     },
@@ -52759,7 +52759,7 @@
         "Id": 84602910,
         "Type": 10105,
         "Params": [
-            30130704
+            30127004
         ],
         "Desc": "Unlocks after clearing [The Sword Within - Inwardness]"
     },
@@ -52767,7 +52767,7 @@
         "Id": 84602911,
         "Type": 10105,
         "Params": [
-            30130705
+            30127005
         ],
         "Desc": "Unlocks after clearing [The Sword Within - Sharpness]"
     },
@@ -52775,7 +52775,7 @@
         "Id": 84602912,
         "Type": 10105,
         "Params": [
-            30130706
+            30127006
         ],
         "Desc": "Unlocks after clearing [The Sword Within - Closure]"
     },
@@ -68486,7 +68486,7 @@
         "Type": 10101003,
         "Params": [
             700101,
-            4
+            19
         ],
         "Desc": "Complete the corresponding Skill Tutorial."
     },
@@ -70406,7 +70406,7 @@
             53,
             1
         ],
-        "Desc": "Event Complete: Login S-Rank Choice Pack"
+        "Desc": "Event Complete: Login Bonus – S-Rank Choice Pack"
     },
     {
         "Id": 1061002,
@@ -70493,13 +70493,29 @@
         "Desc": "Event Complete - Permanent Welcome Back 4"
     },
     {
-        "Id": 1061013,
-        "Type": 10161,
+        "Id": 1061014,
+        "Type": 10159,
         "Params": [
-            121,
-            1
+            1,
+            10004,
+            1,
+            2
         ],
-        "Desc": "活动完成：五日馈赠"
+        "Desc": "Beginner 3-Day Supply Purchased (Beginner 3-Day Sign-in)"
+    },
+    {
+        "Id": 1061015,
+        "Type": 10346,
+        "Params": [
+            10004,
+            3
+        ],
+        "Desc": "Purchased all 3 days of Beginner 3-Day Supply"
+    },
+    {
+        "Id": 1061016,
+        "Formula": "770416&1061003",
+        "Desc": "日常签到开启：通关普通剧情1-11且新手签到已全部领取完毕"
     },
     {
         "Id": 861140,
@@ -82842,7 +82858,7 @@
     },
     {
         "Id": 1060022,
-        "Formula": "1060019&1060020&1060021",
+        "Formula": "1060020&1060021&1060042&1060043&1060044&1060045",
         "Desc": "新手礼包页签关闭条件"
     },
     {
@@ -83043,6 +83059,70 @@
         "Id": 1060041,
         "Formula": "!(1060039|1060040)&850301",
         "Desc": "谐振2最终配置ID"
+    },
+    {
+        "Id": 1060042,
+        "Type": 10159,
+        "Params": [
+            1,
+            2203,
+            1,
+            2,
+            3
+        ],
+        "Desc": "买了6元慈悲者礼包，且大于3秒"
+    },
+    {
+        "Id": 1060043,
+        "Type": 10159,
+        "Params": [
+            1,
+            2204,
+            1,
+            2,
+            3
+        ],
+        "Desc": "买了2204新手礼包，且大于3秒"
+    },
+    {
+        "Id": 1060044,
+        "Type": 10159,
+        "Params": [
+            1,
+            2205,
+            1,
+            2,
+            3
+        ],
+        "Desc": "买了2205新手礼包，且大于3秒"
+    },
+    {
+        "Id": 1060045,
+        "Type": 10159,
+        "Params": [
+            1,
+            2206,
+            1,
+            2,
+            3
+        ],
+        "Desc": "买了2206新手礼包，且大于3秒"
+    },
+    {
+        "Id": 1060046,
+        "Type": 10159,
+        "Params": [
+            1,
+            2203,
+            0,
+            1
+        ],
+        "Desc": "Didn't buy $6 pack"
+    },
+    {
+        "Id": 1060047,
+        "Formula": "1060042|1060007",
+        "Desc": "Didn't buy $6 pack OR bought $6 pack within 3s"
     },
     {
         "Id": 1018101,
@@ -84960,6 +85040,22 @@
         "Desc": "引导-大染色2.0当前关卡4-4"
     },
     {
+        "Id": 863299,
+        "Type": 23801,
+        "Params": [
+            15
+        ],
+        "Desc": "引导-7.0新主线指挥官基础等级15级"
+    },
+    {
+        "Id": 863300,
+        "Type": 23001,
+        "Params": [
+            52922
+        ],
+        "Desc": "引导-relink2.0深数作战开放时间"
+    },
+    {
         "Id": 864000,
         "Type": 23002,
         "Params": [
@@ -85097,7 +85193,7 @@
             9002,
             1
         ],
-        "Desc": "Unlocks after clearing all Normal difficulty stages"
+        "Desc": "Clear all Normal stages to unlock"
     },
     {
         "Id": 864017,
@@ -85107,12 +85203,12 @@
             9013,
             1
         ],
-        "Desc": "Unlocks after clearing all Normal difficulty stages"
+        "Desc": "Clear all Normal stages to unlock"
     },
     {
         "Id": 864018,
         "Formula": "864016&864017",
-        "Desc": "Unlocks after clearing all Normal difficulty stages"
+        "Desc": "Clear all Normal stages to unlock"
     },
     {
         "Id": 864019,
@@ -85122,7 +85218,7 @@
             9004,
             1
         ],
-        "Desc": "Unlocks after clearing all Hard difficulty stages"
+        "Desc": "Clear all Hard stages to unlock"
     },
     {
         "Id": 864020,
@@ -85132,7 +85228,7 @@
             9015,
             1
         ],
-        "Desc": "Unlocks after clearing all Hard difficulty stages"
+        "Desc": "Clear all Hard stages to unlock"
     },
     {
         "Id": 864021,
@@ -85142,12 +85238,12 @@
             9023,
             1
         ],
-        "Desc": "Unlocks after clearing all Hard difficulty stages"
+        "Desc": "Clear all Hard stages to unlock"
     },
     {
         "Id": 864022,
         "Formula": "864019&864020&864021",
-        "Desc": "Unlocks after clearing all Hard difficulty stages"
+        "Desc": "Clear all Hard stages to unlock"
     },
     {
         "Id": 864023,
@@ -85161,11 +85257,8 @@
     },
     {
         "Id": 864024,
-        "Type": 23009,
-        "Params": [
-            3
-        ],
-        "Desc": "深数作战达到段位3"
+        "Formula": "864028&864029&864030&864031&864032&864033&864034&864035",
+        "Desc": "完成所有任务"
     },
     {
         "Id": 864025,
@@ -85174,7 +85267,7 @@
             1,
             1
         ],
-        "Desc": "首次通过任意难度关卡"
+        "Desc": "Clear a stage on any difficulty for the first time"
     },
     {
         "Id": 864026,
@@ -85193,7 +85286,71 @@
             9021,
             1
         ],
-        "Desc": "通过教学关后解锁"
+        "Desc": "Unlocks after clearing the tutorial stage"
+    },
+    {
+        "Id": 864028,
+        "Type": 10111,
+        "Params": [
+            140611
+        ],
+        "Desc": "Attempt Deepcode Battle 8 times with any character"
+    },
+    {
+        "Id": 864029,
+        "Type": 10111,
+        "Params": [
+            140615
+        ],
+        "Desc": "Complete any objective outside Deepcode Battle once with Nanami: Startrail"
+    },
+    {
+        "Id": 864030,
+        "Type": 10111,
+        "Params": [
+            140616
+        ],
+        "Desc": "Complete any objective outside Deepcode Battle once with Liv: Empyrea"
+    },
+    {
+        "Id": 864031,
+        "Type": 10111,
+        "Params": [
+            140617
+        ],
+        "Desc": "Complete any objective outside Deepcode Battle once with Lucia: Crimson Weave"
+    },
+    {
+        "Id": 864032,
+        "Type": 10111,
+        "Params": [
+            140618
+        ],
+        "Desc": "Complete any objective outside Deepcode Battle once with Bianca: Crepuscule"
+    },
+    {
+        "Id": 864033,
+        "Type": 10111,
+        "Params": [
+            140619
+        ],
+        "Desc": "Complete any objective outside Deepcode Battle once with Liv: Limpidity"
+    },
+    {
+        "Id": 864034,
+        "Type": 10111,
+        "Params": [
+            140622
+        ],
+        "Desc": "Reach a Rating of 4000 with any character in battle"
+    },
+    {
+        "Id": 864035,
+        "Type": 10111,
+        "Params": [
+            140649
+        ],
+        "Desc": "Achieve an all-time high of Grade 5 in Deepcode Battle"
     },
     {
         "Id": 865000,
@@ -86155,12 +86312,11 @@
             1797454740,
             1
         ],
-        "Desc": "12/17 04:59 前注册可解锁"
+        "Desc": "Register before 12/17 at 04:59 to unlock"
     },
     {
         "Id": 862429,
-        "Formula": "862427&862428",
-        "Desc": "12/17 04:59 前注册可解锁"
+        "Formula": "862428&862427"
     },
     {
         "Id": 862430,
@@ -86168,7 +86324,7 @@
         "Params": [
             2
         ],
-        "Desc": "深数作战历史最高段位达到段位2"
+        "Desc": "Achieve an all-time high of Grade 2 in Deepcode Battle"
     },
     {
         "Id": 862431,
@@ -86176,6 +86332,53 @@
         "Params": [
             3
         ],
-        "Desc": "深数作战历史最高段位达到段位3"
+        "Desc": "Achieve an all-time high of Grade 3 in Deepcode Battle"
+    },
+    {
+        "Id": 862432,
+        "Type": 23001,
+        "Params": [
+            52903
+        ],
+        "Desc": "版本活跃入口"
+    },
+    {
+        "Id": 862433,
+        "Type": 10159,
+        "Params": [
+            1,
+            10010,
+            1,
+            2,
+            1
+        ],
+        "Desc": "购买周卡礼包，过了1秒"
+    },
+    {
+        "Id": 862434,
+        "Type": 10345,
+        "Params": [
+            10,
+            1
+        ],
+        "Desc": "周年预热完成条件"
+    },
+    {
+        "Id": 862435,
+        "Type": 10345,
+        "Params": [
+            8,
+            4
+        ],
+        "Desc": "7.0骰子预热完成条件"
+    },
+    {
+        "Id": 862436,
+        "Type": 10346,
+        "Params": [
+            10010,
+            5
+        ],
+        "Desc": "购买周卡礼包，过了5天"
     }
 ]

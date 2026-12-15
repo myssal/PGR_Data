@@ -101,6 +101,8 @@ function XUiPlayerPersonalizedSetting:OnSelectTab(tabType)
         return
     end
 
+    self:_ShowDynamicTabLowMemoryTip(tabType)
+
     local headType = PersonalizedSettings.Tab2Type[tabType]
     if headType == XHeadPortraitConfigs.HeadType.PredictionNameplate
         and not XMVCA.XRace:GetTitleActivityId() then
@@ -128,6 +130,23 @@ function XUiPlayerPersonalizedSetting:OnSelectTab(tabType)
 
     self._CurTabType = tabType
     self:SelectType(headType, isDynamicTab)
+end
+
+--- 低内存设备进入动态头像/动态头像框页签时提示(动态资源在低内存设备上会退化为静态展示)
+---@param tabType number 页签类型(PersonalizedSettings.BtnTabType)
+function XUiPlayerPersonalizedSetting:_ShowDynamicTabLowMemoryTip(tabType)
+    local textKey
+    if tabType == PersonalizedSettings.BtnTabType.HeadPortraitDynamic then
+        textKey = "DynamicHeadLowMemoryTips"
+    elseif tabType == PersonalizedSettings.BtnTabType.HeadFrameDynamic then
+        textKey = "DynamicHeadFrameLowMemoryTips"
+    end
+
+    if textKey == nil or not XHardwareManager.GetIsLowMemoryDevice() then
+        return
+    end
+
+    XUiManager.TipText(textKey, XUiManager.UiTipType.Tip)
 end
 
 --- wantDynamic 仅头像/头像框分支消费(二级页签的动态/静态取向), 其余页签忽略

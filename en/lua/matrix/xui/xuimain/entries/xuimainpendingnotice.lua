@@ -40,6 +40,8 @@ local PENDING_EVENTS = {
     XAgencyEventId.EVENT_MAIL_GET_MAIL_REWARD,
     XAgencyEventId.EVENT_MAIL_GET_ALL_MAIL_REWARD,
     XAgencyEventId.EVENT_MAIL_COUNT_CHANGE,
+    XAgencyEventId.EVENT_FAVORITE_MAIL_SYNC,
+    XAgencyEventId.EVENT_GET_FAVORITE_MAIL_SYNC,
     XEventId.EVENT_ACTIVITY_NOTICE_READ_CHANGE,
 }
 
@@ -121,7 +123,7 @@ end
 function XUiMainPendingNotice:GetPendingType()
     local isMailShielded = XFunctionManager.CheckFunctionFitter(XFunctionManager.FunctionName.Mail)
     local isMailAvailable = not isMailShielded and not XUiManager.IsHideFunc
-    if isMailAvailable and XMVCA.XMail:GetHasUnDealMail() > 0 then
+    if isMailAvailable and XMVCA.XMail:HasPendingMail() then
         return PendingType.Mail, nil
     end
 
@@ -166,11 +168,22 @@ end
 function XUiMainPendingNotice:_SetStripActive(isActive)
     -- 铃铛动效归皮肤 Anim 系统，本节点只上报"有无内容"，由所属面板转达
     self.Parent:SetNoticeBellPlaying(isActive)
+    -- 外层闸门：本节点 GO 上还挂着 C# XFunctionShowControl（Id=1003，Enable Lua Proxy 未开、
+    -- Auto Init 开启），它自判 ShowCondition 后直接改 PanelNotice 的 activeSelf，绕过 XUiNode 的
+    -- Open/Close，也不受 _IsNodeShow 约束；关掉父级 Panel 后 activeInHierarchy 恒为 false，
+    -- 它把 PanelNotice 点亮也不可见。Panel 下只有 PanelNotice 一个子节点，不会误伤聊天入口
+    local outer = self.Transform.parent
+    if outer then
+        outer.gameObject:SetActiveEx(isActive)
+    end
     if isActive then
         self:Open()
         self:_StartTextScroll()
     else
         self:Close()
+        for i = 1, #PENDING_EVENTS do
+            XUIEventBind.AddEventListener(PENDING_EVENTS[i], self.OnNotify, self)
+        end
     end
 end
 

@@ -1,7 +1,10 @@
---v1
+--v4
 local FightBase = require("Common/XFightBase")
 ---战双2.0角色基类
 ---@class XHaru2CharBase : XFightBase
+---@field _focusInputPending boolean 当前锁定键按压是否等待结算
+---@field _focusLongPressDone boolean 当前锁定键长按是否已经处理
+---@field _focusOperationKey StatusSyncFight.ENpcOperationKey|false 输入管理器要求的C#锁定键枚举，服务端为false
 local XHaru2CharBase = XClass(FightBase, "XHaru2CharBase")
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -11,9 +14,11 @@ local Run = ENpcMoveType.Run
 local Sprint = ENpcMoveType.Sprint
 local Jump = ENpcAction.Jump
 local SwitchSprint = ENpcOperationKey.SwitchSprint
+local Focus = ENpcOperationKey.Focus
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local SPRINT_INPUT_THRESHOLD = 1
+local LOCK_CANCEL_HOLD_TIME = 0.3
 
 -- 这些子弹可正常被闪避，但不会触发 Haru2 的强化闪避反馈。
 -- 列表来自 8020 G015 的“正常发射无伤害 Magic 子弹”清单。
@@ -43,6 +48,9 @@ XHaru2CharBase.Haru2SeverDodgeIgnoredMissileIds = {
 
 function XHaru2CharBase:_BaseInit()
     FightBase._BaseInit(self)
+    self._focusInputPending = false
+    self._focusLongPressDone = false
+    self._focusOperationKey = IsClient and CS.StatusSyncFight.ENpcOperationKey.Focus or false
 
     self:InitHandleJumpTurnSpeedParams() --初始化跳跃相关逻辑
 
@@ -164,12 +172,6 @@ end
 ---SourceType 为 "BuffHit" 或 "MissileCollision"；更多字段见 XHaru20ParryContext。
 ---@param context XHaru20ParryContext
 function XHaru2CharBase:OnParrySuccess(context)
-end
-
----回收角色脚本时，交给父类注销通过 RegisterLuaEvent 登记的事件。
----子类若覆写 Terminate，需保留 Base.Terminate(self)，避免中断这条清理链。
-function XHaru2CharBase:Terminate()
-    FightBase.Terminate(self)
 end
 
 --endregion
@@ -384,31 +386,74 @@ end
 
 --region 手动锁定
 
+---@desc 锁定键短按松手时设置或切换硬锁；长按达到0.3秒取消软锁和硬锁，松手不再切换。
+---@return void
 function XHaru2CharBase:HardLockInput()
     -- AI队友不消费当前玩家的锁定键；角色自己的AI选敌不受此入口影响。
-    if not self:CanRunPlayerInput() then return end
-    ----新tab逻辑
-    if self._proxy:IsKeyDown(ENpcOperationKey.Focus) then          --按下tab键
-        local targetId, npcId = self._proxy:GetLockTarget()
-        if targetId ~= 0 then                                      --锁定目标不为空
-            local locktargettype = self._proxy:GetCurLockTargetType()
-            if locktargettype == ELockTargetType.ForceLock then    --强制锁定，直接返回
-                return
-            elseif locktargettype == ELockTargetType.HardLock then --硬锁定，取消
-                self._proxy:CancelHardLockTarget(self._uuid)
-                self._proxy:CancelSoftLockTarget(self._uuid)
-            else
-                self._proxy:SetHardLock(self._uuid, targetId) --软锁，切硬锁
-            end
-        else
-            local searchtarget = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy)
-            if searchtarget == 0 then
-                return
-            end
-            self._proxy:SetHardLock(self._uuid, searchtarget)
-            npcId = self._proxy:GetLockTarget()
-            self._proxy:SetNpcFocusTarget(self._uuid, npcId)
+    local proxy = self._proxy
+    if not IsClient or self._uuid ~= proxy:GetLocalPlayerNpcId() or not self:CanRunPlayerInput() or proxy:IsNpcDead(self._uuid) then
+        self._focusInputPending = false
+        self._focusLongPressDone = false
+        return
+    end
+
+    -- 输入禁用可能补发Up，只清理本次按压，不把它当作玩家短按。
+    local fight = proxy.Level.Fight
+    if not fight.ShouldUpdateLevel or not fight.InputManager:CheckOperationEnabled(self._focusOperationKey) then
+        self._focusInputPending = false
+        self._focusLongPressDone = false
+        return
+    end
+
+    -- 长按取消后可能收不到Up；新的Down允许直接开始下一次按压。
+    if proxy:IsKeyDown(Focus) and (not self._focusInputPending or self._focusLongPressDone) then
+        self._focusInputPending = true
+        self._focusLongPressDone = false
+    end
+    if not self._focusInputPending then
+        return
+    end
+
+    local isHold, holdTime = proxy:IsKeyHold(Focus)
+    if not self._focusLongPressDone and isHold and holdTime >= LOCK_CANCEL_HOLD_TIME then
+        self._focusLongPressDone = true
+        if proxy:GetCurLockTargetType() ~= ELockTargetType.ForceLock then
+            proxy:CancelHardLockTarget(self._uuid)
+            proxy:CancelSoftLockTarget(self._uuid)
         end
+    end
+
+    if not proxy:IsKeyUp(Focus) then
+        -- 输入被更高优先级Context接管或松手丢失时，丢弃未完成按压。
+        if not isHold then
+            self._focusInputPending = false
+            self._focusLongPressDone = false
+        end
+        return
+    end
+
+    local longPressDone = self._focusLongPressDone
+    self._focusInputPending = false
+    self._focusLongPressDone = false
+    if longPressDone then
+        return
+    end
+
+    local lockType = proxy:GetCurLockTargetType()
+    if lockType == ELockTargetType.ForceLock then
+        return
+    elseif lockType == ELockTargetType.SoftLock then
+        local targetUID = proxy:GetLockTarget()
+        if targetUID ~= 0 then
+            proxy:SetHardLock(self._uuid, targetUID)
+        end
+    else
+        proxy:SetHardLockBySearch(self._uuid)
+    end
+
+    local _, targetNpcUUID = proxy:GetLockTarget()
+    if targetNpcUUID ~= 0 then
+        proxy:SetNpcFocusTarget(self._uuid, targetNpcUUID)
     end
 end
 
@@ -569,9 +614,12 @@ function XHaru2CharBase:ProcessSwitchSprint()
     end
 end
 
+--------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
 ---@param dt number @ delta time
 function XHaru2CharBase:Update(dt)
     if self._proxy:IsNpcBackState(self._uuid) then -- 在后台不触发逻辑
+        self._focusInputPending = false
+        self._focusLongPressDone = false
         return
     end
     self:JumpWeaponHidShowCheck()
@@ -580,6 +628,22 @@ function XHaru2CharBase:Update(dt)
     self:ProcessHandleJumpTurnSpeed()
     self:ProcessChangeJumpState()
     self:ProcessSwitchSprint()
+end
+
+---@desc 失去控制权时丢弃锁定键按压，避免重新获得控制后结算旧输入。
+---@return void
+function XHaru2CharBase:CancelControl()
+    self._focusInputPending = false
+    self._focusLongPressDone = false
+    FightBase.CancelControl(self)
+end
+
+---@desc 回收时清理锁定键按压，并由父类注销Lua事件；子类须保留Base.Terminate调用。
+---@return void
+function XHaru2CharBase:Terminate()
+    self._focusInputPending = false
+    self._focusLongPressDone = false
+    FightBase.Terminate(self)
 end
 
 return XHaru2CharBase

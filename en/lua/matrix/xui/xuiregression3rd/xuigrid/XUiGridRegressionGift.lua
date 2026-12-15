@@ -113,7 +113,7 @@ function XUiGridRegressionGift:OnBtnBuyClick()
     local check = function(count, discountCouponIndex) 
         return self:OnCheckBeforeBuy(count, discountCouponIndex)
     end
-    XLuaUiManager.Open("UiPurchaseBuyTips", data, check, self.OnBuyCb, nil, XPurchaseConfigs.GetLBUiTypesList())
+    XDataCenter.PurchaseManager.OpenPurchaseBuyTips(data, check, self.OnBuyCb, nil, XPurchaseConfigs.GetLBUiTypesList())
 end
 
 function XUiGridRegressionGift:OnCheckBeforeBuy(count, discountCouponIndex)

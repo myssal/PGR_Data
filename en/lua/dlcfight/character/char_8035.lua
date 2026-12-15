@@ -1,4 +1,4 @@
---v4
+--v8
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -6,6 +6,7 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XChar8035 : XHaru20MonsterBase
+---@field _topHpUiInitialized boolean 是否已在UI就绪后禁用本单位顶部血条
 local XChar8035 = XDlcScriptManager.RegCharScript(8035, "XChar8035", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -13,8 +14,10 @@ local Debug = XLog.Debug
 local ipairs = ipairs
 local max = math.max
 local IsDebug = XMain.IsDebug
+local IsClient = XMain.IsClient
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
 local EMPTY_TAGS = {}
 local PARRY_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_Sustain }
 local PARRY_COUNTER_TAGS = {
@@ -54,8 +57,12 @@ function XChar8035:OnConfig()
     self.moduleConfigs.NormalBreakModule.Enabled = false
 end
 
+---@return nil
 function XChar8035:OnInit()
-    self._proxy:SetNpcBreakGaugeActive(self._uuid, false)
+    self._topHpUiInitialized = false
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    proxy:SetNpcBreakGaugeActive(npcUUID, false)
 end
 
 ---脚本初始化入口：启动 Base 的 Awake → Config → Init 流程。
@@ -75,6 +82,39 @@ function XChar8035:ScriptInit(isGainControl)
     if not isGainControl and proxy:GetCurrentLevelId() == AIR_WALL_LEVEL_ID then
         for obstacleId = AIR_WALL_FIRST_ID, AIR_WALL_LAST_ID do
             proxy:SetNpcIgnoreObstacle(npcUUID, obstacleId, true)
+        end
+    end
+end
+
+---等待UI与表现层就绪后，仅关闭本单位的顶部血条，成功后不重复提交。
+---@param dt number
+---@return nil
+function XChar8035:OnUpdate(dt)
+    Base.OnUpdate(self, dt)
+    if not IsClient then
+        return
+    end
+
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    if not self._topHpUiInitialized then
+        local uiManager = proxy.Level.Fight.UiManager
+        if uiManager ~= nil and uiManager.UiFightDLC ~= nil then
+            local controlUi = uiManager.UiFightControlDLC
+            -- 控制面板已创建但内部血条尚未创建时，避免原生禁用接口访问空节点。
+            if controlUi == nil or controlUi.TopHpPanel ~= nil then
+                local found, npc = proxy.Level:TryGetActor(npcUUID)
+                if found and npc.RLNpc ~= nil then
+                    -- 原生标记只禁止本单位绑定顶部血条，不隐藏公共面板或其他Boss。
+                    proxy:SetNpcTopHpEnable(npcUUID, false)
+                    -- Haru2面板不在原生禁用链中；仅清除已绑定本单位的节点。
+                    local haru2TargetUi = uiManager:GetUiByTypeID(HARU2_TARGET_UI_TYPE)
+                    if haru2TargetUi ~= nil then
+                        haru2TargetUi:DisableForNpc(npc)
+                    end
+                    self._topHpUiInitialized = true
+                end
+            end
         end
     end
 end

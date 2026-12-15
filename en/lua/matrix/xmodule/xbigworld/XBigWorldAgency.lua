@@ -190,6 +190,8 @@ function XBigWorldAgency:InitX3C()
     --战斗界面显隐
     register(X3C_CMD.CMD_FIGHT_UI_ON_ENABLED_NOTIFY, XMVCA.XBigWorldGamePlay.OnFightUiEnable, XMVCA.XBigWorldGamePlay)
     register(X3C_CMD.CMD_FIGHT_UI_ON_DISABLED_NOTIFY, XMVCA.XBigWorldGamePlay.OnFightUiDisable, XMVCA.XBigWorldGamePlay)
+    register(X3C_CMD.CMD_FIGHT_BIG_WORLD_REVIVE_UI_SHOW_CHANGED, XMVCA.XBigWorldUI.OnFightBigWorldReviveUiShowChanged,
+        XMVCA.XBigWorldUI)
 
     -- 第一人称
     register(X3C_CMD.CMD_SEND_SET_PLAYER_FIRST_PERSON_MODE_EVENT, XMVCA.XBigWorldGamePlay.OnPerspectiveModeChanged, XMVCA.XBigWorldGamePlay)

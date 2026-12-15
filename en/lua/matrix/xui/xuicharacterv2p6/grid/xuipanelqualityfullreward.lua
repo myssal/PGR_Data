@@ -86,8 +86,10 @@ function XUiPanelQualityFullReward:_RefreshDesc(characterId)
     local isUnlock = XMVCA.XHeadPortrait:GetIsCharacterUnlockEvolutionDynamicHead(characterId)
 
     if isUnlock then
+        self.GridBtn:SetButtonState(CS.UiButtonState.Normal)
         self.TxtDesc.text = XUiHelper.GetText("EvolutionRewardUnlocked")
     else
+        self.GridBtn:SetButtonState(CS.UiButtonState.Disable)
         self.TxtDesc.text = XUiHelper.GetText("EvolutionRewardLocked")
     end
 end

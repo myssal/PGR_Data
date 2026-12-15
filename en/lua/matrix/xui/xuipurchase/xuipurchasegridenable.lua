@@ -53,6 +53,9 @@ function XUiPurchaseGridEnable:Play()
     end
     self._Items = items
     self._Index = 0
+    self._PlayingAnimationCount = 0
+    self._IsInputMasked = true
+    XLuaUiManager.SetMask(true)
     for _, item in ipairs(items) do
         item.Grid.GameObject:SetActiveEx(false)
     end
@@ -74,21 +77,46 @@ function XUiPurchaseGridEnable:ShowNext()
         and not XTool.UObjIsNil(item.Grid.GameObject) then
         item.Grid.GameObject:SetActiveEx(true)
         if not XTool.UObjIsNil(item.Animation) and item.Animation.gameObject.activeInHierarchy then
-            item.Animation:PlayTimelineAnimation()
+            self._PlayingAnimationCount = self._PlayingAnimationCount + 1
+            item.Animation:PlayTimelineAnimation(function()
+                self:OnAnimationFinished()
+            end)
         end
     end
     if self._Index >= #items then
         XScheduleManagerPro.UnSchedule(self.ShowNext, self)
         self._Items = nil
         self._Index = nil
+        self:TryReleaseInputMask()
+    end
+end
+
+function XUiPurchaseGridEnable:OnAnimationFinished()
+    self._PlayingAnimationCount = self._PlayingAnimationCount - 1
+    self:TryReleaseInputMask()
+end
+
+function XUiPurchaseGridEnable:TryReleaseInputMask()
+    if self._Items or self._PlayingAnimationCount > 0 then
+        return
+    end
+    self:ReleaseInputMask()
+end
+
+function XUiPurchaseGridEnable:ReleaseInputMask()
+    if self._IsInputMasked then
+        self._IsInputMasked = false
+        XLuaUiManager.SetMask(false)
     end
 end
 
 function XUiPurchaseGridEnable:Stop()
     XScheduleManagerPro.UnSchedule(self.ShowNext, self)
+    self._PlayingAnimationCount = 0
     local items = self._Items
     self._Items = nil
     self._Index = nil
+    self:ReleaseInputMask()
     if not items then
         return
     end

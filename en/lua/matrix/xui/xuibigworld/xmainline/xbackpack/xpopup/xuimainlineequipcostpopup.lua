@@ -167,6 +167,7 @@ function XUiMainLineEquipCostPopup:RefreshPanelContent(datas, currentSelectId)
             index = index + 1
             grid:Open()
             grid:Refresh(data)
+            grid:RefreshCount(self._Control:GetBackpackItemCount(data.Id))
 
             self._GridCommonMap[data.Id] = grid
             grid.Select.gameObject:SetActiveEx(data.Id == currentSelectId)

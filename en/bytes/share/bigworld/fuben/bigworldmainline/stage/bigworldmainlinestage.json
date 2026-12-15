@@ -287,8 +287,11 @@
             1
         ],
         "BattleFailTips": [
-            "提升指挥官等级",
-            "重复挑战已完成关卡获取更多道具"
+            "Raise the Commandant's combat level, then allocate the Tactical Rations you earn.",
+            "Use Red Orb Skill - Strike Protocol to break the enemy's red parry stance."
+        ],
+        "BattleFailTipConditionIds": [
+            50020008
         ],
         "RatingGroupId": 1,
         "IsShowNpcSkillDisplay": true
@@ -306,10 +309,14 @@
             1
         ],
         "BattleFailTips": [
-            "提升指挥官等级",
-            "重复挑战已完成关卡获取更多道具"
+            "Raise the Commandant's combat level, then allocate the Tactical Rations you earn.",
+            "Use Red Orb Skill - Strike Protocol to break the enemy's red parry stance.",
+            "Use Blue Orb Skill - Lock-On Protocol to break the enemy's blue dodge state."
         ],
-        "RatingGroupId": 1,
+        "BattleFailTipConditionIds": [
+            50020009
+        ],
+        "RatingGroupId": 2,
         "IsShowNpcSkillDisplay": true
     },
     {
@@ -325,10 +332,14 @@
             1
         ],
         "BattleFailTips": [
-            "提升指挥官等级",
-            "重复挑战已完成关卡获取更多道具"
+            "Raise the Commandant's combat level, then allocate the Tactical Rations you earn.",
+            "Use Red Orb Skill - Strike Protocol to break the enemy's red parry stance.",
+            "Use Blue Orb Skill - Lock-On Protocol to break the enemy's blue dodge state."
         ],
-        "RatingGroupId": 1,
+        "BattleFailTipConditionIds": [
+            50020010
+        ],
+        "RatingGroupId": 3,
         "IsShowNpcSkillDisplay": true
     },
     {
@@ -344,10 +355,14 @@
             1
         ],
         "BattleFailTips": [
-            "提升指挥官等级",
-            "重复挑战已完成关卡获取更多道具"
+            "Raise the Commandant's combat level, then allocate the Tactical Rations you earn.",
+            "Use Red Orb Skill - Strike Protocol to break the enemy's red parry stance.",
+            "Use Blue Orb Skill - Lock-On Protocol to break the enemy's blue dodge state."
         ],
-        "RatingGroupId": 1,
+        "BattleFailTipConditionIds": [
+            50020011
+        ],
+        "RatingGroupId": 4,
         "IsShowNpcSkillDisplay": true
     },
     {
@@ -363,10 +378,14 @@
             1
         ],
         "BattleFailTips": [
-            "提升指挥官等级",
-            "重复挑战已完成关卡获取更多道具"
+            "Raise the Commandant's combat level, then allocate the Tactical Rations you earn.",
+            "Use Red Orb Skill - Strike Protocol to break the enemy's red parry stance.",
+            "Use Blue Orb Skill - Lock-On Protocol to break the enemy's blue dodge state."
         ],
-        "RatingGroupId": 1,
+        "BattleFailTipConditionIds": [
+            50020012
+        ],
+        "RatingGroupId": 5,
         "IsShowNpcSkillDisplay": true
     },
     {
@@ -382,24 +401,29 @@
             1
         ],
         "BattleFailTips": [
-            "提升指挥官等级",
-            "重复挑战已完成关卡获取更多道具"
+            "Raise the Commandant's combat level, then allocate the Tactical Rations you earn.",
+            "Use Red Orb Skill - Strike Protocol to break the enemy's red parry stance.",
+            "Use Blue Orb Skill - Lock-On Protocol to break the enemy's blue dodge state.",
+            "When an enemy with yellow Super Armor attacks with a yellow flash, use Perfect Block, Dodge Counter, or Parry."
         ],
-        "RatingGroupId": 1,
+        "BattleFailTipConditionIds": [
+            50020013
+        ],
+        "RatingGroupId": 6,
         "IsShowNpcSkillDisplay": true
     },
     {
         "StageId": 10450301,
         "ChapterId": 1145,
         "MainlineStageType": 3,
-        "StageDetailType": 1,
+        "StageDetailType": 6,
         "SkipStageSave": true,
-        "TargetDesc": "Defeat all enemies",
         "MonsterHeads": [
             "Assets/Product/Texture/Image/RoleCharacter/V230zhgNormal01.png"
         ],
         "MonsterReplaceOrders": [
             1
-        ]
+        ],
+        "IsShowNpcSkillDisplay": true
     }
 ]

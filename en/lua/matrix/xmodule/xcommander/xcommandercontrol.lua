@@ -31,7 +31,6 @@ function XCommanderControl:OnRelease()
     self._SkillEntitys = false
     self._VersionEntitys = false
     self._SkillEntityMap = false
-    self._Model:SetNpcUniverseType(nil)
 end
 
 -- region 数据

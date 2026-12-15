@@ -560,16 +560,18 @@ function XWheelchairManualControl:GetCurActivityScrollCardSkipIds()
 end
 
 -- PassportCardPrefab
-function XWheelchairManualControl:GetCurActivityPassportCardPrefabAddress()
-    local activityId = self._Model:GetActivityId()
-
-    if XTool.IsNumberValid(activityId) then
-        local prefabCfg = self._Model:GetWheelchairManualPassportPrefabCfg(activityId)
-
-        if prefabCfg then
-            return prefabCfg.PrefabAddress
-        end
+function XWheelchairManualControl:GetCurActivityPassportCardPrefabAddress(manualId)
+    local cfg = self:GetCurActivityPassportCardPrefabCfg()
+    if not cfg then
+        return ""
     end
+
+    -- 策划说先暴力适配下应急
+    if manualId == self:GetLegacySeniorManualId() and not string.IsNilOrEmpty(cfg.OldPrefabAddress) then
+        return cfg.OldPrefabAddress
+    end
+
+    return cfg.PrefabAddress
 end
 
 function XWheelchairManualControl:GetCurActivityPassportCardPrefabCfg()

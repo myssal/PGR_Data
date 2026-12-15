@@ -8,9 +8,16 @@ function XUiPurchaseHKExchangeTop:Ctor(ui, uiRoot, notEnoughCb)
     self._GridEnable = XUiPurchaseGridEnable.New(self.DynamicTable)
 end
 
-function XUiPurchaseHKExchangeTop:OnRefresh(uiType)
+function XUiPurchaseHKExchangeTop:OnRefresh(uiType, isPlayGridEnable)
+    self._PlayGridEnable = isPlayGridEnable ~= false
     self.PanelPurchaseDh.gameObject:SetActiveEx(false)
     XUiPurchaseHKExchangeTop.Super.OnRefresh(self, uiType)
+end
+
+function XUiPurchaseHKExchangeTop:OnUpdate()
+    if self.CurUiType then
+        self:OnRefresh(self.CurUiType, false)
+    end
 end
 
 function XUiPurchaseHKExchangeTop:ReloadList()
@@ -42,7 +49,7 @@ function XUiPurchaseHKExchangeTop:OnDynamicTableEvent(event, index, grid)
                 and reward.Count == GoldCardAmount
             fxGold.gameObject:SetActiveEx(isGoldCard and true or false)
         end
-    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED and self._PlayGridEnable then
         self._GridEnable:OnReloadCompleted()
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
         self._GridEnable:OnRecycle()

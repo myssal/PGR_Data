@@ -1,3 +1,4 @@
+--v2
 local Base = require("Buff/BuffBase/XBuffBase")
 
 --[天赋树] lv7_1 大节点（Shared双形态，恒定1级，不读GetBuffLevel）：【终焉审判】
@@ -8,6 +9,9 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@class XBuffScript10531212 : XBuffBase
 local XBuffScript10531212 = XDlcScriptManager.RegBuffScript(10531212, "XBuffScript10531212", Base)
 
+local IsDebug = XMain.IsDebug
+local Warning = XLog.Warning
+local MANAGER_BUFF_ID = 10531278
 local JudgementDebuff = 10531268   --[待配表] 终焉审判debuff（挂boss：易伤+25%；Duration=-1由lua管移除；DyingRemove=1随boss死亡消失）
 
 --[已废弃-待review] Init 初始化 _judgedTargets 已废弃（2026-11-19：断线重连后buff走DeserializeScript+GainControl，不跑Init，
@@ -50,6 +54,16 @@ function XBuffScript10531212:OnNpcODBreakAfter(targetUUID)
     --XLog.Warning("[天赋树Debug] lv7_1 施加终焉审判: targetUUID =", targetUUID)
     self._proxy:ApplyMagic(self._uuid, targetUUID, JudgementDebuff, 1)
     self._judgedTargets[targetUUID] = true
+
+    -- 原有效果不等待外挂；调试开关只控制日志。
+    local proxy = self._proxy
+    if proxy:CheckBuffByKind(targetUUID, MANAGER_BUFF_ID) then
+        return
+    end
+    if IsDebug then
+        Warning("[终焉审判外挂] 请求挂载", "sourceUUID", self._uuid, "targetUUID", targetUUID, "buffId", MANAGER_BUFF_ID)
+    end
+    proxy:ApplyMagic(self._uuid, targetUUID, MANAGER_BUFF_ID, 1)
 end
 
 -- Break窗口结束 → 只摘除该目标的终焉审判（其他还在Break中的boss不受影响）
@@ -79,15 +93,8 @@ function XBuffScript10531212:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlaye
     self._judgedTargets[npcUUID] = nil
 end
 
--- 天赋被摘（断线等）兜底：清掉自己挂的所有终焉审判，防泄漏
+-- 玩家退出不结束Boss窗口；退窗、死亡仍由原事件和外挂回收。
 function XBuffScript10531212:Terminate()
-    for targetUUID, _ in pairs(self._judgedTargets) do
-        if self._proxy:CheckNpc(targetUUID) then
-            self._proxy:RemoveBuff(targetUUID, JudgementDebuff)
-        end
-    end
-    self._judgedTargets = {}
-
     Base.Terminate(self)
 end
 

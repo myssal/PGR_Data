@@ -12745,7 +12745,7 @@
         "Desc": "v7.0 relink深数作战",
         "GuideType": 1,
         "ConditionId": [
-            862112,
+            863300,
             774800,
             863291,
             864023
@@ -12753,6 +12753,19 @@
         "CompleteId": 65216,
         "ActiveUi": "UiDlcRelinkRoom",
         "GroupId": 65216
+    },
+    {
+        "Id": 65217,
+        "Priority": 65217,
+        "Desc": "v7.0 relink角色解锁",
+        "GuideType": 1,
+        "ConditionId": [
+            774800,
+            864018
+        ],
+        "CompleteId": 65217,
+        "ActiveUi": "UiDlcRelinkRoom",
+        "GroupId": 65217
     },
     {
         "Id": 65221,
@@ -12926,5 +12939,44 @@
         "CompleteId": 65238,
         "ActiveUi": "UiDyeMergeGame",
         "GroupId": 65238
+    },
+    {
+        "Id": 65241,
+        "Priority": 65241,
+        "Desc": "v7.0 新主线挑战模式",
+        "GuideType": 1,
+        "ConditionId": [
+            850000
+        ],
+        "CompleteId": 65241,
+        "ActiveUi": "UiMainLineBWChapter",
+        "CheckNodeActive": "GuideCheckObject",
+        "GroupId": 65241
+    },
+    {
+        "Id": 65242,
+        "Priority": 65242,
+        "Desc": "v7.0 新主线挑战模式关卡机制",
+        "GuideType": 1,
+        "ConditionId": [
+            850000
+        ],
+        "CompleteId": 65242,
+        "ActiveUi": "UiMainLineBWDetailBattleChallenge",
+        "GroupId": 65242
+    },
+    {
+        "Id": 65243,
+        "Priority": 65243,
+        "Desc": "v7.0 新主线战术特化",
+        "GuideType": 1,
+        "ConditionId": [
+            850000,
+            863299
+        ],
+        "CompleteId": 65243,
+        "ActiveUi": "UiMainLineBWChapter",
+        "CheckNodeActive": "BtnCharacterCulture",
+        "GroupId": 65243
     }
 ]

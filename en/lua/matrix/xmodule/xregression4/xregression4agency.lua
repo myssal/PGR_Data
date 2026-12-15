@@ -452,6 +452,7 @@ function XRegression4Agency:PlayStory(cb)
     end
     local storyId = viewModel:GetStoryId()
     XDataCenter.MovieManager.PlayMovie(storyId, function()
+        XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_REFRESH_SCENE_LIGHTING)
         if cb then cb() end
     end, nil, false, false)
 end

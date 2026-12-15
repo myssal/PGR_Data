@@ -98,36 +98,20 @@ function XUiMainLineBWSetPanelVoice:OnTogControlClick(value)
     self:_RefreshVolumeControl(value == 1)
 end
 
-function XUiMainLineBWSetPanelVoice:OnTLanguageGroupClick(index)
-    self._Setting:SetCvTypeValue(index)
+---切换语音前检查分包，资源不足时恢复当前选项。
+---@param cvType number 按钮组索引，与语音类型枚举值一致
+function XUiMainLineBWSetPanelVoice:OnTLanguageGroupClick(cvType)
+    if not XMVCA.XSubPackage:CheckSubpackageByCvType(cvType) then
+        local currentCvType = self._Setting:GetCvTypeValue()
+        self.TLanguageGroup:SelectIndex(currentCvType, false)
+        return
+    end
+
+    self._Setting:SetCvTypeValue(cvType)
 end
 
 function XUiMainLineBWSetPanelVoice:OnTFashionGroupClick(index)
     self._Setting:SetFashionVoiceValue(self._VoiceChange[index] or 2)
-end
-
-function XUiMainLineBWSetPanelVoice:OnTogJPClick(value)
-    if value then
-        self._Setting:SetCvTypeValue(XEnumConst.CV_TYPE.JPN)
-    end
-end
-
-function XUiMainLineBWSetPanelVoice:OnTogCNClick(value)
-    if value then
-        self._Setting:SetCvTypeValue(XEnumConst.CV_TYPE.CN)
-    end
-end
-
-function XUiMainLineBWSetPanelVoice:OnTogHKClick(value)
-    if value then
-        self._Setting:SetCvTypeValue(XEnumConst.CV_TYPE.HK)
-    end
-end
-
-function XUiMainLineBWSetPanelVoice:OnTogENClick(value)
-    if value then
-        self._Setting:SetCvTypeValue(XEnumConst.CV_TYPE.EN)
-    end
 end
 
 function XUiMainLineBWSetPanelVoice:OnTogFashionCloseClick(value)
@@ -153,6 +137,7 @@ function XUiMainLineBWSetPanelVoice:_RegisterButtonClicks()
     XUiHelper.RegisterSliderChangeEvent(self, self.SliderVoice, self.OnSliderVoiceValueChanged, false)
     self.TogControl:AddEventListener(handler(self, self.OnTogControlClick))
 
+    -- 地区隐藏粤语时也保留其索引，按钮组索引须与语音类型枚举值一致。
     self.TLanguageGroup:Init({
         self.TogJP,
         self.TogCN,
@@ -221,7 +206,7 @@ function XUiMainLineBWSetPanelVoice:_Refresh()
     self.SliderVoice.value = self._Setting:GetVoiceVolumeValue()
 end
 
----按外部配置显隐语音设置组；未传入配置时保持默认显示
+---按外部配置显隐语音设置组，粤语仅在国服和繁中地区显示。
 function XUiMainLineBWSetPanelVoice:_RefreshVoiceSettingGroup()
     local isShow = true
     local config = self._CustomConfig
@@ -230,6 +215,8 @@ function XUiMainLineBWSetPanelVoice:_RefreshVoiceSettingGroup()
     end
     assert(type(isShow) == "boolean", "IsShowVoiceSetting 必须是布尔值")
 
+    local isShowCantonese = not XOverseaManager.IsOverSeaRegion() or XOverseaManager.IsTWRegion()
+    self.TogHK.gameObject:SetActiveEx(isShowCantonese)
     self._PanelCvSetting.gameObject:SetActiveEx(isShow)
 end
 

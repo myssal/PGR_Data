@@ -145,8 +145,27 @@ end
 
 -- 面板创建成功才注册进 Panels（避免 nil 破坏 ipairs 遍历）
 function XUiMainSkinNode:_SafeCreatePanel(fn, label)
+    local existingChildren
+    if label == "PanelChat" then
+        existingChildren = {}
+        for _, child in ipairs(self._ChildNodes) do
+            existingChildren[child] = true
+        end
+    end
     local panel = self:_SafeCreate(fn, label)
     if not panel then
+        if existingChildren then
+            for index = #self._ChildNodes, 1, -1 do
+                local child = self._ChildNodes[index]
+                if not existingChildren[child] and child.__class == XUiMainPanelChat and child._ChatTextInitializationFailed then
+                    table.remove(self._ChildNodes, index)
+                    local ok, err = xpcall(child.Release, debug.traceback, child)
+                    if not ok then
+                        XLog.Error("[SkinNode] failed to release PanelChat: " .. tostring(err))
+                    end
+                end
+            end
+        end
         return nil
     end
     return self:AddPanel(panel)
@@ -190,7 +209,29 @@ function XUiMainSkinNode:OnStart()
     self:InitTheme()
 end
 
+---资源级全屏黑图（ImageBlack 不受根 alpha 控制），可见态下强制关闭
+function XUiMainSkinNode:_ForceHideImageBlack()
+    local imgBlack = self.Transform:Find("ImageBlack")
+    if imgBlack ~= nil and not XTool.UObjIsNil(imgBlack) then
+        imgBlack.gameObject:SetActiveEx(false)
+    end
+end
+
 function XUiMainSkinNode:OnEnable()
+    self._LifecycleTeardownDone = nil
+    -- 界面实例可能被复用：上次强关时 ImageBlack/Dark 这类资源遮罩可能停在打开态，开界面即复位
+    local imgBlack = self.Transform:Find("ImageBlack")
+    if imgBlack ~= nil and not XTool.UObjIsNil(imgBlack) then
+        imgBlack.gameObject:SetActiveEx(false)
+    end
+    -- 入场 Timeline 可能再次打开 ImageBlack：稍后再兜一次（仅当已回到可见态）
+    XScheduleManager.ScheduleOnce(function()
+        local rootCg = self.Transform:GetComponent(typeof(CS.UnityEngine.CanvasGroup))
+        local ra = self:GetSystem("RoleAction")
+        if rootCg and rootCg.alpha > 0.9 and ra and not ra.IsInFullScreenCharacterAction then
+            self:_ForceHideImageBlack()
+        end
+    end, 600)
     -- 入口缓存高频 System 引用，避免重复查表
     local anim = self:GetSystem("Anim")
     local menuState = self:GetSystem("MenuState")
@@ -216,7 +257,18 @@ function XUiMainSkinNode:OnEnable()
     end
 end
 
+---换肤重建专用：只注销挂在本节点上的外部监听（不动 System，避免触发 Scene 的卸载逻辑）
+function XUiMainSkinNode:UnregisterActionListeners()
+    XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)
+    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self:GetSystem("RoleAction"))
+end
+
 function XUiMainSkinNode:OnDisable()
+    -- 幂等：换肤重建会显式调用一次 OnDisable，随后 Close/OnDestroyUi 还可能再进
+    if self._LifecycleTeardownDone then
+        return
+    end
+    self._LifecycleTeardownDone = true
     -- 先转 System 钩子（RoleAction/MenuState 等注销各自事件订阅），再注销主体事件
     self:_ForEachSystem("OnDisable")
     XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, self.OnSkinSyncChange, self)

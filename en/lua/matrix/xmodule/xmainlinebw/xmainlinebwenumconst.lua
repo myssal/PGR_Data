@@ -46,6 +46,15 @@ return {
         FIGHT_CHALLENGE = 6, -- 超难关
     },
 
+    --- 评级标识，对应 BigWorldMainlineChallengeRating.Id。
+    CHALLENGE_RATING_ID = {
+        NONE = 0, -- Lua 中表示无评级，配表无此项
+        B = 1,
+        A = 2,
+        S = 3,
+        S_PLUS = 4,
+    },
+
     --- 成就类型，对应 BigWorldMainlineAchievement.Type。
     ACHIEVEMENT_TYPE = {
         NORMAL = 1, -- 普通成就

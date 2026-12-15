@@ -3,6 +3,7 @@ local XUiPlotExhibitionUtil = require("XUi/XUiPlotExhibition/XUiPlotExhibitionUt
 ---@class XUiMainLineBWDetailBattle:XLuaUi
 ---@field private _Control XMainLineBWControl
 ---@field private _SavedStageId number|nil 当前主线存档关卡Id，nil表示未查询完成，0表示没有存档
+---@field UnlockedStageIds number[] 可在详情中选择的关卡，木桩关仅包含自身
 ---@field PanelCharacter UnityEngine.Transform 角色头像区域
 ---@field TxtDesc UnityEngine.UI.Text 关卡描述文本
 local XUiMainLineBWDetailBattle = XLuaUiManager.Register(XLuaUi, "UiMainLineBWDetailBattle")
@@ -20,7 +21,7 @@ function XUiMainLineBWDetailBattle:OnAwake()
     XUiPlotExhibitionUtil.Init(self, "SafeAreaContentPane/UiPlotExhibitionPanelMode/BtnToggle")
 end
 
---- 初始化指定主线章节中的关卡详情。
+--- 初始化主线关卡详情及存档状态。
 ---@param stageId number 当前关卡标识
 ---@param chapterId number 所属章节标识
 ---@param mainId number 所属主线标识
@@ -29,20 +30,7 @@ function XUiMainLineBWDetailBattle:OnStart(stageId, chapterId, mainId)
     self.ChapterId = chapterId
     self.MainId = mainId
 
-    local stageNodeData = self._Control.StageControl:GetStageNodeData(stageId)
-    self.UnlockedStageIds = self:GetUnlockedStageIds(stageNodeData.StageIds)
-    if #self.UnlockedStageIds == 0 then
-        XLog.Error(string.format("MainLineBW关卡节点%s没有已解锁的战斗关卡", tostring(stageNodeData.EntryStageId)))
-        self.UnlockedStageIds = { stageId }
-    end
-    self.SelectedStageIndex = 1
-    for index, unlockedStageId in ipairs(self.UnlockedStageIds) do
-        if unlockedStageId == stageId then
-            self.SelectedStageIndex = index
-            break
-        end
-    end
-    self.StageId = self.UnlockedStageIds[self.SelectedStageIndex]
+    self:InitStageSelection(stageId)
     self:InitStagePoints()
     self:RequestStageSaveInfo()
 end
@@ -135,6 +123,33 @@ function XUiMainLineBWDetailBattle:OnBtnRightClick()
     self:SelectStage(selectedStageIndex)
 end
 
+--- 木桩关按单关展示；普通关在节点的已解锁关卡中选中传入关卡，未找到时选第一关。
+---@param stageId number 打开详情时指定的关卡标识
+function XUiMainLineBWDetailBattle:InitStageSelection(stageId)
+    local stageControl = self._Control.StageControl
+    if stageControl:IsTrainingStage(stageId) then
+        self.UnlockedStageIds = { stageId }
+    else
+        local stageNodeData = stageControl:GetStageNodeData(stageId)
+        self.UnlockedStageIds = self:GetUnlockedStageIds(stageNodeData.StageIds)
+        if #self.UnlockedStageIds == 0 then
+            local entryStageIdText = tostring(stageNodeData.EntryStageId)
+            local errorMessage = string.format("MainLineBW关卡节点%s没有已解锁的战斗关卡", entryStageIdText)
+            XLog.Error(errorMessage)
+            self.UnlockedStageIds = { stageId }
+        end
+    end
+
+    self.SelectedStageIndex = 1
+    for index, unlockedStageId in ipairs(self.UnlockedStageIds) do
+        if unlockedStageId == stageId then
+            self.SelectedStageIndex = index
+            break
+        end
+    end
+    self.StageId = self.UnlockedStageIds[self.SelectedStageIndex]
+end
+
 ---初始化组内已解锁关卡对应的圆点和切换按钮。
 function XUiMainLineBWDetailBattle:InitStagePoints()
     local isMultipleStage = #self.UnlockedStageIds > 1
@@ -165,6 +180,7 @@ function XUiMainLineBWDetailBattle:Refresh()
 end
 
 ---挑战章节直接显示配置名称，并将描述中的换行标记转换为实际换行。
+---目标描述留空时隐藏整个目标区域。
 function XUiMainLineBWDetailBattle:RefreshInfo()
     local stageCfg = self._Control.StageControl:GetStageConfig(self.StageId)
     local commonStageCfg = self._Control.StageControl:GetCommonStageConfig(self.StageId)
@@ -174,7 +190,15 @@ function XUiMainLineBWDetailBattle:RefreshInfo()
     self.TxtName2.text = stageSubtitle
     local description = XUiHelper.ConvertLineBreakSymbol(commonStageCfg.Description)
     self.TxtDesc.text = description
-    self.TxtTarget.text = stageCfg.TargetDesc
+
+    local targetDesc = stageCfg.TargetDesc
+    local hasTargetDesc = not string.IsNilOrEmpty(targetDesc)
+    if hasTargetDesc then
+        self.TxtTarget.text = targetDesc
+    end
+    -- 共享预制体未绑定 PanelTarget，它是 TxtTarget 的直接父节点。
+    local panelTarget = self.TxtTarget.transform.parent
+    panelTarget.gameObject:SetActiveEx(hasTargetDesc)
 
     local tipText = stageCfg.TipText
     local isShowEstimatedTime = not string.IsNilOrEmpty(tipText)

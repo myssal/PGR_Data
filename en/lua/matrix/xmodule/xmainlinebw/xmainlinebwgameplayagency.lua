@@ -90,8 +90,6 @@ end
 
 function XMainLineBWGamePlayAgency:OnLevelBeginUpdate()
     XMVCA.XMainLineBWItem:InitConsumablesSlots()
-    --新关卡战斗状态从脱战起步，避免沿用上一关的缓存
-    self._IsInCombat = false
 end
 
 function XMainLineBWGamePlayAgency:_RegisterBigWorldRuntime()
@@ -237,8 +235,15 @@ function XMainLineBWGamePlayAgency:RequestRestartStage(stageId, needConfirm)
     end
 end
 
+---在实际进战后记录时间轴最近挑战章节，木桩和其他玩法关卡不参与。
 function XMainLineBWGamePlayAgency:OnEnterFight()
     XMVCA.XCommander:InitShieldController()
+
+    local stageId = XMVCA.XBigWorldGamePlay:GetCurrentStageId()
+    local configModel = self._Model.ConfigModel
+    if configModel:IsStageInMainLineBW(stageId) and not configModel:IsTrainingStage(stageId) then
+        XMVCA.XMainLine2:SetLastExhibitionChapterByStageId(stageId)
+    end
 end
 
 ---移除全部结果栈项后统一恢复界面，避免逐个关闭时重新加载旧结算。

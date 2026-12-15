@@ -1,3 +1,4 @@
+--v1
 -- V4.x 千子
 ---@class XLevelScript90009_Logic
 local XLevelScript90009 = XDlcScriptManager.RegLevelLogicScript(90009, "XLevelLogicScript90009") -- 注册脚本类到管理器（逻辑脚本注册
@@ -23,11 +24,13 @@ function XLevelScript90009:Ctor(proxy) -- 构造计时器、玩家容器、每�
     self._levelEntry = XRelinkLevelEntry.New(proxy)
 end
 
-function XLevelScript90009:Init() -- 初始化关卡状态和按巴拉德倍率变化同比调整的死亡掉落参数，先初始化障碍组、关闭水墙并开启团队技系统，再通过关卡ID映射生成千子，并按G10本体对应组生成左右触手，并仅通过生成参数指定敌人出生朝向、重置入场通知与AI开启标记；通过公共Enter管理出生检测，二阶段空气墙初始化关闭并等待原起手信号开启。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。
+function XLevelScript90009:Init() -- 初始化关卡状态和按巴拉德倍率变化同比调整的死亡掉落参数，先初始化障碍组、关闭水墙并开启团队技系统，再通过关卡ID映射生成千子，并按G10本体对应组生成左右触手，并仅通过生成参数指定敌人出生朝向、重置入场通知与AI开启标记；通过公共Enter管理出生检测，二阶段空气墙初始化关闭并等待原起手信号开启。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。 重置本关逻辑停用状态。
+    self._isLevelLogicStopped = false -- 发起切关前保持结算、掉落及传送门正常运行。
     self._playerDefeat:Init()
     self._eventRecord:Init(self._proxy, "XLevelScript90009")
     -- 事件注册
     self._audioPlayer:Init(1200)                                   -- 默认是塞利卡
+    self._audioPlayer:DisableLegacyChainCastCv()
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)                  -- 事件注册：NPC死亡
     self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff)           -- 事件注册：BUFF移除
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)              -- 事件注册：BUFF添加
@@ -191,12 +194,14 @@ local Phase = {
 }
 
 ---@param dt number @ delta time
-function XLevelScript90009:Update(dt) -- 先推进统一Timeline与关卡阶段，再执行玩家出生传送；不等待传送才请求BOSS出生演出。 先按未缩放时间累计玩家掉线时长，再执行原流程。
+function XLevelScript90009:Update(dt) -- 先推进统一Timeline与关卡阶段，再执行玩家出生传送；不等待传送才请求BOSS出生演出。 先按未缩放时间累计玩家掉线时长，再执行原流程。 切关开始后停止更新，并在本帧切关后立即返回。
+    if self._isLevelLogicStopped then return end
     self._playerDefeat:Update()
     self._timer:Update(dt)
     self._levelTime = self._levelTime + dt -- 记录关卡已进行时间
     self._audioPlayer:Update(dt)
     self:OnUpdatePhase(dt)
+    if self._isLevelLogicStopped then return end -- 本帧已发起切关，不再执行后续旧关逻辑。
     if self._levelEntry:HasStartedTimeline() then self:BornTeleportUpdate() end
 end
 
@@ -319,7 +324,8 @@ end
 
 ---@param eventType number
 ---@param eventArgs userdata
-function XLevelScript90009:HandleEvent(eventType, eventArgs) -- 转发服务端事件；80560028起手信号关闭一阶段墙、开启二阶段墙并替换结算BOSS，提示及BGM由Present响应。
+function XLevelScript90009:HandleEvent(eventType, eventArgs) -- 转发服务端事件；80560028起手信号关闭一阶段墙、开启二阶段墙并替换结算BOSS，提示及BGM由Present响应。 切关开始后忽略事件，不再转发给关卡模块。
+    if self._isLevelLogicStopped then return end
     self._playerNpcContainer:HandleEvent(eventType, eventArgs)
     self._eventRecord:HandleEvent(eventType, eventArgs)
     self._audioPlayer:HandleEvent(eventType, eventArgs)
@@ -358,6 +364,7 @@ function XLevelScript90009:TeleportBornPlayer(playerNpcId, spotIndex) -- 按分�
 end
 
 function XLevelScript90009:Terminate() -- 脚本结束逻辑（脚本被卸载、Npc死亡、关卡结束......）
+    self._audioPlayer:Terminate()
     self._eventRecord:Destory()
 end
 
@@ -466,12 +473,13 @@ function XLevelScript90009:PlayBossDropEffect() -- 死亡延迟结束后按千�
     )
 end
 
-function XLevelScript90009:LevelEnd(isPlayerWin) -- 结算出口只执行一次；胜利且有下一关时继承三项数据切关，否则结束战斗。
+function XLevelScript90009:LevelEnd(isPlayerWin) -- 结算出口只执行一次；胜利且有下一关时继承三项数据切关，否则结束战斗。 保存继承数据后先停用旧关逻辑，再发起全队切关。
     if not self._hasSettleLevel then
         self._hasSettleLevel = true
         self.isLeveEnd = true
         if isPlayerWin and self._nextLevelId then
             XRelinkLevelSettlement.SaveSwitchLevelData(self._proxy, self._playerNpcContainer:GetPlayerNpcList())
+            self._isLevelLogicStopped = true -- 先屏蔽切关中同步派发的新房间事件。
             XRelinkLevelSettlement.SwitchLevel(self._proxy, self._nextLevelId)
         else
             self._proxy:FinishFight() -- 失败、非连续作战或末关仍按原流程结束。

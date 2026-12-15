@@ -1345,4 +1345,10 @@ function XUiDlcRelinkRoom:PlayBgMusic()
 end
 --endregion
 
+--region 其它
+function XUiDlcRelinkRoom:CheckCanOpenOtherFunction()
+    return self._Control:CheckCanOpenOtherFunction()
+end
+--endregion
+
 return XUiDlcRelinkRoom

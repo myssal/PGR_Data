@@ -1,3 +1,4 @@
+--v1
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -12,7 +13,7 @@ local ipairs = ipairs
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local LAUNCH_ID = 8035000
-local MISSILE_IDS = { 8035000, 8035001, 8035002, 8035003 }
+local MISSILE_IDS = { 8035000, 8035001, 8035002 }
 local SPAWN_X = 1703.03
 local SPAWN_Y = 424.22
 local SPAWN_Z = 6791.56
@@ -31,7 +32,7 @@ function XBuffScript8035001:ScriptInit(isGainControl)
     local proxy = self._proxy
     local npcUUID = self._uuid
 
-    -- 四颗子弹共用 8035000 发射配置及同一世界坐标；相同起终点不指定飞行方向。
+    -- 三颗子弹共用 8035000 发射配置及同一世界坐标；相同起终点不指定飞行方向。
     for _, missileId in ipairs(MISSILE_IDS) do
         if proxy:GetMissileTemplateTags(missileId) then
             local success = proxy:LaunchMissileFromPosToPosOptimise(npcUUID, LAUNCH_ID, missileId, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_X, SPAWN_Y, SPAWN_Z, MISSILE_LEVEL)

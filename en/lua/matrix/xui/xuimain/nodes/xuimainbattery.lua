@@ -170,7 +170,7 @@ function XUiMainBattery:UpdateSceneState()
     local curMainUiChargeState
 
     local curSceneId = XDataCenter.PhotographManager.GetCurSceneId()
-    local backgroundType = XPhotographConfigs.GetBackgroundTypeById(curSceneId)
+    local backgroundType = curSceneId and XPhotographConfigs.GetBackgroundTypeById(curSceneId) or nil
     if backgroundType == XPhotographConfigs.BackGroundType.Gyro then
         curMainUiChargeState = XUiMainChargeState.None
     elseif backgroundType == XPhotographConfigs.BackGroundType.PowerSaved then
@@ -207,6 +207,12 @@ end
 
 -- v1.29 关场景模式改变监听（进入预览后停止场景状态轮询）
 function XUiMainBattery:OnScenePreview()
+    -- 取消主界面的延迟刷新，避免按场景设置重算并覆盖当前预览状态。
+    if self._DelayRefreshTimeId then
+        XScheduleManager.UnSchedule(self._DelayRefreshTimeId)
+        self._DelayRefreshTimeId = nil
+    end
+
     XScheduleManager.UnSchedule(self.BatteryEffectSchedule)
     XScheduleManager.UnSchedule(self.BatteryTimeSchedule)
     self.IsPreview = true

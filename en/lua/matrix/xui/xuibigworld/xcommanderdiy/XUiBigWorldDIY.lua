@@ -208,6 +208,11 @@ end
 
 -- region 按钮事件
 
+---子类可指定确认框界面，默认保持按当前大世界类型选择
+function XUiBigWorldDIY:GetConfirmPopupUiName()
+    return nil
+end
+
 function XUiBigWorldDIY:OnBtnBackClick()
     self._Control:AskSaveAndFinishCallBack(function(isSuccess)
         if isSuccess then
@@ -234,11 +239,11 @@ function XUiBigWorldDIY:OnBtnResettingClick()
         self:_PlayResettingAction()
     end)
 
-    XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData)
+    XMVCA.XBigWorldUI:OpenConfirmPopup(confirmData, self:GetConfirmPopupUiName())
 end
 
 function XUiBigWorldDIY:OnBtnSaveClick()
-    if self._IsFrist then
+    if self._IsFrist or XMVCA.XBigWorldCommanderDIY:IsFromOpenGuide() then
         self._Control:TryOpenPreviewSavePopup(function()
             self:_TryOpenPerspectiveUi(function()
                 self._Control:SaveFashionInfo(function()
@@ -248,7 +253,7 @@ function XUiBigWorldDIY:OnBtnSaveClick()
                     self:Close()
                 end)
             end)
-        end)
+        end, nil, self:GetConfirmPopupUiName())
     else
         self._Control:TrySaveFashionInfo(function()
             self:_ReloadCurrentModel()
@@ -256,7 +261,7 @@ function XUiBigWorldDIY:OnBtnSaveClick()
             if not XMVCA.XBigWorldCommanderDIY:IsFromOpenGuide() then
                 XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("DIYSaveSuccessTip"))
             end
-        end)
+        end, nil, self:GetConfirmPopupUiName())
     end
 end
 
@@ -411,7 +416,7 @@ function XUiBigWorldDIY:OnOutfitTabChanged(tabIndex)
     if self._Control:CheckNeedSyncInfo() then
         self._Control:OpenConfirmDiscardChangesPopup(nil, function(_, isCancel)
             self:_OnOutfitTabSwitch(tabIndex, isCancel)
-        end)
+        end, self:GetConfirmPopupUiName())
     else
         self:_OnOutfitTabSwitch(tabIndex, false)
     end
@@ -851,13 +856,7 @@ function XUiBigWorldDIY:_PlayDragRotationTween()
 end
 
 function XUiBigWorldDIY:_TryOpenPerspectiveUi(confirmCb)
-    if not self._IsFrist then
-        if confirmCb then
-            confirmCb()
-        end
-        return false
-    end
-    if not XMVCA.XBigWorldCommanderDIY:IsFromOpenGuide() then
+    if not self._IsFirst and not XMVCA.XBigWorldCommanderDIY:IsFromOpenGuide() then
         if confirmCb then
             confirmCb()
         end

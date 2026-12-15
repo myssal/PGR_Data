@@ -1868,11 +1868,11 @@
     },
     {
         "Key": "CaptionType1",
-        "Text": "Off: Do not show subtitles when playing Construct pose in main interface"
+        "Text": "Off: Do not show subtitles when playing Character pose in main interface"
     },
     {
         "Key": "CaptionType2",
-        "Text": "On: Show subtitles when playing Construct pose in main interface"
+        "Text": "On: Show subtitles when playing Character pose in main interface"
     },
     {
         "Key": "EquipIsLock",
@@ -2674,7 +2674,7 @@
     },
     {
         "Key": "DormDesSecond",
-        "Text": "Dormitory comfort contains Beauty, Comfort and Practicality, and different mates prefer different stats.\\nEnter the warehouse to check the stats that the Constructs/Transcendants/Corrupted/Humans prefer. Comfort can improve the Stamina recovery speed of the Construct (Note:. If the stats your mate prefers is high, Mood can also be restored).\\nOnly one Dormitory is unlocked at the beginning, then you can use Decor tokens to unlock other Dormitories one by one. Each Dormitory can support up to 3 mates.\\n\\nYou can buy Decors from the shop (Note: the stats of any decor in the shop is fixed), or obtain via build/refit.\\nYou can only build \"Basic Decor Set\", and can define its stats by yourself.\\nRefit means you can change the appearance of any decor by spending the corresponding blueprint (may have special effects).\\n\\nMates with high Mood can regularly send gifts to you. So try your best to increase the Mood of your mates."
+        "Text": "Dormitory comfort consists of Beauty, Comfort and Practicality, and different mates prefer different stats.\\nEnter the warehouse to check the stats that the Characters/Transcendants/Corrupted/Humans prefer. Comfort can improve the Stamina recovery speed of the Character (Note: If the stats your mate prefers are high, Mood can also be restored).\\nOnly one Dormitory is unlocked at the beginning, then you can use Decor Coins to unlock other Dormitories one by one. Each Dormitory can support up to 3 mates.\\n\\nYou can buy Decors from the shop (Note: the stats of any decor in the shop are fixed), or obtain via build/refit.\\nYou can only build \"Basic Decor Set\", and can define its stats by yourself.\\nRefit means you can change the appearance of any decor by spending the corresponding blueprint (may have special effects).\\n\\nMates with high Mood can regularly send gifts to you. So try your best to increase the Mood of your mates."
     },
     {
         "Key": "DormDesWork",
@@ -2714,7 +2714,7 @@
     },
     {
         "Key": "DormBagCharacterCount",
-        "Text": "<size=26><color=#000000FF>Owned Omniframes   </color></size><size=52><color=#0f70bc>{0}</color></size>/{1}"
+        "Text": "<size=26><color=#000000FF>Omni Characters Owned </color></size><size=52><color=#0f70bc>{0}</color></size>/{1}"
     },
     {
         "Key": "DormBagHumanrCount",
@@ -3914,7 +3914,7 @@
     },
     {
         "Key": "DormNoPerson",
-        "Text": "No Omniframes"
+        "Text": "No Omni Characters"
     },
     {
         "Key": "DormWorkSeleCount",
@@ -4034,7 +4034,7 @@
     },
     {
         "Key": "DormNullCharacter",
-        "Text": "No Omniframes"
+        "Text": "No Omni Characters"
     },
     {
         "Key": "DormNullHumman",
@@ -4058,7 +4058,7 @@
     },
     {
         "Key": "DormTextCharType1",
-        "Text": "Omniframe"
+        "Text": "Omni Character"
     },
     {
         "Key": "DormTextCharType2",
@@ -4154,7 +4154,7 @@
     },
     {
         "Key": "TypeCharacter",
-        "Text": "Omniframe"
+        "Text": "Omni Character"
     },
     {
         "Key": "TypeIsomer",
@@ -4287,6 +4287,10 @@
     {
         "Key": "PurchasePayFirstGetText",
         "Text": "Get Double"
+    },
+    {
+        "Key": "PurchasePayFirstGetTripleText",
+        "Text": "Get Triple"
     },
     {
         "Key": "BfrtStateNotPassed",
@@ -4802,11 +4806,11 @@
     },
     {
         "Key": "CanShopBuyText",
-        "Text": "还可兑换"
+        "Text": "Exchanges Remaining"
     },
     {
         "Key": "MaxCanShopBuyText",
-        "Text": "仓库位置有限，还可兑换"
+        "Text": "Warehouse space is limited. Exchanges remaining:"
     },
     {
         "Key": "GuildGiftBtnDes",
@@ -5676,15 +5680,15 @@
     },
     {
         "Key": "UiFashionHuluOwnedTip",
-        "Text": "The number written in ink shows how many Signature Moves you've used."
+        "Text": "The number written in ink shows the leading digit of your current Signature Move count."
     },
     {
         "Key": "UiFashionHuluUnownedTip",
-        "Text": "Obtain the Coating to unlock a counter on its accessory. It shows how many Signature Moves you've used."
+        "Text": "Obtain the Coating to unlock its Signature Moves counter."
     },
     {
         "Key": "UiFashionHuluUltimateUseCount",
-        "Text": "Current Attempts: <color=#0365AB>{0}</color>"
+        "Text": "Total Uses: <color=#0365AB>{0}</color>"
     },
     {
         "Key": "GuildNameMinNameLengthTips",
@@ -5780,7 +5784,7 @@
     },
     {
         "Key": "UnionUnRank",
-        "Text": "Out of ranking"
+        "Text": "Unranked"
     },
     {
         "Key": "UnionWhiteFightPoint",
@@ -6616,7 +6620,7 @@
     },
     {
         "Key": "ExhibitionCollectionLable1",
-        "Text": "Omniframe Collection Rate"
+        "Text": "Omni Character Collection Rate"
     },
     {
         "Key": "ExhibitionCollectionLable2",
@@ -6988,7 +6992,7 @@
     },
     {
         "Key": "TeamCharacterTypeNormalLimitText",
-        "Text": "Guidance: Only Omniframes can be deployed"
+        "Text": "Guidance: Only Omni Characters can be deployed."
     },
     {
         "Key": "TeamCharacterTypeIsomerLimitText",
@@ -7012,7 +7016,7 @@
     },
     {
         "Key": "TeamCharacterTypeIsomerDebuffLimitDefaultText",
-        "Text": "Regular Zone: Omniframes recommended"
+        "Text": "Regular Zone: Omni Characters recommended."
     },
     {
         "Key": "TeamCharacterTypeNormalDebuffLimitDefaultText",
@@ -7020,7 +7024,7 @@
     },
     {
         "Key": "TeamRequireCharacterNormalText",
-        "Text": "Guidance: Only <color=#0D70BC>Omniframes</color> can be deployed"
+        "Text": "Guidance: Only <color=#0D70BC>Omni Characters</color> can be deployed."
     },
     {
         "Key": "TeamRequireCharacterIsomerText",
@@ -7028,7 +7032,7 @@
     },
     {
         "Key": "TeamRequireCharacterIsomerDebuffDefaultText",
-        "Text": "Regular Zone: <color=#0D70BC>Omniframes</color> recommended"
+        "Text": "Regular Zone: <color=#0D70BC>Omni Characters</color> recommended."
     },
     {
         "Key": "TeamRequireCharacterNormalDebuffDefaultText",
@@ -7036,7 +7040,7 @@
     },
     {
         "Key": "TeamSelectCharacterTypeLimitTipNormal",
-        "Text": "Only Omniframes can be deployed"
+        "Text": "Only Omni Characters can be deployed."
     },
     {
         "Key": "TeamSelectCharacterTypeLimitTipIsomer",
@@ -7048,7 +7052,7 @@
     },
     {
         "Key": "TeamSelectCharacterTypeLimitTipNormalDebuff",
-        "Text": "The Omniframe is in Special Dispatch Zone {0}, dispatch Omniframe for battle? (The squad members will be cleared after confirming.)"
+        "Text": "Omni Characters in the Special Dispatch Zone: {0}. Proceed to deploy Omni Characters? (The squad members will be cleared after confirming.)"
     },
     {
         "Key": "TeamPrefabCharacterTypeLimitTipIsomerDebuff",
@@ -7056,7 +7060,7 @@
     },
     {
         "Key": "TeamPrefabCharacterTypeLimitTipNormalDebuff",
-        "Text": "The Omniframe is in Special Dispatch Zone {0}, dispatch Omniframe for battle? (The squad members will be cleared after confirming.)"
+        "Text": "Omni Characters in the Special Dispatch Zone: {0}. Proceed to deploy Omni Characters? (The squad members will be cleared after confirming.)"
     },
     {
         "Key": "TeamPrefabDefaultName",
@@ -7076,7 +7080,7 @@
     },
     {
         "Key": "SwapCharacterTypeIsDiffirent",
-        "Text": "You cannot have both Omniframes and Uniframes on the team. Replace and other team members will be directly cleared. Confirm?"
+        "Text": "You cannot have both Omni Characters and Uniframes on the team. Replace and other team members will be directly cleared. Confirm?"
     },
     {
         "Key": "CharacterTypeLimitNameNormal",
@@ -7096,7 +7100,7 @@
     },
     {
         "Key": "ChapterCharacterTypeLimitNormal",
-        "Text": "Guidance: Only <color=#0D70BC>Omniframes</color> can be deployed to this area"
+        "Text": "Guidance: Only <color=#0D70BC>Omni Characters</color> can be deployed to this area."
     },
     {
         "Key": "ChapterCharacterTypeLimitIsomer",
@@ -7108,11 +7112,11 @@
     },
     {
         "Key": "ChapterCharacterTypeLimitNormalDebuff",
-        "Text": "Special Dispatch Zone: <color=#0D70BC>Omniframes'</color> ATK decreases by 9%"
+        "Text": "Special Dispatch Zone: <color=#0D70BC>Omni Characters'</color> ATK decreases by 9%."
     },
     {
         "Key": "TeamCharacterTypeNotSame",
-        "Text": "You cannot have both Omniframes and Uniframes on the team. Deploying the character will clear other team members. Confirm?"
+        "Text": "You cannot have both Omni Characters and Uniframes on the team. Deploying the character will clear other team members. Confirm?"
     },
     {
         "Key": "WorldBossAttributeAreaSchedule",
@@ -7424,7 +7428,7 @@
     },
     {
         "Key": "ClickClearGameTouchWrongHeadTip",
-        "Text": "Tapping the wrong Construct will deduct time."
+        "Text": "Tapping the wrong character portrait deducts time."
     },
     {
         "Key": "ClickClearGameUnlock1",
@@ -11882,7 +11886,11 @@
     },
     {
         "Key": "UiFashionHeadPortraitCondition3SMax",
-        "Text": "Unlocks when a member reaches SSS+ rank"
+        "Text": "Unlocks when the member reaches SSS+ Rank"
+    },
+    {
+        "Key": "UiFashionHeadPortraitCondition3SMaxLowMemory",
+        "Text": "Unlocks when a member reaches SSS+ rank.\\nYour device is low on memory. Animated portraits will appear as static images on some screens."
     },
     {
         "Key": "PartnerLongPressLevelUpSkillMax",
@@ -12106,7 +12114,7 @@
     },
     {
         "Key": "SSBMultyCharacterTypeInTeam",
-        "Text": "You cannot have both Uniframes and Omniframes on the team for team vs team battles"
+        "Text": "You cannot have both Uniframes and Omni Characters on the team for team vs team battles."
     },
     {
         "Key": "SSBRepeatCharacterInTeam",
@@ -12190,7 +12198,7 @@
     },
     {
         "Key": "LoginCADPANoticDesc",
-        "Text": "1. This game is a 3D post-apocalyptic and sci-fi action RPG. It is recommended for players aged 12 or above. Minors are advised to play this game under the supervision of adults.\\n \\n2. The game includes a main story and character stories. Advance the story by interacting in-game and clearing battles. The game has a few text-based social systems implemented and are regulated according to corresponding laws.\\n \\n3. A real-name authentication system is in place, the following restrictions will apply to minors:\\n \\n- Minors below the age of 8 may not recharge;\\n- Minors between the ages 8 to 16 may not recharge more than 50 RMB each time, and not more than 200 RMB each month;\\n- Minors above the age of 16 may not recharge more than 100 RMB each time, and not more than 400 RMB each month.\\n- The game will only provide 1 hour of service to minors from 20:00 to 21:00 on Fridays, Saturdays, Sundays, and bank holidays.\\n \\n4. The game is set in a fictional apocalyptic world where the \"Punishing Virus\" has destroyed Earth. Commandants lead Constructs to fight against the mechanical army corrupted by the \"Punishing\" in their quest to reclaim Earth. Players can experience vibrant art styles, exquisite game interfaces and high quality background music."
+        "Text": "1. This game is a 3D post-apocalyptic and sci-fi action RPG. It is recommended for players aged 12 or above. Minors are advised to play this game under the supervision of adults.\\n \\n2. The game includes a main story and character stories. Advance the story by interacting in-game and clearing battles. The game has a few text-based social systems implemented and are regulated according to corresponding laws.\\n \\n3. A real-name authentication system is in place, the following restrictions will apply to minors:\\n \\n- Minors below the age of 8 may not recharge;\\n- Minors aged 8 to under 16 may not recharge more than 50 RMB each time, and not more than 200 RMB each month;\\n- Minors aged 16 or above may not recharge more than 100 RMB each time, and not more than 400 RMB each month.\\n- The game will only provide 1 hour of service to minors from 20:00 to 21:00 on Fridays, Saturdays, Sundays, and bank holidays.\\n \\n4. The game is set in a fictional apocalyptic world where the \"Punishing Virus\" has destroyed Earth. Commandants lead Characters to fight against the mechanical army corrupted by the \"Punishing\" in their quest to reclaim Earth. Players can experience vibrant art styles, exquisite game interfaces and high quality background music."
     },
     {
         "Key": "ReformAwarenessSuitText",
@@ -15398,7 +15406,7 @@
     },
     {
         "Key": "RiftSettlePeople",
-        "Text": "Omniframes Deployed: {0}"
+        "Text": "Omni Characters Deployed: {0}"
     },
     {
         "Key": "RiftMopupTime",
@@ -16338,7 +16346,7 @@
     },
     {
         "Key": "MazeQuickPassDesc",
-        "Text": "After clearing a stage with any character, entering the stage again with this character will activate a Quick Clear point.\\nOnce you have cleared a stage with 3 Constructs, entering the stage with any Construct will activate their Quick Clear points.\\nEntering the Quick Clear point will teleport you directly to the maze's end."
+        "Text": "After clearing a stage with any character, entering the stage again with this character will activate a Quick Clear point.\\nOnce you have cleared a stage with 3 characters, entering the stage with any character will activate their Quick Clear points.\\nEntering the Quick Clear point will teleport you directly to the maze's end."
     },
     {
         "Key": "MazeStoryBegin",
@@ -20078,7 +20086,7 @@
     },
     {
         "Key": "BountyChallengeProgress",
-        "Text": "{0}<color=#937B4E><size=25>/{1}</size></color>"
+        "Text": "{0}<color=#351a1d><size=25>/{1}</size></color>"
     },
     {
         "Key": "BountyChallengeFinalityTimeNoPass",
@@ -23498,7 +23506,7 @@
     },
     {
         "Key": "RaceOneGuessState1",
-        "Text": "Match Prediction"
+        "Text": "Race Predictions"
     },
     {
         "Key": "RaceOneGuessState2",
@@ -23554,7 +23562,7 @@
     },
     {
         "Key": "RaceAcc",
-        "Text": "Speed up"
+        "Text": "Acceleration"
     },
     {
         "Key": "RaceAccDesc",
@@ -23578,7 +23586,7 @@
     },
     {
         "Key": "RaceFightQuitContent",
-        "Text": "1Exit competition?"
+        "Text": "Exit competition?"
     },
     {
         "Key": "RaceMatchTimeLeft",
@@ -23678,7 +23686,7 @@
     },
     {
         "Key": "RaceNotListed",
-        "Text": "Out of ranking"
+        "Text": "Unranked"
     },
     {
         "Key": "RaceNotGuild",
@@ -23690,7 +23698,7 @@
     },
     {
         "Key": "RaceRankDesc",
-        "Text": "(Refreshed every 30 mins)"
+        "Text": "(Refreshes every 30 mins)"
     },
     {
         "Key": "RaceGuessPropertyRank",
@@ -23826,7 +23834,7 @@
     },
     {
         "Key": "PurchaseMonthPlusDesc",
-        "Text": "1. Rules: Upon purchase, you will immediately receive 1000 Event Construct R&D Tickets and 1 [Black Card Monthly Pass] (Black Card Monthly Pass provides a total of 3300 Black Cards).\\n2. Black Card Monthly Pass: Immediately grants 300 Black Cards when obtained. Starting from the activation date, you can log in daily to claim 100 Black Cards and 1 Serum Bundle β (M) for 30 consecutive days. Daily rewards will be automatically claimed when you log in after 05:00 UTC every day, or you can manually claim the rewards in the [Monthly Pass] tab at [Main Interface - Event]. This tab also displays your remaining days of the Black Card Monthly Pass.\\n3. Purchase Limit: [Monthly Pass R&D Ticket Bundle] can only be purchased once and is not affected by the purchase limit of the current [Black Card Monthly Pass]. For example, if you currently have 2 active monthly passes (the maximum), you can still purchase the [Monthly Pass R&D Ticket Bundle]. After purchase, the remaining days of the Black Card Monthly Pass will be extended accordingly.\\nSpecial Note: You are unable to purchase [Monthly Pass R&D Ticket Bundle] if you have already purchased [Monthly Pass C]."
+        "Text": "1. Rules: Upon purchase, you will immediately receive 1000 Event Construct R&D Tickets and 1 [Black Card Monthly Pass] (Black Card Monthly Pass provides a total of 3300 Black Cards).\\n2. Black Card Monthly Pass: Immediately grants 300 Black Cards when obtained. Starting from the activation date, you can log in daily to claim 100 Black Cards and 1 Serum Bundle β (M) for 30 consecutive days. Daily rewards will be automatically claimed when you log in after 05:00 UTC every day, or you can manually claim the rewards in the [Monthly Pass] tab at [Main Interface - Discover]. This tab also displays your remaining days of the Black Card Monthly Pass.\\n3. Purchase Limit: [Monthly Pass R&D Ticket Bundle] can only be purchased once and is not affected by the purchase limit of the current [Black Card Monthly Pass]. For example, if you currently have 2 active monthly passes (the maximum), you can still purchase the [Monthly Pass R&D Ticket Bundle]. After purchase, the remaining days of the Black Card Monthly Pass will be extended accordingly.\\nSpecial Note: You are unable to purchase [Monthly Pass R&D Ticket Bundle] if you have already purchased [Monthly Pass C]."
     },
     {
         "Key": "PurchaseComboTitle",
@@ -25789,7 +25797,7 @@
     },
     {
         "Key": "PacManMainScreenEasterEgg5",
-        "Text": "Inviting the absolute best Construct to play games with you? Hands down the single best decision you've ever made."
+        "Text": "Inviting the absolute best Character to play games with you? Hands down the single best decision you've ever made."
     },
     {
         "Key": "ReformSettlePerfectBalanceTip",
@@ -25876,6 +25884,10 @@
         "Text": "Permanent"
     },
     {
+        "Key": "ActivityNovice",
+        "Text": "Beginner"
+    },
+    {
         "Key": "ActivityWeeklyReward",
         "Text": "Weekly Reward"
     },
@@ -25921,7 +25933,7 @@
     },
     {
         "Key": "CommanderPeakSkillUnlockLevel",
-        "Text": "战术特化Lv.{0}后激活"
+        "Text": "Unlocks at Tactical Specialist Lv.{0}"
     },
     {
         "Key": "CommanderPtAssignExitUnsaved",
@@ -26145,15 +26157,19 @@
     },
     {
         "Key": "DynamicPortraitEnableSetText1",
-        "Text": "Enable portrait animations on the battle screen. This increases system load and may cause lag on some devices."
+        "Text": "When enabled, portrait animations will be displayed on the battle screen. This feature may consume additional system resources and cause lag on some devices."
     },
     {
         "Key": "DynamicPortraitEnableSetText2",
-        "Text": "Enable portrait animations in Babylonia. This increases system load and may cause lag on some devices."
+        "Text": "When enabled, portrait animations will be displayed in Babylonia. This feature may consume additional system resources and cause lag on some devices."
     },
     {
         "Key": "ActivityCenterTimeLimitTask",
         "Text": "Limited Mission"
+    },
+    {
+        "Key": "ActivityCenterTask",
+        "Text": "Mission"
     },
     {
         "Key": "MainLineBWCurrentStage",
@@ -26173,7 +26189,7 @@
     },
     {
         "Key": "Alpha700PreviewStateOne",
-        "Text": "Status Preview - 1/Zero"
+        "Text": "Status Preview - 1/0"
     },
     {
         "Key": "Alpha700PreviewStateTwo",
@@ -26185,7 +26201,7 @@
     },
     {
         "Key": "RaceChatTabName",
-        "Text": "Race"
+        "Text": "Racing"
     },
     {
         "Key": "PlayerInfoChallengeRecentPeriods3",
@@ -26325,7 +26341,7 @@
     },
     {
         "Key": "PlayerInfoFashionMemberTitle",
-        "Text": "Construct Coatings:"
+        "Text": "Member Coatings:"
     },
     {
         "Key": "PlayerInfoFashionWeaponTitle",
@@ -26353,7 +26369,7 @@
     },
     {
         "Key": "CommanderEnhancePointGain",
-        "Text": "战术配额+{0}"
+        "Text": "Tactical Ration +{0}"
     },
     {
         "Key": "MainLineCommanderDiyTipContent",
@@ -26376,12 +26392,16 @@
         "Text": "Another resource pack is currently being downloaded. Adding this will place it in the download queue. Continue?"
     },
     {
+        "Key": "SubpackageSelectedResDownloading",
+        "Text": "当前资源正在下载"
+    },
+    {
         "Key": "AnniversaryCommonActivityNotStart",
         "Text": "Event not yet available"
     },
     {
         "Key": "Alpha700UpgradePreviewTip",
-        "Text": "酒壶随释放必杀技次数改变外观表现"
+        "Text": "The flask changes appearance as you cast more Signature Moves."
     },
     {
         "Key": "Alpha700SceneSwitchName",
@@ -26390,5 +26410,61 @@
     {
         "Key": "Alpha700UpgradePreviewName",
         "Text": "Advanced Preview"
+    },
+    {
+        "Key": "DynamicHeadLowMemoryTips",
+        "Text": "Your device is low on memory. Animated portraits will appear as static images on some screens."
+    },
+    {
+        "Key": "DynamicHeadFrameLowMemoryTips",
+        "Text": "Your device is low on memory. Animated portrait frames will appear as static images on some screens."
+    },
+    {
+        "Key": "MovieSpeedDislay",
+        "Text": "{0} Speed"
+    },
+    {
+        "Key": "AnniversaryNotOfficial",
+        "Text": "Check the official social media for details"
+    },
+    {
+        "Key": "PurchaseHKExchangeConfirmTipsCount",
+        "Text": "{1} x {0}"
+    },
+    {
+        "Key": "RelinkTrainningType",
+        "Text": "Type"
+    },
+    {
+        "Key": "RelinkTrainningHP",
+        "Text": "HP"
+    },
+    {
+        "Key": "RelinkTrainningBreakGauge",
+        "Text": "Poise"
+    },
+    {
+        "Key": "RelinkTrainningEnraged",
+        "Text": "Wrath"
+    },
+    {
+        "Key": "RelinkTrainningAction",
+        "Text": "Behavior"
+    },
+    {
+        "Key": "RelinkTrainningUnlimitedEnergy",
+        "Text": "Infinite Energy"
+    },
+    {
+        "Key": "RelinkTrainningNoSkillCooldown",
+        "Text": "No Skill Cooldown"
+    },
+    {
+        "Key": "RelinkTrainningLockHP",
+        "Text": "Infinite HP"
+    },
+    {
+        "Key": "RelinkTrainningInvincible",
+        "Text": "Invincible"
     }
 ]

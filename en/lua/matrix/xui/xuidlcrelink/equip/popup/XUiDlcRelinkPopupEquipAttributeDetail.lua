@@ -69,7 +69,7 @@ end
 
 function XUiDlcRelinkPopupEquipAttributeDetail:OnEnable()
     -- 角色图像
-    local fashionId = XMVCA.XCharacter:GetCharacterTemplate(self.CharacterId).DefaultNpcFashtionId
+    local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(self.CharacterId)
     self.RImgHead:SetRawImage(XDataCenter.FashionManager.GetFashionSmallHeadIcon(fashionId))
     -- 刷新属性
     self.PanelTab:SelectIndex(self.DefaultIndex)

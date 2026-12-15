@@ -5,6 +5,30 @@ local XActivityRedNodeBase = require("XUi/XUiActivityCenter/Entry/RedNode/XActiv
 local XActivityRedNodeAnniversary7th = XClass(XActivityRedNodeBase, "XActivityRedNodeAnniversary7th")
 
 local ConditionTypes = XRedPointConditions.Types
+local AnniversaryActivityType = XEnumConst.Anniversary.ActivityType
+
+---按钮自身是否可点，口径与 Entry 的 _GetOpenState 一致
+---@param activityId number
+---@return boolean
+local function IsButtonOpen(activityId)
+    local cfg = XMVCA.XAnniversary:GetActivityConfig(activityId)
+    if not cfg or not XTool.IsNumberValid(cfg.SkipID) then
+        return false
+    end
+    return XMVCA.XAnniversary:JudgeCanOpen(activityId) == true
+end
+
+---按钮没开放时红点不亮、也不参与父级聚合（父级聚合读本节点 _LastRed）
+---子节点判定是 RPCondition or RPCustomCheck，只有 RPCustomCheck 能和门控做 AND，故条件本身也搬进来
+---@param activityId number
+---@param ... string
+---@return function
+local function MakeButtonRedCheck(activityId, ...)
+    local conditions = { ... }
+    return function()
+        return IsButtonOpen(activityId) and XRedPointManager.CheckConditions(conditions) == true
+    end
+end
 
 ---@return boolean
 function XActivityRedNodeAnniversary7th:CheckConfigRedPoint()
@@ -14,21 +38,32 @@ end
 
 ---@return table[]
 function XActivityRedNodeAnniversary7th:OnInitChildren()
-    -- 与红点树复合 key 同串，须与 Entry 落档时写的 key 一致
-    local onceKey = tostring(self.Config.Id) .. ".BtnRecall"
+    -- 其余按钮的条件需要在自定义判断里合并开放门控，此条件只桥接刷新事件。
+    local syncCondition = { ConditionTypes.CONDITION_ANNIVERSARY_BUTTON_SYNC }
     return {
-        { Key = "BtnResearch", RPCondition = { ConditionTypes.CONDITION_ANNIVERSARY_DRAW } },
-        { Key = "BtnFourteenDay", RPCondition = { ConditionTypes.CONDITION_SUMMER_SIGNIN_ACTIVITY } },
-        { Key = "BtnSignin", RPCondition = { ConditionTypes.CONDITION_SUMMER_SIGNIN_ACTIVITY } },
-        { Key = "BtnMemory", RPCondition = { ConditionTypes.CONDITION_ANNIVERSARY_REPEATCHALLENGE } },
+        {
+            Key = "BtnResearch",
+            RPCondition = syncCondition,
+            RPCustomCheck = MakeButtonRedCheck(AnniversaryActivityType.AnniversaryDraw, ConditionTypes.CONDITION_ANNIVERSARY_DRAW),
+        },
+        {
+            Key = "BtnFourteenDay",
+            RPCondition = { ConditionTypes.CONDITION_ANNIVERSARY_SIGN_IN_REWARD_FOURTEEN_DAY },
+        },
+        {
+            Key = "BtnSignin",
+            RPCondition = { ConditionTypes.CONDITION_ANNIVERSARY_SIGN_IN_REWARD_THREE_DAY },
+        },
+        {
+            Key = "BtnMemory",
+            RPCondition = syncCondition,
+            RPCustomCheck = MakeButtonRedCheck(AnniversaryActivityType.RepeatChallenge, ConditionTypes.CONDITION_ANNIVERSARY_REPEATCHALLENGE),
+        },
         {
             Key = "BtnRecall",
-            RPCondition = { ConditionTypes.CONDITION_RECALL_H5_RED_POINT },
-            -- 一次性条件要 args 传 key，子节点判定却不传 args（塞进 RPCondition 只会收到 nil 恒为真）；
-            -- RPCustomCheck 无事件桥接，点击后由 Entry 主动 ForceRefreshActivity 纠正
-            RPCustomCheck = function()
-                return XRedPointManager.SafeCheckSingleRedCondition(ConditionTypes.CONDITION_ACTIVITY_BTN_ONCE, onceKey)
-            end,
+            RPCondition = syncCondition,
+            RPCustomCheck = MakeButtonRedCheck(AnniversaryActivityType.ReCall,
+                ConditionTypes.CONDITION_RECALL_H5_RED_POINT, ConditionTypes.CONDITION_RECALL_H5_ONCE),
         },
     }
 end

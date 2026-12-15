@@ -65,8 +65,9 @@ function XUiActivityEntryArenaNew:OnShowContent()
 end
 
 function XUiActivityEntryArenaNew:OnHideContent()
-    self:GetCommonComp("FuncBtnTask"):UnregisterClick()
-    self:GetCommonComp("FuncBtnShop"):UnregisterClick()
+    -- 走基类：GotoBtn/FuncBtnTask/FuncBtnShop 三个共享按钮统一按持有者身份反注册
+    -- （原先只反注册 Task/Shop，GotoBtn 在持有者守卫下会一直留着本 Entry 的回调）
+    XUiActivityEntryBase.OnHideContent(self)
     XEventManager.RemoveEventListener(XEventId.EVENT_ARENA_MAIN_INFO, self._OnArenaInfoUpdate, self)
     self:_UnregisterRedPointGOs()
 end

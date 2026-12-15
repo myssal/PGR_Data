@@ -1,9 +1,10 @@
---v3
+--v7
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Timer = require("Level/Common/XTaskScheduler")
 local XRelinkLevelUI = require("Level/Common/XRelinkLevelUI")
 local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
 local EFightCVAction = require("Enum/XFightCVAction")
+local XRelinkChainAudioPlayer = require("Tools/Audio/XRelinkChainAudioPlayer")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XLevelScript9002
@@ -11,6 +12,7 @@ local EFightCVAction = require("Enum/XFightCVAction")
 ---@field _timer Level.Common.XTaskScheduler
 ---@field _levelUI XRelinkLevelUI
 ---@field _enter XRelinkLevelEntry
+---@field _chainAudioPlayer XRelinkChainAudioPlayer
 ---@field _spawnPoint table<number, UnityEngine.Vector3>
 ---@field _masterChangeTipVersion number
 ---@field _levelTime number
@@ -45,6 +47,7 @@ function XLevelScript9002:Ctor(proxy) -- 创建关卡计时器、公共UI和统�
     self._timer = Timer.New()
     self._levelUI = XRelinkLevelUI.New(proxy)
     self._enter = XRelinkLevelEntry.New(proxy, self._levelUI)
+    self._chainAudioPlayer = XRelinkChainAudioPlayer.New(proxy)
     self._spawnPoint = {}
 end
 
@@ -52,6 +55,7 @@ end
 -- 初始化
 function XLevelScript9002:Init() -- 初始化公共Timeline入场、事件与点位；白龙AI状态在公共Present入场中响应。
     self._enter:Init(XRelinkLevelEntry.Boss[9002], nil, true)
+    self._chainAudioPlayer:Init()
     self._proxy:RegisterEvent(NpcAddBuff)
     self._proxy:RegisterEvent(NpcRemoveBuff)
     self._proxy:RegisterEvent(ActorTrigger) --事件注册：触发区碰撞
@@ -73,6 +77,7 @@ end
 ---@param eventType number
 ---@param eventArgs table
 function XLevelScript9002:HandleEvent(eventType, eventArgs) -- 处理入场、越界及提示；已进入Battle及后续阶段跳过入场，主控切换后的AI响应遵守角力保护。
+    self._chainAudioPlayer:HandleEvent(eventType, eventArgs)
     if eventType == MasterControllerChanged and eventArgs.LevelId == self._levelId then
         self._enter:HandleMasterControllerChanged()
         self._masterChangeTipVersion = self._masterChangeTipVersion + 1
@@ -107,6 +112,7 @@ end
 function XLevelScript9002:Update(dt) -- 公共Entry推进白龙演出、镜头截止及玩家入场，并处理胜利与失败表现。
     self._timer:Update(dt)
     self._enter:Update(dt)
+    self._chainAudioPlayer:Update(dt)
     self._levelTime = self._levelTime + dt
     if not self._localPlayerNpc then
         return
@@ -124,6 +130,7 @@ end
 
 -- 脚本卸载时解除传送门施加的相机禁用，避免影响下一关。
 function XLevelScript9002:Terminate()
+    self._chainAudioPlayer:Terminate()
     self._enter:Terminate()
 end
 

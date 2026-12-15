@@ -146,6 +146,8 @@ function XUiMainSkinAnim:PlayMainEnter(prevType, playAnimation)
         _WarnIfTimelineMissing(self.Node, "LeftCalendarDisable")
         self.Node:PlayAnimationWithMask("LeftCalendarDisable")
     end
+    -- 停掉互斥的 Disable 动画：Hold 模式下播完仍保持 IsPlaying，若不停止会在全屏动作 _SuspendPlayingTimelines 按子物体顺序采末帧时把 RightMid.alpha 覆写回 0
+    self.Node:StopAnimation("RightDisable", true, false)
     -- RightEnable 照旧播（右上角/一级按钮区回显）；【改版屏蔽】只屏左侧组（开关见 XUiMainMenuType.MaskSecondMenuYield）
     self.Node:PlayAnimation("RightEnable")
     if not MenuType.MaskSecondMenuYield then
@@ -165,6 +167,7 @@ function XUiMainSkinAnim:PlayTerminalEnter(playAnimation, onTransitionEnd)
     if playTransition then
         self.Node:PlayAnimationWithMask("RightMidSecondEnable", onTransitionEnd)
         -- RightDisable 照旧播（右上角/一级按钮区让位）；【改版屏蔽】只屏左侧组（开关见 XUiMainMenuType.MaskSecondMenuYield）
+        self.Node:StopAnimation("RightEnable", true, false)
         self.Node:PlayAnimation("RightDisable")
         if not MenuType.MaskSecondMenuYield then
             self.Node:PlayAnimation("LeftUiDisable")
@@ -183,6 +186,7 @@ function XUiMainSkinAnim:PlayCalendarEnter(playAnimation)
         _WarnIfTimelineMissing(self.Node, "LeftCalendarEnable")
         self.Node:PlayAnimationWithMask("LeftCalendarEnable")
         -- RightDisable 照旧播；【改版屏蔽】只屏左侧组（同 PlayTerminalEnter；开关见 XUiMainMenuType.MaskSecondMenuYield）
+        self.Node:StopAnimation("RightEnable", true, false)
         self.Node:PlayAnimation("RightDisable")
         if not MenuType.MaskSecondMenuYield then
             self.Node:PlayAnimation("LeftUiDisable")

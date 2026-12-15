@@ -85,14 +85,8 @@ function XBountyChallengeAgency:IsRed()
     --1、有可领取奖励时
     --玩法主界面对应怪物入口显示蓝点
     --活动界面玩法入口显示蓝点
-    --隐藏难度的任务组不在 visibleTaskGroups 里，不参与红点
-    local visibleTaskGroups = self:GetVisibleTaskGroupIds()
-    local taskConfigs = self:GetTaskConfigs()
-    for _, config in pairs(taskConfigs) do
-        local taskId = config.TaskId
-        if visibleTaskGroups[config.TaskGroupId] and XDataCenter.TaskManager.CheckTaskAchieved(taskId) then
-            return true
-        end
+    if self:CheckTaskRedPoint() then
+        return true
     end
 
     --新boss关卡开启时，玩法界面boss入口、玩法入口显示蓝点，点击boss入口后消除蓝点
@@ -103,6 +97,53 @@ function XBountyChallengeAgency:IsRed()
     end
 
     return false
+end
+
+---可见（未隐藏难度）任务组下的任务 Id 列表：隐藏难度的任务组不参与蓝点
+---@return number[]
+function XBountyChallengeAgency:GetVisibleTaskIds()
+    local visibleTaskGroups = self:GetVisibleTaskGroupIds()
+    local taskIds = {}
+    for _, config in pairs(self:GetTaskConfigs()) do
+        if visibleTaskGroups[config.TaskGroupId] then
+            taskIds[#taskIds + 1] = config.TaskId
+        end
+    end
+    return taskIds
+end
+
+---赏金任务可领奖蓝点（活动中心「任务」按钮；不含新 boss 关卡那一路）
+---@return boolean
+function XBountyChallengeAgency:CheckTaskRedPoint()
+    local activityConfig = self:GetActivityConfig()
+    if not activityConfig then
+        return false
+    end
+    if not XFunctionManager.CheckInTimeByTimeId(activityConfig.TimeId) then
+        return false
+    end
+    return XDataCenter.TaskManager.CheckAnyTaskAchievedByTaskIdList(self:GetVisibleTaskIds())
+end
+
+---可见任务的领取进度：done=已完成（已达成/已领取），received=已领取（全部领取才进完成态），total=可见任务总数
+---@return number done
+---@return number total
+---@return number received
+function XBountyChallengeAgency:GetVisibleTaskProgress()
+    local TaskState = XDataCenter.TaskManager.TaskState
+    local taskIds = self:GetVisibleTaskIds()
+    local done, received = 0, 0
+    for i = 1, #taskIds do
+        local taskData = XDataCenter.TaskManager.GetTaskDataById(taskIds[i])
+        local state = taskData and taskData.State
+        if state == TaskState.Achieved or state == TaskState.Finish then
+            done = done + 1
+        end
+        if state == TaskState.Finish then
+            received = received + 1
+        end
+    end
+    return done, #taskIds, received
 end
 
 --新boss关卡开启，能挑战，但是还没打过

@@ -1,6 +1,8 @@
 ---@class XSignBoardPlayer
 local XSignBoardPlayer = {}
 
+local SpecialActionStandName = "StandAct0102"
+
 local PlayerState = {
     IDLE = 0,
     PLAYING = 1,
@@ -289,28 +291,43 @@ end
 
 --停止
 function XSignBoardPlayer:Stop(force, isForceStop)
-    if self.PlayerData.PlayingElement == nil then
+    local element = self.PlayerData.PlayingElement
+    if element == nil then
         if isForceStop then
-            self.PlayUi:OnStop(self.PlayerData.PlayingElement, force)
+            self:_SafePlayUiOnStop(nil, force)
         end
         return
     end
-    self.PlayerData.PlayedList[self.PlayerData.PlayingElement.Id] = XTime.GetServerNowTimestamp() + self.PlayerData.PlayingElement.CoolTime
+    self.PlayerData.PlayedList[element.Id] = XTime.GetServerNowTimestamp() + element.CoolTime
     self:SetStatus(PlayerState.IDLE)
-    self.PlayUi:OnStop(self.PlayerData.PlayingElement, force)
-    self:StopActionAnim()
+    -- 收尾必须先于业务调用：PlayUi:OnStop 会停模型/卸特效，任一步抛异常都会跳过后面的收尾，
+    -- 而收尾里的 EVENT_ROLE_ACTION_UIANIM_END 是主界面 UI 恢复的唯一触发（缺了就永久黑屏）。
+    self:StopActionAnim(element)
     self.PlayerData.PlayingElement = nil
     self.LastPlayTime = XTime.GetServerNowTimestamp()
+    self:_SafePlayUiOnStop(element, force)
+end
+
+---@param element table|nil 本次结束的播放元素（模型侧业务调用，可失败）
+---@param force boolean|nil
+function XSignBoardPlayer:_SafePlayUiOnStop(element, force)
+    local ok, err = xpcall(self.PlayUi.OnStop, debug.traceback, self.PlayUi, element, force)
+    if not ok then
+        XLog.Error("[XSignBoardPlayer:Stop] PlayUi:OnStop 异常（收尾已执行，UI 恢复不受影响）: " .. tostring(err))
+    end
 end
 
 -- 特殊动作自然结束：保留场景镜头，交由宿主显示分支选择并进入第二阶段待机。
 function XSignBoardPlayer:StopSpecialActionOnFinish()
-    if self.PlayerData.PlayingElement == nil then
+    local element = self.PlayerData.PlayingElement
+    if element == nil then
         return
     end
-    self.PlayerData.PlayedList[self.PlayerData.PlayingElement.Id] = XTime.GetServerNowTimestamp() + self.PlayerData.PlayingElement.CoolTime
+    self.PlayerData.PlayedList[element.Id] = XTime.GetServerNowTimestamp() + element.CoolTime
     self:SetStatus(PlayerState.IDLE)
-    self.PlayUi:OnStop(self.PlayerData.PlayingElement)
+    -- 模型侧异常不能吞掉下面这次 UIANIM_END：休怠动作结束进 SpecialTip 阶段靠它
+    self:_SafePlayUiOnStop(element)
+    self.PlayUi.RoleModel:PlaySpecialWeaponAnima(SpecialActionStandName)
     -- 与 Stop 的区别：只结束 UI 动画处理和打断监听，不调用 SceneAnimStop。
     if self:IsPlayingElementHaveUiAnim() then
         local signBoardId = self.PlayerData.PlayingElement.SignBoardConfig.Id
@@ -424,6 +441,13 @@ function XSignBoardPlayer:IsPlaying()
     return self.Status == PlayerState.PLAYING
 end
 
+---看门狗指纹：状态已回到 IDLE（Stop 已走完）但播放元素仍残留 = 收尾链被异常打断。
+---加状态判定是为了排除 PAUSE/STOP（暂停/冻结期间元素本来就保留），避免兜底恢复误伤正常流程。
+---@return boolean
+function XSignBoardPlayer:IsStuckOnStaleElement()
+    return self.Status == PlayerState.IDLE and self.PlayerData.PlayingElement ~= nil
+end
+
 --设置自动播放
 function XSignBoardPlayer:SetAutoPlay(bAutoPlay)
     self.AutoPlay = bAutoPlay
@@ -504,16 +528,21 @@ function XSignBoardPlayer:ResumeActionAnim()
 end
 
 -- 结束播放
-function XSignBoardPlayer:StopActionAnim()
-    -- Ui动画处理
-    if self:IsPlayingElementHaveUiAnim() then
-        local signBoardid = self.PlayerData.PlayingElement ~= nil and self.PlayerData.PlayingElement.SignBoardConfig.Id
-        XEventManager.DispatchEvent(XEventId.EVENT_ROLE_ACTION_UIANIM_END, signBoardid)
+---@param element table|nil 本次结束的播放元素；不传则取当前 PlayingElement
+---  显式传参的原因：Stop 里会把 PlayingElement 先摘掉再跑模型侧收尾，读字段会拿不到。
+function XSignBoardPlayer:StopActionAnim(element)
+    element = element or self.PlayerData.PlayingElement
+    if element ~= nil then
+        local signBoardId = element.SignBoardConfig.Id
+        -- Ui动画处理
+        if XMVCA.XFavorability:CheckIsShowHideUi(signBoardId) then
+            XEventManager.DispatchEvent(XEventId.EVENT_ROLE_ACTION_UIANIM_END, signBoardId)
+        end
+        if XMVCA.XFavorability:CheckIsHaveSceneAnim(signBoardId) then
+            XMVCA.XFavorability:SceneAnimStop()
+        end
     end
-    if self:IsPlayingElementHaveSceneAnim() then
-        XMVCA.XFavorability:SceneAnimStop()
-    end
-    -- 取消打断监听
+    -- 取消打断监听（无元素时也要收，避免监听残留）
     XMVCA.XFavorability:StopBreakTimer()
 end
 

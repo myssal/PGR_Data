@@ -2339,6 +2339,15 @@
         "IsHideFunc": true
     },
     {
+        "SkipId": 40213,
+        "Origin": 2,
+        "UiName": "UiAutoWindow",
+        "ParamId": 214,
+        "Explain": "v4.9跨7.0卡俄斯H5直播宣图",
+        "ConditionId": 1050153,
+        "IsHideFunc": true
+    },
+    {
         "SkipId": 40756,
         "Origin": 7,
         "UiName": "OnOpenRepeatChallengeActivity",
@@ -12751,6 +12760,7 @@
         "Origin": 6,
         "UiName": "UiPartnerTeachingBanner",
         "Explain": "To CUB tutorial",
+        "ConditionId": 1050153,
         "FunctionalId": 1801,
         "IsHideFunc": true
     },
@@ -13425,6 +13435,18 @@
         "FunctionalId": 401,
         "CustomParams": [
             7068
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 7221,
+        "Origin": 7,
+        "UiName": "SkipToNewDrawGroup",
+        "Explain": "Go to Research",
+        "FunctionalId": 401,
+        "CustomParams": [
+            1,
+            1
         ],
         "IsHideFunc": true
     },
@@ -14243,6 +14265,9 @@
         "UiName": "SkipToNewDrawMain",
         "Explain": "Main Story Chapter 7",
         "FunctionalId": 401,
+        "CustomParams": [
+            101
+        ],
         "IsHideFunc": true
     },
     {
@@ -22615,6 +22640,7 @@
         "SkipId": 20421,
         "Origin": 7,
         "UiName": "SkipToAnniversaryPreHeating",
+        "ConditionId": 1050153,
         "FunctionalId": 10522,
         "IsHideFunc": true
     },
@@ -22680,8 +22706,8 @@
         "UiName": "SkipToNewDrawGroup",
         "Explain": "【v7.0卡俄斯】前往主题卡池",
         "FunctionalId": 401,
-        "StartTime": "2026/11/5 5:00",
-        "CloseTime": "2026/12/16 23:00",
+        "StartTime": "2026/12/17 5:00",
+        "CloseTime": "2027/1/27 5:00",
         "CustomParams": [
             11
         ],
@@ -22693,8 +22719,8 @@
         "UiName": "UiPurchase",
         "Explain": "【v7.0卡俄斯】前往涂装补给包",
         "FunctionalId": 3,
-        "StartTime": "2026/11/5 5:00",
-        "CloseTime": "2026/12/16 23:00",
+        "StartTime": "2026/12/17 5:00",
+        "CloseTime": "2027/1/27 5:00",
         "CustomParams": [
             2,
             0,
@@ -32366,7 +32392,8 @@
     },
     {
         "SkipId": 189074,
-        "Origin": 9,
+        "Origin": 10,
+        "UiName": "XReCallActivity",
         "ParamId": 19,
         "Explain": "Reserved String",
         "ConditionId": 601000,
@@ -33705,6 +33732,13 @@
             70402
         ],
         "IsHideFunc": true
+    },
+    {
+        "SkipId": 90091,
+        "Origin": 9,
+        "ParamId": 22,
+        "Explain": "卡俄斯H5",
+        "TimeId": 52937
     },
     {
         "SkipId": 1000001,
@@ -36107,16 +36141,10 @@
     },
     {
         "SkipId": 1300720,
-        "Origin": 6,
-        "UiName": "UiActivityBriefBase",
-        "Explain": "EN7.0活动主题面板deeplink",
-        "FunctionalId": 10303,
+        "Origin": 10,
+        "UiName": "XActivityCenter",
+        "Explain": "EN7.0活动面板deeplink",
         "TimeId": 2160725,
-        "CustomParams": [
-            0,
-            0,
-            0
-        ],
         "IsHideFunc": true
     },
     {
@@ -36128,6 +36156,19 @@
         "TimeId": 2160726,
         "CustomParams": [
             1536
+        ],
+        "IsHideFunc": true
+    },
+    {
+        "SkipId": 1300722,
+        "Origin": 7,
+        "UiName": "OnOpenGacha",
+        "Explain": "EN7.0冰毛涂装卡池deeplink",
+        "FunctionalId": 403,
+        "TimeId": 2160727,
+        "CustomParams": [
+            54,
+            0
         ],
         "IsHideFunc": true
     },
@@ -36434,6 +36475,7 @@
         "UiName": "OpenUiPaintingExperiencePass",
         "Explain": "涂装试玩-7.0卡俄斯",
         "ConditionId": 1050153,
+        "FunctionalId": 10305,
         "CustomParams": [
             142
         ]
@@ -36444,6 +36486,7 @@
         "UiName": "OpenUiPaintingExperiencePass",
         "Explain": "涂装试玩-7.0海伦汀",
         "ConditionId": 1050153,
+        "FunctionalId": 10305,
         "CustomParams": [
             143
         ]
@@ -36454,6 +36497,7 @@
         "UiName": "OpenUiPaintingExperiencePass",
         "Explain": "涂装试玩-7.0阿尔法",
         "ConditionId": 1050153,
+        "FunctionalId": 10305,
         "CustomParams": [
             122
         ]

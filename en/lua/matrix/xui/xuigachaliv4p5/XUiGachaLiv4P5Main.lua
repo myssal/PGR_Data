@@ -829,6 +829,10 @@ function XUiGachaLiv4P5Main:OnBtnStoryLineClick()
     if XLuaUiManager.IsUiLoad("UiGachaLifu405StageLine") then
         self:Close()
     else
+        local functionId = XFestivalActivityConfig.GetFestivalById(self._GachaCfg.FestivalActivityId).FunctionOpenId
+        if not XMVCA.XSubPackage:CheckSubpackage(functionId) then
+            return
+        end
         self._CanPlayStoryAnim = true
         XLuaUiManager.Open("UiGachaLifu405StageLine", self._GachaId)
     end

@@ -60,7 +60,9 @@ function XUiPurchaseHKExchangeListItem:OnRefresh(itemData)
                 self.PanelFirstLabel.gameObject:SetActive(true)
                 self.PanelNormalLabel.gameObject:SetActive(true)
                 self:SetBuyTipActive(true)
-                self.TxtFirst.text = TextManager.GetText("PurchasePayFirstGetText")
+                -- 额外获得为直接获得的1倍显示首充双倍,2倍显示首充三倍
+                local firstTextKey = firstCount == dirCount and "PurchasePayFirstGetText" or "PurchasePayFirstGetTripleText"
+                self.TxtFirst.text = TextManager.GetText(firstTextKey)
                 if firstRewardGoods.TemplateId then
                     self.TxtNormal.text = XUiHelper.ReplaceTextNewLine(TextManager.GetText("PurchaseFirstPayTips",firstCount,XDataCenter.ItemManager.GetItemName(firstRewardGoods.TemplateId)))
                     if self.TxtNormalSelect then

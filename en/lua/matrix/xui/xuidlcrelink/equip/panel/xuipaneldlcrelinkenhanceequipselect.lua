@@ -316,4 +316,9 @@ function XUiPanelDlcRelinkEnhanceEquipSelect:OnBtnFilterClick()
 end
 --endregion
 
+-- 引导使用
+function XUiPanelDlcRelinkEnhanceEquipSelect:GuideGetDynamicTableIndex(id)
+    return tonumber(id)
+end
+
 return XUiPanelDlcRelinkEnhanceEquipSelect

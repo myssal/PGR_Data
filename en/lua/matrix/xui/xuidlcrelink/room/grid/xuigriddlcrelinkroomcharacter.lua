@@ -310,9 +310,9 @@ function XUiGridDlcRelinkRoomCharacter:RefreshCharacterModel()
 
     if characterId > 0 then
         self.RoleModel:ShowRoleModel()
-        local template = XMVCA.XCharacter:GetCharacterTemplate(characterId)
-        local fashionId = template and template.DefaultNpcFashtionId
-        self.RoleModel:UpdateCharacterModel(characterId, self.RoleModelUi, self.Parent.Name, nil, nil, fashionId, nil, nil, true)
+        local fashionId = XMVCA.XDlcRelink:GetCharacterFashionId(characterId)
+        local weaponId = XMVCA.XDlcRelink:GetCharacterWeaponId(characterId)
+        self.RoleModel:UpdateRobotModel(nil, characterId, nil, fashionId, weaponId, nil, nil, self.RoleModelUi, self.Parent.Name)
     else
         self.RoleModel:HideRoleModel()
     end

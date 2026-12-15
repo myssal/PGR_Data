@@ -170,7 +170,7 @@ end
 
 --- 更新段位数据
 function XDlcRelinkAgency:NotifyDlcRelinkFinalRankingData(data)
-    self._Model:SetFinalRankingData(data.FinalRankingId, data.FinalRankingScore)
+    self._Model:SetFinalRankingData(data.FinalRankingId, data.FinalRankingScore, data.FinalRankingProtectNum)
     XEventManager.DispatchEvent(XEventId.EVENT_DLC_RELINK_FINAL_RANKING_DATA_CHANGE)
 end
 
@@ -307,6 +307,10 @@ end
 
 --- 自定义进入条件检测
 function XDlcRelinkAgency:DlcCheckCustomEnterCondition(roomId, nodeId, worldId, levelId, createTime)
+    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.DlcRelink) then
+        return false
+    end
+
     -- 教学关未通关：不允许跳进别人的房间，拉回自己的房间界面并提示
     if self:IsTeachingLevelPass() then
         return true
@@ -333,15 +337,15 @@ end
 ---@return string
 function XDlcRelinkAgency:GetFightCharHeadIcon(worldNpcData)
     local character = worldNpcData and worldNpcData.Character
-    if not character then
+    if not character or not XTool.IsNumberValid(character.Id) then
         return ""
     end
 
-    local template = XMVCA.XCharacter:GetCharacterTemplate(character.Id)
-    if not template then
+    local fashionId = self:GetCharacterFashionId(character.Id)
+    if not XTool.IsNumberValid(fashionId) then
         return ""
     end
-    return XDataCenter.FashionManager.GetFashionSmallHeadIcon(template.DefaultNpcFashtionId)
+    return XDataCenter.FashionManager.GetFashionSmallHeadIcon(fashionId)
 end
 
 --- 退出战斗/断线/被踢出房间/战斗Loading关闭时清理单局运行时数据
@@ -489,6 +493,25 @@ function XDlcRelinkAgency:HasActivityCenterShop()
     return #shopIds > 0
 end
 
+--- 获取角色涂装，未配置时使用角色模板的默认涂装。
+---@return number fashionId
+function XDlcRelinkAgency:GetCharacterFashionId(characterId)
+    local config = self._Model:GetDefaultCharacterConfig(characterId)
+    if config and XTool.IsNumberValid(config.FashionId) then
+        return config.FashionId
+    end
+    local template = XMVCA.XCharacter:GetCharacterTemplate(characterId)
+    return template and template.DefaultNpcFashtionId
+end
+
+--- 未指定武器时返回 nil，让模型面板使用角色默认武器
+---@return number
+function XDlcRelinkAgency:GetCharacterWeaponId(characterId)
+    local config = self._Model:GetDefaultCharacterConfig(characterId)
+    local weaponId = config and config.WeaponId
+    return XTool.IsNumberValid(weaponId) and weaponId or nil
+end
+
 --endregion
 
 --region 房间逻辑
@@ -548,6 +571,14 @@ function XDlcRelinkAgency:CreateRoomAfterTeachingFight()
         return false
     end
     return true
+end
+
+--- 检查是否可以打开其他功能（房间界面未打开或房间界面允许打开其他功能）
+---@return boolean
+function XDlcRelinkAgency:CheckCanOpenOtherFunction()
+    ---@type XUiDlcRelinkRoom
+    local roomUi = XLuaUiManager.GetTopLuaUi("UiDlcRelinkRoom")
+    return not roomUi or roomUi:CheckCanOpenOtherFunction()
 end
 
 --endregion
@@ -828,7 +859,7 @@ end
 
 --- 加入招募请求
 ---@param recruitmentData XDlcRoomRecruitInfo
-function XDlcRelinkAgency:RequestJoinRecruitment(recruitmentData)
+function XDlcRelinkAgency:RequestJoinRecruitment(recruitmentData, callback)
     if not self:CheckJoinRecruitmentCondition(recruitmentData) then
         return
     end
@@ -838,6 +869,9 @@ function XDlcRelinkAgency:RequestJoinRecruitment(recruitmentData)
     local context = { RoomId = roomId, NodeId = nodeId }
     self._RecruitmentJoinContext = context
     XMVCA.XDlcRoom:ReqEnterTargetWorld(roomId, nodeId, false, worldId, levelId, false, recruitmentData.Version, function(roomData)
+        if callback then
+            callback()
+        end
         local preferredLevelId = roomData.PreferredLevelIds and roomData.PreferredLevelIds[1] or 0
         if roomData.Id ~= roomId or roomData.NodeId ~= nodeId or (roomData.WorldId == worldId and preferredLevelId == levelId) then
             self:ClearRecruitmentJoinContext()

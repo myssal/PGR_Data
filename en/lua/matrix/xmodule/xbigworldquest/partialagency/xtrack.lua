@@ -16,6 +16,7 @@ end
 ---@param traceQuestIds table<number, number> 追踪数据(category, questId)
 ---@param traceQuestData table 追踪数据
 function XBigWorldQuestAgency:InitTrackDataByServer(traceQuestIds, traceQuestData)
+    self._SyncTrackQuestId = 0
     -- 新版追踪的数据
     if traceQuestData and traceQuestData.IsEnabled then
         self._Model:InitTrackInfo(traceQuestData.CurrentTraceQuestId, traceQuestData.LastTraceQuestId)
@@ -26,7 +27,7 @@ function XBigWorldQuestAgency:InitTrackDataByServer(traceQuestIds, traceQuestDat
     end
 end
 
-function XBigWorldQuestAgency:TrackQuest(bTreeClassification, hostId, onTracked)
+function XBigWorldQuestAgency:TrackQuest(bTreeClassification, hostId, onTracked, onTrackFailed)
     if not hostId or hostId <= 0 then
         return
     end
@@ -53,16 +54,26 @@ function XBigWorldQuestAgency:TrackQuest(bTreeClassification, hostId, onTracked)
             --追踪玩法/副本任务期间，不允许切换普通/邀约任务的追踪
             if curId and curId > 0 and self:IsTempTrack(curBTreeClassification, curId) then
                 XLog.Error("追踪玩法/副本任务期间，不允许切换普通/邀约任务的追踪")
+                if onTrackFailed then
+                    onTrackFailed()
+                end
                 return
             end
             self._SyncTracking = true
+            self._SyncTrackQuestId = hostId
             local req = {
                 ChangeTraceQuestId = hostId
             }
             XNetwork.Call("DlcQuestTraceIdChangeRequest", req, function(res)
                 self._SyncTracking = false
+                if self._SyncTrackQuestId == hostId then
+                    self._SyncTrackQuestId = 0
+                end
                 if res.Code ~= XCode.Success then
                     XUiManager.TipCode(res.Code)
+                    if onTrackFailed then
+                        onTrackFailed()
+                    end
                     return
                 end
                 --请求期间栈顶可能变化，以回调时的栈顶为准；请求失败时保持原追踪不变
@@ -71,6 +82,9 @@ function XBigWorldQuestAgency:TrackQuest(bTreeClassification, hostId, onTracked)
                 if topId and topId > 0 and topId ~= hostId then
                     --请求期间进入了玩法/副本任务，保持上层的追踪，不压到其上方
                     if self:IsTempTrack(topBTreeClassification, topId) then
+                        if onTrackFailed then
+                            onTrackFailed()
+                        end
                         return
                     end
                     --先通知战斗取消追踪当前的任务
@@ -106,6 +120,9 @@ function XBigWorldQuestAgency:UnTrackQuest(bTreeClassification, hostId, onTracke
         revertBTreeClassification = self._Model:GetTrackBTreeClassification()
     else
         self._SyncTracking = true
+        if self._SyncTrackQuestId == hostId then
+            self._SyncTrackQuestId = 0
+        end
         local req = {
             ChangeTraceQuestId = 0
         }
@@ -214,6 +231,14 @@ end
 
 function XBigWorldQuestAgency:IsTrackQuest(questId)
     return self._Model:IsTrackQuest(questId)
+end
+
+--- 该任务是否正处于异步追踪请求(DlcQuestTraceIdChangeRequest)等待回包中
+function XBigWorldQuestAgency:IsPendingTrackQuest(questId)
+    if not questId or questId <= 0 then
+        return false
+    end
+    return self._SyncTrackQuestId == questId
 end
 
 function XBigWorldQuestAgency:NotifyFightTrackQuest(bTreeClassification, hostId, enable, onTracked)

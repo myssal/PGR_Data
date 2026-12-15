@@ -27,7 +27,7 @@ function XUiPanelRecommendDynamicFace:OnClickPackage(package)
             self.RootUi.TrackHelper:StartDetailTimer(comboSubData.Name, self:_GetGiftOrder(package))
         end
         --弹出捆绑包界面
-        XLuaUiManager.Open("UiPurchaseBuyTips", comboSubData, function(_, _, payCount)
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(comboSubData, function(_, _, payCount)
             self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
         end, self.BuyFinished)
     else
@@ -56,7 +56,7 @@ function XUiPanelRecommendDynamicFace:SetData(data, skipFunc, buyFinished)
         if comboData and self.RootUi.TrackHelper then
             self.RootUi.TrackHelper:StartDetailTimer(comboData.Name, self:_GetGiftOrder(firstPackage))
         end
-        XLuaUiManager.Open("UiPurchaseBuyTips", comboData, function(_, _, payCount)
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(comboData, function(_, _, payCount)
             self.SkipFunc(XPurchaseConfigs.TabsConfig.Pay, nil, payCount)
         end, self.BuyFinished)
     end)

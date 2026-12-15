@@ -1,6 +1,56 @@
+--v9
 ---@class XRelinkLevelAudioPlayer Relink关卡交互语音播放器
+---@field _wrestleEffortStage number 发力阶段：0未开始，1已播发力1，2发力2阶段，3发力3阶段
+---@field _wrestleEffortDuration number 本场角力发力累计时长，Clash和Punish均持续计时
+---@field _wrestleEffortCdTimer number 下一次发力语音的剩余冷却时间
+---@field _wrestleEffortActive boolean 当前是否处于Clash或Punish发力计时阶段
 local XRelinkLevelAudioPlayer = XClass(nil, "XRelinkLevelAudioPlayer")
 local EFightCVAction = require("Enum/XFightCVAction")
+local XRelinkChainAudioPlayer = require("Tools/Audio/XRelinkChainAudioPlayer")
+
+--[角力语音] Boss身份与CvKind按模板Name解析，避免多难度NPC模板ID变化导致漏判/漏配。
+--Name为内部配置名（非本地化显示名）；新难度沿用同一Boss名即可，无需维护ID列表。
+local BOSS_CV_KIND_BY_NAME = {
+    ["千子"] = 8056,
+    ["巴拉德·铁殇"] = 8112,
+}
+local WRESTLE_EFFORT2_INTERVAL = 2
+local WRESTLE_EFFORT3_INTERVAL = 3
+local WRESTLE_EFFORT3_START_TIME = 4.5
+local CHAIN_FINAL_ACTION_ID = 1200001
+
+local function NormalizeBossName(name)
+    if type(name) ~= "string" then
+        return ""
+    end
+    --兼容配置中“千子”与千子两种写法；精确匹配，左右触手不会误判。
+    name = name:gsub("“", ""):gsub("”", ""):gsub("%s+", "")
+    return name
+end
+
+---按Boss名称取FightCV的NpcCvKind；未知Boss返回0，沿用NPC自身CvKind（查不到配置时静默不播）。
+function XRelinkLevelAudioPlayer:GetBossCvKind(bossUUID)
+    if not bossUUID or bossUUID == 0 then
+        return 0
+    end
+    local template = self._proxy:GetNpcTemplate(bossUUID)
+    if not template then
+        return 0
+    end
+    return BOSS_CV_KIND_BY_NAME[NormalizeBossName(template.Name)] or 0
+end
+
+function XRelinkLevelAudioPlayer:IsChikoBoss(bossUUID)
+    return self:GetBossCvKind(bossUUID) == 8056
+end
+
+function XRelinkLevelAudioPlayer:IsChikoWrestleSpeaker(npcUUID)
+    if not self:IsChikoBoss(self._wrestleBossUUID) then
+        return false
+    end
+    local template = self._proxy:GetNpcTemplate(npcUUID)
+    return template and template.Id == 1054
+end
 
 --region 生命周期
 ---构造器
@@ -21,17 +71,23 @@ function XRelinkLevelAudioPlayer:Init(cvKind)
     end
 
     self._cvEventMagics = {
-        CastTeamworkSkill = 1000500,
-        MultiQTESupport = 1000501,
-        MultiQTEUltimate = 1000502,
-        TwoChainSuccess = 1000503,
-        FullChainSuccess = 1000504,
-        MultiQTEWarning = 1000505,
-        MultiQTESuccess = 1000506,
         CounterWarning = 1000507,
         HighDmgSkillWarning = 1000508,
         PraiseCounterSuccess = 1000509,
-        PlayerLowLife = 1000511
+        PlayerLowLife = 1000511,
+        --[TC/FC分句] 仅1000552保留为FC/TC共用首左T0，其余旧分句buff在此屏蔽，防止旧Logic播放器双响
+        TCCastLine1 = 1000552,
+        TCCastLine2 = 1000553,
+        FCCastLine1 = 1000554,
+        FCCastLine2 = 1000555,
+        FCCastLine3 = 1000556,
+        --[破韧追击/角力成功QTE] 通用CVEvent标记buff
+        BreakPursuit = 1000557,
+        WrestleSuccessUltimate = 1000558,
+        --[角力2.0语音] 入场/非T弹刀成功（僵持发力由3064与Clash/Punish计时驱动，Loop为混合树无帧事件）
+        WrestleEnter = 1000559,
+        NonTParrySuccess = 1000561,
+        --[已废弃-待review] 联弹/旧版TC·FC齐播驱动buff：1000501/1000502/1000503/1000504/1000505/1000506（表侧配置保留不删）
     }
 
     ---@class CVActionCoolDown
@@ -61,10 +117,19 @@ function XRelinkLevelAudioPlayer:Init(cvKind)
 
     self._bufferedChainLevel = 2
 
+    --[角力2.0语音] 当前角力上下文与僵持发力计时控制
+    self._wrestleId = 0
+    self._wrestleBossUUID = 0
+    self._wrestleTRoleUUID = 0
+    self._wrestleEffortStage = 0
+    self._wrestleEffortDuration = 0
+    self._wrestleEffortCdTimer = 0
+    self._wrestleEffortActive = false
+    self._wrestleBossNearLossPlayed = false --boss将要失败嘲笑只播一次
+
     self._canPraiseFullChainSuccess = false
     self._praiseFullChainSuccessTimer = 0
 
-    self._praiseFullChainSuccessSelicaDelay = 1.7
     self._hasSelicaPraiseFullChainSuccess = false
     self._praiseFullChainSuccessMemberADelay = 2.75
     self._hasMemberAPraiseFullChainSuccess = false
@@ -73,10 +138,7 @@ function XRelinkLevelAudioPlayer:Init(cvKind)
     self._hasMemberBPraiseFullChainSuccess = false
     self._praiseFullChainSuccessMemberB = nil
 
-    self._hasFullChainShowCv = true
-    self._fullChainShowCvTimer = 0
-    self._fullChainShowCvDelay = 2
-    self._chainNpcListBuffer = {}
+    --[已废弃-待review] 旧版TC/FC齐播字段：_hasFullChainShowCv/_fullChainShowCvTimer/_fullChainShowCvDelay=2/_chainNpcListBuffer（分句改由buff 1000512-1000516驱动）
 
     -- 注册事件
     self._proxy:RegisterEvent(EWorldEvent.NpcBrokenAfter)
@@ -86,16 +148,15 @@ function XRelinkLevelAudioPlayer:Init(cvKind)
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
     self._proxy:RegisterEvent(EWorldEvent.CastFullChainFinalSkill)
     self._proxy:RegisterEvent(EWorldEvent.FullChainShowStart)
+    self._proxy:RegisterEvent(EWorldEvent.NpcSkillActionKeyframeSendEvent) -- TC/FC共用碎镜终结动作的结束帧
+    self._proxy:RegisterEvent(EWorldEvent.Wrestle2Start)
+    self._proxy:RegisterEvent(EWorldEvent.Wrestle2StageChanged)
+    self._proxy:RegisterEvent(EWorldEvent.Wrestle2Result)
 end
 
 ---更新
 function XRelinkLevelAudioPlayer:Update(dt)
     if self._canPraiseFullChainSuccess then
-        if not self._hasSelicaPraiseFullChainSuccess and self._praiseFullChainSuccessTimer >= self._praiseFullChainSuccessSelicaDelay then
-            self:PlayLevelCV(self._cvKind, EFightCVAction.PraiseFullChainSuccess, EAudioLuaFuncSyncType.All)
-            self._hasSelicaPraiseFullChainSuccess = true
-        end
-
         if self._praiseFullChainSuccessMemberA ~= nil and
                 not self._hasMemberAPraiseFullChainSuccess and
                 self._praiseFullChainSuccessTimer >= self._praiseFullChainSuccessMemberADelay then
@@ -116,21 +177,9 @@ function XRelinkLevelAudioPlayer:Update(dt)
         end
     end
 
-    if not self._hasFullChainShowCv then
-        if self._fullChainShowCvTimer <= 0 then
-            for index, player in ipairs(self._chainNpcListBuffer) do
-                if self._bufferedChainLevel == 2 then
-                    self:PlayNpcCV(player, 0, EFightCVAction.TwoChainSuccess, EAudioLuaFuncSyncType.All)
-                elseif self._bufferedChainLevel == 3 then
-                    self:PlayNpcCV(player, 0, EFightCVAction.FullChainSuccess, EAudioLuaFuncSyncType.All)
-                end
-            end
-            self._hasFullChainShowCv = true
-        end
+    --[已废弃-待review] 旧版TC/FC 2s齐播逻辑已移除（FullChainShowStart驱动，分句改由buff 1000512-1000516驱动）
 
-        self._fullChainShowCvTimer = self._fullChainShowCvTimer - dt
-    end
-
+    self:UpdateWrestleEffort(dt)
     self:CoolDownUpdate(dt)
 end
 
@@ -165,6 +214,21 @@ function XRelinkLevelAudioPlayer:HandleEvent(eventType, eventArgs)
     end
     if eventType == EWorldEvent.FullChainShowStart then
         self:OnFullChainShowStart(eventArgs.GamePlayActive, eventArgs.ChainNpcList, eventArgs.ChainLevel)
+    end
+    if eventType == EWorldEvent.NpcSkillActionKeyframeSendEvent
+        and eventArgs.SkillActionId == CHAIN_FINAL_ACTION_ID
+        and eventArgs.EventName == "FullChainMirrorEnd" then
+        -- TC与FC都在碎镜收尾帧直接播放赛利卡播报。
+        self:PlayLevelCV(self._cvKind, EFightCVAction.PraiseFullChainSuccess, EAudioLuaFuncSyncType.All)
+    end
+    if eventType == EWorldEvent.Wrestle2Start then
+        self:OnWrestle2Start(eventArgs.BossUUID, eventArgs.TRoleUUID, eventArgs.WrestleId, eventArgs.IsResume)
+    end
+    if eventType == EWorldEvent.Wrestle2StageChanged then
+        self:OnWrestle2StageChanged(eventArgs.Stage, eventArgs.IsResume, eventArgs.TRoleUUID, eventArgs.BossUUID)
+    end
+    if eventType == EWorldEvent.Wrestle2Result then
+        self:OnWrestle2Result(eventArgs.BossUUID, eventArgs.TRoleUUID, eventArgs.WrestleId, eventArgs.Result)
     end
 end
 
@@ -215,6 +279,9 @@ end
 ---@param buffKinds table
 ---@param buffUUId number
 function XRelinkLevelAudioPlayer:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
+    if buffId == self._cvEventMagics.BreakPursuit or buffId == self._cvEventMagics.WrestleSuccessUltimate then
+        XLog.Warning("[QTECVDebug] 收到CV标记 buffId=", buffId, " npcUUID=", npcUUID, " casterNPCUUID=", casterNpcUUID)
+    end
     -- 弹刀技警告
     if buffId == self._cvEventMagics.CounterWarning then
         self:PlayNpcCV(npcUUID, 0, EFightCVAction.CounterWarning, EAudioLuaFuncSyncType.All)
@@ -233,25 +300,7 @@ function XRelinkLevelAudioPlayer:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffI
         self:PlayLevelCV(self._cvKind, EFightCVAction.HighDmgSkillWarning, EAudioLuaFuncSyncType.All)
     end
 
-    -- 角力联弹警告
-    if buffId == self._cvEventMagics.MultiQTEWarning then
-        self:PlayLevelCV(self._cvKind, EFightCVAction.MultiQTEWarning, EAudioLuaFuncSyncType.All)
-    end
-
-    -- 角力联弹成功夸夸
-    if buffId == self._cvEventMagics.MultiQTESuccess then
-        self:PlayLevelCV(self._cvKind, EFightCVAction.NotifyMultiQTESuccess, EAudioLuaFuncSyncType.All)
-    end
-
-    -- 角力联弹支援
-    if buffId == self._cvEventMagics.MultiQTESupport then
-        self:PlayNpcCV(npcUUID, 0, EFightCVAction.MultiQTESupport, EAudioLuaFuncSyncType.All)
-    end
-
-    -- 角力联弹终结
-    if buffId == self._cvEventMagics.MultiQTEUltimate then
-        self:PlayNpcCV(npcUUID, 0, EFightCVAction.MultiQTEUltimate, EAudioLuaFuncSyncType.All)
-    end
+    --[已废弃-待review] 角力联弹CV四分支已移除（buff 1000501/1000502/1000505/1000506，表侧配置保留不删）
 
     -- 残血提醒
     if buffId == self._cvEventMagics.PlayerLowLife then
@@ -261,22 +310,36 @@ function XRelinkLevelAudioPlayer:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffI
         end
     end
 
-    --[[
-    -- TwoChain
-    if buffId == self._cvEventMagics.TwoChainSuccess and self._bufferedChainLevel == 2 then
-        self:PlayNpcCV(npcUUID, 0, EFightCVAction.TwoChainSuccess, EAudioLuaFuncSyncType.All)
+    --[TC/FC分句] 连锁演出分句语音：演出动作帧事件按时间点挂定制buff；TC与FC共用左/右位次特写动作，按连锁段数过滤
+    if buffId == self._cvEventMagics.TCCastLine1 and self._bufferedChainLevel == 2 then
+        self:PlayNpcCV(npcUUID, 0, EFightCVAction.TCCastLine1, EAudioLuaFuncSyncType.All)
+    end
+    if buffId == self._cvEventMagics.TCCastLine2 and self._bufferedChainLevel == 2 then
+        self:PlayNpcCV(npcUUID, 0, EFightCVAction.TCCastLine2, EAudioLuaFuncSyncType.All)
+    end
+    if buffId == self._cvEventMagics.FCCastLine1 and self._bufferedChainLevel == 3 then
+        self:PlayNpcCV(npcUUID, 0, EFightCVAction.FCCastLine1, EAudioLuaFuncSyncType.All)
+    end
+    if buffId == self._cvEventMagics.FCCastLine2 and self._bufferedChainLevel == 3 then
+        self:PlayNpcCV(npcUUID, 0, EFightCVAction.FCCastLine2, EAudioLuaFuncSyncType.All)
+    end
+    if buffId == self._cvEventMagics.FCCastLine3 and self._bufferedChainLevel == 3 then
+        self:PlayNpcCV(npcUUID, 0, EFightCVAction.FCCastLine3, EAudioLuaFuncSyncType.All)
     end
 
-    -- FullChain
-    if buffId == self._cvEventMagics.FullChainSuccess and self._bufferedChainLevel == 3 then
-        self:PlayNpcCV(npcUUID, 0, EFightCVAction.FullChainSuccess, EAudioLuaFuncSyncType.All)
-    end
-    ]]
+    XRelinkChainAudioPlayer.PlayTeamSkillCvOnBuff(self, npcUUID, buffId)
 
-    -- 团队极限技
-    if buffId == self._cvEventMagics.CastTeamworkSkill then
-        self:PlayNpcCV(npcUUID, 0, EFightCVAction.CastTeamworkSkill, EAudioLuaFuncSyncType.All)
+    --[角力2.0] 坦克位成功触发角力：T位Enter动作0帧挂载
+    if buffId == self._cvEventMagics.WrestleEnter then
+        self:PlayNpcCV(npcUUID, 0, EFightCVAction.WrestleEnter, EAudioLuaFuncSyncType.All)
     end
+
+    --[角力2.0] 非T位弹刀成功：随机二选一（单条角色37/38配同CvId，随机无感）
+    if buffId == self._cvEventMagics.NonTParrySuccess then
+        local cvAction = self._proxy:Random(1, 2) == 1 and EFightCVAction.NonTParrySuccessA or EFightCVAction.NonTParrySuccessB
+        self:PlayNpcCV(npcUUID, 0, cvAction, EAudioLuaFuncSyncType.All)
+    end
+
 end
 
 ---FullChainSkill释放！
@@ -290,7 +353,7 @@ function XRelinkLevelAudioPlayer:OnCastFullChainFinalSkill(gameplayActive, isInC
     self._bufferedChainLevel = chainLevel
 
     self._canPraiseFullChainSuccess = true
-    self._hasSelicaPraiseFullChainSuccess = false
+    self._hasSelicaPraiseFullChainSuccess = true -- 赛利卡由碎镜结束帧另行调度，此处仅保留队员夸夸完成判定。
 
     self._hasMemberAPraiseFullChainSuccess = false
     self._praiseFullChainSuccessMemberA = self:GetArrRandomEle(self:GetValidPlayersInList(chainNpcList, true, { }))
@@ -320,11 +383,103 @@ end
 ---@param chainNpcList number 正在锁链的Npc
 ---@param chainLevel number 当前连锁段数
 function XRelinkLevelAudioPlayer:OnFullChainShowStart(gameplayActive, chainNpcList, chainLevel)
-    self._fullChainShowCvTimer = self._fullChainShowCvDelay
+    --[TC/FC分句] 仅缓存连锁段数供分句buff过滤
     self._bufferedChainLevel = chainLevel
-    self._chainNpcListBuffer = chainNpcList
-    self._hasFullChainShowCv = false
 end
+
+--region 角力2.0语音
+---角力开始：缓存上下文 + boss挑衅（快照对齐不重播一次性语音）
+function XRelinkLevelAudioPlayer:OnWrestle2Start(bossUUID, tRoleUUID, wrestleId, isResume)
+    self._wrestleBossUUID = bossUUID
+    self._wrestleTRoleUUID = tRoleUUID
+    self._wrestleId = wrestleId
+    self._wrestleEffortStage = 0
+    self._wrestleEffortDuration = 0
+    self._wrestleEffortCdTimer = 0
+    self._wrestleEffortActive = false
+    self._wrestleBossNearLossPlayed = false
+    if isResume then
+        return
+    end
+    self:PlayNpcCV(bossUUID, self:GetBossCvKind(bossUUID), EFightCVAction.BossWrestleEnterTaunt, EAudioLuaFuncSyncType.All)
+end
+
+---进僵持：仅每场首次播放发力1；惩罚返回后接续原计时，不重复播放
+---@param stage number
+---@param isResume boolean
+---@param tRoleUUID number
+---@param bossUUID number
+function XRelinkLevelAudioPlayer:OnWrestle2StageChanged(stage, isResume, tRoleUUID, bossUUID)
+    self._wrestleEffortActive = stage == EWrestle2Stage.Clash or stage == EWrestle2Stage.Punish
+    if isResume then
+        return
+    end
+    if stage == EWrestle2Stage.Clash and self._wrestleEffortStage == 0 and tRoleUUID and tRoleUUID ~= 0 then
+        self:PlayNpcCV(tRoleUUID, 0, EFightCVAction.WrestleClashEffort1, EAudioLuaFuncSyncType.All)
+        self._wrestleEffortStage = 1
+        self._wrestleEffortCdTimer = WRESTLE_EFFORT2_INTERVAL
+    end
+
+    --[角力2.0] 进入惩罚阶段（配置 PunishThresholdList[0]=30）：boss嘲笑玩家，每场角力只播一次
+    if stage == EWrestle2Stage.Punish and not self._wrestleBossNearLossPlayed and bossUUID and bossUUID ~= 0 then
+        self:PlayNpcCV(bossUUID, self:GetBossCvKind(bossUUID), EFightCVAction.BossWrestleNearLoss, EAudioLuaFuncSyncType.All)
+        self._wrestleBossNearLossPlayed = true
+    end
+end
+
+---角力发力计时：Clash和Punish均持续计时，发力2每2秒一次，累计4.5秒后切换为发力3并改为每3秒一次
+---@param dt number
+function XRelinkLevelAudioPlayer:UpdateWrestleEffort(dt)
+    if not self._wrestleEffortActive or self._wrestleEffortStage == 0 then
+        return
+    end
+    self._wrestleEffortDuration = self._wrestleEffortDuration + dt
+    self._wrestleEffortCdTimer = self._wrestleEffortCdTimer - dt
+    if self._wrestleEffortCdTimer > 0 then
+        return
+    end
+
+    local cvAction = EFightCVAction.WrestleClashEffort2
+    local interval = WRESTLE_EFFORT2_INTERVAL
+    if self._wrestleEffortDuration >= WRESTLE_EFFORT3_START_TIME then
+        cvAction = EFightCVAction.WrestleClashEffort3
+        interval = WRESTLE_EFFORT3_INTERVAL
+        self._wrestleEffortStage = 3
+    else
+        self._wrestleEffortStage = 2
+    end
+    self:PlayNpcCV(self._wrestleTRoleUUID, 0, cvAction, EAudioLuaFuncSyncType.All)
+    self._wrestleEffortCdTimer = interval
+end
+
+---角力结果：T位失败受击气音 + boss成功认可 + 千子对比安卡彩蛋（延迟1.5s形成对话）
+function XRelinkLevelAudioPlayer:OnWrestle2Result(bossUUID, tRoleUUID, wrestleId, result)
+    --[角力2.0语音] 失败：T位本人受击气音（通用HurtVoiceA/B/C），Random同步随机三选一；Abort不播
+    if result == EWrestle2Result.Fail then
+        if tRoleUUID and tRoleUUID ~= 0 then
+            local roll = self._proxy:Random(1, 3)
+            local cvAction = roll == 1 and EFightCVAction.HurtVoiceA
+                or roll == 2 and EFightCVAction.HurtVoiceB
+                or EFightCVAction.HurtVoiceC
+            self:PlayNpcCV(tRoleUUID, 0, cvAction, EAudioLuaFuncSyncType.All)
+        end
+        return
+    end
+    if result ~= EWrestle2Result.Success then
+        return
+    end
+    self:PlayNpcCV(bossUUID, self:GetBossCvKind(bossUUID), EFightCVAction.BossWrestleSuccessPraise, EAudioLuaFuncSyncType.All)
+
+    if self:IsChikoBoss(bossUUID) then
+        local tTemplate = self._proxy:GetNpcTemplate(tRoleUUID)
+        if tTemplate and tTemplate.Id == 1054 then
+            self._proxy:AddTimerTask(1.5, function()
+                self:PlayNpcCV(bossUUID, 8056, EFightCVAction.BossWrestleChikoBiankaEgg, EAudioLuaFuncSyncType.All)
+            end)
+        end
+    end
+end
+--endregion
 --endregion
 
 --region音效播放
@@ -420,7 +575,8 @@ function XRelinkLevelAudioPlayer:GetValidPlayers(checkDeath, exceptedTargets)
 end
 
 function XRelinkLevelAudioPlayer:CheckPlayer(npcUUID, checkDeath)
-    local result = npcUUID ~= nil and npcUUID ~= 0
+    -- 仅处理当前关卡内仍存在的玩家NPC，避免跨关或销毁后调用IsNpcDead报错
+    local result = npcUUID ~= nil and npcUUID ~= 0 and self._proxy:CheckActorExist(npcUUID)
     if checkDeath and result then
         result = result and not self._proxy:IsNpcDead(npcUUID)
     end
@@ -439,6 +595,15 @@ function XRelinkLevelAudioPlayer:Contain(tableToCheck, target)
     end
 
     return false
+end
+
+---新版分句由关卡表现脚本播放，关闭本关的旧分句，避免同一句重复播放。
+function XRelinkLevelAudioPlayer:DisableLegacyChainCastCv()
+    self:SetCvActionValidation(EFightCVAction.TCCastLine1, false)
+    self:SetCvActionValidation(EFightCVAction.TCCastLine2, false)
+    self:SetCvActionValidation(EFightCVAction.FCCastLine1, false)
+    self:SetCvActionValidation(EFightCVAction.FCCastLine2, false)
+    self:SetCvActionValidation(EFightCVAction.FCCastLine3, false)
 end
 
 --- 设置CvAction可用性

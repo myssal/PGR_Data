@@ -1,5 +1,7 @@
+--v1
 ---@type XRelinkCharBase
 local Base = require("Character/FightCharBase/XRelinkCharBase")
+local Focus = ENpcOperationKey.Focus
 
 ---空花露西亚·誓焰角色脚本
 ---@class XCharR6LuciaSG : XRelinkCharBase
@@ -38,6 +40,7 @@ end
 ---@param dt number @ delta time
 function XCharR6LuciaSG:Update(dt)
     Base.Update(self, dt)
+    self:HardLockInput()
     self:Core_Control()
     if self._proxy:CheckNpcOnAir(self._uuid) then
         self._isAir = 1
@@ -45,6 +48,33 @@ function XCharR6LuciaSG:Update(dt)
         self._isAir = 0
     end
     self:SkillGroupSetUp(self._isAir)
+end
+
+---空花战斗手动锁定：无锁定时选取首个敌人，软锁切换为硬锁，再次按下取消硬锁。
+---@return nil
+function XCharR6LuciaSG:HardLockInput()
+    if not self:CanRunPlayerInput() or not self._proxy:IsKeyDown(Focus) then
+        return
+    end
+
+    local targetId = self._proxy:GetLockTarget()
+    if targetId == 0 then
+        local searchTarget = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy)
+        if searchTarget ~= 0 then
+            self._proxy:SetHardLock(self._uuid, searchTarget)
+        end
+        return
+    end
+
+    local lockTargetType = self._proxy:GetCurLockTargetType()
+    if lockTargetType == ELockTargetType.ForceLock then
+        return
+    elseif lockTargetType == ELockTargetType.HardLock then
+        self._proxy:CancelHardLockTarget(self._uuid)
+        self._proxy:CancelSoftLockTarget(self._uuid)
+    else
+        self._proxy:SetHardLock(self._uuid, targetId)
+    end
 end
 
 function XCharR6LuciaSG:Core_Control()

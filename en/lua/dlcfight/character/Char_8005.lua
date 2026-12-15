@@ -1,4 +1,4 @@
---v14
+--v20
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Common/XFightBase")
 require("Character/Common/XNpcFollowController")
@@ -188,10 +188,25 @@ local XFastBlackboard = require("Tools/Blackboard/XFastBlackboard")
 ---@field _wrestle2TargetReleased boolean
 ---@field _wrestle2TargetUUID false|number
 ---@field _wrestleCamSet false|string
+---@field _wrestleCamDelayToken number
 ---@field _wrestleCamTarget false|number
 ---@field _wrestleSafeRadius number
 ---@field _wrestleShakeLooping boolean
 ---@field _wrestleShakeTarget false|number
+---@field _wrestleShakeMagic false|number
+---@field _wrestleSoundController boolean 是否已初始化战斗控制端逻辑。
+---@field _wrestleSoundTerminated boolean
+---@field _wrestleSoundActive boolean 本轮是否仍允许播放角力档位音效。
+---@field _wrestleSoundInWindow boolean 是否处于Clash或Punish阶段。
+---@field _wrestleSoundTier false|number
+---@field _wrestleSoundPendingTier false|number
+---@field _wrestleSoundSwitchTask false|number
+---@field _wrestleSoundExitTask false|number
+---@field _wrestleSoundExitMagic false|number
+---@field _wrestleSoundRegisterTask false|number
+---@field _wrestleSoundSwitchHandler false|fun(taskId: number)
+---@field _wrestleSoundExitHandler false|fun(taskId: number)
+---@field _wrestleSoundRegisterHandler false|fun(taskId: number)
 ---@field odBreakingToNormal function
 ---@field odBreakStartToNormal function
 local XChar8005 = XDlcScriptManager.RegCharScript(8005, "XChar8005", Base)
@@ -274,6 +289,11 @@ local select = select
 local type = type
 local rawget = rawget
 local IsDebug = XMain.IsDebug
+local EnterLevel = EWorldEvent.EnterLevel
+local LeaveLevel = EWorldEvent.LeaveLevel
+local MasterControllerChanged = EWorldEvent.MasterControllerChanged
+local LevelDestroyNpc = EWorldEvent.LevelDestroyNpc
+local IsClient = XMain.IsClient
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local REMOVE_FURY_SLOW_MAGICS = { 8005326, 8005327 }
@@ -284,6 +304,7 @@ local DPS_PROTECTED_ACTIONS = { 8005298, 8005299 }
 local HEALTH_PROTECTED_ACTIONS = { 8005298, 8005299, 8005300 }
 local PARRY_CHAIN_IRRITATION_SKILLS = { 8005036 }
 local PARRY_CHAIN_COOLDOWN_SKILLS = { 8005534, 8005530, 8005531, 8005532 }
+local PARRY_CHAIN_STAGE_COUNT = 3
 local WRESTLE_TARGET_UNLOCK_MAGICS = { 8005466 }
 local FURY_MARK_MAGICS = { 1000497 }
 local WRESTLE_DASH_TARGET_MAGICS = { 8005460, 8005461 }
@@ -316,9 +337,13 @@ XChar8005.ESyncVarType = {
 -- 每组三条：新设置相机广角 / 新修改摄像机偏移 / 新修改摄像机旋转
 local WRESTLE_CAM_SETS = {
     Enter = { 8006310, 8006311, 8006312 }, -- 入场（EnterPerform）
-    Clash = { 8006300, 8006301, 8006302 }, -- 冲刺+僵持+惩罚（EnterDash/Clash/Punish）
+    Dash = { 8006300, 8006301, 8006302 }, -- 冲刺（EnterDash）
+    Clash = { 8006330, 8006331, 8006332 }, -- 僵持（Clash；惩罚播完切回僵持阶段时恢复本组）
+    Punish = { 8006340, 8006341, 8006342 }, -- 惩罚（Punish，怪物惩罚叠加动画+角色惩罚技能期间）
     Exit = { 8006320, 8006321, 8006322 }, -- 退出收尾（EndPerform）
 }
+-- 僵持镜头组延迟触发秒数：仅首次进僵持（冲刺→僵持）延迟；惩罚结束回僵持立即切回；断线重连/换主控快照不恢复镜头。
+local WRESTLE_CAM_CLASH_DELAY = 1
 local WRESTLE_TARGET_SYNC_KEY = 8005036
 local WRESTLE_ACTIVE_SYNC_KEY = 8005037
 local WRESTLE_ROLE_EFFECT_KINDS = { 8006115, 8005980, 8006120, 8006127 }
@@ -332,6 +357,15 @@ local WRESTLE_SHAKE_DASH_MAGIC = 8006351
 local WRESTLE_SHAKE_LOOP_MAGIC = 8006352
 -- 持续角力长震（一次性长duration，kind独立）
 local WRESTLE_SHAKE_LOOP_STOP_MAGIC = 8006353
+local WRESTLE_SHAKE_PUNISH_MAGIC = 8006354
+-- 惩罚阶段持续震（须与8006352同Kind：进惩罚直接替换僵持长震，回僵持再替换回来，收尾/异常清理复用8006353）
+-- 按角色优势从弱到强排列；音效Cue和全端标记仍读取Magic配置，不在Lua写死Cue。
+local WRESTLE_SOUND_ENTER_MAGICS = { 8006145, 8006144, 8006143 }
+local WRESTLE_SOUND_EXIT_MAGICS = { 8006148, 8006147, 8006146 }
+local WRESTLE_SOUND_STABLE_TIME = 300
+local WRESTLE_SOUND_EXIT_DELAY = 200
+local WRESTLE_SOUND_SUCCESS_DELAY = 500
+local WRESTLE_SOUND_EVENTS = { Wrestle2Start, Wrestle2StageChanged, Wrestle2ProgressEvent, Wrestle2Result, Wrestle2End, NpcDie, LevelDestroyNpc, LeaveLevel, EnterLevel, MasterControllerChanged }
 
 local MATCH_TAGS_1 = { EGameplayTag.Magic_RelinkDamage_HitType_MultiSupQte }
 local MATCH_TAGS_2 = { EGameplayTag.Magic_RelinkDamage_HitType_MultiEndQte }
@@ -371,16 +405,64 @@ function XChar8005:Ctor(proxy)
     Base.Ctor(self, proxy)
     self._isDpsMechanismBarOpen = false
     self._isWrestleMechanismBarOpen = false
+    self._wrestleSoundController = false
+    self._wrestleSoundTerminated = false
+    self._wrestleSoundActive = false
+    self._wrestleSoundInWindow = false
+    self._wrestleSoundTier = false
+    self._wrestleSoundPendingTier = false
+    self._wrestleSoundSwitchTask = false
+    self._wrestleSoundExitTask = false
+    self._wrestleSoundExitMagic = false
+    self._wrestleSoundRegisterTask = false
     if XMain.IsClient then
         -- 镜像端不执行ScriptInit，但T位重连和换主控时也必须由白龙自己清理本端表现。
-        self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
-        self._proxy:RegisterEvent(EWorldEvent.MasterControllerChanged)
+        -- 实例闭包仅创建一次；公共客户端定时器不依赖主控端Update或代理延迟任务。
+        self._wrestleSoundSwitchHandler = function(taskId)
+            if taskId ~= self._wrestleSoundSwitchTask or self._wrestleSoundTerminated then
+                return
+            end
+            self._wrestleSoundSwitchTask = false
+            if self._wrestleSoundActive and self._wrestleSoundInWindow and self._wrestleSoundPendingTier then
+                self:ApplyWrestleTierSound(self._wrestleSoundPendingTier)
+            end
+        end
+        self._wrestleSoundExitHandler = function(taskId)
+            if taskId ~= self._wrestleSoundExitTask or self._wrestleSoundTerminated then
+                return
+            end
+            self._wrestleSoundExitTask = false
+            local magicId = self._wrestleSoundExitMagic
+            self._wrestleSoundExitMagic = false
+            self:PlayWrestleSoundMagic(magicId)
+        end
+        self._wrestleSoundRegisterHandler = function(taskId)
+            if taskId ~= self._wrestleSoundRegisterTask or self._wrestleSoundTerminated then
+                return
+            end
+            self._wrestleSoundRegisterTask = false
+            if not self._wrestleSoundController then
+                self:RegisterWrestleSoundEvents()
+            end
+        end
+        self:RegisterWrestleSoundEvents()
     end
 end
 
 ---@param isGainControl boolean
 ---@return nil
 function XChar8005:ScriptInit(isGainControl)
+    self._wrestleSoundController = true
+    if XMain.IsClient and self._wrestleSoundRegisterTask then
+        CS.XScheduleManager.UnSchedule(self._wrestleSoundRegisterTask)
+        self._wrestleSoundRegisterTask = false
+    end
+    if IsClient then
+        self:RegisterWrestleSoundEvents()
+    end
+    if isGainControl then
+        self:ClearWrestleTierSound()
+    end
     --- 非T位弹刀成功需求与机制豆数（1~3）；子类在Base.ScriptInit前覆盖。
     self._wrestle2NonTParryCount = self._wrestle2NonTParryCount or 3
     Base.ScriptInit(self, isGainControl)
@@ -392,6 +474,7 @@ function XChar8005:ScriptInit(isGainControl)
         self._wrestleCamTarget = false
         self._wrestleShakeLooping = false
         self._wrestleShakeTarget = false
+        self._wrestleShakeMagic = false
     end
 
     -- !! syncKeys与syncVarLocalVals必须最早被初始化
@@ -759,6 +842,24 @@ function XChar8005:OnRelinkPartStateChange(attackerUUID, targetNpcUUID, partId, 
     if not self:CanPlayPartBreakAction() then
         return
     end
+    if paralysisMagic == 8006014 or paralysisMagic == 8006015 then
+        self._proxy:AddTimerTask(1.5, function()
+        self._proxy:ApplyMagic(self._uuid, self._uuid, 8006141, 1, 0, 0)
+    end)
+    end
+
+    if paralysisMagic == 8006012 then
+        self._proxy:AddTimerTask(1.5, function()
+        self._proxy:ApplyMagic(self._uuid, self._uuid, 8006141, 1, 0, 0)
+    end)
+    end
+
+    if paralysisMagic == 8006016 then
+        self._proxy:AddTimerTask(0.25, function()
+        self._proxy:ApplyMagic(self._uuid, self._uuid, 8006140, 1, 0, 0)
+    end)
+    end
+
     self._proxy:ApplyMagic(self._uuid, self._uuid, paralysisMagic, 1, 0, 0) --释放动作magic
 end
 
@@ -1067,7 +1168,11 @@ function XChar8005:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
     end
 
     if buffId == 8006131 then
-        self._proxy:SetBossMechanismPoints(self._uuid, true, self._wrestle2NonTParryCount)
+        if self._enableSoftFury and self._bb:GetSyncVarLocal(self._syncKeys.isFury) then
+            self._proxy:SetBossMechanismPoints(self._uuid, false, 0)
+        else
+            self._proxy:SetBossMechanismPoints(self._uuid, true, self._wrestle2NonTParryCount)
+        end
     end
 
     -- 角力停止逻辑
@@ -1363,9 +1468,10 @@ function XChar8005:OnNpcBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, tri
         -- 通用逻辑部分
         self._proxy:ApplyMagic(self._uuid, self._uuid, self._lightReflectSlomo, 1, 0, 0) -- 弱顿帧（对自己）
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, self._lightReflectSlomo, 1, 0, 0) -- 弱顿帧（对目标）
-        if triggerMissileTemplateId == 8005064 or triggerMissileTemplateId == 8005067 then
-            self._proxy:LaunchMissile(self._uuid, counterNpcUUID, 8005012, 8005012, 1)
-        end
+        -- if triggerMissileTemplateId == 8005064 or triggerMissileTemplateId == 8005067 then
+        --     self._proxy:LaunchMissile(self._uuid, counterNpcUUID, 8005012, 8005012, 1)
+        -- end
+        self._proxy:LaunchMissile(self._uuid, counterNpcUUID, 8005012, 8005263, 1)
         return
     end
 
@@ -1538,9 +1644,9 @@ function XChar8005:OnWrestle2Start(bossUUID, tRoleUUID, wrestleId, isResume)
     self._wrestle2TargetUUID = tRoleUUID
     self._wrestle2TargetReleased = false
     if tRoleUUID ~= nil and tRoleUUID ~= 0 and self._proxy:CheckNpc(tRoleUUID) then
-        self._proxy:ApplyMagic(self._uuid, tRoleUUID, 8006115, 1, 0, 0)
+        --self._proxy:ApplyMagic(self._uuid, tRoleUUID, 8006115, 1, 0, 0)
         -- 进入角力时忽略角力角色与其他Npc的整体碰撞。
-        self._proxy:ApplyMagic(self._uuid, tRoleUUID, 8005980, 1, 0, 0)
+        --self._proxy:ApplyMagic(self._uuid, tRoleUUID, 8005980, 1, 0, 0)
     end
     self._bb:SetSyncVar(self._syncKeys.isAiActivated, false)
 end
@@ -1563,12 +1669,27 @@ function XChar8005:OnWrestle2StageChanged(stage, bossUUID, tRoleUUID, wrestleId,
         return
     end
 
-    --[角力镜头] v1持续镜头：按阶段切镜头组，无镜头阶段关闭；含重连快照恢复。
-    local camSet = WrestleCamSetFromStage(stage)
-    if camSet then
-        self:SwitchWrestleCameraSet(camSet, tRoleUUID)
-    else
+    --[角力镜头] 断线重连/换主控后的快照(isResume)不恢复镜头表现：全表摘除镜头buff、清跟踪并作废未触发的僵持延迟任务。
+    if isResume then
         self:DisableWrestleCamera()
+        if tRoleUUID and tRoleUUID ~= 0 and self._proxy:CheckNpc(tRoleUUID) then
+            for _, buffs in pairs(WRESTLE_CAM_SETS) do
+                for _, buffId in ipairs(buffs) do
+                    self._proxy:RemoveBuff(tRoleUUID, buffId)
+                end
+            end
+        end
+    else
+        -- 正常阶段切换：首次进僵持延迟1s（保留冲刺镜头余韵）；当前挂着惩罚组时=惩罚结束回僵持，立即切回不延迟。
+        local camSet = WrestleCamSetFromStage(stage)
+        if camSet == "Clash" and self._wrestleCamSet ~= "Punish" then
+            self:DelaySwitchWrestleClashCamera(tRoleUUID)
+        elseif camSet then
+            self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+            self:SwitchWrestleCameraSet(camSet, tRoleUUID)
+        else
+            self:DisableWrestleCamera()
+        end
     end
     self:HandleWrestleCamShake(stage, tRoleUUID, isResume)
 
@@ -1829,6 +1950,8 @@ function XChar8005:Update(dt)
             local curStateId = self._fightSM:GetCurStateId()
             if curStateId == XChar8005.EFightState.Normal or curStateId == XChar8005.EFightState.OD then
                 self._bb:SetSyncVar(self._syncKeys.isFury, true)
+                -- 软狂暴技能轴没有蓝光拼刀机制，切轴时关闭已打开的机制点面板。
+                self._proxy:SetBossMechanismPoints(self._uuid, false, 0)
 
                 -- 增加烦躁值上限，不希望在狂暴期间放补位技能
                 self._maxRectifyIrritation = 50
@@ -1879,6 +2002,12 @@ end
 ---@param eventArgs table
 ---@return nil
 function XChar8005:HandleEvent(eventType, eventArgs)
+    self:HandleWrestleSoundEvent(eventType, eventArgs)
+    -- 新增镜像监听只处理声音；已有进关、换主控和引擎自动订阅仍走原回调。
+    if not self._wrestleSoundController and (eventType == Wrestle2Start or eventType == Wrestle2StageChanged or eventType == Wrestle2ProgressEvent or eventType == Wrestle2Result
+        or eventType == Wrestle2End or eventType == NpcDie or eventType == LevelDestroyNpc or eventType == LeaveLevel) then
+        return
+    end
     Base.HandleEvent(self, eventType, eventArgs)
 end
 
@@ -1890,10 +2019,29 @@ function XChar8005:CancelControl()
         self:ClearWrestle2BossEffects(true)
     end
     Base.CancelControl(self)
+    self._wrestleSoundController = false
+    if XMain.IsClient and not self._wrestleSoundTerminated then
+        -- C#在CancelControl返回后注销所有监听，下一帧再补回纯表现监听。
+        self._wrestleSoundRegisterTask = CS.XScheduleManager.ScheduleNextFrame(self._wrestleSoundRegisterHandler)
+    end
 end
 
 ---@return nil
 function XChar8005:Terminate()
+    self._wrestleSoundTerminated = true
+    self:ClearWrestleTierSound()
+    if XMain.IsClient and self._wrestleSoundRegisterTask then
+        CS.XScheduleManager.UnSchedule(self._wrestleSoundRegisterTask)
+        self._wrestleSoundRegisterTask = false
+    end
+    self._wrestleSoundSwitchHandler = false
+    self._wrestleSoundExitHandler = false
+    self._wrestleSoundRegisterHandler = false
+    -- 镜像实例未初始化战斗状态机和黑板，框架已注销其事件和代理任务。
+    if not self._bb then
+        Base.Terminate(self)
+        return
+    end
     -- 终止时关闭本实例开启过的机制条，不依赖Buff移除或UI停止事件。
     if self._isDpsMechanismBarOpen then
         self._isDpsMechanismBarOpen = false
@@ -1991,15 +2139,22 @@ end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
 --- 角力阶段 → 镜头组key（无镜头的阶段返回nil）
--- EnterDash 提前归入僵持组：冲刺过程中就开始僵持镜头淡入，进入正式僵持时镜头已到位，消除滞后感
+-- 僵持与惩罚独立成组：惩罚播完由C#状态机切回Clash阶段（连档惩罚直接重入Punish、分胜负进EndPerform），
+-- 每次阶段切换都派发StageChanged事件，镜头随阶段映射自动切回僵持组，无需监听怪物动作结束。
 ---@param stage number
 ---@return string|nil
 function WrestleCamSetFromStage(stage)
     if stage == EnterPerform then
         return "Enter"
     end
-    if stage == EnterDash or stage == Clash or stage == Punish then
+    if stage == EnterDash then
+        return "Dash"
+    end
+    if stage == Clash then
         return "Clash"
+    end
+    if stage == Punish then
+        return "Punish"
     end
     if stage == EndPerform then
         return "Exit"
@@ -2258,6 +2413,13 @@ function XChar8005:CanPlayPartBreakAction()
         or curActionId == 8005518
         or curActionId == 8005519
         or curActionId == 8005301
+        or curActionId == 8005037
+        or curActionId == 8005046
+        or curActionId == 8005040
+        or curActionId == 8005047
+        or curActionId == 8005048
+        or curActionId == 8005055
+        or curActionId == 8005538
     then
         return false
     end
@@ -3978,14 +4140,24 @@ function XChar8005:IsAvailableParryChainTarget(playerId)
         and not self._proxy:CheckNpcFullActionState(playerId, Dying, -1)
 end
 
+--- 场上存在存活、未断线且不处于死亡、濒死或复活状态的T位。
 ---@return boolean
 function XChar8005:HasTankPlayer()
     for _, playerId in ipairs(self._proxy:GetPlayerNpcList()) do
-        if self._proxy:CheckNpc(playerId) and not self._proxy:CheckNpcIsDisconnect(playerId) and self:IsPlayerTank(playerId) then
+        if self:IsAvailableParryChainTarget(playerId) and self:IsPlayerTank(playerId) then
             return true
         end
     end
     return false
+end
+
+--- 有可参与的T位时保留三段角力机会；无T位时按非T成功次数计算失败阈值。
+---@return number
+function XChar8005:GetParryChainFailThreshold()
+    if self:HasTankPlayer() then
+        return PARRY_CHAIN_STAGE_COUNT
+    end
+    return PARRY_CHAIN_STAGE_COUNT - self._wrestle2NonTParryCount + 1
 end
 
 ---@param playerId number
@@ -4169,7 +4341,7 @@ function XChar8005:HandleParryChainWrestle2RequestTimeout(requestSerial)
         self._proxy:AbortAction(self._uuid, true)
     end
 
-    if failCount >= (3 - self._wrestle2NonTParryCount + 1) then
+    if failCount >= self:GetParryChainFailThreshold() then
         self:SyncParryChainCooldownToLeadSkill()
         self._bb:SetSyncVar(self._syncKeys.parryChainActive, false)
         self:BeginParryChainPunishment()
@@ -4261,7 +4433,7 @@ function XChar8005:FinishParryChainSkill(skillId, isAbort)
         local failCount = self._bb:GetSyncVarLocal(self._syncKeys.parryChainFailCount) + 1
         self._bb:SetSyncVar(self._syncKeys.parryChainFailCount, failCount)
 
-        if failCount >= (3 - self._wrestle2NonTParryCount + 1) then
+        if failCount >= self:GetParryChainFailThreshold() then
             self:SyncParryChainCooldownToLeadSkill()
             self._bb:SetSyncVar(self._syncKeys.parryChainActive, false)
             self:BeginParryChainPunishment()
@@ -4940,6 +5112,198 @@ function XChar8005:RefreshSkillCD(forceRefresh)
     end
 end
 
+--- 各客户端独立监听音效事件；控制端已有的订阅由代理去重。
+---@return nil
+function XChar8005:RegisterWrestleSoundEvents()
+    for _, eventType in ipairs(WRESTLE_SOUND_EVENTS) do
+        self._proxy:RegisterEvent(eventType)
+    end
+end
+
+--- 读取已配置的PlaySound Magic，在本端播放，避免各端ApplyMagic重复广播。
+---@param magicId number
+---@return nil
+function XChar8005:PlayWrestleSoundMagic(magicId)
+    local magic = CS.StatusSyncFight.XMagicManager.GetMagic(magicId)
+    if not magic then
+        XLog.Error("白龙角力音效Magic不存在：" .. magicId)
+        return
+    end
+    local success, soundParams = magic:GetParams(1)
+    if not success or not soundParams then
+        XLog.Error("白龙角力音效Magic参数不存在：" .. magicId)
+        return
+    end
+    if soundParams.v2 or self._wrestleSoundController then
+        self._proxy:PlaySound(soundParams.v1, 1, self._proxy:GetSelfNpcId())
+    end
+end
+
+---@return nil
+function XChar8005:CancelWrestleSoundSwitch()
+    if self._wrestleSoundSwitchTask then
+        CS.XScheduleManager.UnSchedule(self._wrestleSoundSwitchTask)
+        self._wrestleSoundSwitchTask = false
+    end
+    self._wrestleSoundPendingTier = false
+end
+
+--- 切档间隔大于退档延迟；长帧导致旧任务尚未执行时先补停，避免覆盖其Magic。
+---@return nil
+function XChar8005:FlushWrestleSoundExit()
+    if self._wrestleSoundExitTask then
+        CS.XScheduleManager.UnSchedule(self._wrestleSoundExitTask)
+        self._wrestleSoundExitTask = false
+        local magicId = self._wrestleSoundExitMagic
+        self._wrestleSoundExitMagic = false
+        self:PlayWrestleSoundMagic(magicId)
+    end
+end
+
+---@param result number|nil 不传为普通退档，成功延迟0.5秒停强档，失败立即停止当前档。
+---@return nil
+function XChar8005:ExitWrestleTierSound(result)
+    self:CancelWrestleSoundSwitch()
+    local tier = self._wrestleSoundTier
+    if not tier then
+        return
+    end
+    self:FlushWrestleSoundExit()
+    self._wrestleSoundTier = false
+    local magicId = WRESTLE_SOUND_EXIT_MAGICS[tier]
+    local delayMs = WRESTLE_SOUND_EXIT_DELAY
+    if result == Success then
+        -- 优势瞬间到100时强档可能尚未通过防抖；先停实际弱/中循环，不能只发强档停止。
+        if tier ~= 3 then
+            self:PlayWrestleSoundMagic(magicId)
+        end
+        magicId = WRESTLE_SOUND_EXIT_MAGICS[3]
+        delayMs = WRESTLE_SOUND_SUCCESS_DELAY
+    elseif result == Fail then
+        delayMs = 0
+    end
+    if delayMs > 0 then
+        self._wrestleSoundExitMagic = magicId
+        self._wrestleSoundExitTask = CS.XScheduleManager.ScheduleOnce(self._wrestleSoundExitHandler, delayMs)
+    else
+        self:PlayWrestleSoundMagic(magicId)
+    end
+end
+
+---@param tier number
+---@return nil
+function XChar8005:ApplyWrestleTierSound(tier)
+    self:FlushWrestleSoundExit()
+    self:ExitWrestleTierSound()
+    self._wrestleSoundTier = tier
+    self:PlayWrestleSoundMagic(WRESTLE_SOUND_ENTER_MAGICS[tier])
+end
+
+---@param advantage number 角色优势，40和70为中档、强档下限。
+---@return nil
+function XChar8005:QueueWrestleTierSound(advantage)
+    local tier = 1
+    if advantage >= 70 then
+        tier = 3
+    elseif advantage >= 40 then
+        tier = 2
+    end
+    if not self._wrestleSoundTier then
+        self:ApplyWrestleTierSound(tier)
+    elseif tier == self._wrestleSoundTier then
+        self:CancelWrestleSoundSwitch()
+    elseif tier ~= self._wrestleSoundPendingTier then
+        self:CancelWrestleSoundSwitch()
+        self._wrestleSoundPendingTier = tier
+        self._wrestleSoundSwitchTask = CS.XScheduleManager.ScheduleOnce(self._wrestleSoundSwitchHandler, WRESTLE_SOUND_STABLE_TIME)
+    end
+end
+
+--- 取消旧任务；有角力上下文或待清音效时发出全部停止Cue，重连快照可强制清理。
+---@param forceStop boolean|nil 重连快照即使没有本端档位跟踪，也必须停止旧循环。
+---@return nil
+function XChar8005:ClearWrestleTierSound(forceStop)
+    if not IsClient then
+        return
+    end
+    -- 初次进关、初次分配主控和空闲实例销毁时，不播放带收尾声音的停止Cue。
+    local shouldStopSound = forceStop == true or self._wrestleSoundActive or self._wrestleSoundTier ~= false or self._wrestleSoundExitTask ~= false or self._proxy:Wrestle2GetFlowType() == 1
+    self:CancelWrestleSoundSwitch()
+    if self._wrestleSoundExitTask then
+        CS.XScheduleManager.UnSchedule(self._wrestleSoundExitTask)
+        self._wrestleSoundExitTask = false
+    end
+    self._wrestleSoundExitMagic = false
+    self._wrestleSoundTier = false
+    self._wrestleSoundActive = false
+    self._wrestleSoundInWindow = false
+    if shouldStopSound then
+        for _, magicId in ipairs(WRESTLE_SOUND_EXIT_MAGICS) do
+            self:PlayWrestleSoundMagic(magicId)
+        end
+    end
+end
+
+--- 纯声音镜像，不依赖黑板、角力入口、AI开关或角色脚本。
+---@param eventType number
+---@param args table
+---@return nil
+function XChar8005:HandleWrestleSoundEvent(eventType, args)
+    if not IsClient or self._wrestleSoundTerminated then
+        return
+    end
+    if eventType ~= Wrestle2Start and eventType ~= Wrestle2StageChanged and eventType ~= Wrestle2ProgressEvent and eventType ~= Wrestle2Result and eventType ~= Wrestle2End
+        and eventType ~= NpcDie and eventType ~= LevelDestroyNpc and eventType ~= LeaveLevel then
+        return
+    end
+    local bossUUID = self._proxy:GetSelfNpcId()
+    if eventType == NpcDie or eventType == LevelDestroyNpc then
+        if args.NpcId == bossUUID then
+            self:ClearWrestleTierSound()
+        end
+        return
+    end
+    if eventType == LeaveLevel then
+        if args.NpcUUID == bossUUID or args.NpcUUID == self._proxy:GetLocalPlayerNpcId() then
+            self:ClearWrestleTierSound()
+        end
+        return
+    end
+    if args.BossUUID ~= bossUUID then
+        return
+    end
+    if eventType == Wrestle2Start then
+        self:ClearWrestleTierSound(args.IsResume)
+        self._wrestleSoundActive = not args.IsResume
+    elseif eventType == Wrestle2StageChanged then
+        if args.IsResume then
+            self:ClearWrestleTierSound(true)
+        elseif self._wrestleSoundActive then
+            self._wrestleSoundInWindow = args.Stage == Clash or args.Stage == Punish
+            if self._wrestleSoundInWindow then
+                self:QueueWrestleTierSound(args.PlayerAdvantage)
+            elseif args.Stage == EndPerform then
+                -- 结果通知负责停音；收尾阶段不切档，兼容结果和阶段快照的先后顺序。
+                self:CancelWrestleSoundSwitch()
+            else
+                self:ExitWrestleTierSound()
+            end
+        end
+    elseif eventType == Wrestle2ProgressEvent then
+        if self._wrestleSoundActive and self._wrestleSoundInWindow then
+            self:QueueWrestleTierSound(args.CurAdvantage)
+        end
+    elseif eventType == Wrestle2Result or eventType == Wrestle2End then
+        if args.Result ~= Success and args.Result ~= Fail then
+            self:ClearWrestleTierSound(true)
+        elseif self._wrestleSoundActive then
+            self._wrestleSoundActive = false
+            self._wrestleSoundInWindow = false
+            self:ExitWrestleTierSound(args.Result)
+        end
+    end
+end
+
 --- 初始化音效系统
 ---@return nil
 function XChar8005:InitAudioSystem()
@@ -5085,6 +5449,9 @@ end
 ---@param interrupted boolean 正常结束保留嘴里火球消散和右手破碎的短时表现。
 ---@return nil
 function XChar8005:ClearWrestle2BossEffects(interrupted)
+    if interrupted then
+        self:ClearWrestleTierSound()
+    end
     local bossUUID = self._proxy:GetSelfNpcId()
     for _, kind in ipairs(WRESTLE_BOSS_EFFECT_KINDS) do
         self._proxy:RemoveBuff(bossUUID, kind)
@@ -5112,6 +5479,7 @@ function XChar8005:ClearWrestle2Runtime(tRoleUUID, interrupted)
         end
         self._wrestleShakeLooping = false
         self._wrestleShakeTarget = false
+        self._wrestleShakeMagic = false
     else
         self:StopWrestleCamShake()
     end
@@ -5266,9 +5634,25 @@ function XChar8005:SwitchWrestleCameraSet(setKey, tRoleUUID)
     end
 end
 
+--- 首次进僵持的镜头组延迟1s触发（惩罚结束回僵持不走这里）：调度时作废旧延迟任务，回调校验token，过期任务直接丢弃。
+---@param tRoleUUID number
+---@return nil
+function XChar8005:DelaySwitchWrestleClashCamera(tRoleUUID)
+    self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
+    local token = self._wrestleCamDelayToken
+    self._proxy:AddTimerTask(WRESTLE_CAM_CLASH_DELAY, function()
+        if self._wrestleCamDelayToken ~= token then
+            return
+        end
+        self:SwitchWrestleCameraSet("Clash", tRoleUUID)
+    end)
+end
+
 --- 关闭镜头：摘当前组+清状态，相机按buff淡出参数渐出。
 ---@return nil
 function XChar8005:DisableWrestleCamera()
+    -- 关闭/清理一律作废未触发的僵持延迟任务，防止旧任务在清理后误挂镜头。
+    self._wrestleCamDelayToken = (self._wrestleCamDelayToken or 0) + 1
     local oldSet = self._wrestleCamSet
     local targetUUID = self._wrestleCamTarget
     if oldSet and targetUUID and targetUUID ~= 0 and self._proxy:CheckNpc(targetUUID) then
@@ -5310,32 +5694,39 @@ function XChar8005:StopWrestleCamShake()
     self._wrestleShakeLooping = false
     self:PlayWrestleCamShake(self._wrestleShakeTarget, WRESTLE_SHAKE_LOOP_STOP_MAGIC)
     self._wrestleShakeTarget = false
+    self._wrestleShakeMagic = false
     if IsDebug then
         Warning("[角力镜头Debug] 持续震屏停止")
     end
 end
 
---- EnterPerform接触震、EnterDash冲刺震（重连快照不重播）；Clash/Punish延续同一次长震，离开即停。
+--- EnterPerform接触震、EnterDash冲刺震；Clash持续长震8006352、Punish惩罚震8006354，离开即停。
+-- 僵持与惩罚震屏同Kind互切：直接播新震替换旧震，不经过8006353收尾震。
+-- 断线重连/换主控快照(isResume)：任何震屏都不恢复，持续震屏残留直接清掉（不播收尾震）。
 ---@param stage number
 ---@param tRoleUUID number
 ---@param isResume boolean
 ---@return nil
 function XChar8005:HandleWrestleCamShake(stage, tRoleUUID, isResume)
-    if not isResume then
-        if stage == EnterPerform then
-            self:PlayWrestleCamShake(tRoleUUID, WRESTLE_SHAKE_ENTER_MAGIC)
-        elseif stage == EnterDash then
-            self:PlayWrestleCamShake(tRoleUUID, WRESTLE_SHAKE_DASH_MAGIC)
-        end
+    if isResume then
+        self:StopWrestleCamShake()
+        return
+    end
+    if stage == EnterPerform then
+        self:PlayWrestleCamShake(tRoleUUID, WRESTLE_SHAKE_ENTER_MAGIC)
+    elseif stage == EnterDash then
+        self:PlayWrestleCamShake(tRoleUUID, WRESTLE_SHAKE_DASH_MAGIC)
     end
     local inClashGroup = stage == Clash or stage == Punish
     if inClashGroup then
+        local loopMagic = stage == Punish and WRESTLE_SHAKE_PUNISH_MAGIC or WRESTLE_SHAKE_LOOP_MAGIC
         if self._wrestleShakeLooping and self._wrestleShakeTarget ~= tRoleUUID then
             self:StopWrestleCamShake()
         end
-        if not self._wrestleShakeLooping and self:PlayWrestleCamShake(tRoleUUID, WRESTLE_SHAKE_LOOP_MAGIC) then
+        if (not self._wrestleShakeLooping or self._wrestleShakeMagic ~= loopMagic) and self:PlayWrestleCamShake(tRoleUUID, loopMagic) then
             self._wrestleShakeLooping = true
             self._wrestleShakeTarget = tRoleUUID
+            self._wrestleShakeMagic = loopMagic
         end
     else
         self:StopWrestleCamShake()

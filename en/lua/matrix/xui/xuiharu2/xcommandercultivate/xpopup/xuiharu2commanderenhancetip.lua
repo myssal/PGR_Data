@@ -14,6 +14,7 @@ local NEW_PROGRESS_DURATION = 0.2
 local OLD_PROGRESS_DURATION = 0.5
 local LEVEL_PROGRESS_RESET_TIME = 0.55
 local ENABLE_PROGRESS_DELAY = 0.5
+local FORCE_CLOSE_TIME = 15
 
 function XUiHaru2CommanderEnhanceTip:OnAwake()
 end
@@ -27,6 +28,12 @@ function XUiHaru2CommanderEnhanceTip:OnStart(oldData, data)
     self._ProgressStarted = false
     self._IsQueueAdvanced = false
     self:_Refresh()
+    self._IsDisablePlaying = false
+    self:PlayAnimation("Enable")
+
+    -- 独立兜底，不随OnDisable清理，避免动画或队列异常导致界面残留
+    self._ForceCloseTimerId = XScheduleManager.ScheduleOnce(Handler(self, self._OnForceCloseTimeout),
+            FORCE_CLOSE_TIME * XScheduleManager.SECOND)
 end
 
 function XUiHaru2CommanderEnhanceTip:OnEnable()
@@ -93,7 +100,7 @@ function XUiHaru2CommanderEnhanceTip:_OnProgressComplete()
                 LEVEL_PROGRESS_RESET_TIME * XScheduleManager.SECOND)
     end
 
-    self._TimerId = XScheduleManager.ScheduleOnce(Handler(self, self.Close), SHOW_TIME * XScheduleManager.SECOND)
+    self._TimerId = XScheduleManager.ScheduleOnce(Handler(self, self._PlayDisableAndClose), SHOW_TIME * XScheduleManager.SECOND)
 end
 
 function XUiHaru2CommanderEnhanceTip:_ResetLevelProgress()
@@ -107,6 +114,7 @@ function XUiHaru2CommanderEnhanceTip:OnDisable()
 end
 
 function XUiHaru2CommanderEnhanceTip:OnDestroy()
+    self:_ClearForceCloseTimer()
     self:_ClearTimer()
     if not self._IsQueueAdvanced then
         self._IsQueueAdvanced = true
@@ -160,6 +168,29 @@ function XUiHaru2CommanderEnhanceTip:_GetExpRatio(exp, needExp)
         return 1
     end
     return math.min(math.max(exp / needExp, 0), 1)
+end
+
+function XUiHaru2CommanderEnhanceTip:_PlayDisableAndClose()
+    if self._IsDisablePlaying then
+        return
+    end
+
+    self._IsDisablePlaying = true
+    self:PlayAnimation("Disable", function()
+        self:Close()
+    end)
+end
+
+function XUiHaru2CommanderEnhanceTip:_OnForceCloseTimeout()
+    self._ForceCloseTimerId = nil
+    XLuaUiManager.Remove(self.Name)
+end
+
+function XUiHaru2CommanderEnhanceTip:_ClearForceCloseTimer()
+    if self._ForceCloseTimerId then
+        XScheduleManager.UnSchedule(self._ForceCloseTimerId)
+        self._ForceCloseTimerId = nil
+    end
 end
 
 function XUiHaru2CommanderEnhanceTip:_ClearTimer()

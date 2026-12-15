@@ -35,6 +35,9 @@ local XUiRacePopupEventRecord = XLuaUiManager.Register(XLuaUi, "UiRacePopupEvent
 -- 赛前/赛后事件格子固定数量，分别对应 GridEventBefore1~3、GridEventAfter1~2
 local BeforeGridCount = 3
 local AfterGridCount = 2
+local NextPageAnimName = "NextPage"
+-- 日期格式，斜杠加引号转义，避免被当成日期分隔符占位符替换成当前区域的分隔符
+local DayFormat = "MM'/'dd"
 
 --endregion 模块常量
 
@@ -228,6 +231,7 @@ function XUiRacePopupEventRecord:OnLabelGridClick(raceId)
     end
     self:_SelectRace(raceId)
     self._LabelList:ReloadDataSync()
+    self:PlayAnimationWithMask(NextPageAnimName)
 end
 
 ---选中某场次：先刷新内容，再标记已读，调用方随后重载页签列表刷新红点
@@ -241,13 +245,13 @@ function XUiRacePopupEventRecord:_SelectRace(raceId)
     self._EventRecordControl:MarkEventRecordRead(raceId)
 end
 
----刷新日期显示，按“xxxx年x月x日”展示选中场次的开赛日
+---刷新日期显示，全语种统一按“M/d”展示选中场次的开赛日
 ---开赛时间要等etcd配置到达才补齐，缺时留空；直接交给取时间的工具会回落成服务器当天，反倒显示出一个假日期
 ---@param raceId number
 function XUiRacePopupEventRecord:RefreshTime(raceId)
     local group = self._EventRecordControl:GetEventRecordsByRaceId(raceId)
     local startTime = group and group.StartTimeLong
-    self.TxtTime.text = startTime and XUiHelper.GetTimeYearMonthDay(startTime) or ""
+    self.TxtTime.text = startTime and XTime.TimestampToGameDateTimeString(startTime, DayFormat) or ""
 end
 
 function XUiRacePopupEventRecord:_HideEventGrids()

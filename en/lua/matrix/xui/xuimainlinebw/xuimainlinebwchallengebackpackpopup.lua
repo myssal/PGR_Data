@@ -30,7 +30,7 @@ end
 ---@param grid XMainLineBWBackpackItemUi 被点击的格子
 local function OnItemClick(grid)
     local goodsParams = XMVCA.XBigWorldService:GetGoodsShowParamsByTemplateId(grid.ItemId)
-    XMVCA.XBigWorldUI:OpenGoodsInfo(goodsParams)
+    XMVCA.XBigWorldUI:OpenGoodsInfo(goodsParams, nil, "UiHaru2Tip")
 end
 
 ---@class XUiMainLineBWChallengeBackpackPopup : XLuaUi

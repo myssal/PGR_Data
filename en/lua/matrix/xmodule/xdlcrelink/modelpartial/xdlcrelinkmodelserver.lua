@@ -18,7 +18,7 @@ function XDlcRelinkModel:NotifyActivityData(data)
         or (oldData.FinalRankingId or 0) ~= (data.FinalRankingId or 0)
         or (oldData.FinalRankingScore or 0) ~= (data.FinalRankingScore or 0)
         or (oldData.FinalRankingProtectNum or 0) ~= (data.FinalRankingProtectNum or 0)
-    
+
     local isFinishedTutorial = false
     if self.ActivityData and not self.ActivityData.FinishedTutorial and data.FinishedTutorial then
         isFinishedTutorial = true
@@ -543,12 +543,13 @@ function XDlcRelinkModel:GetRankDropUpTimesUsed()
     return self.ActivityData and self.ActivityData.RankDropUpTimesUsed or 0
 end
 
-function XDlcRelinkModel:SetFinalRankingData(rankId, score)
+function XDlcRelinkModel:SetFinalRankingData(rankId, score, protectNum)
     if not self.ActivityData then
         return
     end
     self.ActivityData.FinalRankingId = rankId or 0
     self.ActivityData.FinalRankingScore = score or 0
+    self.ActivityData.FinalRankingProtectNum = protectNum or 0
 end
 --endregion
 

@@ -55,7 +55,7 @@ function XUiMainLineBWChallengeDefeatTips:RefreshStageName()
     self.TxtStageName.text = stageName
 end
 
----未配置条件的提示默认展示，其余提示只在条件达成时展示，工具负责隐藏多余实例。
+---刷新可显示的提示；正数条件沿用双表接口的缺失默认通过规则。
 ---@param tips string[] 当前关卡的失败提示正文
 ---@param conditionIds table<number, number> 与失败提示同下标对应的条件Id，允许留空或配置0
 function XUiMainLineBWChallengeDefeatTips:RefreshTips(tips, conditionIds)
@@ -64,11 +64,7 @@ function XUiMainLineBWChallengeDefeatTips:RefreshTips(tips, conditionIds)
         local conditionId = conditionIds[index] or 0
         local isConditionMet = conditionId == 0
         if conditionId > 0 then
-            -- 条件接口对缺失配置默认返回true，先检查配置，避免错误引用展示提示。
-            local conditionConfig = XConditionManager.GetConditionTemplate(conditionId)
-            if conditionConfig then
-                isConditionMet = XConditionManager.CheckConditionByTemplate(conditionConfig)
-            end
+            isConditionMet = XMVCA.XBigWorldService:CheckCondition(conditionId)
         elseif conditionId < 0 then
             local message = string.format("BigWorldMainlineStage StageId=%s 的 BattleFailTipConditionIds[%s]=%s 不能为负数", self._StageId, index, conditionId)
             XLog.Error(message)

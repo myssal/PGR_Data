@@ -153,7 +153,7 @@ function XUiPurchase:OnNotify(evt, ...)
     if evt == CS.XEventId.EVENT_UI_DESTROY then
         local args = { ... }
         local destroyedUi = args[1]
-        if destroyedUi and destroyedUi.UiData and destroyedUi.UiData.UiName == "UiPurchaseBuyTips" then
+        if destroyedUi and destroyedUi.UiData and (destroyedUi.UiData.UiName == "UiPurchaseBuyTips" or destroyedUi.UiData.UiName == "UiPurchaseBuyTipsLbBig") then
             self.TrackHelper:OnDetailPopupClosed()
         end
     end

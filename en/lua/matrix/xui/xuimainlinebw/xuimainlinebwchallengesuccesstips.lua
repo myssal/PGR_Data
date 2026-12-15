@@ -26,6 +26,8 @@
 ---@field private _StageId number 本次通关的实际关卡
 ---@field private _TaskUi XMainLineBWChallengeTaskUi 挑战任务组件的节点引用
 ---@field private _TaskPanel UnityEngine.Transform 任务布局区域
+---@field private _LevelSEffect UnityEngine.Transform|nil 旧资源可以没有本次 S 特效
+---@field private _LevelSPlusEffect UnityEngine.Transform|nil 旧资源可以没有本次 S+ 特效
 ---@field private _ResultData NotifyBigWorldMainlineHardModeStageFinishProtocol|nil 本次通知原始对象，只读
 ---@field private _RewardGrids XUiGridCommon[] 奖励格子实例缓存
 ---@field private _IsOperating boolean 已发起退出或重开，防止重复请求
@@ -49,6 +51,13 @@ function XUiMainLineBWChallengeSuccessTips:InitComponents()
     self._TaskUi.TagFailed.gameObject:SetActiveEx(false)
     self._TaskPanel = self.PanelChallengeTask:Find("PanelTask")
     self.PanelTime.gameObject:SetActiveEx(true)
+    self._LevelSEffect = self.PanelTime:Find("LevelSEffect")
+    if XTool.UObjIsNil(self._LevelSEffect) then
+        self._LevelSEffect = self.PanelTime:Find("LevelSEffect ") -- 当前资源的节点名带尾随空格
+    end
+    self._LevelSPlusEffect = self.PanelTime:Find("LevelSPlusEffect")
+    local ratingIds = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID
+    self:RefreshCurrentRatingEffects(ratingIds.NONE)
     self.ImgCurrentRating.gameObject:SetActiveEx(false)
     self.ImgBestRating.gameObject:SetActiveEx(false)
     self.TagNew.gameObject:SetActiveEx(false)
@@ -80,6 +89,8 @@ end
 function XUiMainLineBWChallengeSuccessTips:OnRelease()
     self._TaskUi = nil
     self._TaskPanel = nil
+    self._LevelSEffect = nil
+    self._LevelSPlusEffect = nil
     self._ResultData = nil
     self._RewardGrids = nil
 end
@@ -125,15 +136,31 @@ function XUiMainLineBWChallengeSuccessTips:RefreshResult()
     self:RefreshTaskCompletion()
 end
 
----展示本次结果中的耗时与评分。
+---展示本次耗时、评分与对应特效，历史记录刷新不会影响本次特效。
 function XUiMainLineBWChallengeSuccessTips:RefreshCurrentRecord()
-    self:_RefreshRecord(self._ResultData.PassTime, self.TxtTime, self.ImgCurrentRating)
+    local ratingId = self:_RefreshRecord(self._ResultData.PassTime, self.TxtTime, self.ImgCurrentRating)
+    self:RefreshCurrentRatingEffects(ratingId)
+end
+
+---按本次评级互斥显示特效。旧资源缺少动效时继续显示耗时和评分图片。
+---@param ratingId number
+function XUiMainLineBWChallengeSuccessTips:RefreshCurrentRatingEffects(ratingId)
+    local ratingIds = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID
+    if not XTool.UObjIsNil(self._LevelSEffect) then
+        local isS = ratingId == ratingIds.S
+        self._LevelSEffect.gameObject:SetActiveEx(isS)
+    end
+    if not XTool.UObjIsNil(self._LevelSPlusEffect) then
+        local isSPlus = ratingId == ratingIds.S_PLUS
+        self._LevelSPlusEffect.gameObject:SetActiveEx(isSPlus)
+    end
 end
 
 ---耗时文字与评分共用整数秒，未配置评分时仍保留耗时。
 ---@param passTimeMilliseconds number 调用方已确认可展示的毫秒耗时
 ---@param timeText UnityEngine.UI.Text 耗时文字
 ---@param ratingImage UnityEngine.UI.RawImage 评分图片
+---@return number ratingId 传入耗时对应的评分标识
 function XUiMainLineBWChallengeSuccessTips:_RefreshRecord(passTimeMilliseconds, timeText, ratingImage)
     local displayData = self._Control.StageControl:GetStageTimeScoreDisplay(self._StageId, passTimeMilliseconds)
     timeText.text = displayData.TimeText
@@ -142,6 +169,7 @@ function XUiMainLineBWChallengeSuccessTips:_RefreshRecord(passTimeMilliseconds, 
     if hasRating then
         ratingImage:SetRawImage(displayData.RatingIcon)
     end
+    return displayData.RatingId
 end
 
 ---按本次实际奖励复用格子，空列表隐藏区域和剩余实例。
@@ -216,10 +244,7 @@ function XUiMainLineBWChallengeSuccessTips:GetTaskCompletion()
         return false
     end
 
-    local stageData = self._Control.StageControl:GetStageData(self._StageId)
-    local completedTaskIds = stageData and stageData.CompletedChallengeTaskIds or table.empty
-    local completedObjectiveIds = completedTaskIds[questId] or table.empty
-    return table.contains(completedObjectiveIds, objectiveId)
+    return XMVCA.XMainLineBW:CheckStageChallengeTaskCompleted(self._StageId, questId, objectiveId)
 end
 
 ---锁定本次操作，在黑幕覆盖后重新挑战，无需再次确认。
@@ -232,12 +257,13 @@ function XUiMainLineBWChallengeSuccessTips:OnBtnRetryClick()
     gamePlayAgency:RequestRestartStage(self._StageId, false)
 end
 
----锁定本次操作，在黑幕覆盖后退出当前战斗。
+---锁定本次操作，并登记退出战斗后要在地图展现的胜利关卡。
 function XUiMainLineBWChallengeSuccessTips:OnBtnExitClick()
     if self._IsOperating then
         return
     end
     self._IsOperating = true
+    self._Control.ChapterControl:MarkPendingChallengeClearStage(self._StageId)
     XMVCA.XBigWorldGamePlay:ExitWorld(nil, true)
 end
 

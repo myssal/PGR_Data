@@ -9,6 +9,7 @@ function XUiActivityEntryPreHeating:_InitComponents()
     self._TaskComp = self:GetCommonComp("FuncBtnTask")
     self._TaskGroupId = 0
     self._TaskEndTime = 0
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self.PanelTitle)
 end
 
 function XUiActivityEntryPreHeating:OnInitFuncBtn()
@@ -77,6 +78,9 @@ function XUiActivityEntryPreHeating:_OnTaskClick()
         if not XTaskConfig.IsTimeLimitTaskInTime(self._TaskGroupId) then
             self:OnRefreshExtra()
             XUiManager.TipMsg(CS.XTextManager.GetText("ActivityAlreadyOver"))
+            return
+        end
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.DiceGame) then
             return
         end
         XLuaUiManager.Open("UiActivityCenterComPreviewPopup", self._TaskGroupId)

@@ -1,4 +1,4 @@
---v0
+--v2
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local FightBase = require("Common/XFightBase")
 local Haru2Level = require("Gameplay/Haru2Fight/XHaru2LevelBase_Present")

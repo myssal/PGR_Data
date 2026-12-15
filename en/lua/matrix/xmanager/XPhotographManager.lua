@@ -38,14 +38,14 @@ XPhotographManagerCreator = function()
         PhotoBackgroundRequest = "PhotoBackgroundRequest", -- 拍照消息
     }
 
-    local IGNORE_UI_ON_DRAW = {
-        "UiEpicFashionGacha",
+    -- 这些卡池自己的场景奖励由 Passport 展示，不再弹通用获得窗。
+    local PASSPORT_DRAW_UIS = {
         "UiGachaLamiyaMain",
         "UiGachaAlphaMain",
         "UiGachaLuciaMain",
         "UiGachaSelenaMain",
         "UiGachaBianka402Main",
-        "UiGachaLifu405Main",
+        "UiGachaAlpha700Main",
     }
 
     -- 背景场景预览状态
@@ -263,22 +263,27 @@ XPhotographManagerCreator = function()
         XPhotographManager.InitCharacterList() -- 网络数据下发时可以初始化一下角色数据列表 避免获取时再初始化
     end
 
-    function XPhotographManager.GetIgnoreUiOnDraw()
-        return IGNORE_UI_ON_DRAW
+    function XPhotographManager.IsIgnoreSceneObtainOnDraw(backgroundId)
+        if not XTool.IsNumberValid(backgroundId) then
+            return false
+        end
+        -- 结果页会盖住主窗，仍按栈里的卡池和它的奖励判断。
+        for _, uiName in ipairs(PASSPORT_DRAW_UIS) do
+            if XLuaUiManager.IsStackUiOpen(uiName) then
+                local ui = XLuaUiManager.GetTopLuaUi(uiName)
+                if ui and ui._GachaId and XDataCenter.GachaManager.IsGachaSceneReward(ui._GachaId, backgroundId) then
+                    return true
+                end
+            end
+        end
+        return false
     end
 
     function XPhotographManager.HandlerAddPhotoScene(data)
         HasSceneIdDic[data.BackgroundId] = data.BackgroundId
         XPhotographManager.SortSceneIdList()
         --获得新场景时打开提示窗 在抽卡时`
-        local isOpenSceneSettingObtain = true
-        for _, uiName in pairs(XPhotographManager.GetIgnoreUiOnDraw()) do
-            if XLuaUiManager.IsUiShow(uiName) then
-                isOpenSceneSettingObtain = false
-                break
-            end
-        end
-        if isOpenSceneSettingObtain then
+        if not XPhotographManager.IsIgnoreSceneObtainOnDraw(data.BackgroundId) then
             local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(data.BackgroundId)
             XLuaUiManager.Open("UiSceneSettingObtain", { BackgroundId = data.BackgroundId, SkinId = linkSkinId })
         end

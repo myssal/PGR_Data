@@ -21,6 +21,7 @@ local NEW_PROGRESS_DURATION = 0.2
 local OLD_PROGRESS_DURATION = 0.5
 local LEVEL_TEXT_SWITCH_TIME = 0.55
 local ENABLE_PROGRESS_DELAY = 0.5
+local FORCE_CLOSE_TIME = 15
 
 ---@param oldData table 通知前的基础等级、经验和巅峰数据
 ---@param data NotifyCommanderLevelUpdate 原始等级通知
@@ -35,6 +36,12 @@ function XUiHaru2CommanderLevelUp:OnStart(oldData, data)
     self.TxtLv.gameObject:SetActiveEx(true)
     self.TxtDesc.gameObject:SetActiveEx(true)
     self:_Refresh()
+    self._IsDisablePlaying = false
+    self:PlayAnimation("Enable")
+
+    -- 独立兜底，不随OnDisable清理，避免动画或队列异常导致界面残留
+    self._ForceCloseTimerId = XScheduleManager.ScheduleOnce(Handler(self, self._OnForceCloseTimeout),
+            FORCE_CLOSE_TIME * XScheduleManager.SECOND)
 end
 
 function XUiHaru2CommanderLevelUp:OnEnable()
@@ -120,6 +127,7 @@ function XUiHaru2CommanderLevelUp:OnDisable()
 end
 
 function XUiHaru2CommanderLevelUp:OnDestroy()
+    self:_ClearForceCloseTimer()
     self:_ClearTimer()
     self:_AdvanceQueue()
 end
@@ -202,7 +210,7 @@ function XUiHaru2CommanderLevelUp:_OnStageFinished()
         return
     end
 
-    self:Close()
+    self:_PlayDisableAndClose()
 end
 
 function XUiHaru2CommanderLevelUp:_RefreshSkill()
@@ -223,6 +231,29 @@ function XUiHaru2CommanderLevelUp:_RefreshSkill()
     local icon = self._Control:GetIconByIdFromCommanderSkill(skillId)
     local stage = self._Control:GetBonusSkillStage(skillId)
     self._GridSkill:Refresh(icon, XEnumConst.Commander.BonusSkillState.Unlocked, stage)
+end
+
+function XUiHaru2CommanderLevelUp:_PlayDisableAndClose()
+    if self._IsDisablePlaying then
+        return
+    end
+
+    self._IsDisablePlaying = true
+    self:PlayAnimation("Disable", function()
+        self:Close()
+    end)
+end
+
+function XUiHaru2CommanderLevelUp:_OnForceCloseTimeout()
+    self._ForceCloseTimerId = nil
+    XLuaUiManager.Remove(self.Name)
+end
+
+function XUiHaru2CommanderLevelUp:_ClearForceCloseTimer()
+    if self._ForceCloseTimerId then
+        XScheduleManager.UnSchedule(self._ForceCloseTimerId)
+        self._ForceCloseTimerId = nil
+    end
 end
 
 function XUiHaru2CommanderLevelUp:_ClearTimer()

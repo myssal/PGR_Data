@@ -1,7 +1,6 @@
 local XUiActivityEntryBase = require("XUi/XUiActivityCenter/Entry/XUiActivityEntryBase")
 local XUiActivityTagComponent = require("XUi/XUiActivityCenter/Comp/XUiActivityTagComponent")
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
-local Helper = require("XUi/XUiGachaAlpha700/XGachaAlpha700Helper")
 
 -- 活动中心右侧的 SignGachaAlpha700 拼接板；不是卡池主窗口。
 ---@class XUiActivityEntryGachaAlpha700 : XUiActivityEntryBase
@@ -11,7 +10,7 @@ function XUiActivityEntryGachaAlpha700:_InitComponents()
     self:_AddComp("TitleTag", XUiActivityTagComponent, true, self.GroupTag)
     -- GridPlayer 已注册进子 Prefab 根 UiObject（SignGachaAlpha700.prefab），局部 UiObject 仍从它身上取。
     self._Player = XTool.InitUiObjectByUi({}, self.GridPlayer)
-    self._GachaConfig, self._GachaId = Helper.GetConfigByActivity(self.Config)
+    self._GachaConfig, self._GachaId = XDataCenter.GachaManager.GetGachaConfigBySkipId(self.Config and self.Config.SkipTo)
     self._RewardIndex = 1
     self._RewardElapsed = 0
     self._RewardGrids = {}
@@ -56,6 +55,8 @@ function XUiActivityEntryGachaAlpha700:OnInitFuncBtn()
 end
 
 function XUiActivityEntryGachaAlpha700:OnShowContent()
+    self._GotoRedPointId = self:AddRedPointEvent(self._Player.BtnGoto.ReddotObj, self.OnGotoRedPoint, self,
+        { XRedPointConditions.Types.CONDITION_GACHA_DRAW_OR_STORY }, self._GachaId)
     if not self._GachaConfig or not XDataCenter.GachaManager.CheckGachaIsOpenById(self._GachaId) then return end
     -- 只在显示时请求；Refresh 不发请求。保留公共 Manager 缓存命中/失败的空回调契约。
     XDataCenter.GachaManager.GetGachaRewardInfoRequest(self._GachaId, function()
@@ -65,6 +66,10 @@ end
 
 function XUiActivityEntryGachaAlpha700:OnHideContent()
     self.Super.OnHideContent(self)
+    if self._GotoRedPointId then
+        self:RemoveRedPointEvent(self._GotoRedPointId)
+        self._GotoRedPointId = nil
+    end
     self:OnCloseTipClick()
 end
 
@@ -134,6 +139,7 @@ function XUiActivityEntryGachaAlpha700:RefreshCourse()
             local grid = self._CourseGrids[index][slot]
             if not grid then
                 grid = XUiGridCommon.New(self.RootUi, slot == 1 and note.GridRewards or note.GridRewards2)
+                grid.RImgReceivedIcon = XUiHelper.TryGetComponent(grid.Transform, "ImgReceived/RImgIcon", "RawImage")
                 grid:SetCustomItemTip(function(data, hideSkipBtn, rootUiName, lackNum)
                     XLuaUiManager.Open("UiGachaAlpha700Tip", data, hideSkipBtn, rootUiName, lackNum)
                 end)
@@ -144,15 +150,24 @@ function XUiActivityEntryGachaAlpha700:RefreshCourse()
                 grid:Refresh(rewards[slot])
                 grid:SetReceived(received)
                 grid:ShowCount(not received)
+
+                if received then
+                    grid.RImgReceivedIcon:SetRawImage(grid.GoodsShowParams.Icon)
+                end
             end
         end
     end
 end
 
--- 拼接板 BtnGoto 红点与活动中心列表、页签红点使用同一个活动节点。
+function XUiActivityEntryGachaAlpha700:OnGotoRedPoint(count)
+    self._Player.BtnGoto:ShowReddot(count >= 0)
+end
+
 function XUiActivityEntryGachaAlpha700:OnRefreshExtraRedPoint()
     XMVCA.XActivityCenter:ForceRefreshActivity(self.Config.Id)
-    self._Player.BtnGoto:ShowReddot(XMVCA.XActivityCenter:ExIsActivityRedPointShow(self.Config.Id))
+    if self._GotoRedPointId then
+        XRedPointManager.Check(self._GotoRedPointId)
+    end
 end
 
 -- 活动中心每帧驱动：定时轮换三组奖品，不在这里请求数据。

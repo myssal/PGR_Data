@@ -31,6 +31,8 @@ function XDlcRelinkControl:OnInit()
     self.UiQueue = self:AddSubControl(XUiQueueControl)
     self.UiQueue:SetUnique(true)
 
+    self:AddUiBlock(XEnumConst.UiBlockType.ItemTipLinkClick)
+
     self.RequestName = {
         DlcRelinkSwitchStyleTypeRequest = "DlcRelinkSwitchStyleTypeRequest", -- 切换风格
         DlcRelinkSwitchBattleCharacterRequest = "DlcRelinkSwitchBattleCharacterRequest", -- 切换出战角色
@@ -873,6 +875,27 @@ function XDlcRelinkControl:HasDiffRankMemberInTeam()
         end
     end
     return false
+end
+
+--- 是否可以打开其他功能界面：匹配中/等待战斗中/准备中/备战中 不可打开
+function XDlcRelinkControl:CheckCanOpenOtherFunction()
+    if self:IsRoomWaitingForFight() then
+        self:OpenCommonTipText("RoomWaitingForFightTips")
+        return false
+    end
+    if XMVCA.XDlcRoom:IsMatching() then
+        self:OpenCommonTipCode(XCode.MatchPlayerIsMatching)
+        return false
+    end
+    if XMVCA.XDlcRoom:IsSelfReady() then
+        self:OpenCommonTipCode(XCode.RelinkPlayerIsReady)
+        return false
+    end
+    if self:IsInPrepProcess() then
+        self:OpenCommonTipText("PlayerInfoInPreparing")
+        return false
+    end
+    return true
 end
 --endregion
 

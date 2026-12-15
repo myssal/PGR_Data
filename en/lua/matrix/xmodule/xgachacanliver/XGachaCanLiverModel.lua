@@ -159,6 +159,72 @@ function XGachaCanLiverModel:CheckGachaIsSellOutRare(gachaId)
     end
     return false
 end
+
+--- 指定卡池的特殊奖励（Rare）展示列表
+---@param gachaId number
+---@return table|nil @元素含 Cfg.TemplateId/Cfg.Count/Cfg.RewardType 与 CurCount
+function XGachaCanLiverModel:GetGachaSpecialRewardInfoList(gachaId)
+    local dataList = XDataCenter.GachaManager.GetGachaRewardInfoById(gachaId)
+
+    if XTool.IsTableEmpty(dataList) then
+        return nil
+    end
+
+    local result = {}
+
+    for _, rewardInfo in ipairs(dataList) do
+        if rewardInfo.Cfg and rewardInfo.Cfg.Rare then
+            result[#result + 1] = rewardInfo
+        end
+    end
+
+    return result
+end
+
+--- 当前活动的任务数据列表（常驻任务 + 限时任务，与 UiGachaCanLiverTask 列表同源）
+---@return table[]
+function XGachaCanLiverModel:GetCurActivityTaskDataList()
+    local taskDataList = XDataCenter.TaskManager.GetTaskIdListData(self:GetCurActivityTaskIds(), false)
+
+    local taskTimeLimitGroupIds = self:GetCurActivityTaskTimeLimitGroupIds()
+    if not XTool.IsTableEmpty(taskTimeLimitGroupIds) then
+        for _, groupId in pairs(taskTimeLimitGroupIds) do
+            local timeLimitTaskDataList = XDataCenter.TaskManager.GetTimeLimitTaskListByGroupId(groupId, false, false)
+
+            if not XTool.IsTableEmpty(timeLimitTaskDataList) then
+                for _, data in pairs(timeLimitTaskDataList) do
+                    taskDataList[#taskDataList + 1] = data
+                end
+            end
+        end
+    end
+
+    return taskDataList
+end
+
+--- 剩余可领取的免费次数：<=0 即任务按钮不可点
+---@return number
+function XGachaCanLiverModel:GetLeftCanGetFreeItemCount()
+    return self:GetCurActivityFreeItemGainUpLimit() - self:GetCurActivityFreeItemIdGainTimes()
+end
+
+--- 当前活动的商店入口奖励预览Id（GachaCanLiverShow.ShopShowRewardId）
+---@return number|nil
+function XGachaCanLiverModel:GetCurActivityShopShowRewardId()
+    local curActivityId = self:GetCurActivityId()
+
+    if not XTool.IsNumberValid(curActivityId) then
+        return nil
+    end
+
+    local cfg = self:GetGachaCanLiverShowCfgById(curActivityId)
+
+    if not cfg then
+        return nil
+    end
+
+    return cfg.ShopShowRewardId
+end
 --endregion
 
 --region ActivityData-Config

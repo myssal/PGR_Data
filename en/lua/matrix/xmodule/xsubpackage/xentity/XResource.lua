@@ -411,23 +411,40 @@ function XResource:IsComplete()
     return self:IsDownloadSatisfied()
 end
 
-function XResource:OnStateChanged()
+--- 整包暂停排队中的 Res 时，C# 会同步回调 Registered，需提前标记以释放下载槽。
+function XResource:MarkTaskGroupPausePending()
+    if self._TaskGroup.State == CSDownloadTaskGroupState.Queuing then
+        self._WaitPause = true
+    end
+end
+
+function XResource:OnTaskGroupStateChanged()
     if self:IsStateEmpty() then
         return
     end
-    local state = self._TaskGroup.State
-    -- print("SP/DN XResource:OnStateChanged", self._Id, state)
-    if state == CSDownloadTaskGroupState.Registered and (self._WaitPause or XMVCA.XSubPackage:IsResPausing(self._Id)) then
+    local taskGroupState = self._TaskGroup.State
+    local shouldNotifyResState
+    -- print("SP/DN XResource:OnTaskGroupStateChanged", self._Id, taskGroupState)
+    if taskGroupState == CSDownloadTaskGroupState.Registered and (self._WaitPause or XMVCA.XSubPackage:IsResPausing(self._Id)) then
         self._WaitPause = false
         XMVCA.XSubPackage:OnResDownloadRelease(self._Id)
-    elseif state == CSDownloadTaskGroupState.Complete then
+        shouldNotifyResState = self:IsPause()
+    elseif taskGroupState == CSDownloadTaskGroupState.Downloading then
+        -- Lua 调度会预置 DOWNLOADING，等下载器确认后再通知界面。
+        shouldNotifyResState = true
+    elseif taskGroupState == CSDownloadTaskGroupState.Complete then
         self:Complete()
         XMVCA.XSubPackage:OnResDownloadRelease(self._Id)
         self._WaitPause = false
-    elseif state == CSDownloadTaskGroupState.Pausing then
+        shouldNotifyResState = true
+    elseif taskGroupState == CSDownloadTaskGroupState.Pausing then
         self._WaitPause = true
-    elseif state == CSDownloadTaskGroupState.CompleteError then
+    elseif taskGroupState == CSDownloadTaskGroupState.CompleteError then
         XMVCA.XSubPackage:OnResDownloadRelease(self._Id)
+    end
+
+    if shouldNotifyResState then
+        XEventManager.DispatchEvent(XEventId.EVENT_RES_STATE_CHANGED, self._Id, self._State)
     end
 
     local subpackageIdList = XMVCA.XSubPackage:GetSubpackageIdByResId(self._Id)
@@ -437,7 +454,7 @@ function XResource:OnStateChanged()
     for k, subPackageId in pairs(subpackageIdList) do
         local subpackageItem = XMVCA.XSubPackage:GetSubpackageItem(subPackageId)
         if subpackageItem then
-            subpackageItem:OnStateChanged(state)
+            subpackageItem:OnStateChanged(taskGroupState)
         end
     end
 end

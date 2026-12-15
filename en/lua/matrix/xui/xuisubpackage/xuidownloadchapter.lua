@@ -2,8 +2,6 @@
 local XUiDownloadChapter = XLuaUiManager.Register(XLuaUi, "UiDownloadChapter")
 local DOWNLOAD_STATE = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE
 
-local ChapterSubId = 211
-
 local FilterType = {
     All = 0,
     UnDownload = 1,
@@ -25,6 +23,7 @@ function XUiDownloadChapter:OnAwake()
 end
 
 function XUiDownloadChapter:OnStart()
+    self._ChapterSubId = self:GetChapterSubId()
     self._FilterType = FilterType.UnDownload
     self._SelectedResIds = {}
     self._DownloadMode = nil
@@ -188,12 +187,20 @@ function XUiDownloadChapter:OnToggleSelectAllClick()
 end
 
 function XUiDownloadChapter:OnBtnDownloadClick()
+    self:ConfirmResDownload(handler(self, self.StartSelectedDownload), self._SelectedResIds)
+end
+
+function XUiDownloadChapter:ConfirmResDownload(startDownload, resIdSet)
     local download = function()
         if not XTool.UObjIsNil(self.GameObject) then
-            self:StartSelectedDownload()
+            startDownload()
         end
     end
     if XMVCA.XSubPackage:HasDownloadTask() then
+        if XMVCA.XSubPackage:AreSelectedResDownloading(resIdSet) then
+            XUiManager.TipText("SubpackageSelectedResDownloading")
+            return
+        end
         XUiManager.DialogTip(XUiHelper.GetText("TipTitle"), XUiHelper.GetText("SubpackageDownloadBusyConfirm"), nil, nil, download)
         return
     end
@@ -213,6 +220,9 @@ function XUiDownloadChapter:StartSelectedDownload()
         return
     end
 
+    if not self._ChapterSubId then
+        return
+    end
     table.sort(resIds)
     self._DownloadMode = DownloadMode.Res
     self._DownloadSubId = nil
@@ -222,7 +232,7 @@ function XUiDownloadChapter:StartSelectedDownload()
     self._DownloadingResIds = resIds
     self._DownloadSizeInfo = nil
     self:SaveDownloadSession(DownloadMode.Res, nil, resIds)
-    XMVCA.XSubPackage:StartSubpackageDownloadByUser(ChapterSubId, resIds)
+    XMVCA.XSubPackage:StartSubpackageDownloadByUser(self._ChapterSubId, resIds)
 
     self:ClearSelection()
     self:RefreshGridDataOnly()
@@ -267,9 +277,24 @@ function XUiDownloadChapter:OnBtnContinueClick()
         return
     end
 
+    if XTool.IsTableEmpty(self._DownloadingResIds) then
+        return
+    end
+    local resIdSet = {}
+    for _, resId in ipairs(self._DownloadingResIds) do
+        resIdSet[resId] = true
+    end
+    self:ConfirmResDownload(handler(self, self.ContinueResMode), resIdSet)
+end
+
+function XUiDownloadChapter:ContinueResMode()
+    if not self._ChapterSubId or self._DownloadMode ~= DownloadMode.Res or XTool.IsTableEmpty(self._DownloadingResIds) then
+        return
+    end
+
     self._IsPaused = false
     self._IsPausing = false
-    XMVCA.XSubPackage:StartSubpackageDownloadByUser(ChapterSubId, self._DownloadingResIds)
+    XMVCA.XSubPackage:StartSubpackageDownloadByUser(self._ChapterSubId, self._DownloadingResIds)
     self:UpdateDownloadBtnState()
     self:UpdateDownloadProgress()
 end
@@ -303,7 +328,10 @@ function XUiDownloadChapter:OnBtnPauseClick()
 end
 
 function XUiDownloadChapter:OnBtnCancelDownloadClick()
-    XMVCA.XSubPackage:CancelSubpackageDownloadByUser(ChapterSubId, self._DownloadingResIds)
+    if not self._ChapterSubId then
+        return
+    end
+    XMVCA.XSubPackage:CancelSubpackageDownloadByUser(self._ChapterSubId, self._DownloadingResIds)
     self:ClearDownloadState()
     self:ClearSelection()
     self:RefreshView()
@@ -558,7 +586,7 @@ function XUiDownloadChapter:OnResComplete(resId)
 end
 
 function XUiDownloadChapter:OnSubpackagePrepareOrStart(subpackageId)
-    if subpackageId ~= ChapterSubId then
+    if not self._ChapterSubId or subpackageId ~= self._ChapterSubId then
         return
     end
 
@@ -630,35 +658,35 @@ end
 
 function XUiDownloadChapter:CheckDownloadingState()
     local session = self:LoadDownloadSession()
-    if session and not XTool.IsTableEmpty(session.ResIds) then
+    if self._ChapterSubId and session and not XTool.IsTableEmpty(session.ResIds) then
         if self:TryRestoreFromSession(session) then
             return
         end
         self:ClearDownloadSession()
     end
 
-    if self:TryRestoreSubModeWithoutSession() then
+    if self._ChapterSubId and self:TryRestoreSubModeWithoutSession() then
         return
     end
     self:ClearDownloadState(false)
 end
 
 function XUiDownloadChapter:TryRestoreFromSession(session)
-    if session.Mode == DownloadMode.Sub and session.SubId == ChapterSubId then
+    if session.Mode == DownloadMode.Sub and session.SubId == self._ChapterSubId then
         local resIds = self:GetChapterSubResIds()
         if self:CheckResListDownloadSatisfied(resIds) then
             return false
         end
 
-        local subItem = XMVCA.XSubPackage:GetSubpackageItem(ChapterSubId)
+        local subItem = XMVCA.XSubPackage:GetSubpackageItem(self._ChapterSubId)
         local subState = subItem:GetState()
-        local isFinished = XMVCA.XSubPackage:IsSubpackageFinished(ChapterSubId)
+        local isFinished = XMVCA.XSubPackage:IsSubpackageFinished(self._ChapterSubId)
         if not subItem:HasDownloadTask() and (subState ~= DOWNLOAD_STATE.PAUSE or isFinished) then
             return false
         end
 
         self._DownloadMode = DownloadMode.Sub
-        self._DownloadSubId = ChapterSubId
+        self._DownloadSubId = self._ChapterSubId
         self._IsDownloading = true
         self._DownloadingResIds = resIds
         self._IsPaused = subState ~= DOWNLOAD_STATE.DOWNLOADING
@@ -708,8 +736,8 @@ function XUiDownloadChapter:TryRestoreFromSession(session)
         self._IsPaused = not anyResPausing
     end
 
-    if XMVCA.XSubPackage:GetSubpackageItem(ChapterSubId):HasDownloadTask() then
-        self:TryEnterSubMode(ChapterSubId)
+    if XMVCA.XSubPackage:GetSubpackageItem(self._ChapterSubId):HasDownloadTask() then
+        self:TryEnterSubMode(self._ChapterSubId)
     end
     return true
 end
@@ -720,39 +748,39 @@ function XUiDownloadChapter:TryRestoreSubModeWithoutSession()
         return false
     end
 
-    local subItem = XMVCA.XSubPackage:GetSubpackageItem(ChapterSubId)
+    local subItem = XMVCA.XSubPackage:GetSubpackageItem(self._ChapterSubId)
     local subState = subItem:GetState()
     if not subItem:HasDownloadTask() then
         return false
     end
 
     self._DownloadMode = DownloadMode.Sub
-    self._DownloadSubId = ChapterSubId
+    self._DownloadSubId = self._ChapterSubId
     self._IsDownloading = true
     self._DownloadingResIds = resIds
     self._DownloadSizeInfo = nil
     self._IsPaused = subState ~= DOWNLOAD_STATE.DOWNLOADING
         and subState ~= DOWNLOAD_STATE.PREPARE_DOWNLOAD
     self._IsPausing = subState == DOWNLOAD_STATE.PAUSING
-    self:SaveDownloadSession(DownloadMode.Sub, ChapterSubId, resIds)
+    self:SaveDownloadSession(DownloadMode.Sub, self._ChapterSubId, resIds)
     return true
 end
 
 function XUiDownloadChapter:TryEnterSubMode(subpackageId)
-    if subpackageId ~= ChapterSubId then
+    if subpackageId ~= self._ChapterSubId then
         return
     end
 
     self._DownloadMode = DownloadMode.Sub
-    self._DownloadSubId = ChapterSubId
+    self._DownloadSubId = self._ChapterSubId
     self._IsDownloading = true
     self._IsPaused = false
     self._IsPausing = false
     self._DownloadingResIds = self:GetChapterSubResIds()
     self._DownloadSizeInfo = nil
-    self:SaveDownloadSession(DownloadMode.Sub, ChapterSubId, self._DownloadingResIds)
+    self:SaveDownloadSession(DownloadMode.Sub, self._ChapterSubId, self._DownloadingResIds)
 
-    if XMVCA.XSubPackage:GetSubpackageItem(ChapterSubId):GetState() == DOWNLOAD_STATE.DOWNLOADING then
+    if XMVCA.XSubPackage:GetSubpackageItem(self._ChapterSubId):GetState() == DOWNLOAD_STATE.DOWNLOADING then
         for _, resId in ipairs(self._DownloadingResIds) do
             local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
             if resItem and resItem:IsPause() then
@@ -763,8 +791,19 @@ function XUiDownloadChapter:TryEnterSubMode(subpackageId)
     self:UpdatePanelState()
 end
 
+function XUiDownloadChapter:GetChapterSubId()
+    for _, config in ipairs(XMVCA.XSubPackage:GetChapterDownloadTabList()) do
+        for _, resId in ipairs(config.ResIds or {}) do
+            if XTool.IsNumberValid(resId) then
+                local subIds = XMVCA.XSubPackage:GetSubpackageIdByResId(resId)
+                return subIds and subIds[1]
+            end
+        end
+    end
+end
+
 function XUiDownloadChapter:GetChapterSubResIds()
-    local template = XMVCA.XSubPackage:GetSubpackageTemplate(ChapterSubId)
+    local template = XMVCA.XSubPackage:GetSubpackageTemplate(self._ChapterSubId)
     local result = {}
     for _, resId in ipairs(template and template.ResIds or {}) do
         if not XMVCA.XSubPackage:GetResourceItem(resId):IsStateEmpty() then

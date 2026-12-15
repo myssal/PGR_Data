@@ -40,7 +40,7 @@ function XUiDlcRelinkSlotDots:Refresh(templateId, equipUid, isNotSelf)
         return
     end
 
-    local doubleFactorQualityList = self._Control:GetEquipDeputyFactorSlotDoubleFactorQualityList(equipUid, isNotSelf)
+    local doubleFactorQualityList = self._Control:GetEquipDeputyFactorSlotDoubleFactorQualityList(equipUid, maxSlotsNum, isNotSelf)
     if XTool.IsTableEmpty(doubleFactorQualityList) then
         self:Hide()
         return

@@ -1,12 +1,16 @@
---v53
+--v77
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XFightBase
 local Base = require("Common/XFightBase")
 local XFastBlackboard = require("Tools/Blackboard/XFastBlackboard")
+local EGameplayTag = require("Enum/XGameplayTag")
+local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XChar8053 : XFightBase
 ---@field _combatPhaseBuffNextPollTime number
+---@field _offlineThreatNextCheckTime number
+---@field _offlineThreatBuffIds number[]
 ---@field _threatRefreshCallback fun()
 ---@field _combatTargetThreatRefreshTime number 无目标等待期间的本端仇恨补查节流时间。
 ---@field _bb XFastBlackboard|false
@@ -81,6 +85,8 @@ local XFastBlackboard = require("Tools/Blackboard/XFastBlackboard")
 ---@field _openingStarted boolean
 ---@field _sideTentacleLeftUUID number
 ---@field _sideTentacleRightUUID number
+---@field _sideTentacleLeftDead boolean 左触手死亡请求或死亡开始后永久停用，跨控制权同步。
+---@field _sideTentacleRightDead boolean 右触手死亡请求或死亡开始后永久停用，跨控制权同步。
 ---@field _sideTentaclesHidden boolean
 ---@field _sideTentaclesRevealed boolean
 ---@field _sixTentacleActionDeadline number
@@ -104,6 +110,7 @@ local XChar8053 = XDlcScriptManager.RegCharScript(8053, "XChar8053", Base)
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local StateTreeTask = EWorldEvent.StateTreeTask
 local NpcSkillActionKeyframeSendEvent = EWorldEvent.NpcSkillActionKeyframeSendEvent
+local NpcCastActionBefore = EWorldEvent.NpcCastActionBefore
 local NpcCastActionAfter = EWorldEvent.NpcCastActionAfter
 local NpcExitAction = EWorldEvent.NpcExitAction
 local NpcAddBuff = EWorldEvent.NpcAddBuff
@@ -151,10 +158,30 @@ local ELuaEventTarget = ELuaEventTarget
 local IsDebug = XMain.IsDebug
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local OFFLINE_THREAT_CHECK_INTERVAL = 0.25
+local OFFLINE_FORCE_THREAT_END_TYPE = CS.StatusSyncFight.EBuffEndType.RemoveByForceThreat
+-- Magic表的MockingTarget：施放者是强仇目标，Buff挂在本体上。
+local FORCE_THREAT_TAUNT_MAGICS = {
+    [10525700] = true,
+    [105283600] = true,
+    [1054051800] = true,
+    [805205500] = true,
+}
 local SYNC_VAR_TYPE = XFastBlackboard.ESyncVarType
+local COUNTER_WARNING_MAGIC_ID = 1000507
+local LEFT_TENTACLE_COUNTER_WARNING_ACTION_ID = 8054002
+local HIGH_DMG_SKILL_WARNING_MAGIC_ID = 1000508
+-- 扇形攻击与矩形激光；8053002/8053007当前帧事件共用同一套激光子弹。
+local HIGH_DMG_SKILL_WARNING_ACTIONS = {
+    [8053002] = true,
+    [8053007] = true,
+    [8053039] = true,
+}
 local FC_PARALYSIS_BUFF_ID = 1200028
 local MECHANISM_PARALYSIS_IMMUNITY_BUFF_ID = 8053088
 local LIANYU_REQUEST_BUFF_ID = 8053045
+local BREAK_QTE_HIT_TAGS = { EGameplayTag.Magic_RelinkDamage_HitType_Break }
+local ULTRA_HIT_TAGS = { EGameplayTag.Magic_RelinkDamage_HitType_Ultra }
 local HP_STAGE_LIANYU_PENDING = 2
 local HP_STAGE_LIANYU_STARTED = 4
 local LEFT_SIDE_TENTACLE_KIND = 8054000
@@ -163,6 +190,8 @@ local LEFT_SIDE_TENTACLE_PART = 8053001
 local RIGHT_SIDE_TENTACLE_PART = 8053002
 local LEFT_SIDE_TENTACLE_BROKEN = 8054013
 local RIGHT_SIDE_TENTACLE_BROKEN = 8054014
+local LEFT_SIDE_TENTACLE_LOCK_BLOCK = 8054006
+local RIGHT_SIDE_TENTACLE_LOCK_BLOCK = 8054007
 local PART_STATE_ATTRIB = 4
 local PART_STATE_BROKEN = 2
 -- 免疫从首段激光1起手覆盖落剑、黑球及后续激光至8053019结束；8053006是机制内受击，不提前解除。
@@ -217,6 +246,7 @@ local LIGHT_SWORD_ROTATION = { x = 0, y = 90, z = 0 }
 -- 8053 只负责生成；生成完成后 8056 自己的状态树与 Char_8056 接管其全部行为。
 local HATCH_POS = { x = 41.53, y = 9.86, z = 42.92 }
 local HATCH_ROTATION = { x = 0, y = 90, z = 0 }
+local HATCH_REPLAY_FIRST_ACTION_KEY = "HatchReplayFirstAction"
 -- 炼狱六根触手（NpcId 8057）的朝向和六个固定出生点。
 local TENTACLE_ROTATION = { x = 0, y = 180, z = 0 }
 local TENTACLE_POSITIONS = {
@@ -227,16 +257,27 @@ local TENTACLE_POSITIONS = {
     { x = 40.26, y = 8.749, z = 64.96 },
     { x = 55.43, y = 8.749, z = 60.58 },
 }
+-- 与90009表现脚本共用：每槽为提交序号、说话人NPC ID、运行时UUID、台词ID、触发时间（毫秒）。
+-- 每颗独立清理其蓄力链；80531210保留自然生命周期，不主动销毁。
+local BLACK_BALL_SHOT_DELAYS = { 0, 0.4, 0.8 }
+local BLACK_BALL_SHOT_IDS = { 80531211, 80531212, 80531213 }
+local BLACK_BALL_CHARGE_IDS = {
+    { 80531201, 80531202 },
+    { 80531208, 80531206, 80531215 },
+    { 80531209, 80531207, 80531216 },
+}
 -- 8053090 打断黑球机制时需要一并销毁的黑球导弹模板。
 -- 按模板清理可以同时覆盖 Lua 和动作关键帧生成的导弹；未生成的模板不会产生副作用。
 -- 新黑球按首段→续飞段→伤害/爆炸段清理，避免销毁父弹时生成的死亡子弹残留。
 local BLACK_BALL_INTERRUPT_MISSILE_IDS = {
     80531201,
-    80531206,
-    80531207,
-    80531202,
     80531208,
     80531209,
+    80531202,
+    80531206,
+    80531207,
+    80531215,
+    80531216,
     80531211,
     80531212,
     80531213,
@@ -269,6 +310,8 @@ XChar8053.SyncValueConfig = {
     _openingDeadline = { 8053903, SYNC_VAR_TYPE.Float, 0 },
     _sideTentacleLeftUUID = { 8053904, SYNC_VAR_TYPE.Integer, 0 },
     _sideTentacleRightUUID = { 8053905, SYNC_VAR_TYPE.Integer, 0 },
+    _sideTentacleLeftDead = { 8053987, SYNC_VAR_TYPE.Boolean, false },
+    _sideTentacleRightDead = { 8053988, SYNC_VAR_TYPE.Boolean, false },
     _lightSwordUUID = { 8053906, SYNC_VAR_TYPE.Integer, 0 },
     _hatchNpcUUID = { 8053907, SYNC_VAR_TYPE.Integer, 0 },
     _blackBallActionTargetUUID = { 8053908, SYNC_VAR_TYPE.Integer, 0 },
@@ -374,7 +417,6 @@ end
 
 local OPENING_SYNC_FIELDS = { "_openingRequested", "_openingStarted", "_openingFinished" }
 local BLACK_BALL_INTERRUPT_BUFF_KINDS = { 8053013, 8053039, 8053040, 8053042, 8053074, 8053075 }
-local LIANYU_BLOCKING_BUFF_KINDS = { 8053035, 8053036, 8053037, 8053013, 8053039, 8053040 }
 local HE_BAO_MIN_POINT_COUNT = 1 -- 每次HeBao先随机保底1个点位，其余点位各按10%概率筛选。
 
 --------------------------------------------------------------------临时变量--------------------------------------------------------------------
@@ -383,13 +425,23 @@ local _bossActorUUIDs = {}
 local _summonedTentacleAIEvent = { NpcUUid = 0, IsActivated = false, LianyuBossUUID = 0 }
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
+function XChar8053:Ctor(proxy)
+    Base.Ctor(self, proxy)
+    proxy:RegisterEvent(NpcCastActionBefore)
+end
+
 ---初始化当前 8053 实例持有的运行时机制数据。
 ---所有 UUID 初始值使用 0 表示“尚未生成/尚未找到/已经失效”。
 ---参数 isGainControl 由基类传入；同步字段会优先从 NPC 黑板恢复，不再在接管时重置。
 ---@param isGainControl boolean
 ---@return nil
 function XChar8053:ScriptInit(isGainControl)
+    if self._breakMirrorRearm then
+        self._breakMirrorRearm()
+    end
     self._combatPhaseBuffNextPollTime = 0
+    self._offlineThreatNextCheckTime = 0
+    self._offlineThreatBuffIds = self._offlineThreatBuffIds or {}
     self._lightSwordSpawnRetryAt = 0
     self._mechanismImmunityRebindPending = isGainControl
     self._combatTargetThreatRefreshTime = 0
@@ -502,6 +554,7 @@ function XChar8053:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer)
     if isPlayer then
         self:ScheduleThreatRefresh()
     else
+        self:MarkSideTentacleDead(npcUUID)
         self:SettleSummonedTentacleDeath(npcUUID)
     end
 end
@@ -524,6 +577,7 @@ function XChar8053:OnNpcGoingDieEvent(npcUUID)
     if npcUUID == self._uuid then
         self:StopDeathBehaviors()
     else
+        self:MarkSideTentacleDead(npcUUID)
         self:SettleSummonedTentacleDeath(npcUUID)
     end
 end
@@ -534,6 +588,7 @@ function XChar8053:OnNpcDyingEvent(npcUUID)
     if npcUUID == self._uuid then
         self:StopDeathBehaviors()
     else
+        self:MarkSideTentacleDead(npcUUID)
         self:SettleSummonedTentacleDeath(npcUUID)
     end
 end
@@ -572,7 +627,7 @@ function XChar8053:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
     local cvPlayerUUID = self._cvBlackBallTransferPlayerUUID or 0
     if skillId == 1054093 and isAbort ~= true and cvPlayerUUID > 0 and launcherId == cvPlayerUUID then
         self:SetSyncValue("_cvBlackBallTransferPlayerUUID", 0)
-        self:PlayActionCv(9, 1054)
+        self:PlayActionCv(102, 1054, launcherId)
     end
     if self._hatchFlowStarted and launcherId == self._hatchNpcUUID and skillId == 8056009 and isAbort ~= true then
         -- 只接收本体实际生成的人形，其他8056或其他动作不能放行本体收尾。
@@ -582,8 +637,33 @@ function XChar8053:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
     if isAbort ~= true then
         self:MarkSequenceActionStarted(launcherId, skillId)
     end
+    -- 兽形黄光由所属左触手实际出招；必须在非本体事件过滤前通知角色，不把本体兜底动作当弹刀。
+    if isAbort ~= true and skillId == LEFT_TENTACLE_COUNTER_WARNING_ACTION_ID and launcherId == self._sideTentacleLeftUUID
+        and not self._sideTentacleLeftDead and not self._deathBehaviorStopped and not self._hatchFlowStarted then
+        local proxy = self._proxy
+        local npc = proxy.Level:GetActor(self._uuid)
+        if npc and npc.IsLocalControl and not proxy:IsNpcDead(self._uuid) then
+            -- 优先使用触手动作的目标；位置型事件无目标时沿用该触手的战斗目标，不另选玩家。
+            local targetUUID = targetId or 0
+            if targetUUID <= 0 then
+                targetUUID = proxy:GetFightTargetId(launcherId)
+            end
+            if proxy:IsPlayerNpc(targetUUID) and not proxy:IsNpcDead(targetUUID) then
+                proxy:ApplyMagic(self._uuid, targetUUID, COUNTER_WARNING_MAGIC_ID, 1, 0, 1)
+            end
+        end
+    end
     if launcherId ~= self._uuid or isAbort == true then
         return
+    end
+
+    -- 仅本体主控在指定技能起播时挂事件标记，由关卡音频播放器播赛利卡预警。
+    if HIGH_DMG_SKILL_WARNING_ACTIONS[skillId] and not self._deathBehaviorStopped and not self._hatchFlowStarted then
+        local proxy = self._proxy
+        local npc = proxy.Level:GetActor(self._uuid)
+        if npc and npc.IsLocalControl and not proxy:IsNpcDead(self._uuid) then
+            proxy:ApplyMagic(self._uuid, self._uuid, HIGH_DMG_SKILL_WARNING_MAGIC_ID, 1, 0, 1)
+        end
     end
 
     if self._mechanismParalysisImmune and not BLACK_BALL_MECHANISM_ACTIONS[skillId] then
@@ -622,9 +702,9 @@ function XChar8053:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
         self:ApplyLaserPlayerEffects()
         self:ApplyLaserSwordVariant()
         -- 原版每次重新进入激光1的8053008时，都会给黑球最终目标添加8053079，
-        -- 清除8053077/8053078/8053080点名特效；首次8053008尚无目标时不执行。
+        -- 清除落剑点名与范围判定特效；首次8053008尚无目标时不执行。
         if self._proxy:CheckBuffByKind(self._uuid, 8053075) and self:ActorExists(self._blackBallFinalTargetUUID) and self._blackBallFinalTargetUUID ~= self._lightSwordUUID then
-            self._proxy:ApplyMagic(self._uuid, self._blackBallFinalTargetUUID, 8053079, 1, 0, 0)
+            self:ClearLightSwordTargetMarks(self._blackBallFinalTargetUUID)
         end
         self:PlayFirstActionCv(skillId)
     elseif skillId == 8053019 then
@@ -645,7 +725,7 @@ function XChar8053:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
             self._proxy:ApplyMagic(self._uuid, self._uuid, 8053040, 1, 0, 0)
         end
     elseif skillId == 8053013 then
-        -- 黑球第三段起手立即发射，并与原HeiQiuSkill1索引越界逻辑同时开始4秒锁定窗口。
+        -- 黑球第三段起手发出第一颗，保留原有的4秒机制锁定窗口。
         self:EmitBlackBallMissiles(nil)
     elseif skillId == 8053021 then
         self:StartHatchTimeline()
@@ -687,7 +767,7 @@ function XChar8053:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
 end
 
 ---处理 Boss 本体的左右触手部位破坏事件。
----只结算首次进入已破坏态；先失效触手，再结算可能同步触发本体反应的扣血和削韧。
+---只结算首次进入已破坏态：先禁锁，再关闭部位、走触手死亡和本体反应。
 ---@param attackerUUID number
 ---@param targetNpcUUID number
 ---@param partId number
@@ -702,15 +782,15 @@ function XChar8053:OnRelinkPartStateChange(attackerUUID, targetNpcUUID, partId, 
     if partId ~= LEFT_SIDE_TENTACLE_PART and partId ~= RIGHT_SIDE_TENTACLE_PART then
         return
     end
+    local isLeft = partId == LEFT_SIDE_TENTACLE_PART
+    self._proxy:ApplyMagic(self._uuid, self._uuid, isLeft and LEFT_SIDE_TENTACLE_LOCK_BLOCK or RIGHT_SIDE_TENTACLE_LOCK_BLOCK, 1, 0, 0)
     self:FindSideTentacles()
-    if partId == LEFT_SIDE_TENTACLE_PART then
+    if isLeft then
         self._proxy:ApplyMagic(self._uuid, self._uuid, LEFT_SIDE_TENTACLE_BROKEN, 1, 0, 0)
-        self:BeginSideTentacleDestruction(self._sideTentacleLeftUUID, 8054016)
-        self._proxy:ApplyMagic(self._uuid, self._uuid, 8054006, 1, 0, 0)
+        self:KillSideTentacle(self._sideTentacleLeftUUID)
     else
         self._proxy:ApplyMagic(self._uuid, self._uuid, RIGHT_SIDE_TENTACLE_BROKEN, 1, 0, 0)
-        self:BeginSideTentacleDestruction(self._sideTentacleRightUUID, 8055004)
-        self._proxy:ApplyMagic(self._uuid, self._uuid, 8054007, 1, 0, 0)
+        self:KillSideTentacle(self._sideTentacleRightUUID)
     end
     self._proxy:SendUIEvent(partId, 3, attackerUUID)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 80530001, 1, 0, 0)
@@ -740,10 +820,6 @@ function XChar8053:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSce
         end
         self:RefreshOdEntryRequest(odState)
     end
-    if isAbort == true and (skillId == 8054016 and launcherId == self._sideTentacleLeftUUID or skillId == 8055004 and launcherId == self._sideTentacleRightUUID) then
-        -- 破坏动作被打断时可能没到隐藏关键帧，不能让已断触手停在可见的待机姿势。
-        self:EnsureDestroyedSideTentacleHidden(launcherId)
-    end
     if launcherId == self._uuid and skillId == 8053013 and isAbort ~= true then
         self:CloseBlackBallQteWindow()
     end
@@ -752,8 +828,13 @@ function XChar8053:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSce
         self:SetSyncValue("_mechanismParalysisImmune", false)
         self:RefreshMechanismParalysisImmunity()
     end
-    if self._hatchFlowStarted and launcherId == self._uuid and skillId == 8053021 and isAbort ~= true then
-        self:SetSyncValue("_hatchFirstActionFinished", true)
+    if launcherId == self._uuid and skillId == 8053021 and isAbort ~= true and (self._hatchRequested or self._hatchFlowStarted) then
+        if not self._hatchFlowStarted then
+            self:StartHatchTimeline() -- 漏收起播事件时，以真实正常退出补齐孵化开始，不接受Abort。
+        end
+        if self._hatchFlowStarted then
+            self:SetSyncValue("_hatchFirstActionFinished", true)
+        end
     end
     -- 8053033只要已经退出就不再阻塞状态树。正常结束仍会通过FinalMagic 8053060正式放行；
     -- 被外部动作中断时也进入后续12秒总时长等待，避免永久卡在开场叶。
@@ -826,6 +907,38 @@ function XChar8053:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physica
     if self._proxy:GetNpcAttribValueOptimise(self._uuid, 0) == 1 then
         self:RequestHatch()
     end
+    -- 破韧QTE特效按命中触发，不受受击动作的阶段限制。
+    if GameplayTag.CSMatchAnyTag(magicTags, BREAK_QTE_HIT_TAGS) then
+        self:ApplyBrokenEffectBuffs()
+    end
+    -- 只认大招受击判定，不按必杀伤害分类或动作ID放行。
+    if GameplayTag.CSMatchAnyTag(magicTags, ULTRA_HIT_TAGS) then
+        self:RequestTaggedHit()
+    end
+end
+
+---只在正常选技或受击叶内接受；受击动作不消耗上一招的序号。
+function XChar8053:RequestTaggedHit()
+    local context = self:GetSequenceContext()
+    local proxy, uuid = self._proxy, self._uuid
+    if not context or not context.Tree.Blackboard:TryGetIndex("TaggedHitState")
+        or self:HasHatchRequest() or self._laserFlowActive or self._lianyuFlowActive
+        or self._brokenFlowActive or self._lightSwordReactionActive or self:IsOdBreakExclusive()
+        or proxy:GetNpcInBrokenState(uuid) or proxy:CheckBuffByKind(uuid, FC_PARALYSIS_BUFF_ID)
+        or proxy:CheckBuffByKind(uuid, 1000465) or proxy:CheckBuffByKind(uuid, 1000467) or proxy:CheckBuffByKind(uuid, 1000469) then
+        return
+    end
+    for i = context.ActivePath.Count - 1, 0, -1 do
+        -- 运行态的状态ID是字符串，不能直接与编辑器的数字GUID比较。
+        local stateId = context.Tree.States[context.ActivePath[i]].Id
+        if stateId == "805300014" or stateId == "805300015" or stateId == "805300102" or stateId == "805480000" or stateId == "805960010" then
+            local state = context.Blackboard:GetInt("TaggedHitState")
+            if state <= 0 and self:SetSequenceInt(context, "TaggedHitState", state == -1 and 2 or 1) then
+                self._taggedHitDeadline = proxy:GetFightTime() + 0.2
+            end
+            return
+        end
+    end
 end
 
 ---OD 首次充满时添加 8053035，作为状态树 OD 激活分支的条件与事件丢失兜底。
@@ -883,7 +996,11 @@ end
 ---@param magicId number
 ---@return nil
 function XChar8053:OnNpcBrokenAfter(launcherUUID, targetUUID, magicId)
-    if targetUUID ~= self._uuid or self:IsOdBreakExclusive() or self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) then
+    if targetUUID ~= self._uuid then
+        return
+    end
+    self:ApplyBrokenEffectBuffs()
+    if self:IsOdBreakExclusive() or self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) then
         return
     end
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000494, 1, 0, 0)
@@ -942,6 +1059,10 @@ end
 function XChar8053:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     if npcUUID == self._uuid and buffId == FC_PARALYSIS_BUFF_ID then
         self:InterruptSideTentaclesForReaction()
+        local context = self:GetSequenceContext()
+        if context and context.Blackboard:GetInt(OD_BREAK_EFFECTS_KEY) == 1 then
+            self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 1)
+        end
     end
     if npcUUID == self._uuid and buffId == 9012002 then
         self:RequestOpeningAction()
@@ -1038,7 +1159,7 @@ function XChar8053:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
             local hasFormBuff = self._proxy:CheckBuffByKind(transferTargetUUID, 10540039)
             self:SetSyncValue("_cvBlackBallTransferPlayerUUID", hasFormBuff and transferTargetUUID or 0)
             if hasFormBuff then
-                self:PlayActionCv(8, 1054)
+                self:PlayActionCv(101, 1054, transferTargetUUID)
             end
         end
         self:RefreshBlackBallLinks()
@@ -1083,14 +1204,14 @@ function XChar8053:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
             local uuid = leftUUID
             if self:NpcAlive(uuid) and (buffId == 8053037 or not self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART)) then
                 self._proxy:ApplyMagic(self._uuid, uuid, buffId, 1, 0, 0)
-                if buffId == 8053026 then
+                if buffId == 8053026 and self:NpcAlive(uuid) then
                     self._proxy:ApplyMagic(self._uuid, uuid, 8053027, 1, 0, 0)
                 end
             end
             uuid = rightUUID
             if self:NpcAlive(uuid) and (buffId == 8053037 or not self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART)) then
                 self._proxy:ApplyMagic(self._uuid, uuid, buffId, 1, 0, 0)
-                if buffId == 8053026 then
+                if buffId == 8053026 and self:NpcAlive(uuid) then
                     self._proxy:ApplyMagic(self._uuid, uuid, 8053027, 1, 0, 0)
                 end
             end
@@ -1150,7 +1271,7 @@ function XChar8053:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillA
                     if self._deathBehaviorStopped or self._proxy:IsNpcDead(self._uuid) or self:HasHatchRequest() then
                         return
                     end
-                    self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, 80530115, 80531501, positionX, positionY, positionZ, positionX, positionY, positionZ, 1)
+                    self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, 80530113, 80531501, positionX, positionY, positionZ, positionX, positionY, positionZ, 1)
                 end)
             end
         end
@@ -1228,6 +1349,20 @@ end
 ---@param eventName string
 ---@return nil
 function XChar8053:StateTreeTask(npcUUID, contextId, eventName)
+    if npcUUID == self._uuid and eventName == "ConsumeTaggedHit" then
+        local context = self:GetSequenceContext()
+        if context then
+            local state = context.Blackboard:GetInt("TaggedHitState")
+            if state > 0 then
+                self:SetSequenceInt(context, "TaggedHitState", -state)
+            end
+            self:SetSequenceInt(context, "SequencePendingGroup", 0)
+            self:SetSyncValue("_nativeNormalSequenceProof", 0)
+        end
+        self._taggedHitDeadline = nil
+        self:SetTaskStatus(contextId, Succeeded)
+        return
+    end
     if npcUUID ~= self._uuid then
         return
     end
@@ -1346,6 +1481,8 @@ function XChar8053:StateTreeTask(npcUUID, contextId, eventName)
         self:PrepareLaser1(contextId)
     elseif eventName == "BeginLianyuFlow" then
         self:BeginLianyuFlow(contextId)
+    elseif eventName == "FinishFailedLianyuStart" then
+        self:FinishFailedLianyuStart(contextId)
     elseif eventName == "PollLianyuEntryWait" then
         self:PollLianyuEntryWait(contextId)
     elseif eventName == "BeginLianyuRestore" then
@@ -1396,12 +1533,8 @@ function XChar8053:StateTreeTask(npcUUID, contextId, eventName)
         self:BeginFcParalysisWait(contextId)
     elseif eventName == "PollFcParalysisWait" then
         self:PollFcParalysisWait(contextId)
-    elseif eventName == "BeginBreakFcHold" then
-        self:BeginBreakFcHold(contextId)
-    elseif eventName == "PollBreakFcHold" then
-        self:PollBreakFcHold(contextId)
-    elseif eventName == "ExitBreakFcHold" then
-        self:ExitBreakFcHold(contextId)
+    elseif eventName == "PollBreakRecovery" then
+        self:PollBreakRecovery(contextId)
     elseif eventName == "ApplyBreakExitEffects" then
         self:ApplyBreakExitEffects(contextId)
     elseif eventName == "FinishBreakForBroken" then
@@ -1444,9 +1577,71 @@ function XChar8053:HandleEvent(eventType, eventArgs)
     Base.HandleEvent(self, eventType, eventArgs)
 end
 
+---Break动作在本机接管FC动画层；不移除1200028、不改Flag计数。
+function XChar8053:OnNpcCastActionBeforeEvent(skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
+    if isAbort or (skillActionId ~= 8053034 and skillActionId ~= 8053035)
+        or launcherId ~= (self._uuid or self._proxy:GetSelfNpcId()) then
+        return
+    end
+    local npc = self._proxy.Level:GetActor(launcherId)
+    if not npc or npc.IsDead or npc.IsInThrow or not npc.FSMComponent:IsNpcParalyzed()
+        or not self._proxy:CheckBuffByKind(launcherId, FC_PARALYSIS_BUFF_ID) then
+        return
+    end
+    local flags = npc.Flags
+    if flags[ENpcFlag.Paralysis] ~= 1 or flags[ENpcFlag.ForbidSkill] ~= 1 then
+        return
+    end
+    -- 原生瘫痪只允许从ExitParalysis切技能；同一次施放紧接着覆盖为Break动画。
+    npc.ParalysisComponent:ChangeParalysisState(CS.StatusSyncFight.EParalysisState.ExitParalysis)
+    npc.FSMComponent.ActionFSM:Switch(CS.StatusSyncFight.ENpcAction.Skill)
+end
+
+---换端取消控制后事件订阅会被清空；在下一次Break镜像施放前恢复本机监听。
+function XChar8053:ArmBreakMirrorCastListener()
+    if self._breakMirrorRearm or self._deathBehaviorStopped then
+        return
+    end
+    local proxy = self._proxy
+    local npc = proxy.Level:GetActor(self._uuid)
+    if not npc or npc.IsDead then
+        return
+    end
+    local skills = npc.SkillActionComponent
+    local handle = proxy.Handle
+    local function rearm()
+        self._breakMirrorRearm = nil
+        for id = 8053034, 8053035 do
+            local action = skills:GetSkillAction(id)
+            if action and action.OnBeforeCast then
+                action.OnBeforeCast = action.OnBeforeCast - rearm
+            end
+        end
+        if proxy.Handle == handle and not npc.IsLocalControl then
+            proxy:RegisterEvent(NpcCastActionBefore)
+        end
+    end
+    self._breakMirrorRearm = rearm
+    for id = 8053034, 8053035 do
+        local action = skills:GetSkillAction(id)
+        if action then
+            local previous = action.OnBeforeCast
+            action.OnBeforeCast = previous and previous + rearm or rearm
+        end
+    end
+end
+
+function XChar8053:CancelControl()
+    self:ArmBreakMirrorCastListener()
+    Base.CancelControl(self)
+end
+
 ---释放本实例注册的同步黑板键，并执行基类清理。
 ---@return nil
 function XChar8053:Terminate()
+    if self._breakMirrorRearm then
+        self._breakMirrorRearm()
+    end
     self:ClearBlackBallLinks(true)
     if self._bb then
         self._bb:Terminate()
@@ -1455,7 +1650,7 @@ function XChar8053:Terminate()
     Base.Terminate(self)
 end
 
----战斗更新不扫描仇恨；仅出生和玩家生命周期事件触发补查。
+---正常仇恨仍由出生和玩家生命周期事件补查；更新中只检查掉线残留。
 ---@param dt number
 ---@return nil
 function XChar8053:Update(dt)
@@ -1464,6 +1659,7 @@ function XChar8053:Update(dt)
         return
     end
     Base.Update(self, dt)
+    self:RefreshDisconnectedThreat()
     if self._blackBallTakeoverPending then
         self:SkipBlackBallOnTakeover()
     end
@@ -1477,11 +1673,17 @@ function XChar8053:Update(dt)
     if rebindImmunity then
         self:FindSideTentacles()
         local leftUUID, rightUUID = self._sideTentacleLeftUUID, self._sideTentacleRightUUID
-        if self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART) and not self._proxy:CheckNpcCurrentAction(leftUUID, 8054016) then
-            self:EnsureDestroyedSideTentacleHidden(leftUUID)
+        if self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART) then
+            if not self._proxy:CheckBuffByKind(self._uuid, LEFT_SIDE_TENTACLE_LOCK_BLOCK) then
+                self._proxy:ApplyMagic(self._uuid, self._uuid, LEFT_SIDE_TENTACLE_LOCK_BLOCK, 1, 0, 0)
+            end
+            self:KillSideTentacle(leftUUID)
         end
-        if self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) and not self._proxy:CheckNpcCurrentAction(rightUUID, 8055004) then
-            self:EnsureDestroyedSideTentacleHidden(rightUUID)
+        if self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) then
+            if not self._proxy:CheckBuffByKind(self._uuid, RIGHT_SIDE_TENTACLE_LOCK_BLOCK) then
+                self._proxy:ApplyMagic(self._uuid, self._uuid, RIGHT_SIDE_TENTACLE_LOCK_BLOCK, 1, 0, 0)
+            end
+            self:KillSideTentacle(rightUUID)
         end
     end
     if rebindImmunity and self._laserFlowActive and self:GetOverDriveStateValue() == OverDrive then
@@ -1508,14 +1710,22 @@ function XChar8053:Update(dt)
     -- 原版 HP 阶段检测从初始化后的第一个 Update 就开始，且持续每帧检测，
     -- 不能依赖受伤事件，也不能延后到开场 12 秒结束。
     self:UpdateHpStage()
+    local context = self:GetSequenceContext()
+    if context then
+        self:SetSequenceBool(context, "LianyuReady", self:CanEnterLianyuFlow())
+        if self._taggedHitDeadline and self._proxy:GetFightTime() >= self._taggedHitDeadline then
+            self:SetSequenceInt(context, "TaggedHitState", 0)
+            self._taggedHitDeadline = nil
+        end
+    end
 
     -- 玩家可能晚于 Boss 生成；一旦首次获取到玩家，就按原版时点完成触手查找和初始 Magic。
     if not self._encounterTargetsInitialized then
         local players = self._proxy:GetPlayerNpcList()
         if #players > 0 then
             self:FindSideTentacles()
-            self._proxy:ApplyMagic(self._uuid, self._uuid, 8054006, 1, 0, 0)
-            self._proxy:ApplyMagic(self._uuid, self._uuid, 8054007, 1, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, LEFT_SIDE_TENTACLE_LOCK_BLOCK, 1, 0, 0)
+            self._proxy:ApplyMagic(self._uuid, self._uuid, RIGHT_SIDE_TENTACLE_LOCK_BLOCK, 1, 0, 0)
             self:SetSyncValue("_encounterTargetsInitialized", true)
         end
     end
@@ -1530,6 +1740,71 @@ function XChar8053:Update(dt)
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+
+---破韧成立和破韧QTE命中共用特效；仅由Boss主控施加。
+---@return nil
+function XChar8053:ApplyBrokenEffectBuffs()
+    local proxy, uuid = self._proxy, self._uuid
+    local boss = proxy.Level:GetActor(uuid)
+    if boss and boss.IsLocalControl then
+        proxy:ApplyMagic(uuid, uuid, 81120064, 1, 0, 1)
+        proxy:ApplyMagic(uuid, uuid, 81120065, 1, 0, 1)
+    end
+end
+
+---只清掉线玩家施加在本体上的嘲讽Buff，不移除同类的其他施放者实例。
+---@param playerUUID number
+---@return nil
+function XChar8053:RemoveDisconnectedForceThreatBuffs(playerUUID)
+    local exists, npc = self._proxy.Level:TryGetActor(self._uuid)
+    if not exists then
+        return
+    end
+    local component = npc.BuffComponent
+    local buffs = component:GetBuffTable():Copy()
+    local buffIds = self._offlineThreatBuffIds
+    for i = 0, buffs.Count - 1 do
+        local buff = buffs[i]
+        local template = buff.Template
+        local caster = buff.Caster
+        if template and FORCE_THREAT_TAUNT_MAGICS[template.Magic] and caster and caster.UUID == playerUUID then
+            buffIds[#buffIds + 1] = buff.Id
+        end
+    end
+    for i = #buffIds, 1, -1 do
+        local buffId = buffIds[i]
+        buffIds[i] = nil
+        component:TryRemoveBuff(buffId, OFFLINE_FORCE_THREAT_END_TYPE)
+    end
+end
+
+---主控换端后也会重新检查；已经被引擎移除的仇恨条目不补回。
+---@return nil
+function XChar8053:RefreshDisconnectedThreat()
+    local proxy = self._proxy
+    local now = proxy:GetFightTime()
+    if now < self._offlineThreatNextCheckTime then
+        return
+    end
+    self._offlineThreatNextCheckTime = now + OFFLINE_THREAT_CHECK_INTERVAL
+    local bossUUID = self._uuid
+    if not proxy:CheckThreatList(bossUUID) then
+        return
+    end
+    local players = proxy:GetPlayerNpcList(true)
+    for i = 1, #players do
+        local playerUUID = players[i]
+        if proxy:CheckNpcIsDisconnect(playerUUID) then
+            if proxy:CheckNpcInThreatForceList(bossUUID, playerUUID) then
+                self:RemoveDisconnectedForceThreatBuffs(playerUUID)
+            end
+            local threat = proxy:GetThreatValue(bossUUID, playerUUID)
+            if threat > 1 then
+                proxy:AddThreat(bossUUID, playerUUID, 0, 1 - threat)
+            end
+        end
+    end
+end
 ---死亡只清理本体持有的机制与回调，不走正常收尾、不抢播原生死亡动作。
 ---@return nil
 function XChar8053:StopDeathBehaviors()
@@ -1586,8 +1861,12 @@ function XChar8053:RefreshMechanismParalysisImmunity(forceRebind)
     elseif hasBuff then
         self._proxy:RemoveBuff(self._uuid, MECHANISM_PARALYSIS_IMMUNITY_BUFF_ID)
     end
-    self:RefreshTentacleParalysisImmunity(self._sideTentacleLeftUUID, lianyuActive, forceRebind)
-    self:RefreshTentacleParalysisImmunity(self._sideTentacleRightUUID, lianyuActive, forceRebind)
+    if self:NpcAlive(self._sideTentacleLeftUUID) then
+        self:RefreshTentacleParalysisImmunity(self._sideTentacleLeftUUID, lianyuActive, forceRebind)
+    end
+    if self:NpcAlive(self._sideTentacleRightUUID) then
+        self:RefreshTentacleParalysisImmunity(self._sideTentacleRightUUID, lianyuActive, forceRebind)
+    end
     -- 直接读取同步槽，接管时无需等待本端召唤列表重建，也不按难度NPC ID过滤。
     self:RefreshTentacleParalysisImmunity(self._summonedTentacleUUID1, lianyuActive, forceRebind)
     self:RefreshTentacleParalysisImmunity(self._summonedTentacleUUID2, lianyuActive, forceRebind)
@@ -1752,6 +2031,7 @@ function XChar8053:InitEventCallBackRegister()
     -- 8053033 仅由自身获得 9012002 后的状态树入场分支启动；出生事件不再自动开启入场。
     self._proxy:RegisterEventByTarget(StateTreeTask, self._uuid)
     self._proxy:RegisterEventByTarget(NpcSkillActionKeyframeSendEvent, self._uuid)
+    self._proxy:RegisterEvent(NpcCastActionBefore)
     self._proxy:RegisterEvent(NpcCastActionAfter)
     self._proxy:RegisterEvent(NpcExitAction)
     self._proxy:RegisterEvent(NpcAddBuff)
@@ -1903,11 +2183,21 @@ function XChar8053:ActorExists(uuid)
 end
 
 ---判断动态 NPC 是否同时满足“Actor 存在”和“尚未死亡”。
----触手动作、黑球目标等需要可继续交互的对象时统一使用该判定。
+---左右常驻触手一经记录死亡就永久停用，不等待引擎切入死亡FSM，也不因换端重新启用。
 ---@param uuid number
 ---@return boolean
 function XChar8053:NpcAlive(uuid)
-    return self:ActorExists(uuid) and not self._proxy:IsNpcDead(uuid)
+    if uuid == self._sideTentacleLeftUUID and self._sideTentacleLeftDead or uuid == self._sideTentacleRightUUID and self._sideTentacleRightDead then
+        return false
+    end
+    if not self:ActorExists(uuid) then
+        return false
+    end
+    if self._proxy:IsNpcDead(uuid) then
+        self:MarkSideTentacleDead(uuid)
+        return false
+    end
+    return true
 end
 
 ---为 Lua 控制的动作选择目标。
@@ -1964,20 +2254,20 @@ end
 
 ---从当前场景 NPC 列表中定位左右常驻触手。
 ---左触手通过 BuffKind 8054000 识别，右触手通过 BuffKind 8055000 识别。
----已有缓存且两只都存活时直接复用，避免每次状态树任务都遍历全场 NPC。
+---已有缓存的存活触手直接复用；已死亡的一侧不再查找或重新绑定其他同身份NPC。
 
 ---@return nil
 function XChar8053:FindSideTentacles()
-    if self:NpcAlive(self._sideTentacleLeftUUID) and self:NpcAlive(self._sideTentacleRightUUID) then
+    if (self._sideTentacleLeftDead or self:NpcAlive(self._sideTentacleLeftUUID)) and (self._sideTentacleRightDead or self:NpcAlive(self._sideTentacleRightUUID)) then
         return
     end
     local npcs = self._proxy:GetNpcList()
     for i = 1, #npcs do
         local uuid = npcs[i]
         if self:NpcAlive(uuid) then
-            if self._proxy:CheckBuffByKind(uuid, 8054000) then
+            if not self._sideTentacleLeftDead and self._proxy:CheckBuffByKind(uuid, LEFT_SIDE_TENTACLE_KIND) then
                 self:SetSyncValue("_sideTentacleLeftUUID", uuid)
-            elseif self._proxy:CheckBuffByKind(uuid, 8055000) then
+            elseif not self._sideTentacleRightDead and self._proxy:CheckBuffByKind(uuid, RIGHT_SIDE_TENTACLE_KIND) then
                 self:SetSyncValue("_sideTentacleRightUUID", uuid)
             end
         end
@@ -1992,22 +2282,27 @@ function XChar8053:IsSideTentaclePartBroken(partId)
     return self._proxy:CheckBuffByKind(self._uuid, buffKind) or self._proxy:GetPartAttribValue(self._uuid, partId, PART_STATE_ATTRIB) == PART_STATE_BROKEN
 end
 
----保留原破坏动作，无法起播时直接补上动作末尾对应的隐藏Buff。
----@param uuid number
----@param actionId number
+---死亡开始时先锁存对应侧的停用标记，保留UUID用于过滤迟到事件和已有动作上下文。
+---@param npcUUID number
 ---@return nil
-function XChar8053:BeginSideTentacleDestruction(uuid, actionId)
-    if not self:CastHideAction(uuid, actionId) then
-        self:EnsureDestroyedSideTentacleHidden(uuid)
+function XChar8053:MarkSideTentacleDead(npcUUID)
+    if npcUUID <= 0 then
+        return
+    end
+    if npcUUID == self._sideTentacleLeftUUID and not self._sideTentacleLeftDead then
+        self:SetSyncValue("_sideTentacleLeftDead", true)
+    elseif npcUUID == self._sideTentacleRightUUID and not self._sideTentacleRightDead then
+        self:SetSyncValue("_sideTentacleRightDead", true)
     end
 end
 
----不走Npc死亡或销毁流程；该动作的原隐藏Buff也可在换端时补回。
+---部位破坏时先停用常驻触手再请求死亡，防止死亡事件或远端确认前的嵌套行为继续调用触手。
 ---@param uuid number
 ---@return nil
-function XChar8053:EnsureDestroyedSideTentacleHidden(uuid)
-    if self:NpcAlive(uuid) and not self._proxy:CheckBuffByKind(uuid, 8053005) then
-        self._proxy:ApplyMagic(self._uuid, uuid, 8053005, 1, 0, 0)
+function XChar8053:KillSideTentacle(uuid)
+    if self:NpcAlive(uuid) then
+        self:MarkSideTentacleDead(uuid)
+        self._proxy:NpcDie(uuid, 0, uuid)
     end
 end
 
@@ -2024,13 +2319,17 @@ function XChar8053:InterruptSideTentaclesForReaction()
     if self:NpcAlive(leftUUID) and not self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART) then
         -- 左触手：立即切换到8054006受击动作。
         self._proxy:AbortAction(leftUUID, true)
-        self._proxy:CastSkillActionNotCheck(leftUUID, 8054006, 0, 0)
+        if self:NpcAlive(leftUUID) then
+            self._proxy:CastSkillActionNotCheck(leftUUID, 8054006, 0, 0)
+        end
     end
     local rightUUID = self._sideTentacleRightUUID
     if self:NpcAlive(rightUUID) and not self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) then
         -- 右触手：立即切换到8055007受击动作。
         self._proxy:AbortAction(rightUUID, true)
-        self._proxy:CastSkillActionNotCheck(rightUUID, 8055007, 0, 0)
+        if self:NpcAlive(rightUUID) then
+            self._proxy:CastSkillActionNotCheck(rightUUID, 8055007, 0, 0)
+        end
     end
 end
 
@@ -2108,7 +2407,9 @@ function XChar8053:BeginControlledAction(contextId, actorUUIDs, actionId, target
         local action = self._controlledAction
         self._controlledAction = false
         for i = 1, #actors do
-            self._proxy:AbortAction(actors[i], true)
+            if self:NpcAlive(actors[i]) then
+                self._proxy:AbortAction(actors[i], true)
+            end
         end
         self._controlledAction = action
     end
@@ -2118,9 +2419,11 @@ function XChar8053:BeginControlledAction(contextId, actorUUIDs, actionId, target
         -- 旧逻辑仍会先 Abort 再重新 Cast，像 8053019 这种长动作就会表现为连续释放两次；
         -- 同时 Abort 产生的退出事件还可能把新建的等待上下文提前标记为完成。
         -- 已经是目标动作时只接管并等待真实退出，不重复下发；切换到其他动作时仍保持原逻辑。
-        if not self._proxy:CheckNpcCurrentAction(actorUUID, actionId) then
+        if self:NpcAlive(actorUUID) and not self._proxy:CheckNpcCurrentAction(actorUUID, actionId) then
             self._proxy:AbortAction(actorUUID, true)
-            self._proxy:CastActionToTarget(actorUUID, actionId, targetUUID)
+            if self:NpcAlive(actorUUID) then
+                self._proxy:CastActionToTarget(actorUUID, actionId, targetUUID)
+            end
         end
     end
     self:SetTaskStatus(contextId, Running)
@@ -2406,10 +2709,7 @@ function XChar8053:TryReleaseHatchRequest()
     if not self._proxy:CheckBuffByKind(self._uuid, 8053044) then
         self._proxy:ApplyMagic(self._uuid, self._uuid, 8053044, 1, 0, 0)
     end
-    -- Break中到1血仍保留原规则：先播8053036，完成Break收尾后再孵化。
-    if self._breakFlowActive and not self._proxy:CheckNpcCurrentAction(self._uuid, 8053036) then
-        self._proxy:AbortAction(self._uuid, true)
-    end
+    -- Break中的孵化放行由循环叶判定；不强行中断当前Break动作。
 end
 
 ---机制解锁后的单次分支判断：OD退出必须先接Break；普通Broken不能抢在已经放行的孵化前面。
@@ -2567,26 +2867,40 @@ end
 ---@param contextId number
 ---@return nil
 function XChar8053:PollHatchRecovery(contextId)
-    if self._proxy:GetFightTime() < self._taskDeadline then
+    if self._proxy:GetFightTime() < self._taskDeadline or self._proxy:CheckNpcCurrentAction(self._uuid, 8053021) then
         self:SetTaskStatus(contextId, Running)
         return
     end
     self:SetSyncValue("_taskDeadline", 0)
-    self:SetTaskStatus(contextId, self._hatchFirstActionFinished and Succeeded or Failed)
+    local replay = not self._hatchFlowStarted or not self._hatchFirstActionFinished
+    self:ReportHatchActionDecision(contextId, replay, replay and Failed or Succeeded)
 end
 
 ---树恢复到孵化入口时，已经完成的8053021不能重播；尚未完成则继续重播该动作。
 ---@param contextId number
 ---@return nil
 function XChar8053:CheckHatchFirstActionNeeded(contextId)
-    self:SetTaskStatus(contextId, self._hatchFirstActionFinished and Failed or Succeeded)
+    local replay = not self._hatchFlowStarted or not self._hatchFirstActionFinished
+    self:ReportHatchActionDecision(contextId, replay, replay and Succeeded or Failed)
+end
+
+---重播是正常分支，不用任务失败表示。旧版导出没有该黑板时保留原路由。
+---@param contextId number
+---@param replay boolean
+---@param legacyStatus EStateTreeRunStatus
+---@return nil
+function XChar8053:ReportHatchActionDecision(contextId, replay, legacyStatus)
+    local context = self:GetSequenceContext()
+    local written = context and self:SetSequenceBool(context, HATCH_REPLAY_FIRST_ACTION_KEY, replay)
+    self:SetTaskStatus(contextId, written and Succeeded or legacyStatus)
 end
 
 ---8053021正常结束后进入待机，等待起手时已生成的8056播放8056009。
 ---@param contextId number
 ---@return nil
 function XChar8053:BeginHatchDelay(contextId)
-    self:PollHatchTimeline(contextId)
+    -- 树可先看到技能结束；不要在Enter就和实际退出事件抢顺序。
+    self:SetTaskStatus(contextId, Running)
 end
 
 ---保持待机，直到本体生成的人形真正播放8056009，再让状态树释放8053022。
@@ -2594,7 +2908,11 @@ end
 ---@return nil
 function XChar8053:PollHatchTimeline(contextId)
     if not self._hatchFlowStarted or not self._hatchFirstActionFinished then
-        self:SetTaskStatus(contextId, Failed)
+        if self._proxy:CheckNpcCurrentAction(self._uuid, 8053021) then
+            self:SetTaskStatus(contextId, Running)
+        else
+            self:ReportHatchActionDecision(contextId, true, Failed)
+        end
         return
     end
     self:TrySpawnHatchNpc()
@@ -2606,7 +2924,11 @@ function XChar8053:PollHatchTimeline(contextId)
     if not self._hatchEndRequested and self._proxy:GetNpcSkillActionCastId(self._hatchNpcUUID, 8056009) > 0 then
         self:SetSyncValue("_hatchEndRequested", true)
     end
-    self:SetTaskStatus(contextId, self._hatchEndRequested and Succeeded or Running)
+    if self._hatchEndRequested then
+        self:ReportHatchActionDecision(contextId, false, Succeeded)
+    else
+        self:SetTaskStatus(contextId, Running)
+    end
 end
 
 ---炼狱六触手一轮动作后的循环间隔。
@@ -2669,7 +2991,7 @@ function XChar8053:KillHatchSideTentacles()
         local uuid = npcs[i]
         if self:NpcAlive(uuid) and (uuid == leftUUID or uuid == rightUUID or self._proxy:CheckBuffByKind(uuid, LEFT_SIDE_TENTACLE_KIND) or self._proxy:CheckBuffByKind(uuid, RIGHT_SIDE_TENTACLE_KIND)) then
             -- 以触手自身为死亡来源，避免本体先销毁后死亡上下文找不到击杀者。
-            self._proxy:NpcDie(uuid, 0, uuid)
+            self:KillSideTentacle(uuid)
         end
     end
 end
@@ -2820,11 +3142,12 @@ function XChar8053:GetBlackBallActionTarget()
     return 0
 end
 
----刷新 8053013 起手时三枚导弹的最终目标。
+---刷新黑球导弹的最终目标。
 ---优先保留8053073记录的存活在线玩家；目标死亡或离线时回退光剑，不再向尸体发射。
 ---回退同时撤销Boss的8053075、重加逆刃8053012受击标记和8053077点名表现，由8058恢复逐层破坏。
+---@param pendingShot boolean|nil 已发第一颗，但仍有待发黑球时允许恢复光剑受击标记。
 ---@return number
-function XChar8053:RefreshBlackBallFinalTarget()
+function XChar8053:RefreshBlackBallFinalTarget(pendingShot)
     local previousTargetUUID = self._blackBallFinalTargetUUID
     if self:NpcAlive(previousTargetUUID) and (previousTargetUUID == self._lightSwordUUID or not self._proxy:CheckNpcIsDisconnect(previousTargetUUID)) then
         return previousTargetUUID
@@ -2832,7 +3155,7 @@ function XChar8053:RefreshBlackBallFinalTarget()
     if self:NpcAlive(self._lightSwordUUID) then
         self:SetSyncValue("_blackBallFinalTargetUUID", self._lightSwordUUID)
         if previousTargetUUID > 0 and previousTargetUUID ~= self._lightSwordUUID and self._laserFlowActive
-            and not self._blackBallEmitted and not self._blackBallInterruptPending and self:CanRunLaserFlow() then
+            and (not self._blackBallEmitted or pendingShot) and not self._blackBallInterruptPending and self:CanRunLaserFlow() then
             -- 8053012由Boss重加时只恢复受击，不再触发8058自身落剑的8053006反应。
             -- 强制重加确保已有同种Buff时8058也能收到事件，不依赖跨NPC的Buff同步先后。
             self._proxy:RemoveBuff(self._uuid, 8053075)
@@ -2847,20 +3170,27 @@ function XChar8053:RefreshBlackBallFinalTarget()
     return self._blackBallFinalTargetUUID
 end
 
----移除本机制持有的连线，不影响Boss其他用途的连线。
----转移目标时保留已出现槽位；发射/中断/收尾时连同槽位一起清空。
+---移除指定槽位的黑球连线。
+---@param index number
+---@param clearSpawned boolean
+---@return nil
+function XChar8053:ClearBlackBallLink(index, clearSpawned)
+    local linkId = self["_blackBallLinkId" .. index]
+    if type(linkId) == "number" and linkId > 0 then
+        self._proxy:RemoveLink(self._uuid, linkId)
+    end
+    self:SetSyncValue("_blackBallLinkId" .. index, 0)
+    if clearSpawned then
+        self:SetSyncValue("_blackBallLinkSpawned" .. index, false)
+    end
+end
+
+---转移目标时保留已出现槽位；中断或收尾时连同槽位一起清空。
 ---@param clearSpawned boolean
 ---@return nil
 function XChar8053:ClearBlackBallLinks(clearSpawned)
     for i = 1, 3 do
-        local linkId = self["_blackBallLinkId" .. i]
-        if type(linkId) == "number" and linkId > 0 then
-            self._proxy:RemoveLink(self._uuid, linkId)
-        end
-        self:SetSyncValue("_blackBallLinkId" .. i, 0)
-        if clearSpawned then
-            self:SetSyncValue("_blackBallLinkSpawned" .. i, false)
-        end
+        self:ClearBlackBallLink(i, clearSpawned)
     end
 end
 
@@ -2882,7 +3212,7 @@ function XChar8053:CreateBlackBallLink(index)
     -- 光剑端使用空挂点名绑定NPC渲染根节点；"Root"是命名挂点，未配置时连线终点会留在(0,0,0)。
     -- 玩家端仍绑定HitCase，保留8053073转移点名后的跟随表现。
     local targetJoint = targetUUID == self._lightSwordUUID and "" or "HitCase"
-    linkId = self._proxy:AddLink(self._uuid, self._uuid, targetUUID, "Qiu" .. index, HitCase, "FxRelinkLianxianDianming02", true)
+    linkId = self._proxy:AddLink(self._uuid, self._uuid, targetUUID, "Qiu" .. index, targetJoint, "FxRelinkLianxianDianming02", true)
     self:SetSyncValue("_blackBallLinkId" .. index, linkId or 0)
 end
 
@@ -3043,10 +3373,30 @@ function XChar8053:ApplyLaser2FinishEffects()
     self._proxy:ApplyMagic(self._uuid, self._uuid, 8053043, 1, 0, 0)
 end
 
----8053013起手时向最终有效动态目标发射80531211/12/13三枚黑球导弹并施加8053079，
----三枚以0°/+35°/-35°起射，使用单枚LerpFacingTrack追踪轨迹，以速度20直飞0.8秒，
----在0.8至0.85秒的短窗口内急转对准目标当前位置，随后停止追踪并沿最终朝向直飞，不再生成80531214续段。
----同时写入8053014/8053042，并从8053013起手时开始原版4秒锁定。
+---发出一颗正式黑球；按派生顺序清对应槽位的指定残留，跳过需要自然消亡的配置。
+---@param index number
+---@param targetUUID number
+---@return nil
+function XChar8053:EmitBlackBallShot(index, targetUUID)
+    local proxy = self._proxy
+    for _, templateId in ipairs(BLACK_BALL_CHARGE_IDS[index]) do
+        proxy:RemoveCurrentNpcMissileByTemplateId(templateId)
+    end
+    self:ClearBlackBallLink(index, true)
+    local shotId = BLACK_BALL_SHOT_IDS[index]
+    proxy:LaunchMissile(self._uuid, targetUUID, shotId, shotId, 1)
+end
+
+---8053079清掉落剑点名特效时，同时移除同一目标身上的8053072判定圈。
+---@param targetUUID number
+---@return nil
+function XChar8053:ClearLightSwordTargetMarks(targetUUID)
+    local proxy = self._proxy
+    proxy:RemoveBuff(targetUUID, 8053072)
+    proxy:ApplyMagic(self._uuid, targetUUID, 8053079, 1, 0, 0)
+end
+
+---8053013起手后在0、0.2、0.4秒发三颗；原有的4秒机制锁定仍从起手计算。
 ---@param contextId number
 ---@return nil
 function XChar8053:EmitBlackBallMissiles(contextId)
@@ -3072,12 +3422,27 @@ function XChar8053:EmitBlackBallMissiles(contextId)
         end
         self:SetSyncValue("_blackBallEmitted", true)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 8053074, 1, 0, 0)
-        self._proxy:LaunchMissile(self._uuid, targetUUID, 80531211, 80531211, 1)
-        self._proxy:LaunchMissile(self._uuid, targetUUID, 80531212, 80531212, 1)
-        self._proxy:LaunchMissile(self._uuid, targetUUID, 80531213, 80531213, 1)
-        -- 三枚黑球正式发射后，同帧移除Qiu1/Qiu2/Qiu3连线；不等第三段动作或4秒窗口结束。
-        self:ClearBlackBallLinks(true)
-        self._proxy:ApplyMagic(self._uuid, targetUUID, 8053079, 1, 0, 0)
+        self:EmitBlackBallShot(1, targetUUID)
+        self:ClearLightSwordTargetMarks(targetUUID)
+        local epoch = self._laserCallbackEpoch
+        for index = 2, #BLACK_BALL_SHOT_DELAYS do
+            self._proxy:AddTimerTask(BLACK_BALL_SHOT_DELAYS[index], function()
+                if epoch ~= self._laserCallbackEpoch or self._deathBehaviorStopped or self._blackBallTakeoverPending
+                    or self._blackBallInterruptPending or self._blackBallLaserResumed or not self._blackBallFlowActive
+                    or not self:CanRunLaserFlow() or not self._proxy:CheckNpcCurrentAction(self._uuid, 8053013) then
+                    return
+                end
+                local previousTargetUUID = self._blackBallFinalTargetUUID
+                local currentTargetUUID = self:RefreshBlackBallFinalTarget(true)
+                if epoch ~= self._laserCallbackEpoch or not self:ActorExists(currentTargetUUID) then
+                    return
+                end
+                self:EmitBlackBallShot(index, currentTargetUUID)
+                if currentTargetUUID ~= previousTargetUUID then
+                    self:ClearLightSwordTargetMarks(currentTargetUUID)
+                end
+            end)
+        end
     end
 
     if not self._blackBallCompleted then
@@ -3205,10 +3570,10 @@ function XChar8053:SkipBlackBallOnTakeover()
     self:ClearBlackBallLinks(true)
     proxy:HideMechanismBar(5)
     if targetUUID ~= swordUUID and self:ActorExists(targetUUID) then
-        proxy:ApplyMagic(uuid, targetUUID, 8053079, 1, 0, 0)
+        self:ClearLightSwordTargetMarks(targetUUID)
     end
     if self:ActorExists(swordUUID) then
-        proxy:ApplyMagic(uuid, swordUUID, 8053079, 1, 0, 0)
+        self:ClearLightSwordTargetMarks(swordUUID)
         local sword = proxy.Level:GetActor(swordUUID)
         if sword and sword.IsLocalControl then
             proxy:DestroyNpc(swordUUID)
@@ -3253,10 +3618,10 @@ function XChar8053:CompleteBlackBallInterrupt(contextId)
 
     -- 清除黑球点名表现，避免跳过后续激光后仍残留连线或玩家点名特效。
     if self:ActorExists(self._lightSwordUUID) then
-        self._proxy:ApplyMagic(self._uuid, self._lightSwordUUID, 8053079, 1, 0, 0)
+        self:ClearLightSwordTargetMarks(self._lightSwordUUID)
     end
     if self:ActorExists(self._blackBallFinalTargetUUID) then
-        self._proxy:ApplyMagic(self._uuid, self._blackBallFinalTargetUUID, 8053079, 1, 0, 0)
+        self:ClearLightSwordTargetMarks(self._blackBallFinalTargetUUID)
     end
     self:SetSyncValue("_blackBallFinalTargetUUID", 0)
     self._proxy:HideMechanismBar(5)
@@ -3390,10 +3755,10 @@ end
 ---8053045只保留“本轮请求”，必须仍满足10%<HP<=40%，且处于常态才能启动。
 ---@return boolean
 function XChar8053:CanEnterLianyuFlow()
-    if self._lianyuStartTime > 0 or self._hpStage == HP_STAGE_LIANYU_STARTED then
+    if self._lianyuStartTime > 0 or self._hpStage ~= HP_STAGE_LIANYU_PENDING then
         return false
     end
-    if self:HasHatchRequest() or self._laserFlowActive or self._lianyuFlowActive or self._breakFlowActive or self._brokenFlowActive or self._lightSwordReactionActive or self._lightSwordBlackBallPending or self._deferredReaction ~= 0 then
+    if self:HasHatchRequest() or self._laserFlowActive or self._lianyuFlowActive or self:IsOdBreakExclusive() or self._brokenFlowActive or self._lightSwordReactionActive or self._lightSwordBlackBallPending or self._deferredReaction ~= 0 then
         return false
     end
     local hp = self._proxy:GetNpcAttribValueOptimise(self._uuid, 0)
@@ -3401,14 +3766,14 @@ function XChar8053:CanEnterLianyuFlow()
     if maxHp <= 0 or hp <= maxHp * 0.1 or hp > maxHp * 0.4 then
         return false
     end
-    if self:GetOverDriveStateValue() ~= Accumulate or self._proxy:GetNpcInBrokenState(self._uuid) or self._proxy:CheckNpcAction(self._uuid, Paralyzed) then
+    if self:GetOverDriveStateValue() ~= Accumulate or self._proxy:GetNpcInBrokenState(self._uuid)
+        or self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) or self._proxy:CheckNpcAction(self._uuid, Paralyzed) then
         return false
     end
-    -- Buff用于覆盖回调尚未建立活动标记的空档；真实状态检查不能被这些标记替代。
-    for _, buffKind in ipairs(LIANYU_BLOCKING_BUFF_KINDS) do
-        if self._proxy:CheckBuffByKind(self._uuid, buffKind) then
-            return false
-        end
+    -- 旧OD/激光标记可能过期未清，不用它们判断真实阶段；只认当前流程和真实锁。
+    local proxy, uuid = self._proxy, self._uuid
+    if proxy:CheckBuffByKind(uuid, 1000465) or proxy:CheckBuffByKind(uuid, 1000467) or proxy:CheckBuffByKind(uuid, 1000469) then
+        return false
     end
     return self._proxy:CheckBuffByKind(self._uuid, 8053045)
 end
@@ -3417,7 +3782,11 @@ end
 ---@param contextId number
 ---@return nil
 function XChar8053:BeginLianyuFlow(contextId)
-    if not self:CanEnterLianyuFlow() then
+    local context = self:GetSequenceContext()
+    if context then
+        self:SetSequenceBool(context, "LianyuReady", false)
+    end
+    if not context or not self:CanEnterLianyuFlow() then
         -- 已执行过的炼狱若残留旧8053045，先撤掉入口条件，再让暂缓叶返回战斗选择。
         if not self._lianyuFlowActive and (self._lianyuStartTime > 0 or self._hpStage == HP_STAGE_LIANYU_STARTED) then
             self._proxy:RemoveBuffByKindAndCount(self._uuid, LIANYU_REQUEST_BUFF_ID, 0)
@@ -3428,9 +3797,25 @@ function XChar8053:BeginLianyuFlow(contextId)
         self:SetTaskStatus(contextId, Failed)
         return
     end
+    self:SetSequenceBool(context, "MechanismFlowLocked", true)
     self:FindSideTentacles()
     self:SetSyncValue("_lianyuFlowActive", true)
     self:RefreshMechanismParalysisImmunity()
+    self:SetTaskStatus(contextId, Succeeded)
+end
+
+---起播失败不结算为炼狱完成；释放本次入口的锁，让40%请求仍可重试。
+---@param contextId number
+function XChar8053:FinishFailedLianyuStart(contextId)
+    if self._lianyuStartTime > 0 then
+        self:SetTaskStatus(contextId, Failed)
+        return
+    end
+    self:InterruptLianyuFlow()
+    local context = self:GetSequenceContext()
+    if context then
+        self:SetSequenceBool(context, "MechanismFlowLocked", false)
+    end
     self:SetTaskStatus(contextId, Succeeded)
 end
 
@@ -3450,15 +3835,6 @@ function XChar8053:PollLianyuEntryWait(contextId)
         local hp = self._proxy:GetNpcAttribValueOptimise(self._uuid, 0)
         local maxHp = self._proxy:GetNpcAttribMaxValueOptimise(self._uuid, 0)
         canReselect = maxHp <= 0 or hp <= maxHp * 0.1 or hp > maxHp * 0.4
-    end
-    if not canReselect then
-        -- 这些Buff会使状态树炼狱父节点不可选，可以安全交还战斗选择器，不会原地再次进入106。
-        for _, buffKind in ipairs(LIANYU_BLOCKING_BUFF_KINDS) do
-            if self._proxy:CheckBuffByKind(self._uuid, buffKind) then
-                canReselect = true
-                break
-            end
-        end
     end
     self:SetTaskStatus(contextId, canReselect and Succeeded or Running)
 end
@@ -3512,8 +3888,8 @@ function XChar8053:HideSideTentacles(contextId)
 
     self:FindSideTentacles()
 
-    local leftHidden = self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART) or self:CastHideAction(self._sideTentacleLeftUUID, 8054014)
-    local rightHidden = self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) or self:CastHideAction(self._sideTentacleRightUUID, 8055002)
+    local leftHidden = not self:NpcAlive(self._sideTentacleLeftUUID) or self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART) or self:CastHideAction(self._sideTentacleLeftUUID, 8054014)
+    local rightHidden = not self:NpcAlive(self._sideTentacleRightUUID) or self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) or self:CastHideAction(self._sideTentacleRightUUID, 8055002)
     if leftHidden and rightHidden then
         self:SetSyncValue("_sideTentaclesHidden", true)
     end
@@ -3849,12 +4225,9 @@ function XChar8053:BeginTentacleSkillSlot(contextId, leftActionId, castRightWith
         return
     end
 
-    local canCastLeft = self:NpcAlive(self._sideTentacleLeftUUID) and not self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART)
-    local canCastRight = self:NpcAlive(self._sideTentacleRightUUID) and not self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART)
-
     local now = self._proxy:GetFightTime()
     local participants = {}
-    if canCastLeft then
+    if self:NpcAlive(self._sideTentacleLeftUUID) and not self:IsSideTentaclePartBroken(LEFT_SIDE_TENTACLE_PART) then
         self._proxy:CastActionToTarget(self._sideTentacleLeftUUID, leftActionId, target)
         participants[#participants + 1] = {
             Uuid = self._sideTentacleLeftUUID,
@@ -3863,7 +4236,7 @@ function XChar8053:BeginTentacleSkillSlot(contextId, leftActionId, castRightWith
             Deadline = now + (leftActionId == 8054001 and 7 or 4),
             SecondDeadline = 0,
         }
-        if castRightWithLeft and canCastRight then
+        if castRightWithLeft and self:NpcAlive(self._sideTentacleRightUUID) and not self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) then
             self._proxy:CastActionToTarget(self._sideTentacleRightUUID, 8055006, target)
             participants[#participants + 1] = {
                 Uuid = self._sideTentacleRightUUID,
@@ -3873,7 +4246,7 @@ function XChar8053:BeginTentacleSkillSlot(contextId, leftActionId, castRightWith
                 SecondDeadline = 0,
             }
         end
-    elseif canCastRight then
+    elseif self:NpcAlive(self._sideTentacleRightUUID) and not self:IsSideTentaclePartBroken(RIGHT_SIDE_TENTACLE_PART) then
         self._proxy:CastActionToTarget(self._sideTentacleRightUUID, 8055006, target)
         participants[#participants + 1] = {
             Uuid = self._sideTentacleRightUUID,
@@ -4048,6 +4421,9 @@ end
 function XChar8053:ApplyBreakExitEffects(contextId)
     self:ReleaseBreakGameplayLocks()
     local context = self:GetSequenceContext()
+    if context then
+        self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
+    end
     if context and context.Blackboard:GetInt(OD_BREAK_EFFECTS_KEY) == 1 then
         self:SetSequenceInt(context, OD_BREAK_EFFECTS_KEY, 2)
         self._proxy:LaunchMissile(self._uuid, self._uuid, 8005000, 8005176, 1)
@@ -4184,10 +4560,10 @@ function XChar8053:CleanupReactionMechanisms()
     self:SetSyncValue("_blackBallCompleted", false)
     self:SetSyncValue("_blackBallActionTargetUUID", 0)
     if self:ActorExists(self._lightSwordUUID) then
-        self._proxy:ApplyMagic(self._uuid, self._lightSwordUUID, 8053079, 1, 0, 0)
+        self:ClearLightSwordTargetMarks(self._lightSwordUUID)
     end
     if self:ActorExists(self._blackBallFinalTargetUUID) then
-        self._proxy:ApplyMagic(self._uuid, self._blackBallFinalTargetUUID, 8053079, 1, 0, 0)
+        self:ClearLightSwordTargetMarks(self._blackBallFinalTargetUUID)
     end
     self:SetSyncValue("_blackBallFinalTargetUUID", 0)
     for _, buffKind in ipairs(BLACK_BALL_INTERRUPT_BUFF_KINDS) do
@@ -4282,6 +4658,10 @@ function XChar8053:ApplyBreakStartEffects(contextId)
     if context then
         self:SetSequenceBool(context, FIRST_OD_MECHANISM_ENDED_KEY, true)
         self:SetSequenceInt(context, OD_BREAK_ACTIVE_KEY, 1)
+        self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 0)
+        if self:IsFcParalysisPending() then
+            self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 1)
+        end
     end
     self._proxy:RemoveBuffByKindAndCount(self._uuid, 8053035, 0)
     self._proxy:RemoveBuffByKindAndCount(self._uuid, 8053036, 0)
@@ -4294,49 +4674,27 @@ function XChar8053:ApplyBreakStartEffects(contextId)
     end
 end
 
----Break与FC重叠仅接管等待；补齐尚未执行的Break初始化，但绝不重播起手或重置瘫痪。
+---循环叶唯一的恢复入口：FC和原生Break都结束才恢复。
+---未与FC重叠的1血孵化沿用原有提前收尾；重叠过则完整等到两个条件都结束。
 ---@param contextId number
----@return nil
-function XChar8053:BeginBreakFcHold(contextId)
+function XChar8053:PollBreakRecovery(contextId)
     local context = self:GetSequenceContext()
-    if context then
-        self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 1)
-        self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 1)
-        if context.Blackboard:GetInt(OD_BREAK_ACTIVE_KEY) == 0 then
-            self:ApplyBreakStartEffects(nil)
-        end
-    end
-    self:PollBreakFcHold(contextId)
-end
-
----1200028仍存在就保持；移除后由状态树按真实OD状态选择Break循环或结束动作。
----@param contextId number
----@return nil
-function XChar8053:PollBreakFcHold(contextId)
-    local context = self:GetSequenceContext()
-    if not context or self:IsFcParalysisPending() then
+    if not context then
         self:SetTaskStatus(contextId, Running)
         return
     end
-    -- 两个等待标记必须在报告完成前清掉，不能依赖选中收尾节点之后的ExitTask。
-    self:SetSequenceInt(context, FC_PARALYSIS_ACTIVE_KEY, 0)
-    self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
-    self:SetTaskStatus(contextId, Succeeded)
-end
-
----离开重叠等待时释放同步门闩；死亡仍由最高优先级死亡状态接管。
----@param contextId number
----@return nil
-function XChar8053:ExitBreakFcHold(contextId)
-    local context = self:GetSequenceContext()
-    if context then
-        self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 0)
+    if self:IsFcParalysisPending() or self._proxy.Level:IsPerformScaleActive() then
+        self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 1)
+        self:SetSequenceBool(context, "BreakRecoveryReady", false)
+    else
+        local hatchReady = self._hatchRequested and context.Blackboard:GetInt(BREAK_FC_HOLD_KEY) == 0
+            and self._proxy:CheckBuffByKind(self._uuid, 8053044)
+        self:SetSequenceBool(context, "BreakRecoveryReady", self:GetOverDriveStateValue() == Accumulate or hatchReady == true)
     end
-    self:SetTaskStatus(contextId, Succeeded)
+    self:SetTaskStatus(contextId, Running)
 end
 
----通用 Break 保持任务：持续回报 Running，等待退出事件中断该叶。
----当前 8053.json 直接把 NpcODExitBreakAfter 挂在 8053035 活跃叶上，此处理器作为兼容入口保留。
+---旧Break保持任务兼容入口；当前恢复门闩由8053035循环叶上的PollBreakRecovery负责。
 ---@param contextId number
 ---@return nil
 function XChar8053:HoldBreakState(contextId)
@@ -4488,6 +4846,9 @@ function XChar8053:CastHideAction(actorUUID, actionId)
     end
 
     self._proxy:AbortAction(actorUUID, true)
+    if not self:NpcAlive(actorUUID) then
+        return false
+    end
     return self._proxy:CastSkillActionNotCheck(actorUUID, actionId, 0, 0)
 end
 
@@ -4631,6 +4992,9 @@ function XChar8053:MarkSequenceActionStarted(launcherId, skillId)
         return
     end
     if launcherId ~= self._uuid and launcherId ~= self._sideTentacleLeftUUID and launcherId ~= self._sideTentacleRightUUID then
+        return
+    end
+    if launcherId ~= self._uuid and not self:NpcAlive(launcherId) then
         return
     end
     if self._sequenceActionId ~= 0 and self._sequenceActionId ~= skillId then
@@ -4801,13 +5165,24 @@ function XChar8053:HandleSequenceTask(contextId, eventName)
     return true
 end
 
----独立关卡语音不随BOSS动作切换停止；UUID=0让字幕使用当前语言Cue时长倒计时。
+---只同步台词事件，由各客户端的90009表现脚本播放。
 ---@param actionId number
----@param npcCvKind number|nil
-function XChar8053:PlayActionCv(actionId, npcCvKind)
-    npcCvKind = npcCvKind or 1202
-    self._proxy:PlayLevelCV(npcCvKind, actionId, 2)
-    self._proxy:ShowCvTips(npcCvKind, 0, actionId)
+---@param speakerNpcId number|nil 默认使用赛丽卡的CV配置1202。
+---@param speakerUUID number|nil 传入实际说话人的运行时UUID才播放3D语音。
+function XChar8053:PlayActionCv(actionId, speakerNpcId, speakerUUID)
+    -- 槽位协议须与对应关卡 Present 一致：8 槽、每槽 5 个整数。
+    local proxy, channel = self._proxy, 8053800
+    local sequence = (proxy:CheckLevelMemoryInt(channel) and proxy:GetLevelMemoryInt(channel) or 0) + 1
+    local slotKey = channel + 1 + (sequence - 1) % 8 * 5
+    if sequence > 8 then
+        proxy:SetLevelMemoryInt(slotKey, 0) -- 先撤销旧槽位的提交标记。
+    end
+    proxy:SetLevelMemoryInt(slotKey + 1, speakerNpcId or 1202)
+    proxy:SetLevelMemoryInt(slotKey + 2, speakerUUID or 0)
+    proxy:SetLevelMemoryInt(slotKey + 3, actionId)
+    proxy:SetLevelMemoryInt(slotKey + 4, math.floor(proxy:GetFightTime() * 1000))
+    proxy:SetLevelMemoryInt(slotKey, sequence)
+    proxy:SetLevelMemoryInt(channel, sequence)
 end
 
 return XChar8053

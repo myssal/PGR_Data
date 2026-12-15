@@ -553,6 +553,10 @@ local type = {
     --周年活动
     CONDITION_ANNIVERSARY_DRAW = "XAnniversary/XRedPointAnniversaryDrawNotInYet", --卡池活动开启后首次登录未进入
     CONDITION_ANNIVERSARY_REPEATCHALLENGE = "XAnniversary/XRedPointAnniversaryRepeatChallengeNotInYet", --纪念意识复刷关开启后首次登录未进入
+    CONDITION_ANNIVERSARY_BUTTON_SYNC = "XAnniversary/XRedPointConditionAnniversaryButtonSync", --七周年按钮红点的开放态事件源（判定恒 false）
+    CONDITION_ANNIVERSARY_SIGN_IN_REWARD_THREE_DAY = "XAnniversary/XRedPointAnniversarySignInRewardThreeDay",
+    CONDITION_ANNIVERSARY_SIGN_IN_REWARD_FOURTEEN_DAY = "XAnniversary/XRedPointAnniversarySignInRewardFourteenDay",
+    CONDITION_ANNIVERSARY_SIGN_IN_REWARD_ANY = "XAnniversary/XRedPointAnniversarySignInRewardAny",
     -- 言灵
     CONDITION_KOTODAMA_MAIN = 'XKotodamaActivity/XRedPointKotodamaMain',
     CONDITION_KOTODAMA_NEW_SPEECH = 'XKotodamaActivity/XRedPointKotodamaNewSpeech',
@@ -637,6 +641,7 @@ local type = {
     CONDITION_RECALL_REWARD = "XRedPointConditionReCallReward",
     CONDITION_RECALL_INVITE = "XRedPointConditionReCallInvite",
     CONDITION_RECALL_H5_RED_POINT = "XRedPointConditionReCallH5RedPoint",
+    CONDITION_RECALL_H5_ONCE = "XRedPointConditionReCallH5Once",
     
     -- 3.1可肝卡池
     CONDITION_GACHACANLIVER_MAIN = "XGachaCanLiver/XRedPointGachaCanLiverMain", -- 总蓝点
@@ -750,6 +755,9 @@ local type = {
 
     --周年预热入口红点
     CONDITION_ANNIVERSARY_PREHEATING_ENTRANCE = "XRedPointConditionAnniversaryPreHeatingEntrance",
+
+    --皮肤卡池可抽或剧情红点
+    CONDITION_GACHA_DRAW_OR_STORY = "XRedPointConditionGachaDrawOrStory",
 }
 XRedPointConditions.Conditions = type
 

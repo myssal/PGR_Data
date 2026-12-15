@@ -1,4 +1,5 @@
 local UiRegistry = {
+
     --UiBaseEquip = "XUi/XUiBaseEquip/XUiBaseEquip",
     UiAreaWarStageDetail = "XUi/XUiAreaWar/XUiAreaWarStageDetail",
     UiAreaWarSpecialRolePopUp = "XUi/XUiAreaWar/XUiAreaWarSpecialRolePopUp",
@@ -801,6 +802,7 @@ local UiRegistry = {
     UiFubenBabelTowerRank = "XUi/XUiFubenBabelTower/XUiFubenBabelTowerRank",
     UiSummerEpisodeMap = "XUi/XUiSummerEpisode/XUiSummerEpisodeMap",
     UiPurchaseBuyTips = "XUi/XUiPurchase/XUiPurchaseBuyTips",
+    UiPurchaseBuyTipsLbBig = "XUi/XUiPurchase/XUiPurchaseBuyTipsLbBig",
     UiFurnitureDetail = "XUi/XUiFurnitureDetail/XUiFurnitureDetail",
     UiFubenMainLineChapterFw = "XUi/XUiFubenExtra/XUiFubenExtraChapter",
     UiPrequelLineDetail = "XUi/XUiPrequelLineDetail/XUiPrequelLineDetail",
@@ -2466,6 +2468,7 @@ local UiRegistry = {
     UiGachaAlpha700Log = "XUi/XUiGachaAlpha700/XUiGachaAlpha700Log",
     UiGachaAlpha700BuyTicket = "XUi/XUiGachaAlpha700/XUiGachaAlpha700BuyTicket",
     UiGachaAlpha700Tip = "XUi/XUiGachaAlpha700/XUiGachaAlpha700Tip",
+    UiGachaAlpha700Passport = "XUi/XUiGachaAlpha700/XUiGachaAlpha700Passport",
     UiGachaBianka402Main = "XUi/XUiGachaBianka/XUiGachaBiankaMain",
     UiGachaBianka402Passport = "XUi/XUiGachaBianka/XUiGachaBiankaPassport",
     UiGachaBianka402QuickWear = "XUi/XUiGachaBianka/XUiGachaBiankaQuickWear",
@@ -2725,6 +2728,7 @@ local UiRegistry = {
     UiHaru2CommanderCultureMain = "XUi/XUiHaru2/XCommanderCultivate/XMain/XUiHaru2CommanderCultureMain",
     UiHaru2CommanderEnhanceTip = "XUi/XUiHaru2/XCommanderCultivate/XPopup/XUiHaru2CommanderEnhanceTip",
     UiHaru2CommanderLevelUp = "XUi/XUiHaru2/XCommanderCultivate/XPopup/XUiHaru2CommanderLevelUp",
+    UiHaru2Tip = "XUi/XUiHaru2/XCommon/XUiHaru2Tip",
 
     --region 周年前瞻预热
     UiAnniversaryPreHeating = "XUi/XUiAnniversaryPreHeating/XUiAnniversaryPreHeating",
@@ -2744,6 +2748,8 @@ local UiRegistry = {
     UiMasqueradeGame = "XUi/XUiMasquerade/Game/XUiMasqueradeGame",
 
     --AVG
+    -- 新回顾
+    UiLuaDramaReview = "XUi/XUiLuaDramaReview/XUiLuaDramaReview",
     -- 新视频
     UiDramaVideoPlayer = "XUi/XUiVideo/XUiDramaVideoPlayer",
 }

@@ -1,6 +1,5 @@
 local XUiGridDlcRelinkCharacterSkill = require("XUi/XUiDlcRelink/Room/Character/Grid/XUiGridDlcRelinkCharacterSkill")
 
-
 ---@class XUiDlcRelinkPopupSkillDetail : XLuaUi
 ---@field private _Control XDlcRelinkControl
 ---@field BtnDesc XUiComponent.XUiButton
@@ -34,7 +33,6 @@ function XUiDlcRelinkPopupSkillDetail:OnStart(skillId, characterId, isRemodel, c
     self.Callback = callback
     self.IsNotSelf = isNotSelf or false
 
-    self:RefreshInfo()
     self:RefreshSkillDetail()
 end
 
@@ -55,9 +53,9 @@ function XUiDlcRelinkPopupSkillDetail:RefreshGridSkill()
 end
 
 function XUiDlcRelinkPopupSkillDetail:RefreshInfo()
-    self.TxtTitle.text = self._Control:GetSkillDescName(self.SkillId)
-    self.TxtTitleType.text = self._Control:GetSkillDescTypeDesc(self.SkillId)
-    local cd = self._Control:GetSkillDescCd(self.SkillId)
+    self.TxtTitle.text = self._Control:GetSkillDescName(self.CurSecondSkillId)
+    self.TxtTitleType.text = self._Control:GetSkillDescTypeDesc(self.CurSecondSkillId)
+    local cd = self._Control:GetSkillDescCd(self.CurSecondSkillId)
     self.TxtCd.text = string.format(self._Control:GetClientConfig("SkillDetailCdFormat"), cd)
     self.TxtCd.gameObject:SetActiveEx(XTool.IsNumberValid(cd))
 end
@@ -84,6 +82,7 @@ end
 function XUiDlcRelinkPopupSkillDetail:RefreshSecondSkill()
     self.CurSecondSkillId = self.SecondSkillIds[self.CurSecondSkillIndex]
     self.TxtSecondTitle.text = self._Control:GetSkillDescSubtitle(self.CurSecondSkillId)
+    self:RefreshInfo()
     self:RefreshGridSkill()
     self:RefreshTagList()
     self:RefreshDesc()
@@ -200,7 +199,6 @@ function XUiDlcRelinkPopupSkillDetail:OnBtnCloseClick()
     end
     self:Close()
 end
-
 
 function XUiDlcRelinkPopupSkillDetail:OnBtnDescClick()
     if self.IsShowAffixDetail then

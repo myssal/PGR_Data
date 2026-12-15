@@ -7,6 +7,8 @@ local XUiGridDlcRelinkCharacterCostItem = require("XUi/XUiDlcRelink/Room/Charact
 ---@field Parent XUiDlcRelinkCharacter
 local XUiPanelDlcRelinkCharacterLevelUpDetail = XClass(XUiNode, "XUiPanelDlcRelinkCharacterLevelUpDetail")
 
+local LevelUpEffectDurationMs = 1500
+
 function XUiPanelDlcRelinkCharacterLevelUpDetail:OnStart()
     self.PropertyItem.gameObject:SetActiveEx(false)
     self.TalentItem.gameObject:SetActiveEx(false)
@@ -25,9 +27,19 @@ function XUiPanelDlcRelinkCharacterLevelUpDetail:OnStart()
     ---@type table<number, number>
     self.AddBooks = {} -- 已置入经验书 itemId → 数量
     self:RegisterUiEvents()
+    -- 升级特效
+    self.UpEffect = XUiHelper.TryGetComponent(self.Transform, "Effect")
+    if self.UpEffect then
+        self.UpEffect.gameObject:SetActiveEx(false)
+    end
+end
+
+function XUiPanelDlcRelinkCharacterLevelUpDetail:OnDisable()
+    self:StopLevelUpEffect()
 end
 
 function XUiPanelDlcRelinkCharacterLevelUpDetail:Refresh(characterId)
+    self:StopLevelUpEffect()
     self.CharacterId = characterId
     -- 切换/重进时清空已置入材料
     self.AddBooks = {}
@@ -73,6 +85,35 @@ function XUiPanelDlcRelinkCharacterLevelUpDetail:RefreshLevelUpCondition()
         local isUnlocked, conditionDesc = self._Control:CheckCharacterLevelUpCondition(self.CharacterId, curLevel)
         self.IsLevelUpLocked = not isUnlocked
         self.LevelUpConditionDesc = conditionDesc
+    end
+end
+
+function XUiPanelDlcRelinkCharacterLevelUpDetail:PlayLevelUpEffect(onFinish)
+    if not self.UpEffect then
+        onFinish()
+        return
+    end
+
+    self.Parent:SyncLevelUpEffectPosition(self.UpEffect)
+    self.UpEffect.gameObject:SetActiveEx(false)
+    self.UpEffect.gameObject:SetActiveEx(true)
+    XLuaUiManager.SetMask(true, self.Parent.Name)
+    self.LevelUpEffectTimer = XScheduleManager.ScheduleOnce(function()
+        self:StopLevelUpEffect()
+        onFinish()
+    end, LevelUpEffectDurationMs)
+end
+
+function XUiPanelDlcRelinkCharacterLevelUpDetail:StopLevelUpEffect()
+    if self.LevelUpEffectTimer then
+        XScheduleManager.UnSchedule(self.LevelUpEffectTimer)
+        self.LevelUpEffectTimer = nil
+    end
+    if XLuaUiManager.IsMaskShow(self.Parent.Name) then
+        XLuaUiManager.SetMask(false, self.Parent.Name)
+    end
+    if not XTool.UObjIsNil(self.UpEffect) then
+        self.UpEffect.gameObject:SetActiveEx(false)
     end
 end
 
@@ -302,6 +343,9 @@ function XUiPanelDlcRelinkCharacterLevelUpDetail:OnBtnLevelUpClick()
     local characterId = self.CharacterId
     local oldLevel = self.Preview.CurLevel
     self._Control:RequestUseExpBooks(characterId, expBooks, function(res)
+        if not self:IsValid() or not self.GameObject.activeInHierarchy then
+            return
+        end
         local rewardGoodsList = {}
         if not XTool.IsTableEmpty(res.ReturnedBooks) then
             for itemId, count in pairs(res.ReturnedBooks) do
@@ -318,12 +362,13 @@ function XUiPanelDlcRelinkCharacterLevelUpDetail:OnBtnLevelUpClick()
                 XLuaUiManager.Open("UiDlcRelinkPopupGetReward", rewardGoodsList)
             end
         end
-        -- 实际升级时先展示升级反馈，关闭后再展示返还经验书。
-        if res.NewLevel > oldLevel then
-            XLuaUiManager.OpenWithCloseCallback("UiDlcRelinkLevelUpTips", showReturnedBooks, characterId, oldLevel, res.NewLevel, res.GainedTalentPoint)
-        else
-            showReturnedBooks()
-        end
+        self:PlayLevelUpEffect(function()
+            if res.NewLevel > oldLevel then
+                XLuaUiManager.OpenWithCloseCallback("UiDlcRelinkLevelUpTips", showReturnedBooks, characterId, oldLevel, res.NewLevel, res.GainedTalentPoint)
+            else
+                showReturnedBooks()
+            end
+        end)
     end)
 end
 

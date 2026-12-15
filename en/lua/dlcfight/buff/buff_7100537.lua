@@ -32,7 +32,7 @@ end
 function XBuffScript7100537:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
     if self._isDebug then
-        XLog.Debug(string.format("[指挥官词缀7100537] 初始化，等待自施加7000045；宿主=%s；接管=%s", tostring(self._uuid), tostring(isGainControl)))
+        XLog.Debug(string.format("[指挥官词缀7100537] 初始化，等待自施加7000045；宿主=%s；接管=%s；修订=20261202_女指适配", tostring(self._uuid), tostring(isGainControl)))
     end
 end
 
@@ -62,7 +62,8 @@ function XBuffScript7100537:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, bu
 
     local ownerTemplate = self._proxy:GetNpcTemplate(commanderUUID)
     if ownerTemplate == nil
-        or ownerTemplate.BaseNpcId ~= self._commanderNpcId and ownerTemplate.Id ~= self._commanderNpcId then
+        or ownerTemplate.BaseNpcId ~= self._commanderNpcId and ownerTemplate.Id ~= self._commanderNpcId
+            and ownerTemplate.BaseNpcId ~= 7101 and ownerTemplate.Id ~= 7101 then
         if self._isDebug then
             XLog.Debug(string.format("[指挥官词缀7100537] 模板不是指挥官，取消眩晕；角色=%s；模板=%s", tostring(commanderUUID), tostring(ownerTemplate and ownerTemplate.Id)))
         end

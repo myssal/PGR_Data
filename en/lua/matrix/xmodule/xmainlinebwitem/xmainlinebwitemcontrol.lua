@@ -34,7 +34,7 @@ function XMainLineBWItemControl:GetCurrentCouldEquipItems()
 
     if not XTool.IsTableEmpty(backpackItems) then
         for id, item in pairs(backpackItems) do
-            if XMVCA.XMainLineBWItem:CheckItemCanEquip(id) then
+            if self:GetBackpackItemCount(id) > 0 and XMVCA.XMainLineBWItem:CheckItemCanEquip(id) then
                 table.insert(items, item)
             end
         end
@@ -74,10 +74,12 @@ function XMainLineBWItemControl:GetCurrentBackpackItemsByTabId(id)
     if not self._TabItemsCache then
         self._TabItemsCache = {}
         for id, item in pairs(items) do
-            local tabId = XMVCA.XMainLineBWItem:GetTabIdByIdFromDlcMainlineQuestItem(id)
+            if self:GetBackpackItemCount(id) > 0 then
+                local tabId = XMVCA.XMainLineBWItem:GetTabIdByIdFromDlcMainlineQuestItem(id)
 
-            self._TabItemsCache[tabId] = self._TabItemsCache[tabId] or {}
-            table.insert(self._TabItemsCache[tabId], item)
+                self._TabItemsCache[tabId] = self._TabItemsCache[tabId] or {}
+                table.insert(self._TabItemsCache[tabId], item)
+            end
         end
         for _, tabItems in pairs(self._TabItemsCache) do
             table.sort(tabItems, function(itemA, itemB)
@@ -143,6 +145,12 @@ end
 function XMainLineBWItemControl:CheckSlotHasEquip(slotIndex)
     local itemId = self:GetSlotEquip(slotIndex)
     return XTool.IsNumberValid(itemId) and self:GetBackpackItemCount(itemId) > 0
+end
+
+function XMainLineBWItemControl:CheckItemIsRecord(id)
+    local unreadItemIds = self._Model:GetUnreadItemIds(id)
+
+    return unreadItemIds and unreadItemIds[id] == true
 end
 
 function XMainLineBWItemControl:GetConsumablesSlots()

@@ -19,6 +19,17 @@ function XUiCommonQuickWear:OnStart(templateId, callBack, title, btnWearName)
 
     self._IsHead = XDataCenter.HeadPortraitManager.IsHeadPortraitValid(self._TemplateId)
 
+    -- 低内存设备动态头像/动态头像框会退化为静态展示, 进入快捷穿戴时提示; 普通头像/头像框不提示
+    if self._IsHead and XHardwareManager.GetIsLowMemoryDevice()
+            and XMVCA.XHeadPortrait:CheckHeadPortraitIsSpineDynamic(self._TemplateId) then
+        local headPortraitCfg = XDataCenter.HeadPortraitManager.GetHeadPortraitInfoById(self._TemplateId)
+        local textKey = "DynamicHeadLowMemoryTips"
+        if headPortraitCfg.Type == XHeadPortraitConfigs.HeadType.HeadFrame then
+            textKey = "DynamicHeadFrameLowMemoryTips"
+        end
+        XUiManager.TipText(textKey, XUiManager.UiTipType.Tip)
+    end
+
     self.TxtDesc.text = title or grid.GoodsShowParams.Name
 
     if self._IsHead then

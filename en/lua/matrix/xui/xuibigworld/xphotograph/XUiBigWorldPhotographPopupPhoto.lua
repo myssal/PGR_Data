@@ -27,14 +27,11 @@ function XUiBigWorldPhotographPopupPhoto:OnStart(isHideOtherBtn, needCloseContro
 
     local t = XMVCA.X3CProxy:Send(CS.X3CCommand.CMD_CAMERA_PHOTOGRAPH_DO_TAKE_PHOTO)
     self._IsFinishTask = false
-    self._isNeedUpload = false
-    self._photoRefId = 0
+    self._photoRefId = t and t.PhotoRefId or 0
 
     local finishTask = {}
     if t and t.CompletedObjectiveIds and #t.CompletedObjectiveIds > 0 then
         -- local isNeedUpload, objectiveId = XMVCA.XBigWorldQuest:CheckPhotoQuestNeedUpload()
-        self._isNeedUpload = t.IsNeedUpload and t.PhotoRefId > 0
-        self._photoRefId = t.PhotoRefId
         self._IsFinishTask = true
         finishTask = t.CompletedObjectiveIds
     end
@@ -52,10 +49,8 @@ function XUiBigWorldPhotographPopupPhoto:OnStart(isHideOtherBtn, needCloseContro
             self.RawImage.texture = self._Control:GetCaptureTexture()
             self.RawImage2.texture = self.RawImage.texture
 
-            if self._Control:GetAutoSave() or self._isNeedUpload then
-                if not self._Control:IsPhotoFull() then
-                    self.BtnUpload.gameObject:SetActive(true)
-                end
+            if self._Control:GetAutoSave() then
+                self.BtnUpload.gameObject:SetActive(false)
                 self:_RemoveDelayTimer()
                 self._DelayTimerId = XScheduleManager.ScheduleOnce(function()
                     self:OnBtnUploadClick()
@@ -68,6 +63,14 @@ function XUiBigWorldPhotographPopupPhoto:OnStart(isHideOtherBtn, needCloseContro
             -- self:PlayAnimation("Complete")
         end)
     end, 150)
+
+    self._UploadFinishHandler = function(photoData)
+        self._hasUpload = true
+        self:Refresh()
+        self:OnTipMsgEnqueue()
+        --回包异常缺 PhotoData 时无任务照片 Id 可上报，仍刷新界面状态
+        self:QuestFinishToFight(photoData and photoData.Id or nil)
+    end
 end
 
 function XUiBigWorldPhotographPopupPhoto:QuestFinishToFight(photoId, shotId)
@@ -108,7 +111,7 @@ end
 
 function XUiBigWorldPhotographPopupPhoto:Refresh()
     self.BtnAlbum:ShowReddot(self._Control:IsPhotoFull())
-    self.BtnUpload.gameObject:SetActive(not self._hasUpload)
+    self.BtnUpload.gameObject:SetActive(not self._hasUpload and not self._Control:GetAutoSave())
     local isFull = self._Control:IsPhotoFull()
     self.BtnUpload:SetButtonState(isFull and CS.UiButtonState.Disable or CS.UiButtonState.Normal)
 end
@@ -180,23 +183,17 @@ end
 
 function XUiBigWorldPhotographPopupPhoto:OnBtnUploadClick()
     local isFull = self._Control:IsPhotoFull()
-    if isFull and not self._isNeedUpload then
+
+    if isFull then
         XUiManager.TipMsg(XMVCA.XBigWorldService:GetText("SG_P_UploadFull"))
         self:QuestFinishToFight()
         return
     end
-    local saveDouble = self._isNeedUpload and not isFull and self._Control:GetAutoSave()
+
     local descaleTimes = 6
-    XMVCA.XBigWorldAlbum:UploadTakeTexture(saveDouble, self._isNeedUpload, self._photoRefId, self.RawImage.texture, function(photoData)
-        if not self._isNeedUpload then
-            self._hasUpload = true
-        end
-        self._isNeedUpload = false
-        self:Refresh()
-        self:OnTipMsgEnqueue()
-        --回包异常缺 PhotoData 时无任务照片 Id 可上报，仍刷新界面状态
-        self:QuestFinishToFight(photoData and photoData.Id or nil)
-    end, nil, math.floor(self.RawImage.texture.width / descaleTimes), math.floor(self.RawImage.texture.height / descaleTimes))
+    XMVCA.XBigWorldAlbum:UploadTakeTexture(false, false, self._photoRefId, self.RawImage.texture, 
+        self._UploadFinishHandler, self._UploadFinishHandler, 
+        math.floor(self.RawImage.texture.width / descaleTimes), math.floor(self.RawImage.texture.height / descaleTimes))
 end
 
 function XUiBigWorldPhotographPopupPhoto:OnBtnAlbumClick()

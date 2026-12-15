@@ -116,7 +116,7 @@ function XUiPopupAnimationSet:InitSettleGroup()
         self.BtnExitRed,
         self.BtnExitBlue,
         self.BtnExitYellow,
-        self.BtnExit
+        self.BtnDefaultExitRole
     }
     self.PanelExit:Init(btns, function(index)
         if index == #btns then

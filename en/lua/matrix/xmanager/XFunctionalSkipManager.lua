@@ -879,6 +879,9 @@ XFunctionalSkipManagerCreator = function()
         end
 
         XDataCenter.GuildManager.EnterGuild(function()
+            if XDataCenter.GuildDormManager.GetIsRunning() then
+                XLuaUiManager.SafeClose("UiGuildDormMain")
+            end
             XFunctionManager.RecordSkip(skipCfg.SkipId)
         end)
         
@@ -2013,8 +2016,11 @@ XFunctionalSkipManagerCreator = function()
                             and not XDataCenter.DrawManager.CheckDrawIsTimeOver(drawInfo.Id) then
                             local optionKey = XDataCenter.DrawManager._MakeOptionKey(groupId, drawInfo.GroupSubType or 0)
                             if XDataCenter.DrawManager.GetDisplayOptionByKey(optionKey) then
-                                -- 复用原入口，保留选目标确认和切换次数等既有行为。
-                                XDataCenter.DrawManager.OpenDrawUi(drawInfo.Id)
+                                if list.CustomParams[2] == 1 then
+                                    XLuaUiManager.Open("UiNewDrawMain", optionKey)
+                                else
+                                    XDataCenter.DrawManager.OpenDrawUi(drawInfo.Id)
+                                end
                                 return
                             end
                         end

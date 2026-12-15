@@ -57,7 +57,7 @@ local SettlementViewedSaveKey = "Activities"
 ---@field private _IsTitleWearDirty boolean 穿戴状态是否需要全量同步
 ---@field private _CurRoundId number|nil 当前比赛Id
 ---@field private _CurTrackInfo table|nil 当前比赛角色顺序
----@field private _BaseRoundDict table 基础比赛结果
+---@field private _BaseRoundDict table<number, RaceRoundResult> 基础比赛结果（key=RoundId）
 ---@field private _BasePlayerData table 玩家赛事基础存档
 ---@field private _BaseRoundGuessResult table 单场竞猜结果
 ---@field private _BaseMatchGuessResult table 赛事竞猜结果
@@ -127,7 +127,16 @@ function XRaceModel:ClearPrivate()
     self._SettleParam = nil
 end
 
+function XRaceModel:SetInMatchScene(isInScene)
+    self._IsInMatchScene = isInScene
+end
+
+function XRaceModel:IsInMatchScene()
+    return self._IsInMatchScene == true
+end
+
 function XRaceModel:ResetAll()
+    self._IsInMatchScene = false
     XRaceConfig.ResetAll(self)
     self._PendingTitleReadLevels = {}
     self:ClearPredictSettlementUiState()
@@ -196,15 +205,17 @@ function XRaceModel:NotifyRaceRoundConfig(data)
     self._EventRecordModel:RefreshStartTime()
 end
 
-function XRaceModel:NotifyRaceTimelineConfig(data)
-    self._RaceTimelineConfigs = data.RaceTimelineConfigDict
+---@param configs XRaceTimeLineConfigProtocol[]|nil
+function XRaceModel:SetRaceTimelineConfigs(configs)
+    local configsById = {}
+    for _, config in ipairs(configs or table.empty) do
+        configsById[config.Id] = config
+    end
+    self._RaceTimelineConfigs = configsById
 end
 
 ---@return table<number,XRaceTimeLineConfigProtocol>
 function XRaceModel:GetRaceTimelineConfigs()
-    if XTool.IsTableEmpty(self._RaceTimelineConfigs) then
-        XLog.Error("[RaceTimelinePush] 查询时间轴配置为空，请检查 NotifyRaceTimelineConfig 推送")
-    end
     return self._RaceTimelineConfigs
 end
 
@@ -213,7 +224,7 @@ end
 function XRaceModel:GetRaceTimelineById(id)
     local config = self._RaceTimelineConfigs and self._RaceTimelineConfigs[id]
     if not config then
-        XLog.Error("[RaceTimelinePush] 查询时间轴配置不存在，Id=" .. tostring(id))
+        XLog.Error("[RaceTimeline] 查询时间轴配置不存在，Id=" .. tostring(id))
     end
     return config
 end
@@ -729,13 +740,59 @@ end
 
 function XRaceModel:UpdateAllRoundResult(data)
     self._CurRoundId = data.CurRoundId
-    self._BaseRoundDict = data.Results
-    
+    if not self._BaseRoundDict then
+        self._BaseRoundDict = {}
+    else
+        table.clear(self._BaseRoundDict)
+    end
+    if data.Results then
+        for _, result in pairs(data.Results) do
+            if result and result.RoundId then
+                self._BaseRoundDict[result.RoundId] = result
+            end
+        end
+    end
+    self:_NormalizeRoundResultPassTimes(self._BaseRoundDict)
+
     self._CurTrackInfo = data.CurEnterRaceCharacterIds
     if not XTool.IsTableEmpty(self._CurTrackInfo) then
         table.sort(self._CurTrackInfo, function(a, b)
             return a.RaceId < b.RaceId
         end)
+    end
+end
+
+---按名次升序修正每轮 RankResult 的通关耗时，相邻名次至少拉开 XRaceEnum.MinRankPassTimeGapMs
+---@param roundDict table|nil
+function XRaceModel:_NormalizeRoundResultPassTimes(roundDict)
+    if not roundDict then
+        return
+    end
+    local minGapMs = XRaceEnum.MinRankPassTimeGapMs
+    local rankRows = {}
+    for _, roundData in pairs(roundDict) do
+        local rankResult = roundData and roundData.RankResult
+        if rankResult then
+            table.clear(rankRows)
+            for _, row in ipairs(rankResult) do
+                local rankIndex = row[1]
+                if rankIndex then
+                    rankRows[rankIndex] = row
+                end
+            end
+            local prevPassTime = nil
+            for rankIndex = 1, #rankRows do
+                local row = rankRows[rankIndex]
+                local passTime = row and row[3]
+                if passTime and passTime >= 0 then
+                    if prevPassTime and passTime < prevPassTime + minGapMs then
+                        passTime = prevPassTime + minGapMs
+                        row[3] = passTime
+                    end
+                    prevPassTime = passTime
+                end
+            end
+        end
     end
 end
 
@@ -818,6 +875,18 @@ function XRaceModel:UpdateMatchRewardGain()
 end
 
 function XRaceModel:UpdateRoundRewardGain(roundId)
+    local roundGuessDict = self._BasePlayerData.RoundGuessDict
+    local roundGuess = roundGuessDict and roundGuessDict[roundId]
+    local guessInfos = roundGuess and roundGuess.RaceRoundGuessInfoDict
+    if guessInfos then
+        local guessSuccess = XEnumConst.Race.GuessState.GuessSuccess
+        for _, info in pairs(guessInfos) do
+            if info.GuessState == guessSuccess then
+                info.IsGain = true
+            end
+        end
+    end
+
     local baseGuesses = self._BaseRoundGuessResult[roundId]
     if baseGuesses then
         for _, baseGuess in pairs(baseGuesses) do
@@ -935,7 +1004,7 @@ function XRaceModel:GetLatestCharacterRaceRank(characterId, activityId, playerId
     return latestRoundId, latestRank
 end
 
----@return RaceRoundResult[]
+---@return table<number, RaceRoundResult>
 function XRaceModel:GetRoundDict()
     return self._BaseRoundDict
 end

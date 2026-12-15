@@ -346,6 +346,7 @@ XTable = {
         Order = ValueTypeint,
         Icon = ValueTypestring,
         EnterPriority = ValueTypeint,
+        TitleText = ValueTypestring,
     },
     XTableActivityCenterTag = {
         Id = ValueTypeintPrimaryKey,
@@ -7140,6 +7141,8 @@ XTable = {
         Condition = Type1ValueTypeint,
         SkillIds = Type1ValueTypeint,
         JumpWikiId = ValueTypeint,
+        FashionId = ValueTypeint,
+        WeaponId = ValueTypeint,
     },
     XTableDlcRelinkCharacterAttrib = {
         Key = ValueTypestringPrimaryKey,
@@ -8175,6 +8178,7 @@ XTable = {
         BannerPrefab = ValueTypestring,
         ActiveTipTxt = ValueTypestring,
         RuleTipTxt = ValueTypestring,
+        OpenTipTxt = ValueTypestring,
     },
     XTableDrawAdjustActivity = {
         Id = ValueTypeintPrimaryKey,
@@ -9237,6 +9241,8 @@ XTable = {
         OffsetX = ValueTypefloat,
         OffsetY = ValueTypefloat,
         MaskColor = ValueTypestring,
+        ShopSkipId = ValueTypeint,
+        ShopName = ValueTypestring,
     },
     XTableExperimentActivityGroupAuto = {
         GroupId = ValueTypeintPrimaryKey,
@@ -10659,6 +10665,7 @@ XTable = {
     XTableGachaShowRewardConfig = {
         Id = ValueTypeintPrimaryKey,
         EffectQualityType = ValueTypeint,
+        ShowType = ValueTypeint,
     },
     XTableGame2048Activity = {
         Id = ValueTypeintPrimaryKey,
@@ -13165,6 +13172,7 @@ XTable = {
         UseItemImg = Type2KeyTypeintValueTypestring,
         TargetItemCount = ValueTypeint,
         TargetItemImg = ValueTypestring,
+        CanSupplement = ValueTypebool,
     },
     XTableLottoClientConfig = {
         Key = ValueTypestringPrimaryKey,
@@ -28754,6 +28762,7 @@ XTable = {
         CommonSkipId = ValueTypeint,
         SeniorSkipId = ValueTypeint,
         PrefabAddress = ValueTypestring,
+        OldPrefabAddress = ValueTypestring,
     },
     XTableWheelchairManualPassportScrollCards = {
         ActivityId = ValueTypeintPrimaryKey,

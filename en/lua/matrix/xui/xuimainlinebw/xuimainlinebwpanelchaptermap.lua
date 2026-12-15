@@ -11,6 +11,7 @@
 ---@field private _ChapterIdleSoundRefCount table<string, number>
 ---@field private _HasOpenedChapterMap boolean|nil 地图是否已有可恢复的位置
 ---@field private _PlayChapterAnimationEnter boolean|nil 本次打开由章节页显式请求入场
+---@field private _PendingChallengeClearStageId number 本次回图内的待播关卡，0 表示没有待播关卡
 ---@field private _IsChapterRuleLocating boolean|nil 直接定位期间屏蔽滚动判定
 ---@field private _ChapterDrag XMainLineBWChapterMapDrag|nil 本次拖动和松手后的待结算状态
 ---@field private _ChapterFocus XMainLineBWChapterMapFocus|nil 当前程序聚焦或拖动吸附
@@ -46,6 +47,7 @@ function XUiMainLineBWPanelChapterMap:OnStart(chapterId, skipStageId, lastClickS
     self.BgIndex = 0
     self.StagePosXs = {}
     self._IsInitialized = false
+    self._PendingChallengeClearStageId = 0
 
     self:InitUi()
     if not self:InitStageNodes(chapterConfig) then
@@ -69,7 +71,7 @@ function XUiMainLineBWPanelChapterMap:SetChapterAnimationEntry(playEnter)
     self._PlayChapterAnimationEnter = playEnter
 end
 
----每次显示时刷新地图，先定位并恢复动画画面，再按需打开关卡详情。
+--- 每次显示时先刷新和定位，再处理本次回图的胜利动效。
 function XUiMainLineBWPanelChapterMap:OnEnable()
     if not self._IsInitialized then
         return
@@ -82,10 +84,20 @@ function XUiMainLineBWPanelChapterMap:OnEnable()
 
     local playEnter = self._PlayChapterAnimationEnter == true
     self._PlayChapterAnimationEnter = nil
-    local stageNodeIndex, detailStageId = self:_ResolveOpenTarget(playEnter)
+    local pendingStageId = self._Control.ChapterControl:TakePendingChallengeClearStageId(self.ChapterId)
+    local stageNodeIndex, detailStageId = self:_ResolveOpenTarget(playEnter, pendingStageId)
+    if pendingStageId ~= 0 then
+        local pendingNodeIndex = self:GetStageNodeIndexByStageId(pendingStageId)
+        -- 直开详情或跳到别的节点时，本次回图不播放胜利动效。
+        if detailStageId or pendingNodeIndex ~= stageNodeIndex then
+            pendingStageId = 0
+        end
+    end
     if stageNodeIndex ~= 0 and not self:LocateToStageNode(stageNodeIndex) then
         detailStageId = nil
+        pendingStageId = 0
     end
+    self._PendingChallengeClearStageId = pendingStageId
 
     self.SkipStageId = nil
     self.LastClickStageId = nil
@@ -95,22 +107,49 @@ function XUiMainLineBWPanelChapterMap:OnEnable()
     self._HasOpenedChapterMap = true
     self:OnCustomEnable()
     if detailStageId then
-        local stageNodeGrid = self.StageNodeGridList[stageNodeIndex]
-        self:TryOpenStageDetail(stageNodeGrid.StageNodeData, detailStageId)
+        local stageNode = self.StageNodeGridList[stageNodeIndex]
+        self:TryOpenStageDetail(stageNode.StageNodeData, detailStageId)
+    else
+        self:_TryPlayChallengeClearAnimations()
     end
 end
 
----选择进图目标。显式跳关不回退到推荐关；同章恢复保留原位置。
+--- 首次回图期间，等地图可见且目标已同步为通关，再消费一次播放机会。
+function XUiMainLineBWPanelChapterMap:_TryPlayChallengeClearAnimations()
+    local pendingStageId = self._PendingChallengeClearStageId
+    if pendingStageId == 0 or not self.GameObject.activeInHierarchy then
+        return
+    end
+
+    local stageNodeIndex = self:GetStageNodeIndexByStageId(pendingStageId)
+    local stageNode = self.StageNodeGridList[stageNodeIndex]
+    local nodeViewX = self.PanelStageContent.anchoredPosition.x + stageNode.ParentGo.anchoredPosition.x
+    if nodeViewX < 0 or nodeViewX > self.ViewPort.rect.width then
+        -- 等数据时已移开视野，本次不补播，也不移动玩家当前视野。
+        self._PendingChallengeClearStageId = 0
+        return
+    end
+    if not stageNode.GameObject.activeInHierarchy or not stageNode:IsPass() then
+        return
+    end
+    self._PendingChallengeClearStageId = 0
+    stageNode:PlayChallengeClearAnimations()
+end
+
+--- 选择进图目标，显式跳转优先，其次定位本次胜利关卡。
 ---@param playEnter boolean 章节页是否请求入场
+---@param pendingStageId number 本次胜利退出后待展示的关卡，0 表示没有待播关卡
 ---@return number stageNodeIndex 0 表示不定位
 ---@return number|nil detailStageId 请求直开的实际关卡 ID，定位成功后才打开
-function XUiMainLineBWPanelChapterMap:_ResolveOpenTarget(playEnter)
+function XUiMainLineBWPanelChapterMap:_ResolveOpenTarget(playEnter, pendingStageId)
     local stageId = self.SkipStageId
     local detailStageId
     if stageId then
         if self.IsOpenStageDetail then
             detailStageId = stageId
         end
+    elseif pendingStageId ~= 0 then
+        stageId = pendingStageId
     elseif self._HasOpenedChapterMap and not playEnter then
         return 0
     elseif self._Control.ChapterControl:IsChapterPassed(self.ChapterId) then
@@ -136,6 +175,7 @@ function XUiMainLineBWPanelChapterMap:OnDisable()
         return
     end
 
+    self._PendingChallengeClearStageId = 0
     self:_StopChapterMapActivity()
     self:OnCustomDisable()
     self:_RemoveStageFocusListener()
@@ -143,6 +183,7 @@ end
 
 ---销毁可直接发生在地图显示期间，因此需独立完成停播、移动取消和监听清理。
 function XUiMainLineBWPanelChapterMap:OnDestroy()
+    self._PendingChallengeClearStageId = 0
     self:_RemoveStageFocusListener()
     -- XUiNode 会先销毁子节点，定制清理不能依赖子节点仍然有效。
     if self._IsInitialized then
@@ -333,6 +374,15 @@ function XUiMainLineBWPanelChapterMap:OnStageNodeClick(stageNodeData)
     self:TryOpenStageDetail(stageNodeData)
 end
 
+--- 按地图节点序号打开关卡入口详情，沿用正常的解锁校验。
+---@param stageNodeIndex number 地图节点序号
+function XUiMainLineBWPanelChapterMap:OpenStageDetailByNodeIndex(stageNodeIndex)
+    local stageNodeGrid = self.StageNodeGridList[stageNodeIndex]
+    if stageNodeGrid then
+        self:TryOpenStageDetail(stageNodeGrid.StageNodeData)
+    end
+end
+
 --- 打开节点内的实际关卡；外部跳转可优先指定任意组内关卡。
 ---@param stageNodeData XMainLineBWStageNodeData
 ---@param preferredStageId number|nil
@@ -351,6 +401,12 @@ function XUiMainLineBWPanelChapterMap:TryOpenStageDetail(stageNodeData, preferre
 
     self.Parent:RecordLastOpenedStage(stageId)
     self._Control:OpenStageDetailUi(stageId, self.ChapterId, self.MainId)
+end
+
+--- 更新关卡显示；只有本次回图仍在等待通关数据时，才尝试补播。
+function XUiMainLineBWPanelChapterMap:OnStageDataUpdated()
+    self:RefreshStageNodes()
+    self:_TryPlayChallengeClearAnimations()
 end
 
 --- 刷新关卡入口及内容布局，保持当前地图位置。

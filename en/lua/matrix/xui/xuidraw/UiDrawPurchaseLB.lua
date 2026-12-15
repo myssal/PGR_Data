@@ -84,7 +84,7 @@ function XUiDrawPurchaseLB:OnDynamicTableEvent(event, index, grid)
 
         XDataCenter.PurchaseManager.RemoveNotInTimeDiscountCoupon(data) -- 移除未到时间的打折券
         self.CurData = data
-        XLuaUiManager.Open("UiPurchaseBuyTips", data, self.CheckBuyFun, self.UpdateCb, nil, XPurchaseConfigs.GetLBUiTypesList())
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(data, self.CheckBuyFun, self.UpdateCb, nil, XPurchaseConfigs.GetLBUiTypesList())
         -- XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, 1011)
     end
 end

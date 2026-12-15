@@ -521,6 +521,9 @@ function XUiGachaBiankaMain:DoGacha(gachaCount, isSkipToShow)
                 end
                 if v.RewardType == XRewardManager.XRewardType.Background then
                     backgroundItem = v
+                elseif not backgroundItem then
+                    -- 主题场景包沿用原场景弹窗，直发场景优先。
+                    backgroundItem = XDataCenter.GachaManager.GetAutoUseThemePackSceneReward(v)
                 end
             end
 
@@ -700,6 +703,10 @@ function XUiGachaBiankaMain:OnBtnStoryLineClick()
     if XLuaUiManager.IsUiLoad("UiGachaBianka402StageLine") then
         self:Close()
     else
+        local functionId = XFestivalActivityConfig.GetFestivalById(self._GachaCfg.FestivalActivityId).FunctionOpenId
+        if not XMVCA.XSubPackage:CheckSubpackage(functionId) then
+            return
+        end
         self._CanPlayStoryAnim = true
         XLuaUiManager.Open("UiGachaBianka402StageLine", self._GachaId)
     end

@@ -9,6 +9,7 @@ local XUiGridWheelChairManualPassportScrollDot = require('XUi/XUiWheelchairManua
 local MISTAKE_DISTANCE = 25
 
 function XUiPanelWheelChairManualPassport:OnStart()
+    self.FxQiehuan.gameObject:SetActiveEx(false)
     self._SeniorManualConfigs = self._Control:GetVisibleSeniorManualConfigs()
     local firstConfig = self._SeniorManualConfigs[1]
     self._SelectedSeniorManualId = firstConfig and firstConfig.Id
@@ -77,6 +78,7 @@ function XUiPanelWheelChairManualPassport:OnTimeTick()
 end
 
 function XUiPanelWheelChairManualPassport:OnDisable()
+    self.FxQiehuan.gameObject:SetActiveEx(false)
     self:ClearScrollTimer()
     self:ClearScrollUpdateTimer()
     
@@ -525,6 +527,9 @@ function XUiPanelWheelChairManualPassport:OnSeniorManualButtonClick(index)
     end
 
     self:SelectSeniorManual(cfg.Id)
+
+    self.FxQiehuan.gameObject:SetActiveEx(false)
+    self.FxQiehuan.gameObject:SetActiveEx(true)
 end
 
 function XUiPanelWheelChairManualPassport:OnBtnSwitchClick()

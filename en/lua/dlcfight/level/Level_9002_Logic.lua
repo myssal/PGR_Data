@@ -1,3 +1,4 @@
+--v4
 ---V4.2 白龙战斗 简单模式
 ---@class XLevelScript9002_Logic
 local XLevelScript9002 = XDlcScriptManager.RegLevelLogicScript(9002, "XLevelLogicScript9002") --注册脚本类到管理器（逻辑脚本注册
@@ -23,11 +24,14 @@ function XLevelScript9002:Ctor(proxy) -- 构造计时器、玩家容器、每关
     self._levelEntry = XRelinkLevelEntry.New(proxy)
 end
 
-function XLevelScript9002:Init() -- 初始化白龙、按巴拉德倍率变化同比调整的死亡掉落参数、共用镜头截止时间及供Present执行的AI期望状态；正常进入等客户端首帧通知，切关由进入事件直接通知起播，均不等待玩家传送；点位顺序为PB1、PB2、PB3、Center、BOSS。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。
+function XLevelScript9002:Init() -- 初始化白龙、按巴拉德倍率变化同比调整的死亡掉落参数、共用镜头截止时间及供Present执行的AI期望状态；正常进入等客户端首帧通知，切关由进入事件直接通知起播，均不等待玩家传送；点位顺序为PB1、PB2、PB3、Center、BOSS。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。 重置本关逻辑停用状态。
+    self._isLevelLogicStopped = false -- 发起切关前保持结算、掉落及传送门正常运行。
     self._playerDefeat:Init()
     self._eventRecord:Init(self._proxy, "XLevelScript9002")
     --事件注册
-    self._audioPlayer:Init(1200)--默认是塞利卡    
+    self._audioPlayer:Init(1200)--默认是塞利卡
+    --[TC/FC分句] 9002由客户端Present接管，关闭Logic分句播放，避免单机双响；其他关卡不受影响。
+    self._audioPlayer:DisableLegacyChainCastCv()
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)                                       --事件注册：NPC死亡
     self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff)                --事件注册：BUFF移除
     
@@ -131,12 +135,14 @@ local Phase = {
 }
 
 ---@param dt number @ delta time
-function XLevelScript9002:Update(dt) -- 先推进白龙演出及关卡阶段，Timeline成功起播后再按公共规则处理玩家出生传送。 先按未缩放时间累计玩家掉线时长，再执行原流程。
+function XLevelScript9002:Update(dt) -- 先推进白龙演出及关卡阶段，Timeline成功起播后再按公共规则处理玩家出生传送。 先按未缩放时间累计玩家掉线时长，再执行原流程。 切关开始后停止更新，并在本帧切关后立即返回。
+    if self._isLevelLogicStopped then return end
     self._playerDefeat:Update()
     self._timer:Update(dt)
     self._levelTime = self._levelTime + dt       --记录关卡已进行时间
     self._audioPlayer:Update(dt)
     self:OnUpdatePhase(dt)
+    if self._isLevelLogicStopped then return end -- 本帧已发起切关，不再执行后续旧关逻辑。
     if self._levelEntry:HasStartedTimeline() then
         self:TeleportUpdate() -- 起播前不传送；起播后按公共规则检测、分配出生点并去重。
     end
@@ -238,7 +244,8 @@ end
 
 ---@param eventType number
 ---@param eventArgs userdata 
-function XLevelScript9002:HandleEvent(eventType, eventArgs) -- 转发服务端事件给玩家容器、统计和语音模块。
+function XLevelScript9002:HandleEvent(eventType, eventArgs) -- 转发服务端事件给玩家容器、统计和语音模块。 切关开始后忽略事件，不再转发给关卡模块。
+    if self._isLevelLogicStopped then return end
     self._playerNpcContainer:HandleEvent(eventType, eventArgs)
     self._eventRecord:HandleEvent(eventType, eventArgs)
     self._audioPlayer:HandleEvent(eventType,eventArgs)
@@ -411,12 +418,13 @@ function XLevelScript9002:PlayBossDropEffect() -- 死亡延迟结束后按白龙
     )
 end
 
-function XLevelScript9002:LevelEnd(isPlayerWin) -- 结算出口只执行一次；胜利且有下一关时继承三项数据切关，否则结束战斗。
+function XLevelScript9002:LevelEnd(isPlayerWin) -- 结算出口只执行一次；胜利且有下一关时继承三项数据切关，否则结束战斗。 保存继承数据后先停用旧关逻辑，再发起全队切关。
     if not self._hasSettleLevel then
         self._hasSettleLevel = true
         self.isLeveEnd = true
         if isPlayerWin and self._nextLevelId then
             XRelinkLevelSettlement.SaveSwitchLevelData(self._proxy, self._playerNpcContainer:GetPlayerNpcList())
+            self._isLevelLogicStopped = true -- 先屏蔽切关中同步派发的新房间事件。
             XRelinkLevelSettlement.SwitchLevel(self._proxy, self._nextLevelId)
         else
             self._proxy:FinishFight() -- 失败、非连续作战或末关仍按原流程结束。
@@ -443,6 +451,7 @@ function XLevelScript9002:InitialPlayerSet(npc, index) -- 登记本次到达玩�
 end
 
 function XLevelScript9002:Terminate() --脚本结束逻辑（脚本被卸载、Npc死亡、关卡结束......）
+    self._audioPlayer:Terminate()
     self._eventRecord:Destory()
 end
 

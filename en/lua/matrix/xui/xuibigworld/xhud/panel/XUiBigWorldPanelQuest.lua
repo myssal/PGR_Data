@@ -64,6 +64,16 @@ function XUiBigWorldPanelQuest:InitCb()
     self._OnTrackFinishListener = function()
         self:SetBtnTrackActive(false)
     end
+    self._OnTrackFailListener = function()
+        if not self:IsValid() then
+            return
+        end
+        -- 等待回包期间已有新队列/演出接管时，不再覆写面板
+        if not self._OperateBehavior:IsEmpty() or self._ActionContainer:IsRunning() then
+            return
+        end
+        self:AfterTempShowRefresh()
+    end
     
     self.BtnTrack:AddEventListener(handler(self, self.OnBtnTrackClick))
     self.BtnGo:AddEventListener(handler(self, self.OnBtnGoClick))
@@ -233,6 +243,10 @@ function XUiBigWorldPanelQuest:SetBtnTrackActive(value)
         return
     end
     self.BtnTrack.gameObject:SetActiveEx(value)
+    -- 临时追踪的"开始追踪"与已追踪的"前往"互斥，避免两个按钮同时显示
+    if value then
+        self:SetBtnGoActive(false)
+    end
 end
 
 function XUiBigWorldPanelQuest:SetBtnGoActive(value)
@@ -240,6 +254,10 @@ function XUiBigWorldPanelQuest:SetBtnGoActive(value)
         return
     end
     self.BtnGo.gameObject:SetActiveEx(value)
+    -- 临时追踪的"开始追踪"与已追踪的"前往"互斥，避免两个按钮同时显示
+    if value then
+        self:SetBtnTrackActive(false)
+    end
 end
 
 function XUiBigWorldPanelQuest:RefreshBtnGo(bTreeClassification, hostId)
@@ -251,11 +269,15 @@ function XUiBigWorldPanelQuest:RefreshBtnGo(bTreeClassification, hostId)
         self:SetBtnGoActive(false)
         return
     end
-    
+
     --是否为临时追踪类型
     local isTempTrack = XMVCA.XBigWorldQuest:IsTempTrack(bTreeClassification, hostId)
     --是否为追踪任务
     local isTrackQuest = hostId == XMVCA.XBigWorldQuest:GetTrackQuestId()
+    --展示的是当前追踪任务时，即使无跳转按钮也不应残留临时追踪的"开始追踪"按钮
+    if isTrackQuest then
+        self:SetBtnTrackActive(false)
+    end
     --任务是否完成
     local isFinish = XMVCA.XBigWorldQuest:CheckQuestFinish(hostId)
     --恢复前跳转按钮不可用(nil调用会报错，先行判空保护)
@@ -392,21 +414,28 @@ function XUiBigWorldPanelQuest:OnBtnTrackClick()
     if not self.BtnTrack.gameObject.activeInHierarchy then
         return
     end
-    local bTreeClassification = XMVCA.XBigWorldQuest:GetBTreeClassificationByHostId(self._DisplayQuestId)
-    if bTreeClassification ~= XMVCA.XBigWorldQuest.BTreeClassification.Quest then
+    local agency = XMVCA.XBigWorldQuest
+    local bTreeClassification = agency:GetBTreeClassificationByHostId(self._DisplayQuestId)
+    if bTreeClassification ~= agency.BTreeClassification.Quest then
         return
     end
     --尚未恢复(Model侧已有实现)，恢复前跳过状态拦截
-    local agency = XMVCA.XBigWorldQuest
     if agency:CheckNormalQuestFinish(self._DisplayQuestId) then
         return
     end
     if agency:CheckInviteQuestNotInProgress(self._DisplayQuestId) then
         return
     end
+    --追踪玩法/副本任务期间不允许切换普通/邀约任务追踪，避免提前Clear清掉临时展示的恢复定时
+    local curTrackId = agency:GetTrackQuestId()
+    local curBTreeClassification = agency:GetTrackBTreeClassification()
+    if curTrackId and curTrackId > 0 and agency:IsTempTrack(curBTreeClassification, curTrackId) then
+        return
+    end
     self._OperateBehavior:Clear()
     self._ActionContainer:Clear()
-    agency:TrackQuest(bTreeClassification, self._DisplayQuestId, self._OnTrackFinishListener)
+    self:SetBtnTrackActive(false)
+    agency:TrackQuest(bTreeClassification, self._DisplayQuestId, self._OnTrackFinishListener, self._OnTrackFailListener)
 end
 
 function XUiBigWorldPanelQuest:OnBtnGoClick()

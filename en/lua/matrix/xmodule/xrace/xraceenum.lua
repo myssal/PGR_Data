@@ -8,8 +8,9 @@ local XRaceEnum = {
     },
     SpecialTitleDescGroupId = 4, --动态竞猜描述，当前暂不填充
     ---调试日志开关
+    
     ---@type boolean
-    DebugLog = true,
+    DebugLog = false,
     ---C# 播放层通知事件（XRaceViewManager 帧回调；与 C# XRaceEnum.RaceCsNotify 同值对齐。
     ---C#→Lua 边界传 int（xlua_pushinteger 零装箱；枚举类型会走装箱+userdata 路径故两侧都用 int），
     ---XRaceScene 按通知 Id 表映射派发 EVENT_CS_*/EVENT_FRAME_TICK）
@@ -81,6 +82,22 @@ local XRaceEnum = {
     DanmakuSendPage = {
         TextCount = 8,  --每页文本区容量
         EmojiCount = 6, --每页表情区容量
+    },
+    ---同时冲线或时间过近时，相邻名次之间保证的最小耗时差（毫秒），与百分秒显示步长对齐
+    MinRankPassTimeGapMs = 10,
+    ---角色能力值进度条固定段数（总格数）
+    CharacterGradeProgressSegments = 6,
+    ---角色能力评级档次Id（RaceCharacterGrade.Id）对应的进度条填充格数
+    CharacterGradeFillSegments = {
+        [1] = 6, -- S
+        [2] = 5, -- A
+        [3] = 4, -- B
+        [4] = 3, -- C
+    },
+    ---竞猜题型Id（RaceGuessType.Id；仅列举业务需按题型分流的特殊项）
+    GuessType = {
+        RoleRank = 14, --支持角色本场名次（角色赢页签；多档名次均算答案，需按同名次 RankParam 判并列）
+        TeamWin = 51,  --支持队伍本场胜负（队伍赢页签）
     },
 }
 

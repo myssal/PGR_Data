@@ -40,6 +40,9 @@ function XPanelQualityWholeV2P6:OnEnable()
 end
 
 function XPanelQualityWholeV2P6:OnDisable()
+    -- 进化演出特效在隐藏时就熄灭: Lua 的 OnEnable 晚于 MonoBehaviour 的 OnEnable,
+    -- 若留到重开后的整表刷新才关, 节点激活瞬间粒子组件会先自行播放
+    self.Parent.ParentUi.PanelModel:HideEvoPerformEffect()
     self.Parent.ParentUi.PanelModel:SetDynamicTableActive(false)
     self:CloseAvatarReward()
 end

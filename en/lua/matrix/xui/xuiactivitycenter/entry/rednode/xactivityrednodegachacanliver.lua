@@ -11,6 +11,7 @@ function XActivityRedNodeGachaCanLiver:OnInitChildren()
     return {
         { Key = "FuncBtnTask", RPCondition = { XRedPointConditions.Types.CONDITION_GACHACANLIVER_TASK } },
         { Key = "FuncBtnShop", RPCondition = { XRedPointConditions.Types.CONDITION_GACHACANLIVER_SHOP } },
+        { Key = "GotoBtn", RPCondition = { XRedPointConditions.Types.CONDITION_GACHACANLIVER_MAIN } },
     }
 end
 

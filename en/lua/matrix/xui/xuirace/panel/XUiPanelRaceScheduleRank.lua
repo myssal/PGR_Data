@@ -8,17 +8,21 @@ local XUiStaggerInvoker = require("XUi/XUiCommon/XUiStaggerInvoker")
 ---@field private _IsShowTime boolean 是否显示比赛用时
 ---@field private _IsPointsRace boolean 是否积分赛
 ---@field private _EliminatorTabDict table<XRaceEliminatorData,XUiComponent.XUiButton> 淘汰赛页签
----@field private _TabIndex number 当前选中的页签序号
+---@field private _LeftTabButtons XUiComponent.XUiButton[] 左侧页签按钮列表
+---@field private _TabIndex number|nil 当前选中的页签序号
+---@field private _IsSuppressSwitchAnim boolean 顶部切页联动初始化左侧页签时抑制重复播放切换动效
 ---@field private _RankEnterInvoker XUiStaggerInvoker 排行列表错位入场调度器
 local XUiPanelRaceScheduleRank = XClass(XUiNode, "XUiPanelRaceScheduleRank")
 
 local PredictSettlementUiName = "UiRaceFightPredictSettlement"
 local RankEnterMaskKey = "XUiPanelRaceScheduleRankEnter"
 local EnterTimeConfigKey = "ScheduleRankEnterTime"
+local SwitchAnimName = "QieHuan"
 
 function XUiPanelRaceScheduleRank:OnStart()
     self._RankCells = {}
     self._IsShowTime = false
+    self._IsSuppressSwitchAnim = false
     if not XTool.UObjIsNil(self.BtnToggle) then
         self.BtnToggle:AddEventListener(handler(self, self.OnBtnToggleClick))
     end
@@ -66,10 +70,12 @@ function XUiPanelRaceScheduleRank:InitRoundTab(jumpTo)
         end
 
         local cfg = self._Control:GetRaceRoundById(roundId)
+        uiObject.GridTags.enabled = true
         uiObject.GridTags:SetButtonState(XUiButtonState.Normal)
         uiObject.GridTags:SetNameByGroup(0, cfg.Name)
         table.insert(btns, uiObject.GridTags)
     end)
+    self._LeftTabButtons = btns
     self.PanelLeftTags:Init(btns, function(index)
         self:OnSelectTab(index)
     end)
@@ -81,7 +87,11 @@ function XUiPanelRaceScheduleRank:InitRoundTab(jumpTo)
             selectIndex = table.indexof(self.Parent._EliminatorIds, jumpTo)
         end
     end
+    --重建左侧页签后由顶部页签统一播放切换动效，本次默认选中静默跳过左侧重复播动画
+    self._TabIndex = nil
+    self._IsSuppressSwitchAnim = true
     self.PanelLeftTags:SelectIndex(selectIndex)
+    self._IsSuppressSwitchAnim = false
     --排行榜页签
     self:UpdateRankTab()
 end
@@ -251,6 +261,9 @@ function XUiPanelRaceScheduleRank:GetRankGrid(index)
 end
 
 function XUiPanelRaceScheduleRank:OnSelectTab(index)
+    if self._TabIndex == index then
+        return
+    end
     if not self._IsPointsRace then
         -- 淘汰赛未开启
         local roundId = self.Parent._EliminatorIds[index]
@@ -263,8 +276,22 @@ function XUiPanelRaceScheduleRank:OnSelectTab(index)
         end
     end
     self._TabIndex = index
+    self:_RefreshLeftTabInteractable(index)
     self:UpdateRankData(true)
-    self.Parent:PlayAnimationWithMask("QieHuan")
+    if not self._IsSuppressSwitchAnim then
+        self.Parent:PlayAnimationWithMask(SwitchAnimName)
+    end
+end
+
+---选中态左侧页签禁用点击，其余页签保持可点击
+---@param selectedIndex number
+function XUiPanelRaceScheduleRank:_RefreshLeftTabInteractable(selectedIndex)
+    if not self._LeftTabButtons then
+        return
+    end
+    for i, btn in ipairs(self._LeftTabButtons) do
+        btn.enabled = i ~= selectedIndex
+    end
 end
 
 function XUiPanelRaceScheduleRank:ShowPointTip(dimObj)
@@ -312,6 +339,11 @@ end
 --endregion 赛程返回状态
 
 --region 入场动效
+
+---供宿主界面从竞猜结算返回时重播排行榜列表错位入场动效
+function XUiPanelRaceScheduleRank:PlayRankEnter()
+    self:_PlayRankEnter()
+end
 
 function XUiPanelRaceScheduleRank:_PlayRankEnter()
     self:_StopRankEnter()

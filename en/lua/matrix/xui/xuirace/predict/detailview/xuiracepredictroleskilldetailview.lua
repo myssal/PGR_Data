@@ -29,23 +29,23 @@ function XUiRacePredictRoleSkillDetailView:OnStart()
     self.TxtAcc.text = XUiHelper.ReplaceTextNewLine(XUiHelper.GetText("RaceAcc"))
     self.TxtDrift.text = XUiHelper.ReplaceTextNewLine(XUiHelper.GetText("RaceDrift"))
     self.TxtLuck.text = XUiHelper.ReplaceTextNewLine(XUiHelper.GetText("RaceLuck"))
+    self._BallCells = {}
 end
 
 function XUiRacePredictRoleSkillDetailView:ShowDetail(roleId)
     self._RoleId = roleId
 
     local roleCfg = self._Control:GetRaceCharacterById(roleId)
-    local maxValue = self._Control:GetMaxCharacterGrade()
 
     self.TxtRoleName.text = roleCfg.Name
     self.ImgSpeed:SetSprite(self._Control:GetCharacterGradeIcon(roleCfg.ShowSpeed))
     self.ImgDrift:SetSprite(self._Control:GetCharacterGradeIcon(roleCfg.ShowDrift))
     self.ImgAcc:SetSprite(self._Control:GetCharacterGradeIcon(roleCfg.ShowAcc))
     self.ImgLuck:SetSprite(self._Control:GetCharacterGradeIcon(roleCfg.ShowLuck))
-    self.ImgSpeedProgress.fillAmount = maxValue <= 0 and 0 or roleCfg.ShowSpeed / maxValue
-    self.ImgAccProgress.fillAmount = maxValue <= 0 and 0 or roleCfg.ShowAcc / maxValue
-    self.ImgDriftProgress.fillAmount = maxValue <= 0 and 0 or roleCfg.ShowDrift / maxValue
-    self.ImgLuckProgress.fillAmount = maxValue <= 0 and 0 or roleCfg.ShowLuck / maxValue
+    self.ImgSpeedProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowSpeed)
+    self.ImgAccProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowAcc)
+    self.ImgDriftProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowDrift)
+    self.ImgLuckProgress.fillAmount = self._Control:GetCharacterGradeProgress(roleCfg.ShowLuck)
 
     self.TxtNormalName.gameObject:SetActiveEx(false)
     self.TxtNormalSkillDetail.gameObject:SetActiveEx(false)
@@ -93,10 +93,7 @@ function XUiRacePredictRoleSkillDetailView:ShowDetail(roleId)
         return left < right
     end)
     local XUiRaceCharDetailBallCellView = require("XUi/XUiRace/MemberDetailPopup/XUiRaceCharDetailBallCellView")
-    XUiHelper.RefreshCustomizedList(self.RImgPoint.parent, self.RImgPoint, #balls, function(i, go)
-        local cell = XUiRaceCharDetailBallCellView.New(go, self)
-        cell:Update(balls[i])
-    end)
+    XTool.UpdateDynamicItem(self._BallCells, balls, self.RImgPoint, XUiRaceCharDetailBallCellView, self)
 end
 
 function XUiRacePredictRoleSkillDetailView:OnCloseDetail()

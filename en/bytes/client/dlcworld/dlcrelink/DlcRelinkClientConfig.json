@@ -260,7 +260,7 @@
         "Key": "EquipReformAbsorbWearTipContent",
         "Params": [
             "This gear is already equipped by %s. Continue imprinting?",
-            "Imprinting",
+            "Imprint",
             "Cancel"
         ]
     },
@@ -268,7 +268,7 @@
         "Key": "EquipReformAbsorbPresetTipContent",
         "Params": [
             "This gear is in a preset. Continue imprinting?",
-            "Imprinting",
+            "Imprint",
             "Cancel"
         ]
     },
@@ -307,7 +307,7 @@
     {
         "Key": "EquipReformDeleteConfirmTipContent",
         "Params": [
-            "是否花费%s%s删除特性【%s】?",
+            "Spend %s%s to delete the Trait [%s]?",
             "Delete",
             "Cancel"
         ]
@@ -363,7 +363,7 @@
     {
         "Key": "EquipFactorOverflowWearTipContent",
         "Params": [
-            "以下特性超过当前等级上限,超出部分将无法生效,是否继续?\\n{0}",
+            "The following Traits exceed your current Level Limit. Any Traits beyond the cap will not take effect. Continue?\\n{0}",
             "Equip",
             "Cancel"
         ]
@@ -371,8 +371,8 @@
     {
         "Key": "EquipFactorOverflowAbsorbTipContent",
         "Params": [
-            "以下特性超过当前等级上限,超出部分将无法生效,是否继续?\\n{0}",
-            "Imprinting",
+            "The following Traits exceed your current Level Limit. Any Traits beyond the cap will not take effect. Continue?\\n{0}",
+            "Imprint",
             "Cancel"
         ]
     },
@@ -751,7 +751,7 @@
     {
         "Key": "AutoSettingQualityTypeName",
         "Params": [
-            "4★",
+            "Purple",
             "Gold",
             "Red"
         ]
@@ -772,21 +772,21 @@
     {
         "Key": "EquipDiscardTipContent",
         "Params": [
-            "装备已弃置",
-            "装备取消弃置"
+            "Gear set for discard",
+            "Gear discard canceled"
         ]
     },
     {
         "Key": "EquipLockTipContent",
         "Params": [
-            "装备已锁定",
-            "装备取消锁定"
+            "Gear locked",
+            "Gear unlocked"
         ]
     },
     {
         "Key": "WearEquipEmpty",
         "Params": [
-            "未穿戴装备"
+            "No gear equipped"
         ]
     },
     {
@@ -882,7 +882,7 @@
     {
         "Key": "EquipEnhanceInheritHelpDesc",
         "Params": [
-            "整顿特性：印写特性时，有概率将两个特性合并成整顿特性进行写入，整顿特性不参与合并。"
+            "Consolidated Trait: When imprinting, two Traits may merge into a single Consolidated Trait. Consolidated Traits cannot merge further."
         ]
     },
     {
@@ -900,14 +900,14 @@
     {
         "Key": "CharacterLevelUpNeedFillTips",
         "Params": [
-            "请先置入材料"
+            "Insert materials first"
         ]
     },
     {
         "Key": "CharacterLevelUpMoreBtn",
         "Params": [
-            "自动置入材料",
-            "移除全部材料"
+            "Auto-insert Materials",
+            "Remove All Materials"
         ]
     },
     {
@@ -957,7 +957,7 @@
     {
         "Key": "CharacterTalentCostNotEnough",
         "Params": [
-            "当前材料不足",
+            "Insufficient materials",
             "Insufficient Activation Points"
         ]
     },
@@ -977,13 +977,13 @@
     {
         "Key": "EquipReformNeedSameTypeTips",
         "Params": [
-            "需要拥有同部位装备"
+            "You need gear for the same slot"
         ]
     },
     {
         "Key": "EquipEnhanceInheritEmptyTips",
         "Params": [
-            "Select equipment trait."
+            "Select gear trait."
         ]
     },
     {
@@ -1025,14 +1025,14 @@
     {
         "Key": "ChooseModeLevelEmptyTip",
         "Params": [
-            "请至少选择一个关卡"
+            "Please select at least one stage"
         ]
     },
     {
         "Key": "ChooseModeProfitUpgradeDetail",
         "Params": [
             "Reward Boosts",
-            "1. Increases reward quantities and drop rates.\\n2. Uses are shared across the same difficulty.\\n3. Uses reset every Monday at 05:00 (UTC)"
+            "1. Increases reward quantities and drop rates.\\n2. Uses are shared across different difficulties.\\n3. Uses reset every Monday at 05:00 (UTC)"
         ]
     },
     {
@@ -1044,13 +1044,13 @@
     {
         "Key": "FinalRankingProtectDesc",
         "Params": [
-            "降段保护剩余：%s次"
+            "Demotion Protections Left: %s"
         ]
     },
     {
         "Key": "RoomBossRandomLevelName",
         "Params": [
-            "随机 关卡（%s）"
+            "Multi-Selection Matching (%s)"
         ]
     },
     {
@@ -1075,7 +1075,7 @@
         "Key": "PrepCountDownTitle",
         "Params": [
             "Battle Preparations",
-            "Reserved String"
+            "To Battle"
         ]
     },
     {
@@ -1088,19 +1088,19 @@
     {
         "Key": "AccurateMatchNeedMatchTeamTip",
         "Params": [
-            "需先勾选匹配队友"
+            "Select Find Teammates first"
         ]
     },
     {
         "Key": "AccurateMatchDiffRankTip",
         "Params": [
-            "队伍中存在不同段位的玩家"
+            "Your team includes players of different Grades."
         ]
     },
     {
         "Key": "RoomCharacterInPrepInReady",
         "Params": [
-            "备战完成，不可操作"
+            "Cannot perform this action after completing preparations."
         ]
     },
     {
@@ -1320,15 +1320,15 @@
     {
         "Key": "RecruitmentPresetTexts",
         "Params": [
-            "Up for a challenge? Come join us!",
-            "Looking for teammates—let's fight side by side!",
-            "Hyperlink Array—come join us!"
+            "Fight with me!",
+            "Join my team!",
+            "Game on!"
         ]
     },
     {
         "Key": "RecruitmentRelease",
         "Params": [
-            "Publisher："
+            "Post"
         ]
     },
     {
@@ -1352,7 +1352,7 @@
     {
         "Key": "RecruitmentTextTooLong",
         "Params": [
-            "Recruitment character limit exceeded"
+            "Recruitment text limit exceeded"
         ]
     },
     {
@@ -1442,13 +1442,13 @@
     {
         "Key": "RecruitmentScoreMinTips",
         "Params": [
-            "已达到最小值"
+            "Minimum reached"
         ]
     },
     {
         "Key": "RecruitmentRankTagColor",
         "Params": [
-            "725edb"
+            "496ffe"
         ]
     },
     {

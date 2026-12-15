@@ -11,7 +11,7 @@ function XUiPlayerPopupSetGender:OnAwake()
 end
 
 function XUiPlayerPopupSetGender:OnStart()
-    self.TxtWarning.text = XUiHelper.GetText('PlayerGenderSetWarningTips', XUiHelper.GetTime(CS.XGame.Config:GetInt('PlayerChangeGenderInterval'), XUiHelper.TimeFormatType.DAY_HOUR_2))
+    self.TxtWarning.text = XUiHelper.GetText('PlayerGenderSetWarningTips', XUiHelper.GetTime(CS.XGame.Config:GetInt('PlayerChangeGenderInterval'), XUiHelper.TimeFormatType.ACTIVITY))
     self:InitGenderItemGroup()
     self:InitReward()
 end

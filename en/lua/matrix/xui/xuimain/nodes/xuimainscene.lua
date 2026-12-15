@@ -19,12 +19,15 @@ function XUiMainScene:OnEnable()
     -- 同步刷新会读到旧 id 被 RefreshSceneIfChanged 早退。
     XEventManager.AddEventListener(XEventId.EVENT_PHOTO_SYNC_CHANGE_BACKGROUND, self.OnSceneStateChange, self)
     XEventManager.AddEventListener(XEventId.EVENT_PRE_ENTER_FIGHT, self.OnPreEnterFight, self)
+    -- 剧情播完主界面不会重载，光照得靠这条外部通知补
+    XEventManager.AddEventListener(XEventId.EVENT_MAINUI_REFRESH_SCENE_LIGHTING, self.OnRefreshSceneLighting, self)
 end
 
 function XUiMainScene:OnDisable()
     XEventManager.RemoveEventListener(XEventId.EVENT_SCENE_UIMAIN_STATE_CHANGE, self.OnSceneStateChange, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_PHOTO_SYNC_CHANGE_BACKGROUND, self.OnSceneStateChange, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_PRE_ENTER_FIGHT, self.OnPreEnterFight, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_REFRESH_SCENE_LIGHTING, self.OnRefreshSceneLighting, self)
     self:StopSceneRefreshSchedule()
     self:ClearSceneReference()
 end
@@ -32,6 +35,8 @@ end
 function XUiMainScene:OnDestroy()
     XEventManager.RemoveEventListener(XEventId.EVENT_SCENE_UIMAIN_STATE_CHANGE, self.OnSceneStateChange, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_PHOTO_SYNC_CHANGE_BACKGROUND, self.OnSceneStateChange, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_PRE_ENTER_FIGHT, self.OnPreEnterFight, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_REFRESH_SCENE_LIGHTING, self.OnRefreshSceneLighting, self)
     self:StopSceneRefreshSchedule()
 end
 
@@ -70,6 +75,11 @@ function XUiMainScene:RefreshScene()
     self._LastSceneId = curSceneId
     self.CurSceneId = curSceneId
     local curSceneTemplate = XDataCenter.PhotographManager.GetSceneTemplateById(curSceneId)
+    if curSceneTemplate == nil then
+        -- 场景表缺失/场景 id 非法（测试环境或重登后状态不完整）时不要抛异常，否则 UiMain:OnStart 直接中断
+        XLog.Error("[XUiMainScene] 场景模板缺失，跳过本次场景刷新 sceneId=" .. tostring(curSceneId))
+        return
+    end
     -- 模型 prefab URL 取自场景表 SceneModel.ModelPath（按场景关联，不同场景→不同 UiModel 实例），
     -- 不再用 UiData.UiModelUrl（主界面 UI 配表不持有模型 URL；UiMain 该列为空）。
     -- LoadUiScene 为 XLuaUi 方法，经 RootUi 调用（主题已在 SkinNode:OnEnable 先刷）
@@ -91,6 +101,17 @@ function XUiMainScene:OnUiSceneLoaded(particleGroupName)
     XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SCENE_MODEL_CHANGED, modelParent)
     -- SwitchableScene 由 UiMain 持有
     self.RootUi:SwitchableScenePlay(self.CurSceneId, self.RootUi.UiSceneInfo.Transform)
+end
+
+--- 重绑主界面光照：剧情场景的 GI/LUT 盖在主界面上后定向重绑场景根的光照数据。
+function XUiMainScene:OnRefreshSceneLighting()
+    local sceneInfo = self.RootUi and self.RootUi.UiSceneInfo
+    local setting = sceneInfo and sceneInfo.SceneSetting
+    if XTool.UObjIsNil(setting) then
+        return
+    end
+    CS.XGraphicManager.BindScene(setting)
+    setting:ReapplyLighting()
 end
 
 function XUiMainScene:OnPreEnterFight()

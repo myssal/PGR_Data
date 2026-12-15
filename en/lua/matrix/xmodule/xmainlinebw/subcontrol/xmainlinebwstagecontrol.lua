@@ -1,6 +1,7 @@
 ---@class XMainLineBWTimeScoreDisplay
 ---@field TimeText string 格式化后的耗时文字
 ---@field RatingIcon string 评分图标路径，未匹配评分时为空字符串
+---@field RatingId number 评分配置标识，未匹配评分时为 NONE
 
 ---@class XMainLineBWStageControl : XControl
 ---@field _Model XMainLineBWModel
@@ -41,9 +42,11 @@ function XMainLineBWStageControl:GetStageTimeScoreDisplay(stageId, passTimeMilli
     local passTimeSeconds = math.floor(passTimeMilliseconds / MillisecondsPerSecond)
     local timeText = XUiHelper.GetTime(passTimeSeconds, XUiHelper.TimeFormatType.MINUTE_SECOND)
     local ratingConfig = self:GetStageRatingConfig(stageId, passTimeSeconds)
+    local ratingIds = XMVCA.XMainLineBW.EnumConst.CHALLENGE_RATING_ID
     return {
         TimeText = timeText,
         RatingIcon = ratingConfig and ratingConfig.Icon or "",
+        RatingId = ratingConfig and ratingConfig.Id or ratingIds.NONE,
     }
 end
 

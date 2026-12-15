@@ -5,6 +5,7 @@ local XUiHaru2CommanderCultureMainBubblePartDetail = require("XUi/XUiHaru2/XComm
 local XUiHaru2CommanderCultureMainAttrInfoDetail = require("XUi/XUiHaru2/XCommanderCultivate/XMain/XBubble/XUiHaru2CommanderCultureMainAttrInfoDetail")
 local XUiHaru2CommanderCultureMainBubbleRewardDetail = require("XUi/XUiHaru2/XCommanderCultivate/XMain/XBubble/XUiHaru2CommanderCultureMainBubbleRewardDetail")
 local XUiHaru2CommanderSceneHelper = require("XUi/XUiHaru2/XCommanderCultivate/XUiHaru2CommanderSceneHelper")
+local XUiHaru2CommanderCultureMainSkillDetail = require("XUi/XUiHaru2/XCommanderCultivate/XMain/XBubble/XUiHaru2CommanderCultureMainSkillDetail")
 
 -- ======== AUTO FIELDS BEGIN ========
 ---@class XUiHaru2CommanderCultureMain : XLuaUi
@@ -23,6 +24,7 @@ local XUiHaru2CommanderSceneHelper = require("XUi/XUiHaru2/XCommanderCultivate/X
 ---@field PanelBubblePartDetail UnityEngine.RectTransform
 ---@field PanelBubbleRewardDetail UnityEngine.RectTransform
 ---@field PanelAttrInfoDetail UnityEngine.RectTransform
+---@field PanelSkillDetail UnityEngine.RectTransform
 ---@field _Control XCommanderControl
 -- ======== AUTO FIELDS END ========
 local XUiHaru2CommanderCultureMain = XLuaUiManager.Register(XLuaUi, "UiHaru2CommanderCultureMain")
@@ -73,6 +75,9 @@ function XUiHaru2CommanderCultureMain:InitChildUis()
     ---@type XUiHaru2CommanderCultureMainAttrInfoDetail
     self._PanelAttrInfoDetail = XUiHaru2CommanderCultureMainAttrInfoDetail.New(self.PanelAttrInfoDetail, self)
     self._PanelAttrInfoDetail:Close()
+    ---@type XUiHaru2CommanderCultureMainSkillDetail
+    self._PanelSkillDetail = XUiHaru2CommanderCultureMainSkillDetail.New(self.PanelSkillDetail, self)
+    self._PanelSkillDetail:Close()
 end
 
 function XUiHaru2CommanderCultureMain:OnStart()
@@ -150,6 +155,7 @@ function XUiHaru2CommanderCultureMain:OpenSubUi(uiName, ...)
         self._PanelBubblePartDetail:Close()
         self._PanelBubbleRewardDetail:Close()
         self._PanelAttrInfoDetail:Close()
+        self._PanelSkillDetail:Close()
 
         self:_SetContentShow(false)
 
@@ -198,11 +204,15 @@ function XUiHaru2CommanderCultureMain:_OnSubUiClose()
 
     self._SubUiCameraType = nil
 
-    -- 从子界面返回基础等级界面播面板进场动画
+    self:_PlayReturnPanelAnimation()
+end
+
+---从其他界面返回时，按当前页签播长版面板进场动画
+function XUiHaru2CommanderCultureMain:_PlayReturnPanelAnimation()
     if self._CurrentIndex == TagIndex.Normal then
-        self:PlayAnimation("PanelBaseLvEnable")
+        self:PlayAnimation("PanelBaseLvEnableLong")
     elseif self._CurrentIndex == TagIndex.Special then
-        self:PlayAnimation("PartEnhancementEnable")
+        self:PlayAnimation("PartEnhancementEnableLong")
     end
 end
 
@@ -250,9 +260,10 @@ function XUiHaru2CommanderCultureMain:OnBtnSkinClick()
     self._Control:OpenFashionUi(Handler(self, self.OnFashionUiClosed))
 end
 
----衣装界面关闭：重载场景内指挥官模型
+---衣装界面关闭：重载场景内指挥官模型，并播返回长动画
 function XUiHaru2CommanderCultureMain:OnFashionUiClosed()
     self:_TryReloadSceneModel()
+    self:_PlayReturnPanelAnimation()
 end
 
 ---重载场景内指挥官模型；3D场景未激活时挂起，待OnEnable恢复后补做（未激活节点下加载模型会导致渲染组件Awake不执行）
@@ -424,6 +435,17 @@ end
 function XUiHaru2CommanderCultureMain:ShowBubblePartDetail(entity, anchorRect)
     self._PanelBubblePartDetail:Open()
     self._PanelBubblePartDetail:Refresh(entity, anchorRect)
+end
+
+---特殊增幅技能Tip
+---@param skillShow CommanderModuleSkillShow
+function XUiHaru2CommanderCultureMain:ShowBubbleSkillDetail(skillShow, anchorRect)
+    if not skillShow then
+        return
+    end
+
+    self._PanelSkillDetail:Open()
+    self._PanelSkillDetail:Refresh(skillShow, anchorRect)
 end
 
 ---补给包说明Tip

@@ -1,6 +1,14 @@
+--v2
+local CommanderFightControlCenter = require("Gameplay/Haru2CommanderFight/XHaru2CommanderFightControlCenter")
+
 ---@class XLevelScript70101
 ---@field _proxy XDlcCSharpFuncs
+---@field _fightControlCenter XHaru2CommanderFightControlCenter
 local XLevelScript70101 = XDlcScriptManager.RegLevelPresentScript(70101)
+local Ctx = CS.EnhancedInput.EInputMappingContext
+
+local COMMANDER_KIND = 7000
+local PT_START_SKILL_ID = 7000115
 
 -- 引导Id沿用项目现有配置；本流程不要求引导Id全局唯一。
 local SOFT_GUIDE_ID = 7010101
@@ -13,6 +21,7 @@ local BALL2_GUIDE_ID = 7010107
 local POST_DRAMA_GUIDE_ID = 7010109
 local TEACH3_BUFF_ID = 8500030
 local TEACH_DODGE_BUFF_ID = 8502999
+local BALL2_FINISH_BUFF_ID = 8500603
 
 -- 教学阶段：第一批破韧教学 -> 第二批Ball1教学 -> 第三批玩家Buff触发Dodge引导 -> 完成。
 local TeachPhase = {
@@ -34,9 +43,36 @@ local TeachPhase = {
 
 ---@param proxy XDlcCSharpFuncs
 function XLevelScript70101:Ctor(proxy)
+    self._fightControlCenter = CommanderFightControlCenter.New(self)
+end
+
+-- 玩家可能在教学结束后才就绪。本地主控为指挥官时配置 PT，能量由战斗积累，解锁由养成提供。
+function XLevelScript70101:TryConfigureCommanderPT()
+    local center = self._fightControlCenter
+    if center._commanderInitialized or center._terminated then
+        return
+    end
+    local npcUUID = self._proxy:GetLocalPlayerNpcId()
+    if npcUUID ~= 0 and self._proxy:CheckNpc(npcUUID) and self._proxy:GetNpcKind(npcUUID) == COMMANDER_KIND then
+        center._commanderInitialized = self._proxy:Haru2ConfigureCommanderPT(npcUUID)
+    end
+end
+
+function XLevelScript70101:Terminate()
+    self:CancelBreakQteGuideDelay()
+    self._fightControlCenter:Terminate()
+    if XMain.IsClient then
+        self._proxy:SetHaru2EnhancedInputActive(false)
+    end
 end
 
 function XLevelScript70101:Init()
+    -- 单人 PT 只接入启动技能和战斗输入；倒计时与耗尽后的收尾由指挥官 PT 组件处理。
+    self._proxy:RegisterEvent(EWorldEvent.NpcSkillBeginBefore)
+    if XMain.IsClient then
+        self._proxy:SetHaru2EnhancedInputActive(true)
+    end
+
     -----------------原场景触发器演出配置----------------
     self._BossNpc = 80000012
     self._MoveTrigger = 80000053
@@ -76,7 +112,6 @@ function XLevelScript70101:Init()
     self._TeachStopNpc = 80000010
     self._TeachFinalNpc = 80000018
     self._TeachNpcCreateBuffId = 8500606
-    XLog.Debug("看看脚本触发了吗")
     self._teachTarget = 0
     self._Teach2Npc1UUID = 0
     self._Teach2Npc2UUID = 0
@@ -108,8 +143,11 @@ function XLevelScript70101:Init()
     self._hasPreparedTeach2 = false -- 防止第二批Npc重复添加Buff和重复创建计时器
     self._hasTriggeredSecondBreak = false -- 任意第二批Npc破韧后只触发一次最终引导
     self._hasShownAttackGuide = false -- 7010105完成后只弹出一次7010106
+    self._hasAddedBall2FinishBuff = false -- 7010107完成后只给指定存活Npc添加一次8500603
+    self._hasReceivedTeachDodgeBuff = false -- 记录第三波教学期间玩家是否曾获得8502999，避免1秒Buff提前消失
     self._pendingGuideId = 0 -- 等待UiDlcGuide完成异步打开后播放的引导Id
     self._pendingGuideType = 0 -- 等待播放的引导节点类型
+    self._breakQteGuideDelayTimerTaskId = 0 -- 检测到破韧按钮Context后延迟0.5秒进入强引导
     self._hasStartedFinalNpcTeach = false -- 防止节点18重复启动80000018收尾流程
     self._hasFinishedFinalNpcTeach = false -- 80000018死亡后结束收尾流程
     self._hasStoppedTeach = false -- 80000010存活或Drama_100106_005开始后，永久停止本轮后续教学
@@ -129,10 +167,14 @@ function XLevelScript70101:Init()
     self._bossNpcUUID = 0
     self._bossPlayerNpcId = 0
     self._bossMissileTimerTaskId = 0
+    self._bossExtraMissileTimerTaskId = 0
+    self._bossScanCycleTimerTaskId = 0
+    self._bossScanRowTimerTaskId = 0
     self._bossBuildingMissileTimerTaskId1 = 0
     self._bossBuildingMissileTimerTaskId2 = 0
     self._bossMissileFlowStarted = false
     self._hasAddedBossHideBuff = false
+    self._hasKilledBossBattleEnemyNpcs = false
 
     -- 80000010已经存活时直接终止教学；否则处理80000021并检查教学保底。
     if not self:TryStopTeachForNpc10() then
@@ -143,6 +185,8 @@ end
 
 ---@param dt number
 function XLevelScript70101:Update(dt)
+    self:TryConfigureCommanderPT()
+
     -- 单机流程中玩家可能在Init之后才创建，因此在Update中补取玩家Npc。
     if self._Player == 0 then
         self._Player = self._proxy:GetLocalPlayerNpcId()
@@ -166,6 +210,15 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript70101:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.NpcSkillBeginBefore then
+        -- 满能按键时，仅将本地主控的启动技交给控制中心，由它把本次释放编号传给角色。
+        if self._fightControlCenter._commanderInitialized and eventArgs.SkillId == PT_START_SKILL_ID
+            and eventArgs.LauncherNpcUUID == self._proxy:GetLocalPlayerNpcId() then
+            self._fightControlCenter:HandleEvent(eventType, eventArgs)
+        end
+        return
+    end
+
     -- 指定剧情结束后加载教学Npc并启动教学，不再检测Npc是否存活。
     if eventType == EWorldEvent.DramaFinish
         and eventArgs.DramaName == "Drama_100106_004"
@@ -205,6 +258,7 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
         and eventArgs.DramaName == "Drama_100106_009"
     then
         self:StopBossMissileFlow()
+        self:KillBossBattleEnemyNpcs()
     end
 
     -- Boss加载完成处理保持独立，不受教学终止状态影响。
@@ -233,7 +287,15 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
         then
             self._hasShownAttackGuide = true
             self:RequestDlcGuide(ATTACK_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-            XLog.Debug("[Level70101] 引导7010105已完成，立即弹出引导7010106")
+        end
+
+        -- 7010107完成后只处理一次；80000013或80000007已死亡时各自跳过。
+        if eventType == EWorldEvent.RelinkGuideFinish
+            and eventArgs.GuideId == BALL2_GUIDE_ID
+            and not self._hasAddedBall2FinishBuff
+        then
+            self._hasAddedBall2FinishBuff = true
+            self:AddBall2FinishBuffToAliveTeachNpc()
         end
 
         -- Npc加载完成后处理教学Npc补充流程。
@@ -245,16 +307,22 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
             end
         end
 
-        -- 玩家获得8502999时立即进入Dodge教学，不再依赖80000017的技能释放。
+        -- 第三波教学期间记录玩家曾获得8502999；进入等待阶段前触发也不会因1秒Buff消失而丢失。
         if eventType == EWorldEvent.NpcAddBuff
-            and self._teachPhase == TeachPhase.WaitPlayerBuff
             and eventArgs.BuffTableId == TEACH_DODGE_BUFF_ID
         then
             local playerNpcId = self._proxy:GetLocalPlayerNpcId()
             if playerNpcId > 0 and eventArgs.NpcUUID == playerNpcId then
-                self._Player = playerNpcId
-                XLog.Debug("[Level70101] 玩家获得8502999，立即开放Dodge教学")
-                self:SetTeachPhase(TeachPhase.DodgeGuide)
+                if self._teachPhase >= TeachPhase.PrepareTeach3
+                    and self._teachPhase <= TeachPhase.WaitPlayerBuff
+                then
+                    self._hasReceivedTeachDodgeBuff = true
+                end
+
+                if self._teachPhase == TeachPhase.WaitPlayerBuff then
+                    self._Player = playerNpcId
+                    self:SetTeachPhase(TeachPhase.DodgeGuide)
+                end
             end
         end
 
@@ -267,7 +335,6 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
                 and not self._hasFinishedFinalNpcTeach
             then
                 self._hasFinishedFinalNpcTeach = true
-                XLog.Debug("[Level70101] 80000018已死亡，进入教学收尾")
                 self:KillTeachEndNpc()
             end
 
@@ -296,7 +363,6 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
             self._triggerMoveToNodeSpeed
         )
         if not success then
-            XLog.Debug("-----【主线关-沧龙实时演出】，延迟移动触发器物件到地下失败")
         end
         self._delayMoveTriggerToUnderGround = false
     end
@@ -314,8 +380,8 @@ function XLevelScript70101:StartBossMissileFlow()
     self:TryAddBossHideBuff()
     self._proxy:LoadSceneObject(self._MoveTrigger)
     self:StartBossMissileTimer()
+    self:StartBossScanCycleTimer()
     self:StartBossBuildingMissileTimers()
-    XLog.Debug("[Level70101][Boss战] Drama_100106_008结束，加载Boss和MoveTrigger并启动子弹流程")
 end
 
 function XLevelScript70101:TryAddBossHideBuff()
@@ -335,7 +401,6 @@ function XLevelScript70101:TryAddBossHideBuff()
 
     self._proxy:AddBuff(bossNpcUUID, 8025052)
     self._hasAddedBossHideBuff = true
-    XLog.Debug("[Level70101][Boss战] 80000012添加隐身Buff 8025052")
 end
 
 function XLevelScript70101:StartBossMissileTimer()
@@ -343,8 +408,8 @@ function XLevelScript70101:StartBossMissileTimer()
         return
     end
 
-    -- 每10秒重新获取Boss和本地玩家实例，保证切人或延迟加载后仍能正确发射。
-    self._bossMissileTimerTaskId = self._proxy:AddTimerTask(10, function()
+    -- 每15秒重新获取Boss和本地玩家实例，保证切人或延迟加载后仍能正确发射。
+    self._bossMissileTimerTaskId = self._proxy:AddTimerTask(15, function()
         self._bossMissileTimerTaskId = 0
         if not self._bossMissileFlowStarted then
             return
@@ -394,7 +459,189 @@ function XLevelScript70101:TryLaunchBossMissile()
         playerPosition,
         1
     )
+
+    -- 本轮额外落点在中心子弹生成时一次性确定，后续延迟发射时不再跟随指挥官移动。
+    local randomPositions = self:GetBossMissileRandomPositions(playerPosition)
+    self:StartBossExtraMissileSequence(randomPositions, 1)
     return true
+end
+
+---@param positions Vector3[] @本轮提前确定的额外8026012落点。
+---@param index number @下一枚待发射子弹的下标。
+function XLevelScript70101:StartBossExtraMissileSequence(positions, index)
+    if not self._bossMissileFlowStarted
+        or index > #positions
+        or self._bossExtraMissileTimerTaskId > 0
+    then
+        return
+    end
+
+    -- 中心子弹发射后等待0.5至1.5秒；之后每枚额外子弹也按相同随机间隔依次生成。
+    local delay = 0.5 + math.random()
+    self._bossExtraMissileTimerTaskId = self._proxy:AddTimerTask(delay, function()
+        self._bossExtraMissileTimerTaskId = 0
+        if not self._bossMissileFlowStarted then
+            return
+        end
+
+        local bossNpcUUID = self._proxy:GetNpcUUID(self._BossNpc)
+        if bossNpcUUID == nil
+            or bossNpcUUID <= 0
+            or not self._proxy:CheckNpc(bossNpcUUID)
+            or self._proxy:IsNpcDead(bossNpcUUID)
+        then
+            return
+        end
+
+        local missilePosition = positions[index]
+        self._proxy:LaunchMissileFromPosToPos(
+            bossNpcUUID,
+            8026002,
+            8026012,
+            missilePosition,
+            missilePosition,
+            1
+        )
+        self:StartBossExtraMissileSequence(positions, index + 1)
+    end)
+end
+
+---@param centerPosition Vector3 @本轮15秒倒计时结束时记录的指挥官坐标。
+---@return Vector3[] @额外8026012的固定落点列表。
+function XLevelScript70101:GetBossMissileRandomPositions(centerPosition)
+    local missileCount = math.random(1, 2)
+    local minRadius = 6.01
+    local maxRadius = 11.99
+    local minDistanceSquare = 36
+    local maxAttempts = missileCount * 30
+    local positions = {}
+    local attempts = 0
+
+    -- 半径平方等概率采样，使落点在圆环面积内均匀分布，而不是集中在内圈。
+    while #positions < missileCount and attempts < maxAttempts do
+        attempts = attempts + 1
+        local angle = math.random() * math.pi * 2
+        local radiusSquare = minRadius * minRadius
+            + math.random() * (maxRadius * maxRadius - minRadius * minRadius)
+        local radius = math.sqrt(radiusSquare)
+        local candidate = {
+            x = centerPosition.x + math.cos(angle) * radius,
+            y = centerPosition.y,
+            z = centerPosition.z + math.sin(angle) * radius,
+        }
+        local isValid = true
+
+        -- 只比较本轮额外子弹之间的间距，中心位置原有子弹不参与校验。
+        for _, existingPosition in ipairs(positions) do
+            local dx = candidate.x - existingPosition.x
+            local dz = candidate.z - existingPosition.z
+            local distanceSquare = dx * dx + dz * dz
+            if distanceSquare < minDistanceSquare then
+                isValid = false
+                break
+            end
+        end
+
+        if isValid then
+            table.insert(positions, candidate)
+        end
+    end
+
+    if #positions >= missileCount then
+        return positions
+    end
+
+    -- 极端随机结果无法凑够数量时，在外圈按随机起始角度均匀分布，保证数量和6米间距。
+    positions = {}
+    local fallbackRadius = 11.99
+    local startAngle = math.random() * math.pi * 2
+    for index = 1, missileCount do
+        local angle = startAngle + (index - 1) * math.pi * 2 / missileCount
+        table.insert(positions, {
+            x = centerPosition.x + math.cos(angle) * fallbackRadius,
+            y = centerPosition.y,
+            z = centerPosition.z + math.sin(angle) * fallbackRadius,
+        })
+    end
+    return positions
+end
+
+function XLevelScript70101:StartBossScanCycleTimer()
+    if not self._bossMissileFlowStarted or self._bossScanCycleTimerTaskId > 0 then
+        return
+    end
+
+    -- Boss战开始90秒后触发第一轮扫描；每轮触发后重新计时90秒。
+    self._bossScanCycleTimerTaskId = self._proxy:AddTimerTask(90, function()
+        self._bossScanCycleTimerTaskId = 0
+        if not self._bossMissileFlowStarted then
+            return
+        end
+
+        self:StartBossScanLine()
+        self:StartBossScanCycleTimer()
+    end)
+end
+
+function XLevelScript70101:StartBossScanLine()
+    -- 单轮扫描约5秒，正常情况下不会跨越下一轮90秒周期；计时器状态用于阻止异常重复启动。
+    if not self._bossMissileFlowStarted or self._bossScanRowTimerTaskId > 0 then
+        return
+    end
+
+    self:LaunchBossScanRow(366.309998)
+end
+
+---@param currentZ number @当前扫描行的Z坐标。
+function XLevelScript70101:LaunchBossScanRow(currentZ)
+    if not self._bossMissileFlowStarted then
+        return
+    end
+
+    local bossNpcUUID = self._proxy:GetNpcUUID(self._BossNpc)
+    if bossNpcUUID == nil
+        or bossNpcUUID <= 0
+        or not self._proxy:CheckNpc(bossNpcUUID)
+        or self._proxy:IsNpcDead(bossNpcUUID)
+    then
+        return
+    end
+
+    -- 每排沿X轴从中心左右各20米铺开，共5枚；相邻子弹间隔10米，总跨度40米。
+    for xOffset = -20, 20, 10 do
+        local missilePosition = {
+            x = 174.899994 + xOffset,
+            y = 14.6099997,
+            z = currentZ,
+        }
+        self._proxy:LaunchMissileFromPosToPos(
+            bossNpcUUID,
+            8026002,
+            8026012,
+            missilePosition,
+            missilePosition,
+            1
+        )
+    end
+
+    -- 已抵达扫描终点时结束本轮，不再创建新的行推进计时器。
+    if currentZ <= 321.320007 then
+        return
+    end
+
+    local nextZ = currentZ - 10
+    if nextZ < 321.320007 then
+        nextZ = 321.320007
+    end
+
+    self._bossScanRowTimerTaskId = self._proxy:AddTimerTask(1, function()
+        self._bossScanRowTimerTaskId = 0
+        if not self._bossMissileFlowStarted then
+            return
+        end
+
+        self:LaunchBossScanRow(nextZ)
+    end)
 end
 
 function XLevelScript70101:StartBossBuildingMissileTimers()
@@ -402,9 +649,9 @@ function XLevelScript70101:StartBossBuildingMissileTimers()
         return
     end
 
-    -- Boss战开始22秒后，在固定坐标沿世界坐标+X方向发射一次8026015，对应旋转(0, 90, 0)。
+    -- Boss战开始21.5秒后，在固定坐标沿世界坐标+Z方向发射一次8026015，对应旋转(0, 0, 0)。
     if self._bossBuildingMissileTimerTaskId1 <= 0 then
-        self._bossBuildingMissileTimerTaskId1 = self._proxy:AddTimerTask(22, function()
+        self._bossBuildingMissileTimerTaskId1 = self._proxy:AddTimerTask(21.5, function()
             self._bossBuildingMissileTimerTaskId1 = 0
             if not self._bossMissileFlowStarted then
                 return
@@ -412,14 +659,14 @@ function XLevelScript70101:StartBossBuildingMissileTimers()
 
             self:TryLaunchBossBuildingMissile(
                 { x = 161.179993, y = 13.5, z = 344.299988 },
-                { x = 162.179993, y = 13.5, z = 344.299988 }
+                { x = 161.179993, y = 13.5, z = 345.299988 }
             )
         end)
     end
 
-    -- Boss战开始62秒后，在固定坐标沿世界坐标+Z方向发射一次8026015，对应旋转(0, 0, 0)。
+    -- Boss战开始61.2秒后，在固定坐标沿世界坐标+X方向发射一次8026015，对应旋转(0, 90, 0)。
     if self._bossBuildingMissileTimerTaskId2 <= 0 then
-        self._bossBuildingMissileTimerTaskId2 = self._proxy:AddTimerTask(62, function()
+        self._bossBuildingMissileTimerTaskId2 = self._proxy:AddTimerTask(61.2, function()
             self._bossBuildingMissileTimerTaskId2 = 0
             if not self._bossMissileFlowStarted then
                 return
@@ -427,7 +674,7 @@ function XLevelScript70101:StartBossBuildingMissileTimers()
 
             self:TryLaunchBossBuildingMissile(
                 { x = 167.128311, y = 13.5, z = 344.299988 },
-                { x = 167.128311, y = 13.5, z = 345.299988 }
+                { x = 168.128311, y = 13.5, z = 344.299988 }
             )
         end)
     end
@@ -455,12 +702,54 @@ function XLevelScript70101:TryLaunchBossBuildingMissile(launchPosition, targetPo
     )
 end
 
+function XLevelScript70101:KillBossBattleEnemyNpcs()
+    -- Boss战结束时只清理一次，与教学流程完全独立。
+    if self._hasKilledBossBattleEnemyNpcs then
+        return
+    end
+
+    local playerNpcId = self._proxy:GetLocalPlayerNpcId()
+    if playerNpcId == nil
+        or playerNpcId <= 0
+        or not self._proxy:CheckNpc(playerNpcId)
+        or self._proxy:IsNpcDead(playerNpcId)
+    then
+        return
+    end
+
+    self._hasKilledBossBattleEnemyNpcs = true
+    for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
+        if npcUUID ~= playerNpcId
+            and self._proxy:CheckNpc(npcUUID)
+            and not self._proxy:IsNpcDead(npcUUID)
+            and not self._proxy:CompareNpcCamp(playerNpcId, npcUUID)
+        then
+            self._proxy:NpcDie(npcUUID, 0, playerNpcId)
+        end
+    end
+end
+
 function XLevelScript70101:StopBossMissileFlow()
     self._bossMissileFlowStarted = false
 
     if self._bossMissileTimerTaskId > 0 then
         self._proxy:RemoveTimerTask(self._bossMissileTimerTaskId)
         self._bossMissileTimerTaskId = 0
+    end
+
+    if self._bossExtraMissileTimerTaskId > 0 then
+        self._proxy:RemoveTimerTask(self._bossExtraMissileTimerTaskId)
+        self._bossExtraMissileTimerTaskId = 0
+    end
+
+    if self._bossScanCycleTimerTaskId > 0 then
+        self._proxy:RemoveTimerTask(self._bossScanCycleTimerTaskId)
+        self._bossScanCycleTimerTaskId = 0
+    end
+
+    if self._bossScanRowTimerTaskId > 0 then
+        self._proxy:RemoveTimerTask(self._bossScanRowTimerTaskId)
+        self._bossScanRowTimerTaskId = 0
     end
 
     if self._bossBuildingMissileTimerTaskId1 > 0 then
@@ -472,8 +761,7 @@ function XLevelScript70101:StopBossMissileFlow()
         self._proxy:RemoveTimerTask(self._bossBuildingMissileTimerTaskId2)
         self._bossBuildingMissileTimerTaskId2 = 0
     end
-
-    XLog.Debug("[Level70101][Boss战] Drama_100106_009开始，停止全部子弹计时器")
+    
 end
 
 function XLevelScript70101:TimerMove()
@@ -481,8 +769,7 @@ function XLevelScript70101:TimerMove()
     if self._curMoveTimerTaskId > 0 then
         return
     end
-
-    XLog.Debug("-----【主线关-沧龙实时演出】添加计时器任务，移动触发器到地下")
+    
     local success = self._proxy:MoveSceneObjectToNode(
         self._MoveTrigger,
         self._underGroundNodeIndex,
@@ -490,12 +777,10 @@ function XLevelScript70101:TimerMove()
     )
     if not success then
         -- 上一次移动未完成时，等待SceneObjectMoveStop事件后再尝试移动到地下。
-        XLog.Debug("-----【主线关-沧龙实时演出】移动触发器到地下失败，等待当前移动完成")
         self._delayMoveTriggerToUnderGround = true
     end
 
     self._curMoveTimerTaskId = self._proxy:AddTimerTask(150, function()
-        XLog.Debug("-----【主线关-沧龙实时演出】移动触发器回到地面")
         self._curMoveTimerTaskId = 0
         self._proxy:MoveSceneObjectToNode(
             self._MoveTrigger,
@@ -525,7 +810,6 @@ function XLevelScript70101:TryPrepareTeachEndNpc()
         }
     )
     self._hasPreparedTeachEndNpc = true
-    XLog.Debug("[Level70101] 80000021关闭AI")
 end
 
 ---@return boolean @80000010存活或教学已经终止时返回true。
@@ -540,12 +824,12 @@ function XLevelScript70101:TryStopTeachForNpc10()
     end
 
     self:StopTeachGuideFlow()
-    XLog.Debug("[Level70101] 检测到80000010存活，终止本轮全部后续教学")
     return true
 end
 
 function XLevelScript70101:StopTeachGuideFlow()
     self._hasStoppedTeach = true
+    self:CancelBreakQteGuideDelay()
     self._teachPhase = TeachPhase.WaitDrama
     self._pendingGuideId = 0
     self._pendingGuideType = 0
@@ -623,8 +907,7 @@ function XLevelScript70101:TryStartTeachFallback()
         true
     )
     self._proxy:ResetCamera(true, 0, true)
-
-    XLog.Debug("[Level70101] 未收到Drama_100106_004结束事件，触发教学保底")
+    
     self:LoadTeachNpcAfterDrama()
 end
 
@@ -635,6 +918,7 @@ function XLevelScript70101:LoadTeachNpcAfterDrama()
 
     -- 节点1：Drama_100106_004结束后加载教学空气墙、关联场景物件和第一批教学Npc。
     self._hasStartedTeach = true
+    self:SetTeachBulletIconVisible(false)
     self._proxy:LoadSceneObject(self._TeachSceneObject)
     self._proxy:LoadSceneObject(self._TeachSceneObject1)
     self._proxy:LoadSceneObject(self._TeachSceneObject2)
@@ -685,6 +969,15 @@ function XLevelScript70101:SetTeachPhase(phase)
     self._teachPhase = phase
     self:OnEnterTeachPhase(phase)
     self:TrySkipDeadTeachWave()
+end
+
+function XLevelScript70101:CancelBreakQteGuideDelay()
+    if self._breakQteGuideDelayTimerTaskId ~= nil
+        and self._breakQteGuideDelayTimerTaskId > 0
+    then
+        self._proxy:RemoveTimerTask(self._breakQteGuideDelayTimerTaskId)
+        self._breakQteGuideDelayTimerTaskId = 0
+    end
 end
 
 ---@param guideId number
@@ -745,9 +1038,7 @@ function XLevelScript70101:UpdatePostDramaGuide()
 
         self._hasShownPostDramaGuide = true
         self:RequestPostDramaGuide(POST_DRAMA_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-        XLog.Debug("[Level70101] 任务700101目标节点24完成3秒后，弹出引导7010109")
     end)
-    XLog.Debug("[Level70101] 检测到任务700101目标节点24完成，等待3秒弹出引导7010109")
 end
 
 ---@param guideId number
@@ -784,40 +1075,30 @@ end
 function XLevelScript70101:OnEnterTeachPhase(phase)
     if phase == TeachPhase.PrepareTeach1 then
         -- 节点1补充：等待第一批Npc实例就绪，优先添加创建Buff，再进入普攻破韧教学。
-        XLog.Debug("[Level70101] 等待第一批教学Npc添加8500606")
     elseif phase == TeachPhase.NormalAttack then
         -- 节点2：只开放移动、锁定和普攻，并播放普攻破韧软引导。
         self:SetupNormalAttackTeachUi()
-        self._proxy:SetNpcBreakGaugeActive(self._teachTarget, true)
         self:RequestDlcGuide(SOFT_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-        XLog.Debug("[Level70101] 进入普攻破韧教学")
     elseif phase == TeachPhase.BreakQte then
-        -- 节点3：怪物破韧后播放强引导；点击和后续处理交由引导配置与Npc死亡保底管理。
+        -- 节点3：自定义交互按钮Context激活时播放强引导；点击和后续处理交由引导配置与Npc死亡保底管理。
         self:RequestDlcGuide(STRONG_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-        XLog.Debug("[Level70101] 怪物已破韧，进入破韧QTE教学")
     elseif phase == TeachPhase.PrepareTeach2 then
         -- 节点5：加载第二批Npc；Npc实例就绪后添加Buff，并从添加完成时开始等待3秒。
         self:LoadTeach2Npc()
-        XLog.Debug("[Level70101] 开始加载第二批教学Npc")
     elseif phase == TeachPhase.SecondWaveBreak then
         -- 节点6：等待3秒结束，显示Ball1按钮并播放对应强引导。
         self:SetupBall1TeachUi()
         self:RequestDlcGuide(BALL1_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-        XLog.Debug("[Level70101] 第二批教学开放Ball1按钮")
     elseif phase == TeachPhase.WaitTeach2Dead then
         -- 节点7：第二批任意Npc破韧后播放引导，并继续等待三个Npc全部死亡。
         self:RequestDlcGuide(SECOND_BREAK_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-        XLog.Debug("[Level70101] 第二批Npc已破韧，等待第二批全部死亡")
     elseif phase == TeachPhase.PrepareTeach3 then
         -- 节点8：卸载楼梯场景物件，加载80000013和80000007；80000017延迟1秒加载。
         self:PrepareTeach3Npc()
-        XLog.Debug("[Level70101] 开始加载第三批教学Npc")
     elseif phase == TeachPhase.WaitTeach3Npc17 then
         -- 节点9：等待第三批Npc实例全部就绪。
-        XLog.Debug("[Level70101] 等待第三批Npc全部出生")
     elseif phase == TeachPhase.WaitPlayerBuff then
         -- 节点10：等待玩家身上出现8502999；已存在时由阶段更新立即补推进。
-        XLog.Debug("[Level70101] 等待玩家获得Buff 8502999")
     elseif phase == TeachPhase.DodgeGuide then
         -- 玩家存在8502999后立即解锁指挥官Dodge按钮并播放7010105，随后等待2秒添加8500030。
         self:SetupDodgeTeachUi()
@@ -830,7 +1111,6 @@ function XLevelScript70101:OnEnterTeachPhase(phase)
             self:AddBuffToAliveTeach3Npc()
             self:SetTeachPhase(TeachPhase.WaitBall2GuideDelay)
         end)
-        XLog.Debug("[Level70101] 开放Dodge按钮，2秒后给第三批存活Npc添加8500030")
     elseif phase == TeachPhase.WaitBall2GuideDelay then
         -- 第三批存活Npc添加8500030后再等待3秒，随后开放Ball2。
         self._proxy:AddTimerTask(3, function()
@@ -842,17 +1122,15 @@ function XLevelScript70101:OnEnterTeachPhase(phase)
         -- 开放指挥官Ball2按钮并播放7010107；点击处理继续由引导配置负责。
         self:SetupBall2TeachUi()
         self:RequestDlcGuide(BALL2_GUIDE_ID, EGuideUiNodeType.GuideCommentary)
-        XLog.Debug("[Level70101] 开放Ball2按钮并播放引导7010107")
     elseif phase == TeachPhase.Finished then
         -- 节点18：第三批Npc全部死亡后，立即加载80000018并进入收尾流程。
         self:StartFinalNpcTeach()
-        XLog.Debug("[Level70101] 第三批Npc已全部死亡，进入80000018收尾流程")
     end
 end
 
 function XLevelScript70101:UpdateTeachPhase()
     if self._teachPhase == TeachPhase.PrepareTeach1 then
-        -- 第一批两个Npc都成功添加创建Buff后，再开始读取教学目标韧性。
+        -- 第一批两个Npc都成功添加创建Buff后，再进入普攻教学。
         if self:TryAddTeachNpcCreateBuff(self._Teach1Npc1)
             and self:TryAddTeachNpcCreateBuff(self._Teach1Npc2)
         then
@@ -860,10 +1138,25 @@ function XLevelScript70101:UpdateTeachPhase()
             self:SetTeachPhase(TeachPhase.NormalAttack)
         end
     elseif self._teachPhase == TeachPhase.NormalAttack then
-        -- 教学Npc由剧情结束事件加载；这里保持原逻辑，只读取目标韧性。
-        local breakGauge = self._proxy:GetNpcAttribValue(self._teachTarget, ENpcAttrib.BreakGauge)
-        if breakGauge <= 0 then
-            self:SetTeachPhase(TeachPhase.BreakQte)
+        local system = CS.EnhancedInput.EnhancedInputSystem.Instance
+        if system == nil then
+            return
+        end
+
+        -- 自定义交互按钮Context激活时，进入7010102强引导阶段。
+        local imc = system:IsMappingContextActive(Ctx.IMC_CustomInteractButton)
+        if imc and self._breakQteGuideDelayTimerTaskId <= 0 then
+            -- Context就绪后只创建一次延迟任务，让按钮先完成本帧刷新，再弹出7010102。
+            self._breakQteGuideDelayTimerTaskId = self._proxy:AddTimerTask(0.5, function()
+                self._breakQteGuideDelayTimerTaskId = 0
+                if self._hasStoppedTeach
+                    or self._teachPhase ~= TeachPhase.NormalAttack
+                then
+                    return
+                end
+
+                self:SetTeachPhase(TeachPhase.BreakQte)
+            end)
         end
     elseif self._teachPhase == TeachPhase.PrepareTeach2 then
         self:TryPrepareTeach2Npc()
@@ -893,9 +1186,9 @@ function XLevelScript70101:UpdateTeachPhase()
             self:SetTeachPhase(TeachPhase.WaitPlayerBuff)
         end
     elseif self._teachPhase == TeachPhase.WaitPlayerBuff then
-        -- Buff可能在进入本阶段前已经添加，主动补查避免错过NpcAddBuff事件。
-        if self:HasTeachDodgeBuff() then
-            XLog.Debug("[Level70101] 检测到玩家已有8502999，立即开放Dodge教学")
+        -- 优先读取第三波教学期间的历史记录，再补查当前Buff，避免8502999在进入本阶段前已结束。
+        if self._hasReceivedTeachDodgeBuff or self:HasTeachDodgeBuff() then
+            self._hasReceivedTeachDodgeBuff = true
             self:SetTeachPhase(TeachPhase.DodgeGuide)
         end
     end
@@ -986,7 +1279,6 @@ function XLevelScript70101:TrySkipDeadTeachWave(deadPlaceId)
     then
         self._pendingGuideId = 0
         self._pendingGuideType = 0
-        XLog.Debug("[Level70101] 第一批教学Npc提前全灭，跳到第二批教学")
         self:SetTeachPhase(TeachPhase.PrepareTeach2)
         return
     end
@@ -999,7 +1291,6 @@ function XLevelScript70101:TrySkipDeadTeachWave(deadPlaceId)
     then
         self._pendingGuideId = 0
         self._pendingGuideType = 0
-        XLog.Debug("[Level70101] 第二批教学Npc提前全灭，跳到第三批教学")
         self:SetTeachPhase(TeachPhase.PrepareTeach3)
         return
     end
@@ -1013,7 +1304,6 @@ function XLevelScript70101:TrySkipDeadTeachWave(deadPlaceId)
         self._pendingGuideId = 0
         self._pendingGuideType = 0
         self:RestoreTeachUi()
-        XLog.Debug("[Level70101] 第三批教学Npc提前全灭，进入教学收尾")
         self:SetTeachPhase(TeachPhase.Finished)
     end
 end
@@ -1058,14 +1348,11 @@ function XLevelScript70101:TryPrepareTeach2Npc()
         return
     end
 
-    -- 三个Npc实例均可用后分别添加指定Buff，并显示其韧性条。
+    -- 三个Npc实例均可用后分别添加指定Buff；本脚本不主动设置韧性条激活状态。
     self._hasPreparedTeach2 = true
     self._proxy:AddBuff(self._Teach2Npc1UUID, 8500000)
     self._proxy:AddBuff(self._Teach2Npc2UUID, 8500000)
     self._proxy:AddBuff(self._Teach2Npc3UUID, 8500000)
-    self._proxy:SetNpcBreakGaugeActive(self._Teach2Npc1UUID, true)
-    self._proxy:SetNpcBreakGaugeActive(self._Teach2Npc2UUID, true)
-    self._proxy:SetNpcBreakGaugeActive(self._Teach2Npc3UUID, true)
 
     self._proxy:AddTimerTask(3, function()
         if self._teachPhase == TeachPhase.PrepareTeach2 then
@@ -1152,6 +1439,37 @@ function XLevelScript70101:AddBuffToAliveTeach3Npc()
     end
 end
 
+function XLevelScript70101:AddBall2FinishBuffToAliveTeachNpc()
+    -- 7010107完成后仅给80000013和80000007添加Buff，死亡或无效对象不处理。
+    local placeIds = {
+        self._Teach3Npc1,
+        self._Teach3Npc3,
+    }
+
+    for _, placeId in ipairs(placeIds) do
+        local npcUUID = self._proxy:GetNpcUUID(placeId)
+        if self:IsNpcAlive(npcUUID) then
+            self._proxy:AddBuff(npcUUID, BALL2_FINISH_BUFF_ID)
+        end
+    end
+end
+
+---@param isShow boolean
+function XLevelScript70101:SetTeachBulletIconVisible(isShow)
+    -- 仅在本轮教学已启动后调整子弹图标，避免教学未启动时覆盖角色原有状态。
+    if not self._hasStartedTeach then
+        return
+    end
+
+    local playerNpcId = self._proxy:GetLocalPlayerNpcId()
+    if playerNpcId == nil or playerNpcId <= 0 or not self._proxy:CheckNpc(playerNpcId) then
+        return
+    end
+
+    self._Player = playerNpcId
+    self._proxy:ShowMainLineBulletIcon(playerNpcId, isShow)
+end
+
 ---@param uiType number
 ---@param operationKey number
 ---@param enable boolean
@@ -1199,12 +1517,14 @@ end
 
 function XLevelScript70101:SetupBall2TeachUi()
     -- 第三批技能教学仅显示并启用指挥官主线操作面板中的Ball2按钮。
+    self:SetTeachBulletIconVisible(true)
     self._proxy:SetLevelUiState(EFightUiType.Haru2MainLineControl, self._Player, 1)
     self:SetOperationState(EFightUiType.Haru2MainLineControl, ENpcOperationKey.Ball2, true)
 end
 
 function XLevelScript70101:RestoreTeachUi()
     -- 恢复本教学流程主动调整过的战斗面板。
+    self:SetTeachBulletIconVisible(true)
     self._proxy:SetLevelUiState(EFightUiType.CommonJoystick, self._Player, 1)
     self._proxy:SetLevelUiState(EFightUiType.CommonControl, self._Player, 1)
     self._proxy:SetLevelUiState(EFightUiType.CommonTargetInfo, self._Player, 1)

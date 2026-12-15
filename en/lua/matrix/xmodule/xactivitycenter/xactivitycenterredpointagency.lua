@@ -3,13 +3,8 @@ local XActivityCenterAgency = XClassPartial("XActivityCenterAgency")
 
 local RedPointFirstType = require("XRedPoint/XRedPointFirstType")
 local XActivityCenterEnum = require("XModule/XActivityCenter/XActivityCenterEnum")
-local TabType = XActivityCenterEnum.TabType
-
 local NEW_ACTIVITY_READ_KEY = "ActivityCenterNewActivity"
 local RedPointLogicType = XActivityCenterEnum.RedPointLogic
-
--- 常驻 Tab（限时态到期迁移目标）
-local PERMANENT_TAB_KEY = "tab." .. TabType.Permanent
 
 -- 主表 RedPointLogic 语义（对齐旧 SpecialActivity.RedPointConditions 单值，非数组）：
 -- 直接填 XRedPointConditions 条件名（CONDITION_XXX），RedPointParam1 为该条件的检测参数；空或 "None" 表示无配置红点。
@@ -30,7 +25,7 @@ function XActivityCenterAgency:ExCheckConfigRedPointOnly(config)
 end
 
 function XActivityCenterAgency:_GetSimplyRedPointConditions(config)
-    return config and config.SimplyRedPointConditions or table.empty
+    return config and config.SimpleRedPoint or table.empty
 end
 
 function XActivityCenterAgency:_CheckSimplyRedPointConditions(config)
@@ -90,6 +85,9 @@ function XActivityCenterAgency:_CalcConfigRedPoint(config)
     if not ok then
         XLog.Error("XActivityCenterAgency: RedPointLogic " .. tostring(logic) .. " checker 报错, activity " .. tostring(config.Id) .. ": " .. tostring(result))
         return false
+    end
+    if type(result) == "number" then
+        result = result > 0
     end
     return result and true or false
 end
@@ -414,34 +412,27 @@ function XActivityCenterAgency:ExMarkActivityFirstRead(activityId)
     self:ForceRefreshActivity(activityId)
 end
 
----限时态到期迁移判定（纯判定，不改状态；供 10s 巡检单遍收集）
----口径：节点当前 Parent 既不是应属 Tab、也不是常驻 Tab，且子类 _CheckTimeLimitExpired hook 判定到期
----@param node table XActivityRedNodeBase 实例
----@param cfg table|nil 主表整行
----@return boolean
-function XActivityCenterAgency:_IsTabTransitionDue(node, cfg)
-    if not node or not node.Parent or not cfg then return false end
-    local tabNodeByType = self._TabNodeByType
-    if not tabNodeByType then return false end
-    local currentParent = node.Parent
-    -- 已在应属 Tab 或已在常驻 Tab：无需迁移（对象比较，免 "tab."..n 字符串拼接）
-    local expectedTabNode = tabNodeByType[self:ExGetTabTypeByCfg(cfg)]
-    if currentParent == expectedTabNode or currentParent.Key == PERMANENT_TAB_KEY then
-        return false
-    end
-    -- 限时未到期：不迁移（子类 _CheckTimeLimitExpired hook 判断）
-    return node:_CheckTimeLimitExpired()
+---以可见列表的反查索引为准；无入口的活动没有目标页签，不参与迁移。
+---@return table|nil targetTab
+function XActivityCenterAgency:_GetTabTransitionTarget(node)
+    if not node or not node.Parent or not self._TabNodeByType then return nil end
+    local tabType = self:ExGetTabTypeByActivityId(node.ActivityId)
+    local target = self._TabNodeByType[tabType]
+    if target ~= node.Parent then return target end
 end
 
----执行迁移：MoveNode 到常驻 Tab 并回调 OnTabTransition(oldTab, newTab) 通知子类清理限时态资源
----仅在限时态切换为常驻态时调用（常驻→限时不触发，靠 ExGetTabActivities 归类，不动树结构）
----@param node table XActivityRedNodeBase 实例
+function XActivityCenterAgency:_IsTabTransitionDue(node)
+    return self:_GetTabTransitionTarget(node) ~= nil
+end
+
 function XActivityCenterAgency:_ApplyTabTransition(node)
-    if not node then return end
-    local oldTabKey = node.Parent and node.Parent.Key
-    self:MoveNode(node.Key, PERMANENT_TAB_KEY)
-    node:OnTabTransition(oldTabKey, PERMANENT_TAB_KEY)
+    local target = self:_GetTabTransitionTarget(node)
+    if not target then return end
+    local oldTabKey = node.Parent.Key
+    self:MoveNode(node.Key, target.Key)
+    node:OnTabTransition(oldTabKey, target.Key)
     self:_BumpActivityDataVersion()
+    return true
 end
 
 ---单活动迁移检测（兼容入口：判定 + 执行）。定时器走 _RunRedPointMaintenance 单遍版本
@@ -454,23 +445,22 @@ function XActivityCenterAgency:_CheckActivityTabTransition(activityId)
     self:_ApplyTabTransition(node)
 end
 
----遍历已建活动节点检测迁移（兼容入口；只遍历已建节点，免全量 desc 与 tostring 分配）
-function XActivityCenterAgency:_CheckAllTabTransitions()
+---时间窗或完成条件可能在建树之后才就绪。先对齐可见列表，再让按钮读页签聚合值。
+function XActivityCenterAgency:ExSyncTabRedPointOwnership()
+    self:_EnsureActivityQueryCache()
+    if not self._TabRedPointOwnershipDirty then return end
+    self._TabRedPointOwnershipDirty = false
     local nodes = self._NodeByKey
     if not nodes then return end
-    local dueIds = {}
+    local moved = false
+    -- MoveNode 只改父节点的 Children，不改正在遍历的平铺索引。
     for key, node in pairs(nodes) do
-        local activityId = tonumber(key)
-        local cfg = activityId and node.Config
-        if cfg and self:_IsTabTransitionDue(node, cfg) then
-            dueIds[#dueIds + 1] = activityId
+        if tonumber(key) and node.Config and self:_ApplyTabTransition(node) then
+            moved = true
         end
     end
-    for i = 1, #dueIds do
-        local node = self._NodeByKey[tostring(dueIds[i])]
-        if node then
-            self:_ApplyTabTransition(node)
-        end
+    if moved then
+        self:Refresh(false)
     end
 end
 

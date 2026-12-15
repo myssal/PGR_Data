@@ -13,7 +13,7 @@ XNoticeManagerCreator = function()
     local NowPicNotice = nil
     local NowPcNotice = {}
 
-    -- IsPageRead 控制公告页面蓝点；IsHandled 控制主界面临时入口，使用服务端及旧本地已读记录初始化
+    -- IsPageRead 管页面蓝点（仅本次会话）；IsHandled 管主界面入口，看过即置真并同步服务端
     local InGameNoticeReadList = {}
     local InGameNoticeMap = {}
     local InGameNoticeReadKey = "_InGameNoticeReadKey"
@@ -504,12 +504,8 @@ XNoticeManagerCreator = function()
             return
         end
         
-        -- 检查是否正在首次同步中，如果是则等待首次同步完成（避免重复发送）
-        if not _HasSyncedGameNoticeToServer then
-            -- 首次同步还未完成，等待首次同步完成后再发送
-            -- 首次同步会一次性发送所有已读公告，包括这个公告
-            return
-        end
+        -- 首次同步批次在发送前已把记录写入 _ServerGameNoticeRecords，去重依据是那份记录；
+        -- 不在此等待首同步完成，否则未从待处理入口进入时读取只会留在内存里、永远不上报
         
         -- 检查是否已经同步过（避免重复发送）
         local serverKey = string.format("%s_%s", readInfo.Id, tostring(readInfo.ModifyTime))
@@ -1240,7 +1236,7 @@ XNoticeManagerCreator = function()
         return not readInfo.IsPageRead
     end
 
-    ---临时入口使用独立状态，公告页面自动选中或其他入口查看不影响待处理状态
+    ---判断该条公告是否仍待处理（主界面临时入口用）：只看 IsHandled，它与 IsPageRead 同升
     function XNoticeManager.CheckInGameNoticePending(notice, index)
         if not notice or notice.BluePoint ~= IN_GAME_NOTICE_BLUE_POINT_ENABLED then
             return false
@@ -1256,14 +1252,27 @@ XNoticeManagerCreator = function()
         return not readInfo or not readInfo.IsHandled
     end
 
+    ---看过即视为已处理：IsPageRead 置真时一并把 IsHandled 置真，避免点掉蓝点后主界面入口还在
+    ---@param dataKey string 公告数据key
+    ---@param isPageRead boolean 是否已读；IsHandled 只升不降
     function XNoticeManager.ChangeInGameNoticeReadStatus(dataKey, isPageRead)
         local readInfo = InGameNoticeReadList and InGameNoticeReadList[dataKey]
-        if not readInfo or readInfo.IsPageRead == isPageRead then
+        if not readInfo then
             return
         end
 
-        -- 页面内的蓝点状态只影响本次会话，不同步临时入口的已读记录
+        local isHandledChanged = isPageRead and not readInfo.IsHandled
+        if readInfo.IsPageRead == isPageRead and not isHandledChanged then
+            return
+        end
+
         readInfo.IsPageRead = isPageRead
+        if isHandledChanged then
+            readInfo.IsHandled = true
+            _InvalidatePendingInGameNoticeTypeCache()
+            -- 需先置真：同步函数会剔除非已处理的记录
+            XNoticeManager.SyncGameNoticeReadToServer(dataKey)
+        end
         XEventManager.DispatchEvent(XEventId.EVENT_ACTIVITY_NOTICE_READ_CHANGE)
     end
 

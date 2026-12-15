@@ -1,13 +1,34 @@
---v1
+--v6
 local Base = require("Common/XFightBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 
 ---Haru20 纯怪物脚本基类。
 ---只组织生命周期、模块、事件、时间与仇恨/受击/伤害/闪避状态/普通破韧/OverDrive 基础系统，
----不包含 AI、技能选择、主动技能释放、目标决策、状态树或联机同步逻辑。
+---处决表现只提供声明与选择，不包含 AI 主动技能选择、主动技能释放、目标决策、状态树或联机同步逻辑。
 ---@class XHaru20MonsterBase : XFightBase
+---@field moduleConfigs table<string, table> 模块配置。
+---@field KnifeExecutionType table<string, integer> 统一的普通刀处决表现类型，只读使用。
+---@field DefaultKnifeExecutionTypes integer[] 本怪物的默认处决表现名单；未覆盖时为普通刀。
+---@field KnifeExecutionHeadPartId integer 空中处决头部部位；默认0使用原索敌点。
+---@field KnifeExecutionHeadOffsetY number 空中处决头部上方偏移；默认1。
+---@field _knifeExecutionCandidates integer[]|false 本怪物实例复用的候选缓冲；false表示尚未使用。
 local XHaru20MonsterBase = XClass(Base, "XHaru20MonsterBase")
+
+--------------------------------------------------------------------常量定义--------------------------------------------------------------------
+---子类只读取类型并声明自己的名单，不能修改基类的类型表或默认列表。
+local KNIFE_EXECUTION_TYPE = {
+    NORMAL_KNIFE = 7000111, -- 普通刀。
+    QUICK_FLASH = 7000150, -- 快速一闪表现。
+    AIR_PRESS = 7000151, -- 自动起跳并衔接空中压制表现。
+}
+---@type integer[]
+local DEFAULT_KNIFE_EXECUTION_TYPES = { KNIFE_EXECUTION_TYPE.NORMAL_KNIFE }
+XHaru20MonsterBase.KnifeExecutionType = KNIFE_EXECUTION_TYPE
+XHaru20MonsterBase.DefaultKnifeExecutionTypes = DEFAULT_KNIFE_EXECUTION_TYPES
+XHaru20MonsterBase.KnifeExecutionHeadPartId = 0
+XHaru20MonsterBase.KnifeExecutionHeadOffsetY = 1
+XHaru20MonsterBase._knifeExecutionCandidates = false
 
 ---模块的固定安装与更新顺序。
 ---ThreatModule 必须每帧最先维护玩家仇恨，其他模块按此稳定顺序更新。
@@ -2060,5 +2081,50 @@ function XHaru20MonsterBase:OnTerminate()
 end
 
 -- endregion
+
+
+--------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---声明列表只读使用，校验和去重写入当前怪物实例缓冲，不修改共享默认值。
+---玩家正式Exec传入自己的代理，保持控制端随机来源与一次抽签的时机。
+---@param playerProxy XDlcCSharpFuncs
+---@param targetNpcUUID integer
+---@return integer
+function XHaru20MonsterBase:SelectKnifeExecutionAction(playerProxy, targetNpcUUID)
+    if not self._knifeExecutionCandidates then
+        self._knifeExecutionCandidates = {}
+    end
+    local candidates = self._knifeExecutionCandidates
+    for i = #candidates, 1, -1 do
+        candidates[i] = nil
+    end
+    local types = self.DefaultKnifeExecutionTypes
+    for i = 1, #types do
+        local actionId = types[i]
+        if actionId == KNIFE_EXECUTION_TYPE.NORMAL_KNIFE or actionId == KNIFE_EXECUTION_TYPE.QUICK_FLASH or actionId == KNIFE_EXECUTION_TYPE.AIR_PRESS then
+            local duplicate = false
+            for j = 1, #candidates do
+                duplicate = duplicate or candidates[j] == actionId
+            end
+            if not duplicate then
+                candidates[#candidates + 1] = actionId
+            end
+        else
+            XLog.Error("怪物普通刀表现类型无效，怪物UUID:", targetNpcUUID, "动作ID:", actionId)
+        end
+    end
+    if #candidates == 0 then
+        return KNIFE_EXECUTION_TYPE.NORMAL_KNIFE
+    end
+    if #candidates == 1 then
+        return candidates[1]
+    end
+    return candidates[playerProxy:Random(1, #candidates)]
+end
+
+---空中处决位置同样通过类声明读取，镜像端无需运行Init。
+---@return integer, number
+function XHaru20MonsterBase:GetKnifeExecutionAirAnchor()
+    return self.KnifeExecutionHeadPartId, self.KnifeExecutionHeadOffsetY
+end
 
 return XHaru20MonsterBase

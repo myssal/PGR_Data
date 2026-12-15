@@ -105,10 +105,11 @@ end
 ---@param frameIndex number dump 进容器的逻辑帧号
 function XRaceFightControl:_OnFrameTick(frameIndex)
     if type(frameIndex) == "number" and frameIndex >= 0 then
+        local isFirstFrame = self._CurFrameIndex == nil
         self._CurFrameIndex = frameIndex
         self:_HandleBannerEdge()
         self:_HandleTimeLineEvent()
-        self._CameraControl:OnFrameTick()
+        self._CameraControl:OnFrameTick(frameIndex, isFirstFrame)
     end
 end
 

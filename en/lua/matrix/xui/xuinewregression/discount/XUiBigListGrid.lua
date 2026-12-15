@@ -165,7 +165,7 @@ function XUiBigListGrid:OnBtnBuyClick()
         return 
     end
 
-    XLuaUiManager.Open("UiPurchaseBuyTips", data, self.CheckBuyFun, self.BuyCallback, nil, XPurchaseConfigs.GetLBUiTypesList())
+    XDataCenter.PurchaseManager.OpenPurchaseBuyTips(data, self.CheckBuyFun, self.BuyCallback, nil, XPurchaseConfigs.GetLBUiTypesList())
 end
 
 function XUiBigListGrid:CheckBuy(count, disCountCouponIndex)

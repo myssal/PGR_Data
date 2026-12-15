@@ -1,4 +1,4 @@
---v33
+--v36
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 ---@type XRelinkCharBase
@@ -9,7 +9,9 @@ local EGameplayTag = require("Enum/XGameplayTag")
 
 ---Relink七实芒星之迹风格1角色脚本
 ---@class XChar1052 : XRelinkCharBase
+---@field _skill1CountdownOwned boolean 是否正在显示剑盾技能1的派生倒计时。
 ---@field _pendingFormRecovery boolean 是否等待初始化完成后恢复形态。
+---@field _overReleaseHintOwned boolean 是否需要在切离本地角色时收回普攻超解提示。
 ---@field _lastDefendHitTime number 上次有效防御结算的战斗时间，-1表示尚未结算。
 ---@field _defendInputUnlockTime number 普通格挡后允许再次进入举盾起手或loop的战斗时间。
 ---@field _preciseGuardSettled boolean 本次举盾的精防机会是否已消耗，普通格挡后也不再接收旧精防回调。
@@ -109,6 +111,7 @@ local Jump = ENpcAction.Jump
 local RelinkQte = ENpcOperationKey.RelinkQte
 local Error = XLog.Error
 local DodgeEnergy = ENpcAttrib.DodgeEnergy
+local IsClient = XMain.IsClient
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 
@@ -129,6 +132,13 @@ local WAR_CRY_EXTRA_DURATION = 3
 local FORM_STATE_BB_KEY = 1052005
 local SWORD_SHIELD_FORM_BUFF_ID = 105217
 local AXE_FORM_BUFF_ID = 105218
+local SWORD_SKILL1_WINDOW_BUFF = 105219
+local OVER_RELEASE_ATTACK_HINT_BUFF = 1052438
+local OVER_RELEASE_ATTACK_ENTRIES = {
+    { SkillId = 105208, ActionId = 1052019 }, -- 斧长按超解
+    { SkillId = 105218, ActionId = 1052027 }, -- 格挡派生超解
+    { SkillId = 105240, ActionId = 1052042 }, -- 完美格挡派生超解
+}
 local WRESTLE_ACTION_ANIMATION_LAYERS = {
     [1052081] = 0, -- 斧形态角力接入使用剑盾动画。
     [1052094] = 1, -- 超解反击使用斧动画。
@@ -158,6 +168,8 @@ local CanFinishMeteorJumpGroup
 ---@param isGainControl boolean
 function XCharR5Nanami1:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
+    self._skill1CountdownOwned = false
+    self._overReleaseHintOwned = false
     self._wrestleDashImpact = false
     self._wrestleTierSoundCurrent = false
     -- 重连后的新实例没有角力记录；正常角力交还控制权时保留已有记录和成功收尾。
@@ -625,8 +637,9 @@ function XCharR5Nanami1:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffTa
         self:RefreshFormSkillGroup(buffId)
     end
 
-    if buffId == 105219 and self._proxy:CheckBuffByKind(self._uuid, SWORD_SHIELD_FORM_BUFF_ID) then
+    if buffId == SWORD_SKILL1_WINDOW_BUFF and self._proxy:CheckBuffByKind(self._uuid, SWORD_SHIELD_FORM_BUFF_ID) then
         self._proxy:SetSkillGroup(self._uuid, Ball1, 105209)
+        self:RefreshSkill1Countdown(true)
     end
 end
 
@@ -640,7 +653,8 @@ function XCharR5Nanami1:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buf
     if npcUUID == self._uuid and buffId == 1052949 then
         self:ResetMeteorState()
     end
-    if npcUUID == self._uuid and buffId == 105219 then
+    if npcUUID == self._uuid and buffId == SWORD_SKILL1_WINDOW_BUFF then
+        self:RefreshSkill1Countdown(false)
         self._proxy:SetSkillGroup(self._uuid, Ball1, 105203)
     end
     if buffId == 105276 then
@@ -730,9 +744,10 @@ function XCharR5Nanami1:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
 
     self:SkillCVCast(skillId, isAbort)
 
-    if skillId == self._limitSkill1 or skillId == self._limitSkill2 then
-        self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
-    end
+    --[已废弃-待review] 极限技消耗已下沉基类XRelinkCharBase（Action表SkillType=60统一判定）
+    --if skillId == self._limitSkill1 or skillId == self._limitSkill2 then
+    --    self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, 0)
+    --end
 
     if skillId == 1052021 or skillId == 1052022 then
         self._proxy:SetNpcDither(self._uuid, false)
@@ -1026,6 +1041,7 @@ function XCharR5Nanami1:Update(dt)
     self:UpdateWrestleTier(dt)
     self:CheckInputDuringAxeWrestle()
     self:UpdateDefendRecover()
+    self:RefreshOverReleaseAttackHint(true)
     self:CheckMoveAddParticle()
     if self._proxy:CheckNpcCurrentAction(self._uuid, 1052059) then
         --更新角力时间
@@ -1057,12 +1073,16 @@ function XCharR5Nanami1:HandleEvent(eventType, eventArgs)
 end
 
 function XCharR5Nanami1:CancelControl()
+    self:RefreshSkill1Countdown(false)
+    self:RefreshOverReleaseAttackHint(false)
     self._pendingFormRecovery = false
     self:ResetDefendState(true)
     Base.CancelControl(self)
 end
 
 function XCharR5Nanami1:Terminate()
+    self:RefreshSkill1Countdown(false)
+    self:RefreshOverReleaseAttackHint(false)
     self._pendingFormRecovery = false
     self:ResetDefendState(true)
     self._wrestleDashImpact = false
@@ -1076,6 +1096,39 @@ function XCharR5Nanami1:Terminate()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+
+-- 普攻超解提示跟随释放窗口，不依赖能量变化事件；失去控制时只清提示，不改普攻输入。
+---@param checkReady boolean 是否检查释放条件；false 时只清理提示。
+---@return nil
+function XCharR5Nanami1:RefreshOverReleaseAttackHint(checkReady)
+    if not IsClient then
+        return
+    end
+    local proxy = self._proxy
+    local uuid = self._uuid
+    local isLocalPlayer = uuid == self._localNpc
+    if not isLocalPlayer and not self._overReleaseHintOwned then
+        return
+    end
+    local ready = false
+    if checkReady and isLocalPlayer and not proxy:IsNpcBackState(uuid) and proxy:CheckCanCastSkill(uuid) then
+        for i = 1, #OVER_RELEASE_ATTACK_ENTRIES do
+            local entry = OVER_RELEASE_ATTACK_ENTRIES[i]
+            -- 动作条件包含资源、形态和派生窗口；技能轨道和当前动作也必须允许打断。
+            if proxy:CheckNpcActionCondition(uuid, entry.ActionId) and proxy:CheckNpcCanAbortCurrentSkill(uuid, entry.SkillId) and proxy:CheckNpcCanAbortCurrentAction(uuid, entry.ActionId, 0) then
+                ready = true
+                break
+            end
+        end
+    end
+    self._overReleaseHintOwned = ready
+    local hasHint = proxy:CheckBuffByKind(uuid, OVER_RELEASE_ATTACK_HINT_BUFF)
+    if ready and not hasHint then
+        proxy:ApplyMagic(uuid, uuid, OVER_RELEASE_ATTACK_HINT_BUFF, 1)
+    elseif not ready and hasHint then
+        proxy:RemoveBuff(uuid, OVER_RELEASE_ATTACK_HINT_BUFF)
+    end
+end
 
 ---@param duration number 本次授予的强攻秒数，包含该来源对应的天赋延长
 function XCharR5Nanami1:AddStrongAttack(duration)
@@ -1617,14 +1670,14 @@ end
 ---@param skillId number
 ---@param isAbort boolean
 function XCharR5Nanami1:SkillCVCast(skillId, isAbort)
-    if not isAbort then
-        -- 两种形态的极限技与破韧追击均在动作成功施放时播放。
-        if skillId == self._limitSkill1 or skillId == self._limitSkill2 then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, LIMIT_SKILL_CV_MAGIC, 1)
-        elseif skillId == 1052031 or skillId == 1052073 then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, BREAK_PURSUIT_CV_MAGIC, 1)
-        end
-    end
+    --[已废弃-待review] 极限技和破韧追击改为帧事件通知，全队统一播放，不再本端直放。
+    -- if not isAbort then
+    --     if skillId == self._limitSkill1 or skillId == self._limitSkill2 then
+    --         self._proxy:ApplyMagic(self._uuid, self._uuid, LIMIT_SKILL_CV_MAGIC, 1)
+    --     elseif skillId == 1052031 or skillId == 1052073 then
+    --         self._proxy:ApplyMagic(self._uuid, self._uuid, BREAK_PURSUIT_CV_MAGIC, 1)
+    --     end
+    -- end
     --cv语音播放
     --剑盾大招
     if skillId == 1052021 then
@@ -2030,10 +2083,10 @@ function XCharR5Nanami1:TryHandleDefendHit(isPreciseGuard, isCounter, isDamageEv
         return false
     end
 
-    -- 长按普通剑盾受击时面向本次攻击者；预先读取坐标，不改变玩家锁定目标。
+    -- 长按普通剑盾或盾斧格挡受击时面向本次攻击者；预先读取坐标，不改变玩家锁定目标。
     local turnToAttacker = not isPreciseGuard and self._uuid == self._localNpc
-        and (actionId == 1052006 or actionId == 1052024 or actionId == 1052034)
-        and self._proxy:CheckBuffByKind(self._uuid, SWORD_SHIELD_FORM_BUFF_ID)
+        and ((actionId == 1052006 or actionId == 1052024 or actionId == 1052034) and self._proxy:CheckBuffByKind(self._uuid, SWORD_SHIELD_FORM_BUFF_ID)
+            or (actionId == 1052035 or actionId == 1052036 or actionId == 1052039) and self._proxy:CheckBuffByKind(self._uuid, AXE_FORM_BUFF_ID))
         and self._proxy:IsKeyHold(Dodge)
         and attackerNpcUUID ~= 0 and attackerNpcUUID ~= self._uuid
         and self._proxy:CheckActorExist(attackerNpcUUID)
@@ -2155,6 +2208,27 @@ function XCharR5Nanami1:OnExitJumpWeaponShow() -- 出跳跃显示
     end
 end
 
+-- 剑盾技能1的倒计时只提示派生窗口；重连读现存Buff，不从满时长重开。
+---@param showWindow boolean 是否显示当前派生窗口。
+function XCharR5Nanami1:RefreshSkill1Countdown(showWindow)
+    local proxy = self._proxy
+    if showWindow and IsClient and self._uuid == self._localNpc then
+        local buffs = proxy.Level:GetActor(self._uuid).BuffComponent:GetBuffTable():Copy()
+        for index = 0, buffs.Count - 1 do
+            local buff = buffs[index]
+            if not buff.IsEnd and buff.Template.Id == SWORD_SKILL1_WINDOW_BUFF and buff.Duration >= 0 then
+                proxy:StartButtonCountDown(self._uuid, Ball1, buff.Duration + buff.Delay - buff.ElapsedTime)
+                self._skill1CountdownOwned = true
+                return
+            end
+        end
+    end
+    if self._skill1CountdownOwned then
+        proxy:ClearButtonCountDown(self._uuid, Ball1)
+        self._skill1CountdownOwned = false
+    end
+end
+
 function XCharR5Nanami1:InitFormRecovery()
     self._proxy:RegisterBBSync(1, self._uuid, FORM_STATE_BB_KEY)
     if self._proxy:CheckBuffByKind(self._uuid, AXE_FORM_BUFF_ID) then
@@ -2170,7 +2244,8 @@ function XCharR5Nanami1:RefreshFormSkillGroup(formBuffId)
     if formBuffId == AXE_FORM_BUFF_ID then
         self._proxy:SetNpcAnimationLayer(self._uuid, 1)
         -- 剑盾派生不能跨形态保留，清理后还原技能组；同形态重连仍保留有效派生。
-        self._proxy:RemoveBuffByKindAndCount(self._uuid, 105219, 0)
+        self:RefreshSkill1Countdown(false)
+        self._proxy:RemoveBuffByKindAndCount(self._uuid, SWORD_SKILL1_WINDOW_BUFF, 0)
         self._proxy:SetSkillGroup(self._uuid, Ball1, 105203)
         self._proxy:SetSkillGroup(self._uuid, Ball3, 105210) --切换技能组3
         self._proxy:ApplyMagic(self._uuid, self._uuid, 1052359, 1, 0, 0) --常驻fov增加
@@ -2199,8 +2274,11 @@ function XCharR5Nanami1:ReconnectedCheckSkillGroup()
         -- 不携带技能来源，避免下次获得控制权时再次被当作技能挂接Buff清除。
         self._proxy:ApplyMagic(self._uuid, self._uuid, formBuffId, 1, 0, 1)
     end
-    if formBuffId == SWORD_SHIELD_FORM_BUFF_ID and self._proxy:CheckBuffByKind(self._uuid, 105219) then
+    if formBuffId == SWORD_SHIELD_FORM_BUFF_ID and self._proxy:CheckBuffByKind(self._uuid, SWORD_SKILL1_WINDOW_BUFF) then
         self._proxy:SetSkillGroup(self._uuid, Ball1, 105209)
+        self:RefreshSkill1Countdown(true)
+    else
+        self:RefreshSkill1Countdown(false)
     end
 end
 

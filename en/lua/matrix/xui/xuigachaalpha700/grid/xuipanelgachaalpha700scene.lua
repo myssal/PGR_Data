@@ -196,7 +196,8 @@ function XUiPanelGachaAlpha700Scene:SetPreviewLens(isDetail)
             end
         end
     end
-    return self:SetCamera(isDetail and "CalabashZoom" or "Quan")
+    -- 按 UiGachaAlpha01 的资源配置，葫芦近景用 Quan，远景（全身）用 CalabashZoom。
+    return self:SetCamera(isDetail and "Quan" or "CalabashZoom")
 end
 
 function XUiPanelGachaAlpha700Scene:ApplyGourdPreview(gourdPreview)
@@ -326,13 +327,26 @@ end
 
 -- 长入场按镜头 Timeline 的结果结束，不等待角色动作。
 function XUiPanelGachaAlpha700Scene:PlayLongEntry(finishCallback)
-    return self:PlayPageTimeline(self._Panel3D and self._Panel3D.AnimEnableLong, function(isFinished)
+    local isPlaying = self:PlayPageTimeline(self._Panel3D and self._Panel3D.AnimEnableLong, function(isFinished)
         if isFinished then
             self:StopFrameAudio()
             self:ResumeSceneInteraction()
         end
         finishCallback(isFinished)
     end)
+    if not isPlaying then
+        return false
+    end
+
+    -- 卡池场景播放专用长入场；场景跟播，不参与结束判定。
+    local sceneInfo = self.Parent.UiSceneInfo
+    local sceneTimeline = sceneInfo and sceneInfo.Transform:Find("Animations/AnimEnableGachaLong")
+    if not XTool.UObjIsNil(sceneTimeline) then
+        self._PageAnimation.SceneTimeline = sceneTimeline
+        sceneTimeline.gameObject:SetActiveEx(true)
+        sceneTimeline:PlayTimelineAnimation()
+    end
+    return true
 end
 
 -- 剧情入场完成后保留剧情镜头，允许播放退场。
@@ -391,7 +405,10 @@ function XUiPanelGachaAlpha700Scene:StopPageAnimation()
     self:StopFrameAudio()
     if not XTool.UObjIsNil(animation.Timeline) then
         -- 不 Evaluate 回零，避免重放第一帧事件；相机完整恢复由快照负责。
-        CS.XUiPlayTimelineAnimation.StopAnim(animation.Timeline, true, false)
+        animation.Timeline:StopTimelineAnimation(true, false)
+    end
+    if not XTool.UObjIsNil(animation.SceneTimeline) then
+        animation.SceneTimeline:StopTimelineAnimation(true, false)
     end
     self:ResumeSceneInteraction()
     if animation.Callback then
@@ -418,9 +435,11 @@ function XUiPanelGachaAlpha700Scene:PlayGacha(quality, finishCallback)
     self._GachaPlayback = playback
     self._GachaTimeline = timeline
     self._GachaFinishCallback = finishCallback
+    self._GachaSkipping = false
     timeline.gameObject:SetActiveEx(true)
     timeline:PlayTimelineAnimation(function(isFinished)
-        if self._GachaPlayback ~= playback then
+        -- 已经结算，或者正在处理主动跳过时，不再走自然结束。
+        if self._GachaPlayback ~= playback or self._GachaSkipping then
             return
         end
         self:FinishGacha(isFinished)
@@ -430,19 +449,17 @@ end
 
 -- 只有主动跳过抽卡演出才播停音 Timeline；正常播放直接结算。
 function XUiPanelGachaAlpha700Scene:SkipGacha()
-    if not self._GachaFinishCallback or self._GachaAudioPlaying then
+    if not self._GachaFinishCallback or self._GachaSkipping then
         return
     end
+    self._GachaSkipping = true
     local playback = self._GachaPlayback
-    local timeline = self._GachaTimeline
-    self._GachaTimeline = nil
     self:StopFrameAudio()
-    if not XTool.UObjIsNil(timeline) then
-        -- Stop 会执行未清除的回调，先清回调，避免跳过时重复打开结果页。
-        CS.XUiPlayTimelineAnimation.StopAnim(timeline, true, false)
-    end
-    local audio = self._Panel3D.ChoukaAudioDisable
+
+    -- 保留抽卡画面，不在这里 Stop 抽卡 Timeline 或播放 AnimStart1。
+    local audio = self._Panel3D and self._Panel3D.ChoukaAudioDisable
     local director = not XTool.UObjIsNil(audio) and audio:GetComponent(typeof(CS.UnityEngine.Playables.PlayableDirector))
+
     if XTool.UObjIsNil(director) or XTool.UObjIsNil(director.playableAsset) then
         self:FinishGacha(true)
         return
@@ -454,29 +471,39 @@ function XUiPanelGachaAlpha700Scene:SkipGacha()
     end
     self._GachaAudioPlaying = audio
     audio:PlayTimelineAnimation(function(isFinished)
-        if self._GachaPlayback == playback then
-            self:FinishGacha(isFinished)
+        if self._GachaPlayback ~= playback then
+            return
         end
+        self:FinishGacha(isFinished)
     end)
 end
 
 function XUiPanelGachaAlpha700Scene:FinishGacha(isFinished)
     local finishCallback = self._GachaFinishCallback
+    -- 先使本次回调失效，再执行可能触发其他回调的操作。
     self._GachaFinishCallback = nil
     self._GachaPlayback = nil
+    self._GachaSkipping = false
     self:StopFrameAudio()
-    local timeline = self._GachaTimeline
-    local audio = self._GachaAudioPlaying
-    self._GachaTimeline = nil
-    self._GachaAudioPlaying = nil
+
     if not isFinished then
-        for _, node in pairs({ timeline, audio }) do
-            if not XTool.UObjIsNil(node) then
-                CS.XUiPlayTimelineAnimation.StopAnim(node, true, false)
-            end
+        local timeline = self._GachaTimeline
+        local audio = self._GachaAudioPlaying
+        self._GachaTimeline = nil
+        self._GachaAudioPlaying = nil
+
+        if not XTool.UObjIsNil(timeline) then
+            timeline:StopTimelineAnimation(true, false)
         end
+        if not XTool.UObjIsNil(audio) then
+            audio:StopTimelineAnimation(true, false)
+        end
+
+        self:ResumeSceneInteraction()
     end
-    self:ResumeSceneInteraction()
+
+    -- 成功时保留画面和 Timeline 引用。
+    -- 页面离场后由 ClearScene -> FinishGacha() 统一清理。
     if finishCallback then
         finishCallback(isFinished == true)
     end
@@ -500,6 +527,16 @@ function XUiPanelGachaAlpha700Scene:ClearScene()
     self._ModelState = nil
     self._Panel3D = nil
     self._CameraStates = nil
+end
+
+function XUiPanelGachaAlpha700Scene:RestoreGachaScene()
+    local timeline = self._Panel3D and self._Panel3D.AnimStart1
+    if XTool.UObjIsNil(timeline) then
+        return
+    end
+
+    timeline.gameObject:SetActiveEx(true)
+    timeline:PlayTimelineAnimation()
 end
 
 return XUiPanelGachaAlpha700Scene

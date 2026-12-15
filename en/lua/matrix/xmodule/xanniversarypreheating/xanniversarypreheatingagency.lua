@@ -110,12 +110,15 @@ function XAnniversaryPreHeatingAgency:OpenMainUi()
     return true
 end
 
--- 获取当前活动的已查看进度，按Group中的子页签数量统计
+-- 获取活动的已查看进度，按Group中的子页签数量统计
+---@param activityId number|nil 省略时取当前活动
 ---@return number readCount
 ---@return number totalCount
-function XAnniversaryPreHeatingAgency:GetActivityReadProgress()
-    local activityId = self._Model:GetActivityId()
-    if not XTool.IsNumberValid(activityId) or not self:GetActivityConfigById(activityId, true) then
+function XAnniversaryPreHeatingAgency:GetActivityReadProgress(activityId)
+    local currentActivityId = self._Model:GetActivityId()
+    activityId = activityId or currentActivityId
+    if activityId ~= currentActivityId or not XTool.IsNumberValid(activityId)
+        or not self:GetActivityConfigById(activityId, true) then
         return 0, 0
     end
 

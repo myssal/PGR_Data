@@ -2,7 +2,7 @@
     {
         "Id": 1,
         "Name": "Emergency Cooling",
-        "Desc": "During the first half of the race, gains a moderate speed boost upon collecting a Red Orb.",
+        "Desc": "During the first half of the race, gains a medium speed boost upon collecting a Red Orb.",
         "Condition": 5,
         "Probability": 1000
     },
@@ -10,7 +10,7 @@
         "Id": 2,
         "Name": "Hyperspace Lag",
         "UltraShout": "Your speed is under my control!",
-        "Desc": "Significantly slows down opponents.",
+        "Desc": "Gives opponents a large slowdown.",
         "SignalBallCosts": [
             3
         ],
@@ -62,7 +62,7 @@
         "Id": 8,
         "Name": "Final Prayer",
         "UltraShout": "Hearken now... to the dirge of the engine!",
-        "Desc": "While in Dark Form, slows all opposing characters when triggered; while in Light Form, gains a speed boost instead.",
+        "Desc": "While in Dark Form, slows all opponents when triggered; while in Light Form, gains a speed boost instead.",
         "SignalBallCosts": [
             "",
             "",
@@ -79,7 +79,7 @@
     },
     {
         "Id": 10,
-        "Name": "Let's Go!",
+        "Name": "Let's Roll!",
         "UltraShout": "Nanami charge! Let's roll!",
         "Desc": "Gains a large speed boost, with a high chance to extend its duration.",
         "SignalBallCosts": [
@@ -99,7 +99,7 @@
         "Id": 12,
         "Name": "Master Heartflow",
         "UltraShout": "I'll cut my own path with speed!",
-        "Desc": "Enter Master Mode until the end of the race, gaining increased speed and improved nitro gain from drifting.",
+        "Desc": "Enters Master Mode until the end of the race, gaining increased speed and improved nitro gain from drifting.",
         "SignalBallCosts": [
             "",
             "",
@@ -111,7 +111,7 @@
     {
         "Id": 13,
         "Name": "Infrastructure Engineering",
-        "Desc": "Modify your current track to gain extra acceleration during the first half of the race.",
+        "Desc": "Modifies the current track to gain an extra speed boost during the first half of the race.",
         "Condition": 1,
         "Probability": 1000
     },
@@ -129,7 +129,7 @@
     {
         "Id": 15,
         "Name": "The Forsaken",
-        "Desc": "Immune to all effects",
+        "Desc": "Immune to all effects.",
         "Condition": 17,
         "Probability": 1000
     },
@@ -137,7 +137,7 @@
         "Id": 16,
         "Name": "Fearless",
         "UltraShout": "I no longer fear disruptions!",
-        "Desc": "Lose the Forsaken effect and gain permanent speed and acceleration boosts. Can only occur once per game.",
+        "Desc": "Loses The Forsaken's effect and gains permanent speed and acceleration boosts. Can only occur once per game.",
         "SignalBallCosts": [
             3
         ],
@@ -147,7 +147,7 @@
     {
         "Id": 17,
         "Name": "Thunder Charge",
-        "Desc": "Immediately gain 3 random Signal Orbs at the start of the race.",
+        "Desc": "Immediately gains 3 random Signal Orbs at the start of the race.",
         "Condition": 1,
         "Times": 1,
         "Probability": 1000
@@ -156,7 +156,7 @@
         "Id": 18,
         "Name": "Roar",
         "UltraShout": "I will break all limits of speed!",
-        "Desc": "Gain a major speed boost.",
+        "Desc": "Gains a large speed boost.",
         "SignalBallCosts": [
             2
         ],
@@ -173,7 +173,7 @@
         "Id": 20,
         "Name": "Color Mixing",
         "UltraShout": "This is my draft for \"Acceleration.\"",
-        "Desc": "Gain a minor speed boost.",
+        "Desc": "Gains a small speed boost.",
         "SignalBallCosts": "{0: 2}",
         "Probability": 1000
     },
@@ -214,7 +214,7 @@
     },
     {
         "Id": 25,
-        "Name": "Multiplication will descend here",
+        "Name": "Punini Descends",
         "Desc": "In the second half of the race, the number of Signal Orbs gained each time is doubled.",
         "Condition": 22,
         "Probability": 1000
@@ -232,13 +232,13 @@
     {
         "Id": 27,
         "Name": "My Turn",
-        "Desc": "Each time you enter a curve, there's a chance to gain one random Signal Orb and activate its effect.",
+        "Desc": "Upon entering a curve, there's a chance to gain one random Signal Orb and activate its effect.",
         "Condition": 20,
         "Probability": 750
     },
     {
         "Id": 28,
-        "Name": "I'm here to help!",
+        "Name": "I'm Here To Help!",
         "UltraShout": "Can you keep up with my speed?",
         "Desc": "Grants a speed boost and debuff immunity to both Rosetta and one random teammate ranked below her.",
         "SignalBallCosts": [
@@ -251,7 +251,7 @@
     {
         "Id": 29,
         "Name": "Enthronement",
-        "Desc": "Triggers when your rank drops in the second half of the race, granting an instant large speed boost. Can trigger once per race.",
+        "Desc": "Triggers when dropping in ranks in the second half of the race, granting an instant large speed boost. Can trigger once per race.",
         "Condition": 24,
         "Times": 1,
         "Probability": 1000
@@ -260,7 +260,7 @@
         "Id": 30,
         "Name": "Will of Kowloong",
         "UltraShout": "Face the combined will... of Kowloong!",
-        "Desc": "All allies gain a small speed boost, while gaining an additional large speed boost.",
+        "Desc": "All allies gain a small speed boost, while Qu gains an additional large speed boost.",
         "SignalBallCosts": [
             1,
             1
@@ -270,7 +270,7 @@
     {
         "Id": 31,
         "Name": "Nap",
-        "Desc": "In the latter half of the race, may randomly fall asleep, gaining a random Signal Orb but slowing down briefly.",
+        "Desc": "In the second half of the race, may randomly fall asleep, gaining a random Signal Orb but slowing down briefly.",
         "Condition": 45,
         "Probability": 300
     },
@@ -310,7 +310,7 @@
     {
         "Id": 35,
         "Name": "Alpha Wolf",
-        "Desc": "Gains a brief large boost at the start of the race.",
+        "Desc": "Gains a brief large speed boost at the start of the race.",
         "Condition": 1,
         "Probability": 1000
     },
@@ -327,7 +327,7 @@
     {
         "Id": 37,
         "Name": "Echoes",
-        "Desc": "Each time you gain a speed boost, there is a chance to extend the duration of all your current speed boosts.",
+        "Desc": "Upon gaining a speed boost, there is a chance to extend the duration of all her current speed boosts.",
         "Condition": 48,
         "Probability": 500
     },
@@ -345,7 +345,7 @@
     },
     {
         "Id": 39,
-        "Name": "Positive Bolster",
+        "Name": "Positive Feedback",
         "Desc": "When affected by a debuff, gains a speed boost.",
         "Condition": 49,
         "Probability": 1000
@@ -354,7 +354,7 @@
         "Id": 40,
         "Name": "Cecily!",
         "UltraShout": "Cecily! Help me!",
-        "Desc": "Someone hidden nearby lends a push from the side, giving you a major speed boost.",
+        "Desc": "Cecily gives a helping push from the sideline, granting a large speed boost.",
         "SignalBallCosts": [
             "",
             2
@@ -403,7 +403,7 @@
     {
         "Id": 45,
         "Name": "Winner Takes All",
-        "Desc": "After using a Signature Move, becomes immune to debuffs for a short time.",
+        "Desc": "After using a Signature Move, becomes immune to debuffs for a short duration.",
         "Condition": 52,
         "Probability": 1000
     },
@@ -448,7 +448,7 @@
         "Id": 50,
         "Name": "Predetermined Ending",
         "UltraShout": "This is as far as you go.",
-        "Desc": "Slows opposing racers ahead and grants Nirvatia and teammates behind a moderate speed boost.",
+        "Desc": "Slows opponents ahead and grants Nirvatia and teammates behind a medium speed boost.",
         "SignalBallCosts": [
             "",
             "",
@@ -467,7 +467,7 @@
         "Id": 52,
         "Name": "Skilled Negotiator",
         "UltraShout": "At your service.",
-        "Desc": "Moderately slows one opposing racer ahead of Helentine and one behind, while giving her a moderate speed boost.",
+        "Desc": "Gives one opponent ahead of Helentine and one behind a medium slowdown, while giving her a medium speed boost.",
         "SignalBallCosts": [
             "",
             2
@@ -485,7 +485,7 @@
         "Id": 54,
         "Name": "Full Team Supply",
         "UltraShout": "Stay with me! Don't fall behind!",
-        "Desc": "Gives every racer team 2 random Signal Orbs. Adelyde and 1 random teammate gain a speed boost and become immune to debuffs.",
+        "Desc": "Gives every racer on Adelyde's team 2 random Signal Orbs. Adelyde and 1 random teammate become immune to debuffs.",
         "SignalBallCosts": "{0: 3}",
         "Probability": 1000
     },
@@ -500,14 +500,14 @@
         "Id": 56,
         "Name": "Mystery Box Party",
         "UltraShout": "Come Play!",
-        "Desc": "Grants Leia and 2 other random characters one of the following: a large speed boost, a small speed boost, or a moderate slowdown.",
+        "Desc": "Grants Leia and 2 other random characters one of the following: a large speed boost, a small speed boost, or a medium slowdown.",
         "SignalBallCosts": "{0: 2}",
         "Probability": 1000
     },
     {
         "Id": 57,
         "Name": "Doom Ward",
-        "Desc": "Protects one teammate ahead and one behind throughout the race, making them immune to debuffs.",
+        "Desc": "Has a chance to protect one teammate ahead and one behind throughout the race, making them immune to debuffs.",
         "Condition": 85,
         "Probability": 700
     },
@@ -515,14 +515,14 @@
         "Id": 58,
         "Name": "Defiant Echoes",
         "UltraShout": "I'm just a little behind. I'll catch up soon.",
-        "Desc": "Moderately reduces Chaos' speed and grants all teammates temporary immunity to debuffs. When the immunity ends, Chaos gains a large speed boost.",
+        "Desc": "Chaos suffers a medium slowdown and grants all teammates temporary immunity to debuffs. When the immunity ends, Chaos gains a large speed boost.",
         "SignalBallCosts": "{0: 4}",
         "Probability": 1000
     },
     {
         "Id": 59,
         "Name": "The Chosen Bear",
-        "Desc": "Each ball received has a moderate chance to grant 1 extra ball and a moderate chance to grant a small speed boost.",
+        "Desc": "Each orb received has a moderate chance to grant 1 extra orb and a moderate chance to grant a small speed boost.",
         "Condition": 6,
         "Probability": 500
     },
@@ -641,7 +641,7 @@
     },
     {
         "Id": 1017,
-        "Name": "Teddy Signature Major Boost",
+        "Name": "Teddy Signature Large Speed Boost",
         "Condition": 91,
         "Probability": 1000
     },

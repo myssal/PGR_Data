@@ -2,6 +2,7 @@
 ---@field _IsPlayPerform boolean 是否播放CG结束/打断表现
 ---@field _IsReplaying boolean CG是否正在重新播放
 local XUiPanelCharacterCG = XClass(XUiNode, "XUiPanelCharacterCG")
+local STOP_CLEANUP_INTERVAL = 50
 
 function XUiPanelCharacterCG:OnStart()
 end
@@ -66,6 +67,9 @@ function XUiPanelCharacterCG:OnEnable()
 end
 
 function XUiPanelCharacterCG:OnDisable()
+    self:_CancelStopCleanup()
+    self._PendingVideoId = nil
+    self._IsStoppingWithPerform = false
     self._IsPlayPerform = false
     self._IsReplaying = false
     self:CloseClickMask()
@@ -94,6 +98,8 @@ function XUiPanelCharacterCG:OnVideoStop(argUguiVideo)
 end
 
 function XUiPanelCharacterCG:OnDestroy()
+    self:_CancelStopCleanup()
+    self._PendingVideoId = nil
     self:RemoveEffectTimer()
     self:RemoveReplayTimer()
     self:CloseClickMask()
@@ -110,6 +116,10 @@ end
 --region Event
 
 function XUiPanelCharacterCG:OnCGPlay()
+    -- 停止流程中（含 280ms 特效窗口）视频才起播：画面已隐藏，不能重新显示，也不能提前放开停止遮罩
+    if self._IsStoppingWithPerform or self._StopCleanupTimer then
+        return
+    end
     -- 等VideoPlay资源准备完毕 准备播放后才显示RawImage 否则界面上会有一瞬间显示灰色
     self.VideoPlayerRawImg.enabled = true
     self:CloseClickMask()
@@ -121,6 +131,15 @@ function XUiPanelCharacterCG:OnCGStop()
     elseif not self._IsReplaying then
         self:HideCGMask()
     end
+    -- CG 播完/被停：通知皮肤层收尾（全屏动作态不能等行 Duration，见 RoleAction:OnCgFinished）。
+    -- 只在宿主是 SkinNode（带 RoleAction 系统）时生效；交流/其他界面的 CG 面板无该系统，这里是 no-op，且整段兜住异常，不影响 CG 自身收尾。
+    local node = self.Parent
+    if node and node.GetSystem then
+        local ok, roleAction = pcall(node.GetSystem, node, "RoleAction")
+        if ok and roleAction and roleAction.OnCgFinished then
+            pcall(roleAction.OnCgFinished, roleAction)
+        end
+    end
 end
 
 --endregion
@@ -130,8 +149,14 @@ function XUiPanelCharacterCG:PlayCG(id)
         return
     end
 
+    if self._StopCleanupTimer or self._IsStoppingWithPerform then
+        self._PendingVideoId = id
+        return
+    end
+    self._PendingVideoId = nil
     self:InitLoadVideoPlayerPrefab()
     self:Open()
+    self:_RestoreStopSubtitle()
     self.VideoPlayer:SetInfoByVideoId(id)
     self.VideoPlayerRawImg.enabled = false
     self.VideoPlayer:Prepare()
@@ -145,25 +170,90 @@ end
 function XUiPanelCharacterCG:HideCG()
     self._IsPlayPerform = false
     self:StopCG()
-    self:Close()
+end
+
+function XUiPanelCharacterCG:_CancelStopCleanup()
+    if self._StopCleanupTimer then
+        XScheduleManager.UnSchedule(self._StopCleanupTimer)
+        self._StopCleanupTimer = nil
+    end
+end
+
+function XUiPanelCharacterCG:_HideVideoPresentation()
+    if not XTool.UObjIsNil(self.VideoPlayerRawImg) then
+        self.VideoPlayerRawImg.enabled = false
+    end
+    if not XTool.UObjIsNil(self.VideoPlayer) and not XTool.UObjIsNil(self.VideoPlayer.SubtitlesText) then
+        local subtitle = self.VideoPlayer.SubtitlesText.gameObject
+        if self._StopSubtitleWasActive == nil then
+            self._StopSubtitleWasActive = subtitle.activeSelf
+        end
+        subtitle:SetActiveEx(false)
+    end
+end
+
+function XUiPanelCharacterCG:_RestoreStopSubtitle()
+    if self._StopSubtitleWasActive ~= nil and not XTool.UObjIsNil(self.VideoPlayer)
+            and not XTool.UObjIsNil(self.VideoPlayer.SubtitlesText) then
+        self.VideoPlayer.SubtitlesText.gameObject:SetActiveEx(self._StopSubtitleWasActive)
+        self._StopSubtitleWasActive = nil
+    end
+end
+
+function XUiPanelCharacterCG:_CloseAfterVideoStop()
+    self:_CancelStopCleanup()
+    local status = self:GetStatus()
+    if not status or status == CS.CriWare.CriMana.Player.Status.Stop
+            or status == CS.CriWare.CriMana.Player.Status.PlayEnd
+            or status == CS.CriWare.CriMana.Player.Status.Error then
+        local pendingVideoId = self._PendingVideoId
+        self._PendingVideoId = nil
+        self:Close()
+        if pendingVideoId then
+            self:PlayCG(pendingVideoId)
+        end
+        return
+    end
+    self._StopCleanupTimer = XScheduleManager.ScheduleOnce(function()
+        self._StopCleanupTimer = nil
+        self:_CloseAfterVideoStop()
+    end, STOP_CLEANUP_INTERVAL)
+end
+
+function XUiPanelCharacterCG:_StopVideoPlayer()
+    local status = self:GetStatus()
+    if status and status ~= CS.CriWare.CriMana.Player.Status.Stop
+            and status ~= CS.CriWare.CriMana.Player.Status.StopProcessing
+            and status ~= CS.CriWare.CriMana.Player.Status.PlayEnd
+            and status ~= CS.CriWare.CriMana.Player.Status.Error then
+        self.VideoPlayer:Stop()
+    end
 end
 
 ---@param isPerform boolean 是否播放CG停止特效
 function XUiPanelCharacterCG:StopCG(isPerform, callBack)
     self:RemoveReplayTimer()
     self:CloseClickMask()
+    self._PendingVideoId = nil
+    self:_CancelStopCleanup()
+    if self._IsStoppingWithPerform then
+        self:RemoveEffectTimer()
+        self._IsStoppingWithPerform = false
+    end
+    self:_HideVideoPresentation()
 
     if isPerform then
+        self._IsStoppingWithPerform = true
         if self:PlayStopPerform(callBack) then
             return
         end
+        self._IsStoppingWithPerform = false
     end
 
-    if self:IsCGPlaying() then
-        self.VideoPlayer:Stop()
-    end
+    self:_StopVideoPlayer()
 
     self:HideCGMask()
+    self:_CloseAfterVideoStop()
 
     if callBack then
         callBack()
@@ -178,6 +268,9 @@ function XUiPanelCharacterCG:PlayStopPerform(callBack)
     end
     if self:IsCGPlaying() then
         self.VideoPlayer:Pause()
+    else
+        -- 素材还在 Prep/WaitPrep/Ready：没有可保住的画面，且不立刻停会在特效窗口内起播，直接停机
+        self:_StopVideoPlayer()
     end
 
     self:RemoveEffectTimer()
@@ -187,13 +280,13 @@ function XUiPanelCharacterCG:PlayStopPerform(callBack)
     self.Effect.gameObject:SetActiveEx(true)
     self:OpenClickMask() -- 播过场表现时屏蔽点击
     self._EffectTimer = XScheduleManager.ScheduleOnce(function()
-        -- DestroyOnPlayEnd=true 时播放器在 PlayEnd 后已被销毁，Stop 前必须判存活（每次播完都会销毁实例）
-        if not XTool.UObjIsNil(self.VideoPlayer) and self:IsCGShow() then
-            self.VideoPlayer:Stop()
-        end
+        self._EffectTimer = nil
+        self._IsStoppingWithPerform = false
+        self:_StopVideoPlayer()
         self:HideCGMask()
         self:CloseClickMask()
         self._IsPlayPerform = false
+        self:_CloseAfterVideoStop()
         if callBack then
             callBack()
         end
@@ -251,6 +344,11 @@ end
 
 function XUiPanelCharacterCG:ReplayCG()
     if not XTool.IsNumberValid(self.LastPlayId) then
+        return
+    end
+
+    if self._StopCleanupTimer or self._IsStoppingWithPerform then
+        self._PendingVideoId = self.LastPlayId
         return
     end
 

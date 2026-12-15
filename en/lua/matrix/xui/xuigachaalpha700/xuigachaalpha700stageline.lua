@@ -11,7 +11,9 @@ end
 
 function XUiGachaAlpha700StageLine:OnStart(gachaId, sceneOptions)
     self._GachaId = gachaId
-    self._SceneOptions = sceneOptions
+    self._SceneOptions = type(sceneOptions) == "table" and sceneOptions or {}
+    self._GourdPreview = self._SceneOptions.GourdPreview or { CurrentStage = XUiPanelGachaAlpha700Scene.GetGourdPreviewStage() }
+    self._SceneOptions.GourdPreview = self._GourdPreview
     self._Scene = XUiPanelGachaAlpha700Scene.New(self.Transform, self, self._SceneOptions)
     self._GachaConfig = XGachaConfigs.GetGachas()[gachaId]
     local festivalId = self._GachaConfig and self._GachaConfig.FestivalActivityId
@@ -19,9 +21,8 @@ function XUiGachaAlpha700StageLine:OnStart(gachaId, sceneOptions)
 end
 
 function XUiGachaAlpha700StageLine:OnEnable()
-    require("XUi/XUiGachaAlpha700/XGachaAlpha700Helper").MarkStoryRead(self._GachaId)
+    XDataCenter.GachaManager.MarkGachaStoryRead(self._GachaId)
     XMVCA.XActivityCenter:ForceRefresh()
-    self._Closing = false
     self:RefreshChapter()
     local timeId = self._ChapterConfig.TimeId
     local endTime = XFunctionManager.GetEndTimeByTimeId(timeId)
@@ -33,27 +34,13 @@ function XUiGachaAlpha700StageLine:OnEnable()
             self._Chapter.TxtDay.text = XUiHelper.GetTime(time, XUiHelper.TimeFormatType.CHATEMOJITIMER)
         end
     end, nil, 0)
-    self._EnteringStory = true
-    if not self._Scene:PlayStoryEntry(function()
-        self:OnStoryEntryFinished()
-    end) then
-        self:OnStoryEntryFinished()
+    if not self._Scene:ApplyGourdPreview(self._GourdPreview) then
+        XLog.Error("UiGachaAlpha700StageLine 无法应用葫芦档位，检查角色挂点或特效资源")
     end
+    self._Scene:PlayStoryEntry(function() end)
 end
 
--- 入场结束后消费退出请求；页面已经离开时不再发起退场。
-function XUiGachaAlpha700StageLine:OnStoryEntryFinished()
-    self._EnteringStory = false
-    if not self._Closing then
-        return
-    end
-    self._Closing = false
-    if self.Ui.IsEnable then
-        self:PlayExitThenClose()
-    end
-end
-
-function XUiGachaAlpha700StageLine:RefreshChapter()
+function XUiGachaAlpha700StageLine:RefreshChapter(focusLatestStage)
     local config = self._ChapterConfig
     if not config or string.IsNilOrEmpty(config.FubenPrefab) then
         return
@@ -82,6 +69,7 @@ function XUiGachaAlpha700StageLine:RefreshChapter()
     if not self._Chapter.PanelStageContent then
         return
     end
+    local latestStageHost
     for index, stageId in ipairs(config.StageId) do
         local host = self._Chapter.PanelStageContent:Find("Stage" .. index)
         local stage = XDataCenter.FubenFestivalActivityManager.GetFestivalStageByFestivalIdAndStageId(config.Id, stageId)
@@ -98,6 +86,9 @@ function XUiGachaAlpha700StageLine:RefreshChapter()
             end
             local canOpen = stage:GetCanOpen()
             host.gameObject:SetActiveEx(canOpen)
+            if canOpen then
+                latestStageHost = host
+            end
             if grid then
                 grid.PanelStageNormal.gameObject:SetActiveEx(canOpen)
                 grid.PanelStageLock.gameObject:SetActiveEx(not canOpen)
@@ -112,6 +103,7 @@ function XUiGachaAlpha700StageLine:RefreshChapter()
             end
             local line = self._Chapter.PanelStageContent:Find("Line" .. index)
             if line then
+                -- LineN 接入 StageN，用当前关的解锁状态。
                 line.gameObject:SetActiveEx(canOpen)
             end
         end
@@ -127,63 +119,55 @@ function XUiGachaAlpha700StageLine:RefreshChapter()
         index = index + 1
         extra = self._Chapter.PanelStageContent:Find("Stage" .. index)
     end
-end
-
-function XUiGachaAlpha700StageLine:OnDisable()
-    self._EnteringStory = false
-    self._Closing = false
+    self._Chapter.PanelStageContentSizeFitter:SetLayoutHorizontal()
+    if focusLatestStage and latestStageHost then
+        local viewport = self._Chapter.ViewPort
+        local stageRight = viewport:InverseTransformPoint(latestStageHost:TransformPoint(CS.UnityEngine.Vector3(latestStageHost.rect.xMax, 0, 0)))
+        if stageRight.x > viewport.rect.xMax then
+            self._Chapter.PaneStageList.horizontalNormalizedPosition = 1
+        end
+    end
 end
 
 function XUiGachaAlpha700StageLine:InitButton()
-    self:RegisterClickEvent(self.SceneBtnBack, function()
-        self:PlayExitThenClose()
-    end)
+    self:RegisterClickEvent(self.SceneBtnBack, self.OnGotoGacha)
     self:RegisterClickEvent(self.SceneBtnMainUi, function() XLuaUiManager.RunMain() end)
     self:RegisterClickEvent(self.BtnGacha, self.OnGotoGacha)
 end
 
--- 手动退出等退场演出播完再关闭。
-function XUiGachaAlpha700StageLine:PlayExitThenClose()
+function XUiGachaAlpha700StageLine:OnGotoGacha()
     if self._Closing then
         return
     end
     self._Closing = true
-    if self._EnteringStory then
-        return
-    end
-    if not self._Scene:PlayStoryExit(function()
-        -- 演出中断但页面仍在时，也要完成玩家已经请求的退出。
-        if self._Closing and self.Ui.IsEnable then
-            self._Closing = false
-            self:Close()
-        end
-    end) then
+    local function FinishExit(isFinished)
         self._Closing = false
-        self:Close()
+        if not isFinished or not self.Ui.IsEnable then
+            return
+        end
+        if XLuaUiManager.IsStackUiOpen("UiGachaAlpha700Main") then
+            self:Close()
+        else
+            XLuaUiManager.PopThenOpen("UiGachaAlpha700Main", self._GachaId, self._SceneOptions)
+        end
     end
-end
-
-function XUiGachaAlpha700StageLine:OnGotoGacha()
-    if XLuaUiManager.IsStackUiOpen("UiGachaAlpha700Main") then
-        self:PlayExitThenClose()
-    else
-        XLuaUiManager.Open("UiGachaAlpha700Main", self._GachaId, self._SceneOptions)
-    end
+    local isStoryExitPlaying = self._Scene:PlayStoryExit(FinishExit)
+    self:PlayAnimation("Disable", not isStoryExitPlaying and FinishExit or nil)
 end
 
 function XUiGachaAlpha700StageLine:OnStageClick(stageId)
-    if self._Closing then
-        return
-    end
     local stage = XDataCenter.FubenFestivalActivityManager.GetFestivalStageByFestivalIdAndStageId(self._ChapterConfig.Id, stageId)
     local canOpen, description = stage:GetCanOpen()
     if not canOpen then
         XUiManager.TipMsg(description)
         return
     end
+    for id, grid in pairs(self._Stages) do
+        grid.ImageSelected.gameObject:SetActiveEx(id == stageId)
+    end
     local config = XDataCenter.FubenManager.GetStageCfg(stageId)
     XLuaUiManager.Open("UiGachaAlpha700StageDetail", stageId, function()
-        if not self.Ui or not self.Ui.IsEnable or self._Closing then
+        if not self.Ui or not self.Ui.IsEnable then
             return
         end
         local stillOpen, blockedDescription = stage:GetCanOpen()
@@ -202,12 +186,14 @@ end
 function XUiGachaAlpha700StageLine:PlayStory(stageId)
     local movieId = XMVCA.XFuben:GetBeginStoryId(stageId)
     local play = function()
-        if not self.Ui or not self.Ui.IsEnable or self._Closing then
+        if not self.Ui or not self.Ui.IsEnable then
             return
         end
+        local chapterId = self._ChapterConfig.Id
         XDataCenter.MovieManager.PlayMovie(movieId, function()
-            if self.Ui and self.Ui.IsEnable and not self._Closing then
-                self:RefreshChapter()
+            local ui = XLuaUiManager.GetTopLuaUi("UiGachaAlpha700StageLine")
+            if ui and ui.Ui and ui.Ui.IsEnable and ui._ChapterConfig.Id == chapterId then
+                ui:RefreshChapter(true)
             end
         end, nil, nil, nil, nil, nil, stageId)
     end

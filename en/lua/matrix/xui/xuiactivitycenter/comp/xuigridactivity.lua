@@ -24,6 +24,9 @@ end
 ---@param isCompleted boolean
 ---@param isSelected boolean
 function XUiGridActivity:SetActivityButtonState(isCompleted, isSelected)
+    -- 选中框独立于按钮态：已完成活动按钮是 Disable，没有 Select 态，靠按钮态画不出选中框
+    self.PanelSelectLine.gameObject:SetActiveEx(isSelected)
+
     local state = CS.UiButtonState.Normal
     if isCompleted then
         state = CS.UiButtonState.Disable

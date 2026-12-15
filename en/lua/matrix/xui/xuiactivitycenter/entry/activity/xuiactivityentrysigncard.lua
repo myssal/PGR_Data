@@ -5,8 +5,9 @@ local XUiSignCard = require("XUi/XUiSignIn/XUiSignCard")
 ---卡片内容由 XUiSignCard（普通 XClass 小面板，非 XUiNode）驱动；主表 SubTableKey 为 SignCard.tab 主键
 local XUiActivityEntrySignCard = XClass(XUiActivityEntryBase, "XUiActivityEntrySignCard")
 
-function XUiActivityEntrySignCard:OnInitExtra()
+function XUiActivityEntrySignCard:OnInitExtra(entryParams)
     self._SignCard = XUiSignCard.New(self.SubPrefabGo, self.RootUi)
+    self._PlayRetroactiveGuide = entryParams and entryParams.PlayRetroactiveGuide
 end
 
 ---月卡数据要发请求，不能进 Center 的 Refresh 链（模块约定 Refresh 纯刷界面），
@@ -24,12 +25,18 @@ end
 
 function XUiActivityEntrySignCard:OnShowContent()
     self._SignCard:OnShow()
-    self:RefreshSignCard()
+    self:RefreshSignCard(self._PlayRetroactiveGuide)
+    self._PlayRetroactiveGuide = nil
 end
 
-function XUiActivityEntrySignCard:RefreshSignCard()
+function XUiActivityEntrySignCard:RefreshSignCard(playGuide)
     local signCardId = tonumber(self.Config.SubTableKey)
-    self._SignCard:Refresh(signCardId, false, false)
+    -- 补签按钮要领完当天月卡奖励才显示，引导从领奖弹窗关闭后接续。
+    self._SignCard:Refresh(signCardId, false, playGuide ~= nil, playGuide and function()
+        if self:IsValid() and self.RootUi:GetCurSelectActivityId() == self.Config.Id then
+            playGuide()
+        end
+    end)
 
     -- 底图走 SignCard.tab 配置（与福利面板同源），否则共享 Bg 无贴图会显示白块
     local signCardCfg = XSignInConfigs.GetSignCardConfig(signCardId)

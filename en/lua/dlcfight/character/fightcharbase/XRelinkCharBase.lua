@@ -1,8 +1,10 @@
+--v2
 local base = require("Common/XFightBase")
 ---Relink角色底层
 ---@class XRelinkCharBase : XFightBase
 ---@field _followController XNpcFollowController 跟随组件
 ---@field _localNpc number 当前本地操控角色UUID，在初始化和换人完成时刷新。
+---@field _isMiddleMouseCursorShown boolean 是否由本角色中键临时显示鼠标；松手、换人和脚本结束时成对释放。
 ---@field _isFullChainUiHidden boolean 是否由连携特写隐藏 UI；仅释放本次特写设置的隐藏。
 ---@field _Wrestle2QteTime number 角力奖励QTE延迟时间，允许子类覆盖。
 ---@field _wrestle2UiRestored boolean 本次角力是否已恢复普通操作UI。
@@ -15,6 +17,13 @@ local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 local EFightCVAction = require("Enum/XFightCVAction")
 
+--------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
+local IsClient = XMain.IsClient
+local Focus = ENpcOperationKey.Focus
+local GetMouseButton = IsClient and CS.UnityEngine.Input.GetMouseButton
+
+--------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local MIDDLE_MOUSE_BUTTON = 2 -- Unity 鼠标中键编号。
 local FullChainSceneRenderCloseMagic = 1200018
 local FullChainSceneRenderHideBuffKind = 1200018
 local FullChainFinalSkillActionId = 1200001
@@ -33,13 +42,19 @@ local RelinkReviveWaitingMagic = 1000537
 local RelinkReviveCompleteMagic = 1000538
 local RelinkReviveMultiShaderMagic = 1000539
 local RelinkReviveSingleSpeedUpMagic = 1000540
-local GenericQTEEffectEventName = "genericQTEEffect"
+local PoiseBreakActionType = 9
 local GenericQTEEffectMagic = 1200010
 local LocalCounterProtectionMagic = { Light = 1000547, Heavy = 1000548, DamageReduction = 1000530 }
+local LimitSkillActionType = 60 --[极限技消耗下沉] Action表SkillType自定义值：极限技
 local WRESTLE2_UI_SYNC_KEY = 1000550
+local TankRoleBuffKind = 1000487 -- T位职能标记buff
+local TankCounterInvincibleBuffId = 1000550 -- T位重弹刀/精准格挡确认成功奖励：5s无敌buff（时长表侧控制；与上行WRESTLE2_UI_SYNC_KEY同号不同空间：那是NPC黑板key，这是buff ID）
+local TankCounterInvincibleEffectMagic = 1000551 -- T位弹刀无敌特效表现magic
+local RelinkPerfectDodgeEnergyMagic = 1000549 -- 完美闪避返还50点闪避能量
 
 ---@param isGainControl boolean
 function XRelinkCharBase:ScriptInit(isGainControl)
+    self._isMiddleMouseCursorShown = false
     self:RegisterKeyboard()   --注册按键映射
     self:InitHandleJumpTurnSpeedParams()  --初始化跳跃相关逻辑
     ---- 这其实是每个Npc都在调用Camera的全局开关, 行为树版本也一样，待v0.3或v0.4版本优化
@@ -111,6 +126,9 @@ local UIControl = {
 function XRelinkCharBase:RefreshLocalPlayerNpc()
     -- 换人事件也会通知其他角色脚本，始终查询本端当前角色，不直接使用事件里的登场UUID。
     self._localNpc = self._proxy:GetLocalPlayerNpcId()
+    if self._uuid ~= self._localNpc then
+        self:ReleaseMiddleMouseCursor()
+    end
 
     if self._uuid == self._localNpc then
         if self._fullChainRegisteredKeyframeEventByBase == nil then
@@ -137,6 +155,10 @@ function XRelinkCharBase:Update(dt)
     end
     if self._proxy:IsNpcBackState(self._uuid) then -- 在后台不触发逻辑
         return
+    end
+    -- 鼠标检测只由本机当前主控角色执行。
+    if IsClient and self._uuid == self._localNpc then
+        self:UpdateMiddleMouseCursor()
     end
     self:JumpWeaponHidShowCheck()
     self:CheckDodgeEnergyAddBanRecover() --检测闪避为0
@@ -175,13 +197,6 @@ function XRelinkCharBase:HandleEvent(eventType, eventArgs) --事件中转站
         if self._fullChainRegisteredExitActionEventByBase then
             return
         end
-    end
-
-    -- genericQTEEffect：由各角色动作帧事件决定破韧启动特效的播放时机。
-    if eventType == EWorldEvent.NpcSkillActionKeyframeSendEvent
-        and eventArgs.LauncherUUID == self._uuid
-        and eventArgs.EventName == GenericQTEEffectEventName then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, GenericQTEEffectMagic, 1)
     end
 
     base.HandleEvent(self, eventType, eventArgs)
@@ -271,6 +286,7 @@ end
 
 ---@return nil
 function XRelinkCharBase:Terminate()
+    self:ReleaseMiddleMouseCursor()
     -- 代理进入Terminate前已清理全部定时器，此处只释放本脚本持有的状态。
     self._wrestle2QteTimerId = false
     self._wrestle2UiRestored = false
@@ -286,6 +302,7 @@ end
 
 ---@return nil
 function XRelinkCharBase:CancelControl()
+    self:ReleaseMiddleMouseCursor()
     -- 代理在CancelControl返回后统一清理定时器，先让旧回调失效。
     self._wrestle2QteTimerId = false
     self._wrestle2UiRestored = false
@@ -578,7 +595,6 @@ function XRelinkCharBase:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.OnNpcBeHitBegin)      -- OnNpcBeHitBegin
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionBefore)         -- OnNpcCastActionBeforeEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)         -- OnNpcCastActionAfterEvent
-    self._proxy:RegisterEventByTarget(EWorldEvent.NpcSkillActionKeyframeSendEvent, self._uuid) -- 破韧启动特效帧事件
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionByInputActionBefore)         -- OnNpcCastActionByInputActionBeforeEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)               -- OnNpcDieEvent
     self._proxy:RegisterEvent(EWorldEvent.NpcRevive)            -- OnNpcReviveEvent
@@ -671,6 +687,21 @@ end
 
 function XRelinkCharBase:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
     self:CheckDodgeEnergyAddBanRecover();
+    if launcherId ~= self._uuid then
+        return
+    end
+
+    local actionType = self._proxy:GetActionType(skillId)
+    if actionType == PoiseBreakActionType then
+        -- 破韧动作起手时由释放者统一播放特效，不依赖角色帧事件。
+        self._proxy:ApplyMagic(self._uuid, self._uuid, GenericQTEEffectMagic, 1)
+    elseif actionType == LimitSkillActionType then
+        -- 极限技起手消耗1次团队使用次数。
+        local remainCount = self._proxy:GetTeamWorkSkillNpcRemainUseCount(self._uuid)
+        if remainCount > 0 then
+            self._proxy:SetTeamWorkSkillNpcRemainUseCount(self._uuid, remainCount - 1)
+        end
+    end
 end
 
 function XRelinkCharBase:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId, TargetSceneObjId, IsAbort)
@@ -755,7 +786,8 @@ function XRelinkCharBase:OnNpcDodge(SourceUUID, AttackerUUID, Type, MissileTempl
         self._proxy:ApplyMagic(self._uuid, self._uuid, 10510703, 1)
         self._proxy:ApplyMagic(self._uuid, self._uuid, 10510705, 1)
         self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkDodgeEffect2Magic, 1) -- 极限闪避通用特效2。
-        
+        self._proxy:ApplyMagic(self._uuid, self._uuid, RelinkPerfectDodgeEnergyMagic, 1) -- 完美闪避返还50点闪避能量。
+
         self._DodgeIsNotCd = false
 
         self._proxy:AddTimerTask(  1,  function()
@@ -800,6 +832,16 @@ function XRelinkCharBase:OnNpcAfterSyncCounterSuccess(triggerNpcUUID, counterNpc
     if self._uuid ~= counterNpcUUID then
         return
     end
+
+    -- T位重弹刀/精准格挡确认成功：额外发5s无敌，与下方普通弹刀收益叠加。
+    -- 双校验：角色侧反制弹 = Heavy/Block_Precise，怪物侧触发弹 = Sustain/Interrupt（白名单天然排除多人弹刀 MultiInteract）。
+    if GameplayTag.CSMatchAnyTag(counterTag, { EGameplayTag.Missile_Parry_Counter_Heavy, EGameplayTag.Missile_Parry_Counter_Block_Precise })
+            and GameplayTag.CSMatchAnyTag(triggerTag, { EGameplayTag.Missile_Parry_Trigger_Sustain, EGameplayTag.Missile_Parry_Trigger_Interrupt })
+            and self._proxy:CheckBuffByKind(self._uuid, TankRoleBuffKind) then
+        self._proxy:AddBuff(self._uuid, TankCounterInvincibleBuffId)
+        self._proxy:ApplyMagic(self._uuid, self._uuid, TankCounterInvincibleEffectMagic, 1) -- 无敌特效表现
+    end
+
     XLog.Warning(string.format("[RelinkCounter] success uuid=%s trigger=%s counter=%s", tostring(self._uuid), tostring(triggerTag), tostring(counterTag)))
     local isHeavyCounter = GameplayTag.CSMatchAnyTag(counterTag, {
         EGameplayTag.Missile_Parry_Counter_Heavy,
@@ -974,7 +1016,8 @@ function XRelinkCharBase:OnNpcWrestleStart(launcherNpcUUID, targetNpcUUID, succe
     if targetNpcUUID ~= self._uuid then
         return
     end
-    self._proxy:PlayNpcCV(self._uuid, 0, EFightCVAction.EnterMultiQTE, EAudioLuaFuncSyncType.All)
+    --[已废弃-待review] 角力1.0入场语音：仅旧角力(XGameplayWrestle)发此事件，角力2.0不触发
+    --self._proxy:PlayNpcCV(self._uuid, 0, EFightCVAction.EnterMultiQTE, EAudioLuaFuncSyncType.All)
 end
 
 ---@param bossUUID number
@@ -1070,7 +1113,8 @@ function XRelinkCharBase:OnNpcMultiParryStart(launcherNpcUUID, targetNpcUUID, su
         self._proxy:ApplyMagic(self._uuid,self._uuid,1000517,1) --buff标记持续3s，且仅处理支援qte
         return
     end
-    self._proxy:PlayNpcCV(self._uuid, 0, EFightCVAction.EnterMultiQTE, EAudioLuaFuncSyncType.All)
+    --[已废弃-待review] 联弹入场语音：联弹玩法不再投放（1000517支援qte标记为战斗逻辑，保留）
+    --self._proxy:PlayNpcCV(self._uuid, 0, EFightCVAction.EnterMultiQTE, EAudioLuaFuncSyncType.All)
 
 end
 
@@ -1467,6 +1511,33 @@ end
 
 --region 工具封装
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+
+--- 本地角色在自由视角下按住中键时临时显示鼠标，沿用部位轮盘的滑动与松手判定。
+---@return nil
+function XRelinkCharBase:UpdateMiddleMouseCursor()
+    local proxy = self._proxy
+    if self._isMiddleMouseCursorShown then
+        -- 松手当帧保留最终鼠标坐标供轮盘提交，下一逻辑帧再恢复光标锁定。
+        if not GetMouseButton(MIDDLE_MOUSE_BUTTON) and not proxy:IsKeyUp(Focus) then
+            self:ReleaseMiddleMouseCursor()
+        end
+    elseif proxy:IsKeyDown(Focus) and GetMouseButton(MIDDLE_MOUSE_BUTTON) and proxy:IsCameraControlInFreeDragMode() then
+        -- 仅中键实际按住且当前为自由视角时申请一次，普通光标模式及键盘锁定键不切换。
+        CS.StatusSyncFight.XFightClient.SetControlCameraByDrag(true)
+        self._isMiddleMouseCursorShown = true
+    end
+end
+
+--- 只释放本角色通过中键申请的鼠标显示计数，不覆盖其他界面的鼠标状态。
+---@return nil
+function XRelinkCharBase:ReleaseMiddleMouseCursor()
+    if not self._isMiddleMouseCursorShown then
+        return
+    end
+
+    self._isMiddleMouseCursorShown = false
+    CS.StatusSyncFight.XFightClient.SetControlCameraByDrag(false)
+end
 
 --- 通用角力恢复只负责UI和旧奖励，不访问怪物脚本或怪物效果。
 ---@param isControllerChanged boolean 是否为已确认的换主控事件。

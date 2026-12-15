@@ -208,7 +208,8 @@ function XShopAgency:RunChain(steps, finalCb)
 end
 
 function XShopAgency:OpenFashionDetailShowUi(fashionid,IsWeaponFashion)
-    XLuaUiManager.Open("UiFashionDetail", fashionid, IsWeaponFashion)
+    XLuaUiManager.Open("UiFashionDetail", fashionid, IsWeaponFashion,
+            nil, nil, nil, nil, nil, nil, nil, nil, true)
 end
 
 return XShopAgency

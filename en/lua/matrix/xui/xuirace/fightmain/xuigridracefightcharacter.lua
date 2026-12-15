@@ -10,6 +10,7 @@
 ---@field TxtTalk UnityEngine.UI.Text 技能名（气泡）
 ---@field GridSkillBall UnityEngine.RectTransform 信号球模板
 ---@field PanelSkillTalkSmall UnityEngine.RectTransform 技能气泡
+---@field ImgBgRainbow UnityEngine.RectTransform|nil 头像炫彩动效容器
 ---@field PanelBallShow UnityEngine.RectTransform 获球动效容器
 ---@field PanelBall UnityEngine.RectTransform 获球信息
 ---@field RImgBall UnityEngine.UI.RawImage 获球图标
@@ -56,6 +57,7 @@ function XUiGridRaceFightCharacter:OnDisable()
     self._IsSignalBallRolling = false
     self._SignalBallResultPending = false
     self:HideGetSignalBall()
+    self:_HideAvatarColorful()
 end
 
 ---region event
@@ -111,6 +113,20 @@ end
 
 function XUiGridRaceFightCharacter:ShowTagPredict(isShow)
     self.TagPredict.gameObject:SetActive(isShow)
+end
+
+function XUiGridRaceFightCharacter:_ShowAvatarColorful()
+    self:_HideAvatarColorful()
+    self.ImgBgRainbow.gameObject:SetActive(true)
+    local duration = self._Control:GetConfigControl():GetFightAvatarColorfulDuration()
+    XScheduleManagerPro.ScheduleOnce(XUiGridRaceFightCharacter._HideAvatarColorful, self, duration)
+end
+
+function XUiGridRaceFightCharacter:_HideAvatarColorful()
+    XScheduleManagerPro.UnSchedule(XUiGridRaceFightCharacter._HideAvatarColorful, self)
+    if not XTool.UObjIsNil(self.ImgBgRainbow) then
+        self.ImgBgRainbow.gameObject:SetActive(false)
+    end
 end
 
 -- 显示表情
@@ -195,6 +211,7 @@ function XUiGridRaceFightCharacter:ShowGetSignalBallInfo(powerIndex)
     local ballConfig = self._Control:GetRaceSignalBallById(powerIndex)
     self.RImgBall:SetRawImage(ballConfig.RollIcon)
     self:ShowEmoji(ballConfig.Emoji, ballConfig.EmojiTime)
+    self:_ShowAvatarColorful()
     
     self._SignalId = false
     self:RemoveTimer()
@@ -271,6 +288,7 @@ function XUiGridRaceFightCharacter:OnDestroy()
     self:_SetEvent(false)
     self:RemoveTimer()
     self:RemoveEmojiTimer()
+    self:_HideAvatarColorful()
 end
 
 function XUiGridRaceFightCharacter:RemoveTimer()

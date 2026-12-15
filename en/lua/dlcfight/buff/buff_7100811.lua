@@ -1,4 +1,4 @@
---v2
+--v3
 -- @resource-collect magic 7100892 1
 -- @resource-collect magic 7100893 1
 -- @resource-collect reviewed e15ac2a2e6a08f40a254e77bdea21d991a71b78c0bfe9cffbdee1e2b2b61cbea
@@ -90,8 +90,8 @@ function XBuffScript7100811:Ctor()
         [7100142] = true, -- 信标强化冲击子弹普通部位。
         [7100143] = true, -- 信标强化冲击子弹弱点部位。
         [7100144] = true, -- 信标强化冲击爆炸。
-        [7100146] = true, -- 蓝球打断蓝色闪避的原生伤害反馈。
-        [7100147] = true, -- 强化蓝球打断蓝色闪避的原生伤害反馈。
+      --  [7100146] = true, -- 蓝球打断蓝色闪避的原生伤害反馈。
+     --   [7100147] = true, -- 强化蓝球打断蓝色闪避的原生伤害反馈。
         [7100581] = true, -- 枪一闪快速射击直击伤害。
         [7100593] = true, -- 枪一闪爆点伤害。
     }
@@ -164,7 +164,7 @@ function XBuffScript7100811:ScriptInit(isGainControl)
         self._pendingReason = "重新接管控制，等待安全更新复核已有辅助"
     end
     if self._enableDebug then
-        XLog.Debug("[指挥官枪装备] " .. self._pendingReason .. "，角色=" .. self._uuid .. "，目标=" .. self._uuid .. "，入口=" .. self._buffId .. "，实例=" .. self._buffUUID)
+        XLog.Debug("[指挥官枪装备] " .. self._pendingReason .. "，角色=" .. tostring(self._uuid) .. "，目标=" .. tostring(self._uuid) .. "，入口=" .. tostring(self._buffId) .. "，实例=" .. tostring(self._buffUUID))
     end
 end
 
@@ -334,7 +334,7 @@ function XBuffScript7100811:CancelControl()
     self._removingAuxId = 0
     self._isDirty = true
     if self._enableDebug then
-        XLog.Debug("[指挥官枪装备] 失去控制，保留正式同步辅助供新主控复核，角色=" .. self._uuid .. "，目标=" .. self._uuid .. "，入口=" .. self._buffId .. "，装填Buff=" .. self._reloadMode)
+        XLog.Debug("[指挥官枪装备] 失去控制，保留正式同步辅助供新主控复核，角色=" .. tostring(self._uuid) .. "，目标=" .. tostring(self._uuid) .. "，入口=" .. tostring(self._buffId) .. "，装填Buff=" .. self._reloadMode)
     end
     BuffBase.CancelControl(self)
 end

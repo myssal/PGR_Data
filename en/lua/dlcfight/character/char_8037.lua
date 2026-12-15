@@ -1,22 +1,56 @@
---v2
+--v19
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XChar8037 : XHaru20MonsterBase
+---@field _topHpUiInitialized boolean 是否已在UI就绪后禁用本单位顶部血条
 ---@field _parryMissileBlockUntil number
 ---@field _parryRemovalUUIDs number[]
+---@field _twinFrameHitchImmune boolean
+---@field _twinFrameHitchRestoreOnInit boolean
+---@field _summonAppearanceInitialized boolean
+---@field _summonNativeParts boolean
+---@field _summonAppearanceLogged boolean
+---@field _summonFacePartId string
+---@field _summonHairPartId string
+---@field _summonFaceResource StatusSyncFight.IDynamicResource|false
+---@field _summonHairResource StatusSyncFight.IDynamicResource|false
+---@field _summonPartLoadCallback (fun(loadException: boolean))|false
+---@field _summonModelInstanceId number
+---@field _summonPartLoadCount number
+---@field _summonPartLoadFailed boolean
+---@field _summonPartsApplied boolean
 local XChar8037 = XDlcScriptManager.RegCharScript(8037, "XChar8037", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local Debug = XLog.Debug
 local max = math.max
 local IsDebug = XMain.IsDebug
+local IsClient = XMain.IsClient
 local Npc = CS.StatusSyncFight.EActorType.Npc
 local Missile = CS.StatusSyncFight.EActorType.Missile
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local FIRST_SKILL_ACTION_ID = 8037001
+local LAST_SKILL_ACTION_ID = 8037008
+local SUMMON_BLADE_EQUIP_ID = 700001
+local SUMMON_GUN_EQUIP_ID = 700002
+local SUMMON_BLADE_EQUIP_IDS = { SUMMON_BLADE_EQUIP_ID }
+local SUMMON_GUN_EQUIP_IDS = { SUMMON_GUN_EQUIP_ID }
+local FEMALE_01_MODEL_ID = "Com1ChieffMd01001SG"
+local MALE_02_MODEL_ID = "Com1ChiefmMd02001SG"
+local FEMALE_02_MODEL_ID = "Com1ChieffMd02001SG"
+local MALE_01_FACE_PART_ID = "Com1ChiefmMd01001Face"
+local MALE_01_HAIR_PART_ID = "Com1ChiefmMd01001Hair"
+local FEMALE_01_FACE_PART_ID = "Com1ChieffMd01001Face"
+local FEMALE_01_HAIR_PART_ID = "Com1ChieffMd01001Hair"
+local MALE_02_FACE_PART_ID = "Com1ChiefmMd02001Face"
+local MALE_02_HAIR_PART_ID = "Com1ChiefmMd02001Hair"
+local FEMALE_02_FACE_PART_ID = "Com1ChieffMd02001Face"
+local FEMALE_02_HAIR_PART_ID = "Com1ChieffMd02001Hair"
+local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
 local PARRY_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_Sustain }
 local PARRY_COUNTER_TAGS = {
     EGameplayTag.Missile_Parry_Counter_Heavy,
@@ -33,17 +67,24 @@ local PARRY_MISSILE_IDS = {
 local PARRY_MARK_MAGIC_ID = 8020095
 ---存在此 Buff 时保留当前技能动画，不进入拼刀受击。
 local PARRY_KEEP_ACTION_BUFF_ID = 8031025
----通用拼刀效果
-local PARRY_FEEDBACK_MISSILE_ID = 8021118
+---普通拼刀成功表现，两角色共用。
+local PARRY_FEEDBACK_MISSILE_ID = 8036011
+---二人合击拼刀成功表现，与普通拼刀独立配置。
+local TWIN_PARRY_FEEDBACK_MISSILE_ID = 8036012
 local PARRY_HIT_STOP_MAGIC_ID = 8020096
 local PARRY_PARTNER_TEMPLATE_ID = 8036
 local PARRY_SYNC_OWNER_NPC_ID = 8031
+local TWIN_FRAME_HITCH_BB_DOMAIN = 1 -- XVarDomain.Npc。
+local TWIN_FRAME_HITCH_BB_KEY = 803700901 -- 本脚本普通顿帧免疫的同步归属，不是Buff ID。
 local PARRY_SHAKE_MAGIC_ID = 8020031
 local PARRY_FOV_MAGIC_ID = 8020034
 local PARRY_FEEDBACK_DELAY = 0.2
 local PARRY_MISSILE_BLOCK_DURATION = 0.5
 ---成功拼刀后沿世界 -Z 推开玩家，不使用角色朝向。
 local PARRY_PLAYER_PUSH_OFFSET_Z = -5
+---指定技能命中或拼刀成功时，按世界 Y 轴旋转 180 度的前方移动 7 米。
+local PLAYER_PUSH_SKILL_ACTION_ID = 8037002
+local PLAYER_PUSH_OFFSET_Z = -7
 ---拼刀特效最低高度
 local PARRY_MIN_FEEDBACK_HEIGHT = 1.5
 
@@ -57,22 +98,92 @@ function XChar8037:OnConfig()
     self.moduleConfigs.NormalBreakModule.Enabled = false
 end
 
+---@return nil
 function XChar8037:OnInit()
+    self._topHpUiInitialized = false
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    -- 在出生状态树启动前补齐动作技能，覆盖共用本脚本但未配置完整技能列表的模板。
+    local npc = proxy.Level:GetActor(npcUUID)
+    local skillActionComponent = npc.SkillActionComponent
+    for skillActionId = FIRST_SKILL_ACTION_ID, LAST_SKILL_ACTION_ID do
+        -- 已注册的技能由原生接口直接跳过，不重复添加。
+        skillActionComponent:AddSkill(skillActionId)
+    end
+    -- 同步保存本脚本申请的一层免疫；接管或重进时读取原归属，不重置原生Flag计数。
+    proxy:RegisterBBSync(TWIN_FRAME_HITCH_BB_DOMAIN, npcUUID, TWIN_FRAME_HITCH_BB_KEY)
+    local _, frameHitchImmune = proxy:TryGetBBBoolean(TWIN_FRAME_HITCH_BB_DOMAIN, npcUUID, TWIN_FRAME_HITCH_BB_KEY)
+    if not self._twinFrameHitchRestoreOnInit then
+        -- 新实体读档只恢复黑板，不恢复本脚本直接申请的Flag层；重新申请，不能认领其他Buff的层。
+        frameHitchImmune = false
+        proxy:SetBBBoolean(TWIN_FRAME_HITCH_BB_DOMAIN, npcUUID, TWIN_FRAME_HITCH_BB_KEY, false)
+    end
+    self._twinFrameHitchImmune = frameHitchImmune
+    self:SetTwinFrameHitchImmunity(self:HasParrySyncOwner())
     self._parryMissileBlockUntil = 0
     if not self._parryRemovalUUIDs then
         self._parryRemovalUUIDs = {}
     end
-    self._proxy:RegisterEvent(EWorldEvent.MissileCreate)
-    self._proxy:SetNpcBreakGaugeActive(self._uuid, false)
+    proxy:RegisterEvent(EWorldEvent.MissileCreate)
+    proxy:SetNpcBreakGaugeActive(npcUUID, false)
+    if IsClient then
+        self:InitSummonAppearance(npc)
+    end
 end
 
----脚本初始化入口：启动 Base 的 Awake → Config → Init 流程。
-function XChar8037:ScriptInit()
+---脚本初始化入口：区分新实体与带原生Flag快照的控制权接管。
+---@param isGainControl boolean
+function XChar8037:ScriptInit(isGainControl)
+    self._twinFrameHitchRestoreOnInit = isGainControl == true
     Base.ScriptInit(self)
     --添加霸体
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000418, 0, 0, 0)
     --添加免疫牵引
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000423, 0, 0, 0)
+end
+
+---等待UI与表现层就绪后，仅关闭本单位的顶部血条，成功后不重复提交。
+---@param dt number
+---@return nil
+function XChar8037:OnUpdate(dt)
+    Base.OnUpdate(self, dt)
+    self:SetTwinFrameHitchImmunity(self:HasParrySyncOwner())
+    if not IsClient then
+        return
+    end
+
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    if not self._topHpUiInitialized then
+        local uiManager = proxy.Level.Fight.UiManager
+        if uiManager ~= nil and uiManager.UiFightDLC ~= nil then
+            local controlUi = uiManager.UiFightControlDLC
+            -- 控制面板已创建但内部血条尚未创建时，避免原生禁用接口访问空节点。
+            if controlUi == nil or controlUi.TopHpPanel ~= nil then
+                local found, npc = proxy.Level:TryGetActor(npcUUID)
+                if found and npc.RLNpc ~= nil then
+                    -- 原生标记只禁止本单位绑定顶部血条，不隐藏公共面板或其他Boss。
+                    proxy:SetNpcTopHpEnable(npcUUID, false)
+                    -- Haru2面板不在原生禁用链中；仅清除已绑定本单位的节点。
+                    local haru2TargetUi = uiManager:GetUiByTypeID(HARU2_TARGET_UI_TYPE)
+                    if haru2TargetUi ~= nil then
+                        haru2TargetUi:DisableForNpc(npc)
+                    end
+                    self._topHpUiInitialized = true
+                end
+            end
+        end
+    end
+    self:UpdateSummonAppearance()
+end
+
+---归还本脚本普通顿帧免疫并释放头部资源，保留基类结束流程。
+---@return nil
+function XChar8037:OnTerminate()
+    self:SetTwinFrameHitchImmunity(false)
+    Base.OnTerminate(self)
+    self:ReleaseSummonPartResources()
+    self._summonAppearanceInitialized = false
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
@@ -98,14 +209,50 @@ function XChar8037:OnNormalBrokenRecoverAfter(targetUUID)
     end
 end
 
+---伤害结算保留基类受伤流程；只处理自身指定技能子弹对玩家造成的实际伤害。
+---@param launcherId number
+---@param targetId number
+---@param magicId number
+---@param kind number
+---@param physicalDamage number
+---@param elementDamage number
+---@param elementType number
+---@param realDamage number
+---@param isCritical boolean
+---@param skillActionId number
+---@param magicTags userdata|nil
+---@param customValue number
+---@param partId number
+function XChar8037:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical, skillActionId, magicTags, customValue, partId)
+    Base.OnNpcDamageEvent(self, launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical, skillActionId, magicTags, customValue, partId)
+    if launcherId ~= self._uuid or skillActionId ~= PLAYER_PUSH_SKILL_ACTION_ID or physicalDamage + elementDamage + realDamage <= 0 then
+        return
+    end
+    self:MovePlayerAlongWorldZ(targetId, PLAYER_PUSH_OFFSET_Z)
+end
+
 ---碰撞入口先检查拼刀子弹白名单；Buff 命中入口沿用基类条件。
 ---@param context XHaru20ParryContext
 ---@return boolean
 function XChar8037:OnBeforeParry(context)
     if context.SourceType == "MissileCollision" then
-        return PARRY_MISSILE_IDS[context.TriggerMissileTemplateId] == true
+        if PARRY_MISSILE_IDS[context.TriggerMissileTemplateId] ~= true then
+            return false
+        end
+        -- 在原生拼刀消费销毁子弹前保存来源技能，不依赖 After 时的当前动作。
+        local found, missile = self._proxy.Level:TryGetActor(context.TriggerMissileUUID)
+        if found then
+            context.CustomData.SkillActionId = missile.SkillActionId
+        end
+        return true
     end
-    return Base.OnBeforeParry(self, context)
+    local accepted = Base.OnBeforeParry(self, context)
+    if accepted ~= false then
+        -- Buff 窗口拼刀也在消费/打断前记录动作，保持两种成功入口一致。
+        local _, skillActionId = self._proxy:TryGetCurrentAction(self._uuid)
+        context.CustomData.SkillActionId = skillActionId
+    end
+    return accepted
 end
 
 ---基类拼刀条件通过后执行原有反馈。
@@ -133,6 +280,17 @@ function XChar8037:OnBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, trigge
     if not self._proxy:CheckBuffByKind(self._uuid, PARRY_KEEP_ACTION_BUFF_ID) then
         self._proxy:AbortAction(self._uuid, true)
     end
+
+    -- 指挥官合击子弹被拼刀时，与8036侧一致地同步搭档标记和保护检查。
+    if triggerMissileTemplateId == 8037000 then
+        local partnerUUID = self:GetParryPartnerUUID()
+        if partnerUUID ~= 0 then
+            self._proxy:ApplyMagic(self._uuid, partnerUUID, PARRY_MARK_MAGIC_ID, 1, 0, 0)
+            if not self._proxy:CheckBuffByKind(partnerUUID, PARRY_KEEP_ACTION_BUFF_ID) then
+                self._proxy:AbortAction(partnerUUID, true)
+            end
+        end
+    end
 end
 
 ---确认玩家拼刀成功后清弹、开启禁发窗口并沿世界 -Z 推开玩家。
@@ -150,22 +308,12 @@ function XChar8037:OnAfterParry(context)
         end
     end
 
-    -- Base 已确认玩家成功拼刀；只位移实际反击者，不给同步搭档再结算一次。
-    local proxy = self._proxy
-    local npc = proxy.Level:GetActor(context.CounterNpcUUID)
-    local action = npc.SkillActionComponent.CurrentSkillAction
-    local savedStopType = 0
-    if action then
-        savedStopType = action.SkillXZStopType
-        if savedStopType ~= 0 then
-            -- 本次外部击退不受玩家技能的贴近目标停距裁剪，不修改共享动作配置。
-            action:SetSkillXZStopType(0)
-        end
+    -- 只位移实际反击者；同步搭档只清弹，不额外位移玩家。
+    local offsetZ = PARRY_PLAYER_PUSH_OFFSET_Z
+    if context.CustomData.SkillActionId == PLAYER_PUSH_SKILL_ACTION_ID then
+        offsetZ = PLAYER_PUSH_OFFSET_Z
     end
-    proxy:MoveNpcOptimise(context.CounterNpcUUID, 0, 0, PARRY_PLAYER_PUSH_OFFSET_Z)
-    if savedStopType ~= 0 and npc.SkillActionComponent.CurrentSkillAction == action and action.SkillXZStopType == 0 then
-        action:SetSkillXZStopType(savedStopType)
-    end
+    self:MovePlayerAlongWorldZ(context.CounterNpcUUID, offsetZ)
 end
 
 ---原生无创建前否决接口；在出生通知中立即销毁本单位新弹，只放行纯拼刀反馈。
@@ -181,7 +329,8 @@ function XChar8037:OnMissileCreateEvent(missileUUID)
         return
     end
     local found, missile = proxy.Level:TryGetActor(missileUUID)
-    if found and missile.ActorType == Missile and missile.Launcher ~= nil and missile.Launcher.UUID == self._uuid and missile.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID then
+    if found and missile.ActorType == Missile and missile.Launcher ~= nil and missile.Launcher.UUID == self._uuid
+        and missile.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID and missile.Template.Id ~= TWIN_PARRY_FEEDBACK_MISSILE_ID then
         proxy:DestroyMissileByUUID(missileUUID)
     end
 end
@@ -194,6 +343,199 @@ function XChar8037:Update(dt)
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---只屏蔽8031召唤期间的普通受击FrameHitch；统一拼刀ChangeNpcTimeScaleMagic仍然生效。
+---原生Flag按层计数，本脚本只增减自己申请的一层，并同步记录归属。
+---@param enabled boolean
+---@return nil
+function XChar8037:SetTwinFrameHitchImmunity(enabled)
+    if self._twinFrameHitchImmune == nil then
+        local proxy = self._proxy
+        proxy:RegisterBBSync(TWIN_FRAME_HITCH_BB_DOMAIN, self._uuid, TWIN_FRAME_HITCH_BB_KEY)
+        local _, frameHitchImmune = proxy:TryGetBBBoolean(TWIN_FRAME_HITCH_BB_DOMAIN, self._uuid, TWIN_FRAME_HITCH_BB_KEY)
+        self._twinFrameHitchImmune = frameHitchImmune
+    end
+    if self._twinFrameHitchImmune == enabled then
+        return
+    end
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    if enabled then
+        proxy:AddNpcFlag(npcUUID, CS.StatusSyncFight.ENpcFlag.ImmuneFrameHitch)
+    else
+        proxy:RemoveNpcFlag(npcUUID, CS.StatusSyncFight.ENpcFlag.ImmuneFrameHitch)
+    end
+    proxy:SetBBBoolean(TWIN_FRAME_HITCH_BB_DOMAIN, npcUUID, TWIN_FRAME_HITCH_BB_KEY, enabled)
+    self._twinFrameHitchImmune = enabled
+end
+
+---使用世界坐标位移，不读取朝向、不改变高度；保留角色碰撞，避开技能停距裁剪。
+---@param playerUUID number
+---@param offsetZ number
+---@return nil
+function XChar8037:MovePlayerAlongWorldZ(playerUUID, offsetZ)
+    local proxy = self._proxy
+    local found, npc = proxy.Level:TryGetActor(playerUUID)
+    if not found or not npc.IsPlayer or npc.IsDead then
+        return
+    end
+    local skillActionComponent = npc.SkillActionComponent
+    local action = skillActionComponent.CurrentSkillAction
+    local savedStopType = 0
+    if action then
+        savedStopType = action.SkillXZStopType
+        if savedStopType ~= 0 then
+            -- 只临时调整当前动作实例，不改共享配置，也不打断玩家正在释放的技能。
+            action:SetSkillXZStopType(0)
+        end
+    end
+    proxy:MoveNpcOptimise(playerUUID, 0, 0, offsetZ)
+    if savedStopType ~= 0 and skillActionComponent.CurrentSkillAction == action and action.SkillXZStopType == 0 then
+        action:SetSkillXZStopType(savedStopType)
+    end
+end
+
+---解除本实例的资源回调；共享的玩家部件数据只读，不在此清空。
+---@return nil
+function XChar8037:ReleaseSummonPartResources()
+    if not self._summonPartLoadCallback then
+        return
+    end
+
+    self._summonFaceResource:UnloadAsync(self._summonPartLoadCallback)
+    self._summonHairResource:UnloadAsync(self._summonPartLoadCallback)
+    self._summonFaceResource = false
+    self._summonHairResource = false
+    self._summonPartLoadCallback = false
+end
+
+---优先沿用玩家实际部件，由原生流程完成蒙皮、渲染和动态骨骼登记。
+---@param npc StatusSyncFight.XNpc
+---@return nil
+function XChar8037:InitSummonAppearance(npc)
+    if self._summonAppearanceInitialized then
+        return
+    end
+
+    -- 热更新可能保留上一版的独立头部资源引用，切换装配方式前先解除。
+    self:ReleaseSummonPartResources()
+    self._summonAppearanceInitialized = true
+    self._summonNativeParts = false
+    self._summonAppearanceLogged = false
+    self._summonPartLoadCount = 0
+    self._summonPartLoadFailed = false
+    self._summonPartsApplied = false
+    self._summonModelInstanceId = 0
+
+    if npc.RolePartModelData ~= nil and npc.RolePartModelData.Count > 0 then
+        self._summonNativeParts = true
+        return
+    end
+
+    local proxy = self._proxy
+    local found, playerNpc = proxy.Level:TryGetActor(proxy:GetLocalPlayerSelfNpcId())
+    if found then
+        local playerRlNpc = playerNpc.RLNpc
+        if playerRlNpc and playerRlNpc.ModelId == npc.Template.ModelId and playerNpc.RolePartModelData ~= nil and playerNpc.RolePartModelData.Count > 0 then
+            -- 原生装配只读取此字典；玩家回收仅解除自身引用，不清空字典。
+            npc.RolePartModelData = playerNpc.RolePartModelData
+            self._summonNativeParts = true
+            -- 角色脚本初始化晚于首次资源准备，必须重装才能让部件进入完整流程。
+            local rlNpc = npc.RLNpc
+            rlNpc:UnloadResource(false)
+            rlNpc:LoadResource()
+            return
+        end
+    end
+
+    local facePartId = MALE_01_FACE_PART_ID
+    local hairPartId = MALE_01_HAIR_PART_ID
+    local modelId = npc.Template.ModelId
+    if modelId == FEMALE_01_MODEL_ID then
+        facePartId = FEMALE_01_FACE_PART_ID
+        hairPartId = FEMALE_01_HAIR_PART_ID
+    elseif modelId == MALE_02_MODEL_ID then
+        facePartId = MALE_02_FACE_PART_ID
+        hairPartId = MALE_02_HAIR_PART_ID
+    elseif modelId == FEMALE_02_MODEL_ID then
+        facePartId = FEMALE_02_FACE_PART_ID
+        hairPartId = FEMALE_02_HAIR_PART_ID
+    end
+
+    self._summonFacePartId = facePartId
+    self._summonHairPartId = hairPartId
+    -- 没有同模型玩家部件时使用原来的默认脸、发资源，每个实例只创建一次回调。
+    self._summonPartLoadCallback = function(loadException)
+        self._summonPartLoadCount = self._summonPartLoadCount + 1
+        if loadException and not self._summonPartLoadFailed then
+            self._summonPartLoadFailed = true
+            XLog.Error("Char_8037 召唤头部资源加载失败，NpcId=" .. self._uuid .. "，Face=" .. self._summonFacePartId .. "，Hair=" .. self._summonHairPartId)
+        end
+    end
+
+    local resourceManager = npc.Level.Fight.FightResourceManager
+    self._summonFaceResource = resourceManager:GetOrCreateRolePartModelDynamicRes(facePartId)
+    self._summonHairResource = resourceManager:GetOrCreateRolePartModelDynamicRes(hairPartId)
+    self._summonFaceResource:LoadAsync(self._summonPartLoadCallback)
+    self._summonHairResource:LoadAsync(self._summonPartLoadCallback)
+end
+
+---补齐旧出生实例缺失的刀枪，恢复显隐；头部优先由原生部件流程维护。
+---@return nil
+function XChar8037:UpdateSummonAppearance()
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    local npc = proxy.Level:GetActor(npcUUID)
+    -- 只补建本端控制实例的缺失装备，不重复创建，也不在镜像端生成同步对象。
+    if not npc.IsReplica and npc.IsLocalControl then
+        if not npc:GetEquipById(SUMMON_BLADE_EQUIP_ID) then
+            npc:CreateEquip(SUMMON_BLADE_EQUIP_IDS)
+        end
+        if not npc:GetEquipById(SUMMON_GUN_EQUIP_ID) then
+            npc:CreateEquip(SUMMON_GUN_EQUIP_IDS)
+        end
+    end
+    local blade = npc:GetEquipById(SUMMON_BLADE_EQUIP_ID)
+    if blade and blade.IsHide then
+        proxy:SetNpcEquipHide(npcUUID, blade.UUID, false)
+    end
+    local gun = npc:GetEquipById(SUMMON_GUN_EQUIP_ID)
+    if gun and gun.IsHide then
+        proxy:SetNpcEquipHide(npcUUID, gun.UUID, false)
+    end
+
+    -- 热更新只替换方法，不会对已出生的单位重新调用 OnInit。
+    if not self._summonAppearanceInitialized then
+        self:InitSummonAppearance(npc)
+    end
+
+    local rlNpc = npc.RLNpc
+    if not rlNpc or not rlNpc.LoadCompleted then
+        self._summonModelInstanceId = 0
+        self._summonPartsApplied = false
+        return
+    end
+
+    if self._summonNativeParts then
+        self._summonPartsApplied = true
+    else
+        local modelInstanceId = rlNpc.Transform:GetInstanceID()
+        if self._summonModelInstanceId ~= modelInstanceId then
+            self._summonModelInstanceId = modelInstanceId
+            self._summonPartsApplied = false
+        end
+        if not self._summonPartsApplied and self._summonPartLoadCount >= 2 and not self._summonPartLoadFailed then
+            rlNpc:CreateExtraPartCommand(self._summonFacePartId)
+            rlNpc:CreateExtraPartCommand(self._summonHairPartId)
+            self._summonPartsApplied = true
+        end
+    end
+
+    if IsDebug and self._summonPartsApplied and not self._summonAppearanceLogged then
+        self._summonAppearanceLogged = true
+        Debug("Char_8037 装配检查：NpcUUID=", npcUUID, "，模板=", npc.Template.Id, "，原生部件=", self._summonNativeParts, "，刀已创建=", blade ~= nil, "，枪已创建=", gun ~= nil)
+    end
+end
+
 ---使用战斗时钟，单位顿帧不会把窗口拉长；重复成功从最新一次重新计满 0.5 秒。
 function XChar8037:BeginParryMissileBlock()
     local proxy = self._proxy
@@ -208,7 +550,8 @@ function XChar8037:BeginParryMissileBlock()
     local children = npc.Children:GetEnumerator()
     while children:MoveNext() do
         local child = children.Current
-        if child.ActorType == Missile and child.Launcher ~= nil and child.Launcher.UUID == self._uuid and child.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID then
+        if child.ActorType == Missile and child.Launcher ~= nil and child.Launcher.UUID == self._uuid
+            and child.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID and child.Template.Id ~= TWIN_PARRY_FEEDBACK_MISSILE_ID then
             removalCount = removalCount + 1
             removalUUIDs[removalCount] = child.UUID
         end
@@ -259,6 +602,7 @@ end
 ---@param counterNpcUUID number
 ---@param triggerMissileUUID number
 function XChar8037:PlayParryFeedback(counterNpcUUID, triggerMissileUUID)
+    -- 指挥官拼刀（含8037000）统一使用普通表现。
     local feedbackX, feedbackY, feedbackZ = 0, 0, 0
     local hasFeedbackPosition = false
     -- 子弹销毁前通过基本值返回接口读取位置。

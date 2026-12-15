@@ -1,4 +1,4 @@
---v3
+--v8
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -38,17 +38,22 @@ local LOOP_SKILL_ID = 8032032
 local END_SKILL_ID = 8032033
 local FINISHER_BUFF_ID = 8032062
 local LAUNCH_ID = 8032002
-local SMALL_MISSILE_ID = 8032000
+-- 固定阵列沿用8032000的2500伤害；追踪、随机及周边雷使用独立5000伤害模板。
+local SMALL_MISSILE_ID = 8032079
 local LARGE_MISSILE_ID = 8032001
 local SHORT_WARNING_ID = 8032060
 local LONG_WARNING_ID = 8032061
 local LARGE_WARNING_ID = 8032062
 local RING_WARNING_ID = 8032063
-local CENTER_SPOT_ID = 90000005
--- 100108二阶段地面区域90000004中央(1683.29,1696.4)，相对PB2偏移。
-local CENTER_OFFSET_X = 0.76
-local CENTER_OFFSET_Z = 6.62
--- 13米随机中心半径，加3米小雷电判定后仍留在当前二阶段空气墙内。
+-- 按100108二阶段地面区域90000004居中；Boss出生点不代表战斗区域中心。
+local CENTER_X = 1683.29
+local CENTER_Y = 507.44
+local CENTER_Z = 1696.40
+-- 大雷电独立使用指定世界坐标，保留其他小雷电原有点位及贴地规则。
+local LARGE_CENTER_X = 1679.66
+local LARGE_CENTER_Y = 507.5902
+local LARGE_CENTER_Z = 1683.07
+-- 保留13米随机点半径及3米小雷电判定；场景空气墙仍由关卡配置管理。
 local FIELD_RADIUS = 13
 -- 追踪雷每1.5秒一轮，随机雷每两轮一次，保留受击恢复后的脱身间隔。
 local TRACKING_INTERVAL = 1.5
@@ -60,6 +65,8 @@ local RANDOM_WARNING_DURATION = 1.1
 local LARGE_EFFECT_TIME = 1
 local LARGE_HIT_TIME = 1.6
 local RING_COUNT = 8
+-- 中央判伤后开始依次落雷；首道与后续每道均间隔0.15秒。
+local RING_INTERVAL = 0.15
 local RING_MIN_RADIUS = 11
 local RING_MAX_RADIUS = 13
 local RING_ANGLE_JITTER = 0.2
@@ -67,7 +74,8 @@ local TWO_PI = math.pi * 2
 local ACTION_GAP_LIMIT = 0.2
 local GROUND_PROBE_HEIGHT = 8
 local GROUND_RAY_DISTANCE = 30
-local SERVER_GROUND_Y = 507.44
+-- 地面射线未命中或服务端不支持时，使用二阶段场地参考高度。
+local SERVER_GROUND_Y = CENTER_Y
 local GROUND_OFFSET_Y = 0.05
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
@@ -117,14 +125,9 @@ function BuffScript:ScriptInit(isGainControl)
         Error("[Buff_8032061] 缺少落雷或预警子弹，请重载并保存导出8032子弹编辑器")
         return
     end
-    local spotX, spotY, spotZ = proxy:GetSpotOptimise(CENTER_SPOT_ID)
-    if spotX == 0 and spotY == 0 and spotZ == 0 then
-        Error("[Buff_8032061] 缺少100108二阶段PB2点位90000005，取消落雷")
-        return
-    end
-    self._centerX = spotX + CENTER_OFFSET_X
-    self._centerZ = spotZ + CENTER_OFFSET_Z
-    self._probeY = spotY + GROUND_PROBE_HEIGHT
+    self._centerX = CENTER_X
+    self._centerZ = CENTER_Z
+    self._probeY = CENTER_Y + GROUND_PROBE_HEIGHT
     self._missileLevel = proxy:GetBuffLevel()
     self._enabled = true
     self._stopped = false
@@ -293,6 +296,7 @@ function BuffScript:SpawnRandomWarnings()
 end
 
 ---@param isGainControl boolean
+---@return nil
 function BuffScript:BeginFinisher(isGainControl)
     local actionElapsed = 0
     if isGainControl then
@@ -305,19 +309,21 @@ function BuffScript:BeginFinisher(isGainControl)
         actionElapsed = currentElapsed
     end
     if actionElapsed < LARGE_EFFECT_TIME then
-        self:QueueWarning(LARGE_WARNING_ID, LARGE_MISSILE_ID, self._centerX, self._centerZ, LARGE_HIT_TIME - actionElapsed, LARGE_EFFECT_TIME - actionElapsed)
+        self:QueueWarning(LARGE_WARNING_ID, LARGE_MISSILE_ID, LARGE_CENTER_X, LARGE_CENTER_Z, LARGE_HIT_TIME - actionElapsed, LARGE_EFFECT_TIME - actionElapsed)
     end
-    if actionElapsed >= LARGE_HIT_TIME then
+    if actionElapsed >= LARGE_HIT_TIME + RING_COUNT * RING_INTERVAL then
         self._enabled = false
         return
     end
-    -- 周围8个分散随机点，与大雷电真正判伤时刻一起落下。
-    local duration = math.max(TRACKING_WARNING_DURATION, LARGE_HIT_TIME - actionElapsed)
+    -- 周围8个分散随机点逐个落下；接管时跳过已到期或无法给足预警的点，不集中补发。
     local proxy = self._proxy
     for index = 1, RING_COUNT do
-        local angle = (index - 1) * TWO_PI / RING_COUNT + proxy:RandomFloat(-RING_ANGLE_JITTER, RING_ANGLE_JITTER)
-        local radius = sqrt(proxy:RandomFloat(RING_MIN_RADIUS * RING_MIN_RADIUS, RING_MAX_RADIUS * RING_MAX_RADIUS))
-        self:QueueWarning(RING_WARNING_ID, SMALL_MISSILE_ID, self._centerX + cos(angle) * radius, self._centerZ + sin(angle) * radius, duration, duration)
+        local duration = LARGE_HIT_TIME + index * RING_INTERVAL - actionElapsed
+        if not isGainControl or duration >= TRACKING_WARNING_DURATION then
+            local angle = (index - 1) * TWO_PI / RING_COUNT + proxy:RandomFloat(-RING_ANGLE_JITTER, RING_ANGLE_JITTER)
+            local radius = sqrt(proxy:RandomFloat(RING_MIN_RADIUS * RING_MIN_RADIUS, RING_MAX_RADIUS * RING_MAX_RADIUS))
+            self:QueueWarning(RING_WARNING_ID, SMALL_MISSILE_ID, self._centerX + cos(angle) * radius, self._centerZ + sin(angle) * radius, duration, duration)
+        end
     end
 end
 
@@ -329,11 +335,15 @@ end
 ---@param damageDelay number
 function BuffScript:QueueWarning(warningId, damageId, posX, posZ, warningDuration, damageDelay)
     local proxy = self._proxy
-    local probeY = self._probeY
-    local found, distance = proxy:GetGroundDistOptimise(posX, probeY, posZ, GROUND_RAY_DISTANCE)
-    local posY = SERVER_GROUND_Y + GROUND_OFFSET_Y
-    if found then
-        posY = probeY - distance + GROUND_OFFSET_Y
+    -- 大雷电预警和本体使用同一完整世界坐标，不让地面射线改写指定高度。
+    local posY = LARGE_CENTER_Y
+    if damageId ~= LARGE_MISSILE_ID then
+        local probeY = self._probeY
+        local found, distance = proxy:GetGroundDistOptimise(posX, probeY, posZ, GROUND_RAY_DISTANCE)
+        posY = SERVER_GROUND_Y + GROUND_OFFSET_Y
+        if found then
+            posY = probeY - distance + GROUND_OFFSET_Y
+        end
     end
     local success, missileUUID = proxy:LaunchMissileFromPosToPosOptimise(self._uuid, LAUNCH_ID, warningId, posX, posY, posZ, posX, posY, posZ + 1, self._missileLevel)
     if not success then
@@ -351,6 +361,7 @@ function BuffScript:QueueWarning(warningId, damageId, posX, posZ, warningDuratio
     self._posZs[index] = posZ
 end
 
+---@return nil
 function BuffScript:ResolveWarnings()
     local proxy = self._proxy
     local elapsed = self._elapsed
@@ -361,9 +372,20 @@ function BuffScript:ResolveWarnings()
     local posXs = self._posXs
     local posYs = self._posYs
     local posZs = self._posZs
+    -- 清理队列会交换槽位，按计划时间选最早的一道；终结小雷每帧最多发射一道。
+    local nextRingIndex = 0
+    if self._isFinisher then
+        for index = 1, self._slotCount do
+            if damageMissileIds[index] == SMALL_MISSILE_ID and elapsed >= damageTimes[index]
+                and (nextRingIndex == 0 or damageTimes[index] < damageTimes[nextRingIndex]) then
+                nextRingIndex = index
+            end
+        end
+    end
     for index = 1, self._slotCount do
         local damageId = damageMissileIds[index]
-        if damageId > 0 and elapsed >= damageTimes[index] then
+        if damageId > 0 and elapsed >= damageTimes[index]
+            and (not self._isFinisher or damageId ~= SMALL_MISSILE_ID or index == nextRingIndex) then
             local posX = posXs[index]
             local posY = posYs[index]
             local posZ = posZs[index]
@@ -375,11 +397,21 @@ function BuffScript:ResolveWarnings()
             if damageId == LARGE_MISSILE_ID then
                 -- 卡帧后以大雷电实际出生时间加0.6秒重排判伤，预警不会提前撤掉。
                 local actualHitTime = elapsed + LARGE_HIT_TIME - LARGE_EFFECT_TIME
+                local hitDelay = elapsed - damageTimes[index]
                 warningEndTimes[index] = actualHitTime
                 for ringIndex = 1, self._slotCount do
                     if damageMissileIds[ringIndex] == SMALL_MISSILE_ID then
-                        damageTimes[ringIndex] = actualHitTime
-                        warningEndTimes[ringIndex] = actualHitTime
+                        damageTimes[ringIndex] = damageTimes[ringIndex] + hitDelay
+                        warningEndTimes[ringIndex] = warningEndTimes[ringIndex] + hitDelay
+                    end
+                end
+            elseif self._isFinisher and damageId == SMALL_MISSILE_ID then
+                -- 卡帧导致本次落雷变晚时，后续点同步顺延，保留间隔及对应预警。
+                local ringDelay = elapsed - damageTimes[index]
+                for ringIndex = 1, self._slotCount do
+                    if damageMissileIds[ringIndex] == SMALL_MISSILE_ID then
+                        damageTimes[ringIndex] = damageTimes[ringIndex] + ringDelay
+                        warningEndTimes[ringIndex] = warningEndTimes[ringIndex] + ringDelay
                     end
                 end
             end

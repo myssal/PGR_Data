@@ -1,3 +1,4 @@
+--v1
 local Base = require("Buff/BuffBase/XBuffBase")
 
 --[天赋树] lv7_1A 小节点（Shared双形态，1~5级）：【终焉审判】额外提供暴击率+5%/级（全场友军，含自己）
@@ -88,11 +89,31 @@ end
 
 -- 全队（含自己）挂暴击率，level=天赋等级；死亡队友身上buff按规则不清（DyingRemove=0），无需补挂
 function XBuffScript10531213:ApplyTeamBuff()
-    local talentLevel = math.min(math.max(self._proxy:GetBuffLevel() or 0, 0), MaxTalentLevel)
-    for _, uuid in ipairs(self._proxy:GetPlayerNpcList()) do
-        if uuid and uuid ~= 0 and self._proxy:CheckNpc(uuid) and not self._proxy:IsNpcDead(uuid) then
-            self._proxy:ApplyMagic(self._uuid, uuid, TeamCritBuff, talentLevel)
-            --XLog.Warning("[天赋树Debug] lv7_1A 暴击率挂上: uuid =", uuid, "talentLevel =", talentLevel)
+    local proxy = self._proxy
+    local owner = self._uuid
+    if proxy:CheckNpcIsDisconnect(owner) then
+        return
+    end
+    local players = proxy:GetPlayerNpcList()
+    local talentLevel = 0
+    local winner = 0
+    -- 两个小节点分别在入窗时读取在线同队最高档，不在窗口内重新结算。
+    for _, uuid in ipairs(players) do
+        if proxy:CompareNpcCamp(owner, uuid) and not proxy:CheckNpcIsDisconnect(uuid) then
+            local found, level = proxy:TryQueryBuffLevel(uuid, 10531213)
+            local candidateLevel = found and math.min(level, MaxTalentLevel) or 0
+            if candidateLevel > talentLevel or candidateLevel > 0 and candidateLevel == talentLevel and uuid < winner then
+                talentLevel = candidateLevel
+                winner = uuid
+            end
+        end
+    end
+    if winner ~= owner then
+        return
+    end
+    for _, uuid in ipairs(players) do
+        if proxy:CompareNpcCamp(owner, uuid) and not proxy:IsNpcDead(uuid) and not proxy:CheckBuffByKind(uuid, TeamCritBuff) then
+            proxy:ApplyMagic(owner, uuid, TeamCritBuff, talentLevel)
         end
     end
 end
@@ -106,11 +127,8 @@ function XBuffScript10531213:RemoveTeamBuff()
     end
 end
 
--- 天赋被摘（断线等）兜底：清全队增益，防泄漏
+-- 玩家退出或天赋被摘不结束已生效窗口；由Boss退窗、死亡或外挂回收。
 function XBuffScript10531213:Terminate()
-    self._judgedTargets = {}
-    self:RemoveTeamBuff()
-
     Base.Terminate(self)
 end
 

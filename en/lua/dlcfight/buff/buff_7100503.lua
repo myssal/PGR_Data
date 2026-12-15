@@ -1,9 +1,10 @@
---v1
+--v3
+-- 20261202_双刀回能：首刀119/initial/7100113、连闪120/chain/7100624均须真实斩杀成功；保留死亡归属和去重。
 -- @resource-collect magic 7100504 1
 -- @resource-collect reviewed 12cbc3fcd53e37f97461fa995f90b3058a04164ef35813c4854e8dec3bb6e2fa
 -- 常驻词缀：本人普攻、红球释放期间弹刀成功，或本人用刀处决敌人，执行回红能效果7100504。
 -- 刀处决包括普通、压制、红球、原生一闪和524/529词缀一闪；不包括枪处决、UT斩杀及普通击杀。
--- 刀处决须有本人真实死亡归属；词缀一闪的普通伤害7100113还须由32005通知确认斩杀成功。
+-- 刀处决须有本人真实死亡归属；词缀一闪的普通伤害7100113/7100624还须由32005通知确认斩杀成功。
 -- 同一目标同一次生命只奖励一次，支持死亡与成功通知任意先后；复活后可再次奖励。
 -- 可调参数：普攻、红球技能和刀处决Magic白名单；调试日志开关；同类日志间隔（战斗时间秒）。
 -- 词缀等级只接受整数1、2、3，每次生效读取当前等级并传给瞬时效果，不缓存或补成一级。
@@ -23,7 +24,7 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _knifeExecutionMagics table<number, boolean> 刀处决死亡Magic白名单
 ---@field _flashSkillIds table<number, boolean> 正式一闪技能白名单
 ---@field _oldFlashActionIds table<number, boolean> 旧一闪动作白名单
----@field _flashDamageMagic number 普通一闪伤害Magic
+---@field _flashDamageMagic number 首刀及旧524的一闪普通伤害Magic
 ---@field _executionSuccessEvent number 一闪成功Lua事件
 ---@field _counterEnergyMagic number 固定10点回能Magic
 ---@field _logTimes table<string, number> 各日志最近时间
@@ -40,7 +41,7 @@ local XBuffScript7100503 = XDlcScriptManager.RegBuffScript(7100503, "XBuffScript
 -- 技能ID按d单位A100的普攻技能组(1)、切换普攻组(5)和蓄力分支整理。
 -- 7000100是普攻键长按分支的蓄力起手；若设计不包含长按蓄力，可从白名单移除。
 
--- 当前动作表Attack11/12/12_1/13，以及技能组Skill1的空中分支。
+-- 20261130_空中普攻补齐：7000094→7000113→7000114；角色直接CastAction的后两段SubscribeSkill为0，改用正式当前动作查询识别弹刀窗。
 -- 7000094已在原普攻集合内，本次保留；7000082补入红球集合。
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
@@ -55,7 +56,9 @@ function XBuffScript7100503:Ctor()
         [7000003] = true, -- 普攻3
         [7000004] = true, -- 普攻4
         [7000080] = true, -- 普攻技能组中的反击分支
-        [7000094] = true, -- 空中普攻
+        [7000094] = true, -- 空中普攻起手。
+        [7000113] = true, -- 空中普攻下落，角色直接释放的Action。
+        [7000114] = true, -- 空中普攻落地，子弹700009401。
         [7000100] = true, -- 普攻键长按蓄力起手
         [7000101] = true, -- 蓄力循环
         [7000102] = true, -- 蓄力攻击
@@ -114,7 +117,7 @@ function XBuffScript7100503:ScriptInit(isGainControl)
         if previous == nil or now < previous or now - previous >= self._logIntervalSeconds then
             self._logTimes[logKey] = now
             XLog.Debug("[指挥官弹刀刀处决回能7100503] 角色=" .. tostring(self._uuid) .. "，主词缀=7100503，动作=" .. tostring(self._normalAttackActionId) .. "，回能效果=7100504，"
-                .. "监听开始：普攻和红球弹刀、刀处决，获得控制=" .. tostring(isGainControl))
+                .. "20261130_空中普攻补齐；监听开始：普攻和红球弹刀、刀处决，获得控制=" .. tostring(isGainControl))
         end
     end
 end
@@ -296,9 +299,11 @@ function XBuffScript7100503:HandleLuaEvent(eventType, args)
         or args.LauncherUUID ~= self._uuid or args.DeathConfirmed ~= true then
         return
     end
+    -- 两套正式刀一闪按技能、阶段和死亡Magic精确配对，普通血量击杀仍不能单凭编号领回能。
     local formalFlash = args.FromBuff7100529 == true and self._flashSkillIds[args.SkillId]
-        and args.SkillActionId == args.SkillId and args.DeathMagicId == self._flashDamageMagic
-        and (args.OriginStage == "initial" or args.OriginStage == "chain")
+        and args.SkillActionId == args.SkillId
+        and ((args.SkillId == 7000119 and args.OriginStage == "initial" and args.DeathMagicId == self._flashDamageMagic)
+            or (args.SkillId == 7000120 and args.OriginStage == "chain" and args.DeathMagicId == 7100624))
     local oldFlash = args.FromBuff7100524 == true and self._oldFlashActionIds[args.SkillActionId]
         and args.DeathMagicId == self._flashDamageMagic
     if not formalFlash and not oldFlash then
@@ -431,7 +436,15 @@ function XBuffScript7100503:IsCurrentNormalAttackAction(skillActionId)
         return true
     end
 
-    -- 连段可能切换Action；SubscribeSkill仍标识发起这段动作的普攻技能。
+    -- 弹刀和延迟退出检查不传事件动作；正式读取当前Action，不能把SubscribeSkill=0当成普攻已退出。
+    if skillActionId == nil then
+        local hasAction, currentActionId = self._proxy:TryGetCurrentAction(self._uuid)
+        if hasAction and (self._normalAttackSkillIds[currentActionId] or self._redBallSkillIds[currentActionId]) then
+            return true
+        end
+    end
+
+    -- 连段可能切换Action；保留有所属Skill的其他普攻及红球分支判断。
     local hasCurrentAction, subscribeSkillId = self._proxy:TryGetCurrentActionSubscribeSkill(self._uuid)
     return hasCurrentAction and (self._normalAttackSkillIds[subscribeSkillId] == true
         or self._redBallSkillIds[subscribeSkillId] == true)

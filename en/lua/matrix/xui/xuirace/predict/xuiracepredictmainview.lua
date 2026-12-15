@@ -43,6 +43,16 @@ function XUiRacePredict:OnStart()
     self:PlayPlatformUp()
 end
 
+function XUiRacePredict:OnGetEvents()
+    return { CS.XEventId.EVENT_UI_ALLOWOPERATE }
+end
+
+function XUiRacePredict:OnNotify(evt, ui)
+    if evt == CS.XEventId.EVENT_UI_ALLOWOPERATE and ui == self.Ui then
+        self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_VIEW_PREDICT_ALLOW_OPERATE)
+    end
+end
+
 function XUiRacePredict:OnEnable()
     self:_SetEvent(true)
 
@@ -57,6 +67,7 @@ end
 function XUiRacePredict:OnDisable()
     self:_SetEvent(false)
     self._Control:ResetAutoPredictRecordState()
+    self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_VIEW_PREDICT_DISABLE)
 end
 
 function XUiRacePredict:OnDestroy()
