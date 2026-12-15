@@ -16,6 +16,58 @@ end
 
 function XStageMemoryAgency:NotifyStageMemoryActivity(data)
     self._Model:SetServerData(data)
+    self:RefreshRedPoint()
+end
+
+function XStageMemoryAgency:InitEvent()
+    XEventManager.AddEventListener(XEventId.EVENT_LOGIN_DATA_LOAD_COMPLETE, self.RefreshRedPoint, self)
+    XEventManager.AddEventListener(XEventId.EVENT_ETCD_TIME_CHANGE, self.RefreshRedPoint, self)
+    self:RefreshRedPoint()
+end
+
+function XStageMemoryAgency:RemoveEvent()
+    XEventManager.RemoveEventListener(XEventId.EVENT_LOGIN_DATA_LOAD_COMPLETE, self.RefreshRedPoint, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_ETCD_TIME_CHANGE, self.RefreshRedPoint, self)
+    XScheduleManagerPro.UnSchedule(self.OnRedPointTimer, self)
+    self._NextRedPointRefreshTime = nil
+end
+
+-- 只安排下一次开放/结束时刻的单次刷新。
+function XStageMemoryAgency:RefreshRedPoint()
+    local now = XTime.GetServerNowTimestamp()
+    local nextTime = 0
+    local config = self._Model:GetActivityConfig()
+    if config then
+        local function CheckTime(timeId)
+            local startTime, endTime = XFunctionManager.GetTimeByTimeId(timeId)
+            if startTime and startTime > now and (nextTime == 0 or startTime < nextTime) then
+                nextTime = startTime
+            end
+            if endTime > now and (nextTime == 0 or endTime < nextTime) then
+                nextTime = endTime
+            end
+        end
+        CheckTime(self:ExGetConfig().TimeId)
+        CheckTime(config.TimeId)
+        for _, timeId in ipairs(config.StageTimeIds) do
+            CheckTime(timeId)
+        end
+    end
+
+    if self._NextRedPointRefreshTime ~= nextTime then
+        XScheduleManagerPro.UnSchedule(self.OnRedPointTimer, self)
+        self._NextRedPointRefreshTime = nextTime
+        if nextTime > now then
+            XScheduleManagerPro.ScheduleOnce(self.OnRedPointTimer, self,
+                (nextTime - now) * XScheduleManagerPro.SECOND)
+        end
+    end
+    XEventManager.DispatchEvent(XEventId.EVENT_STAGE_MEMORY_UPDATE_RED_POINT)
+end
+
+function XStageMemoryAgency:OnRedPointTimer()
+    self._NextRedPointRefreshTime = nil
+    self:RefreshRedPoint()
 end
 
 function XStageMemoryAgency:RequestStageChoiceGetReward(index)
@@ -43,23 +95,13 @@ function XStageMemoryAgency:ExCheckInTime()
 end
 
 function XStageMemoryAgency:IsShowChallengeRedPoint()
-    if self:ExGetIsLocked() then
+    local config = self._Model:GetActivityConfig()
+    if not config then
         return false
     end
-    if self:ExCheckInTime() then
-        local config = self._Model:GetActivityConfig()
-        if not config then
-            return false
-        end
-        local stages = config.StageIds
-        for i = 1, #stages do
-            local stageId = stages[i]
-            if XFunctionManager.CheckInTimeByTimeId(config.StageTimeIds[i]) then
-                local isPassed = XMVCA.XFuben:CheckStageIsPass(stageId)
-                if not isPassed then
-                    return true
-                end
-            end
+    for _, stageId in ipairs(config.StageIds) do
+        if self:IsShowStageRedPoint(stageId) then
+            return true
         end
     end
     return false
@@ -134,35 +176,65 @@ function XStageMemoryAgency:IsDisableInstruction(stageId)
     return false
 end
 
-function XStageMemoryAgency:SetHasViewedToday()
-    XSaveTool.SaveData("StageMemory" .. XPlayer.Id, XTime.GetServerNowTimestamp())
+-- 活动复开时使用新的开始时间，避免沿用上一期的已读记录。
+function XStageMemoryAgency:GetStageViewedKey(stageId)
+    local config = self._Model:GetActivityConfig()
+    if not config or not stageId or not XPlayer.Id or XPlayer.Id == 0 then
+        return nil
+    end
+    local startTime = XFunctionManager.GetStartTimeByTimeId(config.TimeId) or 0
+    return table.concat({
+        "StageMemoryStageViewed",
+        tostring(XPlayer.Id),
+        tostring(config.Id),
+        tostring(config.TimeId),
+        tostring(startTime),
+        tostring(stageId),
+    }, "_")
 end
 
-local function GetMorningFiveTimestamp(timestamp)
-    -- 获取时间元表
-    local timeTable = os.date("*t", timestamp)
-
-    -- 设置时间为早上五点
-    timeTable.hour = 5
-    timeTable.min = 0
-    timeTable.sec = 0
-
-    -- 转换回时间戳
-    local morningFiveTimestamp = os.time(timeTable)
-    return morningFiveTimestamp
-end
-
-function XStageMemoryAgency:GetHasViewedToday()
-    local timestamp = XSaveTool.GetData("StageMemory" .. XPlayer.Id)
-    if not timestamp then
+function XStageMemoryAgency:IsStageUnlocked(stageId)
+    if self:ExGetIsLocked() or not self:ExCheckInTime() then
         return false
     end
-    local current = XTime.GetServerNowTimestamp()
-    local morningFiveTimestamp = GetMorningFiveTimestamp(timestamp)
-    if current - morningFiveTimestamp < 86400 then
-        return true
+    local config = self._Model:GetActivityConfig()
+    if not config then
+        return false
+    end
+    for index, id in ipairs(config.StageIds) do
+        if id == stageId then
+            return XFunctionManager.CheckInTimeByTimeId(config.StageTimeIds[index])
+        end
     end
     return false
+end
+
+function XStageMemoryAgency:IsStageViewed(stageId)
+    local key = self:GetStageViewedKey(stageId)
+    return key ~= nil and XSaveTool.GetData(key) == true
+end
+
+function XStageMemoryAgency:SetStageViewed(stageId)
+    if not self:IsStageUnlocked(stageId) then
+        return
+    end
+    local key = self:GetStageViewedKey(stageId)
+    if not key or XSaveTool.GetData(key) == true then
+        return
+    end
+    XSaveTool.SaveData(key, true)
+    XEventManager.DispatchEvent(XEventId.EVENT_STAGE_MEMORY_UPDATE_RED_POINT)
+end
+
+function XStageMemoryAgency:IsShowStageRedPoint(stageId)
+    if not self:IsStageUnlocked(stageId) then
+        return false
+    end
+    -- 兼容旧版已通关的关卡，不重新补发新关卡提示。
+    if XMVCA.XFuben:CheckStageIsPass(stageId) then
+        return false
+    end
+    return not self:IsStageViewed(stageId)
 end
 
 function XStageMemoryAgency:OpenMain()
@@ -172,6 +244,44 @@ function XStageMemoryAgency:OpenMain()
     end
     XUiManager.TipText("FestivalActivityNotInActivityTime")
     return false
+end
+
+function XStageMemoryAgency:CheckActivityComplete(activityId)
+    local config = self._Model:GetActivityConfig()
+    if not config or config.Id ~= activityId then
+        return false
+    end
+
+    if XTool.IsTableEmpty(config.RewardIds) then
+        return false
+    end
+
+    for index = 1, #config.RewardIds do
+        if not self._Model:IsRewardReceived(index) then
+            return false
+        end
+    end
+
+    return true
+end
+
+-- 返回已领取奖励档数、总奖励档数
+function XStageMemoryAgency:GetRewardProgress()
+    local config = self._Model:GetActivityConfig()
+    if not config or XTool.IsTableEmpty(config.RewardIds) then
+        return 0, 0
+    end
+
+    local receivedCount = 0
+    local totalCount = #config.RewardIds
+
+    for index = 1, totalCount do
+        if self._Model:IsRewardReceived(index) then
+            receivedCount = receivedCount + 1
+        end
+    end
+
+    return receivedCount, totalCount
 end
 
 return XStageMemoryAgency

@@ -94,9 +94,23 @@ function XUiGridFashionSuitFashion:AddClickEvt()
 end
 
 function XUiGridFashionSuitFashion:OpenDetail()
+    local suitConfig = self._Control:GetFashionSuitById(self._SuitId)
+    local cardList = {}
+    for _, fashionId in ipairs(suitConfig.FashionIds) do
+        table.insert(cardList, {
+            FashionId = fashionId,
+            IsWeaponFashion = false,
+            SuitId = self._SuitId,
+        })
+    end
+    local fashionCardListData = {
+        SourceType = XEnumConst.FashionSuit.CardListSourceType.Wardrobe,
+        CardList = cardList,
+    } -- 构造衣橱相关的海报列表信息
     local params = {
         suitId = self._SuitId,
         skipType = XEnumConst.FashionSuit.SkipType.SuitMain,
+        fashionCardListData = fashionCardListData,
     }
     XMVCA.XShop:OpenFashionDetailUi(self._Id, nil, params)
 end

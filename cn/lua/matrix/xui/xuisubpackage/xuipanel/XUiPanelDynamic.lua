@@ -26,6 +26,7 @@ function XUiPanelDynamic:OnGetLuaEvents()
         XEventId.EVENT_SUBPACKAGE_COMPLETE,
         XEventId.EVENT_SUBPACKAGE_PREPARE,
         XEventId.EVENT_CLIENT_TASK_FINISH,
+        XEventId.EVENT_RES_STATE_CHANGED,
         XEventId.EVENT_RES_COMPLETE,
     }
 end
@@ -39,6 +40,18 @@ function XUiPanelDynamic:OnNotify(evt, ...)
         self:SetupDynamicTable(self.DataList)
     elseif evt == XEventId.EVENT_SUBPACKAGE_UPDATE then
         self:RefreshSingleProgress(...)
+    elseif evt == XEventId.EVENT_RES_STATE_CHANGED then
+        local resId, resState = ...
+        local downloadState = XEnumConst.SUBPACKAGE.DOWNLOAD_STATE
+        if resState ~= downloadState.DOWNLOADING and resState ~= downloadState.PAUSE then
+            return
+        end
+        for _, subId in pairs(XMVCA.XSubPackage:GetSubpackageIdByResId(resId) or {}) do
+            local grid = self:GetGrid(subId)
+            if grid and XTool.IsNumberValid(XMVCA.XSubPackage:GetSubpackageTemplate(subId).CustomSkipId) then
+                grid:RefreshCustomButton(subId)
+            end
+        end
     elseif evt == XEventId.EVENT_RES_COMPLETE then
         -- 单个Res完成时，刷新所属Subpackage的Grid（更新按钮状态和大小）
         local resId = ...
@@ -100,6 +113,10 @@ function XUiPanelDynamic:SortSubpackage(subpackageIds)
         local subConfigB = XMVCA.XSubPackage:GetSubpackageTemplate(idB)
         if subConfigA.Type ~= subConfigB.Type then
             return subConfigA.Type < subConfigB.Type
+        end
+
+        if subConfigA.Index ~= subConfigB.Index then
+            return subConfigA.Index < subConfigB.Index
         end
 
         return idA < idB

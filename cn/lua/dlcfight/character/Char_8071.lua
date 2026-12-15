@@ -13,7 +13,7 @@ function XChar8071:Init()
     Base.Init(self)
     self.Move = true
     self.Attack = false
-    self._proxy:AddTimerTask(2, function()
+    self._proxy:AddTimerTask(0.3, function()
         self.Attack = true
     end)
     self.Attack2 = true
@@ -59,8 +59,8 @@ function XChar8071:Update(dt)
     if  self.Attack == true  then-- 出生
         self.Attack = false
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastActionToTarget(self._uuid,805413,self.Target)
-        self._proxy:AddTimerTask(9.7, function()
+        self._proxy:CastActionToTarget(self._uuid,8071001,self.Target)
+        self._proxy:AddTimerTask(22, function()
             self._proxy:NpcDie(self._uuid)
         end)
     end

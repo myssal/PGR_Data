@@ -10,7 +10,7 @@ local PartnerConfigs = {
     },
     [1602] ={ --70斧形Relink教学队友AI啊
         IsAiDefaultUnEnabled = true, --默认关闭AI
-        NormalAttackList = {105215,105216,105217,105218}, --普攻列表
+        NormalAttackList = {1052015,1052016,1052017,1052018}, --普攻列表
         VigilantRange =100,--警戒范围，会被多少范围内的敌人触发战斗
     },
     [1603] ={ --丽芙Relink教学队友AI

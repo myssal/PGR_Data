@@ -162,6 +162,25 @@ function XDyeMergeGameAgency:GetCurTaskProgress()
     return finishedCount, totalCount
 end
 
+--- 获取当期任务已领奖数量
+---@return number 已领奖任务数量
+function XDyeMergeGameAgency:GetCurTaskRewardedCount()
+    local taskDataList = self:GetConfigTaskIdList(false)
+
+    if XTool.IsTableEmpty(taskDataList) then
+        return 0
+    end
+
+    local rewardedCount = 0
+    for _, taskData in pairs(taskDataList) do
+        if taskData and taskData.State == XDataCenter.TaskManager.TaskState.Finish then
+            rewardedCount = rewardedCount + 1
+        end
+    end
+
+    return rewardedCount
+end
+
 --- 判断是否有任意任务可领取奖励
 ---@return number, number @已完成数量，任务总数
 function XDyeMergeGameAgency:GetHasAnyTaskAchieved()

@@ -1,4 +1,4 @@
-local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+local XUiDlcRelinkGridCommon = require("XUi/XUiDlcRelink/Common/XUiDlcRelinkGridCommon")
 local XUiGridDlcRelinkEquipment = require("XUi/XUiDlcRelink/Equip/Grid/XUiGridDlcRelinkEquipment")
 ---@class XUiDlcRelinkPopupGetReward : XLuaUi
 ---@field private _Control XDlcRelinkControl
@@ -9,7 +9,7 @@ function XUiDlcRelinkPopupGetReward:OnAwake()
     self.GridEquipment.gameObject:SetActiveEx(false)
     self.BtnBack:AddEventListener(handler(self, self.OnBtnBackClick))
 
-    ---@type XUiGridCommon[]
+    ---@type XUiDlcRelinkGridCommon[]
     self.RewardGridList = {}
     ---@type XUiGridDlcRelinkEquipment[]
     self.EquipGridList = {}
@@ -37,18 +37,10 @@ function XUiDlcRelinkPopupGetReward:RefreshReward(rewardGoodsList)
         local grid = self.RewardGridList[index]
         if not grid then
             local go = XUiHelper.Instantiate(self.GridReward, self.PanelContent)
-            grid = XUiGridCommon.New(self, go)
+            grid = XUiDlcRelinkGridCommon.New(self, go)
             self.RewardGridList[index] = grid
         end
         grid:Refresh(rewardGoods)
-        grid:SetProxyClickFunc(function()
-            local rewardType = XArrangeConfigs.GetType(grid.TemplateId)
-            if rewardType == XRewardManager.XRewardType.Nameplate then
-                XLuaUiManager.Open("UiNameplateTip", grid.TemplateId, true, true, true)
-            else
-                XLuaUiManager.Open("UiDlcRelinkPopupItemDetail", grid.TemplateId)
-            end
-        end)
         grid.GameObject:SetActiveEx(true)
     end
 

@@ -4,6 +4,7 @@ local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTable
 ---@field BtnReceive XUiComponent.XUiButton
 local XUiPanelWheelchairManualTask = XClass(XUiNode, 'XUiPanelWheelchairManualTask')
 local XUiGridWheelchairManualTask = require('XUi/XUiWheelchairManual/UiPanelWheelchairManualTask/XUiGridWheelchairManualTask')
+local GridShowAnimationInterval = 0.05
 
 function XUiPanelWheelchairManualTask:OnStart()
     self.DynamicTable = XDynamicTableNormal.New(self.SViewTask)
@@ -18,11 +19,11 @@ function XUiPanelWheelchairManualTask:OnStart()
 end
 
 function XUiPanelWheelchairManualTask:OnEnable()
-    self:Refresh()
+    self:Refresh(false, true)
 end
 
 ---@param soft boolean @如果为true，则当阶段没有发生改变时，不强制刷新整个列表
-function XUiPanelWheelchairManualTask:Refresh(soft)
+function XUiPanelWheelchairManualTask:Refresh(soft, playAnimation)
     self:RefreshLevelProgress()
     
     local hasMaxPlanWithTaskFinishable, planIndex= self._Control:GetMaxPlanWithFinishableTask()
@@ -39,7 +40,7 @@ function XUiPanelWheelchairManualTask:Refresh(soft)
 
     --- 如果阶段改变了，那么需要刷新新的任务，如果不限定仅阶段改变才强刷的话，也整体刷新一次
     if isPlanIndexChange or not soft then
-        self:RefreshTask(self._Control:GetCurActivityPlanIdByIndex(self._CurShowPlanIndex))
+        self:RefreshTask(self._Control:GetCurActivityPlanIdByIndex(self._CurShowPlanIndex), playAnimation)
     end
 
         
@@ -79,20 +80,64 @@ function XUiPanelWheelchairManualTask:RefreshTabProgress()
     end
 end
 
-function XUiPanelWheelchairManualTask:RefreshTask(planId)
+function XUiPanelWheelchairManualTask:RefreshTask(planId, playAnimation)
+    self:StopGridEnterAnimation()
+    self._PlayGridEnterAnimation = playAnimation == true
+
     local taskIds = self._Control:GetManualPlanRewardTaskIds(planId)
     local taskDataList = XDataCenter.TaskManager.GetTaskIdListData(taskIds)
-    
+
     self.DynamicTable:SetDataSource(taskDataList)
-    self.DynamicTable:ReloadDataASync()
+    self.DynamicTable:ReloadDataSync()
 end
 
 function XUiPanelWheelchairManualTask:OnDynamicTableEvent(event, index, grid)
-    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
+    if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_INIT then
         grid:Open()
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
+        grid:StopAnimation("GridEnable", false, false)
+        grid:ForceSkipToEndAnimation("GridEnable")
         grid:RefreshData(self.DynamicTable.DataSource[index])
+        grid:SetRootCanvasGroupAlpha(self._PlayGridEnterAnimation and 0 or 1)
+
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
-        grid:Close()    
+        -- 滚动回收时，结束旧队列，避免操作已复用的格子。
+        if self._GridEnterAnimationTimer then
+            self:StopGridEnterAnimation()
+        end
+        grid:SetRootCanvasGroupAlpha(1)
+        grid:Close()
+
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        if not self._PlayGridEnterAnimation then
+            return
+        end
+        self._PlayGridEnterAnimation = false
+
+        local indexes = {}
+        for gridIndex in pairs(self.DynamicTable:GetGrids()) do
+            indexes[#indexes + 1] = gridIndex
+        end
+        table.sort(indexes)
+
+        if #indexes == 0 then
+            return
+        end
+
+        local position = 1
+        self._GridEnterAnimationTimer = XScheduleManager.Schedule(function()
+            local item = self.DynamicTable:GetGridByIndex(indexes[position])
+            if item then
+                item:SetRootCanvasGroupAlpha(1)
+                item:PlayAnimation("GridEnable")
+            end
+
+            position = position + 1
+            if position > #indexes then
+                self._GridEnterAnimationTimer = nil
+            end
+        end, GridShowAnimationInterval * XScheduleManager.SECOND, #indexes, 0)
     end
 end
 
@@ -120,7 +165,7 @@ function XUiPanelWheelchairManualTask:OnBtnLeftClick()
     
     self._CurShowPlanIndex = self._CurShowPlanIndex - 1
     local planId = self._Control:GetCurActivityPlanIdByIndex(self._CurShowPlanIndex)
-    self:RefreshTask(planId)
+    self:RefreshTask(planId, true)
     self:RefreshPlanSWicthState()
 end
 
@@ -133,7 +178,7 @@ function XUiPanelWheelchairManualTask:OnBtnRightClick()
     end
     self._CurShowPlanIndex = self._CurShowPlanIndex + 1
     local planId = self._Control:GetCurActivityPlanIdByIndex(self._CurShowPlanIndex)
-    self:RefreshTask(planId)
+    self:RefreshTask(planId, true)
     self:RefreshPlanSWicthState()
 end
 
@@ -164,6 +209,26 @@ function XUiPanelWheelchairManualTask:RefreshPlanSWicthState()
 
     local canFinish, taskIds = self._Control:CheckPlanAnyTaskCanFinish()
     self.BtnReceive.gameObject:SetActiveEx(canFinish)
+end
+
+function XUiPanelWheelchairManualTask:StopGridEnterAnimation()
+    if self._GridEnterAnimationTimer then
+        XScheduleManager.UnSchedule(self._GridEnterAnimationTimer)
+        self._GridEnterAnimationTimer = nil
+    end
+
+    self._PlayGridEnterAnimation = false
+
+    for _, grid in pairs(self.DynamicTable:GetGrids()) do
+        grid:StopAnimation("GridEnable", false, false)
+        grid:ForceSkipToEndAnimation("GridEnable")
+        grid:SetRootCanvasGroupAlpha(1)
+    end
+end
+
+function XUiPanelWheelchairManualTask:OnDisable()
+    self:StopGridEnterAnimation()
+    self.DynamicTable:RecycleAllTableGrid()
 end
 
 return XUiPanelWheelchairManualTask

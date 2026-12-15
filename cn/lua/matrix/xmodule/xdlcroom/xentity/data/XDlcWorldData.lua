@@ -13,6 +13,15 @@ function XDlcWorldData:Ctor(worldData)
     self._PlayerDataList = {}
     ---@type table<number, XDlcPlayerData>
     self._PlayerDataDic = {}
+
+    --region Relink终盘Rank数据
+    -- 本局挑战段位
+    self._ChallengeRankId = nil
+    -- 备战投票确定后的最终节点顺序,
+    ---@type XDlcRelinkFinalRankingNode[]
+    self._FinalRankingNodeOrder = nil
+    --endregion
+
     self:SetData(worldData)
 end
 
@@ -34,7 +43,7 @@ end
 
 function XDlcWorldData:GetId()
     return self._Id
-end 
+end
 
 function XDlcWorldData:GetLevelId()
     return self._LevelId
@@ -59,6 +68,24 @@ function XDlcWorldData:GetPlayerAmount()
     return #self._PlayerDataList
 end
 
+--region Relink终盘Rank数据
+-- 本局是否为终盘Rank局
+function XDlcWorldData:IsFinalRanking()
+    return XTool.IsNumberValid(self._ChallengeRankId)
+end
+
+-- 本局挑战段位, 非终盘Rank局返回0
+function XDlcWorldData:GetFinalRankingChallengeRankId()
+    return self._ChallengeRankId or 0
+end
+
+-- 最终节点顺序, 列表顺序即战斗顺序
+---@return XDlcRelinkFinalRankingNode[]
+function XDlcWorldData:GetFinalRankingNodeOrder()
+    return self._FinalRankingNodeOrder or {}
+end
+--endregion
+
 ---@param other XDlcWorldData
 function XDlcWorldData:Clone(other)
     self:Clear()
@@ -69,6 +96,8 @@ function XDlcWorldData:Clone(other)
     self._RoomId = other._RoomId
     self._Id = other._Id
     self._LevelId = other._LevelId
+    self._ChallengeRankId = other._ChallengeRankId
+    self._FinalRankingNodeOrder = other._FinalRankingNodeOrder and XTool.Clone(other._FinalRankingNodeOrder) or nil
 
     for i = 1, #other._PlayerDataList do
         local playerData = XDlcPlayerData.New()
@@ -92,6 +121,8 @@ function XDlcWorldData:Clear()
     self._LevelId = nil
     self._PlayerDataList = {}
     self._PlayerDataDic = {}
+    self._ChallengeRankId = nil
+    self._FinalRankingNodeOrder = nil
 end
 
 function XDlcWorldData:IsClear()
@@ -101,6 +132,7 @@ end
 function XDlcWorldData:_Init(data)
     if data then
         local playerDataList = data.Players
+        local finalRankingData = data.FinalRankingData
 
         self._Id = data.WorldId
         self._RoomId = data.RoomId
@@ -108,6 +140,14 @@ function XDlcWorldData:_Init(data)
         self._IsTutorial = data.IsTeaching
         self._LevelId = data.LevelId
         self._IsClear = false
+
+        if finalRankingData then
+            self._ChallengeRankId = finalRankingData.ChallengeRankId
+            self._FinalRankingNodeOrder = finalRankingData.NodeOrder
+        else
+            self._ChallengeRankId = nil
+            self._FinalRankingNodeOrder = nil
+        end
 
         self._PlayerDataDic = {}
         if not XTool.IsTableEmpty(playerDataList) then

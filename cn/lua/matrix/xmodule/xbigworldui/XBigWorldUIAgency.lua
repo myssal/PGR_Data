@@ -10,13 +10,21 @@ local ExitIgnoreCloseUiName = {
     ["UiWaterMask"] = true,
 }
 
+local ClearUiMaxCount = 64
+local ReviveUiShowBlockUiNames = {
+    UiBigWorldRewardSidebar = true,
+    UiHaru2CommanderLevelUp = true,
+    UiHaru2CommanderEnhanceTip = true,
+}
 local XBigWorldUi = require("XModule/XBigWorldUI/Base/XBigWorldUi")
 
 function XBigWorldUIAgency:OnInit()
     self._FightUiCb = {}
+    self._IsFightBigWorldReviveUiShow = false
 
     self._QueueHelper = require("XModule/XBigWorldUI/Base/XBigWorldQueueUiHelper").New()
     self._UiDestroyHandler = Handler(self, self.OnUiDestroy)
+    self._UiAwakeHandler = Handler(self, self.OnUiAwake)
 
     -- 当前已打开的、继承自 XBigWorldUi 的面板缓存（uiName -> true）
     -- 由 XBigWorldUi:OnAwakeUi/OnDestroyUi 通过 RecordOpenedBigWorldUi/RemoveOpenedBigWorldUi 维护
@@ -38,39 +46,50 @@ end
 
 function XBigWorldUIAgency:OnEnterBigWorld()
     self._QueueHelper:Init()
+    CS.XGameEventManager.Instance:RegisterEvent(CS.XEventId.EVENT_UI_AWAKE, self._UiAwakeHandler)
     CS.XGameEventManager.Instance:RegisterEvent(CS.XEventId.EVENT_UI_DESTROY, self._UiDestroyHandler)
 end
 
 function XBigWorldUIAgency:OnExitBigWorld()
+    self._IsFightBigWorldReviveUiShow = false
     self._QueueHelper:Release()
     for key, _ in pairs(self._FightUiCb) do
         self._FightUiCb[key] = nil
     end
+    CS.XGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_AWAKE, self._UiAwakeHandler)
     CS.XGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_DESTROY, self._UiDestroyHandler)
 end
 
+--- 清理退出大世界时需要关闭的非战斗界面。基于入口快照执行有限次关闭，避免异步关闭中的 UI 阻塞整个退出流程。
 function XBigWorldUIAgency:ClearBigWorldUI()
     self:RunMain()
-    local index = 0
-    while true do
-        local uiName = CS.XUiManager.Instance:GetTopXUiName(index)
+    local uiManager = CS.XUiManager.Instance
+    local uiNames = {}
+    for index = 0, ClearUiMaxCount - 1 do
+        local uiName = uiManager:GetTopXUiName(index)
         if string.IsNilOrEmpty(uiName) then
             break
         end
+        uiNames[#uiNames + 1] = uiName
+    end
+
+    for _, uiName in ipairs(uiNames) do
         ---@type XUiData
-        local uiData = CS.XUiManager.Instance:FindUiData(uiName)
-        --子界面直接通过关掉父界面处理
-        if uiData and uiData.IsChildUi then
-            index = index + 1
-            goto continue
+        local uiData = uiManager:FindUiData(uiName)
+        local isChildUi = uiData and uiData.IsChildUi
+        local shouldKeepUi = isChildUi or ExitIgnoreCloseUiName[uiName] or XUiManager.IsFightUi(uiName)
+        if not shouldKeepUi then
+            local ui = uiManager:FindTopUi(uiName)
+            self:CloseImmediately(uiName)
+
+            if ui and uiManager:IsUiShow(uiName) then
+                local currentUi = uiManager:FindTopUi(uiName)
+                if currentUi and currentUi.UUID == ui.UUID then
+                    XLog.Error(string.format("[BigWorldUiClearTrace] CloseNoProgress UiName=%s UiUuid=%s UiType=%s ClosingAll=%s",
+                        tostring(uiName), tostring(ui.UUID), tostring(uiData and uiData.UiType), tostring(uiManager.ClosingAll)))
+                end
+            end
         end
-        --这些界面不关闭 || 战斗界面不关闭，交由战斗管理
-        if ExitIgnoreCloseUiName[uiName] or XUiManager.IsFightUi(uiName) then
-            index = index + 1
-            goto continue
-        end
-        self:CloseImmediately(uiName)
-        ::continue::
     end
 end
 
@@ -134,6 +153,10 @@ function XBigWorldUIAgency:GetPopupSpecificModalityUi(UiName)
 end
 
 function XBigWorldUIAgency:Open(uiName, ...)
+    if self:IsUiBlockedByFightBigWorldRevive(uiName) then
+        return false
+    end
+
     if not self._Model:CheckAllowOpenWithImpact(uiName) then
         return false
     end
@@ -167,6 +190,10 @@ function XBigWorldUIAgency:RemoveOpenedBigWorldUi(uiName)
 end
 
 function XBigWorldUIAgency:OpenWithFightSequence(uiName, immidiateOpen, ...)
+    if self:IsUiBlockedByFightBigWorldRevive(uiName) then
+        return false
+    end
+
     if not self:CheckAllowOpenWithImpact(uiName) then
         return false
     end
@@ -182,6 +209,11 @@ end
 function XBigWorldUIAgency:OpenWithCallback(uiName, callback, ...)
     self:ImpactUiOpening(uiName)
     XLuaUiManager.OpenWithCallback(uiName, callback, ...)
+end
+
+function XBigWorldUIAgency:OpenWithCloseCallback(uiName, callback, ...)
+    self:ImpactUiOpening(uiName)
+    XLuaUiManager.OpenWithCloseCallback(uiName, callback, ...)
 end
 
 function XBigWorldUIAgency:OpenSingleUi(uiName, ...)
@@ -247,6 +279,14 @@ end
 
 function XBigWorldUIAgency:IsShow(uiName)
     return XLuaUiManager.IsUiShow(uiName)
+end
+
+function XBigWorldUIAgency:IsFightBigWorldReviveUiShow()
+    return self._IsFightBigWorldReviveUiShow
+end
+
+function XBigWorldUIAgency:IsUiBlockedByFightBigWorldRevive(uiName)
+    return self:IsFightBigWorldReviveUiShow() and ReviveUiShowBlockUiNames[uiName]
 end
 
 function XBigWorldUIAgency:IsUiLoad(uiName)
@@ -353,7 +393,8 @@ end
 -- region 通用界面
 
 ---@param data XBWPopupConfirmData
-function XBigWorldUIAgency:OpenConfirmPopup(data)
+---@param popupUiName string|nil 指定确认框界面，默认按当前大世界类型选择
+function XBigWorldUIAgency:OpenConfirmPopup(data, popupUiName)
     if self._Model:IsNotRepeatConfirmPopup(data.Key) then
         if data.IsNotify then
             self:SendConfirmPopupCloseCommand(data.Key, false, true, true)
@@ -363,7 +404,11 @@ function XBigWorldUIAgency:OpenConfirmPopup(data)
 
         return false
     else
-        self:Open("UiBigWorldPopupConfirm", data)
+        local uiName = popupUiName or "UiBigWorldPopupConfirm"
+        if not popupUiName and XMVCA.XBigWorldGamePlay:IsInGame() == ModuleId.XMainLineBW then
+            uiName = "UiMainLineBWPopupConfirm"
+        end
+        self:Open(uiName, data)
 
         return true
     end
@@ -473,7 +518,28 @@ function XBigWorldUIAgency:OpenBigWorldRewardSidebar(rewardData, closeCb, isSequ
     if XTool.IsTableEmpty(rewardData) then
         return
     end
-    
+
+    -- 左侧获得提示隐藏所有指挥官类型道具
+    local showRewards = {}
+    for _, reward in pairs(rewardData) do
+        local templateId = reward
+        if type(reward) ~= "number" then
+            templateId = (reward.TemplateId and reward.TemplateId > 0) and reward.TemplateId or reward.Id
+        end
+        local isCommanderItem = XTool.IsNumberValid(templateId)
+                and XArrangeConfigs.GetType(templateId) == XArrangeConfigs.Types.CommanderItem
+        if not isCommanderItem then
+            table.insert(showRewards, reward)
+        end
+    end
+    if XTool.IsTableEmpty(showRewards) then
+        if closeCb then
+            closeCb()
+        end
+        return
+    end
+    rewardData = showRewards
+
     if isSequence then
         return self:OpenWithFightSequence("UiBigWorldRewardSidebar", false, rewardData, closeCb)
     end
@@ -511,8 +577,9 @@ function XBigWorldUIAgency:CloseLoadingMask(loadingType, callback)
     XMVCA.XBigWorldLoading:CloseLoadingByType(loadingType, callback)
 end
 
-function XBigWorldUIAgency:OpenGoodsInfo(data, title)
-    self:Open("UiBigWorldTip", data, title)
+---@param uiName string|nil 指定详情界面，默认使用UiBigWorldTip
+function XBigWorldUIAgency:OpenGoodsInfo(data, title, uiName)
+    self:Open(uiName or "UiBigWorldTip", data, title)
 end
 
 function XBigWorldUIAgency:OpenNarrative(id, callback)
@@ -568,6 +635,23 @@ end
 -- endregion
 
 --region X3C
+
+---@param data { IsShow: boolean }
+function XBigWorldUIAgency:OnFightBigWorldReviveUiShowChanged(data)
+    if not data then
+        return
+    end
+
+    self._IsFightBigWorldReviveUiShow = data.IsShow
+    if not self:IsFightBigWorldReviveUiShow() then
+        return
+    end
+
+    -- 复活期间直接销毁，避免退场动画残留，并覆盖已加载但暂未显示的界面。
+    for uiName in pairs(ReviveUiShowBlockUiNames) do
+        self:Remove(uiName)
+    end
+end
 
 function XBigWorldUIAgency:OnFightOpenUi(data)
     local uiName = data.UiName
@@ -632,9 +716,30 @@ end
 
 --region Event
 
+---界面Awake完成后按配置暂停战斗。
+---@param event string
+---@param args System.Object[] 首项为XUi实例
+function XBigWorldUIAgency:OnUiAwake(event, args)
+    local uiName = self:__GetUiNameByArgs(args)
+    if self:IsUiBlockedByFightBigWorldRevive(uiName) then
+        XLuaUiManager.Remove(uiName)
+        return
+    end
+
+    if self:IsPauseFight(uiName) then
+        XMVCA.XBigWorldGamePlay:PauseFight()
+    end
+end
+
+---界面销毁完成后按配置恢复战斗，打开期间配置应保持不变。
+---@param event string
+---@param args System.Object[] 首项为XUi实例
 function XBigWorldUIAgency:OnUiDestroy(event, args)
     local uiName = self:__GetUiNameByArgs(args)
 
+    if self:IsPauseFight(uiName) then
+        XMVCA.XBigWorldGamePlay:ResumeFight()
+    end
     self._Model:TryRemoveImpact(uiName)
 end
 

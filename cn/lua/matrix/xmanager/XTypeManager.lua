@@ -17,6 +17,7 @@ function XTypeManager.Init()
     GetNameFuncs[XArrangeConfigs.Types.Collection] = XMedalConfigs.GetCollectionNameById
     GetNameFuncs[XArrangeConfigs.Types.Partner] = XPartnerConfigs.GetPartnerTemplateName
     GetNameFuncs[XArrangeConfigs.Types.Background] = XPhotographConfigs.GetBackgroundNameById
+    GetNameFuncs[XArrangeConfigs.Types.MainUiSkin] = XPhotographConfigs.GetMainUiSkinNameById
 
     GetQualityFuncs[XArrangeConfigs.Types.Character] = function(id) return XMVCA.XCharacter:GetCharMinQuality(id) end
     GetQualityFuncs[XArrangeConfigs.Types.Weapon] = function(id) return XMVCA.XEquip:GetEquipQuality(id) end
@@ -31,6 +32,7 @@ function XTypeManager.Init()
     GetQualityFuncs[XArrangeConfigs.Types.Collection] = XMedalConfigs.GetCollectionDefaultQualityById
     GetQualityFuncs[XArrangeConfigs.Types.Partner] = XPartnerConfigs.GetPartnerTemplateQuality
     GetQualityFuncs[XArrangeConfigs.Types.Background] = XPhotographConfigs.GetBackgroundQualityById
+    GetQualityFuncs[XArrangeConfigs.Types.MainUiSkin] = XPhotographConfigs.GetMainUiSkinQualityById
 end
 
 ----Public Methods----

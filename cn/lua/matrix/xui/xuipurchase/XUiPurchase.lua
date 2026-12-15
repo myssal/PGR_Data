@@ -153,7 +153,7 @@ function XUiPurchase:OnNotify(evt, ...)
     if evt == CS.XEventId.EVENT_UI_DESTROY then
         local args = { ... }
         local destroyedUi = args[1]
-        if destroyedUi and destroyedUi.UiData and destroyedUi.UiData.UiName == "UiPurchaseBuyTips" then
+        if destroyedUi and destroyedUi.UiData and (destroyedUi.UiData.UiName == "UiPurchaseBuyTips" or destroyedUi.UiData.UiName == "UiPurchaseBuyTipsLbBig") then
             self.TrackHelper:OnDetailPopupClosed()
         end
     end
@@ -231,10 +231,13 @@ function XUiPurchase:InitUi()
     self.TabsCfg = XPurchaseConfigs.GetGroupConfigType() -- 获取顶部每个标签数据
     -- 创建顶部每个标签按钮
     self.TabGroup = self.PanelTopTabGroup:GetComponent("XUiButtonGroup")
-    for _, v in ipairs(self.TabsCfg) do
+    local lastTabIndex = #self.TabsCfg
+    for index, v in ipairs(self.TabsCfg) do
         local btn = Object.Instantiate(self.BtnPayTab)
         btn.gameObject:SetActive(true)
         btn.transform:SetParent(self.PanelTopTabGroup.transform, false)
+        btn.transform:Find("ImgLineLeft").gameObject:SetActive(true)
+        btn.transform:Find("ImgLineRight").gameObject:SetActive(index == lastTabIndex)
         local btncs = btn:GetComponent("XUiButton")
         btncs:SetName(v.GroupName)
         local iconPath = XPurchaseConfigs.GetIconPathByIconName(v.GroupIcon)
@@ -294,7 +297,7 @@ function XUiPurchase:InitUi()
     self.UiPanel[PanelNameConfig.PanelTj] = XUiPurchaseRecommend.New(self.PanelTj, self, purchaseLBCb)
 
     self.UiPanel[PanelExNameConfig.PanelRecharge] = XUiPurchasePay.New(self.PanelRechargeEx, self, XPurchaseConfigs.TabExConfig.EXTable)
-    self.UiPanel[PanelExNameConfig.PanelLb] = XUiPurchaseLB.New(self.PanelLbEx, self, purchaseLBCb)
+    self.UiPanel[PanelExNameConfig.PanelLb] = XUiPurchaseLB.New(self.PanelLbEx, self, purchaseLBCb, true)
     self.UiPanel[PanelExNameConfig.PanelDh] = XUiPurchaseHKExchange.New(self.PanelDhEx, self, purchaseLBCb)
     self.UiPanel[PanelExNameConfig.PanelYk] = XUiPurchaseYK.New(self.PanelYkEx, self, purchaseLBCb)
     self.UiPanel[PanelExNameConfig.PanelHksd] = XUiPurchaseHKShop.New(self.PanelHksdEx, self)
@@ -920,6 +923,12 @@ function XUiPurchase:UpdateFashionSuitBuy(rewardList)
     if panel then
         panel:OnUpdate(rewardList)
     end
+end
+
+function XUiPurchase:CreatePurchaseFashionCardListData()
+    ---@type XUiPurchaseCoatingLB
+    local panel = self.UiPanel[PanelExNameConfig.PanelCoatingLb]
+    return panel:CreateFashionCardListData()
 end
 
 return XUiPurchase

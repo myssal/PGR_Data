@@ -91,11 +91,12 @@ function XUiDownloadPreview:BuildControlDataList()
         end
     end
 
+    -- ResIds 含已完成项，用于展示完整容量和进度。
     -- 选项1：强Sub选项（Sub模式中Order最小的行）
     if #subConfigs >= 1 then
         local item = subConfigs[1]
-        local resIds = self:CollectResIdsBySubPackageIds(checkResult.subIds)
-        if not XTool.IsTableEmpty(resIds) then
+        local resIds, hasPendingRes = self:CollectResIdsBySubPackageIds(checkResult.subIds)
+        if hasPendingRes then
             table.insert(result, {
                 ControlId = item.Id,
                 OptionName = item.Config.OptionName,
@@ -114,8 +115,8 @@ function XUiDownloadPreview:BuildControlDataList()
     -- 选项2：弱Sub选项（Sub模式中Order第二小的行）
     if #subConfigs >= 2 then
         local item = subConfigs[2]
-        local resIds = self:CollectResIdsBySubPackageIds(checkResult.weakSubIds)
-        if not XTool.IsTableEmpty(resIds) then
+        local resIds, hasPendingRes = self:CollectResIdsBySubPackageIds(checkResult.weakSubIds)
+        if hasPendingRes then
             table.insert(result, {
                 ControlId = item.Id,
                 OptionName = item.Config.OptionName,
@@ -132,6 +133,7 @@ function XUiDownloadPreview:BuildControlDataList()
     end
 
     -- 选项3+：散装Res选项（通过ResType匹配）
+    -- DownloadResIds 只保留待下载项，确认时入队。
     for _, extraOpt in ipairs(checkResult.extraResOptions or {}) do
         local configItem = resTypeConfigs[extraOpt.resType]
         if configItem and not XTool.IsTableEmpty(extraOpt.resIds) then
@@ -140,7 +142,8 @@ function XUiDownloadPreview:BuildControlDataList()
                 OptionName = configItem.Config.OptionName,
                 Desc = configItem.Config.Desc,
                 IgnoreInterput = configItem.Config.IgnoreInterput,
-                ResIds = extraOpt.resIds,
+                ResIds = extraOpt.allResIds,
+                DownloadResIds = extraOpt.resIds,
                 IsSelected = true,
                 IsWeak = extraOpt.isWeak,
                 EnterType = checkResult.enterType,
@@ -164,22 +167,25 @@ function XUiDownloadPreview:BuildControlDataList()
     return result
 end
 
+--- 收集完整配置，只在有待下载项时生成Sub条目。
 function XUiDownloadPreview:CollectResIdsBySubPackageIds(subPackageIds)
     local resIds = {}
+    local hasPendingRes = false
     if XTool.IsTableEmpty(subPackageIds) then
-        return resIds
+        return resIds, hasPendingRes
     end
     for _, subId in ipairs(subPackageIds) do
         local template = XMVCA.XSubPackage:GetSubpackageTemplate(subId)
         if template and template.ResIds then
             for _, resId in ipairs(template.ResIds) do
-                if not XMVCA.XSubPackage:CheckResDownloadComplete(resId) then
-                    table.insert(resIds, resId)
+                table.insert(resIds, resId)
+                if not XMVCA.XSubPackage:CheckResDownloadSatisfied(resId) then
+                    hasPendingRes = true
                 end
             end
         end
     end
-    return resIds
+    return resIds, hasPendingRes
 end
 
 function XUiDownloadPreview:OnBtnDownloadBClick()
@@ -191,8 +197,8 @@ function XUiDownloadPreview:OnBtnDownloadBClick()
         if data.IsSelected then
             if not XTool.IsTableEmpty(data.SubPackageIds) then
                 table.insert(subDataList, data)
-            elseif not XTool.IsTableEmpty(data.ResIds) then
-                for _, resId in ipairs(data.ResIds) do
+            elseif not XTool.IsTableEmpty(data.DownloadResIds) then
+                for _, resId in ipairs(data.DownloadResIds) do
                     table.insert(resIdsToDownload, resId)
                 end
             end
@@ -205,7 +211,7 @@ function XUiDownloadPreview:OnBtnDownloadBClick()
         -- Sub选项走Sub级下载流程（状态追踪、事件通知、UiDownloadMain同步）
         for _, data in ipairs(subDataList) do
             for _, subId in ipairs(data.SubPackageIds) do
-                XMVCA.XSubPackage:AddToDownload(subId, true)
+                XMVCA.XSubPackage:StartSubpackageDownloadByUser(subId)
             end
         end
         -- 散装Res选项走Res级下载

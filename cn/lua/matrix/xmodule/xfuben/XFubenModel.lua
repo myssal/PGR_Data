@@ -392,8 +392,11 @@ function XFubenModel:GetStageInfo(stageId)
         return self._StageInfo[stageId]
     end
 
-    local cfg = self:GetStageCfg(stageId, true)
+    local cfg = self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.Stage, stageId, true)
     if not cfg then
+        if XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) then
+            XLog.Error("BigWorld Stage不支持GetStageInfo，请改用对应BigWorld模块的Stage接口，StageId=" .. tostring(stageId))
+        end
         return nil
     end
 
@@ -423,9 +426,21 @@ end
 ----------public end----------
 
 ----------private start----------
+---@param stageId number
+---@param ignoreError boolean|nil
+---@return XTableStage|XTableBigWorldStage|nil
 function XFubenModel:GetStageCfg(stageId, ignoreError)
-    ignoreError = (ignoreError) or (CS.XFight.Instance and CS.XFight.Instance.IsFubenDebug)  --黑幕进战斗不配置Stage表，忽略报错
-    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.Stage, stageId, ignoreError)
+    ignoreError = ignoreError or (CS.XFight.Instance and CS.XFight.Instance.IsFubenDebug)  --黑幕进战斗不配置Stage表，忽略报错
+    local stageConfig = self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.Stage, stageId, true)
+    if not stageConfig then
+        stageConfig = XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true)
+    end
+
+    if not stageConfig and not ignoreError then
+        XLog.Error(string.format("Stage配置不存在，StageId=%s，已查询Share/Fuben/Stage.tab和Share/BigWorld/Fuben/Stage.tab", tostring(stageId)))
+    end
+
+    return stageConfig
 end
 
 --function XFubenModel:InitStageInfoRelation()
@@ -1141,9 +1156,9 @@ end
 ---
 --- 获得战前剧情ID
 function XFubenModel:GetBeginStoryId(stageId)
-    local config = self:GetStageCfg(stageId)
+    local config = self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.Stage, stageId, true)
     if not config then
-        return nil
+        return XMVCA.XBigWorldGamePlay:GetBeginStoryId(stageId)
     end
 
     -- 检查配置
@@ -1196,9 +1211,9 @@ end
 ---
 --- 获得战后剧情ID
 function XFubenModel:GetEndStoryId(stageId)
-    local config = self:GetStageCfg(stageId)
+    local config = self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.Stage, stageId, true)
     if not config then
-        return nil
+        return XMVCA.XBigWorldGamePlay:GetEndStoryId(stageId)
     end
 
     -- 检查配置
@@ -1514,6 +1529,10 @@ end
 --endregion
 
 function XFubenModel:IsPassed(stageId)
+    if XMVCA.XBigWorldGamePlay:GetStageCfg(stageId, true) then
+        return XMVCA.XBigWorldGamePlay:IsStagePassed(stageId)
+    end
+
     local dataFromServer = self:GetPlayerStageDataById(stageId)
     if dataFromServer then
         return dataFromServer.Passed
@@ -1522,10 +1541,8 @@ function XFubenModel:IsPassed(stageId)
 end
 
 function XFubenModel:GetStageType(stageId)
-    local stageCfg = self:GetStageCfg(stageId, true)
-    if stageCfg then
-        return stageCfg.Type
-    end
+    local stageConfig = self:GetStageCfg(stageId, true)
+    return stageConfig and stageConfig.Type
 end
 
 function XFubenModel:GetFubenActivityConfigs()

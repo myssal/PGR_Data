@@ -18,7 +18,7 @@ function XUiSwitchBtn:Ctor(ui, isFirst, sceneId, cb, persist)
     self.IsFirst = isFirst
     self.SceneId = sceneId
     self.Cb = cb
-    -- persist=false 时切档不落库(购买预览界面), 默认 true 兼容正式界面
+    -- persist=false 不保存切档选择，默认保存。
     self.Persist = persist ~= false
     XTool.InitUiObjectByUi(self, ui)
     self:InitButton()
@@ -82,11 +82,13 @@ function XUiSwitchBtn:OnClickBtnFirst()
     self:SetListStatus(LIST_STATUS.HIDE)
     if self.TxtTitle.text == self.SwitchDescs[1] then return end
 
-    if XMVCA.XMusicScene:IsMusicScene(self.SceneId) then
-        -- 音乐第一档=常规(optionIndex 0)，门面按 persist 决定落库/仅广播
+    if XMVCA.XSwitchableScene:IsSceneProxyType(self.SceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        XDataCenter.PhotographManager.ApplySceneSwitch(self.SceneId, XEnumConst.SwitchableScene.CalmStormMode.Calm, self.Persist)
+        XDataCenter.PhotographManager.UpdatePreviewState(true)
+    elseif XMVCA.XMusicScene:IsMusicScene(self.SceneId) then
         XDataCenter.PhotographManager.ApplySceneSwitch(self.SceneId, 0, self.Persist)
     else
-        -- 昼夜/电量第一档=白昼/满电，写偏好走门面(受 persist 约束)，渲染走 B 系统(始终驱动)
+        -- 昼夜/电量第一档：白昼/满电。
         XDataCenter.PhotographManager.ApplySceneSwitch(self.SceneId, XEnumConst.SwitchableScene.Setting.Data.Day, self.Persist)
         XDataCenter.PhotographManager.UpdatePreviewState(true)
     end
@@ -99,11 +101,13 @@ function XUiSwitchBtn:OnClickBtnSecond()
     self:SetListStatus(LIST_STATUS.HIDE)
     if self.TxtTitle.text == self.SwitchDescs[2] then return end
 
-    if XMVCA.XMusicScene:IsMusicScene(self.SceneId) then
-        -- 音乐第二档=音乐(optionIndex 1)
+    if XMVCA.XSwitchableScene:IsSceneProxyType(self.SceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        XDataCenter.PhotographManager.ApplySceneSwitch(self.SceneId, XEnumConst.SwitchableScene.CalmStormMode.Storm, self.Persist)
+        XDataCenter.PhotographManager.UpdatePreviewState(false)
+    elseif XMVCA.XMusicScene:IsMusicScene(self.SceneId) then
         XDataCenter.PhotographManager.ApplySceneSwitch(self.SceneId, 1, self.Persist)
     else
-        -- 昼夜/电量第二档=夜晚/低电
+        -- 昼夜/电量第二档：夜晚/低电。
         XDataCenter.PhotographManager.ApplySceneSwitch(self.SceneId, XEnumConst.SwitchableScene.Setting.Data.Night, self.Persist)
         XDataCenter.PhotographManager.UpdatePreviewState(false)
     end

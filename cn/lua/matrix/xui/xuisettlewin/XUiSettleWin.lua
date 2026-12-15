@@ -516,3 +516,5 @@ function XUiSettleWin:PlayReward(index, cb)
     self.GridRewardList[index].GameObject:SetActiveEx(true)
     self:PlayAnimation("GridReward", cb)
 end
+
+return XUiSettleWin

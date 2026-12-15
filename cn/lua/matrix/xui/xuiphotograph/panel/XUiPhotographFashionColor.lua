@@ -31,7 +31,6 @@ function XUiPhotographFashionColor:RefreshColorDot(colorIds)
         self.TxtTipTitle.gameObject:SetActiveEx(false)
         return
     end
-
     local ownedColorIds = {}
     for _, colorId in ipairs(colorIds) do
         if XMVCA.XFashion:IsFashionColorHas(self.CurFashionId, colorId) then

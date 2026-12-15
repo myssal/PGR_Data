@@ -902,22 +902,39 @@ function XUiDrawOptional:OnBtnComfirmClick()
 
     if self._IsTargetActivity then
         -- 非校准活动过期判断
-        self:_OnBtnComfirmSelectDrawTarget()
+        self:_ConfirmSelectAdjustTarget()
     else
-        self:_OnBtnComfirmSelectDrawAnim()
+        self:_ConfirmSelectDraw()
     end
 end
 
 ---校准活动选择
-function XUiDrawOptional:_OnBtnComfirmSelectDrawTarget()
-    XDataCenter.DrawManager.RequestSelectTargetActivity(self._TargetActivityData:GetActivityId(), self.CurSelectDrawId, function()
-        self:Close()
-        self.OptionalCb(self._TargetActivityData)
-    end)
+function XUiDrawOptional:_ConfirmSelectAdjustTarget()
+    local targetTemplateId = self.CurSelectDrawId
+    local function requestSelect()
+        -- 确认提交前再次检查限次活动的剩余次数。
+        if not self._TargetActivityData:IsSwitchTargetUnlimited() and self._TargetActivityData:GetSwitchTargetCount() <= 0 then return end
+        XDataCenter.DrawManager.RequestSelectTargetActivity(self._TargetActivityData:GetActivityId(), targetTemplateId, function()
+            self:Close()
+            self.OptionalCb(self._TargetActivityData)
+        end)
+    end
+
+    if self._TargetActivityData:IsSwitchTargetUnlimited() then
+        requestSelect()
+        return
+    end
+
+    local switchTargetCount = self._TargetActivityData:GetSwitchTargetCount()
+    -- 限次选择已耗尽时静默拦截，避免灰态按钮继续发请求。
+    if switchTargetCount <= 0 then
+        return
+    end
+    XLuaUiManager.Open("UiChangeCombination", self.ParentUi.DrawInfo.Id, switchTargetCount, true, requestSelect, nil, targetTemplateId)
 end
 
 ---限定角色选择
-function XUiDrawOptional:_OnBtnComfirmSelectDrawAnim()
+function XUiDrawOptional:_ConfirmSelectDraw()
     if not self.IsCanSwitch then
         return
     end

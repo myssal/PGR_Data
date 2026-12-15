@@ -43,6 +43,15 @@ function XUiPurchaseLBListItem:SetData()
             self.ImgIconLb:SetRawImage(iconPath.AssetPath, function() self.ImgIconLb:SetNativeSize() end)
         end
     end
+    if self.RImgBg then
+        local bgUrl = XPurchaseConfigs.GetPurchaseUiAssetUrl(self.ItemData.BaseMapAssetKey)
+        if string.IsNilOrEmpty(bgUrl) then
+            self.RImgBg.gameObject:SetActiveEx(false)
+        else
+            self.RImgBg.gameObject:SetActiveEx(true)
+            self.RImgBg:SetRawImage(bgUrl)
+        end
+    end
     self.TxtName.text = self.ItemData.Name
     self.ImgSellout.gameObject:SetActive(false)
     self.TxtUnShelveTime.gameObject:SetActive(false)
@@ -211,9 +220,9 @@ function XUiPurchaseLBListItem:SetData()
             self.TxtUnShelveTime.gameObject:SetActive(true)
             self:ActiveImgTimeBg(true)
             if self.IsDisCount then
-                self.TxtUnShelveTime.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
-                self.TxtUnShelveTime.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
             end
         else
             self.Parent:RemoveTimerFun(self.ItemData.Id)
@@ -238,9 +247,9 @@ function XUiPurchaseLBListItem:SetData()
                 self.TxtUnShelveTime.gameObject:SetActive(true)
                 self:ActiveImgTimeBg(true)
                 if self.IsDisCount then
-                    self.TxtUnShelveTime.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                    self.TxtUnShelveTime.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
                 else
-                    self.TxtUnShelveTime.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                    self.TxtUnShelveTime.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
                 end
             else
                 self.Parent:RemoveTimerFun(self.ItemData.Id)
@@ -329,7 +338,7 @@ function XUiPurchaseLBListItem:UpdateTimer(isRecover, id)
     end
 
     if self.UpdateTimerType == UpdateTimerTypeEnum.SettOff then
-        self.TxtUnShelveTime.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+        self.TxtUnShelveTime.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
         self:ActiveImgTimeBg(true)
         return
     end

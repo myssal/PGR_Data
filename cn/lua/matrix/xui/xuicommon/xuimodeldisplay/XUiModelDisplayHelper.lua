@@ -6,6 +6,9 @@ local XUiModelAnimationIKInfo = require("XUi/XUiCommon/XUiModelDisplay/XInfo/XUi
 local XUiModelLookAtIKInfo = require("XUi/XUiCommon/XUiModelDisplay/XInfo/XUiModelLookAtIKInfo")
 local XUiModelEffectInfo = require("XUi/XUiCommon/XUiModelDisplay/XInfo/XUiModelEffectInfo")
 
+-- 涂装附件特效预留的EffectId，C#按(componentId + 1) * 10000 + effectId生成组件Id，需小于10000且不与BigWorldUiEffect表Id重复
+local FASHION_ACCESSORY_EFFECT_ID = 9999
+
 ---@class XUiModelDisplayHelper
 local XUiModelDisplayHelper = XClass(nil, "XUiModelDisplayHelper")
 
@@ -176,6 +179,35 @@ function XUiModelDisplayHelper.AddEffectInfos(modelInfo, fashionId)
         for _, effectInfo in pairs(effectInfos) do
             modelInfo:AddInfo(effectInfo)
         end
+    end
+
+    XUiModelDisplayHelper.AddFashionAccessoryEffectInfo(modelInfo, fashionId)
+end
+
+--- 添加涂装附件特效
+---@param modelInfo XUiModelDisplayInfo
+---@param fashionId number 涂装Id
+function XUiModelDisplayHelper.AddFashionAccessoryEffectInfo(modelInfo, fashionId)
+    local rootName, effectPaths, effectPosition = XDataCenter.FashionManager.GetFashionAccessoryEffectInfo(fashionId)
+    if string.IsNilOrEmpty(rootName) or XTool.IsTableEmpty(effectPaths) then
+        return
+    end
+
+    local localPosition = XDataCenter.FashionManager.GetFashionAccessoryEffectLocalPosition(effectPaths, effectPosition)
+
+    for i, effectPath in ipairs(effectPaths) do
+        local info = XUiModelEffectInfo.New()
+        info.EffectId = FASHION_ACCESSORY_EFFECT_ID - i + 1
+        info.EffectUrl = effectPath
+        info.TargetRootName = rootName
+        -- 不指定动作，常驻显示
+        info.TargetAnimation = ""
+        -- 不忽略旋转且不延迟时C#才会直接挂到目标节点下跟随骨骼
+        info.IsIgnoreRotate = false
+        info.DelayFrame = 0
+        info.LocalPosition = localPosition
+
+        modelInfo:AddInfo(info)
     end
 end
 

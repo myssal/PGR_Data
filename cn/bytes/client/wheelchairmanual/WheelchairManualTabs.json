@@ -5,7 +5,9 @@
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab01.png",
         "MainTitle": "阶段奖励",
         "SecondTitle": "奖励[进攻型]角色",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualStepReward.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualStepReward.prefab",
+        "LimitedRewardTimeId": 913,
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 2,
@@ -13,14 +15,17 @@
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab02.png",
         "MainTitle": "勋业奖励",
         "SecondTitle": "奖励[增幅型]角色",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualPassport.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualPassport.prefab",
+        "LimitedRewardTimeId": 913,
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 3,
         "Type": 3,
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab09.png",
         "MainTitle": "阶段任务",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTask.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTask.prefab",
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 4,
@@ -29,27 +34,50 @@
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab03.png",
         "MainTitle": "疾雷研发",
         "SecondTitle": "研发角色",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualLotto.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualLotto.prefab",
+        "Params": [
+            15,
+            2014
+        ],
+        "LimitedRewardTimeId": 913,
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 5,
-        "Type": 5,
-        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab08.png",
-        "MainTitle": "勋业补给",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGiftPack.prefab"
+        "Type": 4,
+        "Condition": 770402,
+        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab05.png",
+        "MainTitle": "疾炎研发",
+        "SecondTitle": "研发角色",
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualLotto2.prefab",
+        "Params": [
+            24,
+            2015
+        ],
+        "AssetCountColor": "000000FF"
     },
     {
         "Id": 6,
-        "Type": 6,
-        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab04.png",
-        "MainTitle": "疾雷教学",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTeaching.prefab"
+        "Type": 5,
+        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab08.png",
+        "MainTitle": "勋业补给",
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGiftPack.prefab",
+        "AssetCountColor": "FFFFFFFF"
     },
     {
         "Id": 7,
+        "Type": 6,
+        "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab04.png",
+        "MainTitle": "疾炎实训",
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualTeaching.prefab",
+        "AssetCountColor": "FFFFFFFF"
+    },
+    {
+        "Id": 8,
         "Type": 7,
         "Image": "Assets/Product/Texture/Image/UiWheelChairManual/UiWheelChairManualTab07.png",
         "MainTitle": "活动指引",
-        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGuide.prefab"
+        "UIPrefabUrl": "Assets/Product/Ui/ComponentPrefab/UiWheelChairManual/UiWheelChairManualGuide.prefab",
+        "AssetCountColor": "FFFFFFFF"
     }
 ]

@@ -67,8 +67,8 @@ function XUiPanelBWNewsQuest:RefreshTask(taskGroupId)
             local taskId = taskDatas[1].Id
             local rewardId = XMVCA.XBigWorldService:GetTaskRewardIdByTaskId(taskId)
             local rewards = XMVCA.XBigWorldService:GetRewardDataList(rewardId)
-
             self:RefreshTime()
+
             if not XTool.IsTableEmpty(rewards) then
                 self.PanelRewardTime.gameObject:SetActiveEx(true)
                 self.TxtRewardTitle.text = XMVCA.XBigWorldNews:GetNewsShowTimeRewardTitle(self._NewsId)
@@ -79,8 +79,7 @@ function XUiPanelBWNewsQuest:RefreshTask(taskGroupId)
 
                 if not self._TimeRewardGrid then
                     ---@type XUiGridBWItem
-                    self._TimeRewardGrid = XUiGridBWItem.New(self.TimeRewardGrid, self,
-                        Handler(self, self.OnTimeRewardClick))
+                    self._TimeRewardGrid = XUiGridBWItem.New(self.TimeRewardGrid, self, Handler(self, self.OnTimeRewardClick))
                 end
 
                 local isReceive = true
@@ -117,14 +116,15 @@ function XUiPanelBWNewsQuest:RefreshOther()
     local isPassed = self._FirstNotPassConditionIndex <= 0
     local finish = self:IsFinish()
     local isUnlock = true
+    self.LockTips.gameObject:SetActiveEx(false)
 
     if finish then
         self.LockTips.gameObject:SetActiveEx(false)
         self.UiBigWorldCommonBtnBigConfirm:ShowTag(false)
     elseif isPassed then
-        self.LockTips.gameObject:SetActiveEx(false)
         self.UiBigWorldCommonBtnBigConfirm:ShowTag(false)
         self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(0, XMVCA.XBigWorldService:GetText("SkipTo"))
+        self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(1, "")
     else
         local textDialogId = XMVCA.XBigWorldNews:GetNewsEarlyAccessTextDialogId(self._NewsId)
 
@@ -140,6 +140,7 @@ function XUiPanelBWNewsQuest:RefreshOther()
             else
                 isUnlock = false
                 self.UiBigWorldCommonBtnBigConfirm:ShowTag(false)
+                self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(0, "")
                 self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(1, desc)
             end
         else
@@ -148,8 +149,7 @@ function XUiPanelBWNewsQuest:RefreshOther()
             self.LockTips.gameObject:SetActiveEx(true)
             self.BtnDetail.gameObject:SetActiveEx(false)
             self.UiBigWorldCommonBtnBigConfirm:ShowTag(XMVCA.XBigWorldNews:CheckQuestNewsHasNew(self._NewsId))
-            self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(0,
-                XMVCA.XBigWorldService:GetText("SkipToFinshPreCondition"))
+            self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(0, XMVCA.XBigWorldService:GetText("SkipToFinshPreCondition"))
             self.UiBigWorldCommonBtnBigConfirm:SetNameByGroup(1,
                 XMVCA.XBigWorldService:GetDlcConditionDesc(preConditions[self._FirstNotPassConditionIndex]))
         end
@@ -236,30 +236,31 @@ function XUiPanelBWNewsQuest:IsFinish()
         return false
     end
 
-    local params = XMVCA.XBigWorldNews:GetNewsParams(self._NewsId)
-    local questId = params and params[1] or 0
+    local taskGroupId = XMVCA.XBigWorldNews:GetNewsTaskGroupId(self._NewsId)
 
-    if not questId or questId <= 0 then
-        return false
+    if XTool.IsNumberValid(taskGroupId) then
+        local taskDatas = XMVCA.XBigWorldService:GetTimeLimitTaskListByGroupId(taskGroupId)
+
+        for _, taskData in pairs(taskDatas) do
+            if not (XMVCA.XBigWorldService:CheckTaskFinish(taskData.Id) or XMVCA.XBigWorldService:CheckTaskAchieved(taskData.Id)) then
+                return false
+            end
+        end
     end
 
-    if XMVCA.XBigWorldQuest:CheckQuestFinish(questId) then
-        local taskGroupId = XMVCA.XBigWorldNews:GetNewsTaskGroupId(self._NewsId)
+    local params = XMVCA.XBigWorldNews:GetNewsParams(self._NewsId)
 
-        if XTool.IsNumberValid(taskGroupId) then
-            local taskDatas = XMVCA.XBigWorldService:GetTimeLimitTaskListByGroupId(taskGroupId)
-
-            for _, taskData in pairs(taskDatas) do
-                if not (XMVCA.XBigWorldService:CheckTaskFinish(taskData.Id) or XMVCA.XBigWorldService:CheckTaskAchieved(taskData.Id)) then
-                    return false
-                end
+    if not XTool.IsTableEmpty(params) then
+        for _, questId in pairs(params) do
+            if not XMVCA.XBigWorldQuest:CheckQuestFinish(questId) then
+                return false
             end
         end
 
         return true
     end
 
-    return false
+    return true
 end
 
 function XUiPanelBWNewsQuest:IsTime()

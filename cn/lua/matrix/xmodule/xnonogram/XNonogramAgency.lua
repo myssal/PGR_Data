@@ -45,6 +45,28 @@ function XNonogramAgency:GetCurActivityId()
     return nonogramData:GetActivityId()
 end
 
+---指定活动的通关进度，普通章节解锁CG算通过，复刷章节开始过挑战算通过。
+function XNonogramAgency:GetActivityStageProgress(activityId)
+    if self:GetCurActivityId() ~= activityId then
+        return 0, 0
+    end
+    local model = self._Model
+    local chapterIds = model:GetActivityChapterIdsById(activityId)
+    local current = 0
+    for _, chapterId in ipairs(chapterIds) do
+        if model:CheckChapterIsRebrushById(chapterId) then
+            local chapterData = model:GetChapterData(chapterId)
+            -- 开始挑战后服务端会写入棋盘记录，退出和重登仍会保留。
+            if chapterData and #chapterData:GetStageList() > 0 then
+                current = current + 1
+            end
+        elseif self:CheckChapterUnlockCg(chapterId) then
+            current = current + 1
+        end
+    end
+    return current, #chapterIds
+end
+
 function XNonogramAgency:CheckChapterUnLock(chapterId)
     return self._Model:CheckChapterUnLock(chapterId)
 end

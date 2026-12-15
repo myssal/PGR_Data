@@ -115,7 +115,7 @@ function XUiPurchaseYK:OnBtnYkBuy()
     if self.UiRoot.TrackHelper then
         self.UiRoot.TrackHelper:StartDetailTimer(self.Data.Name, 1)
     end
-    XLuaUiManager.Open("UiPurchaseBuyTips", self.Data, self.CheckBuyFun, self.UpdateCb)
+    XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self.Data, self.CheckBuyFun, self.UpdateCb)
 end
 
 function XUiPurchaseYK:OnBtnHelp()

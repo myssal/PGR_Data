@@ -1,4 +1,10 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+
+-- ProxyClickFunc 返回 false 时 XUiGridCommon 不再走默认跳转分发
+local function ForbidGridClickJump()
+    return false
+end
+
 local XUiBuySecondConfirm = XLuaUiManager.Register(XLuaUi, "UiBuySecondConfirm")
 
 function XUiBuySecondConfirm:OnAwake()
@@ -37,6 +43,18 @@ function XUiBuySecondConfirm:RefreshUi()
     self.TxtTargetName.text = XDataCenter.ItemManager.GetItemName(self.TargetId)
     -- 购买的商品图标
     self.Grid:Refresh(self.TargetId)
+    self:RefreshGridClick()
+end
+
+---二次确认弹窗只做展示（bug 1295606）：场景/UI皮肤/主题包礼包 item 不跳详情，
+---判定统一收口 XMVCA.XMainUiSkin:ExIsPurchaseNoJumpReward，与采购购买详情弹窗同源。
+function XUiBuySecondConfirm:RefreshGridClick()
+    local goodsShowParams = self.Grid.GoodsShowParams
+    if not goodsShowParams then
+        return
+    end
+    local isNoJump = XMVCA.XMainUiSkin:ExIsPurchaseNoJumpReward(goodsShowParams.RewardType, self.Grid.TemplateId)
+    self.Grid:SetProxyClickFunc(isNoJump and ForbidGridClickJump or nil)
 end
 
 function XUiBuySecondConfirm:AddOnClickListener()

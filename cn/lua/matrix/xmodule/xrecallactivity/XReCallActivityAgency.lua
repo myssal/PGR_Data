@@ -49,13 +49,50 @@ end
 
 ---@param data { ActivityId:number } 当前活动Id（0 表示活动关闭）
 function XReCallActivityAgency:OnNotifyHoldRegressionH5ActivityData(data)
-    local oldActive = self._Model:IsH5ActivityActive()
+    local oldActivityId = self._Model:GetH5ActivityId()
     self._Model:SetH5ActivityId(data.ActivityId)
-    local newActive = self._Model:IsH5ActivityActive()
-    if oldActive ~= newActive then
-        -- 活动开启/关闭切换，刷新频道列表等相关逻辑
+    if oldActivityId ~= self._Model:GetH5ActivityId() then
         XEventManager.DispatchEvent(XEventId.EVENT_RECALL_OPEN_STATUS_UPDATE)
     end
+end
+
+---@param activityId number
+---@return string
+local function GetH5OnceKey(activityId)
+    return "RecallH5_" .. activityId
+end
+
+function XReCallActivityAgency:CheckH5OnceRedPoint()
+    local activityId = self._Model:GetH5ActivityId()
+    return activityId > 0 and not XMVCA.XUiMain:IsActivityBtnRedOnceClicked(GetH5OnceKey(activityId))
+end
+
+---一次性蓝点置已读并派发刷新（幂等：已读过就不再派发）
+---主界面入口走 H5 跳转（ExOnSkip）会调；活动整合界面里点开人传人页签走本地 Entry，不经过跳转，
+---Entry 打开时也要调，否则该蓝点要等下一次 H5 通知才消失
+function XReCallActivityAgency:MarkH5OnceRedPointRead()
+    local activityId = self._Model:GetH5ActivityId()
+    if activityId <= 0 then
+        return
+    end
+
+    local key = GetH5OnceKey(activityId)
+    local uiMain = XMVCA.XUiMain
+    if uiMain:IsActivityBtnRedOnceClicked(key) then
+        return
+    end
+
+    uiMain:SaveActivityBtnRedOnceClicked(key)
+    XEventManager.DispatchEvent(XEventId.EVENT_RECALL_OPEN_STATUS_UPDATE)
+end
+
+---@param skipCfg XTableSkipFunctional
+function XReCallActivityAgency:ExOnSkip(skipCfg)
+    if not XMVCA.XUrl:SkipByUrlId(skipCfg.ParamId) then
+        return false
+    end
+    self:MarkH5OnceRedPointRead()
+    return true
 end
 
 function XReCallActivityAgency:CheckH5RedPoint()

@@ -6,6 +6,7 @@ function XUiPurchasePayListItem:Ctor(ui,uiRoot)
     self.Transform = ui.transform
     self.UiRoot = uiRoot
     XTool.InitUiObject(self)
+    self.DefaultFirstPayColor = self.TxtContent.color
     self.PanelLabel.gameObject:SetActive(false)
 end
 
@@ -20,18 +21,13 @@ function XUiPurchasePayListItem:OnRefresh(itemData)
         return
     end
     self.ItemData = itemData
-    self.CurState = false
-    self:SetSelectState(false)
     self:SetData()
 end
 
 function XUiPurchasePayListItem:SetData()
     self.TxtCzsl.text = CS.XTextManager.GetText("CzItemName", self.ItemData.MoneyCard)
     self.TxtCzsl.gameObject:SetActiveEx(true)
-    self.TxtContent.text = self.ItemData.Desc
-    if self.TxtContentNormal then
-        self.TxtContentNormal.text = self.ItemData.Desc
-    end
+    self.TxtContent.text = XUiHelper.ReplaceTextNewLine(self.ItemData.Desc)
     if self.ItemData.Icon then
         local path = XPurchaseConfigs.GetIconPathByIconName(self.ItemData.Icon)
         if path and path.AssetPath then
@@ -72,27 +68,16 @@ function XUiPurchasePayListItem:SetData()
     else
         key = self.ItemData.Key
     end
-    local normalIcon, selectIcon = XPurchaseConfigs.GetPayNormalAndSelectIcon(key)
+    local normalIcon = XPurchaseConfigs.GetPayNormalAndSelectIcon(key)
     self.ImgIcon:SetRawImage(normalIcon)
-    self.ImgSelectCz:SetRawImage(selectIcon)
-end
 
-function XUiPurchasePayListItem:OnSelectState(state)
-    if self.CurState == state then
-        return
+    local config = XPurchaseConfigs.GetPurchasePayUiConfig(key)
+    local colorStr = config and config.FirstPayTextColor
+    if not string.IsNilOrEmpty(colorStr) then
+        self.TxtContent.color = XUiHelper.Hexcolor2Color(colorStr)
+    else
+        self.TxtContent.color = self.DefaultFirstPayColor
     end
-
-    self.CurState = state
-    self:SetSelectState(state)
-end
-
-function XUiPurchasePayListItem:SetSelectState(state)
-    self.ImgSelectCz.gameObject:SetActive(state)
-end
-
-function XUiPurchasePayListItem:OnClick()
-    self.CurState = not self.CurState
-    self:SetSelectState(self.CurState)
 end
 
 return XUiPurchasePayListItem

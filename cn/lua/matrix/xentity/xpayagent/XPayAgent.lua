@@ -18,12 +18,12 @@ local PayType = {
 
 local OnSaveOrders = function(playerId, orders)
     local orderStr = Json.encode(orders)
-    CS.UnityEngine.PlayerPrefs.SetString(XPrefs.PayOrder .. playerId, orderStr)
-    CS.UnityEngine.PlayerPrefs.Save()
+    HaruPlayerPrefs.SetString(XPrefs.PayOrder .. playerId, orderStr)
+    HaruPlayerPrefs.Save()
 end
 
 local OnLoadOrders = function(playerId)
-    local orderStr = CS.UnityEngine.PlayerPrefs.GetString(XPrefs.PayOrder .. playerId)
+    local orderStr = HaruPlayerPrefs.GetString(XPrefs.PayOrder .. playerId)
     if orderStr and #orderStr > 0 then
         local orders = Json.decode(orderStr)
 

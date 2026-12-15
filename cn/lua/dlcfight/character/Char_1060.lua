@@ -1,5 +1,7 @@
+--v1
 ---@type XRelinkCharBase
 local Base = require("Character/FightCharBase/XRelinkCharBase")
+local Focus = ENpcOperationKey.Focus
 
 ---空花露西亚·誓焰角色脚本
 ---@class XCharR6LuciaSG : XRelinkCharBase
@@ -12,7 +14,7 @@ function XCharR6LuciaSG:ScriptInit(isGainControl)
     self._coreAtkSG = 106006
     self._skill1GroundSG = 106003
     self._skill1AirSG = 106004
-    self._coreAtkId = 106007
+    self._coreAtkId = 1060007
     self._hpMax = self._proxy:GetNpcAttribValue(self._uuid,0)
     self._isAir = 0
     self._lastIsAir = 0
@@ -38,6 +40,7 @@ end
 ---@param dt number @ delta time
 function XCharR6LuciaSG:Update(dt)
     Base.Update(self, dt)
+    self:HardLockInput()
     self:Core_Control()
     if self._proxy:CheckNpcOnAir(self._uuid) then
         self._isAir = 1
@@ -47,9 +50,36 @@ function XCharR6LuciaSG:Update(dt)
     self:SkillGroupSetUp(self._isAir)
 end
 
+---空花战斗手动锁定：无锁定时选取首个敌人，软锁切换为硬锁，再次按下取消硬锁。
+---@return nil
+function XCharR6LuciaSG:HardLockInput()
+    if not self:CanRunPlayerInput() or not self._proxy:IsKeyDown(Focus) then
+        return
+    end
+
+    local targetId = self._proxy:GetLockTarget()
+    if targetId == 0 then
+        local searchTarget = self._proxy:GetFirstSearchTarget(self._uuid, ENpcTargetType.Enemy)
+        if searchTarget ~= 0 then
+            self._proxy:SetHardLock(self._uuid, searchTarget)
+        end
+        return
+    end
+
+    local lockTargetType = self._proxy:GetCurLockTargetType()
+    if lockTargetType == ELockTargetType.ForceLock then
+        return
+    elseif lockTargetType == ELockTargetType.HardLock then
+        self._proxy:CancelHardLockTarget(self._uuid)
+        self._proxy:CancelSoftLockTarget(self._uuid)
+    else
+        self._proxy:SetHardLock(self._uuid, targetId)
+    end
+end
+
 function XCharR6LuciaSG:Core_Control()
     self._coreCount = self._proxy:GetNpcAttribValue(self._uuid,48)
-    if self._coreCount < 100 then
+    if self._coreCount < 100 or self._proxy:CheckBuffByKind(self._uuid, 10600270) then
         return
     else
         self._proxy:SetSkillGroup(self._uuid, ENpcOperationKey.Attack, self._coreAtkSG)
@@ -146,7 +176,7 @@ function XCharR6LuciaSG:OnNpcCastActionAfterEvent(skillId, launcherId, targetId,
         return
     end
 
-    if skillId == 106030  then
+    if skillId == 1060030  then
         --XLog.Warning("裁切关闭")
         self._proxy:SetNpcDither(self._uuid,false)
     end
@@ -159,7 +189,7 @@ function XCharR6LuciaSG:OnNpcExitActionEvent(skillId, launcherId, targetId, targ
         return
     end
 
-    if skillId == 106030  then
+    if skillId == 1060030  then
         --XLog.Warning("裁切还原")
         self._proxy:SetNpcDither(self._uuid,true)
     end

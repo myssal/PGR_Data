@@ -17,19 +17,31 @@ function XUiGridDyeMergeTarget:OnStart()
         self.BtnMove:AddEventListener(handler(self, self._OnBtnMoveClick))
     end
 
-    -- 预分配排序 entry 槽位和比较器，避免每次 Refresh 创建临时表
+    -- 预分配排序 entry 槽位和比较器；colorId 相同时按方向兜底，保证多次刷新顺序稳定
     self._SortedColors = {}
     self._SortEntryPool = {
-        { adjDir = 0, colorId = 0 },
-        { adjDir = 0, colorId = 0 },
-        { adjDir = 0, colorId = 0 },
-        { adjDir = 0, colorId = 0 },
+        { adjDir = 0, colorId = 0, sourceUid = 0 },
+        { adjDir = 0, colorId = 0, sourceUid = 0 },
+        { adjDir = 0, colorId = 0, sourceUid = 0 },
+        { adjDir = 0, colorId = 0, sourceUid = 0 },
     }
-    self._SortComparator = function(a, b) return a.colorId < b.colorId end
+    self._SortComparator = function(a, b)
+        if a.colorId ~= b.colorId then
+            return a.colorId < b.colorId
+        end
+        return a.adjDir < b.adjDir
+    end
+
+    -- 完成图标的激活来源快照（自身坐标 + 各方向来源 uid），用于同色换源时重触发 OnEnable 音效
+    self._BadgeSrcDirs = {}
+    self._BadgeSrcUids = {}
+    self._BadgePosX = nil
+    self._BadgePosY = nil
 end
 
 ---@overload
-function XUiGridDyeMergeTarget:Refresh(uid)
+---@param isDepthDirtyRefresh boolean|nil 深度脏事件触发：仅同步位置，不做换源判定
+function XUiGridDyeMergeTarget:Refresh(uid, isDepthDirtyRefresh)
     self.Uid = uid
 
     local gc = self._Control.GamingControl
@@ -40,21 +52,20 @@ function XUiGridDyeMergeTarget:Refresh(uid)
 
     local targetColor = blockCfg.Color
     local isAnyColorTarget = targetColor == 0
-    local targetColorCfg = not isAnyColorTarget and gc:GetTableDyeMergeBlocksConfig(targetColor) or nil
+    local targetColorCfg = gc:GetTableDyeMergeBlocksConfig(targetColor)
 
-    -- RImgBg: 显示目标颜色底图（任意色需求块不设置）
-    if self.RImgBg and targetColorCfg and not isAnyColorTarget then
+    if self.RImgBg and targetColorCfg then
         self.RImgBg:SetRawImage(targetColorCfg.IconTarget)
     end
 
-    -- 需求块的侧面颜色和基础块一样处理，共用字段
-    if self.RImgDiban then
+    if self.RImgDiban and targetColorCfg then
         self.RImgDiban:SetRawImage(targetColorCfg.IconNormalBig)
     end
 
     local receivedColor = block:GetReceivedColor()
     local dirColors = block:GetReceivedDirColors()
-    local sorted = self:_CollectAndSortDirColors(dirColors)
+    local dirSources = block:GetReceivedDirSources()
+    local sorted = self:_CollectAndSortDirColors(dirColors, dirSources)
     local count = #sorted
 
     local isSatisfied = false
@@ -65,11 +76,26 @@ function XUiGridDyeMergeTarget:Refresh(uid)
     end
 
     if isSatisfied then
-        -- 满足目标：显示通关态
-        local successCfg = isAnyColorTarget and gc:GetTableDyeMergeBlocksConfig(receivedColor) or targetColorCfg
-        self:_ShowSuccessState(successCfg)
+        -- 深度脏只同步位置，此刻收色是旧值，显示/音效/快照交给后续 UpdateAllState 刷新
+        if isDepthDirtyRefresh then
+            return
+        end
+
+        local successCfg
+        if isAnyColorTarget then
+            successCfg = gc:GetTableDyeMergeBlocksConfig(receivedColor)
+        else
+            successCfg = targetColorCfg
+        end
+
+        local isSourceChanged = self:_UpdateCompletionBadgeSource(block, sorted)
+        if gc:IsInitPhase() then
+            -- 进关建快照即可，不触发断连音效
+            isSourceChanged = false
+        end
+        self:_ShowSuccessState(successCfg, targetColorCfg, isSourceChanged)
     else
-        self._IsSpineActive = false
+        self._ActiveSpineIconTop = nil
         self:_ClearObjectSpine()
         if count == 0 then
             -- 无相邻颜色
@@ -115,7 +141,9 @@ end
 --region 数据处理
 
 --- 收集 dirColors 并按 colorId 升序排列，复用内部列表和 entry 对象
-function XUiGridDyeMergeTarget:_CollectAndSortDirColors(dirColors)
+---@param dirColors table|nil {[adjDir]=colorId}
+---@param dirSources table|nil {[adjDir]=sourceUid}
+function XUiGridDyeMergeTarget:_CollectAndSortDirColors(dirColors, dirSources)
     local sorted = self._SortedColors
     for i = #sorted, 1, -1 do sorted[i] = nil end
 
@@ -126,6 +154,7 @@ function XUiGridDyeMergeTarget:_CollectAndSortDirColors(dirColors)
             local entry = self._SortEntryPool[idx]
             entry.adjDir = adjDir
             entry.colorId = colorId
+            entry.sourceUid = dirSources and dirSources[adjDir] or 0
             sorted[idx] = entry
         end
         table.sort(sorted, self._SortComparator)
@@ -152,14 +181,58 @@ end
 --region 显示状态
 
 --- 通关态：显示 RImgFinish + 骨骼动画，隐藏 RImgDye
-function XUiGridDyeMergeTarget:_ShowSuccessState(colorCfg)
+---@param isSourceChanged boolean 换源时即使 IconTop 未变也要重播 Enable，与音效触发对齐
+function XUiGridDyeMergeTarget:_ShowSuccessState(colorCfg, targetColorCfg, isSourceChanged)
     self:_HideAllDyeImages()
-    self:SetCompletionBadgeVisible(true, colorCfg and colorCfg.IconActive)
-    if self._IsSpineActive then return end
-    self._IsSpineActive = true
-    if colorCfg and colorCfg.IconTop then
-        self:_PlayObjectSpine(colorCfg.IconTop)
+
+    self:SetCompletionBadgeVisible(true, targetColorCfg and targetColorCfg.IconActive, isSourceChanged)
+
+    local iconTop = colorCfg and colorCfg.IconTop
+    local isIconChanged = self._ActiveSpineIconTop ~= iconTop
+    if not isIconChanged and not isSourceChanged then return end
+    self:_ClearObjectSpine()
+    self._ActiveSpineIconTop = iconTop
+    if iconTop then
+        self:_PlayObjectSpine(iconTop)
     end
+end
+
+--- 刷新激活来源快照并返回是否变化：目标块坐标或任一方向（方向 + 来源 uid）变了都算换源
+---@param block XDyeMergeBlock
+---@param sorted table[]
+---@return boolean
+function XUiGridDyeMergeTarget:_UpdateCompletionBadgeSource(block, sorted)
+    local count = #sorted
+    local posX, posY = block:GetX(), block:GetY()
+    local dirs, uids = self._BadgeSrcDirs, self._BadgeSrcUids
+
+    local changed = #dirs ~= count or self._BadgePosX ~= posX or self._BadgePosY ~= posY
+    if not changed then
+        for i = 1, count do
+            local entry = sorted[i]
+            if dirs[i] ~= entry.adjDir or uids[i] ~= entry.sourceUid then
+                changed = true
+                break
+            end
+        end
+    end
+
+    if not changed then
+        return false
+    end
+
+    self._BadgePosX = posX
+    self._BadgePosY = posY
+    for i = 1, count do
+        local entry = sorted[i]
+        dirs[i] = entry.adjDir
+        uids[i] = entry.sourceUid
+    end
+    for i = #dirs, count + 1, -1 do
+        dirs[i] = nil
+        uids[i] = nil
+    end
+    return true
 end
 
 --- 单色：显示 IconMix（不控制方向）
@@ -205,19 +278,47 @@ function XUiGridDyeMergeTarget:_SetAllHidden()
     self:SetCompletionBadgeVisible(false)
 end
 
-function XUiGridDyeMergeTarget:SetCompletionBadgeVisible(visible, icon)
+---@param visible boolean
+---@param icon string|nil
+---@param isSourceChanged boolean|nil 激活来源变化时重触发 OnEnable
+function XUiGridDyeMergeTarget:SetCompletionBadgeVisible(visible, icon, isSourceChanged)
     if not self.RImgFinish then return end
+
+    if visible and icon and self.RImgFinish.gameObject.activeSelf
+            and (self._CompletionBadgeIcon ~= icon or isSourceChanged) then
+        self.RImgFinish.gameObject:SetActiveEx(false)
+    end
+
     self.RImgFinish.gameObject:SetActiveEx(visible)
     if visible and icon then
         self.RImgFinish:SetRawImage(icon)
+        self._CompletionBadgeIcon = icon
+    else
+        self._CompletionBadgeIcon = nil
+        self:_ClearCompletionBadgeSource()
     end
+end
+
+--- 清空来源快照：下次满足时按“首次激活”处理
+function XUiGridDyeMergeTarget:_ClearCompletionBadgeSource()
+    for i = #self._BadgeSrcDirs, 1, -1 do
+        self._BadgeSrcDirs[i] = nil
+        self._BadgeSrcUids[i] = nil
+    end
+    self._BadgePosX = nil
+    self._BadgePosY = nil
 end
 
 --endregion
 
 function XUiGridDyeMergeTarget:OnRecycle()
     XUiGridDyeMerge.OnRecycle(self)
-    self._IsSpineActive = false
+    self._ActiveSpineIconTop = nil
+    -- 恢复初始隐藏态，避免触发 OnEnable 音效
+    self:SetCompletionBadgeVisible(false)
+    if self.ImgSelect then
+        self.ImgSelect.gameObject:SetActiveEx(false)
+    end
 end
 
 function XUiGridDyeMergeTarget:_OnBtnMoveClick()

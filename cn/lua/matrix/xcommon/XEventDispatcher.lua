@@ -18,6 +18,23 @@ function XEventDispatcher:Clear()
     self._RunningRefCnt = {}
 end
 
+---移除所有监听（软清理，全程同步、无跨帧等待）。供"宿主可能在自己的回调派发中途被释放"的场景使用（如 UI 事件中心）。
+---与 Clear 的区别：不整表换新，统一逐项走 RemoveEventListener 的既有逻辑——
+function XEventDispatcher:RemoveAll()
+    for eventId, listenerList in pairs(self._ListenersMap) do
+        for func, listener in pairs(listenerList) do
+            if type(listener) == "table" then
+                for caller in pairs(listener) do
+                    self:RemoveEventListener(eventId, func, caller)
+                end
+            else
+                self:RemoveEventListener(eventId, func)
+            end
+        end
+    end
+    table.clear(self._DelayAddMap)
+end
+
 function XEventDispatcher:_CheckInDelayRemoveMap(eventId, func, caller)
     local eventMap = self._DelayRemoveMap[eventId]
     if not eventMap then
@@ -77,7 +94,7 @@ end
 
 ---添加事件回调，注意同一个（函数地址相同）事件回调不能既带caller又不带caller参数注册两次
 ---@param eventId any
----@param func fun 事件回调
+---@param func function 事件回调
 ---@param caller any func的执行者
 function XEventDispatcher:AddEventListener(eventId, func, caller)
     if (self._RunningRefCnt[eventId] or 0) > 0 then

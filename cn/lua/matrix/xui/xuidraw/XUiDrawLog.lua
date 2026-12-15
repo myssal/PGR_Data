@@ -204,12 +204,10 @@ function XUiDrawLog:InitActivityTargetPanel()
 end
 
 function XUiDrawLog:RefreshActivityTargetPanel()
-    local data = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.DrawInfo.GroupId)
-    if data then
-        self.TabGroup[INDEX.ACTIVITY_TARGET].gameObject:SetActiveEx(true)
-        self.TabGroup[INDEX.ACTIVITY_TARGET]:SetNameByGroup(0, XDrawConfigs.GetDrawActivityTargetShowTabDesc(data:GetActivityId()))
-    else
-        self.TabGroup[INDEX.ACTIVITY_TARGET].gameObject:SetActiveEx(false)
+    local cfg = XDataCenter.DrawManager.GetDrawGroupActivityTargetRuleCfg(self.DrawInfo.GroupId)
+    self.TabGroup[INDEX.ACTIVITY_TARGET].gameObject:SetActiveEx(cfg ~= nil)
+    if cfg then
+        self.TabGroup[INDEX.ACTIVITY_TARGET]:SetNameByGroup(0, cfg.TabDesc)
     end
 end
 --endregion
@@ -224,10 +222,14 @@ function XUiDrawLog:InitBtnTab()
         end
     end
     self.PanelTabTc:Init(self.TabGroup, function(tabIndex) self:OnSelectedTog(tabIndex) end)
-    
+
     self:RefreshEventRulePanel()
     self:RefreshActivityTargetPanel()
-    self.PanelTabTc:SelectIndex(self.SelectIndex)
+    local selectIndex = self.SelectIndex
+    if selectIndex == INDEX.ACTIVITY_TARGET and not self.TabGroup[INDEX.ACTIVITY_TARGET].gameObject.activeSelf then
+        selectIndex = self.TabGroup[INDEX.EVENT_RULE].gameObject.activeSelf and INDEX.EVENT_RULE or 1
+    end
+    self.PanelTabTc:SelectIndex(selectIndex)
 end
 
 function XUiDrawLog:OnSelectedTog(index)

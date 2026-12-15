@@ -2,7 +2,11 @@
 local XArenaConfigModel = XClass(XModel, "XArenaConfigModel", true)
 
 local ArenaTableKey = {
-    ArenaLevel = {},
+    -- 活动中心 Entry(XUiActivityEntryArenaNew)经 Agency 跨模块读取，XArena control 未实例化时
+    -- Private 的 control ref 检查必报错，故 Normal 常驻(参考 ChallengeArea 同款处理)
+    ArenaLevel = {
+        CacheType = XConfigUtil.CacheType.Normal,
+    },
     AreaStage = {
         CacheType = XConfigUtil.CacheType.Normal,
     },

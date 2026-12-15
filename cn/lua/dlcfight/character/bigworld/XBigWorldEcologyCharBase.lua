@@ -101,11 +101,12 @@ function XBigWorldEcologyCharBase:CheckQuestObjectiveState(questId, questObjecti
         return false
     end
     local state = 0
-    if self._proxy:IsQuestObjectiveInActive(questObjectiveId) then
+    if self._proxy:IsQuestObjectiveInActive(questId, questObjectiveId) then
         state = self.QuestObjectiveState.InActive
-    elseif (not self._proxy:IsQuestObjectiveInActive(questObjectiveId)) and (not self._proxy:IsQuestObjectiveFinished(questObjectiveId)) then
+    elseif (not self._proxy:IsQuestObjectiveInActive(questId, questObjectiveId))
+        and (not self._proxy:IsQuestObjectiveFinished(questId, questObjectiveId)) then
         state = self.QuestObjectiveState.InProcess
-    elseif self._proxy:IsQuestObjectiveFinished(questObjectiveId) then
+    elseif self._proxy:IsQuestObjectiveFinished(questId, questObjectiveId) then
         state = self.QuestObjectiveState.Finished
     end
     if isBefore then

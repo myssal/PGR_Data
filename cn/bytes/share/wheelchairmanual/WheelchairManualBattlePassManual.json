@@ -4,17 +4,20 @@
         "Type": 1,
         "Name": "基础协议",
         "IsFree": true,
-        "PreviewRewardId": 703140,
+        "PreviewRewardId": 703340,
         "BpRewardConfig": [
             1001,
             1070
         ],
-        "Desc": "21号·森息Lv10解锁"
+        "Desc": "21号·森息Lv10解锁",
+        "BpName": "基础协议",
+        "BpIcon": "Assets/Product/Texture/Image/UiWheelChairManual/IconWheelchairPassport001.png",
+        "Priority": 80
     },
     {
         "Id": 1002,
         "Type": 2,
-        "Name": "进阶协议",
+        "Name": "往期协议",
         "BuyTimeId": 913,
         "ConsumeItemId": 5,
         "ConsumeItemCount": 68,
@@ -23,6 +26,26 @@
             1071,
             1140
         ],
-        "Desc": "玛纳加尔姆Lv10解锁"
+        "Desc": "玛纳加尔姆Lv10解锁",
+        "BpName": "往期协议·疾雷",
+        "BpIcon": "Assets/Product/Texture/Image/UiWheelChairManual/IconWheelchairPassport002.png",
+        "IsPastBp": true,
+        "Priority": 90
+    },
+    {
+        "Id": 1003,
+        "Type": 2,
+        "Name": "进阶协议",
+        "ConsumeItemId": 5,
+        "ConsumeItemCount": 68,
+        "PreviewRewardId": 703341,
+        "BpRewardConfig": [
+            1141,
+            1210
+        ],
+        "Desc": "烬劫归墟 Lv10解锁",
+        "BpName": "进阶协议·疾炎",
+        "BpIcon": "Assets/Product/Texture/Image/UiWheelChairManual/IconWheelchairPassport003.png",
+        "Priority": 100
     }
 ]

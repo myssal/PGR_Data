@@ -3,7 +3,6 @@ local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
 ---@field Parent XUiFubenBossSingle
 ---@field _Control XFubenBossSingleControl
 local XUiPanelBossEnter = XClass(XUiNode, "XUiPanelBossEnter")
-local XUiPanelScoreInfo = require("XUi/XUiFubenBossSingle/XUiPanelScoreInfo")
 local XUiPanelGroupInfo = require("XUi/XUiFubenBossSingle/XUiPanelGroupInfo")
 local XUiFubenBossSingleMainRank = require("XUi/XUiFubenBossSingle/XUiFubenBossSingleMainRank")
 local XUiFubenBossSingleMainRankNew = require("XUi/XUiFubenBossSingle/XUiFubenBossSingleMainRankNew")
@@ -52,12 +51,8 @@ function XUiPanelBossEnter:_Init()
     self.TxtLevelName.text = rankLevelCfg.LevelName
     self.TxtLevel.text = "（" .. text .. "）"
     self.GridReward.gameObject:SetActiveEx(false)
-    ---@type XUiPanelScoreInfo
-    self.ScoreInfo = XUiPanelScoreInfo.New(self.PanelScoreInfo, self, self.Parent)
     ---@type XUiPanelGroupInfo
     self.GroupInfo = XUiPanelGroupInfo.New(self.PanelGroupInfo, self, self.Parent)
-    self.Parent:PlayAnimation("AnimScoreInfoDisable")
-    self.ScoreInfo:Close()
     self.GroupInfo:Close()
 end
 
@@ -186,9 +181,9 @@ function XUiPanelBossEnter:OnBtnRankClick()
     end, levelType)
 end
 
+---本周奖励：讨伐值奖励改为独立弹窗面板（与活动中心幻痛囚笼任务按钮共用同一面板）
 function XUiPanelBossEnter:OnBtnRewardClick()
-    self.ScoreInfo:Open()
-    self.Parent:PlayAnimation("AnimScoreInfoEnable")
+    XLuaUiManager.Open("UiFubenBossSinglePanelScoreInfo")
 end
 
 function XUiPanelBossEnter:OnBtnShopClick()

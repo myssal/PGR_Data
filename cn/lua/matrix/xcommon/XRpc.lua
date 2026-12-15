@@ -55,7 +55,7 @@ end
 local handlers = {}
 -- 与 C# GM「实用功能/Lua重载监控」开关对齐：仅当 Debug 包且用户显式开启 Lua 热重载监控时为 true。
 -- 其他场景（外网 Release / Debug 包未开启监控）一律严格检测重复注册。
-local IsHotReloadOpen = CS.XApplication.Debug and CS.UnityEngine.PlayerPrefs.GetInt("LuaHotReload") ~= 0
+local IsHotReloadOpen = CS.XApplication.Debug and HaruPlayerPrefs.GetInt("LuaHotReload") ~= 0
 
 function XRpc.RemoveRpc(name)
     handlers[name] = nil

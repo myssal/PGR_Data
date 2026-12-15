@@ -21,6 +21,11 @@ function XChapterViewModel:GetId()
     return self.Config.Id or 0
 end
 
+function XChapterViewModel:GetChapterConfigId()
+    local extralData = self:GetExtralData()
+    return type(extralData) == "table" and extralData.MainId or nil
+end
+
 function XChapterViewModel:GetExtralData()
     return self.Config.ExtralData
 end

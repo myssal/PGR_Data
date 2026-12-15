@@ -28,11 +28,11 @@ function XUiPurchaseComboSubGrid:OnClick()
         end
         -- 特殊处理，通过checkFunc字段传递进去，实际上callback不是checkFunc
         if not XTool.IsTableEmpty(self._Data.SubDatas) then
-            XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.CallBack, function()
+            XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self._Data, self.CallBack, function()
                 self.Parent:UpdateAllData()
             end)
         else
-            XLuaUiManager.Open("UiPurchaseBuyTips", self._Data, self.CallBack, function()
+            XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self._Data, self.CallBack, function()
                 self.Parent:UpdateAllData()
             end)
         end
@@ -47,6 +47,17 @@ function XUiPurchaseComboSubGrid:Update(data)
     --self.PanelLabel
 
     self.TxtName.text = data.Name
+
+    -- 大背景图（PanelLbItemMain）：服务端下发 BaseMapAssetKey，未配置时隐藏
+    if self.RImgBg then
+        local bgUrl = XPurchaseConfigs.GetPurchaseUiAssetUrl(data.BaseMapAssetKey)
+        if string.IsNilOrEmpty(bgUrl) then
+            self.RImgBg.gameObject:SetActiveEx(false)
+        else
+            self.RImgBg.gameObject:SetActiveEx(true)
+            self.RImgBg:SetRawImage(bgUrl)
+        end
+    end
 
     local iconPath = XPurchaseConfigs.GetIconPathByIconName(data.Icon)
     if iconPath and iconPath.AssetPath then
@@ -97,7 +108,11 @@ function XUiPurchaseComboSubGrid:Update(data)
             self.TxtPrice.text = data.OriginalPrice
             if data.Discount then
                 self.PanelLabel.gameObject:SetActiveEx(true)
-                self.TxtTagDes.text = XUiHelper.GetDiscountTextV2(data.Discount)
+                if XOverseaManager.IsTWRegion() then
+                    self.TxtTagDes.text = XPurchaseConfigs.GetTagDes(data.Tag)
+                else
+                    self.TxtTagDes.text = XUiHelper.GetDiscountTextV2(data.Discount)
+                end
             else
                 self.PanelLabel.gameObject:SetActiveEx(false)
             end
@@ -145,9 +160,9 @@ function XUiPurchaseComboSubGrid:UpdateTime()
         if remainTime > 0 then
             self.TxtUnShelveTime.gameObject:SetActive(true)
             if self._Data.Discount then
-                self.TxtUnShelveTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
-                self.TxtUnShelveTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TxtUnShelveTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             end
         else
             self.TxtUnShelveTime.gameObject:SetActive(false)

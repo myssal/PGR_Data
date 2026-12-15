@@ -478,7 +478,7 @@ function XDlcPartnerBase:CheckNpcValid(npc)
         return false
     end
 
-    if self._proxy:CheckNpcAction(npc,ENpcAction.Dying) or self._proxy:CheckNpcAction(npc,ENpcAction.Death) or self._proxy:CheckNpcAction(npc,ENpcAction.Reboot) then
+    if self._proxy:CheckNpcAction(npc,ENpcAction.Dying) or self._proxy:CheckNpcAction(npc,ENpcAction.Death) or self._proxy:CheckNpcAction(npc,ENpcAction.Revive) then
         return false
     end
 

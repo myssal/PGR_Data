@@ -22,6 +22,7 @@ function XUiBountyChallengeMain:OnStart()
         self._IsStartPlayed = true
         self:PlayAnimation("Start")
     end
+    XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.BountyChallenge)
 end
 
 function XUiBountyChallengeMain:OnEnable()
@@ -32,6 +33,10 @@ end
 
 function XUiBountyChallengeMain:OnDisable()
     XScheduleManagerPro.UnSchedule(XUiBountyChallengeMain._OnActivityTimeScheduleCb, self)
+end
+
+function XUiBountyChallengeMain:OnDestroy()
+    XMVCA.XFunction:ExitFunction(XFunctionManager.FunctionName.BountyChallenge)
 end
 
 function XUiBountyChallengeMain:Update()

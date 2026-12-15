@@ -198,6 +198,16 @@ function XMailAgency:GetHasUnDealMail()
     return result
 end
 
+---普通邮件未读/有奖未领，或活动期间未领取的收藏邮件
+---（收藏邮件由配表驱动，不进 _MailCache，GetHasUnDealMail 数不到）
+---@return boolean
+function XMailAgency:HasPendingMail()
+    if self:GetHasUnDealMail() > 0 then
+        return true
+    end
+    return self:HasFavoriteMailActivity()
+end
+
 -------------------------------
 --desc: 从本地持久化数据里获取好感度邮件的读取情况
 --return status

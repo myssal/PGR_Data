@@ -27,8 +27,37 @@ function XConnectingLineAgency:IsShowRedPoint()
             or self:IsChapterJustUnlock()
 end
 
+function XConnectingLineAgency:GetActivityId()
+    return self._Model:GetActivityId()
+end
+
 function XConnectingLineAgency:GetGame()
     return self._Model:GetGame()
+end
+
+---指定活动的通关进度，省略活动Id时取当前活动。
+---@param activityId number|nil
+---@return number current
+---@return number total
+function XConnectingLineAgency:GetActivityStageProgress(activityId)
+    activityId = activityId or self:GetActivityId()
+    if self:GetActivityId() ~= activityId then
+        return 0, 0
+    end
+    local model = self._Model
+    model:InitStage()
+    local stageList = model:GetStageList()
+    local currentStageId = model:GetCurrentStageId()
+    for index, stageConfig in ipairs(stageList) do
+        if stageConfig.Id == currentStageId then
+            -- 顺序推进：前面已完成 index - 1 关；当前关已完成或已领奖时也计入。
+            local status = model:GetStatus()
+            local isComplete = status == XEnumConst.CONNECTING_LINE.STAGE_STATUS.COMPLETE
+                or status == XEnumConst.CONNECTING_LINE.STAGE_STATUS.REWARD
+            return isComplete and index or index - 1, #stageList
+        end
+    end
+    return 0, #stageList
 end
 ----------public end----------
 

@@ -291,12 +291,13 @@ XTool.GetExtension = function(path)
 end
 
 XTool.GetTableCount = function(list)
-    if XMain.IsEditorDebug then
-        XLog.Warning("Hash表可以更换为table.size接口，换取更高性能")
-    end
     if type(list) ~= "table" then
         return 0
     end
+    --if XMain.IsEditorDebug then
+    --    --Editor 运行到7.2版本，没问题直接替换掉
+    --    return table.size(list)
+    --end
 
     local count = 0
     for _, _ in pairs(list) do
@@ -1342,18 +1343,18 @@ function XTool.DebugIsShowItemIdOnUi()
     if not XMain.IsWindowsEditor then
         return false
     end
-    local value = CS.UnityEngine.PlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
+    local value = HaruPlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
     return value ~= 0
 end
 
 function XTool.DebugInverseShowItemIdOnUi()
-    local value = CS.UnityEngine.PlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
+    local value = HaruPlayerPrefs.GetInt("DebugIsShowItemIdOnUi")
     if value == 0 then
         value = 1
     else
         value = 0
     end
-    return CS.UnityEngine.PlayerPrefs.SetInt("DebugIsShowItemIdOnUi", value)
+    return HaruPlayerPrefs.SetInt("DebugIsShowItemIdOnUi", value)
 end
 
 function XTool.Shuffle(list)

@@ -27,7 +27,8 @@ XPhotographConfigs.SceneRotationType = {
 XPhotographConfigs.PreviewOpenType=
 {
     SceneSetting=1, --场景切换设置界面里打开
-    Others=2 --其他地方
+    Others=2, --其他地方
+    ThemePack=3, --7.0 主题包预览（02）
 }
 XPhotographConfigs.OverseaSharePlatform =
 {
@@ -83,6 +84,16 @@ function XPhotographConfigs.GetBackgroundQualityById(id)
     end
 
     return SceneTemplates[id].Quality
+end
+
+function XPhotographConfigs.GetMainUiSkinNameById(id)
+    local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(id)
+    return row and row.Name or ""
+end
+
+function XPhotographConfigs.GetMainUiSkinQualityById(id)
+    local row = XMVCA.XMainUiSkin:ExGetMainUiSkinRow(id)
+    return row and row.Quality or 0
 end
 
 function XPhotographConfigs.GetBackgroundDescriptionById(id)

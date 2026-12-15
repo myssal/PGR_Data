@@ -1,4 +1,5 @@
 local XFubenActivityAgency = require("XModule/XBase/XFubenActivityAgency")
+local XExFubenMainLineCompat = require("XEntity/XFuben/XExFubenMainLineCompat")
 ---@class XMainLine2Agency : XFubenActivityAgency
 ---@field _Model XMainLine2Model
 local XMainLine2Agency = XClass(XFubenActivityAgency, "XMainLine2Agency")
@@ -566,6 +567,13 @@ function XMainLine2Agency:GetConfigStage(stageId)
     return self._Model:GetConfigStage(stageId)
 end
 
+--- 获取编队房界面元素隐藏配置
+---@param stageId number 关卡Id
+---@return XTableBattleRoleRoomUiControl @配置数据
+function XMainLine2Agency:GetConfigBattleRoleRoomUiControl(stageId)
+    return self._Model:GetConfigBattleRoleRoomUiControl(stageId)
+end
+
 -- 获取关卡类型
 function XMainLine2Agency:GetStageDetailType(stageId)
     return self._Model:GetStageDetailType(stageId)
@@ -813,8 +821,9 @@ end
 ---@return boolean canOpen
 ---@return string tips
 function XMainLine2Agency:_CheckChapterOpenCondition(chapterId, mainId)
-    -- 4.9 review 保留按章节 Id 映射到 201~204 的兼容关系。
-    if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, mainId) then
+    -- 按剧情类型和外层章节Id检查当前章资源。
+    local main = self:GetMain(mainId)
+    if not XMVCA.XSubPackage:CheckSubpackage(main:GetSubPackageFunctionType(), mainId) then
         return false
     end
 
@@ -1000,21 +1009,8 @@ end
 
 -- 获取时间轴的ViewModel
 function XMainLine2Agency:GetExhibitionViewModel(mainId)
-    local difficult = XDataCenter.FubenManager.DifficultNormal
-    -- 旧主线
-    local mainConfigs = XFubenMainLineConfigs.GetChapterMainTemplates()
-    if mainConfigs[mainId] then
-        return XDataCenter.FubenMainLineManager:ExGetChapterViewModelById(mainId, difficult)
-    end
-    -- 旧浮点纪实
-    local storyConfigs = XFubenShortStoryChapterConfigs.GetShortStoryChapterCfg()
-    if storyConfigs[mainId] then
-        return XDataCenter.ShortStoryChapterManager:ExGetChapterViewModelById(mainId, difficult)
-    end
-    -- 新主线/新浮点纪实
-    if XMVCA.XMainLine2:IsMainExit(mainId) then
-        return XMVCA.XMainLine2:GetMain(mainId)
-    end
+    local difficulty = XDataCenter.FubenManager.DifficultNormal
+    return XExFubenMainLineCompat.GetChapterViewModel(mainId, difficulty)
 end
 
 -- 获取模块进度
@@ -1128,32 +1124,13 @@ end
 function XMainLine2Agency:OpenExhibitionChapter(exhibitionChapterId)
     local chapterCfg = XMVCA.XMainLine2:GetConfigExhibitionChapter(exhibitionChapterId)
     local fubenConfigId = chapterCfg.ExhibitionFubenConfigId
-    local difficult = XDataCenter.FubenManager.DifficultNormal
+    local difficulty = XDataCenter.FubenManager.DifficultNormal
     if chapterCfg.ExhibitionFubenType == XEnumConst.MAINLINE2.EXHIBITION_FUBEN_TYPE.MAINLINE then
-        -- 旧主线
-        local mainConfigs = XFubenMainLineConfigs.GetChapterMainTemplates()
-        if mainConfigs[fubenConfigId] then
-            local viewModel = XDataCenter.FubenMainLineManager:ExGetChapterViewModelById(fubenConfigId, difficult)
-            XDataCenter.FubenMainLineManager:ExOpenChapterUi(viewModel, difficult)
-            return
-        end
-        -- 旧浮点纪实
-        local storyConfigs = XFubenShortStoryChapterConfigs.GetShortStoryChapterCfg()
-        if storyConfigs[fubenConfigId] then
-            local viewModel = XDataCenter.ShortStoryChapterManager:ExGetChapterViewModelById(fubenConfigId, difficult)
-            XDataCenter.ShortStoryChapterManager:ExOpenChapterUi(viewModel)
-            return
-        end
-        -- 新主线/新浮点纪实
-        if XMVCA.XMainLine2:IsMainExit(fubenConfigId) then
-            XMVCA.XMainLine2:OpenChapterUi(fubenConfigId)
-            return
-        end
-
+        XExFubenMainLineCompat.OpenChapter(fubenConfigId, difficulty)
     elseif chapterCfg.ExhibitionFubenType == XEnumConst.MAINLINE2.EXHIBITION_FUBEN_TYPE.EXTRA then
         -- 外篇旧闻
-        local viewModel = XDataCenter.ExtraChapterManager:ExGetChapterViewModelById(fubenConfigId, difficult)
-        XDataCenter.ExtraChapterManager:ExOpenChapterUi(viewModel, difficult)
+        local viewModel = XDataCenter.ExtraChapterManager:ExGetChapterViewModelById(fubenConfigId, difficulty)
+        XDataCenter.ExtraChapterManager:ExOpenChapterUi(viewModel, difficulty)
 
     elseif chapterCfg.ExhibitionFubenType == XEnumConst.MAINLINE2.EXHIBITION_FUBEN_TYPE.CHALLENGE then
         -- 多维演绎
@@ -1228,6 +1205,16 @@ end
 
 -- 设置最后进入的时间轴章节(主线+浮点纪实+外篇旧闻)
 function XMainLine2Agency:SetLastExhibitionChapterByStageId(stageId)
+    if XMVCA.XMainLineBW:IsStageExit(stageId) then
+        local mainId = XMVCA.XMainLineBW:GetStageMainId(stageId)
+        local exhibitionChapterId = self:GetExhibitionChapterIdByFubenData(
+                XEnumConst.MAINLINE2.EXHIBITION_FUBEN_TYPE.MAINLINE,
+                mainId
+        )
+        self:SetLastExhibitionChapter(exhibitionChapterId)
+        return
+    end
+
     local stageConfig = XMVCA.XFuben:GetStageCfg(stageId)
     if stageConfig.Type == XEnumConst.FuBen.StageType.Mainline then
         local mainId = XFubenMainLineConfigs.GetStageMainId(stageId)

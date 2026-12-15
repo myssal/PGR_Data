@@ -17,139 +17,169 @@ function XUiPanelFashionSuitShop:ActionBuy(params, fashionGroup)
     self._Params = params
     ---@type XTableFashionGroup
     self._FashionGroup = fashionGroup
-    self._GoodsDataDict = {}
-    self.ActivityOpen = false
-
-    local gainParams = self._Context:GetCurParams()
-    self._ShopId = gainParams[1]
-    self._GoodsId = gainParams[2]
-
+    self._ShopIds = {}
+    self._GoodsDatas = {}
+    self._GoodsDataDicts = { {}, {} }
+    self._ActivityOpens = {}
+    self._CurPrices = {}
+    self._Sales = {}
     self:SetGroupGoodsData()
     self:ShowGoods()
 end
 
 function XUiPanelFashionSuitShop:SetGroupGoodsData()
+    self._GoodsDataDicts = { {}, {} }
+    local currentParams = self._Context:GetCurParams()
+    local buyCount = self._Helper:IsEnableGroupSales() and 1 or #currentParams / 2
     for _, id in ipairs(self._Params) do
         local params = self._Context:GetParams(id)
-        local shopId = params[1]
-        if XShopManager.IsShopOpen(shopId) then
-            local data = XShopManager.GetShopGoodsInfo(shopId, params[2])
-            if data then
-                self._GoodsDataDict[data] = shopId
+        for index = 1, buyCount do
+            local paramIndex = index * 2 - 1
+            local groupShopId = params[paramIndex]
+            local groupGoodsId = params[paramIndex + 1]
+            if XShopManager.IsShopOpen(groupShopId) then
+                local groupGoodsData = XShopManager.GetShopGoodsInfo(groupShopId, groupGoodsId)
+                if groupGoodsData then
+                    self._GoodsDataDicts[index][groupGoodsData] = groupShopId
+                end
             end
         end
     end
 end
 
 function XUiPanelFashionSuitShop:ShowGoods()
-    self._GoodsData = nil
-    if XShopManager.IsShopOpen(self._ShopId) then
-        self._GoodsData = XShopManager.GetShopGoodsInfo(self._ShopId, self._GoodsId)
-        self:GetDiscountActivityIsOpen(self._ShopId, self._GoodsData)
+    self._ShopIds = {}
+    self._GoodsDatas = {}
+    local currentParams = self._Context:GetCurParams()
+    local hasBuy1 = XTool.IsNumberValid(currentParams[1]) and XTool.IsNumberValid(currentParams[2])
+    local hasBuy2 = not self._Helper:IsEnableGroupSales()
+            and XTool.IsNumberValid(currentParams[3]) and XTool.IsNumberValid(currentParams[4])
+    local buyCount = self._Helper:IsEnableGroupSales() and 1 or #currentParams / 2
+    for index = 1, buyCount do
+        local paramIndex = index * 2 - 1
+        local shopId = currentParams[paramIndex]
+        local goodsId = currentParams[paramIndex + 1]
+        if XTool.IsNumberValid(shopId) and XTool.IsNumberValid(goodsId) then
+            self._ShopIds[index] = shopId
+            if XShopManager.IsShopOpen(shopId) then
+                self._GoodsDatas[index] = XShopManager.GetShopGoodsInfo(shopId, goodsId)
+            end
+        end
     end
+    self._Parent:SetBuyButtonVisible(hasBuy1, hasBuy2)
     self._Parent:SetHideTime()
-    --商店未开启
-    if not self._GoodsData then
-        self._Parent:SetBuyClose()
-        return
+    if hasBuy1 and not self._GoodsDatas[1] then
+        self._Parent:SetBuyClose(1)
     end
-    --折扣
-    self:ShowGoodsDiscount()
-    --价格
-    self:ShowGoodsPrice()
+    if hasBuy2 and not self._GoodsDatas[2] then
+        self._Parent:SetBuyClose(2)
+    end
+
+    for index = 1, 2 do
+        if self._GoodsDatas[index] then
+            self:GetDiscountActivityIsOpen(index)
+            self:ShowGoodsDiscount(index)
+            self:ShowGoodsPrice(index)
+        end
+    end
     --下架时间
-    if self:CheckGoodsRemovalTime() then
-        return
+    for index = 1, 2 do
+        if self._GoodsDatas[index] then
+            self:CheckGoodsRemovalTime(index)
+            self:CheckGoodsCondition(index)
+        end
     end
-    --购买条件
-    self:CheckGoodsCondition()
 end
 
-function XUiPanelFashionSuitShop:ShowGoodsDiscount()
+function XUiPanelFashionSuitShop:ShowGoodsDiscount(index)
+    local shopId = self._ShopIds[index]
+    local goodsData = self._GoodsDatas[index]
     local hideSales, discount
-    self.Sales = XMVCA.XFashionSuit:GetShopGoodsSale(self._ShopId, self._GoodsData)
-    if self._GoodsData.Tags == XShopManager.ShopTags.DisCount then
-        if self.Sales < 100 then
-            discount = XUiHelper.GetDiscountText(self.Sales)
+    self._Sales[index] = XMVCA.XFashionSuit:GetShopGoodsSale(shopId, goodsData)
+    if goodsData.Tags == XShopManager.ShopTags.DisCount then
+        if self._Sales[index] < 100 then
+            discount = XUiHelper.GetDiscountText(self._Sales[index])
         else
             hideSales = true
         end
     end
-    if self.ActivityOpen then
-        discount = XUiHelper.GetDiscountText(math.floor(self._GoodsData.ActivityDiscount / 100))
-        self._Parent:SetDiscount(true, discount)
-    elseif self._GoodsData.Tags == XShopManager.ShopTags.Not or hideSales then
-        self._Parent:SetDiscount(false)
+    if self._ActivityOpens[index] then
+        discount = XUiHelper.GetDiscountText(math.floor(goodsData.ActivityDiscount / 100))
+        self._Parent:SetDiscount(true, discount, nil, index)
+    elseif goodsData.Tags == XShopManager.ShopTags.Not or hideSales then
+        self._Parent:SetDiscount(false, nil, nil, index)
     else
-        self._Parent:SetDiscount(true, discount)
+        self._Parent:SetDiscount(true, discount, nil, index)
     end
 
     --显示商店折扣倒计时
-    local activityEndTime = XShopManager.GetShopActivityEndTime(self._ShopId)
-    local activityOpen = XShopManager.GetShopActivityIsOpen(self._ShopId)
+    local activityEndTime = XShopManager.GetShopActivityEndTime(shopId)
+    local activityOpen = XShopManager.GetShopActivityIsOpen(shopId)
     if activityOpen and activityEndTime and activityEndTime > 0 then
         local gameTime = activityEndTime - XTime.GetServerNowTimestamp()
         if gameTime > 0 then
             local leftTimeStr = XUiHelper.GetText("FashionSuitDiscountActivityTip",
                 XUiHelper.GetTime(gameTime, XUiHelper.TimeFormatType.ACTIVITY))
-            self._Parent:SetDiscountCountDown(leftTimeStr)
+            self._Parent:SetDiscountCountDown(leftTimeStr, index)
         end
     end
 end
 
-function XUiPanelFashionSuitShop:ShowGoodsPrice()
-    local consumeId = self._GoodsData.ConsumeList[1].Id
-    local consumeCount = XMVCA.XFashionSuit:GoodsConsumeCount(self._GoodsDataDict)
-    self._Parent:SetConsumeIcon(true, consumeId)
-    self._Parent:SetOriginalPrice(self.Sales ~= 100, consumeCount)
-    self._CurPrice = XMVCA.XFashionSuit:GetRealGoodsPriceWithDiscount(self._GoodsDataDict)
+function XUiPanelFashionSuitShop:ShowGoodsPrice(index)
+    local goodsData = self._GoodsDatas[index]
+    local consumeId = goodsData.ConsumeList[1].Id
+    local consumeCount = XMVCA.XFashionSuit:GoodsConsumeCount(self._GoodsDataDicts[index])
+    self._Parent:SetConsumeIcon(true, consumeId, index)
+    self._Parent:SetOriginalPrice(self._Sales[index] ~= 100, consumeCount, index)
+    self._CurPrices[index] = XMVCA.XFashionSuit:GetRealGoodsPriceWithDiscount(self._GoodsDataDicts[index])
 
     -- 需要判断是否足够
-    local isEnough = self:_CheckBuyEnough(self._CurPrice, consumeId)
+    local isEnough = self:_CheckBuyEnough(self._CurPrices[index], consumeId)
 
-    local priceStr = isEnough and tostring(self._CurPrice) or XUiHelper.GetText("PurchaseFashionSuitDetailCoinNotEnough", self._CurPrice)
-    
-    self._Parent:SetCurPrice(priceStr)
+    local priceStr = isEnough and tostring(self._CurPrices[index]) or XUiHelper.GetText("PurchaseFashionSuitDetailCoinNotEnough", self._CurPrices[index])
+
+    self._Parent:SetCurPrice(priceStr, index)
 end
 
 ---@return number, number 实际价格，原价, itemId
-function XUiPanelFashionSuitShop:GetPrice()
-    local consumeId = self._GoodsData.ConsumeList[1].Id
-    local consumeCount = XMVCA.XFashionSuit:GoodsConsumeCount(self._GoodsDataDict)
-    local realPrice = XMVCA.XFashionSuit:GetRealGoodsPriceWithDiscount(self._GoodsDataDict)
+function XUiPanelFashionSuitShop:GetPrice(index)
+    index = index or 1
+    local consumeId = self._GoodsDatas[index].ConsumeList[1].Id
+    local consumeCount = XMVCA.XFashionSuit:GoodsConsumeCount(self._GoodsDataDicts[index])
+    local realPrice = XMVCA.XFashionSuit:GetRealGoodsPriceWithDiscount(self._GoodsDataDicts[index])
     
     return realPrice, consumeCount, consumeId
 end
 
-function XUiPanelFashionSuitShop:CheckGoodsRemovalTime()
-    local time = self._GoodsData.SelloutTime
+function XUiPanelFashionSuitShop:CheckGoodsRemovalTime(index)
+    local time = self._GoodsDatas[index].SelloutTime
     if time and time > 0 then
         local remainTime = math.max(0, XShopManager.GetLeftTime(time))
-        self._Parent:SetRemainTime(remainTime)
+        self._Parent:SetRemainTime(remainTime, index)
         if remainTime <= 0 then
-            self._Parent:SetHasBeTakenDown()
+            self._Parent:SetHasBeTakenDown(index)
         else
             local dataTime = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.SHOP)
-            self._Parent:SetWillBeTakenDown(XUiHelper.GetText("TimeSoldOut", dataTime))
-            self._Parent:SettOff()
+            self._Parent:SetWillBeTakenDown(XUiHelper.GetText("TimeSoldOut", dataTime), index)
+            self._Parent:SettOff(index)
         end
     end
 end
 
-function XUiPanelFashionSuitShop:CheckGoodsCondition()
-    local conditionIds = self:GoodsConditionIds()
+function XUiPanelFashionSuitShop:CheckGoodsCondition(index)
+    local conditionIds = self:GoodsConditionIds(index)
     for id, _ in pairs(conditionIds) do
         local ret, desc = XConditionManager.CheckCondition(id)
         if not ret then
-            self._Parent:SetBuyCondition(desc)
+            self._Parent:SetBuyCondition(desc, index)
             return
         end
     end
 end
 
-function XUiPanelFashionSuitShop:GoodsConditionIds()
+function XUiPanelFashionSuitShop:GoodsConditionIds(index)
     local conditionIds = {}
-    for data in pairs(self._GoodsDataDict) do
+    for data in pairs(self._GoodsDataDicts[index]) do
         for _, id in pairs(data.ConditionIds) do
             conditionIds[id] = true
         end
@@ -172,17 +202,19 @@ end
 
 --region V4.2商店打折
 
-function XUiPanelFashionSuitShop:GetDiscountActivityIsOpen(shopId, goodsData)
+function XUiPanelFashionSuitShop:GetDiscountActivityIsOpen(index)
+    local shopId = self._ShopIds[index]
+    local goodsData = self._GoodsDatas[index]
     if not goodsData then
         return
     end
-    self.ActivityOpen, self.NeedCount = XMVCA.XFashionSuit:GetDiscountActivityIsOpen(shopId, goodsData)
-    if self.ActivityOpen and goodsData.ActivityConsumeCount == 0 then
+    self._ActivityOpens[index] = XMVCA.XFashionSuit:GetDiscountActivityIsOpen(shopId, goodsData)
+    if self._ActivityOpens[index] and goodsData.ActivityConsumeCount == 0 then
         XShopManager.GetShopInfo(shopId, function()
             self:ShowGoods()
         end)
     end
-    if not self.ActivityOpen and goodsData.ActivityConsumeCount ~= 0 then
+    if not self._ActivityOpens[index] and goodsData.ActivityConsumeCount ~= 0 then
         XShopManager.GetShopInfo(shopId, function()
             self:ShowGoods()
         end)
@@ -193,29 +225,31 @@ end
 
 --region 购买
 
-function XUiPanelFashionSuitShop:OnShopBuy()
-    if not self._GoodsData then
+function XUiPanelFashionSuitShop:OnShopBuy(index)
+    index = index or 1
+    local goodsData = self._GoodsDatas[index]
+    if not goodsData then
         return
     end
 
-    local consumeId = self._GoodsData.ConsumeList[1].Id
-    if not XMVCA.XFashionSuit:CheckShopGoodsBuy(consumeId, self._CurPrice) then
+    local consumeId = goodsData.ConsumeList[1].Id
+    if not XMVCA.XFashionSuit:CheckShopGoodsBuy(consumeId, self._CurPrices[index]) then
         return
     end
 
     if self._Helper:IsEnableGroupSales() then
         local shopIds, goodsIds = {}, {}
-        for data, shopId in pairs(self._GoodsDataDict) do
+        for data, shopId in pairs(self._GoodsDataDicts[index]) do
             table.insert(shopIds, shopId)
             table.insert(goodsIds, data.Id)
         end
         XShopManager.MultiBuyShop(shopIds, goodsIds, function(goodList)
             self:OnShopBuyViewRefresh(goodList)
-        end, nil, self.ActivityOpen)
+        end, nil, self._ActivityOpens[index])
     else
-        XShopManager.BuyShop(self._ShopId, self._GoodsData.Id, 1, function(res)
+        XShopManager.BuyShop(self._ShopIds[index], goodsData.Id, 1, function(res)
             self:OnShopBuyViewRefresh(res.GoodList)
-        end, nil, self.ActivityOpen)
+        end, nil, self._ActivityOpens[index])
     end
 end
 

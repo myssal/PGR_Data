@@ -197,6 +197,7 @@ function XUiMainLineExhibitionPopupChapter:RefreshChapterCharacters(index, uiObj
         if chapterCfg.ExhibitionFubenType == XEnumConst.MAINLINE2.EXHIBITION_FUBEN_TYPE.MAINLINE and
                 (config.StoryType ~= XEnumConst.FuBen.ChapterType.MainLine 
                 and config.StoryType ~= XEnumConst.FuBen.ChapterType.MainLine2
+                and config.StoryType ~= XEnumConst.FuBen.ChapterType.MainLineBW
                 and config.StoryType ~= XEnumConst.FuBen.ChapterType.ShortStory) then
             goto CONTINUE
         end

@@ -35,6 +35,10 @@ function XRaceEliminatorData:UpdateRole()
         -- 没有服务端数据 读上一把晋升数据
         local serverDatas = self._Model:GetRoundDict()
         local roundCfg = self._OwnControl:GetEtcdRoundConfig(self._RoundId)
+        if XTool.IsTableEmpty(roundCfg.FromRoundIds) then
+            self:_UpdateRoleByCharacterGroup(roundCfg)
+            return
+        end
         for i, id in ipairs(roundCfg.FromRoundIds) do
             local etcd = self._OwnControl:GetEtcdRoundConfig(id)
             if etcd.TypeId == XEnumConst.Race.Format.PointsRace then
@@ -76,6 +80,19 @@ function XRaceEliminatorData:UpdateRole()
         self._RankRoleIds[rankIndex] = roleId
         self._RoleTimeDict[roleId] = time
     end
+end
+
+---无上游轮次时按 CharacterGroupId 读表取参赛名单
+---@param etcd RaceRoundEtcdConfig
+function XRaceEliminatorData:_UpdateRoleByCharacterGroup(etcd)
+    local groupId = etcd.CharacterGroupId
+    if not XTool.IsNumberValid(groupId) then
+        return
+    end
+    local groupCfg = self._OwnControl:GetRaceCharacterGroupById(groupId)
+    self._RoleIds = XTool.Clone(groupCfg.CharacterId)
+    -- 与服务端逻辑保持一致 按Id从小到大排序
+    table.sort(self._RoleIds)
 end
 
 function XRaceEliminatorData:GetRoundId()

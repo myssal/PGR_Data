@@ -7,9 +7,9 @@ local XBuffScript8060018 = XDlcScriptManager.RegBuffScript(8060018, "XBuffScript
 function XBuffScript8060018:Ctor()
     self.magicIds={8060019,8060020,8060021,8060022} --各个血量区间的攻击BUFF
     self.hpRate01=0.8
-    self.hpRate02=0.59
-    self.hpRate03=0.39
-    self.hpRate04=0.19
+    self.hpRate02=0.6
+    self.hpRate03=0.4
+    self.hpRate04=0.2
 end
 
 function XBuffScript8060018:ScriptInit(isGainControl)
@@ -43,24 +43,24 @@ function XBuffScript8060018:Update(dt)
         end
     end
 
-    if hpRate>=self.hpRate01
+    if hpRate>self.hpRate01
             and not self._proxy :CheckBuffByKind(self._uuid,self.magicIds[1])
     then
         self._proxy :ApplyMagic(self._uuid,self._uuid,self.magicIds[1],self.magicLevel)--直接加BUFF，BUFF本身会对其他区间BUFF进行覆盖
         self.openBuff=true
-    elseif hpRate >=self.hpRate02
+    elseif hpRate >self.hpRate02
             and hpRate <self.hpRate01
             and not self._proxy :CheckBuffByKind(self._uuid,self.magicIds[2])
     then
         self._proxy :ApplyMagic(self._uuid,self._uuid,self.magicIds[2],self.magicLevel)
         self.openBuff=true
-    elseif hpRate >=self.hpRate03
+    elseif hpRate >self.hpRate03
             and hpRate <self.hpRate02
             and not self._proxy :CheckBuffByKind(self._uuid,self.magicIds[3])
     then
         self._proxy :ApplyMagic(self._uuid,self._uuid,self.magicIds[3],self.magicLevel)
         self.openBuff=true
-    elseif hpRate >=self.hpRate04
+    elseif hpRate >self.hpRate04
             and hpRate<self.hpRate03
             and not self._proxy :CheckBuffByKind(self._uuid,self.magicIds[4])
     then

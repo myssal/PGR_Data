@@ -85,13 +85,19 @@ function XDlcSimulationChallengeAgency:DlcGetNonnegativeAttribs()
         [XDlcNpcAttribType.SprintSpeedCOE] = true,
         [XDlcNpcAttribType.BreakGauge] = true,
         [XDlcNpcAttribType.OverDrive] = true,
-        [XDlcNpcAttribType.RebootValue] = true,
+        [XDlcNpcAttribType.ReviveValue] = true,
         [XDlcNpcAttribType.SignalSkillDmgAmpP] = true,
         [XDlcNpcAttribType.CoreSkillDmgAmpP] = true,
         [XDlcNpcAttribType.NormalAtkDmgAmpP] = true,
         [XDlcNpcAttribType.ExSkillDmgAmpP] = true,
         [XDlcNpcAttribType.DodgeEnergy] = true,
         [XDlcNpcAttribType.HeavyEnergy] = true,
+        [XDlcNpcAttribType.TransformSkillEnergy1] = true,
+        [XDlcNpcAttribType.TransformSkillEnergy2] = true,
+        [XDlcNpcAttribType.HealTakenAmpP] = true,
+        [XDlcNpcAttribType.PartPierceP] = true,
+        [XDlcNpcAttribType.PartDestructionAmpP] = true,
+        [XDlcNpcAttribType.ExtraDmgP] = true,
     }
 end
 

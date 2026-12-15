@@ -12,7 +12,8 @@ end
 
 --初始化
 function XLevelScript1000:Init()
-    self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()  --获取本端玩家npc
+    -- self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()  --获取本端玩家npc
+    self._proxy:RegisterEvent(EWorldEvent.EnterLevel)
     self._proxy:SetUiWidgetActive(EUiIndex.FightControl, EUiFightWidgetKey.BtnFocus, false)  --锁定
     self._proxy:SetUiWidgetActive(EUiIndex.FightControl, EUiFightWidgetKey.BtnSpear, false)  --猎矛
     -- self._proxy:SetUiWidgetActive(EUiIndex.CasualGames, EUiFightDlcCasualWidgetKey.BtnSkillBlue, false)
@@ -24,6 +25,9 @@ end
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript1000:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.EnterLevel then
+        self._localPlayerNpc = self._proxy:GetLocalPlayerNpcId()                         --获取本端玩家npc
+    end
 end
 
 --每帧执行

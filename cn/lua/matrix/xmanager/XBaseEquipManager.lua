@@ -553,16 +553,16 @@ XBaseEquipManagerCreator = function()
     -- 本地管理的红点 -> 移除
     function XBaseEquipManager.DeleteNewHint(id)
         local key = XPrefs.BaseEquip .. tostring(XPlayer.Id) .. id
-        if CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            CS.UnityEngine.PlayerPrefs.DeleteKey(key)
+        if HaruPlayerPrefs.HasKey(key) then
+            HaruPlayerPrefs.DeleteKey(key)
         end
     end
 
     -- 本地管理的红点 -> 增加Id 表示此红点不再出现！
     function XBaseEquipManager.AddNewHint(id)
         local key = XPrefs.BaseEquip .. tostring(XPlayer.Id) .. id
-        if not CS.UnityEngine.PlayerPrefs.HasKey(key) then
-            CS.UnityEngine.PlayerPrefs.SetString(key, key)
+        if not HaruPlayerPrefs.HasKey(key) then
+            HaruPlayerPrefs.SetString(key, key)
         end
     end
 
@@ -570,7 +570,7 @@ XBaseEquipManagerCreator = function()
     -- 如果本地有存储 说明不需要显示
     function XBaseEquipManager.CheckNewHint(id)
         local key = XPrefs.BaseEquip .. tostring(XPlayer.Id) .. id
-        return not CS.UnityEngine.PlayerPrefs.HasKey(key)
+        return not HaruPlayerPrefs.HasKey(key)
     end
 
     function XBaseEquipManager.CheckNewHintByPart(part)
@@ -578,7 +578,7 @@ XBaseEquipManagerCreator = function()
         local baseEquipList = XBaseEquipManager.GetBaseEquipListByPart(part)
         for _, baseEquip in pairs(baseEquipList) do
             local key = XPrefs.BaseEquip .. tostring(XPlayer.Id) .. baseEquip.Id
-            if not CS.UnityEngine.PlayerPrefs.HasKey(key) then
+            if not HaruPlayerPrefs.HasKey(key) then
                 isNew = true
             end
         end

@@ -38,8 +38,23 @@ local DisableInstructionStageType = {
     [XEnumConst.FuBen.StageType.FpsGame] = true,
     [XEnumConst.FuBen.StageType.FavorabilityStory] = true,
 }
+--当前是否为大好感DLC关卡
+local function IsFavorStoryFight()
+    if not XMVCA.XBigWorldGamePlay:IsInGame() then
+        return false
+    end
+
+    local levelId = XMVCA.XBigWorldGamePlay:GetCurrentLevelId()
+    return XMVCA.XFavorability:IsFavorStoryLevel(levelId)
+end
+
 --检查是否需要显示角色说明面板
 local function CheckInstructionEnable(stageType)
+    -- 大好感DLC关卡沿用原大好感设置，仅显示设置页签
+    if IsFavorStoryFight() then
+        return false
+    end
+
     if CS.XFightInterface.IsDLC then
         return false
     end
@@ -62,6 +77,11 @@ local function CheckInstructionEnable(stageType)
 end
 
 local function CheckGeneralSkillEnable()
+    -- 大好感DLC关卡无传统战斗EventIds，不显示通用技能页签
+    if IsFavorStoryFight() then
+        return false
+    end
+
     if CS.XFightInterface.IsDLC then
         return false
     end
@@ -136,7 +156,8 @@ function XUiSet:OnStart(isFight, panelIndex, secondIndex, showAccount)
     self:InitPanelAsset(self.IsFight)
     local defaultIndex
     if self.IsFight then
-        if XFightUtil.IsDlcOnline() then
+        -- 大好感DLC关卡跳过BOSS详情默认页，落到声音设置
+        if XFightUtil.IsDlcOnline() and not IsFavorStoryFight() then
             defaultIndex = XTool.IsNumberValid(panelIndex) and panelIndex or PANEL_INDEX.DlcHunt
         elseif not CheckInstructionEnable(stageType) then
             defaultIndex = XTool.IsNumberValid(panelIndex) and panelIndex or PANEL_INDEX.Sound
@@ -251,7 +272,8 @@ end
 function XUiSet:GetRetreatTitleAndContent()
     local title = CS.XTextManager.GetText("TipTitle")
     local content = CS.XTextManager.GetText("FightExitMsg")
-    if CS.XFightInterface.IsDLC then
+    -- 大好感DLC关卡不走传统战斗数据，撤退提示与原大好感一致
+    if IsFavorStoryFight() or CS.XFightInterface.IsDLC then
         return title, content
     end
     local stageId = CS.XFight.Instance.FightData.StageId
@@ -468,7 +490,8 @@ function XUiSet:InitLeftTagPanel(isFight, stageType)
         else
             self.BtnSpecialTrain.gameObject:SetActiveEx(false)
         end
-        if XFightUtil.IsDlcOnline() then
+        -- 大好感DLC关卡不显示BOSS详情页签
+        if XFightUtil.IsDlcOnline() and not IsFavorStoryFight() then
             self.BtnDlcHunt.gameObject:SetActiveEx(true)
         else
             self.BtnDlcHunt.gameObject:SetActiveEx(false)
@@ -747,6 +770,16 @@ end
 function XUiSet:OnBtnRetreat()
     local title, content = self:GetRetreatTitleAndContent()
     local confirmCb = function()
+        -- 大好感DLC关卡撤退与主线走同一退出接口，中途退出不保存
+        if IsFavorStoryFight() then
+            self.Super.Close(self)
+            local gamePlayAgency = XMVCA.XMainLineBW:GetBigWorldGamePlayAgency()
+            gamePlayAgency:RequestLeaveInstLevel()
+            -- 与传统大好感一致，撤退后显示失败结算界面
+            XLuaUiManager.Open("UiSettleLose")
+            return
+        end
+
         self:CsRecord(XSetConfigs.RecordOperationType.Retreat)
         XMVCA.XDlcRoom:RecordFightQuit(3)
         CS.XFightInterface.Exit(true)

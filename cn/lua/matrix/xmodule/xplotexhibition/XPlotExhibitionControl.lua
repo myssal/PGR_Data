@@ -389,6 +389,8 @@ function XPlotExhibitionControl:UpdateStoryDetail(forceUpdate)
                     if not achievementIcon then
                         XLog.Error("[XPlotExhibitionControl] 找不到对应的主线成就配置，请检查配置:" .. tostring(storyConfig.StoryChapter))
                     end
+                elseif storyConfig.StoryType == XEnumConst.FuBen.ChapterType.MainLineBW then
+                    achievementIcon, isAchievementIconUnlock = XMVCA.XMainLineBW:GetMainAchievementIconWithLockState(storyConfig.StoryChapter)
                 end
                 ---@class XPlotExhibitionControlStory
                 local story = {
@@ -566,30 +568,51 @@ function XPlotExhibitionControl:GetProgress4Text(current, total)
     end
 end
 
+--- 检查目标章分包后，复用原模块的章节打开流程。
+---@param functionId number MainLine / ShortStory / ExtralChapter
+---@param chapterId number 外层章节配置Id，即mainId
+function XPlotExhibitionControl:_OpenChapter(functionId, chapterId)
+    if not XTool.IsNumberValid(chapterId) then return end
+    local functionName = XFunctionManager.FunctionName
+    if functionId ~= functionName.MainLine and functionId ~= functionName.ShortStory and functionId ~= functionName.ExtralChapter then return end
+    if not XMVCA.XSubPackage:CheckSubpackage(functionId, chapterId) then return end
+
+    if functionId == functionName.ExtralChapter then
+        local viewModel = XDataCenter.ExtraChapterManager:ExGetChapterViewModelByMainId(chapterId)
+        if viewModel then
+            XDataCenter.ExtraChapterManager:ExOpenChapterUi(viewModel)
+        end
+        return
+    end
+    local XExFubenMainLineCompat = require("XEntity/XFuben/XExFubenMainLineCompat")
+    XExFubenMainLineCompat.OpenChapter(chapterId)
+end
+
 ---@param data XPlotExhibitionControlStory
 function XPlotExhibitionControl:SkipToChapter(data)
     local chapterType = data.StoryType
     local chapterId = data.StoryChapter
     local difficult = XDataCenter.FubenManager.DifficultNormal
 
+    -- 旧图鉴配置先转换为外层章节Id，再交统一入口检查和打开。
     --主线
     if chapterType == XEnumConst.FuBen.ChapterType.MainLine then
         local viewModel = XDataCenter.FubenMainLineManager:ExGetChapterViewModelById(chapterId, difficult)
-        XDataCenter.FubenMainLineManager:ExOpenChapterUi(viewModel, difficult)
+        self:_OpenChapter(XFunctionManager.FunctionName.MainLine, viewModel:GetChapterConfigId())
         return
     end
 
     --外篇旧闻
     if chapterType == XEnumConst.FuBen.ChapterType.ExtralChapter then
         local viewModel = XDataCenter.ExtraChapterManager:ExGetChapterViewModelById(chapterId, difficult)
-        XDataCenter.ExtraChapterManager:ExOpenChapterUi(viewModel, difficult)
+        self:_OpenChapter(XFunctionManager.FunctionName.ExtralChapter, viewModel:GetChapterConfigId())
         return
     end
 
     --浮点纪实
     if chapterType == XEnumConst.FuBen.ChapterType.ShortStory then
         local viewModel = XDataCenter.ShortStoryChapterManager:ExGetChapterViewModelById(chapterId, difficult)
-        XDataCenter.ShortStoryChapterManager:ExOpenChapterUi(viewModel)
+        self:_OpenChapter(XFunctionManager.FunctionName.ShortStory, viewModel:GetChapterConfigId())
         return
     end
 
@@ -617,7 +640,17 @@ function XPlotExhibitionControl:SkipToChapter(data)
 
     --主线2
     if chapterType == XEnumConst.FuBen.ChapterType.MainLine2 then
-        XMVCA.XMainLine2:OpenChapterUi(chapterId)
+        XMVCA.XMainLine2:RecordEnterChapterWay(XEnumConst.MAINLINE2.ENTER_CHAPTER_WAY_TYPE.PLOT)
+        local main = XMVCA.XMainLine2:GetMain(chapterId)
+        if not main then return end
+        self:_OpenChapter(main:GetSubPackageFunctionType(), chapterId)
+        return
+    end
+
+    --大世界主线
+    if chapterType == XEnumConst.FuBen.ChapterType.MainLineBW then
+        local mainId = chapterId
+        self:_OpenChapter(XFunctionManager.FunctionName.MainLine, mainId)
         return
     end
 

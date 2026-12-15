@@ -65,7 +65,7 @@ function XUiPurchaseHKShop:OnDynamicTableEvent(event, index, grid)
         if self.UiRoot and self.UiRoot.TrackHelper then
             self.UiRoot.TrackHelper:StartDetailTimer(self.CurData.Name, index)
         end
-        XLuaUiManager.Open("UiPurchaseBuyTips", self.CurData, self.CheckBuyFun, self.UpdateCb)
+        XDataCenter.PurchaseManager.OpenPurchaseBuyTips(self.CurData, self.CheckBuyFun, self.UpdateCb)
         XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, 1011)
     end
 end

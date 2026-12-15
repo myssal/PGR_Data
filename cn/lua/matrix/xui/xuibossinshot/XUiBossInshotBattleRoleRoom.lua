@@ -49,7 +49,7 @@ function XUiBossInshotBattleRoleRoom:AOPOnClickFight()
         return
     end
     
-    local isAssist = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
+    local isAssist = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
     XMVCA.XBossInshot:SetTowerLevelId(nil, nil)
     self:EnterFight(self.Team, self.StageId, nil, isAssist)
     return true

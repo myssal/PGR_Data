@@ -19,17 +19,28 @@ function XUiGridBWQuestItem:OnDisable()
     self.FxGridQuestFinish.gameObject:SetActiveEx(false)
 end
 
----@param objective XBigWorldObjectiveData
+---@param objective XBWQuestNodeViewData
 function XUiGridBWQuestItem:Update(objective, index)
-    self:SetObjectiveId(objective.Id)
-    self.TxtContent.text = objective.Description
-    local isFinish = objective.IsCompleted
-    self:UpdateFinish(isFinish)
+    self:SetObjectiveId(objective:GetNodeId())
+    self.TxtContent.text = objective:GetTitle()
+    local viewData = objective:GetParent()
+    local isNegativeTrackUI = false
+    if viewData then
+        isNegativeTrackUI = XMVCA.XBigWorldQuest:IsNegativeTrackUI(viewData:GetBTreeClassification(), viewData:GetHostId(), objective:GetNodeId())
+    end
+    self:UpdateFinish(objective:IsFinished(), isNegativeTrackUI)
 end
 
-function XUiGridBWQuestItem:UpdateFinish(isFinish)
+function XUiGridBWQuestItem:UpdateFinish(isFinish, isNegativeTrackUI)
     self.Complete.gameObject:SetActiveEx(isFinish)
     self.UnComplete.gameObject:SetActiveEx(not isFinish)
+    --CheckMark/CrossMark 仅部分 prefab 存在(如主线 UiHaru2Hud)，缺失时跳过
+    if self.CheckMark then
+        self.CheckMark.gameObject:SetActiveEx(isFinish and not isNegativeTrackUI)
+    end
+    if self.CrossMark then
+        self.CrossMark.gameObject:SetActiveEx(isFinish and isNegativeTrackUI)
+    end
 end
 
 function XUiGridBWQuestItem:SetObjectiveId(id)

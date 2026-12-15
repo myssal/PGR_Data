@@ -1,10 +1,9 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
+local XUiPurchaseGridEnable = require("XUi/XUiPurchase/XUiPurchaseGridEnable")
 local XUiPurchasePay = XClass(nil, "XUiPurchasePay")
-local TextManager = CS.XTextManager
 local Next = _G.next
 local XUiPurchasePayListItem = require("XUi/XUiPurchase/XUiPurchasePayListItem")
 local TabExConfig
-local defaultPayButtonGroupIndex = 1
 
 function XUiPurchasePay:Ctor(ui, uiRoot, tab)
     self.GameObject = ui.gameObject
@@ -13,9 +12,10 @@ function XUiPurchasePay:Ctor(ui, uiRoot, tab)
     self.Tab = tab
     TabExConfig = XPurchaseConfigs.TabExConfig
     XTool.InitUiObject(self)
-    
-    -- v1.27 采购默认首位
-    self.CurrentIndex = defaultPayButtonGroupIndex
+
+    --- 防止连点导致频繁创建订单
+    self.CurrentClickTime = -1
+    self.ClickInterval = 1
     self:Init()
 end
 
@@ -25,19 +25,18 @@ function XUiPurchasePay:OnRefresh(uiType, selectIndex)
         XUiManager.TipText("PcRechargeCloseTip")
         XLuaUiManager.RunMain();
     end
+    self._GridEnable:PrepareReload()
     self.CurState = false
-    self.CurrentIndex = selectIndex or self.CurrentIndex
     self.PanelPurchase.gameObject:SetActive(false)
     
     local data = XDataCenter.PurchaseManager.GetDatasByUiType(uiType) or {}
     self.GameObject:SetActive(true)
-    self.Len = #data or 0
     if Next(data) then
         table.sort(data, XUiPurchasePay.SortFun)
     end
     self.ListData = data
     self.DynamicTable:SetDataSource(data)
-    self.DynamicTable:ReloadDataASync(1)
+    self.DynamicTable:ReloadDataSync(1)
     if self.Tab == TabExConfig.Sample then
         self.UiRoot:PlayAnimation("PanelPurchaseBig")
     else
@@ -50,31 +49,24 @@ function XUiPurchasePay.SortFun(a,b)
 end
 
 function XUiPurchasePay:HidePanel()
+    self._GridEnable:Stop()
     self.GameObject:SetActive(false)
 end
 
 function XUiPurchasePay:ShowPanel()
     self.GameObject:SetActive(true)
+    self._GridEnable:Replay()
 end
 
 function XUiPurchasePay:InitList()
     self.DynamicTable = XDynamicTableNormal.New(self.SviewRecharge)
     self.DynamicTable:SetProxy(XUiPurchasePayListItem)
     self.DynamicTable:SetDelegate(self)
+    self._GridEnable = XUiPurchaseGridEnable.New(self.DynamicTable)
 end
 
 function XUiPurchasePay:Init()
     self:InitList()
-    self.BtnBuy.CallBack = function() self:OnBtnBuyClick() end
-end
-
-function XUiPurchasePay:OnBtnBuyClick()
-
-    if XOverseaManager.IsTWRegion() then
-        self:TwRegionPayCheck()
-        return
-    end
-    XDataCenter.PayManager.Pay(self.BuyKey)
 end
 
 function XUiPurchasePay:OnBuySuccessCB()
@@ -88,43 +80,38 @@ function XUiPurchasePay:OnDynamicTableEvent(event, index, grid)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
         local data = self.ListData[index]
         grid:OnRefresh(data)
-        -- v1.27 采购默认首位
-        if index == self.CurrentIndex then
-            self:SetListItemActive(index, grid)
+        local fxGold = grid.Transform:Find("FxGold")
+        if not XTool.UObjIsNil(fxGold) then
+            fxGold.gameObject:SetActiveEx(data and data.MoneyCard == 648 or false)
         end
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RELOAD_COMPLETED then
+        self._GridEnable:OnReloadCompleted()
+    elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_RECYCLE then
+        self._GridEnable:OnRecycle()
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
-        self:SetListItemActive(index, grid)
-        self.CurrentIndex = index
+        self:OnTierClicked(index)
     end
 end
 
-function XUiPurchasePay:SetListItemActive(index, grid)
-    grid:OnClick()
-    self:SetListItemState(index)
-    if self.CurItemIndex ~= index or self.CurState == false then
-        self.CurItemIndex = index
-        self.CurState = true
-        self.PanelPurchase.gameObject:SetActive(true)
-    else
-        self.CurState = false
-        self.PanelPurchase.gameObject:SetActive(false)
+-- 点击档位直接进入收银台
+function XUiPurchasePay:OnTierClicked(index)
+    local nowTime = CS.System.DateTime.Now.Ticks / 10000000
+    if self.CurrentClickTime ~= -1 and self.CurrentClickTime + self.ClickInterval > nowTime then
+        return
     end
+    self.CurrentClickTime = nowTime
 
-    local data = self.ListData[index] or {}
-    local price = not XOverseaManager.IsTW_ENRegion() and data.Amount or data.ShowAmount
-    local name = data.Name or ""
+    local data = self.ListData[index]
+    if not data then
+        return
+    end
     self.BuyKey = data.Key
-    self.TxtTips.text = TextManager.GetText("PusrchaseBuyTips",price,name)
     XLuaAudioManager.PlayAudioByType(XLuaAudioManager.SoundType.SFX, 1011)
-end
-
-function XUiPurchasePay:SetListItemState(index)
-    for i = 1,self.Len do
-        local item = self.DynamicTable:GetGridByIndex(i)
-        if item and i ~= index then
-            item:OnSelectState(false)
-        end
+    if XOverseaManager.IsTWRegion() then
+        self:TwRegionPayCheck()
+        return
     end
+    XDataCenter.PayManager.Pay(self.BuyKey)
 end
 
 function XUiPurchasePay:TwRegionPayCheck() 

@@ -1,3 +1,5 @@
+local TIME_TXT_GROUP = 4
+
 ---@class XUiBountyChallengeChapterDetailDifficulty : XUiNode
 ---@field _Control XBountyChallengeControl
 ---@field StateCtrl XUiComponent.XUiStateControl
@@ -22,15 +24,15 @@ function XUiBountyChallengeChapterDetailDifficulty:Update(data)
 
     self._Data = data
 
-    local csharpIndex = data.Level - 1
-    
+    local csharpIndex = data.Index - 1
+
     if data.IsOpen then
         if data.IsSelected then
             self.Button:SetButtonState(CS.UiButtonState.Select)
         else
             self.Button:SetButtonState(CS.UiButtonState.Normal)
         end
-        
+
         self.Button:SetNameByGroup(csharpIndex, data.Name)
     else
         --4.1 锁定状态仍然显示名称
@@ -40,8 +42,16 @@ function XUiBountyChallengeChapterDetailDifficulty:Update(data)
     end
 
     if self.StateCtrl then
-        self.StateCtrl:ChangeState('State'..tostring(data.Level))
+        self.StateCtrl:ChangeState('State'..tostring(data.Index))
     end
+
+    self:UpdateTime(data)
+end
+
+---@param data XUiBountyChallengeChapterDetailDifficultyData
+function XUiBountyChallengeChapterDetailDifficulty:UpdateTime(data)
+    self.Button:SetNameByGroup(TIME_TXT_GROUP, data.TimeText)
+    self.Button:ActiveTextByGroup(TIME_TXT_GROUP, not string.IsNilOrEmpty(data.TimeText))
 end
 
 function XUiBountyChallengeChapterDetailDifficulty:OnClick()

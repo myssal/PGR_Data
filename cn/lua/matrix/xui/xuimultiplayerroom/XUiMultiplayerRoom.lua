@@ -550,8 +550,8 @@ function XUiMultiplayerRoom:InitSpecialEffectsButton()
     if val == XSetConfigs.FriendEffectEnum.Open then
         self.BtnSpecialEffects:SetButtonState(XUiButtonState.Select)
 
-        if not CS.UnityEngine.PlayerPrefs.HasKey(IsFirstFriendEffect) then
-            CS.UnityEngine.PlayerPrefs.SetString(IsFirstFriendEffect, "false")
+        if not HaruPlayerPrefs.HasKey(IsFirstFriendEffect) then
+            HaruPlayerPrefs.SetString(IsFirstFriendEffect, "false")
             XSaveTool.SaveData(XSetConfigs.IsFirstFriendEffect, nil)
             local title = CS.XTextManager.GetText("TipTitle")
             local friendEffectMsg = CS.XTextManager.GetText("OnlineFriendEffectMsg")

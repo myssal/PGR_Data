@@ -198,7 +198,7 @@ end
 
 function XKamuiInClassState:UpdateOptionActive()
     local optionId = self.StateConfig.ShowOptionId
-    if self._proxy:IsQuestObjectiveFinished(20160102) then
+    if self._proxy:IsQuestObjectiveFinished(2016, 20160102) then
         optionId = 4
     end
     self._proxy:SetNpcInteractOneOptionActive(self._placeId, optionId)

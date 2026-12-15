@@ -159,18 +159,6 @@ function XBWMapPinData:IsDisplaying()
         end
     end
 
-    if self:IsAiMemoryGroup() then
-        if self.IsAiMemoryClear then
-            return false
-        end
-
-        if self:IsNpc() then
-            return XMVCA.XBigWorldQuest:CheckEnvironmentPlaceIdOnDuty(self.LevelId, self.NpcPlaceId)
-        elseif self:IsSceneObject() then
-            return XMVCA.XBigWorldQuest:CheckEnvironmentPlaceIdOnDuty(self.LevelId, self.SceneObjectPlaceId)
-        end
-    end
-
     return self.IsDisplay
 end
 

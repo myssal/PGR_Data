@@ -12,30 +12,44 @@ local DrawState = {
     Result = 2
 }
 
+-- 简化内容页（美术 story 1150550 重做版）缺少部分控件，DrawBase 缺失即跳过对应能力；
+-- 用一次性 Warning 保留可观测性：未来完整卡池窗口若被误删控件，不会静默丢功能
+local _warnedMissingControls = {}
+local function warnMissingControlOnce(controlName, ability)
+    if _warnedMissingControls[controlName] then
+        return
+    end
+    _warnedMissingControls[controlName] = true
+    XLog.Warning(string.format("[XUiPanelGachaLiverDrawBase] prefab 缺少控件 %s，已跳过能力：%s", controlName, ability))
+end
+
 --region 生命周期
 function XUiPanelGachaLiverDrawBase:OnStart(gachaId, isTimelimit, rootUi, isHideTimelimit)
     self.BtnCharater.CallBack = handler(self, self.OnBtnCharacterClick)
     self.BtnChange.CallBack = handler(self, self.OnBtnChangeClick)
     self.BtnShop.CallBack = handler(self ,self.OnBtnShopClick)
     self.BtnTask.CallBack = handler(self, self.OnBtnTaskClick)
-    self.BtnMore.CallBack = handler(self, self.OnBtnMoreClick)
+    -- 活动中心 1002 内容页（美术 story 1150550 重做版）删除了 BtnMore 等抽卡控件：
+    -- DrawBase 同时服务完整卡池窗口与简化内容页，控件缺失时跳过对应能力（抽卡按钮同样由 InitDrawButtons 判空）
+    if self.BtnMore then
+        self.BtnMore.CallBack = handler(self, self.OnBtnMoreClick)
+    else
+        warnMissingControlOnce("BtnMore", "更多/记录入口")
+    end
     self.RootUi = rootUi
     self.IsHideTimeLimit = isHideTimelimit
+    self._IsTimelimitPageDisabled = not XMVCA.XGachaCanLiver:IsTimelimitPageEnabled()
     self:InitDrawData(gachaId, isTimelimit)
     self:InitPanelAssets()
     self:InitShopRewardShow()
     self:InitDrawButtons()
     self:InitReddot()
 
-    if self.IsHideTimeLimit then
+    -- 限时页屏蔽时只藏常驻页的切换入口；若直接落在限时页则保留按钮，避免玩家无法切回常驻
+    if self.IsHideTimeLimit or (self._IsTimelimitPageDisabled and not self.IsTimeLimit) then
         self.BtnChange.gameObject:SetActiveEx(false)
     end
 
-    if not self.IsHideTimeLimit then
-        -- 开启踢出检查
-        self._Control:StartTimelimitDrawLeftTimer()
-    end
-    
     self._IsStartRun = true
 end
 
@@ -72,16 +86,31 @@ function XUiPanelGachaLiverDrawBase:InitDrawData(gachaId, isTimelimit)
     end
 end
 
+---活动中心简化内容页（子 Prefab 无抽卡按钮，纯常驻展示，无抽卡/切换能力）
+function XUiPanelGachaLiverDrawBase:IsSimplifyContentPage()
+    return self.BtnDraw1 == nil
+end
+
 function XUiPanelGachaLiverDrawBase:InitPanelAssets()
+    -- 活动中心简化内容页不承接抽卡：不建资产栏并隐藏挂点，避免顶部展示无用代币栏
+    if self:IsSimplifyContentPage() then
+        self.PanelSpecialTool.gameObject:SetActiveEx(false)
+        return
+    end
     self.AssetPanel = XUiHelper.NewPanelActivityAssetSafe(self._Control:GetConfigPanelAssetItemIds(XMVCA.XGachaCanLiver:GetCurActivityId()), self.PanelSpecialTool, self)
 end
 
 function XUiPanelGachaLiverDrawBase:InitShopRewardShow()
+    -- 活动中心简化内容页无商店预览区（特殊奖励栏由 Entry 的自定义奖励组件承接常驻池数据）
+    if self:IsSimplifyContentPage() then
+        return
+    end
+
     local shopRewardShowId = self._Control:GetCurActivityShopShowRewardId()
 
     if XTool.IsNumberValid(shopRewardShowId) then
         local rewardGoodsList = XRewardManager.GetRewardListNotCount(shopRewardShowId)
-        
+
         XUiHelper.RefreshCustomizedList(self.GridReward.transform.parent, self.GridReward, rewardGoodsList and #rewardGoodsList or 0, function(index, go)
             local grid = XUiGridCommon.New(self.RootUi, go)
             grid:Refresh(rewardGoodsList[index])
@@ -92,6 +121,11 @@ function XUiPanelGachaLiverDrawBase:InitShopRewardShow()
 end
 
 function XUiPanelGachaLiverDrawBase:InitDrawButtons()
+    -- 简化内容页无抽卡下拉按钮：抽卡入口由完整卡池窗口承载，这里跳过按钮实例化
+    if not self.BtnDraw1 or not self.BtnDraw2 then
+        warnMissingControlOnce("BtnDraw1/BtnDraw2", "x1/x10 抽卡按钮")
+        return
+    end
     self._OneDrawBtn = XUiGridGachaLiverDrawButton.New(self.BtnDraw1, self, XEnumConst.GachaCanLiver.DrawButtonType.One)
     self._OneDrawBtn:Open()
     
@@ -102,7 +136,10 @@ end
 function XUiPanelGachaLiverDrawBase:InitReddot()
     self._ShopReddotId = self:AddRedPointEvent(self.BtnShop, self.OnShopReddotEvent, self, { XRedPointConditions.Types.CONDITION_GACHACANLIVER_SHOP })
     self._TaskReddotId = self:AddRedPointEvent(self.BtnTask, self.OnTaskReddotEvent, self, { XRedPointConditions.Types.CONDITION_GACHACANLIVER_TASK })
-    self._TimelimitDrawReddotId = self:AddRedPointEvent(self.BtnChange, self.OnTimelimitReddotEvent, self, { XRedPointConditions.Types.CONDITION_GACHACANLIVER_TIMELIMITDRAW })
+    -- 活动中心简化内容页无切换入口；限时页屏蔽时同样不挂限时池红点
+    if not self:IsSimplifyContentPage() and not self._IsTimelimitPageDisabled then
+        self._TimelimitDrawReddotId = self:AddRedPointEvent(self.BtnChange, self.OnTimelimitReddotEvent, self, { XRedPointConditions.Types.CONDITION_GACHACANLIVER_TIMELIMITDRAW })
+    end
 end
 --endregion
 
@@ -132,7 +169,10 @@ function XUiPanelGachaLiverDrawBase:RefreshAll()
 end
 
 function XUiPanelGachaLiverDrawBase:RefreshDifferUiShow()
-    self.PanelTitleNormal.gameObject:SetActiveEx(not self.IsTimeLimit)
+    -- 简化内容页无 PanelTitleNormal（改用 PanelTitleTimeLimited/自带标题）：缺失则跳过该态切换
+    if self.PanelTitleNormal then
+        self.PanelTitleNormal.gameObject:SetActiveEx(not self.IsTimeLimit)
+    end
     self.PanelTitleTimeLimited.gameObject:SetActiveEx(self.IsTimeLimit)
     
     self.PanelUnlockCountShow.gameObject:SetActiveEx(self.IsTimeLimit)
@@ -151,25 +191,37 @@ end
 
 --- 刷新常驻卡池的显示
 function XUiPanelGachaLiverDrawBase:_RefreshResistentDrawShow()
-    self:StartTimelimitDrawLeftTimer()
-    local timelimitGachaIndex = self._Control:GetCurActivityLatestTimelimitGachaIndex()
-    local drawNamFormat = XGachaConfigs.GetClientConfig('CanLiverDrawName', 2)
-    self.BtnChange:SetNameByGroup(1, XUiHelper.FormatText(drawNamFormat, string.format('%02d', timelimitGachaIndex)))
-    
-    local timelimitGachaId = self._Control:GetCurActivityLatestTimelimitGachaId()
-    local hasAnyTimelimitGachaUnlock = XMVCA.XGachaCanLiver:CheckTimeLimitDrawIsUnlock(timelimitGachaId)
-
-    self.BtnChange:SetButtonState(hasAnyTimelimitGachaUnlock and CS.UiButtonState.Normal or CS.UiButtonState.Disable)
-    self.BtnShop:ShowTag(false)
-    -- 如果入口转移了，需要点掉蓝点
+    -- 限时池关闭 = 入口已转移到常驻池，常驻页每次刷新都要点掉这个蓝点。
     if XMVCA.XGachaCanLiver:CheckTimeLimitDrawIsOutTime() then
         XMVCA.XGachaCanLiver:SetReddotHideByKey(XEnumConst.GachaCanLiver.ReddotKey.ResistenceDrawNoEnterAfterTLClsoed)
+        XMVCA.XActivityCenter:ForceRefresh()
     end
-    
-    if self.BtnChangeStateCtrl then
-        self.BtnChangeStateCtrl:ChangeState('TimeLimit')
+
+    -- 限时页屏蔽：常驻页不留切换入口与限时倒计时（含从限时页切回常驻后的再次刷新）
+    if self._IsTimelimitPageDisabled then
+        self:StopTimelimitDrawLeftTimer()
+        self.BtnChange.gameObject:SetActiveEx(false)
     end
-    
+
+    -- 活动中心简化内容页为纯常驻展示；限时页屏蔽时同样不读限时池配置（无切换入口，倒计时/切换文案/蓝点均不适用）
+    if not self:IsSimplifyContentPage() and not self._IsTimelimitPageDisabled then
+        self:StartTimelimitDrawLeftTimer()
+        local timelimitGachaIndex = self._Control:GetCurActivityLatestTimelimitGachaIndex()
+        local drawNamFormat = XGachaConfigs.GetClientConfig('CanLiverDrawName', 2)
+        self.BtnChange:SetNameByGroup(1, XUiHelper.FormatText(drawNamFormat, string.format('%02d', timelimitGachaIndex)))
+
+        local timelimitGachaId = self._Control:GetCurActivityLatestTimelimitGachaId()
+        local hasAnyTimelimitGachaUnlock = XMVCA.XGachaCanLiver:CheckTimeLimitDrawIsUnlock(timelimitGachaId)
+
+        self.BtnChange:SetButtonState(hasAnyTimelimitGachaUnlock and CS.UiButtonState.Normal or CS.UiButtonState.Disable)
+
+        if self.BtnChangeStateCtrl then
+            self.BtnChangeStateCtrl:ChangeState('TimeLimit')
+        end
+    end
+
+    self.BtnShop:ShowTag(false)
+
     -- 设置背景图
     local bgPath = XGachaConfigs.GetClientConfig('LilithDrawMainFullBgs', 1)
     if self.RImgBg and not string.IsNilOrEmpty(bgPath) then
@@ -230,6 +282,10 @@ function XUiPanelGachaLiverDrawBase:RefreshDrawSpecialRewardsShow(gachaId)
     end
 
     if XTool.IsNumberValid(self.GachaId) then
+        -- 简化内容页无 Grid256New（特殊奖励 256 格）：无该控件则不展示特殊奖励列表
+        if not self.Grid256New then
+            return
+        end
         local dataList = self._Control:GetGachaSpecialRewardInfoList(self.GachaId)
 
         if self._SpecialRewardGrids == nil then
@@ -275,12 +331,20 @@ function XUiPanelGachaLiverDrawBase:RefreshDrawSpecialRewardsShow(gachaId)
 end
 
 function XUiPanelGachaLiverDrawBase:RefreshDrawButtonsState()
+    local isSellOutAllRare = XDataCenter.GachaManager.GetGachaIsSoldOutRare(self.GachaId)
+
+    -- 简化内容页无抽卡按钮/按钮组：只按售罄态切 PanelOver（抽卡入口由完整卡池窗口承载）
+    if not self._OneDrawBtn then
+        self.PanelOver.gameObject:SetActiveEx(isSellOutAllRare)
+        return
+    end
+
     self._OneDrawBtn:Refresh()
     self._TenDrawBtn:Refresh()
 
-    local isSellOutAllRare = XDataCenter.GachaManager.GetGachaIsSoldOutRare(self.GachaId)
-
-    self.PanelDrawButtons.gameObject:SetActiveEx(not isSellOutAllRare)
+    if self.PanelDrawButtons then
+        self.PanelDrawButtons.gameObject:SetActiveEx(not isSellOutAllRare)
+    end
     self.PanelOver.gameObject:SetActiveEx(isSellOutAllRare)
     
     if isSellOutAllRare then
@@ -294,6 +358,10 @@ function XUiPanelGachaLiverDrawBase:RefreshDrawButtonsState()
 end
 
 function XUiPanelGachaLiverDrawBase:RefreshHadDoneDrawTimes()
+    -- 简化内容页无 TxtTotalDrawCount：跳过累计抽数文本
+    if not self.TxtTotalDrawCount then
+        return
+    end
     local isSellOutAllRare = XDataCenter.GachaManager.GetGachaIsSoldOutRare(self.GachaId)
 
     self.TxtTotalDrawCount.transform.parent.gameObject:SetActiveEx(not isSellOutAllRare)
@@ -340,44 +408,55 @@ function XUiPanelGachaLiverDrawBase:OnBtnTaskClick()
 end
 
 function XUiPanelGachaLiverDrawBase:OnBtnChangeClick()
-    local gachaId = nil
-    local isTimeLimit = false
-    
     if self.IsTimeLimit then
-        gachaId = self._Control:GetCurActivityResidentGachaId()
-    else
-        if self.IsHideTimeLimit then
-           return     
-        end
-        
-        local timelimitGachaId = self._Control:GetCurActivityLatestTimelimitGachaId()
-        gachaId = timelimitGachaId
-        isTimeLimit = true
+        self:_SwitchToResidentDraw()
+        return
     end
 
-    if XTool.IsNumberValid(gachaId) then
-        XDataCenter.GachaManager.GetGachaRewardInfoRequest(gachaId, function()
-            self:InitDrawData(gachaId, isTimeLimit)
-            self:RefreshAll()
+    if self.IsHideTimeLimit or self._IsTimelimitPageDisabled then
+        return
+    end
 
-            -- 根据原来的类型设置动画背景
-            if self.BtnSwitch and self.RImgBgAnim then
-                if isTimeLimit then
-                    local bg = XGachaConfigs.GetClientConfig('LilithDrawMainFullBgs', 1)
-                    if not string.IsNilOrEmpty(bg) then
-                        self.RImgBgAnim:SetRawImage(bg)
-                        self.RootUi:PlayAnimationWithMask('BtnSwitch')
-                    end
-                else
-                    local bg = XGachaConfigs.GetClientConfig('LilithDrawMainFullBgs', 2)
-                    if not string.IsNilOrEmpty(bg) then
-                        self.RImgBgAnim:SetRawImage(bg)
-                        self.RootUi:PlayAnimationWithMask('BtnSwitch')
-                    end
-                end
+    local timelimitGachaId = self._Control:GetCurActivityLatestTimelimitGachaId()
+    if not XTool.IsNumberValid(timelimitGachaId) then
+        return
+    end
+
+    XDataCenter.GachaManager.GetGachaRewardInfoRequest(timelimitGachaId, function()
+        self:InitDrawData(timelimitGachaId, true)
+        self:RefreshAll()
+
+        -- 根据原来的类型设置动画背景
+        if self.BtnSwitch and self.RImgBgAnim then
+            local bg = XGachaConfigs.GetClientConfig('LilithDrawMainFullBgs', 1)
+            if not string.IsNilOrEmpty(bg) then
+                self.RImgBgAnim:SetRawImage(bg)
+                self.RootUi:PlayAnimationWithMask('BtnSwitch')
             end
-        end)
+        end
+    end)
+end
+
+---切换到常驻卡池（BtnChange 点击与限时到期自动切换共用）
+function XUiPanelGachaLiverDrawBase:_SwitchToResidentDraw()
+    local gachaId = self._Control:GetCurActivityResidentGachaId()
+    if not XTool.IsNumberValid(gachaId) then
+        return
     end
+
+    XDataCenter.GachaManager.GetGachaRewardInfoRequest(gachaId, function()
+        self:InitDrawData(gachaId, false)
+        self:RefreshAll()
+        self.BtnChange:SetNameByGroup(0, '')
+
+        if self.BtnSwitch and self.RImgBgAnim then
+            local bg = XGachaConfigs.GetClientConfig('LilithDrawMainFullBgs', 2)
+            if not string.IsNilOrEmpty(bg) then
+                self.RImgBgAnim:SetRawImage(bg)
+                self.RootUi:PlayAnimationWithMask('BtnSwitch')
+            end
+        end
+    end)
 end
 
 function XUiPanelGachaLiverDrawBase:OnBtnCharacterClick()
@@ -492,9 +571,9 @@ end
 
 -- 抽卡流程
 function XUiPanelGachaLiverDrawBase:DoGacha(gachaCount)
-    self._Control:SetLockTickout(true)
+    self._DoGachaLock = true
     XDataCenter.GachaManager.DoGacha(self.GachaCfg.Id, gachaCount, handler(self, self.OnGachaDoSuccess), function(res)
-        self._Control:SetLockTickout(false)
+        self._DoGachaLock = false
     end)
 end
 
@@ -507,14 +586,14 @@ function XUiPanelGachaLiverDrawBase:OnGachaDoSuccess(rewardList, newUnlockGachaI
                 XDataCenter.KickOutManager.Unlock(XEnumConst.KICK_OUT.LOCK.GACHA, false)
                 -- 刷新
                 self:RefreshAllWhithCheckDone()
-                self._Control:SetLockTickout(false)
+                self._DoGachaLock = false
             end, (isSkip and isMultyReward) and DrawState.Result or DrawState.Show)
         else
             XLuaUiManager.PopThenOpen("UiDrawShowNew",  nil, rewardList, (isSkip and isMultyReward) and DrawState.Result or DrawState.Show, function()
                 XDataCenter.KickOutManager.Unlock(XEnumConst.KICK_OUT.LOCK.GACHA, false)
                 -- 刷新
                 self:RefreshAllWhithCheckDone()
-                self._Control:SetLockTickout(false)
+                self._DoGachaLock = false
             end)
         end
     end
@@ -540,37 +619,38 @@ end
 
 --region 定时器
 function XUiPanelGachaLiverDrawBase:StopTimelimitDrawLeftTimer()
-    if self._DrawLeftTimerId then
-        XScheduleManager.UnSchedule(self._DrawLeftTimerId)
-        self._DrawLeftTimerId = nil
-    end
+    XScheduleManagerPro.UnSchedule(self.UpdateTimelimitDrawTimeShow, self)
 end
 
 function XUiPanelGachaLiverDrawBase:StartTimelimitDrawLeftTimer()
     if self._TimeLimitDrawIsOver or self.IsHideTimeLimit then
         return
     end
-    
+
     self:StopTimelimitDrawLeftTimer()
-    self._DrawLeftTimerId = XScheduleManager.ScheduleForever(handler(self, self.UpdateTimelimitDrawTimeShow), XScheduleManager.SECOND)
+    XScheduleManagerPro.ScheduleForever(self.UpdateTimelimitDrawTimeShow, self, XScheduleManagerPro.SECOND)
     self:UpdateTimelimitDrawTimeShow()
 end
 
 function XUiPanelGachaLiverDrawBase:UpdateTimelimitDrawTimeShow()
     local now = XTime.GetServerNowTimestamp()
-    
+
     --- 限时卡池时间统一
     local gachaId = self.IsTimeLimit and self.GachaId or self._Control:GetCurActivityTimelimitGachaIdByIndex(1)
-    
+    if not XTool.IsNumberValid(gachaId) then
+        return
+    end
+
     ---@type XTableGacha
     local gachaCfg = XGachaConfigs.GetGachaCfgById(gachaId)
-    local endTime = XFunctionManager.GetEndTimeByTimeId(gachaCfg.TimeId)
-    
-    local leftTime = endTime - now
-
-    if leftTime < 0 then
-        leftTime = 0
+    --- 限时池没配 TimeId 视为无到期时刻：不刷倒计时、不做到期处理
+    if not gachaCfg or not XTool.IsNumberValid(gachaCfg.TimeId) then
+        return
     end
+
+    local endTime = XFunctionManager.GetEndTimeByTimeId(gachaCfg.TimeId)
+
+    local leftTime = math.max(0, endTime - now)
 
     if self.IsTimeLimit then
         self.TxtLeftTime.text = XUiHelper.GetTime(leftTime, XUiHelper.TimeFormatType.ACTIVITY)
@@ -579,14 +659,26 @@ function XUiPanelGachaLiverDrawBase:UpdateTimelimitDrawTimeShow()
     end
 
     if leftTime <= 0 then
-        self:StopTimelimitDrawLeftTimer()
-        self._TimeLimitDrawIsOver = true
-        
-        -- 如果处于常驻，则关闭入口
-        if not self.IsTimeLimit then
-            self.IsHideTimeLimit = true
-            self.BtnChange.gameObject:SetActiveEx(false)
-        end
+        self:_HandleTimelimitDrawOver()
+    end
+end
+
+---限时卡池到期处理：常驻页停留只关切换入口，限时页提示后切回常驻（限时结束常驻继续，入口转移活动中心）
+function XUiPanelGachaLiverDrawBase:_HandleTimelimitDrawOver()
+    --- 抽卡/奖励展示流程进行中不处理，流程结束后的下一次检查再走到期分支
+    if self._DoGachaLock then
+        return
+    end
+
+    self:StopTimelimitDrawLeftTimer()
+    self._TimeLimitDrawIsOver = true
+
+    if self.IsTimeLimit then
+        XUiManager.TipMsg(XGachaConfigs.GetClientConfig('TimelimitDrawIsOver'))
+        self:_SwitchToResidentDraw()
+    else
+        self.IsHideTimeLimit = true
+        self.BtnChange.gameObject:SetActiveEx(false)
     end
 end
 --endregion

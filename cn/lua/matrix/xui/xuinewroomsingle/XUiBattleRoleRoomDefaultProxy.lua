@@ -1,5 +1,19 @@
 local CsXTextManager = CS.XTextManager
 
+-- 编队房界面元素模块枚举（UiHides 数组的元素值 = 本枚举值，表示"要隐藏的模块"；数组索引本身无语义）
+-- append-only 铁律：枚举值是 .tab 行的持久契约，只增不重排不删，重排即静默篡改老行语义
+local STAGE_BATTLE_ROOM_UI_MODULE = {
+    CaptainSet = 1, -- 队长设置（组根 PanelSkill：BtnLeader/技能图标/技能名/技能描述/技能线）
+    GeneralSkill = 2, -- 效应（组根 PanelRecommendGeneralSkill+PaneGeneralSkill）
+    Back = 3, -- 返回/返回主界面（BtnBack+BtnMainUi 两钮同值）
+    TeamPrefab = 4, -- 队伍预设入口（BtnTeamPrefab+红点）
+    SupportToggle = 5, -- 支援开关（BtnSupportToggle）
+    FirstSet = 6, -- 首发设置（PanelFirstInfo）
+    AnimationSet = 7, -- 动画设置入口（BtnAnimationSet）
+    FirstTag = 8, -- 首发标签（PanelFirstRole）
+    RoleTypeInfo = 9, -- 角色信息整卡（组根 PanelCharacterInfo1-3：战力/类型按钮/元素效应面板；CharacterPets 辅助机位在 BtnChar 下另控）
+}
+
 ---@class XUiBattleRoleRoomDefaultProxy
 local XUiBattleRoleRoomDefaultProxy = XClass(nil, "XUiBattleRoleRoomDefaultProxy")
 
@@ -201,7 +215,7 @@ function XUiBattleRoleRoomDefaultProxy:GetValidEntityIdList(stageId, team)
         end
         return characterIds
     end
-
+    
     return nil
 end
 
@@ -303,7 +317,7 @@ end
 
 -- 检查是否开启效应选择
 function XUiBattleRoleRoomDefaultProxy:CheckIsEnableGeneralSkillSelection()
-    return true
+    return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.GeneralSkill)
 end
 
 function XUiBattleRoleRoomDefaultProxy:AOPOnClickFight()
@@ -323,8 +337,44 @@ function XUiBattleRoleRoomDefaultProxy:AOPOnRefreshRecommendGeneralSkillBefore(r
 end
 
 function XUiBattleRoleRoomDefaultProxy:CheckShowAnimationSet()
-    return true
+    return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.AnimationSet)
 end
+
+-- 表载入：房间在代理定稿后调用（stageId 房间传参，不依赖构造链）
+-- UiHides 是"隐藏模块值列表"：索引无语义，元素值=STAGE_BATTLE_ROOM_UI_MODULE 枚举值；载入时压成查找表（值→true），0/空值不是合法模块 id 跳过；缺行时持 table.empty 全显
+function XUiBattleRoleRoomDefaultProxy:InitStageBattleRoomUi(stageId)
+    self._StageBattleRoomUiHideLookup = table.empty
+    local uiConfig = XMVCA.XFuben:GetConfigStageBattleRoomUi(stageId)
+    if uiConfig == nil or uiConfig.UiHides == nil then
+        return
+    end
+    local hideLookup = {}
+    for index = 1, #uiConfig.UiHides do
+        local moduleId = uiConfig.UiHides[index]
+        if moduleId ~= nil and moduleId ~= 0 then
+            hideLookup[moduleId] = true
+        end
+    end
+    self._StageBattleRoomUiHideLookup = hideLookup
+end
+
+-- 模块开关（值列表语义：模块 id 出现在 UiHides 中即隐藏，否则显示）。Init 前调用防御：lookup 为 nil 时按显示处理
+function XUiBattleRoleRoomDefaultProxy:_IsStageBattleRoomUiOn(moduleId)
+    local hideLookup = self._StageBattleRoomUiHideLookup
+    if hideLookup == nil then
+        return true
+    end
+    return not hideLookup[moduleId]
+end
+
+-- 以下公有 Check 族供房间消费，子类覆写同名方法即短路表值（覆写压表）
+function XUiBattleRoleRoomDefaultProxy:CheckShowCaptainSet() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.CaptainSet) end
+function XUiBattleRoleRoomDefaultProxy:CheckShowBack() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.Back) end
+function XUiBattleRoleRoomDefaultProxy:CheckShowTeamPrefab() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.TeamPrefab) end
+function XUiBattleRoleRoomDefaultProxy:CheckShowSupportToggle() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.SupportToggle) end
+function XUiBattleRoleRoomDefaultProxy:CheckShowFirstSet() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.FirstSet) end
+function XUiBattleRoleRoomDefaultProxy:CheckShowFirstTag() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.FirstTag) end
+function XUiBattleRoleRoomDefaultProxy:CheckShowRoleTypeInfo() return self:_IsStageBattleRoomUiOn(STAGE_BATTLE_ROOM_UI_MODULE.RoleTypeInfo) end
 
 function XUiBattleRoleRoomDefaultProxy:IsTeamPrefabHideBtnCover()
     return false

@@ -8,7 +8,6 @@ function XUiDlcRelinkRank:OnAwake()
     self.PanelSpecialTool.gameObject:SetActiveEx(false)
     self.PanelMyRank.gameObject:SetActiveEx(false)
     self.PlayerRank.gameObject:SetActiveEx(false)
-    self.BtnTabBoss.gameObject:SetActiveEx(false)
     self:RegisterUiEvents()
 end
 
@@ -20,40 +19,20 @@ function XUiDlcRelinkRank:OnStart()
         end
     end)
 
-    self:InitBtnTab()
     self:InitDynamicTable()
 end
 
 function XUiDlcRelinkRank:OnEnable()
-    self.Super.OnEnable(self)
-    self.PanelBtnGroup:SelectIndex(1)
+    self:RequestRankData()
 end
 
 function XUiDlcRelinkRank:OnDisable()
-    self.Super.OnDisable(self)
+    self:StopGridAnimation()
 end
 
-function XUiDlcRelinkRank:InitBtnTab()
-    self.LevelIdList = self._Control:GetRankLevelIds()
-    local btnTabList = {}
-    for index, levelId in ipairs(self.LevelIdList) do
-        local btn = XUiHelper.Instantiate(self.BtnTabBoss, self.PanelBtnGroup.transform)
-        btn.gameObject:SetActiveEx(true)
-        local chapterId = self._Control:GetLevelChapterId(levelId)
-        local chapterName = self._Control:GetChapterName(chapterId)
-        btn:SetNameByGroup(0, chapterName)
-        btnTabList[index] = btn
-    end
-    self.PanelBtnGroup:Init(btnTabList, handler(self, self.OnBtnTabClick))
-end
-
-function XUiDlcRelinkRank:OnBtnTabClick(index)
-    local levelId = self.LevelIdList[index]
-    if not XTool.IsNumberValid(levelId) then
-        return
-    end
-
-    self._Control:RequestQueryRank(levelId, function()
+-- 请求终盘Rank全服排行榜
+function XUiDlcRelinkRank:RequestRankData()
+    self._Control:RequestQueryFinalRankingRank(function()
         self:SetupDynamicTable()
         self:OpenMyRank()
     end)
@@ -67,7 +46,7 @@ function XUiDlcRelinkRank:InitDynamicTable()
 end
 
 function XUiDlcRelinkRank:SetupDynamicTable()
-    self.RankInfos = self._Control:GetQueryRankTeamInfos()
+    self.RankInfos = self._Control:GetFinalRankingQueryRankTeamInfos()
     local isEmpty = XTool.IsTableEmpty(self.RankInfos)
     self.PanelNoRank.gameObject:SetActiveEx(isEmpty)
     if isEmpty then
@@ -99,27 +78,60 @@ function XUiDlcRelinkRank:OpenMyRank()
         return
     end
 
-    local myRankInfo = self._Control:GetQueryRankMyTeamInfo()
-    local myRank = self._Control:GetQueryRankMyRank()
+    local myRankInfo = self._Control:GetFinalRankingQueryRankMyTeamInfo()
+    local myRank = self._Control:GetFinalRankingQueryRankMyRank()
     self.PanelMyRankUi:Open()
     self.PanelMyRankUi:Refresh(myRankInfo, myRank, true)
 end
 
 function XUiDlcRelinkRank:PlayGridAnimation()
+    self:StopGridAnimation()
+
     ---@type XUiGridDlcRelinkPlayerRank[]
     local grids = self.DynamicTable:GetGrids()
     if XTool.IsTableEmpty(grids) then
         return
     end
 
-    for index, grid in ipairs(grids) do
-        grid:Close()
-        local delay = (index - 1) * 100
-        local timerId = XScheduleManager.ScheduleOnce(function()
+    local visibleGrids = {}
+    for _, grid in pairs(grids) do
+        table.insert(visibleGrids, grid)
+    end
+    table.sort(visibleGrids, function(a, b)
+        return a.Index < b.Index
+    end)
+
+    XLuaUiManager.SetMask(true, self.Name)
+
+    local count = #visibleGrids
+    for i = 1, count do
+        local grid = visibleGrids[i]
+        if grid then
+            grid:Close()
+        end
+    end
+
+    local index = 0
+    self.AnimTimerId = XScheduleManager.Schedule(function()
+        index = index + 1
+        local grid = visibleGrids[index]
+        if grid then
             grid:Open()
             grid:PlayAnimationWithMask("PlayerRankEnable")
-        end, delay)
-        self:_AddTimerId(timerId)
+        end
+        if index >= count then
+            self:StopGridAnimation()
+        end
+    end, 100, count)
+end
+
+function XUiDlcRelinkRank:StopGridAnimation()
+    if self.AnimTimerId then
+        XScheduleManager.UnSchedule(self.AnimTimerId)
+        self.AnimTimerId = nil
+    end
+    if XLuaUiManager.IsMaskShow(self.Name) then
+        XLuaUiManager.SetMask(false, self.Name)
     end
 end
 

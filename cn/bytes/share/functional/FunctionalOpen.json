@@ -356,6 +356,9 @@
         "Id": 604,
         "Name": "战队-回顾",
         "Priority": 26,
+        "Condition": [
+            862427
+        ],
         "Type": 1,
         "FunctionType": 1
     },
@@ -2688,6 +2691,26 @@
         "FunctionType": 1
     },
     {
+        "Id": 10520,
+        "Name": "指挥官系统-整体",
+        "Priority": 70,
+        "Condition": [
+            861138
+        ],
+        "Type": 1,
+        "FunctionType": 1
+    },
+    {
+        "Id": 10521,
+        "Name": "指挥官系统-形象",
+        "Priority": 70,
+        "Condition": [
+            861138
+        ],
+        "Type": 1,
+        "FunctionType": 1
+    },
+    {
         "Id": 10522,
         "Name": "周年预热",
         "Priority": 70,
@@ -2771,9 +2794,6 @@
         "Id": 200007,
         "Name": "空花视角切换",
         "Priority": 70,
-        "Condition": [
-            50001551
-        ],
         "Type": 1,
         "FunctionType": 2
     },
@@ -2804,6 +2824,34 @@
         "Condition": [
             50001511
         ],
+        "Type": 1,
+        "FunctionType": 2
+    },
+    {
+        "Id": 210001,
+        "Name": "主线相册",
+        "Priority": 70,
+        "Type": 1,
+        "FunctionType": 2
+    },
+    {
+        "Id": 210002,
+        "Name": "主线短信",
+        "Priority": 70,
+        "Type": 1,
+        "FunctionType": 2
+    },
+    {
+        "Id": 210003,
+        "Name": "主线教学",
+        "Priority": 70,
+        "Type": 1,
+        "FunctionType": 2
+    },
+    {
+        "Id": 210004,
+        "Name": "主线设置",
+        "Priority": 70,
         "Type": 1,
         "FunctionType": 2
     },
@@ -2910,6 +2958,16 @@
         "Priority": 1360,
         "Condition": [
             10436071
+        ],
+        "Type": 1,
+        "FunctionType": 1
+    },
+    {
+        "Id": 10516,
+        "Name": "七周年回顾",
+        "Priority": 1,
+        "Condition": [
+            862429
         ],
         "Type": 1,
         "FunctionType": 1

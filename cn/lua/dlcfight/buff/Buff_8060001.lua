@@ -13,9 +13,9 @@ function XBuffScript8060001:ScriptInit(isGainControl)
     ------------配置------------
     self.magicLevel=1
     self.hpRate01=0.8
-    self.hpRate02=0.59
-    self.hpRate03=0.39
-    self.hpRate04=0.19
+    self.hpRate02=0.6
+    self.hpRate03=0.4
+    self.hpRate04=0.2
     self.openBuff=false
     self.hasLevel=false
     ------------执行------------

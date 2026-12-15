@@ -545,8 +545,9 @@ end
 
 function XBigWorldMapAgency:CheckTeleporterActiveCondition(template)
     if template then
-        local levelId = template.Params[1]
-        local placeId = template.Params[2]
+        local worldId = template.Params[1]
+        local levelId = template.Params[2]
+        local placeId = template.Params[3]
 
         return self:CheckTeleporterActive(levelId, placeId)
     end

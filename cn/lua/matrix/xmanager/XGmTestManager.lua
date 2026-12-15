@@ -742,7 +742,18 @@ local function AddTestUse()
             end
     )
     ---------帧率 end------------
-    
+
+    ---------活动中心红点测试 begin------------
+    -- 清理所有活动首亮时间戳，红点恢复首亮显示；用于"清理红点→点击 Entry→验证红点消失"流程
+    Panel:AddButton(
+        "清理活动中心红点",
+        function()
+            XMVCA.XActivityCenter:ExClearAllFirstRead()
+            XUiManager.TipMsgEnqueue("已清理活动中心首亮时间戳,红点恢复首亮")
+        end
+    )
+    ---------活动中心红点测试 end------------
+
     ---------机器人配置调试 begin------------
     --[[    
     显示武器共鸣技能、意识共鸣技能、意识超频技能增加的生命/会心/防御/攻击数值
@@ -830,9 +841,49 @@ local function AddTestUse()
                 end
             end
     )
+
+    ---------登录动态漫清理 begin------------
+    -- 清除登录动态漫本地状态（版本标识/跳过勾选/用户意愿），使下次进入登录界面重新视为版本首次
+    Panel:AddButton("清理登录动态漫状态", function()
+        local Policy = require("XUi/XUiLogin/XLoginAnimationPlayPolicy")
+        local XVersionUtil = require("XCommon/XVersionUtil")
+        local policy = Policy.New()
+        local versionKey = Policy.GetVersionKey(XVersionUtil.GetDocumentVersion())
+        policy:ResetLocalForTest(XVersionUtil.GetDocumentVersion())
+        -- 回读确认，避免"点了但不知道成没成"
+        XUiManager.TipMsg(string.format(
+            "已清理登录动态漫记录：isSkip=%s isFirstLogin=%s（true=下次登录播开屏）",
+            tostring(policy:GetIsSkip()), tostring(policy:IsFirstLoginThisVersion(versionKey))))
+    end)
+    ---------登录动态漫清理 end------------
+
+    ---------角色展示临时测试 begin------------
+    -- 新手留存优化临时入口(联调完可整段删除): 传角色Id打开通用表演界面
+    local showCharacterId = 0
+    Panel:AddInput(
+        "角色Id",
+        function(value)
+            showCharacterId = tonumber(value)
+        end
+    )
+
+    Panel:AddButton(
+        "播放角色表演",
+        function()
+            if not XTool.IsNumberValid(showCharacterId) then
+                XUiManager.TipMsg("请先输入角色Id!")
+                return
+            end
+            Open("UiRolePerformanceShow", showCharacterId)
+        end
+    )
+    ---------角色展示临时测试 end------------
 end
 
 local function AddActivityUse() 
+    Panel:AddButton("打印活动中心红点", function()
+        XMVCA.XActivityCenter:ExPrintRedPointDebugInfo()
+    end)
     
     Panel:AddToggle(
             "全境性能测试", function(value) 
@@ -1284,6 +1335,41 @@ local function AddAudioDebugFunction()
         end
     )
     ---------Music EG Override end------------
+
+    -- CriScope: one outbound service switch; no business playback instrumentation.
+    local criScopeHostInput = Panel:AddInput("CriScope 服务 IP（默认 127.0.0.1）")
+    local criScopeHost = CS.XAudioManager.CriScopeCaptureHost
+    if criScopeHostInput then
+        criScopeHostInput.text = criScopeHost ~= "" and criScopeHost or "127.0.0.1"
+        criScopeHostInput.interactable = not CS.XAudioManager.CriScopeCaptureEnabled
+    end
+    local initializingCriScope = true
+    local criScopeToggle
+    criScopeToggle = Panel:AddToggle("CriScope 采集（自动连接 / 等待重连）", function(enabled)
+        if initializingCriScope then return end
+        local host = criScopeHostInput and criScopeHostInput.text or "127.0.0.1"
+        local ok = CS.XAudioManager.SetCriScopeCaptureEnabled(enabled, host)
+        if criScopeHostInput then criScopeHostInput.interactable = not CS.XAudioManager.CriScopeCaptureEnabled end
+        if not ok then
+            initializingCriScope = true
+            if criScopeToggle then criScopeToggle.isOn = CS.XAudioManager.CriScopeCaptureEnabled end
+            initializingCriScope = false
+            XUiManager.TipMsg(CS.XAudioManager.CriScopeCaptureStatus)
+        end
+    end)
+    if criScopeToggle then criScopeToggle.isOn = CS.XAudioManager.CriScopeCaptureEnabled end
+    initializingCriScope = false
+    Panel:AddText("CriScope 状态", function(label)
+        local enabled = CS.XAudioManager.CriScopeCaptureEnabled
+        if criScopeHostInput then criScopeHostInput.interactable = not enabled end
+        if criScopeToggle and criScopeToggle.isOn ~= enabled then
+            initializingCriScope = true
+            criScopeToggle.isOn = enabled
+            initializingCriScope = false
+        end
+        label.text = CS.XAudioManager.CriScopeCaptureStatus
+    end)
+
 end
 
 -- 视频调试
@@ -1412,6 +1498,28 @@ local function AddVideoDebugFunction()
             else
                 CS.XVideoManager.ClearBwVideoData()
             end
+        end
+    )
+
+    -- alpha 半透明视频调试：parent 从 C# GetVideoParent 拿（FullScreenBackground/SafeAreaContentPane，C# Setup 缓存引用）
+    -- 播完 DestroyOnPlayEnd 自动销毁 player；热重载 Refresh 调 ClearPanels 释放 decoder + 清容器
+    local videoParent = Panel:GetVideoParent()
+    if not videoParent then
+        XLog.Error("[VideoDebug] GetVideoParent 返回 nil（FullScreenBackground/SafeAreaContentPane 未找到）")
+        return
+    end
+    local alphaVideoParent = Panel:AddPanel("AlphaVideoPanel", videoParent)
+    local alphaDefault = 0.5   -- 半透明度（P4V5 用 color.a 0→1 渐变，这里固定值验证）
+
+    Panel:AddButton(
+        "播Alpha视频",
+        function()
+            -- 合法空态守卫：videoId 来自 GM 输入框，用户可能未填
+            if not videoId then
+                XLog.Error("[VideoDebug] 请先输入 VideoId")
+                return
+            end
+            XLuaVideoManager.PlayAlphaVideo(videoId, alphaDefault, alphaVideoParent)
         end
     )
 end
@@ -1630,8 +1738,8 @@ local function AddSubPackageFunction()
     end)
 
     Panel:AddButton("队列信息", function()
-        local resQueue = XMVCA.XSubPackage._ResWaitDnLdQueue
-        local subpackageQueue = XMVCA.XSubPackage._SubpackageWaitDnLdQueue
+        local resQueue = XMVCA.XSubPackage._ResDownloadQueue
+        local subpackageQueue = XMVCA.XSubPackage._SubpackageDownloadQueue
         XLog.Warning("[分包Info 队列数据]\nRes队列\n", resQueue,"\nSubPackage队列\n", subpackageQueue)
     end)
 
@@ -1660,7 +1768,7 @@ local function AddSubPackageFunction()
     )
 
     Panel:AddButton("下载SubPackageId", function()
-        XMVCA.XSubPackage:AddToDownload(SubPackageId)
+        XMVCA.XSubPackage:AddSubpackageToDownload(SubPackageId)
     end)
 
     Panel:AddButton("卸载SubPackageId", function()
@@ -1796,18 +1904,24 @@ function AddLoginDynamicAnimFunction()
     end)
 
     Panel:AddButton("重置首次登录(当前版本)", function()
-        XLoginAnimationPlayPolicy.New():ResetLocalForTest(XVersionUtil.GetDocumentVersion())
-        XUiManager.TipMsg("已重置：下次登录将视为版本内首次（完整播放+自动勾选跳过）")
+        local policy = XLoginAnimationPlayPolicy.New()
+        local versionKey = XLoginAnimationPlayPolicy.GetVersionKey(XVersionUtil.GetDocumentVersion())
+        policy:ResetLocalForTest(XVersionUtil.GetDocumentVersion())
+        XUiManager.TipMsg(string.format(
+            "已重置：isSkip=%s isFirstLogin=%s（true=下次登录完整播放）",
+            tostring(policy:GetIsSkip()), tostring(policy:IsFirstLoginThisVersion(versionKey))))
     end)
 
     Panel:AddButton("强制勾选跳过", function()
-        XLoginAnimationPlayPolicy.New():SetIsSkip(true)
-        XUiManager.TipMsg("已勾选跳过：下次登录仅播循环动画")
+        local policy = XLoginAnimationPlayPolicy.New()
+        policy:SetIsSkip(true)
+        XUiManager.TipMsg(string.format("已勾选跳过：回读 isSkip=%s（true=下次登录仅播循环）", tostring(policy:GetIsSkip())))
     end)
 
     Panel:AddButton("取消勾选跳过", function()
-        XLoginAnimationPlayPolicy.New():SetIsSkip(false)
-        XUiManager.TipMsg("已取消跳过：下次登录播放完整动画")
+        local policy = XLoginAnimationPlayPolicy.New()
+        policy:SetIsSkip(false)
+        XUiManager.TipMsg(string.format("已取消跳过：回读 isSkip=%s（false=下次登录播完整动画）", tostring(policy:GetIsSkip())))
     end)
 
     local isInit = true

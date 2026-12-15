@@ -38,20 +38,41 @@ function XUiFubenBossSingleRankGridBossRank:Refresh(data, isBossRank, isChalleng
 
     self.TxtPlayerName.text = XDataCenter.SocialManager.GetPlayerRemark(data:GetId(), data:GetName())
     self.PlayerTeam.gameObject:SetActiveEx(isBossRank)
+    
+    local isNotSelf = data:GetId() ~= XPlayer.Id
 
-    XUiPlayerHead.InitPortrait(data:GetHeadPortraitId(), data:GetHeadFrameId(), self.Head)
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.RefreshOrInitCommonPlayerHead(self.HeadV2P0, self, self.CommonPlayerHead, data:GetHeadPortraitId(), data:GetHeadFrameId(), isNotSelf)
+    else
+        XUiPlayerHead.InitPortrait(data:GetHeadPortraitId(), data:GetHeadFrameId(), self.Head)
+    end
+    
     if isBossRank then
         self.TxtRankScore.text = XUiHelper.GetText("BossSingleBossRankScore", data:GetScore())
         for i = 1, data:GetCharacterListCount() do
             local character = data:GetCharacterByIndex(i)
-            local charIcon = XMVCA.XCharacter:GetCharSmallHeadIcon(character:GetId(), true,
-            character:GetHeadFashionId(), character:GetHeadFashionType())
             
-            self["RImgTeam" .. i].gameObject:SetActiveEx(true)
-            self["RImgTeam" .. i]:SetRawImage(charIcon)
+            local newRoleHead = self["RoleHeadV2P0_" .. i]
+            
+            if newRoleHead then
+                local newRoleHeadKey = "CommonRoleHead" .. i
+                
+                self[newRoleHeadKey] = XUiHelper.RefreshOrInitCommonRoleHead(
+                        newRoleHead, 
+                        self, self[newRoleHeadKey], 
+                        character:GetId(), 
+                        nil,
+                        isNotSelf,
+                        character:GetHeadFashionId(), 
+                        character:GetHeadFashionType())
+            end
         end
         for i = data:GetCharacterListCount() + 1, 3 do
-            self["RImgTeam" .. i].gameObject:SetActiveEx(false)
+            local newRoleHead = self["RoleHeadV2P0_" .. i]
+
+            if newRoleHead then
+                newRoleHead.gameObject:SetActiveEx(false)
+            end
         end
     else
         self.TxtRankScore.text = XUiHelper.GetText("BossSingleAllRankScore", data:GetScore())

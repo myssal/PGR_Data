@@ -35,6 +35,10 @@ local XRewardType = {
     Filter = 31,        -- 滤镜解锁
     Anim = 32,          -- 动作解锁
     FashionColor = 34,   -- 涂装颜色
+    RelinkItem = 35,    -- Relink专属道具（ID段 34000000~34999999）
+    MainUiSkin = 36,    -- 主界面UI皮肤（7.0，ID段 35000000~35999999，与 C# XRewardType 对齐）
+    BigWorldMainlineItem = 37,  -- BigWorld主线道具
+    CommanderItem = 38, --指挥官道具
     SkyTower = 39, --通天塔道具
 }
 
@@ -78,6 +82,9 @@ local Arrange2RewardType = {
     [XArrangeConfigs.Types.Anim] = XRewardType.Anim,
     [XArrangeConfigs.Types.Filter] = XRewardType.Filter,
     [XArrangeConfigs.Types.FashionColor] = XRewardType.FashionColor,
+    [XArrangeConfigs.Types.RelinkItem] = XRewardType.RelinkItem,
+    [XArrangeConfigs.Types.MainUiSkin] = XRewardType.MainUiSkin,
+    [XArrangeConfigs.Types.CommanderItem] = XRewardType.CommanderItem,
     [XArrangeConfigs.Types.SkyTower] = XRewardType.SkyTower,
 }
 
@@ -141,7 +148,7 @@ local CreateGoodsFunc = {
     [XRewardType.Equip] = function(templateId, count, args)
         local len = args and #args or 0
         local level, breakthrough
-        local maxBreakthrough, maxLevel = XMVCA.XEquip:GetEquipMaxBreakthrough(templateId)
+        local maxBreakthrough, maxLevel = XMVCA:GetAgency(ModuleId.XEquip):GetEquipMaxBreakthrough(templateId)
         local minLevel = XEnumConst.EQUIP.MIN_LEVEL
         local minBreakthrough = XEnumConst.EQUIP.MIN_BREAKTHROUGH
 
@@ -242,7 +249,14 @@ local CreateGoodsFunc = {
     end,
     [XRewardType.Background] = function(templateId, count)
         return {
-            RewardType = XRewardType.Collection,
+            RewardType = XRewardType.Background,
+            TemplateId = templateId,
+            Count = count and count or 1
+        }
+    end,
+    [XRewardType.MainUiSkin] = function(templateId, count)
+        return {
+            RewardType = XRewardType.MainUiSkin,
             TemplateId = templateId,
             Count = count and count or 1
         }
@@ -357,6 +371,20 @@ local CreateGoodsFunc = {
             RewardType = XRewardType.FashionColor,
             TemplateId = templateId,
             Count = count and count or 1
+        }
+    end,
+    [XRewardType.RelinkItem] = function(templateId, count)
+        return {
+            RewardType = XRewardType.RelinkItem,
+            TemplateId = templateId,
+            Count = count and count or 1,
+        }
+    end,
+    [XRewardType.CommanderItem] = function(templateId, count)
+        return {
+            RewardType = XRewardType.CommanderItem,
+            TemplateId = templateId,
+            Count = count and count or 1,
         }
     end,
     [XRewardType.SkyTower] = function(templateId, count)
@@ -683,6 +711,17 @@ local SortSkyTowerItem = function(a, b)
     return a.TemplateId > b.TemplateId
 end
 
+local SortRelinkItem = function(a, b)
+    local templateA = XMVCA.XDlcRelink:GetItemConfig(a.TemplateId)
+    local templateB = XMVCA.XDlcRelink:GetItemConfig(b.TemplateId)
+    local qualityA = templateA and templateA.Quality or 0
+    local qualityB = templateB and templateB.Quality or 0
+    if qualityA ~= qualityB then
+        return qualityA > qualityB
+    end
+    return a.TemplateId < b.TemplateId
+end
+
 local SortRewardTypePrioriy = {
     [XRewardType.Item] = 1,
     [XRewardType.Character] = 4,
@@ -710,7 +749,11 @@ local SortRewardTypePrioriy = {
     [XRewardType.SgDormFashion] = 26,
     [XRewardType.Anim] = 27,
     [XRewardType.Filter] = 28,
+    [XRewardType.MainUiSkin] = 29,
     [XRewardType.SkyTower] = 30,
+    [XRewardType.RelinkItem] = 31,
+    [XRewardType.BigWorldMainlineItem] = 32,
+    [XRewardType.CommanderItem] = 33,
 }
 
 local SortFunc = {
@@ -735,6 +778,7 @@ local SortFunc = {
     [XRewardType.Anim] = SortPhotoAnim,
     [XRewardType.Filter] = SortPhotoFilter,
     [XRewardType.SkyTower] = SortSkyTowerItem,
+    [XRewardType.RelinkItem] = SortRelinkItem,
 }
 
 local RewardsFilter = {

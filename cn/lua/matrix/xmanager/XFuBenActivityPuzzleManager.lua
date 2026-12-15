@@ -146,6 +146,21 @@ XFubenActivityPuzzleManagerCreator = function ()
         return PuzzleInfos[id]
     end
 
+    ---指定活动的通关进度。
+    function XFubenActivityPuzzleManager.GetActivityStageProgress(activityId)
+        if not ActivityInfo or ActivityInfo.Id ~= activityId then
+            return 0, 0
+        end
+        local puzzles = XFubenActivityPuzzleManager.GetPuzzleTemplates() or table.empty
+        local current = 0
+        for _, puzzle in ipairs(puzzles) do
+            if XFubenActivityPuzzleManager.GetPuzzleStateById(puzzle.Id) == XFubenActivityPuzzleConfigs.PuzzleState.Complete then
+                current = current + 1
+            end
+        end
+        return current, #puzzles
+    end
+
     function XFubenActivityPuzzleManager.GetActivityInfo()
         return ActivityInfo
     end

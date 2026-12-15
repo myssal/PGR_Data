@@ -105,7 +105,7 @@ function XUiPanelSelectReplicatedGift:OpenDetailUi(data)
     elseif data.RewardType == XRewardManager.XRewardType.Equip then
         XMVCA.XEquip:OpenUiEquipPreview(data.TemplateId)
     elseif data.RewardType == XRewardManager.XRewardType.Fashion then
-        XLuaUiManager.Open("UiFashionDetail", data.TemplateId, false, nil)
+        XMVCA.XShop:OpenFashionDetailShowUi(data.TemplateId, false)
     elseif data.RewardType == XRewardManager.XRewardType.Partner then
         local partnerData = {Id = 0,TemplateId = data.TemplateId}
         local partner = XDataCenter.PartnerManager.CreatePartnerEntityByPartnerData(partnerData, true)
@@ -113,7 +113,7 @@ function XUiPanelSelectReplicatedGift:OpenDetailUi(data)
     else
         if XDataCenter.ItemManager.IsWeaponFashion(data.TemplateId) then
             local weaponFashionId = XDataCenter.ItemManager.GetWeaponFashionId(data.TemplateId)
-            XLuaUiManager.Open("UiFashionDetail", weaponFashionId, true, nil)
+            XMVCA.XShop:OpenFashionDetailShowUi(weaponFashionId, true)
         else
             XLuaUiManager.Open("UiTip", data, true)
         end

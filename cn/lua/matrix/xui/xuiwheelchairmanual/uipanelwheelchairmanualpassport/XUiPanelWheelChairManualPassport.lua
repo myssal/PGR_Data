@@ -9,6 +9,11 @@ local XUiGridWheelChairManualPassportScrollDot = require('XUi/XUiWheelchairManua
 local MISTAKE_DISTANCE = 25
 
 function XUiPanelWheelChairManualPassport:OnStart()
+    self.FxQiehuan.gameObject:SetActiveEx(false)
+    self._SeniorManualConfigs = self._Control:GetVisibleSeniorManualConfigs()
+    local firstConfig = self._SeniorManualConfigs[1]
+    self._SelectedSeniorManualId = firstConfig and firstConfig.Id
+    
     self._PassportPanel = XUiPanelWheelChairManualPassportPanel.New(self.PanelPassport, self, self.Parent)
     self._PassportPanel:Open()
 
@@ -22,28 +27,64 @@ function XUiPanelWheelChairManualPassport:OnStart()
     local agency = XMVCA.XWheelchairManual
     self.TxtLimitedBuy.text = agency:GetWheelchairManualConfigString("BpLimitedBuyTag")
     self.TxtBuyPermanentTip.text = agency:GetWheelchairManualConfigString("BpPurchasePermanentTip")
+    self.TxtSeniorManualSwitchTip.text = agency:GetWheelchairManualConfigString("BpSwitchTip")
+    self.TxtPastSeniorManualTip.text = agency:GetWheelchairManualConfigString("BpPastRewardTip")
+    self:InitSeniorManualSwitch()
 end
 
 function XUiPanelWheelChairManualPassport:OnEnable()
+    self:RefreshSeniorManualConfigs(true)
+    self._SeniorManualVisibilityStates = self._Control:GetSeniorManualVisibilityStates()
     self:Refresh()
     self:StartScrollUpdateTimer()
 
-    self.BtnBuy:SetNameByGroup(0,self._Control:GetManualName(self._Control:GetCurActivitySeniorManualId()))
+    self.BtnBuy:SetNameByGroup(0,self._Control:GetManualName(self:GetSelectedSeniorManualId()))
 
     --重新打开页面时要完整刷新一次
     self._LastPurchased = nil
     self._LastCanBuy = nil
     
     self:RefreshPurchaseState()
+    self:MarkSelectedSeniorManualViewed()
+    self:RefreshSeniorManualSwitchTags()
 
-    XScheduleManagerPro.ScheduleForever(self.RefreshPurchaseState, self, XScheduleManagerPro.SECOND)
+    XScheduleManagerPro.ScheduleForever(self.OnTimeTick, self, XScheduleManagerPro.SECOND)
+    XEventManager.AddEventListener(XEventId.EVENT_WHEELCHAIRMANUAL_ACTIVITY_UPDATE, self.RefreshSeniorManualSwitchTags, self)
+end
+
+function XUiPanelWheelChairManualPassport:OnTimeTick()
+    local agency = XMVCA.XWheelchairManual
+    local visibilityChanged = false
+
+    for manualId, oldVisible in pairs(self._SeniorManualVisibilityStates) do
+        local visible = agency:CheckSeniorManualRewardVisible(manualId)
+
+        if visible ~= oldVisible then
+            self._SeniorManualVisibilityStates[manualId] = visible
+            visibilityChanged = true
+        end
+    end
+
+    if visibilityChanged then
+        self:RefreshSeniorManualConfigs()
+    end
+
+    self:RefreshPurchaseState()
+    self._PassportPanel:OnRewardTimeTick()
+
+    if self.PanelSwitchBtnGroup.gameObject.activeSelf then
+        self:RefreshSeniorManualSwitchTags()
+    end
 end
 
 function XUiPanelWheelChairManualPassport:OnDisable()
+    self.FxQiehuan.gameObject:SetActiveEx(false)
     self:ClearScrollTimer()
     self:ClearScrollUpdateTimer()
     
-    XScheduleManagerPro.UnSchedule(self.RefreshPurchaseState,self)
+    XScheduleManagerPro.UnSchedule(self.OnTimeTick,self)
+    self:CloseSeniorManualSwitch()
+    XEventManager.RemoveEventListener(XEventId.EVENT_WHEELCHAIRMANUAL_ACTIVITY_UPDATE, self.RefreshSeniorManualSwitchTags, self)
 end
 
 function XUiPanelWheelChairManualPassport:Refresh()
@@ -53,12 +94,19 @@ end
 
 function XUiPanelWheelChairManualPassport:RefreshPurchaseState()
     local agency = XMVCA.XWheelchairManual
-    local purchased = self._Control:GetIsSeniorManualUnLock()
-    local canBuy = agency:CheckSeniorManualCanBuy()
-    local showLimited = agency:GetSeniorManualBuyCountdown()
+    local manualId = self:GetSelectedSeniorManualId()
+    local hasManual = XTool.IsNumberValid(manualId)
+    self.BtnBuy.gameObject:SetActiveEx(hasManual)
+    if not hasManual then
+        self.PanelBuyPermanentTip.gameObject:SetActiveEx(false)
+        return
+    end
+    local purchased = self._Control:CheckManualIsUnlocked(manualId)
+    local canBuy = agency:CheckSeniorManualCanBuy(manualId)
+    local showLimited = agency:GetSeniorManualBuyCountdown(manualId)
     
     self.BtnBuy:ShowTag(showLimited)
-    self.PanelBuyPermanentTip.gameObject:SetActiveEx(showLimited)
+    self.PanelBuyPermanentTip.gameObject:SetActiveEx(not purchased)
 
     if self._LastPurchased ~= purchased or self._LastCanBuy ~= canBuy then
         self._LastPurchased = purchased
@@ -96,7 +144,7 @@ end
 
 function XUiPanelWheelChairManualPassport:RefreshBtnBuyReddot()
     local agency = XMVCA.XWheelchairManual
-    if agency:CheckSeniorManualDelistedForPlayer() then
+    if agency:CheckSeniorManualDelistedForPlayer(self:GetSelectedSeniorManualId()) then
         self.BtnBuy:ShowReddot(false)
         return
     end
@@ -119,13 +167,23 @@ end
 
 function XUiPanelWheelChairManualPassport:OnBuyClick()
     local agency = XMVCA.XWheelchairManual
-    if not self._Control:GetIsSeniorManualUnLock() and not agency:CheckSeniorManualCanBuyWithTips() then
+    local manualId = self:GetSelectedSeniorManualId()
+    if not XTool.IsNumberValid(manualId) then
+        return
+    end
+    if not self._Control:CheckManualIsUnlocked(manualId) and not agency:CheckSeniorManualCanBuyWithTips(manualId) then
         self:RefreshPurchaseState()
         return
     end
-    
-    XLuaUiManager.Open('UiWheelChairManualPopupPassportCard')
-    self:RefreshBtnBuyReddot()
+
+    -- 先隐藏，避免蓝点被截进弹窗背景
+    self.BtnBuy:ShowReddot(false)
+    XLuaUiManager.OpenWithCallback('UiWheelChairManualPopupPassportCard',
+        function()
+            self:RefreshBtnBuyReddot()
+        end,
+        manualId
+    )
 end
 
 --region 轮播图
@@ -297,6 +355,216 @@ function XUiPanelWheelChairManualPassport:_OnStartScrollUpdateTimerScheduleCb()
 end
 function XUiPanelWheelChairManualPassport:_OnScrollDragEndEventScheduleCb()
     self.PanelBanner:NextPage()
+end
+
+function XUiPanelWheelChairManualPassport:GetSelectedSeniorManualId()
+    return self._SelectedSeniorManualId
+end
+
+function XUiPanelWheelChairManualPassport:SelectSeniorManual(manualId, locateReward)
+    if self._SelectedSeniorManualId == manualId then
+        return
+    end
+
+    self._SelectedSeniorManualId = manualId
+    self.BtnBuy:SetNameByGroup(0, self._Control:GetManualName(manualId))
+
+    self._LastPurchased = nil
+    self._LastCanBuy = nil
+    self:RefreshPurchaseState()
+
+    if not XTool.IsNumberValid(manualId) then
+        self._PassportPanel:UpdateLeftGrid()
+    end
+
+    local startIndex
+    if locateReward then
+        startIndex = self._PassportPanel:GetFirstCanReceiveRewardIndex() or math.max(1, self._Control:GetBpLevel())
+    end
+
+    self._PassportPanel:UpdateDynamicTable(startIndex)
+    self:MarkSelectedSeniorManualViewed()
+    self:RefreshSeniorManualSwitchTags()
+end
+
+function XUiPanelWheelChairManualPassport:InitSeniorManualSwitch()
+    self.BtnSwitch.CallBack = handler(self, self.OnBtnSwitchClick)
+    self.BtnCloseSeniorManualSwitch.CallBack = handler(self, self.CloseSeniorManualSwitch)
+    
+    local configs = self._SeniorManualConfigs
+    local selectedManualId = self:GetSelectedSeniorManualId()
+    local selectedIndex = 1
+    
+    self._SeniorManualUis = self._SeniorManualUis or {}
+    self._SeniorManualButtons = {}
+    XUiHelper.RefreshUiObjectList(
+        self._SeniorManualUis,
+        self.BtnSeniorManualTemplate.transform.parent,
+        self.BtnSeniorManualTemplate,
+        #configs,
+        function(index, ui)
+            local cfg = configs[index]
+            local button = ui.BtnPermit
+            if cfg.Id == selectedManualId then
+                selectedIndex = index
+            end
+            button:SetNameByGroup(0, cfg.BpName)
+
+            
+            local showIcon = not string.IsNilOrEmpty(cfg.BpIcon)
+            button:SetRawImageVisible(showIcon)
+            if showIcon then
+                button:SetRawImage(cfg.BpIcon)
+            end
+            self._SeniorManualButtons[index] = button
+        end
+    )
+    self.PanelSwitchBtnGroup.CanDisSelect = false
+    self.PanelSwitchBtnGroup:InitBtns(self._SeniorManualButtons, handler(self, self.OnSeniorManualButtonClick), selectedIndex)
+
+    if #configs > 0 then
+        self.PanelSwitchBtnGroup:SelectIndex(selectedIndex, false)
+    end
+    self.BtnSwitch.gameObject:SetActiveEx(#configs > 1)
+    self:RefreshSeniorManualSwitchTags()
+    self:CloseSeniorManualSwitch()
+
+    self:RefreshSeniorManualSwitchTip()
+end
+
+function XUiPanelWheelChairManualPassport:RefreshSeniorManualConfigs(locateReward)
+    local configs = self._Control:GetVisibleSeniorManualConfigs()
+    local oldConfigs = self._SeniorManualConfigs
+
+    local listChanged = #configs ~= #oldConfigs
+    if not listChanged then
+        for index, cfg in ipairs(configs) do
+            if cfg.Id ~= oldConfigs[index].Id then
+                listChanged = true
+                break
+            end
+        end
+    end
+
+    if not listChanged then
+        return
+    end
+
+    local selectedManualId = self:GetSelectedSeniorManualId()
+    local selectedVisible = false
+
+    for _, cfg in ipairs(configs) do
+        if cfg.Id == selectedManualId then
+            selectedVisible = true
+            break
+        end
+    end
+
+    if not selectedVisible then
+        selectedManualId = configs[1] and configs[1].Id
+    end
+
+    local wasSwitchOpen = self.PanelSwitchBtnGroup.gameObject.activeSelf
+
+    self._SeniorManualConfigs = configs
+
+    -- 先重建按钮，再同步协议和奖励
+    self:InitSeniorManualSwitch()
+    self:SelectSeniorManual(selectedManualId, locateReward)
+
+    if wasSwitchOpen and #configs > 1 then
+        self.PanelSwitchBtnGroup.gameObject:SetActiveEx(true)
+        self.BtnCloseSeniorManualSwitch.gameObject:SetActiveEx(true)
+    end
+end
+
+function XUiPanelWheelChairManualPassport:RefreshSeniorManualSwitchTags()
+    local agency = XMVCA.XWheelchairManual
+    local selectedManualId = self:GetSelectedSeniorManualId()
+    local showPastTip = false
+    local showSwitchReddot = false
+
+    for index, cfg in ipairs(self._SeniorManualConfigs) do
+        local button = self._SeniorManualButtons[index]
+        local purchased = self._Control:CheckManualIsUnlocked(cfg.Id)
+
+        local showLimited = agency:GetSeniorManualBuyCountdown(cfg.Id)
+        button:ShowTag(showLimited)
+
+        if purchased and cfg.IsPastBp == true then
+            showPastTip = true
+        end
+
+        local isUnviewed = not self._Control:GetHasViewedSeniorManual(cfg.Id)
+        local canReceive = agency:CheckManualHasRewardCanGet(cfg.Id)
+
+        -- 列表中：未查看或有可领取奖励。
+        button:ShowReddot(isUnviewed or canReceive)
+
+        -- 切换入口：奖励提示只统计当前未选中的协议。
+        if isUnviewed or (cfg.Id ~= selectedManualId and canReceive) then
+            showSwitchReddot = true
+        end
+    end
+
+    self.TxtPastSeniorManualTip.gameObject:SetActiveEx(showPastTip)
+    self.BtnSwitch:ShowReddot(showSwitchReddot)
+end
+function XUiPanelWheelChairManualPassport:MarkSelectedSeniorManualViewed()
+    local manualId = self:GetSelectedSeniorManualId()
+
+    if XTool.IsNumberValid(manualId) and not self._Control:GetHasViewedSeniorManual(manualId) then
+        self._Control:SetSeniorManualViewed(manualId)
+    end
+end
+
+function XUiPanelWheelChairManualPassport:OnSeniorManualButtonClick(index)
+    local cfg = self._SeniorManualConfigs[index]
+    self:CloseSeniorManualSwitch()
+
+    if cfg.Id == self:GetSelectedSeniorManualId() then
+        return
+    end
+
+    self:SelectSeniorManual(cfg.Id)
+
+    self.FxQiehuan.gameObject:SetActiveEx(false)
+    self.FxQiehuan.gameObject:SetActiveEx(true)
+end
+
+function XUiPanelWheelChairManualPassport:OnBtnSwitchClick()
+    local isOpen = not self.PanelSwitchBtnGroup.gameObject.activeSelf
+
+    if isOpen then
+        if not self._Control:GetHasClickedSeniorManualSwitch() then
+            self._Control:SetSeniorManualSwitchClicked()
+        end
+
+        self:RefreshSeniorManualConfigs()
+        self:RefreshSeniorManualSwitchTip()
+        self:RefreshSeniorManualSwitchTags()
+
+        -- 更新后可能已没有可切换的协议
+        if #self._SeniorManualConfigs <= 1 then
+            self:CloseSeniorManualSwitch()
+            return
+        end
+    end
+
+    self.PanelSwitchBtnGroup.gameObject:SetActiveEx(isOpen)
+    self.BtnCloseSeniorManualSwitch.gameObject:SetActiveEx(isOpen)
+end
+
+function XUiPanelWheelChairManualPassport:CloseSeniorManualSwitch()
+    self.PanelSwitchBtnGroup.gameObject:SetActiveEx(false)
+    self.BtnCloseSeniorManualSwitch.gameObject:SetActiveEx(false)
+end
+
+function XUiPanelWheelChairManualPassport:RefreshSeniorManualSwitchTip()
+    local canSwitch = #self._SeniorManualConfigs > 1
+    local hasClickedSwitch = self._Control:GetHasClickedSeniorManualSwitch()
+
+    self.PanelSeniorManualSwitchTip.gameObject:SetActiveEx(canSwitch and not hasClickedSwitch)
 end
 
 return XUiPanelWheelChairManualPassport

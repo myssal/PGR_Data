@@ -100,7 +100,7 @@ function XBigWorldMessageControl:GetMessageTextPreviewLength()
 end
 
 function XBigWorldMessageControl:OpenUnreadMessagePopup()
-    XMVCA.XBigWorldUI:Open("UiBigWorldPopupMessage")
+    XMVCA.XBigWorldUI:Open(XMVCA.XBigWorldMessage:GetUiName("UiBigWorldPopupMessage"))
 end
 
 ---@return XBWMessageEntity[]
@@ -111,9 +111,12 @@ function XBigWorldMessageControl:GetUnreadMessageList()
         self._UnreadMessageList = {}
         for _, messageData in pairs(messageDatas) do
             local messageId = messageData.MessageId
-            local entity = self:AddEntity(XBWMessageEntity, messageId)
 
-            table.insert(self._UnreadMessageList, entity)
+            if self:GetAgency():CheckMessageCanViewInCurrentWorld(messageId) then
+                local entity = self:AddEntity(XBWMessageEntity, messageId)
+
+                table.insert(self._UnreadMessageList, entity)
+            end
         end
     else
         local messageDatas = self._Model:GetUnReadMessageList()
@@ -143,9 +146,12 @@ function XBigWorldMessageControl:GetMessageList()
         self._MessageList = {}
         for _, messageData in pairs(messageDatas) do
             local messageId = messageData.MessageId
-            local entity = self:AddEntity(XBWMessageEntity, messageId)
 
-            table.insert(self._MessageList, entity)
+            if self:GetAgency():CheckMessageCanViewInCurrentWorld(messageId) then
+                local entity = self:AddEntity(XBWMessageEntity, messageId)
+
+                table.insert(self._MessageList, entity)
+            end
         end
     end
 

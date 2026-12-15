@@ -8,11 +8,15 @@ local Panels = {
 --
 --===============
 local XUiHitMouseMain = XLuaUiManager.Register(XLuaUi, "UiHitMouseMain")
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 function XUiHitMouseMain:OnStart()
     self:InitBaseBtns()
     self:InitPanels()
     self:AddListeners()
+    if self.BtnTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnTask, self)
+    end
     if XOverseaManager.IsTWRegion() then
         self:FirstShowHelpTip()
     end
@@ -50,6 +54,9 @@ function XUiHitMouseMain:OnEnable()
         if panel.OnEnable then
             panel.OnEnable(self)
         end
+    end
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XDataCenter.HitMouseManager.GetActivityId(), XEnumConst.PreHeatingTask.GameType.HitMouse)
     end
 end
 

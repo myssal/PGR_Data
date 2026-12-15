@@ -32,9 +32,18 @@ function XUiTheatreMassageGrid:SetData(entity)
     -- 品质
     local qualityIcon = characterViewModel:GetQualityIcon()
     self.RImgQuality:SetRawImage(qualityIcon)
-    -- 头像
-    local headIcon = characterViewModel:GetSmallHeadIcon()
-    self.RImgHeadIcon:SetRawImage(headIcon)
+    -- 头像：存在 RoleHeadV2P0 时走通用头像初始化，非自机角色（肉鸽招募/试玩机器人）按非自机口径显示默认涂装
+    local isLocalRole = entity:GetIsLocalRole()
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, characterId, nil, not isLocalRole)
+
+        if self.RImgHeadIcon then
+            self.RImgHeadIcon.gameObject:SetActiveEx(false)
+        end
+    else
+        local headIcon = characterViewModel:GetSmallHeadIcon()
+        self.RImgHeadIcon:SetRawImage(headIcon)
+    end
     -- 职业
     if self.RImgTypeIcon then
         self.RImgTypeIcon:SetRawImage(characterViewModel:GetProfessionIcon())
@@ -42,7 +51,6 @@ function XUiTheatreMassageGrid:SetData(entity)
     -- 经验条
     self.PanelStaminaBar.gameObject:SetActiveEx(false)
     -- 试玩标记
-    local isLocalRole = entity:GetIsLocalRole()
     self.PanelTry.gameObject:SetActiveEx(not isLocalRole)
     -- 独域图标
     if self.PanelUniframe then

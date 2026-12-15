@@ -11,7 +11,7 @@ function XUiGridDlcRelinkPlayerRank:OnStart()
     self.GridRoleList = {}
 end
 
----@param rankInfo XDlcRelinkRankTeamInfo 排名信息
+---@param rankInfo XDlcRelinkFinalRankingRankTeamInfo 排名信息
 ---@param rank number 排名
 ---@param isShowRate boolean 是否显示比率
 function XUiGridDlcRelinkPlayerRank:Refresh(rankInfo, rank, isShowRate)
@@ -20,6 +20,7 @@ function XUiGridDlcRelinkPlayerRank:Refresh(rankInfo, rank, isShowRate)
     self:RefreshRank(isShowRate)
     self:RefreshPassTime()
     self:RefreshRole()
+    self:RefreshRankIcon()
 end
 
 -- 刷新排名
@@ -41,7 +42,7 @@ function XUiGridDlcRelinkPlayerRank:CalculateRate()
     if self.Rank <= 100 then
         return tostring(self.Rank)
     end
-    local totalCount = self._Control:GetQueryRankTotalCount()
+    local totalCount = self._Control:GetFinalRankingQueryRankTotalCount()
     if totalCount <= 0 then
         return "0"
     end
@@ -52,7 +53,6 @@ end
 -- 刷新通关时间
 function XUiGridDlcRelinkPlayerRank:RefreshPassTime()
     if not self.RankInfo or self.RankInfo.FinishTime <= 0 then
-        --self.TxtRankScore.text = "00:00:00"
         self.TxtRankScore.text = self._Control:GetClientConfig("RankDefaultTimeText")
         return
     end
@@ -89,6 +89,16 @@ function XUiGridDlcRelinkPlayerRank:RefreshRole()
             grid:Close()
         end
     end
+end
+
+function XUiGridDlcRelinkPlayerRank:RefreshRankIcon()
+    if not self.RankInfo or self.RankInfo.ChallengeRankId <= 0 then
+        self.PaneRank.gameObject:SetActiveEx(false)
+        return
+    end
+    self.PaneRank.gameObject:SetActiveEx(true)
+    local rankIcon = self._Control:GetFinalRankingIcon(self.RankInfo.ChallengeRankId)
+    self.ImgRankIcon:SetSprite(rankIcon)
 end
 
 return XUiGridDlcRelinkPlayerRank

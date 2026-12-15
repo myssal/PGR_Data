@@ -69,7 +69,16 @@ function XUiPlayerInfoCharacterGrid:UpdateGrid(character, appearanceShowType, as
         self.RImgQuality.gameObject:SetActiveEx(not isLocked)
         self.BtnCharacter.gameObject:SetActiveEx(not isLocked)
         local headInfo = self.Character.CharacterHeadInfo or {}
-        self.RImgHeadIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(self.Character.Id, true, headInfo.HeadFashionId, headInfo.HeadFashionType))
+
+        if self.RoleHeadV2P0 then
+            if self.RImgHeadIcon then
+                self.RImgHeadIcon.gameObject:SetActiveEx(false)
+            end
+
+            self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, self.Character.Id, nil, true, headInfo.HeadFashionId, headInfo.HeadFashionType)
+        else
+            self.RImgHeadIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(self.Character.Id, true, headInfo.HeadFashionId, headInfo.HeadFashionType))
+        end
 
         if not isLocked then
             self.TxtLevel.text = self.Character.Level
@@ -90,7 +99,16 @@ function XUiPlayerInfoCharacterGrid:UpdateGrid(character, appearanceShowType, as
         self.TxtLevel.text = self.Character.Level
         self.RImgQuality:SetRawImage(XMVCA.XCharacter:GetCharacterQualityIcon(self.Character.Quality))
         local headInfo = self.Character.CharacterHeadInfo or {}
-        self.RImgHeadIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(self.Character.Id, true, headInfo.HeadFashionId, headInfo.HeadFashionType))
+
+        if self.RoleHeadV2P0 then
+            if self.RImgHeadIcon then
+                self.RImgHeadIcon.gameObject:SetActiveEx(false)
+            end
+
+            self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, self.Character.Id, nil, true, headInfo.HeadFashionId, headInfo.HeadFashionType)
+        else
+            self.RImgHeadIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(self.Character.Id, true, headInfo.HeadFashionId, headInfo.HeadFashionType))
+        end
 
         -- 是否为支援角色
         if assistCharacterDetail and self.Character.Id == assistCharacterDetail.Id then

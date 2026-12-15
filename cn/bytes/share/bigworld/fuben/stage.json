@@ -1,0 +1,648 @@
+[
+    {
+        "StageId": 10450101,
+        "Type": 104,
+        "Name": "初醒",
+        "Description": "你已经从时间链上脱开了。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4501.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4501.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450102,
+        "Type": 104,
+        "Name": "瘟疫之夜",
+        "Description": "深陷困境的人终于从漫长的昏迷中醒来，独自面对眼前残酷的未知。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 2,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450101,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07202BA"
+        ]
+    },
+    {
+        "StageId": 10450103,
+        "Type": 104,
+        "Name": "将杀王翼",
+        "Description": "与此同时，空中花园的反击开始了。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 3,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450102,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07203BA"
+        ]
+    },
+    {
+        "StageId": 10450104,
+        "Type": 104,
+        "Name": "奥夫巴赫",
+        "Description": "我会先一步杀死你，亚利乌斯！",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4504.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4504.png",
+        "OrderId": 4,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450103,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07204BA"
+        ],
+        "EndStoryIds": [
+            "ZX07204EA"
+        ]
+    },
+    {
+        "StageId": 10450105,
+        "Type": 104,
+        "Name": "腐烂",
+        "Description": "他不禁有了一个可怕的推测。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 5,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450104,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07205BA"
+        ]
+    },
+    {
+        "StageId": 10450106,
+        "Type": 104,
+        "Name": "何去何从",
+        "Description": "露西亚，这是我们一起做出的决定。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 6,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450105,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07206BA"
+        ]
+    },
+    {
+        "StageId": 10450107,
+        "Type": 104,
+        "Name": "遥远的群星",
+        "Description": "收起你们的光芒，别让光明看见我幽深的欲望。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 7,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450106,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07207BA"
+        ]
+    },
+    {
+        "StageId": 10450108,
+        "Type": 104,
+        "Name": "俱焚",
+        "Description": "你连尸体都不会剩下，\"英雄\"。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 8,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450107,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07208BA"
+        ]
+    },
+    {
+        "StageId": 10450109,
+        "Type": 104,
+        "Name": "飞蛾逐火",
+        "Description": "你敢赌吗，代行者？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 9,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450108,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07209BA"
+        ]
+    },
+    {
+        "StageId": 10450110,
+        "Type": 104,
+        "Name": "天人五衰",
+        "Description": "玛希，好疼啊……",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 10,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450109,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07210BA"
+        ]
+    },
+    {
+        "StageId": 10450111,
+        "Type": 104,
+        "Name": "迟来的审判",
+        "Description": "有良心的人，如果意识到自己的错误，他就会感到痛苦。这就是对他的惩罚，苦役以外的惩罚。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 11,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450110,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07211BA"
+        ]
+    },
+    {
+        "StageId": 10450112,
+        "Type": 104,
+        "Name": "及时的罪罚",
+        "Description": "每个奔赴群星的人，都做好了燃烧的准备。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 12,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450111,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07212BA"
+        ]
+    },
+    {
+        "StageId": 10450113,
+        "Type": 104,
+        "Name": "细细的红线",
+        "Description": "朽木和良材的界限究竟是什么？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4513.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4513.png",
+        "OrderId": 13,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450112,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07213BA"
+        ]
+    },
+    {
+        "StageId": 10450114,
+        "Type": 104,
+        "Name": "人们自己",
+        "Description": "现在，我终于能解答这贯穿整个世纪的难题了。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 14,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450113,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07214BA"
+        ]
+    },
+    {
+        "StageId": 10450115,
+        "Type": 104,
+        "Name": "破晓者",
+        "Description": "如果那一天，你知道自己的鲁莽会让你落到这幅境地，还会那么做吗？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 15,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450114,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07215BA"
+        ]
+    },
+    {
+        "StageId": 10450116,
+        "Type": 104,
+        "Name": "炼狱",
+        "Description": "恭候多时。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 16,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450115,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07216BA"
+        ]
+    },
+    {
+        "StageId": 10450117,
+        "Type": 104,
+        "Name": "弦回音",
+        "Description": "生命树下，一个最先赴死的“天才”，一个最后赴死的“庸人”。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 17,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450116,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07217BA"
+        ]
+    },
+    {
+        "StageId": 10450118,
+        "Type": 104,
+        "Name": "逾越屠场",
+        "Description": "出来的东西就是本人，就是我。那就是本书的作者。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4518.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4518.png",
+        "OrderId": 18,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450117,
+        "KeepPlayingStory": 1,
+        "EndStoryIds": [
+            "ZX07218EA"
+        ]
+    },
+    {
+        "StageId": 10450119,
+        "Type": 104,
+        "Name": "无望回环",
+        "Description": "你没有意识到自己要死了，对吗？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 19,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450118,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07219BA"
+        ]
+    },
+    {
+        "StageId": 10450120,
+        "Type": 104,
+        "Name": "灾诞",
+        "Description": "不论我如何编织此生，或想象我尚未出世，都无法让自己获得解脱。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 20,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450119,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07220BA"
+        ]
+    },
+    {
+        "StageId": 10450121,
+        "Type": 104,
+        "Name": "命途",
+        "Description": "宝宝什么时候出生？会是弟弟还是妹妹呢？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 21,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450120,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07221BA"
+        ]
+    },
+    {
+        "StageId": 10450122,
+        "Type": 104,
+        "Name": "未央",
+        "Description": "数字还是字母？阴谋还是巧合？",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 22,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450121,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07222BA"
+        ]
+    },
+    {
+        "StageId": 10450123,
+        "Type": 104,
+        "Name": "闭环",
+        "Description": "既定的时间，没有因谁的到来而发生偏离。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 23,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450122,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07223BA"
+        ]
+    },
+    {
+        "StageId": 10450124,
+        "Type": 104,
+        "Name": "祈旅",
+        "Description": "卡俄斯——在她给自己起名之前，就用这个来暂代吧。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 24,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450123,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07224BA"
+        ]
+    },
+    {
+        "StageId": 10450125,
+        "Type": 104,
+        "Name": "群青",
+        "Description": "这世上没有神明，是我们自愿选择了这条道路。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 25,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450124,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07225BA"
+        ]
+    },
+    {
+        "StageId": 10450126,
+        "Type": 104,
+        "Name": "大智度论",
+        "Description": "我们一定能复活，一定能彼此相见，高高兴兴、快快活活地互相讲述经过的事情。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 26,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450125,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07226BA"
+        ]
+    },
+    {
+        "StageId": 10450127,
+        "Type": 104,
+        "Name": "生命之树",
+        "Description": "灰鸦指挥官，请修正他的解答吧。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4527.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4527.png",
+        "OrderId": 27,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450126,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07227BA"
+        ]
+    },
+    {
+        "StageId": 10450128,
+        "Type": 104,
+        "Name": "人的狂想",
+        "Description": "寰宇啊，人们用千万种声音呼唤未来——\\n而今以后，天地只需要我的声音！",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4528.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4528.png",
+        "OrderId": 28,
+        "StageGridStyle": "GridStageMainLineBattleBoss",
+        "PreStageId": 10450127,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450129,
+        "Type": 104,
+        "Name": "愿你生于明日",
+        "Description": "这是所有人<//卡俄斯>为你许下的愿望。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 29,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450128,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07229BA"
+        ]
+    },
+    {
+        "StageId": 10450130,
+        "Type": 104,
+        "Name": "新的航向",
+        "Description": "这是全人类对你的谢意与期望，祝贺你。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 30,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450129,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "ZX07230BA"
+        ]
+    },
+    {
+        "StageId": 10450131,
+        "Type": 104,
+        "Name": "好人难寻",
+        "Description": "我知道你不会开枪打一位女士！我知道你出身好人家！",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg3.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainLineNew/UiFubenMainLineNewStoryBg1.png",
+        "OrderId": 31,
+        "StageGridStyle": "GridStageMainLineStory",
+        "PreStageId": 10450130,
+        "IsStory": true,
+        "BeginStoryIds": [
+            "ZX07231BA"
+        ]
+    },
+    {
+        "StageId": 10450201,
+        "Type": 104,
+        "Name": "45-EX-1",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4501.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4501.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450202,
+        "Type": 104,
+        "Name": "45-EX-2",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4504.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4504.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450201,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450203,
+        "Type": 104,
+        "Name": "45-EX-3",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4513.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4513.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450202,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450204,
+        "Type": 104,
+        "Name": "45-EX-4",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4518.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4518.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450203,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450205,
+        "Type": 104,
+        "Name": "45-EX-5",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4527.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4527.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450204,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450206,
+        "Type": 104,
+        "Name": "45-EX-6",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4528a.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4528.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "PreStageId": 10450205,
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 10450301,
+        "Type": 104,
+        "Name": "训练场",
+        "Description": "使用指挥官进行战斗练习，可选择静止或主动攻击的敌人进行训练，可消耗试用道具体验不同战斗搭配。",
+        "Icon": "Assets/Product/Texture/Image/UiFubenMainTab/FubenMainTabN4518.png",
+        "StoryIcon": "Assets/Product/Texture/Image/UiFubenMainTab/UiFubenImgN4518.png",
+        "OrderId": 1,
+        "StageGridStyle": "GridStageMainLineBattleSpecial",
+        "NeedCommander": true,
+        "KeepPlayingStory": 1
+    },
+    {
+        "StageId": 13021701,
+        "Type": 95,
+        "Name": "传承",
+        "Description": "世界的第一天，你们与先民一起在火堆中间，刻下文明的印记。",
+        "OrderId": 1,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17101BA"
+        ]
+    },
+    {
+        "StageId": 13021702,
+        "Type": 95,
+        "Name": "共情",
+        "Description": "祭祀之夜到来，在羊皮卷中落下的灰鸦，最终会飞到哪里呢？",
+        "OrderId": 1,
+        "PreStageId": 13021701,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17102BA"
+        ]
+    },
+    {
+        "StageId": 13021703,
+        "Type": 95,
+        "Name": "求知",
+        "Description": "即便此身燃成烈火，人们还是会为真理奔跑。",
+        "OrderId": 1,
+        "PreStageId": 13021702,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17103BA"
+        ]
+    },
+    {
+        "StageId": 13021704,
+        "Type": 95,
+        "Name": "勇气",
+        "Description": "比眼泪先涌出来的，是勇气。",
+        "OrderId": 1,
+        "PreStageId": 13021703,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17104BA"
+        ]
+    },
+    {
+        "StageId": 13021705,
+        "Type": 95,
+        "Name": "梦想",
+        "Description": "在那个黄金的时代中，每个人怀抱梦想，不断向前。",
+        "OrderId": 1,
+        "PreStageId": 13021704,
+        "KeepPlayingStory": 1,
+        "EndStoryIds": [
+            "HG17105EA"
+        ]
+    },
+    {
+        "StageId": 13021706,
+        "Type": 95,
+        "Name": "愿望",
+        "Description": "“还有件很重要的事……要和你说。”",
+        "OrderId": 1,
+        "PreStageId": 13021705,
+        "IsStory": true,
+        "KeepPlayingStory": 1,
+        "BeginStoryIds": [
+            "HG17106BA"
+        ]
+    }
+]

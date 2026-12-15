@@ -4,6 +4,6 @@ local XBountyChallengeEnum = {
         Locked = 0,
         Unlocked = 1,
         Passed = 2,
-    }
+    },
 }
 return XBountyChallengeEnum

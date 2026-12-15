@@ -73,6 +73,7 @@ function XRegression4Agency:OnNotifySignData(signData)
     local viewModel = self._Model:GetMainViewModel():GetProperty("_SignViewModel")
     viewModel:SetSignTimes(signData.SigninTimes)
     viewModel:ReceiveMultiSign(signData.Rewards)
+    XEventManager.DispatchEvent(XEventId.EVENT_REGRESSION4_SIGN_STATUS_CHANGE)
 end
 
 --- 通知触发回流立即发放的奖励
@@ -155,6 +156,81 @@ end
 
 function XRegression4Agency:IsOpen()
     return self._Model:IsOpen()
+end
+
+---@return boolean
+function XRegression4Agency:HasSignRewardToReceive()
+    if not self:IsOpen() then
+        return false
+    end
+    local viewModel = self:GetMainViewModel()
+    local signViewModel = viewModel and viewModel:GetSignViewModel()
+    return signViewModel ~= nil and signViewModel:CheckHasReward()
+end
+
+--- 最后一档有奖励的等级。
+---@param passportId number
+---@return number
+local function GetLastPassportRewardLevel(self, passportId)
+    local lastRewardLevel = 0
+    for _, rewards in pairs(self:GetPassportRewardInfos(passportId) or table.empty) do
+        for level in pairs(rewards) do
+            if level > lastRewardLevel then
+                lastRewardLevel = level
+            end
+        end
+    end
+    return lastRewardLevel
+end
+
+---@return number accumulated
+---@return number totalExp
+function XRegression4Agency:GetPassportEntryProgress()
+    if not self:IsOpen() then
+        return 0, 0
+    end
+    local viewModel = self._Model:GetMainViewModel()
+    local passport = viewModel and viewModel:GetPassportViewModel()
+    if not passport then
+        return 0, 0
+    end
+    local accumulated = passport:GetProperty("_Accumulated") or 0
+    local passportId = passport:GetProperty("_Id")
+    if not XTool.IsNumberValid(passportId) then
+        return accumulated, 0
+    end
+    local lastRewardLevel = GetLastPassportRewardLevel(self, passportId)
+    for _, info in ipairs(self:GetPassportLevelInfos(passportId) or table.empty) do
+        if info.Level == lastRewardLevel then
+            return accumulated, info.TotalExp or 0
+        end
+    end
+    return accumulated, 0
+end
+
+--- 战令最后一档奖励是否已领取（免费轨）
+---@return boolean
+function XRegression4Agency:IsPassportLastRewardReceived()
+    local viewModel = self._Model:GetMainViewModel()
+    local passport = viewModel and viewModel:GetPassportViewModel()
+    if not passport then
+        return false
+    end
+    local passportId = passport:GetProperty("_Id")
+    if not XTool.IsNumberValid(passportId) then
+        return false
+    end
+    local lastRewardLevel = GetLastPassportRewardLevel(self, passportId)
+    if lastRewardLevel <= 0 then
+        return false
+    end
+    for _, typeInfo in ipairs(self:GetPassportTypeInfos(passportId) or table.empty) do
+        if typeInfo.IsFree then
+            local rewardInfo = self:GetPassportRewardInfo(passportId, typeInfo.Id, lastRewardLevel)
+            return passport:CheckReceive(rewardInfo.Id, typeInfo.Id) == true
+        end
+    end
+    return false
 end
 
 --- 回归活动状态, 1 开放 0 关闭
@@ -376,12 +452,14 @@ function XRegression4Agency:PlayStory(cb)
     end
     local storyId = viewModel:GetStoryId()
     XDataCenter.MovieManager.PlayMovie(storyId, function()
+        XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_REFRESH_SCENE_LIGHTING)
         if cb then cb() end
     end, nil, false, false)
 end
 
 --- Ui入口
-function XRegression4Agency:EnterUiMain()
+---@param activityType number|nil
+function XRegression4Agency:EnterUiMain(activityType)
     if not self:IsOpen() then
         return
     end
@@ -390,7 +468,7 @@ function XRegression4Agency:EnterUiMain()
         return
     end
     self:PlayStory(function()
-        XLuaUiManager.Open("UiRegression4Activity")
+        XLuaUiManager.Open("UiRegression4Activity", activityType)
     end)
 end
 

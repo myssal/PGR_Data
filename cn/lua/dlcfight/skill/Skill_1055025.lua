@@ -10,9 +10,7 @@ function XSkill_1055025:ScriptInit(isGainControl)
     -- 当前动作必须是 attack4 或 attack4st。
     self._attack4Id = 1055004
     self._attack4stId = 1055029
-    -- 只允许地面释放，2 表示地面。
-    self._groundOnlyState = 2
-    self._groundStateValue = 2
+    -- 只允许地面释放。
     -- 检查技能时间类型 14。
     self._requiredActionTimingType = 14
     -- 牢房 Buff 层数需要等于 1。
@@ -25,11 +23,9 @@ function XSkill_1055025:IsCurrentActionMatched(actionId)
 end
 
 function XSkill_1055025:IsGroundStateMatched()
-    if self._groundOnlyState == self._groundStateValue then
-        return not self._proxy:CheckNpcOnAir(self._uuid)
-    end
-
-    return false
+    -- 临时屏蔽普攻空中状态检测；恢复时改回下面的 CheckNpcOnAir 判断。
+    return true
+    -- return not self._proxy:CheckNpcOnAir(self._uuid)
 end
 
 function XSkill_1055025:IsActionTimingMatched()

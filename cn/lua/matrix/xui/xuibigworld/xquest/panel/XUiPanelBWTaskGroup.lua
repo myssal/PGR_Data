@@ -67,8 +67,9 @@ function XUiPanelBWTaskGroup:InitData()
 end
 
 function XUiPanelBWTaskGroup:InitView()
-    self._AllReceiveQuestIds = self._Control:GetReceiveQuestIds()
-    local isAll = self._TypeId == XMVCA.XBigWorldQuest.QuestType.All
+    --展示中的任务列表由Agency基于展示缓存提供(旧Control:GetReceiveQuestIds已随重构移除)
+    self._AllReceiveQuestIds = XMVCA.XBigWorldQuest:GetDisplayQuestIds()
+    local isAll = self._TypeId == XMVCA.XBigWorldQuest.QuestClassification.All
     if isAll then
         self:InitMultiTaskGroup()
     else
@@ -85,8 +86,8 @@ function XUiPanelBWTaskGroup:RefreshSelect()
         questId = XMVCA.XBigWorldQuest:GetTrackQuestId()
     end
     if questId and questId > 0 then
-        local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
-        if questData:IsInProgress() then
+        --去状态化：状态判定统一走Agency(内部将由战斗侧查询承接)
+        if XMVCA.XBigWorldQuest:CheckQuestInProgress(questId) then
             result = self:TryClickSecondButton(questId)
         end
     end
@@ -136,7 +137,7 @@ end
 
 function XUiPanelBWTaskGroup:CheckGroupRedPoint(groupId)
     for _, questId in pairs(self._AllReceiveQuestIds) do
-        local gId = self._Control:GetGroupIdByQuestId(questId)
+        local gId = XMVCA.XBigWorldQuest:GetGroupIdByQuestId(questId, true)
         if groupId == gId and XMVCA.XBigWorldQuest:CheckQuestRedWithQuestId(questId) then
             return true
         end
@@ -149,7 +150,7 @@ function XUiPanelBWTaskGroup:CheckQuestRedPoint(questId)
 end
 
 function XUiPanelBWTaskGroup:InitTaskGroup(typeId)
-    local groupIds = self._Control:GetGroupIdsByTypeId(typeId)
+    local groupIds = XMVCA.XBigWorldQuest:GetGroupIdsByTypeId(typeId)
     ---@type XUiGridBwQuestTitle
     local gridTitle
     for _, groupId in pairs(groupIds) do
@@ -172,7 +173,7 @@ function XUiPanelBWTaskGroup:InitTaskGroup(typeId)
 end
 
 function XUiPanelBWTaskGroup:InitMultiTaskGroup()
-    local typeIds = self._Control:GetQuestTypeIds()
+    local typeIds = XMVCA.XBigWorldQuest:GetQuestTypeIds()
     for _, typeId in pairs(typeIds) do
         self:InitTaskGroup(typeId)
     end
@@ -225,12 +226,12 @@ function XUiPanelBWTaskGroup:CreateAndRefreshFirstBtn(typeId, groupId)
         component = groupData.Component
     end
     btn.gameObject:SetActiveEx(true)
-    btn:SetNameByGroup(0, self._Control:GetGroupName(groupId))
+    btn:SetNameByGroup(0, XMVCA.XBigWorldQuest:GetGroupName(groupId))
     btn:ShowReddot(self:CheckGroupRedPoint(groupId))
     --策划需要全部展开
     btn.IsFold = true
     btn:SetButtonState(CsSelect)
-    local icon = self._Control:GetGroupIcon(groupId)
+    local icon = XMVCA.XBigWorldQuest:GetGroupIcon(groupId)
     local valid = not string.IsNilOrEmpty(icon)
     component:SetVisibleWithGroup(0, valid)
     if valid then
@@ -285,14 +286,16 @@ function XUiPanelBWTaskGroup:CreateAndRefreshSecondBtn(typeId, groupId, questId)
         component = questData.Component
     end
     btn.gameObject:SetActiveEx(true)
-    btn:SetNameByGroup(0, self._Control:GetQuestName(questId))
-    btn:SetSprite(self._Control:GetQuestTypeIcon(self._Control:GetQuestType(questId)))
+    btn:SetNameByGroup(0, XMVCA.XBigWorldQuest:GetQuestName(questId))
+    btn:SetSprite(self._Control:GetQuestTypeIcon(XMVCA.XBigWorldQuest:GetQuestType(questId)))
     btn:ShowReddot(self:CheckQuestRedPoint(questId))
     component:SetVisibleWithGroup(1, XMVCA.XBigWorldQuest:IsTrackQuest(questId))
-    local step = XMVCA.XBigWorldQuest:GetQuestData(questId):GetActiveStepData()
     local location
-    if step then
-        location = self._Control:GetStepLocation(step:GetId())
+    local agency = XMVCA.XBigWorldQuest
+    local viewData = agency:SpawnCurrentQuestViewData(agency.BTreeClassification.Quest, questId)
+    if viewData then
+        location = viewData:GetLocationText()
+        agency:DespawnQuestViewData(viewData)
     end
     if string.IsNilOrEmpty(location) then
         component:SetVisibleWithGroup(0, false)
@@ -307,12 +310,12 @@ function XUiPanelBWTaskGroup:TryClickSecondButton(questId)
     if not questId or questId <= 0 then
         return false
     end
-    local typeId = self._Control:GetQuestType(questId)
+    local typeId = XMVCA.XBigWorldQuest:GetQuestType(questId)
     local typeData = self._TypeToTabData[typeId]
     if not typeData then
         return false
     end
-    local groupId = self._Control:GetGroupIdByQuestId(questId)
+    local groupId = XMVCA.XBigWorldQuest:GetGroupIdByQuestId(questId)
     local groupData = typeData[groupId]
     if not groupData then
         return false
@@ -428,7 +431,7 @@ end
 
 function XUiPanelBWTaskGroup:GetFirstQuestId()
     if self._IsAllType then
-        local typeIds = self._Control:GetQuestTypeIds()
+        local typeIds = XMVCA.XBigWorldQuest:GetQuestTypeIds()
         for _, typeId in pairs(typeIds) do
             local result, questId = self:TryGetFirstQuestIdByTypeId(typeId)
             if result then
@@ -445,7 +448,7 @@ function XUiPanelBWTaskGroup:GetFirstQuestId()
 end
 
 function XUiPanelBWTaskGroup:TryGetFirstQuestIdByTypeId(typeId)
-    local groupIds = self._Control:GetGroupIdsByTypeId(typeId)
+    local groupIds = XMVCA.XBigWorldQuest:GetGroupIdsByTypeId(typeId)
     for _, groupId in pairs(groupIds) do
         local questIds = self._Control:GetQuestIdsByGroupId(groupId, self._AllReceiveQuestIds)
         if not XTool.IsTableEmpty(questIds) then

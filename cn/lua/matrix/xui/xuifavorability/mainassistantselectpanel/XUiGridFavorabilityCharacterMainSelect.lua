@@ -12,7 +12,16 @@ function XUiGridFavorabilityCharacterMainSelect:OnRefresh(charData, rootUi)
     self.TxtLevel.text = charData.TrustLv
     self.TxtDisplayLevel.text = self._Control:GetWordsWithColor(charData.TrustLv, trustExp[charData.TrustLv].Name)
     self.RImgAIxin:SetSprite(self._Control:GetTrustLevelIconByLevel(charData.TrustLv))
-    self.ImgIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(charData.Id))
+
+    if self.RoleHeadV2P0 then
+        self.CommonRoleHead = XUiHelper.RefreshOrInitCommonRoleHead(self.RoleHeadV2P0, self, self.CommonRoleHead, charData.Id)
+
+        if self.ImgIcon then
+            self.ImgIcon.gameObject:SetActiveEx(false)
+        end
+    else
+        self.ImgIcon:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(charData.Id))
+    end
 
     if self.ImgAssist then
         self.ImgAssist.gameObject:SetActiveEx(self.Data.IsAssistant and not self.Data.MainAssistant)

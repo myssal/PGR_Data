@@ -13,14 +13,14 @@ function XUiFashionSuitMain:OnAwake()
     end
 end
 
-function XUiFashionSuitMain:OnStart(suitId)
+function XUiFashionSuitMain:OnStart(suitId, fashionId)
     XUiHelper.NewPanelTopControl(self, self.TopControlWhite)
 
     local uiConfig = self._Control:GetFashionSuitUiConfigById(suitId)
     local go = self.PanelSuit:LoadPrefab(uiConfig.PrefabPath)
    
     ---@type XUiPanelFashionSuitNormal
-    self._SuitView = require("XUi/XUiFashionSuit/Panel/XUiPanelFashionSuitNormal").New(go,self,suitId)
+    self._SuitView = require("XUi/XUiFashionSuit/Panel/XUiPanelFashionSuitNormal").New(go, self, suitId, fashionId)
 
     --请求商店开启信息
     XMVCA.XFashionSuit:CheckFashionShopOpen(suitId)

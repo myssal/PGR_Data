@@ -1,4 +1,4 @@
-local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+local XUiDlcRelinkGridCommon = require("XUi/XUiDlcRelink/Common/XUiDlcRelinkGridCommon")
 local XUiGridDlcRelinkEquipment = require("XUi/XUiDlcRelink/Equip/Grid/XUiGridDlcRelinkEquipment")
 local XUiGridDlcRelinkSettlementCharacter = require("XUi/XUiDlcRelink/Settlement/XUiGridDlcRelinkSettlementCharacter")
 ---@class XUiPanelDlcRelinkSettlementReward : XUiNode
@@ -14,7 +14,7 @@ function XUiPanelDlcRelinkSettlementReward:OnStart()
     self.BtnLeave:AddEventListener(handler(self, self.OnBtnLeaveClick))
     self.BtnBackRoom:AddEventListener(handler(self, self.OnBtnBackRoomClick))
 
-    ---@type XUiGridCommon[]
+    ---@type XUiDlcRelinkGridCommon[]
     self.RewardGridList = {}
     ---@type XUiGridDlcRelinkEquipment[]
     self.EquipmentGridList = {}
@@ -24,62 +24,154 @@ function XUiPanelDlcRelinkSettlementReward:OnStart()
 end
 
 ---@param playerSettleResult XDlcRelinkPlayerSettleResult 玩家结算结果
----@param rewardGoodsList XDlcRelinkRewardGoods[] 奖励物品列表
----@param levelId number 关卡Id
-function XUiPanelDlcRelinkSettlementReward:Refresh(playerSettleResult, rewardGoodsList, levelId)
+---@param relinkSettleResult XDlcRelinkSettleResult 结算结果
+---@param worldData XWorldData
+---@param customData table<number, table<number, number>> 战斗统计数据
+function XUiPanelDlcRelinkSettlementReward:Refresh(playerSettleResult, relinkSettleResult, worldData, customData)
     -- 刷新玩家信息
     if not self.CharacterNode then
         ---@type XUiGridDlcRelinkSettlementCharacter
         self.CharacterNode = XUiGridDlcRelinkSettlementCharacter.New(self.GridCharacter, self)
     end
     self.CharacterNode:Open()
-    self.CharacterNode:Refresh(playerSettleResult)
-    -- 研发进度
-    self:RefreshProgress()
+    local playerCustomData = not XTool.IsTableEmpty(customData) and customData[playerSettleResult.PlayerId] or nil
+    local fixedScore = self._Control:GetFixedScore(playerCustomData)
+    self.CharacterNode:Refresh(playerSettleResult, fixedScore)
+    self.CharacterNode:RefreshExp()
+    self:PlayCharacterLevelUpAnimation(playerSettleResult, worldData)
+    -- 刷新段位
+    self:RefreshRank(relinkSettleResult.FinalRankingSettle)
     -- 刷新奖励
-    self:RefreshRewards(rewardGoodsList, levelId)
+    self:RefreshRewards(relinkSettleResult.RewardGoodsList, worldData.LevelId)
 end
 
--- 刷新研发进度
-function XUiPanelDlcRelinkSettlementReward:RefreshProgress()
-    local settlementCacheData = self._Control:GetSettlementCacheData()
-    if XTool.IsTableEmpty(settlementCacheData) then
-        XLog.Error("XUiPanelDlcRelinkSettlementReward:RefreshProgress error: settlementCacheData is nil")
+-- 旧等级取战斗快照，新等级取结算后数据
+---@param playerSettleResult XDlcRelinkPlayerSettleResult
+---@param worldData XWorldData
+function XUiPanelDlcRelinkSettlementReward:PlayCharacterLevelUpAnimation(playerSettleResult, worldData)
+    if not worldData or XTool.IsTableEmpty(worldData.Players) then
         return
     end
 
-    local isMaxLevel = self._Control:GetPlayerLevelIsMax(settlementCacheData.CurLevel)
-    local isUplevel = settlementCacheData.CurLevel > settlementCacheData.LastLevel
-    self.GridTag.gameObject:SetActiveEx(isUplevel)
-
-    local addExp = settlementCacheData.CurExp - settlementCacheData.LastExp
-    if isUplevel then
-        for level = settlementCacheData.LastLevel, settlementCacheData.CurLevel - 1 do
-            addExp = addExp + self._Control:GetNextPlayerLevelExp(level)
+    local npcList
+    for _, worldPlayerData in pairs(worldData.Players) do
+        if worldPlayerData.Id == playerSettleResult.PlayerId then
+            npcList = worldPlayerData.NpcList
+            break
         end
     end
-
-    self.TxtNum.gameObject:SetActiveEx(addExp > 0)
-    if addExp > 0 then
-        self.TxtNum.text = string.format("+%d", addExp)
+    if XTool.IsTableEmpty(npcList) then
+        return
     end
 
-    local levelDescIndex = 1
-    if isMaxLevel then
-        self.ImgProgress.fillAmount = 1
-        self.ImgProgressAdd.fillAmount = 0
-        levelDescIndex = 2
-    else
-        local nextLevelExp = self._Control:GetNextPlayerLevelExp(settlementCacheData.CurLevel)
-        self.ImgProgress.fillAmount = isUplevel and 0 or (settlementCacheData.LastExp / nextLevelExp)
-        self.ImgProgressAdd.fillAmount = settlementCacheData.CurExp / nextLevelExp
-        if not isUplevel then
-            levelDescIndex = settlementCacheData.CurExp > nextLevelExp and 2 or 1
+    local characterId = playerSettleResult.CharacterId
+    for _, worldNpcData in pairs(npcList) do
+        if worldNpcData.Character and worldNpcData.Character.Id == characterId then
+            local beforeLevel = worldNpcData.Level
+            local afterLevel = self._Control:GetCharacterCurLevel(characterId)
+            if afterLevel > beforeLevel then
+                self.Parent:PlayAnimation("LevelUpLeft")
+            end
+            return
         end
     end
-
-    self.TxtTitle.text = string.format(self._Control:GetClientConfig("SettlementResearchTitle", levelDescIndex), settlementCacheData.CurLevel)
 end
+
+--region 段位
+---@param finalRankingSettle XDlcRelinkFinalRankingSettleResult 段位结算数据，普通局为nil
+function XUiPanelDlcRelinkSettlementReward:RefreshRank(finalRankingSettle)
+    if XTool.UObjIsNil(self.PanelRank) then
+        return
+    end
+    if not finalRankingSettle then
+        self.PanelRank.gameObject:SetActiveEx(false)
+        return
+    end
+    self.PanelRank.gameObject:SetActiveEx(true)
+
+    local beforeRankId = finalRankingSettle.BeforeRankId or 0
+    local afterRankId = finalRankingSettle.AfterRankId or 0
+    local beforeScore = finalRankingSettle.BeforeScore or 0
+    local afterScore = finalRankingSettle.AfterScore or 0
+    local isRankChanged = XTool.IsNumberValid(afterRankId) and afterRankId ~= beforeRankId
+
+    -- 段位图标
+    self:SetRankIcon(isRankChanged and beforeRankId or afterRankId)
+    -- 积分变化
+    local addScore = afterScore - beforeScore
+    self.TxtNum.text = addScore >= 0 and string.format("+%d", addScore) or tostring(addScore)
+    -- 积分进度
+    self:RefreshRankProgress(afterRankId, beforeScore, afterScore)
+    -- 降段保护
+    self.PanelRankTag.gameObject:SetActiveEx(finalRankingSettle.IsProtectTriggered)
+
+    -- 段位变化与段内积分变化分别播放对应动画
+    local animationName
+    if isRankChanged then
+        animationName = afterRankId > beforeRankId and "LevelUpRight" or "LevelDownRight"
+    elseif addScore ~= 0 then
+        animationName = addScore > 0 and "ProgressUpRight" or "ProgressDownRight"
+    end
+    if animationName then
+        self.Parent:PlayAnimation(animationName, function()
+            if XTool.UObjIsNil(self.GameObject) then
+                return
+            end
+            if isRankChanged then
+                self:SetRankIcon(afterRankId)
+            end
+        end)
+    end
+end
+
+-- 设置段位图标
+function XUiPanelDlcRelinkSettlementReward:SetRankIcon(rankId)
+    if not XTool.IsNumberValid(rankId) then
+        return
+    end
+    local icon = self._Control:GetFinalRankingIcon(rankId)
+    if string.IsNilOrEmpty(icon) then
+        return
+    end
+    self.ImgRankIcon:SetSprite(icon)
+end
+
+-- 刷新积分进度条与进度文本
+---@param rankId number 结算后段位Id
+---@param beforeScore number 结算前积分
+---@param afterScore number 结算后积分
+function XUiPanelDlcRelinkSettlementReward:RefreshRankProgress(rankId, beforeScore, afterScore)
+    -- 当前段位积分区间
+    local minScore = 0
+    local maxScore = 0
+    if XTool.IsNumberValid(rankId) then
+        minScore = self._Control:GetFinalRankingRankScore(rankId)
+        maxScore = self._Control:GetFinalRankingRankScore(rankId + 1, true)
+    end
+    local displayMaxScore
+    if maxScore > 0 then
+        displayMaxScore = maxScore - 1
+    else
+        maxScore = self._Control:GetFinalRankingScoreUpperLimit()
+        displayMaxScore = maxScore
+    end
+
+    self.TxtRankProgress.text = XUiHelper.FormatText("{0}/{1}", afterScore, displayMaxScore)
+
+    -- 区间非法时按满值处理，避免除零
+    local range = maxScore - minScore
+    local beforeValue, afterValue
+    if range <= 0 then
+        beforeValue = 1
+        afterValue = 1
+    else
+        beforeValue = math.min(math.max((beforeScore - minScore) / range, 0), 1)
+        afterValue = math.min(math.max((afterScore - minScore) / range, 0), 1)
+    end
+    self.ImgProgressAdd.fillAmount = afterValue
+    self.ImgProgress.fillAmount = beforeValue
+end
+--endregion
 
 ---@param rewardGoodsList XDlcRelinkRewardGoods[] 奖励物品列表
 ---@param levelId number 关卡Id
@@ -108,17 +200,12 @@ function XUiPanelDlcRelinkSettlementReward:RefreshRewards(rewardGoodsList, level
         local grid = self.RewardGridList[index]
         if not grid then
             local go = XUiHelper.Instantiate(self.GridReward, self.Content)
-            grid = XUiGridCommon.New(self.Parent, go)
+            grid = XUiDlcRelinkGridCommon.New(self.Parent, go)
             self.RewardGridList[index] = grid
         end
         grid:Refresh(rewardGoods[index])
-        grid:SetProxyClickFunc(function()
-            XLuaUiManager.Open("UiDlcRelinkPopupItemDetail", grid.TemplateId)
-        end)
         -- 首通标识
-        if grid.ImgClear then
-            grid.ImgClear.gameObject:SetActiveEx(isFirstPass)
-        end
+        grid:SetImgClear(isFirstPass)
         grid.GameObject:SetActiveEx(true)
         grid.Transform:SetAsLastSibling()
     end
@@ -174,14 +261,7 @@ function XUiPanelDlcRelinkSettlementReward:OnBubbleEquipDetailClose()
 end
 
 function XUiPanelDlcRelinkSettlementReward:OnBtnLeaveClick()
-    XMVCA.XDlcRoom:Quit(function()
-        self._Control:CommonRunRelinkRoomUiHandle(nil, function()
-            if XTool.UObjIsNil(self.GameObject) then
-                return
-            end
-            XLuaUiManager.Remove(self.Parent.Name)
-        end)
-    end)
+    self._Control:RequestQuitAndCreateRoom()
 end
 
 function XUiPanelDlcRelinkSettlementReward:OnBtnBackRoomClick()
@@ -190,7 +270,7 @@ function XUiPanelDlcRelinkSettlementReward:OnBtnBackRoomClick()
             return
         end
         XLuaUiManager.Remove(self.Parent.Name)
-    end)
+    end, true)
 end
 
 return XUiPanelDlcRelinkSettlementReward

@@ -2052,13 +2052,20 @@ XItemManagerCreator = function()
                 local leftTIme = XItemManager.GetRecycleLeftTime(id)
                 local count = tmpData.__Increment or 0
                 if count > 0 then
+                    -- 主题包已有场景和UI皮肤的专属获得弹窗，不再加入通用获得弹窗
+                    local skipUiObtain = XMVCA.XMainUiSkin:ExGetThemePackSceneIdByItemId(id) ~= 0
                     rewardAmount = rewardAmount + 1
                     XItemManager.Use(id, leftTIme, count, function(rewardGoodList)
-                        for i = 1, #rewardGoodList do
-                            allReward[#allReward+1] = rewardGoodList[i]
+                        if not skipUiObtain then
+                            for i = 1, #rewardGoodList do
+                                allReward[#allReward+1] = rewardGoodList[i]
+                            end
                         end
                         rewardAmount = rewardAmount - 1
                         if rewardAmount == 0 then
+                            if XTool.IsTableEmpty(allReward) then
+                                return
+                            end
                             --- 锁定或者在战斗内都入列，不直接弹出
                             if LockAutoGiftRewardShow or not CS.XFightInterface.IsOutFight then
                                 -- 锁定情况下不弹窗，将结果先缓存下来

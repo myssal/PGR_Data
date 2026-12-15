@@ -11,13 +11,13 @@ end
 ---@param friendInfo XDlcRelinkFriend
 function XUiGridDlcRelinkPopupPlayerInvite:Refresh(friendInfo)
     self.FriendInfo = friendInfo
-    self.TxtName.text = friendInfo:GetName()
-    XUiPlayerHead.InitPortraitWithoutStandIcon(friendInfo:GetHeadIconId(), friendInfo:GetHeadFrameId(), self.HeadObject)
+    self.TxtName.text = friendInfo.Name
+    XUiPlayerHead.InitPortraitWithoutStandIcon(friendInfo.CurrHeadPortraitId, friendInfo.CurrHeadFrameId, self.HeadObject)
     self:RefreshState()
 end
 
 function XUiGridDlcRelinkPopupPlayerInvite:RefreshState()
-    if self:CheckPlayerInRoom(self.FriendInfo:GetFriendId()) then
+    if self:CheckPlayerInRoom(self.FriendInfo.Id) then
         self.BtnInvite.gameObject:SetActiveEx(false)
         self.TxtTips.gameObject:SetActiveEx(true)
         self.TxtTips.text = XUiHelper.GetText("DlcMultiplayerInvitedInRoomTips")
@@ -27,17 +27,17 @@ function XUiGridDlcRelinkPopupPlayerInvite:RefreshState()
 end
 
 function XUiGridDlcRelinkPopupPlayerInvite:RefreshInvitedState()
-    local isOnline = self.FriendInfo:GetIsOnline()
+    local isOnline = self.FriendInfo.IsOnline
     self.TxtTips.gameObject:SetActiveEx(not isOnline)
     self.BtnInvite.gameObject:SetActiveEx(isOnline)
     -- 不在线显示最后登录时间
     if not isOnline then
-        self.TxtTips.text = XUiHelper.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTimeEx(self.FriendInfo:GetLastLoginTime())
+        self.TxtTips.text = XUiHelper.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTimeEx(self.FriendInfo.LastLoginTime)
         return
     end
     -- 等级未达标显示等级提示
     local unlockLevel = tonumber(self._Control:GetClientConfig("InvitedUnlockedLevel"))
-    if self.FriendInfo:GetLevel() < unlockLevel then
+    if self.FriendInfo.Level < unlockLevel then
         self.BtnInvite.gameObject:SetActiveEx(false)
         self.TxtTips.gameObject:SetActiveEx(true)
         self.TxtTips.text = string.format(self._Control:GetClientConfig("InvitedUnlockLevelTips"), unlockLevel)
@@ -68,7 +68,7 @@ end
 -- 检查邀请冷却时间
 ---@return boolean, number 是否可以邀请，剩余时间
 function XUiGridDlcRelinkPopupPlayerInvite:CheckInviteCd()
-    local invitedTime = self.FriendInfo:GetInvitedTime()
+    local invitedTime = self._Control:GetFriendInvitedTime(self.FriendInfo.Id)
     if invitedTime <= 0 then
         return true, 0
     end
@@ -83,7 +83,7 @@ function XUiGridDlcRelinkPopupPlayerInvite:CheckInviteCd()
 end
 
 function XUiGridDlcRelinkPopupPlayerInvite:OnBtnInviteClick()
-    if not self.FriendInfo:GetIsOnline() then
+    if not self.FriendInfo.IsOnline then
         return
     end
 
@@ -94,17 +94,9 @@ function XUiGridDlcRelinkPopupPlayerInvite:OnBtnInviteClick()
         return
     end
 
-    if XMVCA.XDlcRoom:IsInRoom() then
-        local team = XMVCA.XDlcRoom:GetTeam()
-        if team and team:IsFull() then
-            self._Control:OpenCommonTipMsg(XUiHelper.GetText("DlcMultiplayerFullInvitedTip"))
-            return
-        end
+    if self.Parent:OnInviteClick(self.FriendInfo.Id) then
+        self:RefreshInvitedState()
     end
-
-    self.FriendInfo:SetInvitedTime(XTime.GetServerNowTimestamp())
-    self.Parent:OnInviteClick(self.FriendInfo:GetFriendId())
-    self:RefreshInvitedState()
 end
 
 return XUiGridDlcRelinkPopupPlayerInvite

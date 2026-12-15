@@ -284,3 +284,5 @@ function XUiBigWorldTip:OnTxtLinkClick(skipId)
         XMVCA.XBigWorldSkipFunction:SkipTo(skipId)
     end
 end
+
+return XUiBigWorldTip

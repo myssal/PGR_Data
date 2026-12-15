@@ -13,7 +13,6 @@ function XLevelScript9001:Ctor(proxy) --构造函数，用于执行与外部无�
     self._audioPlayer = XRelinkLevelAudioPlayer.New(proxy)
     self._levelId = self._proxy:GetCurrentLevelId() -- 关卡ID,获取本关ID
     self._playerNpcList = self._proxy:GetPlayerNpcList() --获取玩家列表
-    self._localNpc = self._proxy:GetLocalPlayerNpcId()
     
 end
 
@@ -74,7 +73,7 @@ function XLevelScript9001:Init() --初始化逻辑
     self._proxy:RegisterLuaEvent(EFightLuaEvent.RelinkCounterSuccess)                        --事件注册：弹刀成功
     ----------------地图初始化----------------------------------------------------------------------
     --变量初始化
-    self._localPlayerNpcUUID = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npcUUID
+    self._localNpc = self._proxy:GetLocalPlayerNpcId()                         -- 获取本端玩家npcUUID（在线流程Init时玩家已就绪；单机离线入口玩家在Init后才创建，此处为0，由Update延迟补取）
     self._localPlayerDeathTimes = 0                                                      -- 初始化本端玩家死亡次数
     self._levelTime = 0 
     self._levelBeginTime = 0.1
@@ -154,18 +153,6 @@ function XLevelScript9001:Init() --初始化逻辑
             self._proxy:SetNpcFaceToPosition(self._playerNpcList[i],self._spawnPoint[1])                  --设置看向BOSS的位置
         end
     end
-    self._proxy:ApplyMagic(self._localNpc,self._localNpc,1000489,1) --锁血不死
-    --------------------开局UI全关----------------------------------------
-    self:ControlLevelUI(UIControl.Off)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,false)
-    self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,false)
     -----------------------常规音频屏蔽--------------------
     self._audioPlayer:SetCvActionValidation(EFightCVAction.Broken,false)  --破韧语音屏蔽
     self._audioPlayer:SetCvActionValidation(EFightCVAction.OverDriveBreak,false)  --ODbreak提示
@@ -202,6 +189,10 @@ local Phase = {
 
 ---@param dt number @ delta time
 function XLevelScript9001:Update(dt) --每帧更新逻辑
+    --单机离线入口下玩家在Init之后才创建，Init阶段_localNpc取到0，这里延迟补取
+    if self._localNpc == 0 then
+        self._localNpc = self._proxy:GetLocalPlayerNpcId()
+    end
     self._timer:Update(dt)
     self._levelTime = self._levelTime + dt       --记录关卡已进行时间
     self:LevelEnd(self._isPlayerWin)
@@ -240,6 +231,20 @@ end
 function XLevelScript9001:OnEnterPhase(phase)
     --进入一个关卡阶段时需要做的事情在这里实现（最好不要在这里跳转关卡阶段
     if phase == Phase.Start then
+        --开局设置：锁血/UI全关/按键锁定。本端玩家在Init之后才创建（单机离线入口），Init阶段_localNpc为0会让这些调用失效，
+        --故放到首个阶段开始时做（此时Update已把_localNpc补取到有效值），与9000等脚本"玩家相关操作放阶段里"一致
+        self._proxy:ApplyMagic(self._localNpc,self._localNpc,1000489,1) --锁血不死
+        --------------------开局UI全关----------------------------------------
+        self:ControlLevelUI(UIControl.Off)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Attack,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Dodge,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball1,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball2,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Ball3,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Focus,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Jump,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.Move,self._localNpc,false)
+        self._proxy:SetLevelButtonOpEnabled(ENpcOperationKey.ExSkill,self._localNpc,false)
         XLog.Debug("阶段进入!Phase.Start")
         self._proxy:SettleFight(true)  --胜利(无论如何都可以结算胜利)
         self._proxy:SetTeamWorkSkillActive(true,3,3)

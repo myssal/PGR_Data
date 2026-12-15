@@ -120,6 +120,21 @@ XLivWarmActivityManagerCreator = function()
         return stageDb:IsWin()
     end
 
+    ---指定活动的通关进度。
+    function XLivWarmActivityManager.GetActivityStageProgress(activityId)
+        if XLivWarmActivityConfigs.GetDefaultActivityId() ~= activityId then
+            return 0, 0
+        end
+        local stageIds = XLivWarmActivityConfigs.GetLivWarmStageIdList()
+        local current = 0
+        for _, stageId in ipairs(stageIds) do
+            if XLivWarmActivityManager.IsStageWin(stageId) then
+                current = current + 1
+            end
+        end
+        return current, #stageIds
+    end
+
     function XLivWarmActivityManager.IsStageWin(stageId)
         local stageDb = XLivWarmActivityManager.GetStageDb(stageId)
         return stageDb:IsWin()

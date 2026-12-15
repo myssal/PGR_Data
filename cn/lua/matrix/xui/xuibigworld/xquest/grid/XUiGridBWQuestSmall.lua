@@ -9,17 +9,14 @@ end
 function XUiGridBWQuestSmall:Update(questId)
     self._QuestId = questId
 
-    self.ComponentGroup:SetTextWithGroup(0, XMVCA.XBigWorldQuest:GetQuestText(questId))
+    self.ComponentGroup:SetTextWithGroup(0, XMVCA.XBigWorldQuest:GetQuestName(questId))
     local isFinish = XMVCA.XBigWorldQuest:CheckQuestFinish(questId)
     local location = ""
     local isInActive
     if not isFinish then
-        local questData = XMVCA.XBigWorldQuest:GetQuestData(questId)
-        local step = questData:GetActiveStepData()
-        if step then
-            location = XMVCA.XBigWorldQuest:GetStepLocation(step:GetId())
-        end
-        isInActive = questData:GetState() == XMVCA.XBigWorldQuest.QuestState.InActive
+        local questData = XMVCA.XBigWorldQuest:GetQuestViewData(questId)
+        location = questData:GetLocationText()
+        isInActive = XMVCA.XBigWorldQuest:GetQuestState(questId) == XMVCA.XBigWorldQuest.QuestState.InActive
     end
     self.ComponentGroup:SetTextWithGroup(1, location)
     self.ComponentGroup:SetImageWithGroup(0, XMVCA.XBigWorldQuest:GetQuestIcon(questId))

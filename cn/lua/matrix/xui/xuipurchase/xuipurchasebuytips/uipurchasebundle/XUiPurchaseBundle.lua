@@ -34,7 +34,11 @@ function XUiPurchaseBundle:InitGoodsShow(data)
     -- 策划说没有折扣不显示，这里判断一下
     if mainData.Discount and data.Discount < 100 then
         self.Tag.gameObject:SetActiveEx(true)
-        self.TxtDiscount.text = XUiHelper.GetDiscountTextV2(data.Discount)
+        if XOverseaManager.IsTWRegion() then
+            self.TxtDiscount.text = XPurchaseConfigs.GetTagDes(mainData.Tag)
+        else
+            self.TxtDiscount.text = XUiHelper.GetDiscountTextV2(data.Discount)
+        end
     else
         self.Tag.gameObject:SetActiveEx(false)
     end
@@ -92,9 +96,9 @@ function XUiPurchaseBundle:UpdateTime()
         if remainTime > 0 then
             self.ImgTime.gameObject:SetActive(true)
             if self._Data.Discount then
-                self.TXtTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TXtTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
-                self.TXtTime.text = XUiHelper.GetText("PurchaseSetOffTime", XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                self.TXtTime.text = XUiHelper.GetTime(remainTime, XUiHelper.TimeFormatType.PURCHASELB)
             end
         else
             self.ImgTime.gameObject:SetActive(false)
@@ -183,7 +187,7 @@ function XUiPurchaseBundle:BeforeBuyFunc(realBuyFunc)
             end
         end)
 
-        XLuaUiManager.Close('UiPurchaseBuyTips')
+        self.Parent:Close()
     end
 end
 

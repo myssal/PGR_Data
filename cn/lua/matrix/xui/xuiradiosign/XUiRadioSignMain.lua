@@ -1116,7 +1116,7 @@ function XUiRadioSignMain:PlayCV(content)
     self._PlayState = PlayState.PlayingCV
     self:SetButtonRotationEnabled(false)
 
-    local cvType = CS.UnityEngine.PlayerPrefs.GetInt("CV_TYPE", 1)
+    local cvType = HaruPlayerPrefs.GetInt("CV_TYPE", 1)
     -- 播放CV
     self._PlayingAudioInfo = XLuaAudioManager.PlayCvWithCvType(cvId, cvType)
 

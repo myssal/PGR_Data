@@ -300,35 +300,6 @@ function XBWTeam:ToServerTeam()
     }
 end
 
---- 转换成战斗需要的数据
----@return table
---------------------------
-function XBWTeam:ToFightData()
-    local npcList = {}
-    local ctor = CS.XBigWorldHelper.CreateWorldNpcData
-    for pos, entityId in pairs(self._EntityIds) do
-        if entityId and entityId > 0 then
-            local realId = XEntityHelper.GetCharacterIdByEntityId(entityId)
-            local data = ctor()
-            data.Id = XMVCA.XBigWorldCharacter:GetCharacterNpcId(realId)
-            data.Pos = pos - 1 --Lua 从1开始
-            data.Character = {
-                Id = realId,
-                FashionId = XMVCA.XBigWorldCharacter:GetFashionId(realId)
-            }
-            local isCommandant = false
-            if XMVCA.XBigWorldCharacter:IsCommandant(realId) then
-                data.PartData = XMVCA.XBigWorldCommanderDIY:GetNpcPartData()
-                isCommandant = true
-            end
-            data.IsPlayerSelf = isCommandant
-            npcList[#npcList + 1] = data
-        end
-    end
-
-    return npcList
-end
-
 function XBWTeam:MarkIsSyncFight()
     self._IsSyncFight = true
 end

@@ -179,7 +179,7 @@ XMazeManagerCreator = function()
     end
     
     function XMazeManager.IsFirstTime()
-        local isFirstTimeOpenUi = CS.UnityEngine.PlayerPrefs.GetInt(XMazeManager.GetPlayerPrefsKey(), 1)
+        local isFirstTimeOpenUi = HaruPlayerPrefs.GetInt(XMazeManager.GetPlayerPrefsKey(), 1)
         return isFirstTimeOpenUi == 1
     end
 

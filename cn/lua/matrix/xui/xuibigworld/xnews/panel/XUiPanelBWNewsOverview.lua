@@ -74,8 +74,8 @@ function XUiPanelBWNewsOverview:SortQuestIds(questIds)
         if isFinishA ~= isFinishB then
             return isFinishB
         end
-        local stateA = XMVCA.XBigWorldQuest:GetQuestData(a):GetState()
-        local stateB = XMVCA.XBigWorldQuest:GetQuestData(b):GetState()
+        local stateA = XMVCA.XBigWorldQuest:GetQuestState(a)
+        local stateB = XMVCA.XBigWorldQuest:GetQuestState(b)
         local sortStateA = dict[stateA]
         local sortStateB = dict[stateB]
         if sortStateA ~= sortStateA then

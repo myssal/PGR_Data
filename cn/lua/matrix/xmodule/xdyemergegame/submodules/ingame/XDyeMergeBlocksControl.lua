@@ -70,6 +70,7 @@ function XDyeMergeBlocksControl:OnInit()
     -- 复用表：避免 UpdateTargetReceivedColors 每个 Target 创建临时表
     self._ReceivedColorsWork = {} -- 纯色列表 {colorId, ...}，传给 GetMixedColorByFromColors 做合成判定
     self._DirColorsWork      = {} -- 方向→颜色映射 {[adjDir]=colorId, ...}，写入 block:SetReceivedDirColors 供表现层读取
+    self._DirSourcesWork     = {} -- 方向→供色来源方块 uid 映射，写入 block:SetReceivedDirSources 供表现层判断换源
     self._DeduplicateSeenWork = {} -- 去重辅助：已见颜色集合
 end
 
@@ -604,9 +605,11 @@ function XDyeMergeBlocksControl:UpdateTargetReceivedColors(mapList)
                 local cx, cy = block:GetX(), block:GetY()
                 local receivedColors = self._ReceivedColorsWork
                 local dirColors = self._DirColorsWork
+                local dirSources = self._DirSourcesWork
                 -- 清空复用表
                 for i = #receivedColors, 1, -1 do receivedColors[i] = nil end
                 for k in pairs(dirColors) do dirColors[k] = nil end
+                for k in pairs(dirSources) do dirSources[k] = nil end
 
                 for adjDir = 1, 4 do
                     local nx = cx + DirDelta[adjDir].dx
@@ -615,29 +618,26 @@ function XDyeMergeBlocksControl:UpdateTargetReceivedColors(mapList)
                     if self._MainControl.MapControl:CheckPosInMapIsValid(nx, ny) then
                         local adjIndex = self._MainControl:Vec2ToIndex(nx, ny)
                         local uid = mapList[adjIndex]
+                        local color, sourceUid
 
                         if XTool.IsNumberValidEx(uid) then
-                            -- 邻格有物理方块
+                            -- 邻格有物理方块：先取自身发色
                             local adjBlock = self._Uid2BlockMap[uid]
-                            local color = self:_GetBlockEmittedColor(adjBlock, IncomingDir[adjDir])
-                            if color ~= 0 then
-                                table.insert(receivedColors, color)
-                                dirColors[adjDir] = color
-                            elseif adjBlock and adjBlock:GetType() == BlockType.Mirror then
-                                -- Mirror 不发色，但可能有穿过此格的折射射线
-                                local rayUid, rayColor = self._MainControl.MapControl:GetRayInfoByDir(adjIndex, IncomingDir[adjDir])
-                                if rayUid and rayColor and rayColor ~= 0 then
-                                    table.insert(receivedColors, rayColor)
-                                    dirColors[adjDir] = rayColor
-                                end
+                            color = self:_GetBlockEmittedColor(adjBlock, IncomingDir[adjDir])
+                            sourceUid = uid
+                            -- 镜子自身不发色，改取穿过该格的折射射线
+                            if color == 0 and adjBlock and adjBlock:GetType() == BlockType.Mirror then
+                                sourceUid, color = self._MainControl.MapControl:GetRayInfoByDir(adjIndex, IncomingDir[adjDir])
                             end
                         else
-                            -- 邻格无物理方块，检查是否有朝向 Target 的射线（按方向查询）
-                            local rayUid, rayColor = self._MainControl.MapControl:GetRayInfoByDir(adjIndex, IncomingDir[adjDir])
-                            if rayUid and rayColor and rayColor ~= 0 then
-                                table.insert(receivedColors, rayColor)
-                                dirColors[adjDir] = rayColor
-                            end
+                            -- 邻格无物理方块：取朝向 Target 的射线
+                            sourceUid, color = self._MainControl.MapControl:GetRayInfoByDir(adjIndex, IncomingDir[adjDir])
+                        end
+
+                        if sourceUid and color and color ~= 0 then
+                            table.insert(receivedColors, color)
+                            dirColors[adjDir] = color
+                            dirSources[adjDir] = sourceUid
                         end
                     end
                 end
@@ -654,6 +654,7 @@ function XDyeMergeBlocksControl:UpdateTargetReceivedColors(mapList)
                 end
                 block:SetReceivedColor(finalColor)
                 block:SetReceivedDirColors(dirColors)
+                block:SetReceivedDirSources(dirSources)
             end
             ::continueTarget::
         end

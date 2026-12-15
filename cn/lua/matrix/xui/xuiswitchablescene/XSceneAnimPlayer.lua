@@ -7,18 +7,21 @@ local XSceneAnimPlayer = XClass(nil, "XSceneAnimPlayer")
 
 local Time = CS.UnityEngine.Time
 
----代理类型枚举
+---场景交互代理：前三种沿用 SwitchableSceneSettings.SwitchType，音乐沿用 Background.Type 的识别。
 XSceneAnimPlayer.ProxyType = {
-    Base = 0,
-    TimelineDirection = 1,
-    TimelineSwitch = 2,
-    SceneState = 3,
+    Base = 0, -- 基础代理，不提供具体场景交互。
+    TimelineDirection = 1, -- 按输入方向正/倒播同一条 Timeline：往期比安卡月相。
+    TimelineSwitch = 2, -- 在两种场景表现间播放切换动画：往期丽芙季节。
+    CalmStorm = 3, -- 平静/风云场景交互类型。
+    Music = 4, -- 音乐会场景交互。
 }
 
 --- 代理类枚举定义（预测每个场景都有完全独立的设计，后续代理命名可跟随版本或场景名）
 XSceneAnimPlayer.ProxyType2ClassPath = {
     [XSceneAnimPlayer.ProxyType.TimelineDirection] = "XUi/XUiSwitchableScene/Proxy/XTimelineDirectionProxy",
     [XSceneAnimPlayer.ProxyType.TimelineSwitch] = "XUi/XUiSwitchableScene/Proxy/XTimelineSwitchProxy",
+    [XSceneAnimPlayer.ProxyType.CalmStorm] = "XUi/XUiSwitchableScene/Proxy/XSceneCalmStormProxy",
+    [XSceneAnimPlayer.ProxyType.Music] = "XUi/XUiSwitchableScene/Proxy/XSceneMusicProxy",
 }
 
 ---代理类型映射表（静态，子类可扩展）
@@ -31,7 +34,8 @@ function XSceneAnimPlayer.RegisterProxyClass(proxyType, proxyClass)
     XSceneAnimPlayer._ProxyClassMap[proxyType] = proxyClass
 end
 
-function XSceneAnimPlayer:Ctor()
+function XSceneAnimPlayer:Ctor(rootUi)
+    self._RootUi = rootUi
     self._Proxy = nil
     self._SceneTran = nil
     self._LuaBehaviour = nil
@@ -66,6 +70,7 @@ function XSceneAnimPlayer:OnDestroy()
         self._Proxy = nil
     end
 
+    self._RootUi = nil
     self._SceneTran = nil
     self._IsPlaying = false
 end
@@ -147,7 +152,7 @@ end
 function XSceneAnimPlayer:_CreateProxyByType(proxyType, sceneId)
     local proxyClass = self:_GetProxyClassByType(proxyType)
     if proxyClass then
-        return proxyClass.New(proxyType, sceneId)
+        return proxyClass.New(proxyType, sceneId, self._RootUi)
     end
 end
 

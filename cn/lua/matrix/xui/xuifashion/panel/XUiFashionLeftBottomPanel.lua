@@ -150,7 +150,35 @@ function XUiFashionLeftBottomPanel:OnBtnUseClick()
         end
 
         local headInfo = self.Parent.HeadInfo
-        XMVCA.XCharacter:CharacterSetHeadInfoRequest(
+        -- 动态头像且未开启动态显示时，弹窗引导(确认=仅穿戴，关闭/取消=穿戴并跳转设置)
+        if XFashionConfigs.CheckFashionHeadIsDynamic(headInfo.HeadFashionId, headInfo.HeadFashionType)
+        and not XMVCA.XHeadPortrait:GetSkyGardenDynamicEnableLocal() then
+            XUiManager.DialogTip(
+                    CS.XTextManager.GetText("TipTitle"),
+                    CS.XTextManager.GetText("DynamicPortraitOffTips"),
+                    XUiManager.DialogType.NormalAndNoBtnTanchuangClose,
+                    nil,
+                    function()
+                        self:_UseHeadPortrait()
+                    end,
+                    {
+                        sureText = CS.XTextManager.GetText("DynamicPortraitOffBtnEquip"),
+                        closeText = CS.XTextManager.GetText("DynamicPortraitOffBtnSetting"),
+                    },
+                    function()
+                        self:_UseHeadPortrait()
+                        XDataCenter.SetManager.OpenOtherSetUi()
+                    end)
+        else
+            self:_UseHeadPortrait()
+        end
+    end
+end
+
+--- 穿戴当前选中的角色头像
+function XUiFashionLeftBottomPanel:_UseHeadPortrait()
+    local headInfo = self.Parent.HeadInfo
+    XMVCA.XCharacter:CharacterSetHeadInfoRequest(
             self.Parent.CharacterId,
             headInfo.HeadFashionId,
             headInfo.HeadFashionType,
@@ -158,8 +186,7 @@ function XUiFashionLeftBottomPanel:OnBtnUseClick()
                 XUiManager.TipText("UseSuccess")
                 self.Parent:UpdateHeadPortraitList(true)
             end
-        )
-    end
+    )
 end
 
 function XUiFashionLeftBottomPanel:OnBtnUseCharacterFashionClick()

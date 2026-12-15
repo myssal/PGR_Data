@@ -171,19 +171,22 @@ function XUiBigWorldPhotographControl:InitBaseSettings()
     self._FilterConfigs = {}
     for i = 1, #filterConfigs do
         local cfg = filterConfigs[i]
-        local isUnlock = XMVCA.XBigWorldAlbum:IsUnlockFilterId(cfg.Id)
-        if cfg.IsPreview or isUnlock then
-            table.insert(self._FilterConfigs, {
-                Id = cfg.Id,
-                Name = cfg.Name,
-                Icon = cfg.Icon,
-                FilterId = cfg.FilterId,
-                Priority = cfg.Priority,
-                Unlock = isUnlock and 1 or 0,
-            })
-        end
-        if not self._UnlockedFilterIds[cfg.Id] and cfg.FilterId ~= 0 then
-            self._UnlockedFilterIds[cfg.Id] = cfg.FilterId
+        -- BelongType 白名单过滤：仅空花/仅主线的滤镜在另一世界不展示
+        if XMVCA.XBigWorldAlbum:CheckFilterCanViewInCurrentWorld(cfg.Id) then
+            local isUnlock = XMVCA.XBigWorldAlbum:IsUnlockFilterId(cfg.Id)
+            if cfg.IsPreview or isUnlock then
+                table.insert(self._FilterConfigs, {
+                    Id = cfg.Id,
+                    Name = cfg.Name,
+                    Icon = cfg.Icon,
+                    FilterId = cfg.FilterId,
+                    Priority = cfg.Priority,
+                    Unlock = isUnlock and 1 or 0,
+                })
+            end
+            if not self._UnlockedFilterIds[cfg.Id] and cfg.FilterId ~= 0 then
+                self._UnlockedFilterIds[cfg.Id] = cfg.FilterId
+            end
         end
     end
     table.sort(self._FilterConfigs, XUiBigWorldPhotographControl.ConfigSort)
@@ -195,15 +198,18 @@ function XUiBigWorldPhotographControl:InitSetting()
     self._CharacterConfigs = {}
     for i = 1, #characterConfigs do
         local cfg = characterConfigs[i]
-        local isUnlock = XMVCA.XBigWorldAlbum:IsUnlockCharacterActionId(cfg.Id)
-        if cfg.IsPreview or isUnlock then
-            table.insert(self._CharacterConfigs, {
-                Id = cfg.Id,
-                Name = cfg.Name,
-                AnimationName = cfg.AnimationName,
-                Priority = cfg.Priority,
-                Unlock = isUnlock and 1 or 0,
-            })
+        -- BelongType 白名单过滤：仅空花/仅主线的动作在另一世界不展示
+        if XMVCA.XBigWorldAlbum:CheckActionCanViewInCurrentWorld(cfg.Id) then
+            local isUnlock = XMVCA.XBigWorldAlbum:IsUnlockCharacterActionId(cfg.Id)
+            if cfg.IsPreview or isUnlock then
+                table.insert(self._CharacterConfigs, {
+                    Id = cfg.Id,
+                    Name = cfg.Name,
+                    AnimationName = cfg.AnimationName,
+                    Priority = cfg.Priority,
+                    Unlock = isUnlock and 1 or 0,
+                })
+            end
         end
     end
     table.sort(self._CharacterConfigs, XUiBigWorldPhotographControl.ConfigSort)

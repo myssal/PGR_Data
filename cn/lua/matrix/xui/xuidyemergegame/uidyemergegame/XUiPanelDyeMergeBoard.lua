@@ -220,6 +220,20 @@ function XUiPanelDyeMergeBoard:_RecycleGridsInMap()
     end
 end
 
+--- 未操作时点击重置：直接重播聚焦圈，不走全量重置
+function XUiPanelDyeMergeBoard:ReplayStartFocusCircles()
+    self:_RecycleStartFocusCircles()
+
+    local stageId = self._Control.GamingControl:GetCurStageId()
+    local stageCfg = XMVCA.XDyeMergeGame:GetTableDyeMergeStageById(stageId)
+    if not stageCfg then return end
+
+    local posIndexs = stageCfg.StartFocusPosIndexs
+    if XTool.IsTableEmpty(posIndexs) then return end
+
+    self:_SpawnCircles(posIndexs)
+end
+
 --- 根据关卡配置 StartFocusPosIndexs 显示聚焦圈动画
 function XUiPanelDyeMergeBoard:_ShowStartFocusCircles()
     self:_RecycleStartFocusCircles()
@@ -336,7 +350,8 @@ function XUiPanelDyeMergeBoard:_OnBlockDepthDirty(uid)
 
     -- 收回场景跳过 Refresh：保留旧切片供 Disable 动画播放，由 UpdateAllState 统一清理
     if not self._Control.GamingControl:HasPendingShrinkAnim(uid) then
-        grid:Refresh(uid)
+        -- 只同步位置，不做换源判定（否则移位会被误判为新激活）
+        grid:Refresh(uid, true)
     end
 
     self._DepthSorter:Sort()

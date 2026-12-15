@@ -6,6 +6,7 @@ function XBigWorldCharacterTrialData:Ctor()
     self._SelfCharacterIds = {}
     self._DisplayCharacterId = 0
     self._IsTrialCoverTeam = false
+    self._IsDisplayPopup = false
 end
 
 function XBigWorldCharacterTrialData:AddSelfCharacterId(characterId)
@@ -48,6 +49,14 @@ end
 
 function XBigWorldCharacterTrialData:IsTrialCoverTeam()
     return self._IsTrialCoverTeam
+end
+
+function XBigWorldCharacterTrialData:SetIsDisplayPopup(isDisplay)
+    self._IsDisplayPopup = isDisplay or false
+end
+
+function XBigWorldCharacterTrialData:IsDisplayPopup()
+    return self._IsDisplayPopup
 end
 
 function XBigWorldCharacterTrialData:SetDisplayCharacterId(characterId)
@@ -95,6 +104,7 @@ function XBigWorldCharacterTrialData:Clear()
     self._SelfCharacterIds = {}
     self._DisplayCharacterId = 0
     self._IsTrialCoverTeam = false
+    self._IsDisplayPopup = false
 end
 
 return XBigWorldCharacterTrialData

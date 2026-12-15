@@ -10,6 +10,7 @@ function XUiDyeMergeGame:OnAwake()
     self:_InitInputMediator()    
     
     self.BtnNextStage:AddEventListener(handler(self, self._OnBtnNextStageClick))
+    self.BtnCloseDetail:AddEventListener(handler(self, self._OnBtnCloseDetailClick))
     self.PanelFinish.gameObject:SetActiveEx(false)
 end
 
@@ -99,7 +100,9 @@ function XUiDyeMergeGame:_InitStageInfoShow()
     end
     
     self.GridColorTips.gameObject:SetActiveEx(false)
-    
+    self.PanelDetail.gameObject:SetActiveEx(false)
+    self:_SetSelectedTipsGrid(nil)
+
     local stageCfg = XMVCA.XDyeMergeGame:GetTableDyeMergeStageById(self.StageId)
 
     if not stageCfg then
@@ -136,8 +139,18 @@ function XUiDyeMergeGame:_InitStageInfoShow()
         end
 
         grid:Open()
-        
-        local mapperCfg = gc:GetTableDyeMergeColorMapper(mapperIds[index])
+        local colorId = mapperIds[index]
+        grid:SetColorId(colorId)
+        grid:SetColorTipsClickHandler(handler(self, self._OnColorTipsClick))
+
+        if gc:GetIsColorDescFxNeeded(colorId) then
+            grid:PlayUnlockFx()
+            gc:MarkColorDescFxShown(colorId)
+        else
+            grid:StopUnlockFx()
+        end
+
+        local mapperCfg = gc:GetTableDyeMergeColorMapper(colorId)
         if mapperCfg then
             grid:RefreshIcons(mapperCfg.Icons)
         end
@@ -152,6 +165,36 @@ function XUiDyeMergeGame:_InitButtonShow()
     self.BtnTips.gameObject:SetActiveEx(XMVCA.XDyeMergeGame:GetIsStageHasTipsImageById(self.StageId))
     self.BtnNextStage.gameObject:SetActiveEx(false)
 end
+
+---@param tipsGrid XUiGridDyeMergeColorTips
+function XUiDyeMergeGame:_OnColorTipsClick(tipsGrid)
+    self:_SetSelectedTipsGrid(tipsGrid)
+    tipsGrid:StopUnlockFx()
+
+    local colorId = tipsGrid:GetColorId()
+    local gamingControl = self._Control.GamingControl
+    self.TxtDetailTitle.text = gamingControl:GetColorTitle(colorId)
+    self.TxtDetail.text = gamingControl:GetColorDesc(colorId)
+    self.PanelDetail.gameObject:SetActiveEx(true)
+end
+
+function XUiDyeMergeGame:_OnBtnCloseDetailClick()
+    self:_SetSelectedTipsGrid(nil)
+    self.PanelDetail.gameObject:SetActiveEx(false)
+end
+
+---@param tipsGrid XUiGridDyeMergeColorTips|nil
+function XUiDyeMergeGame:_SetSelectedTipsGrid(tipsGrid)
+    if self._SelectedTipsGrid == tipsGrid then return end
+    if self._SelectedTipsGrid then
+        self._SelectedTipsGrid:SetSelected(false)
+    end
+    self._SelectedTipsGrid = tipsGrid
+    if tipsGrid then
+        tipsGrid:SetSelected(true)
+    end
+end
+
 --region 信号处理
 
 function XUiDyeMergeGame:_OnClickHelpSignal()
@@ -183,6 +226,7 @@ function XUiDyeMergeGame:_OnGamingClickResetSignal()
         if gc._IsSelect and gc._SelectUid then
             gc:_ExecuteCancelSelect(gc._SelectUid)
         end
+        self.PanelBoard:ReplayStartFocusCircles()
         return
     end
 

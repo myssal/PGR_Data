@@ -782,7 +782,7 @@ XFunctionalSkipManagerCreator = function()
             XUiManager.TipMsg(CS.XTextManager.GetText("FubenMainLineNoneOpen"))
             return
         end
-        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, stageInfo.ChapterId) then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XFubenMainLineConfigs.GetStageMainId(stageId)) then
             return
         end
         if openStageDetail then
@@ -832,6 +832,9 @@ XFunctionalSkipManagerCreator = function()
                 end
             end
         end
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XDataCenter.FubenMainLineManager.MainLine3DId) then
+            return false
+        end
         XLuaUiManager.Open("UiFubenMainLine3D", chapterIndex, stageIndex, stageId)
     end
 
@@ -846,7 +849,7 @@ XFunctionalSkipManagerCreator = function()
         -- end
 
         local result = XMVCA.XFavorability:OpenUiStory(charId, XEnumConst.Favorability.FavorabilityStoryEntranceType.Other)
-        return result
+        return result == 0
     end
 
     -- 狙击战跳转
@@ -1168,6 +1171,9 @@ XFunctionalSkipManagerCreator = function()
     end
 
     function XFunctionalSkipManager.SkipTRPGMain()
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, XDataCenter.FubenMainLineManager.TRPGChapterId) then
+            return false
+        end
         XDataCenter.TRPGManager.SkipTRPGMain()
     end
 
@@ -1968,6 +1974,9 @@ XFunctionalSkipManagerCreator = function()
     end
     
     function XFunctionalSkipManager.SkipToCloudGame()
+        if not XMVCA.XSubPackage:CheckSubpackage() then
+            return
+        end
         XLuaUiManager.Open("UiCloudGamingPopupMain")
     end
 
@@ -2007,8 +2016,11 @@ XFunctionalSkipManagerCreator = function()
                             and not XDataCenter.DrawManager.CheckDrawIsTimeOver(drawInfo.Id) then
                             local optionKey = XDataCenter.DrawManager._MakeOptionKey(groupId, drawInfo.GroupSubType or 0)
                             if XDataCenter.DrawManager.GetDisplayOptionByKey(optionKey) then
-                                -- 复用原入口，保留选目标确认和切换次数等既有行为。
-                                XDataCenter.DrawManager.OpenDrawUi(drawInfo.Id)
+                                if list.CustomParams[2] == 1 then
+                                    XLuaUiManager.Open("UiNewDrawMain", optionKey)
+                                else
+                                    XDataCenter.DrawManager.OpenDrawUi(drawInfo.Id)
+                                end
                                 return
                             end
                         end

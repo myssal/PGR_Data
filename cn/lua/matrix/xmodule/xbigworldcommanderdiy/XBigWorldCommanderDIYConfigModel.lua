@@ -29,6 +29,9 @@ local BigWorldDIYTableKey = {
         DirPath = XConfigUtil.DirectoryType.Client,
         CacheType = XConfigUtil.CacheType.Normal,
     },
+    BigWorldDIYBagInit = {
+        CacheType = XConfigUtil.CacheType.Normal,
+    },
 }
 
 function XBigWorldCommanderDIYConfigModel:_InitTableKey()
@@ -292,6 +295,10 @@ function XBigWorldCommanderDIYConfigModel:GetDlcPlayerFashionTypeEntryAnimationN
     return config.EntryAnimationName
 end
 
+function XBigWorldCommanderDIYConfigModel:GetDlcPlayerFashionOutfitConfigs()
+    return self._ConfigUtil:GetByTableKey(BigWorldDIYTableKey.BigWorldDIYOutfit)
+end
+
 function XBigWorldCommanderDIYConfigModel:GetDlcPlayerFashionOutfitConfigById(id)
     return self._ConfigUtil:GetCfgByTableKeyAndIdKey(BigWorldDIYTableKey.BigWorldDIYOutfit, id, false)
 end
@@ -317,6 +324,11 @@ end
 
 function XBigWorldCommanderDIYConfigModel:GetDlcPlayerFashionPreviewConfigs(id)
     return self._ConfigUtil:GetCfgByTableKeyAndIdKey(BigWorldDIYTableKey.BigWorldDIYPreview, id, false) or table.empty
+end
+
+---@return XTableBigWorldDIYBagInit
+function XBigWorldCommanderDIYConfigModel:GetDlcPlayerFashionBagInitConfigs()
+    return self._ConfigUtil:GetByTableKey(BigWorldDIYTableKey.BigWorldDIYBagInit) or table.empty
 end
 
 return XBigWorldCommanderDIYConfigModel

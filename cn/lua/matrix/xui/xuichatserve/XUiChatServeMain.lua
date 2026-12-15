@@ -1,4 +1,21 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
+
+--打开界面的参数，占用原本传频道类型的参数位。
+--频道类型是数值、本结构是表，按类型区分，与既有调用方式并存
+---@class XUiChatServeMainOpenParam
+---@field ChannelType number 初始选中的频道类型，取值见ChatChannelType
+---@field ChannelId number|nil 初始所在的世界子频道号（客户端号段），仅频道类型为世界时有效
+
+---@class XUiChatServeMain : XLuaUi
+---@field private _OpenChannelId number|nil 打开界面时指定的世界子频道号，首次刷新消费后清空
+---@field private _IsChatActive boolean 聊天界面是否处于启用状态
+---@field private _ChannelSwitchPending boolean 是否有世界分片切换请求在途
+---@field private _ChannelSwitchTarget number|nil 最近一次期望切换到的世界分片号
+---@field private _ChannelSwitchSuccess function|nil 最近一次分片切换的成功回调
+---@field private _ChannelSwitchFailed function|nil 最近一次分片切换的失败回调
+---@field private _IsActivityChannelList boolean|nil 当前子频道选单是否处于活动频道模式
+---@field private _ActivityChannelInfos table[]|nil 活动子频道选单数据源，与世界频道 ChannelInfos 隔离
+---@field private _SelectedActivityChannelId string|nil 活动子频道选单中当前点选的频道Id，与世界频道 CurrentSelectedChannel 隔离
 local XUiChatServeMain = XLuaUiManager.Register(XLuaUi, "UiChatServeMain")
 local XUiPanelChatContent = require('XUi/XUiChatServe/XUiPanelChatContent')
 
@@ -7,6 +24,9 @@ local ToggleName = {
     CS.XTextManager.GetText("Team"),
     CS.XTextManager.GetText("Guild"),
     CS.XTextManager.GetText("Mentor"),
+    --【新活动接入提示】活动频道底层已通用化（业务模块调 ActivateActivityChannelGroup 即可生效），
+    --若新活动需替换页签名称或自定义气泡铭牌，对应调整此处页签文案与气泡 XUiPanelChatRaceNameplate 扩展点即可
+    CS.XTextManager.GetText("RaceChatTabName"),
     -- CS.XTextManager.GetText("System"),
 }
 
@@ -15,6 +35,7 @@ local ToggleType = {
     ChatChannelType.Room,
     ChatChannelType.Guild,
     ChatChannelType.Mentor,
+    ChatChannelType.Activity, --活动频道（由已激活分组的活动模块驱动，见 XChatActivityChannel 头部接入说明）
     -- ChatChannelType.System,
 }
 
@@ -22,10 +43,12 @@ local DefaultType = ChatChannelType.World
 local ChannelRefreshTime = CS.XGame.ClientConfig:GetInt("ChannelInfoRefreshMin")
 local FadeTime = CS.XGame.ClientConfig:GetInt("ChannelChangeFadeTime")
 local XUiGridChatChannelItem = require("XUi/XUiChatServe/Item/XUiGridChatChannelItem")
+local XUiGridChatActivityChannelItem = require("XUi/XUiChatServe/Item/XUiGridChatActivityChannelItem")
 local MathLerp = CS.UnityEngine.Mathf.Lerp
 
 local ChatRoomChannelNotOpen = CS.XTextManager.GetText("ChatRoomChannelNotOpen")
 local IsMessageTipShow = false
+local RaceNameplateDetailUiName = "UiRaceNameplateDetail"
 
 function XUiChatServeMain:OnGetLuaEvents()
     return {
@@ -59,19 +82,63 @@ function XUiChatServeMain:OnAwake()
     self:InitConcertPreHeatingToast()
 end
 
+-------------------赛事铭牌详情 begin---------------
+---气泡上的赛事铭牌被点击时打开，展示该玩家当前佩戴的全部头衔
+---@param raceTitle table 被点击气泡的赛事头衔快照
+---@param isSelf boolean 该气泡是否由自己发送
+---@param bubbleRect UnityEngine.RectTransform 气泡背景节点，作为详情贴靠的锚点
+function XUiChatServeMain:OpenRaceNameplateDetail(raceTitle, isSelf, bubbleRect)
+    local details = XMVCA.XRace:ExGetChatNameplateDetails(raceTitle)
+    if XTool.IsTableEmpty(details) then
+        return
+    end
+    --手指刚离开列表时惯性仍在滑动，残留会在随后几帧被动派发滚动回调并关掉本次详情，
+    --故打开前先停住列表。
+    self.UiPanelChatContent:StopScroll()
+    XLuaUiManager.Open(RaceNameplateDetailUiName, raceTitle, isSelf, bubbleRect)
+end
+
+function XUiChatServeMain:CloseRaceNameplateDetail()
+    if XLuaUiManager.IsUiShow(RaceNameplateDetailUiName) then
+        XLuaUiManager.Close(RaceNameplateDetailUiName)
+    end
+end
+-------------------赛事铭牌详情 end---------------
+
 function XUiChatServeMain:OnDynamicTableEvent(event, index, grid)
     if event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_INIT then
         grid:Init(self.UiRoot)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_ATINDEX then
-        local curChannelData = self.ChannelInfos[index]
+        local channelInfos = self._IsActivityChannelList and self._ActivityChannelInfos or self.ChannelInfos
+        local curChannelData = channelInfos and channelInfos[index]
         if curChannelData then
             grid:SetItemData(curChannelData)
         end
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_GRID_TOUCHED then
-        self:OnChannelInfoClick(index)
+        if self._IsActivityChannelList then
+            self:_OnActivityChannelInfoClick(index)
+        else
+            self:OnChannelInfoClick(index)
+        end
     end
 end
 
+---世界频道与活动子频道共用同一个选单列表节点，节点上只有一个C#动态列表组件，
+---无法挂两个Lua列表，这里按当前页签切换格子类型并复用同一份数据源。
+---@param isActivity boolean 是否切到活动子频道模式
+function XUiChatServeMain:SwitchChannelListProxy(isActivity)
+    if self._IsActivityChannelList == isActivity then
+        return
+    end
+    self._IsActivityChannelList = isActivity
+    local proxy = isActivity and XUiGridChatActivityChannelItem or XUiGridChatChannelItem
+    --SetProxy会清空格子缓存，切换后必须重新Reload
+    self.DynamicTableChannels:SetProxy(proxy)
+end
+
+---@param isMain boolean 是否从主界面打开
+---@vararg number|XUiChatServeMainOpenParam 调用方声明可用的频道类型，首个参数也可传打开参数表，
+---用于指定初始选中的频道与所在的世界子频道
 function XUiChatServeMain:OnStart(isMain, ...)
     local args = { ... }
     self.Inited = true
@@ -81,12 +148,16 @@ function XUiChatServeMain:OnStart(isMain, ...)
 
     self.ChannelSet = {}
     for _, v in pairs(args) do
-        self.ChannelSet[v] = true
+        --打开参数是表，与频道类型共用参数位，按类型区分，不能当频道类型写进集合
+        if type(v) ~= "table" then
+            self.ChannelSet[v] = true
+        end
     end
 
     self.ChannelSet[ChatChannelType.World] = XDataCenter.ChatManager.CheckChatChannelOpenByType(ChatChannelType.World)
     self.ChannelSet[ChatChannelType.Guild] = XDataCenter.ChatManager.CheckChatChannelOpenByType(ChatChannelType.Guild)
     self.ChannelSet[ChatChannelType.Mentor] = XDataCenter.ChatManager.CheckChatChannelOpenByType(ChatChannelType.Mentor)
+    self.ChannelSet[ChatChannelType.Activity] = XDataCenter.ChatManager.CheckChatChannelOpenByType(ChatChannelType.Activity)
     if self.ChannelSet[ChatChannelType.Guild] then
         XDataCenter.GuildManager.RequestGuildData()
     end
@@ -98,9 +169,29 @@ function XUiChatServeMain:OnStart(isMain, ...)
             break
         end
     end
-    self.SelType = args[1] or firstUnLockType
-    
+    ---@type XUiChatServeMainOpenParam|nil
+    local openParam = type(args[1]) == "table" and args[1] or nil
+    local openChannelType = args[1]
+    local openChannelId = nil
+    if openParam then
+        openChannelType = openParam.ChannelType
+        openChannelId = openParam.ChannelId
+    end
+
+    if openChannelType and self.ChannelSet[openChannelType] then
+        self.SelType = openChannelType
+    else
+        self.SelType = firstUnLockType
+    end
+    --子频道是世界频道独有的概念，指定了其他频道类型时直接忽略
+    if self.SelType ~= ChatChannelType.World then
+        openChannelId = nil
+    end
+    self._OpenChannelId = openChannelId
+
     self.CurrentSelectedChannel = XDataCenter.ChatManager.GetCurrentChatChannelId()
+    self._ActivityChannelInfos = {}
+    self._SelectedActivityChannelId = nil
 
     if isMain then
         self.ImgBgMain:SetActive(true)
@@ -113,14 +204,20 @@ function XUiChatServeMain:OnStart(isMain, ...)
 end
 
 function XUiChatServeMain:OnEnable()
+    self._IsChatActive = true
     -- 有坑：必须先于 Refresh
     XDataCenter.ChatManager.SetChatBoardNeedPlayEnableAnim(true)
+    -- 打开界面后的首次刷新：新建气泡的头像播放入场动画
+    self.UiPanelChatContent:SetPlayHeadEnableAnimOnRefresh(true)
     self:Refresh()
+    self.UiPanelChatContent:SetPlayHeadEnableAnimOnRefresh(false)
     XDataCenter.ChatManager.SetChatBoardNeedPlayEnableAnim(false)
     XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UICHAT_ENABLE)
 end
 
 function XUiChatServeMain:OnDisable()
+    self:CloseRaceNameplateDetail()
+    self._IsChatActive = false
     self:StopChannelTimer()
     self:StopMsgTipsTimer()
     self:StopInputCoolDownTimer()
@@ -197,15 +294,16 @@ end
 -- auto
 -------------------------------Event beg-------------------------------
 function XUiChatServeMain:OnGetEvents()
-    return { XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, XEventId.EVENT_CHAT_RECEIVE_ROOM_MSG,
+    return { XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG, XEventId.EVENT_CHAT_RECEIVE_ACTIVITY_MSG, XEventId.EVENT_CHAT_RECEIVE_ROOM_MSG,
              XEventId.EVENT_PULL_SCROLLVIEW_END, XEventId.EVENT_CHAT_CHANNEL_CHANGED,
              XEventId.EVENT_CHAT_SERVER_CHANNEL_CHANGED, XEventId.EVENT_GUILD_RECEIVE_CHAT,
+             XEventId.EVENT_CHAT_ACTIVITY_CHANNEL_CHANGED,
              XEventId.EVENT_CHAT_RECEIVE_MENTOR_MSG, XEventId.EVENT_CHAT_MATCH_EFFECT, XEventId.EVENT_CHAT_EMOJI_REFRESH_RED, XEventId.EVENT_CHAT_BOARD_REFRESH_RED,
              XEventId.EVENT_CONCERT_PRE_HEATING_UPDATE, }
 end
 
 function XUiChatServeMain:OnNotify(evt, ...)
-    if evt == XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG then
+    if evt == XEventId.EVENT_CHAT_RECEIVE_WORLD_MSG or evt == XEventId.EVENT_CHAT_RECEIVE_ACTIVITY_MSG then
         self.UiPanelChatContent:ReceiveChatHandler(...)
     elseif evt == XEventId.EVENT_CHAT_RECEIVE_ROOM_MSG then
         self.UiPanelChatContent:ReceiveChatHandler(...)
@@ -217,8 +315,15 @@ function XUiChatServeMain:OnNotify(evt, ...)
         self:ShowUnreadMsgCount(...)
     elseif evt == XEventId.EVENT_CHAT_CHANNEL_CHANGED then
         self:UpdateCurrentChannel()
+    elseif evt == XEventId.EVENT_CHAT_ACTIVITY_CHANNEL_CHANGED then
+        --订阅状态变化可能来自频道关闭续接，页签可用性与号码都要重判。
+        --与世界分片一致，不清也不重刷聊天记录
+        self:RefreshActivityTabVisible()
+        if self.SelType == ChatChannelType.Activity then
+            self:UpdateCurrentChannel()
+            self:ShowChangeActivityChatChannel()
+        end
     elseif evt == XEventId.EVENT_CHAT_SERVER_CHANNEL_CHANGED then
-        -- 服务端分配聊天渠道
         if self.SelType == ChatChannelType.World then
             local args = { ... }
             local currentChannelId = args[1]
@@ -260,7 +365,8 @@ function XUiChatServeMain:OnBtnChatClick(eventData)
 end
 
 function XUiChatServeMain:OnBtnSendClick()
-    if self.SelType == ChatChannelType.World and not XDataCenter.ChatManager.CheckCd() then
+    if (self.SelType == ChatChannelType.World or self.SelType == ChatChannelType.Activity)
+        and not XDataCenter.ChatManager.CheckCd() then
         return
     end
 
@@ -285,11 +391,22 @@ function XUiChatServeMain:OnBtnSendClick()
         return
     end
 
+    --活动频道需要额外的子频道ID；未建立有效订阅时拦截发送，保留输入框文本
+    local activityChannelId = nil
+    if self.SelType == ChatChannelType.Activity then
+        activityChannelId = self:_TryGetActivitySendChannelId()
+        if not activityChannelId then
+            return
+        end
+    end
+
     local sendChat = {}
     sendChat.ChannelType = self.SelType
     sendChat.MsgType = ChatMsgType.Normal
     sendChat.Content = content
     sendChat.TargetIds = { XPlayer.Id }
+    sendChat.ChannelId = activityChannelId
+
     self.InputField.text = ''
 
     self:SendChat(sendChat)
@@ -303,14 +420,36 @@ function XUiChatServeMain:OnClickEmoji(content)
         end
     end
 
+    --活动频道需要额外的子频道ID；未建立有效订阅时拦截发送
+    local activityChannelId = nil
+    if self.SelType == ChatChannelType.Activity then
+        activityChannelId = self:_TryGetActivitySendChannelId()
+        if not activityChannelId then
+            return
+        end
+    end
+
     local sendChat = {}
     sendChat.ChannelType = self.SelType
     sendChat.MsgType = ChatMsgType.Emoji
     sendChat.Content = content
     sendChat.TargetIds = { XPlayer.Id }
+    sendChat.ChannelId = activityChannelId
+
     XDataCenter.ChatManager.SendChat(sendChat)
 
     self:RefreshRedPoint()
+end
+
+---获取活动频道发言所需的有效子频道Id；订阅尚未建立或频道已关闭时提示并拦截
+---@return string|nil
+function XUiChatServeMain:_TryGetActivitySendChannelId()
+    local channelId = XDataCenter.ChatManager.GetCurrentActivityChannelId()
+    if string.IsNilOrEmpty(channelId) then
+        XUiManager.TipErrorWithKey("CommonActivityEnd")
+        return nil
+    end
+    return channelId
 end
 
 function XUiChatServeMain:SendChat(sendChat)
@@ -333,6 +472,8 @@ function XUiChatServeMain:Close()
         return
     end
     XEventManager.DispatchEvent(XEventId.EVENT_CHAT_BOARD_PLAY_DISABLE)
+    -- 界面开始关闭：当前显示中的气泡头像统一播放退场动画
+    self.UiPanelChatContent:PlayHeadDisableAnim()
     --关闭聊天
     self:PlayAnimationWithMask("AnimChatOut", function()
         self.Super.Close(self)
@@ -347,6 +488,9 @@ end
 function XUiChatServeMain:Refresh()
     self:InitializationView()
     self:InitTabBtnGroup()
+    self:RefreshActivityTabVisible()
+    self:SyncTabSelected()
+    self:ApplyOpenChannel()
     self:RefreshMsgPanel()
     self:UpdateCurrentChannel()
     self:RefreshRedPoint()
@@ -366,8 +510,11 @@ function XUiChatServeMain:InitializationView()
     self:PlayAnimation("AnimChatEnter", function()
         XLuaUiManager.SetMask(false)
 
+        --活动频道号码取组内序号，与世界分片各走一套提示
         if self.SelType == ChatChannelType.World then
             self:ShowChangeChatChannel(self.CurrentSelectedChannel)
+        elseif self.SelType == ChatChannelType.Activity then
+            self:ShowChangeActivityChatChannel()
         end
     end)
     XEventManager.DispatchEvent(XEventId.EVENT_CHAT_OPEN)
@@ -408,7 +555,37 @@ function XUiChatServeMain:InitTabBtnGroup()
     end
 
     self.Content:Init(self.TabGroup, function(tabIndex) self:OnClickTabCallBack(tabIndex) end)
-    self.Content:SelectIndex(self:TypeToTabIndex(self.SelType))
+end
+
+--按当前频道类型对齐页签选中态。
+--InitTabBtnGroup有一次性守卫，界面被缓存复用时不会重建页签，选中态要在这里每次刷新对齐
+function XUiChatServeMain:SyncTabSelected()
+    local tabIndex = self:TypeToTabIndex(self.SelType)
+    if tabIndex <= 0 then
+        return
+    end
+    self.Content:SelectIndex(tabIndex)
+end
+
+--切到打开界面时指定的世界子频道。只在界面首次刷新时消费一次，
+--否则每次OnEnable都会把玩家拽回指定分片
+function XUiChatServeMain:ApplyOpenChannel()
+    local channelId = self._OpenChannelId
+    if not XTool.IsNumberValid(channelId) then
+        return
+    end
+    self._OpenChannelId = nil
+
+    self:SwitchChatChannel(channelId, function()
+        if not self._IsChatActive or XTool.UObjIsNil(self.GameObject) then
+            return
+        end
+        self.CurrentSelectedChannel = channelId
+        if self.SelType == ChatChannelType.World then
+            self.UiPanelChatContent:RefreshChatList(ChatChannelType.World)
+            self:UpdateCurrentChannel()
+        end
+    end)
 end
 
 function XUiChatServeMain:TypeToTabIndex(type)
@@ -434,6 +611,22 @@ function XUiChatServeMain:OnClickTabCallBack(tabIndex)
 
         return
     end
+
+    self:ApplyTabSelected(tabIndex)
+end
+
+--落地页签选中态：红点、频道类型、聊天记录与分片栏
+function XUiChatServeMain:ApplyTabSelected(tabIndex)
+    if XTool.UObjIsNil(self.GameObject) then
+        return
+    end
+
+    --切大页签时收起子频道选单，避免跨页签保留另一种频道的选单面板与刷新定时器
+    if self.PanelChannel and self.PanelChannel.gameObject.activeSelf then
+        self:OnBtnChannelMaskClick()
+    end
+
+    local type = ToggleType[tabIndex]
     -- 如果其他频道需要红点显示，更换判断条件即可
     if (type == ChatChannelType.Guild or type == ChatChannelType.Mentor) then
         XDataCenter.ChatManager.SetChatRead(type)
@@ -441,8 +634,16 @@ function XUiChatServeMain:OnClickTabCallBack(tabIndex)
         self.TabGroup[tabIndex]:ShowReddot(needRedPoint)
     end
     self.SelType = type
+    if self.SelType == ChatChannelType.Activity then
+        XDataCenter.ChatManager.EnsureActivityChannelJoined()
+    end
     self.UiPanelChatContent:RefreshChatList(type)
-    self.PanelChannelLabel.gameObject:SetActiveEx(self.SelType == ChatChannelType.World)
+    --世界频道有分片概念，活动频道有按活动分组的子频道，两者都需要分片入口与号码
+    local hasChannelLabel = self.SelType == ChatChannelType.World or self.SelType == ChatChannelType.Activity
+    self.PanelChannelLabel.gameObject:SetActiveEx(hasChannelLabel)
+    if hasChannelLabel then
+        self:UpdateCurrentChannel()
+    end
     self:RefreshConcertPreHeatingToast(true)
     -- 部队频道清除cd
     if self.SelType == ChatChannelType.Room then
@@ -563,6 +764,24 @@ function XUiChatServeMain:ShowChangeChatChannel(channelId)
     self:StartMsgTipsTimer()
 end
 
+--活动频道没有分片概念，号码取组内序号，不走世界分片的偏移与招募/回归特例。
+--订阅变化既可能来自玩家手动切换，也可能来自频道关闭后的自动续接，两种都要提示
+function XUiChatServeMain:ShowChangeActivityChatChannel()
+    if XTool.UObjIsNil(self.GameObject) then
+        return
+    end
+
+    local indexStr = self:GetActivityChannelIndexStr()
+    --订阅尚未建立或已退订时没有号码可报，不弹空提示
+    if string.IsNilOrEmpty(indexStr) then
+        return
+    end
+
+    self.PanelMsgTips.gameObject:SetActive(true)
+    self.TxtMsgCount.text = CS.XTextManager.GetText("ChannelChanged", indexStr)
+    self:StartMsgTipsTimer()
+end
+
 -- 只刷新tog红点不刷新界面
 function XUiChatServeMain:OnCheckRedPoint()
     for index, uiButton in ipairs(self.TabGroup) do
@@ -603,10 +822,12 @@ end
 
 function XUiChatServeMain:InitChannelInfos(channelInfos)
     local currentChannelId = XDataCenter.ChatManager.GetCurrentChatChannelId()
-    
+    --打开世界分片选单时重置暂存选中项，防止不点格子直接点确定误用陈旧值
+    self.CurrentSelectedChannel = currentChannelId
+
     --- 读缓存时需要剔除某些时效性的频道
     local needRemoveChannelIndexList = nil
-    
+
     for _, info in pairs(channelInfos) do
         info.IsSelected = currentChannelId == info.ChannelId
         if info.IsInviteChannel then
@@ -614,7 +835,7 @@ function XUiChatServeMain:InitChannelInfos(channelInfos)
             if not XMVCA.XReCallActivity:CheckOpenChatChannel() then
                 -- 移除，目前只会有一个频道是回归频道
                 needRemoveChannelIndexList = needRemoveChannelIndexList or {}
-                
+
                 table.insert(needRemoveChannelIndexList, _)
             end
         end
@@ -623,7 +844,7 @@ function XUiChatServeMain:InitChannelInfos(channelInfos)
     if not XTool.IsTableEmpty(needRemoveChannelIndexList) then
         for i = #needRemoveChannelIndexList, 1, -1 do
             local index = needRemoveChannelIndexList[i]
-            
+
             table.remove(channelInfos, index)
         end
     end
@@ -643,8 +864,58 @@ function XUiChatServeMain:OnChannelInfoClick(index)
     end
 end
 
+---活动子频道选单数据（独立数据源 _ActivityChannelInfos 与暂存选中 _SelectedActivityChannelId）。
+---选单由状态机返回当前激活分组剔除服务端关闭项后的开放列表，不与世界频道 ChannelInfos 混用
+function XUiChatServeMain:SetActivityChannelData()
+    local channelInfos = {}
+    local currentChannelId = XDataCenter.ChatManager.GetCurrentActivityChannelId()
+    self._SelectedActivityChannelId = currentChannelId
+    local openChannels = XDataCenter.ChatManager.GetOpenActivityChannels()
+    for index, config in ipairs(openChannels) do
+        table.insert(channelInfos, {
+            ChannelId = config.Id,
+            Index = index,
+            IsSelected = currentChannelId == config.Id,
+        })
+    end
+
+    self._ActivityChannelInfos = channelInfos
+    self.DynamicTableChannels:SetDataSource(self._ActivityChannelInfos)
+    self.DynamicTableChannels:ReloadDataASync()
+    self.TextTotalCount.text = #self._ActivityChannelInfos
+end
+
+---@param index number 活动子频道选单中的列表序号
+function XUiChatServeMain:_OnActivityChannelInfoClick(index)
+    local channelInfos = self._ActivityChannelInfos
+    if not channelInfos then
+        return
+    end
+    local selectedInfo = channelInfos[index]
+    if selectedInfo then
+        self._SelectedActivityChannelId = selectedInfo.ChannelId
+    end
+    for i = 1, #channelInfos do
+        local grid = self.DynamicTableChannels:GetGridByIndex(i)
+        local info = channelInfos[i]
+        info.IsSelected = i == index
+        if grid then
+            grid:SetChannelSelected(i == index)
+        end
+    end
+end
+
 function XUiChatServeMain:OnBtnRoomClick()
     self.PanelChannel.gameObject:SetActive(true)
+
+    --活动子频道选单来自本地配置，无需请求与定时刷新
+    if self.SelType == ChatChannelType.Activity then
+        self:SwitchChannelListProxy(true)
+        self:SetActivityChannelData()
+        return
+    end
+
+    self:SwitchChannelListProxy(false)
 
     -- 1分钟之内不重复请求
     local now = XTime.GetServerNowTimestamp()
@@ -687,18 +958,56 @@ function XUiChatServeMain:OnBtnChannelSureClick()
     self:StopChannelTimer()
     self.PanelChannel.gameObject:SetActive(false)
 
-    if self.CurrentSelectedChannel then
-        XDataCenter.ChatManager.SelectChatChannel(self.CurrentSelectedChannel, function()
-            self:ShowChangeChatChannel(self.CurrentSelectedChannel)
-            self:UpdateCurrentChannel()
-        end, function()
-            -- 发生服务端房间数量变化（例如当前房间不存在了）重新请求
-            self:SetChannelData()
-        end)
+    if self._IsActivityChannelList then
+        if not string.IsNilOrEmpty(self._SelectedActivityChannelId) then
+            self:JoinActivityChannel(self._SelectedActivityChannelId)
+        end
+        return
     end
+
+    if not self.CurrentSelectedChannel then
+        return
+    end
+
+    local channelId = self.CurrentSelectedChannel
+    self:SwitchChatChannel(channelId, function()
+        if self._IsChatActive then
+            self:ShowChangeChatChannel(channelId)
+            self:UpdateCurrentChannel()
+        end
+    end, function()
+        -- 发生服务端房间数量变化（例如当前房间不存在了）重新请求
+        if self._IsChatActive then
+            self:SetChannelData()
+        end
+    end)
+end
+
+---切换活动子频道。
+---玩家处于非关闭频道时收不到其他频道的关闭通知，本地选单可能过期，
+---因此被驳回时重建选单让玩家看到最新的开放频道，订阅状态保持不动
+---@param channelId string 玩家选择的频道Id
+function XUiChatServeMain:JoinActivityChannel(channelId)
+    XDataCenter.ChatManager.JoinCurrentActivityChatChannel(channelId, function(code)
+        if not self._IsChatActive then
+            return
+        end
+        if code then
+            XUiManager.TipCode(code)
+        else
+            XUiManager.TipErrorWithKey("CommonActivityEnd")
+        end
+        self:SetActivityChannelData()
+    end)
 end
 
 function XUiChatServeMain:UpdateCurrentChannel()
+    --活动频道Id是字符串，不参与世界频道的编号换算，显示组内序号
+    if self.SelType == ChatChannelType.Activity then
+        self.TxtRoomNumber.text = self:GetActivityChannelIndexStr()
+        return
+    end
+
     local currentChannelId = XDataCenter.ChatManager.GetCurrentChatChannelId()
     local showChannelId = currentChannelId
     if not XOverseaManager.IsOverSeaRegion() then
@@ -722,6 +1031,22 @@ end
 
 function XUiChatServeMain:UpdateChannelTotalCount()
     self.TextTotalCount.text = #XDataCenter.ChatManager.GetAllChannelInfos()
+end
+
+---当前订阅的活动频道在组内的序号，没订阅上时留空
+---@return string
+function XUiChatServeMain:GetActivityChannelIndexStr()
+    local currentChannelId = XDataCenter.ChatManager.GetCurrentActivityChannelId()
+    if string.IsNilOrEmpty(currentChannelId) then
+        return ""
+    end
+
+    for index, config in ipairs(XDataCenter.ChatManager.GetOpenActivityChannels()) do
+        if config.Id == currentChannelId then
+            return tostring(index)
+        end
+    end
+    return ""
 end
 
 -------------------音乐会预热聊天提示 begin---------------
@@ -914,6 +1239,10 @@ function XUiChatServeMain:OnBtnReportClick()
         return
     end
 
+    if not XMVCA.XDlcRelink:CheckCanOpenOtherFunction() then
+        return
+    end
+
     local chatContent = self.MsgItem:GetChatContent()
     XDataCenter.PersonalInfoManager.ReqShowInfoPanel(playerId, nil, nil, nil, function(data)
         local dataTemp = { Id = data.Id, TitleName = data.Name, PlayerLevel = data.Level, PlayerIntroduction = data.Sign }
@@ -961,9 +1290,86 @@ end
 
 -- PanelConcertPreHeating点击：打开直播链接
 function XUiChatServeMain:OnBtnConcertPreHeatingToastClick()
+    if not XMVCA.XDlcRelink:CheckCanOpenOtherFunction() then
+        return
+    end
+
     if XMVCA.XConcertPreHeating:OpenLiveUrlWithTips(nil, false) then
         XMVCA.XConcertPreHeating:BuryingChatLiveJump()
     end
 end
+
+-------------------活动聊天频道相关 begin---------------
+--活动页签是进入活动频道的唯一入口，不可用时整个按钮隐藏。
+--只在界面刷新或订阅状态变更时判定一次，不开定时器轮询。
+--新活动接入无需修改本界面：在活动模块调用 XDataCenter.ChatManager.ActivateActivityChannelGroup(groupId) 后页签自动显示
+function XUiChatServeMain:RefreshActivityTabVisible()
+    local activityTabIndex = self:TypeToTabIndex(ChatChannelType.Activity)
+    local activityTabBtn = self.TabGroup[activityTabIndex]
+    if XTool.UObjIsNil(activityTabBtn) then
+        return
+    end
+
+    local isOpen = XDataCenter.ChatManager.CheckChatChannelOpenByType(ChatChannelType.Activity)
+    self.ChannelSet[ChatChannelType.Activity] = isOpen
+    -- 隐藏时置 Disable 防止按钮组 SelectIndex 误选；仅从 Disable 恢复开放时才解禁，避免把当前 Select 选中态重置回 Normal
+    if not isOpen then
+        activityTabBtn:SetDisable(true)
+    elseif activityTabBtn.ButtonState == CS.UiButtonState.Disable then
+        activityTabBtn:SetDisable(false)
+    end
+    activityTabBtn.gameObject:SetActiveEx(isOpen)
+
+    --活动在界面关闭期间结束时，把还停在活动页签的玩家送回世界页签
+    if not isOpen and self.SelType == ChatChannelType.Activity then
+        self.Content:SelectIndex(self:TypeToTabIndex(ChatChannelType.World))
+    end
+end
+
+--串行执行本界面的世界分片请求；在途时只保留最后一次目标，旧回包后继续向最新目标收敛
+function XUiChatServeMain:SwitchChatChannel(channelId, success, failed)
+    self._ChannelSwitchTarget = channelId
+    self._ChannelSwitchSuccess = success
+    self._ChannelSwitchFailed = failed
+    self:ProcessChatChannelSwitch()
+end
+
+function XUiChatServeMain:ProcessChatChannelSwitch()
+    if self._ChannelSwitchPending or not self._ChannelSwitchTarget then
+        return
+    end
+
+    local channelId = self._ChannelSwitchTarget
+    if channelId == XDataCenter.ChatManager.GetCurrentChatChannelId() then
+        local success = self._ChannelSwitchSuccess
+        self._ChannelSwitchTarget = nil
+        self._ChannelSwitchSuccess = nil
+        self._ChannelSwitchFailed = nil
+        if success then
+            success()
+        end
+        return
+    end
+
+    self._ChannelSwitchPending = true
+    XDataCenter.ChatManager.SelectChatChannel(channelId, function()
+        self._ChannelSwitchPending = false
+        self:ProcessChatChannelSwitch()
+    end, function()
+        self._ChannelSwitchPending = false
+        if self._ChannelSwitchTarget ~= channelId then
+            self:ProcessChatChannelSwitch()
+            return
+        end
+        local failed = self._ChannelSwitchFailed
+        self._ChannelSwitchTarget = nil
+        self._ChannelSwitchSuccess = nil
+        self._ChannelSwitchFailed = nil
+        if failed then
+            failed()
+        end
+    end)
+end
+-------------------活动聊天频道相关 end---------------
 
 return XUiChatServeMain

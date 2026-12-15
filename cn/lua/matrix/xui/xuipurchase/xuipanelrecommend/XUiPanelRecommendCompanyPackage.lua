@@ -68,8 +68,8 @@ function XUiPanelRecommendCompanyPackage:SetData(data, skipFunc, buyFinished)
                     if buyData then
                         -- 埋点：点三日/月卡Plus补给开详情计时（B），序=注册序
                         -- 类被复用时宿主非 XUiPurchase，无 TrackHelper
-                        if self.TrackHelper then
-                            self.TrackHelper:StartDetailTimer(package:GetName(), self:_GetGiftOrder(package))
+                        if self.RootUi.TrackHelper then
+                            self.RootUi.TrackHelper:StartDetailTimer(package:GetName(), self:_GetGiftOrder(package))
                         end
                         self:_OpenPurchaseBuyUiByPackage(package)
                     end

@@ -12,7 +12,7 @@ function XUiBossInshotTowerBattleRoleRoom:Ctor(team, stageId, args)
 end
 
 function XUiBossInshotTowerBattleRoleRoom:AOPOnClickFight()
-    local isAssist = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
+    local isAssist = HaruPlayerPrefs.GetInt(XPrefs.AssistSwitch .. XPlayer.Id) == 1
 
     XMVCA.XBossInshot:SetTowerLevelId(
         self.Args.TowerLevelConfig.Id,

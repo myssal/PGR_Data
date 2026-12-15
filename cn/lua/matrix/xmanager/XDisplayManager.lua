@@ -8,6 +8,9 @@ XDisplayManagerCreator = function()
     local CharDict = {}
     local CurDisplayCharNew
     local NextCharId = nil
+    -- 主界面看板当前展示中的角色/涂装：看板重建（换场景/换壳/预览实例）时按此还原，不再重掷随机助理与随机涂装
+    local SignBoardDisplayCharId
+    local SignBoardDisplayFashionId
     
     function XDisplayManager.Init()
         DisplayTable = XDisplayConfigs.GetDisplayTable()
@@ -77,7 +80,7 @@ XDisplayManagerCreator = function()
                 cb(res)
             end
             XPlayer.SetDisplayCharIdList(res.DisplayCharIdList)
-            XDisplayManager.SetNextDisplayChar(nil)
+            XDisplayManager.ChangeSignBoardDisplayChar(id)
         end)
     end
 
@@ -93,7 +96,7 @@ XDisplayManagerCreator = function()
                 cb(res)
             end
             XPlayer.SetDisplayCharIdList(res.DisplayCharIdList)
-            XDisplayManager.SetNextDisplayChar(nil)
+            XDisplayManager.ChangeSignBoardDisplayChar(newCharId)
         end)
     end
 
@@ -212,6 +215,44 @@ XDisplayManagerCreator = function()
 
     function XDisplayManager.GetNextDisplayChar()
         return NextCharId
+    end
+
+    ---记录主界面看板当前展示的角色与涂装（仅 MAIN 类型看板写入，供重建还原）
+    ---@param charId number|nil
+    ---@param fashionId number|nil
+    function XDisplayManager.SetSignBoardDisplayInfo(charId, fashionId)
+        SignBoardDisplayCharId = charId
+        SignBoardDisplayFashionId = fashionId
+    end
+
+    ---@return number|nil charId, number|nil fashionId 本会话尚未展示过看板角色时为 nil
+    function XDisplayManager.GetSignBoardDisplayInfo()
+        return SignBoardDisplayCharId, SignBoardDisplayFashionId
+    end
+
+    ---更换看板角色成功后调用：让下一次看板刷新固定展示该角色，并同步展示记录。
+    ---两条刷新路径都消费同一份待展示值：单纯重显走 DoRandomAndChangeDisplayCharacter → GetRandomDisplayCharByList；
+    ---【主界面】按钮（RunMain）会销毁重开 UiMain，新看板建板走 _RestoreDisplayedCharacter。
+    ---涂装不指定：换人后按该角色当前装配（或场景随机涂装）重新取，不能沿用上一个角色的涂装。
+    ---@param charId number
+    function XDisplayManager.ChangeSignBoardDisplayChar(charId)
+        if not XTool.IsNumberValid(charId) then
+            return
+        end
+        XDisplayManager.SetNextDisplayChar(charId)
+        XDisplayManager.SetSignBoardDisplayInfo(charId, nil)
+    end
+
+    ---指定角色涂装/染色变更后调用：若看板展示记录正指向该角色，清空缓存涂装，
+    ---让下次重建看板（如 RunMain 重开 UiMain）按角色最新穿戴与染色重新加载。
+    ---@param charId number
+    function XDisplayManager.ClearSignBoardDisplayFashion(charId)
+        if not XTool.IsNumberValid(charId) then
+            return
+        end
+        if SignBoardDisplayCharId == charId then
+            SignBoardDisplayFashionId = nil
+        end
     end
 
     function XDisplayManager.GetModelName(id)

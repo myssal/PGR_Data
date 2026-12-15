@@ -23,6 +23,18 @@ local _DebugEnableLog = false
 -- 延时发送定时器ID（用于避免间隔太短导致服务端报错）
 local _SyncTimerId = nil
 
+-- 重置为默认方案时需要走全量同步
+local _NeedFullSyncForReset = false
+
+local function IsDefaultScheme(schemeId)
+    if schemeId == nil then
+        return false
+    end
+    local schemeEnum = CS.XCustomUi.SchemeIndex.__CastFrom(schemeId)
+    return schemeEnum == CS.XCustomUi.SchemeIndex.NewDefault
+        or schemeEnum == CS.XCustomUi.SchemeIndex.OldDefault
+end
+
 ---Debug日志输出（仅在Debug模式下输出）
 ---@param message string 日志消息
 local function DebugLog(message)
@@ -317,41 +329,51 @@ local function DoSyncToServer()
         return
     end
 
-    -- 判断是否为默认样式（NewDefault = 0, OldDefault = 4）
-    local isDefaultScheme = (curSchemeId == 0) or (curSchemeId == 4)
-    
+    -- 重置为默认样式时，改发SyncPlayerKeyPadSettingRequest覆盖
+    local isDefaultScheme = IsDefaultScheme(curSchemeId)
+    if isDefaultScheme or _NeedFullSyncForReset then
+        _NeedFullSyncForReset = false
+        local fullReq = {
+            CurSchemeId = curSchemeId,
+            PlayerKeyPadSettingList = ConvertDataListToLuaTable(keyPadSetting.KeyPadCustomDataList),
+        }
+        XNetwork.Call(RequestProto.SyncPlayerKeyPadSettingRequest, fullReq, function(res)
+            if res.Code == XCode.Success then
+                _HasServerKeyPadData = true
+            else
+                DebugError(string.format("[KeyPad] SyncToServer: 全量同步按键设置到服务端失败，错误码 = %s", tostring(res.Code)))
+            end
+        end)
+        return
+    end
+
     -- 构造请求，始终包含CurSchemeId
     local req = {
         CurSchemeId = curSchemeId
     }
-    
-    -- 如果是默认样式，只发送CurSchemeId，不发送KeyPadCustomData
-    if isDefaultScheme then
-        DebugLog(string.format("[KeyPad] SyncToServer: 当前为默认样式 SchemeId = %d，只发送 CurSchemeId", curSchemeId))
-    else
-        -- 非默认样式，需要发送KeyPadCustomData
-        -- 从KeyPadCustomDataList中找到当前选中的方案
-        local currentCustomData = nil
-        if keyPadSetting.KeyPadCustomDataList and keyPadSetting.KeyPadCustomDataList.Count > 0 then
-            for i = 0, keyPadSetting.KeyPadCustomDataList.Count - 1 do
-                local customData = keyPadSetting.KeyPadCustomDataList[i]
-                if customData and customData.SchemeId == curSchemeId then
-                    currentCustomData = customData
-                    break
-                end
+
+    -- 非默认样式，需要发送KeyPadCustomData
+    -- 从KeyPadCustomDataList中找到当前选中的方案
+    local currentCustomData = nil
+    if keyPadSetting.KeyPadCustomDataList and keyPadSetting.KeyPadCustomDataList.Count > 0 then
+        for i = 0, keyPadSetting.KeyPadCustomDataList.Count - 1 do
+            local customData = keyPadSetting.KeyPadCustomDataList[i]
+            if customData and customData.SchemeId == curSchemeId then
+                currentCustomData = customData
+                break
             end
         end
-
-        if not currentCustomData then
-            DebugError(string.format("[KeyPad] SyncToServer: 找不到 SchemeId = %d 的方案数据", curSchemeId))
-            return
-        end
-
-        -- 将C#的XKeyPadPanelCustomData转换为Lua table
-        local keyPadCustomData = ConvertPanelDataToLuaTable(currentCustomData)
-        req.KeyPadCustomData = keyPadCustomData
-        DebugLog(string.format("[KeyPad] SyncToServer: 准备保存方案 SchemeId = %d，包含 KeyPadCustomData", curSchemeId))
     end
+
+    if not currentCustomData then
+        DebugError(string.format("[KeyPad] SyncToServer: 找不到 SchemeId = %d 的方案数据", curSchemeId))
+        return
+    end
+
+    -- 将C#的XKeyPadPanelCustomData转换为Lua table
+    local keyPadCustomData = ConvertPanelDataToLuaTable(currentCustomData)
+    req.KeyPadCustomData = keyPadCustomData
+    DebugLog(string.format("[KeyPad] SyncToServer: 准备保存方案 SchemeId = %d，包含 KeyPadCustomData", curSchemeId))
 
     -- 发送请求
     DebugLog("[KeyPad] SyncToServer: 发送 RecordPlayerKeyPadSettingRequest 请求")
@@ -367,6 +389,11 @@ local function DoSyncToServer()
 end
 
 function XKeyPadManager.SyncToServer()
+    local curScheme = CS.XCustomUi.Instance and CS.XCustomUi.Instance.CurScheme
+    if IsDefaultScheme(curScheme) then
+        _NeedFullSyncForReset = true
+    end
+
     -- 如果已有待发送的定时器，先取消它
     if _SyncTimerId then
         XScheduleManager.UnSchedule(_SyncTimerId)
@@ -441,8 +468,8 @@ function XKeyPadManager.IsOpenUiFightCustomRed()
     end
     
     -- 检查C#层的旧PlayerPrefs数据（兼容迁移）
-    if CS.UnityEngine.PlayerPrefs.HasKey("IsOpenUiFightCustomRed") then
-        local value = CS.UnityEngine.PlayerPrefs.GetInt("IsOpenUiFightCustomRed", 0)
+    if HaruPlayerPrefs.HasKey("IsOpenUiFightCustomRed") then
+        local value = HaruPlayerPrefs.GetInt("IsOpenUiFightCustomRed", 0)
         if value ~= 0 then
             return true
         end

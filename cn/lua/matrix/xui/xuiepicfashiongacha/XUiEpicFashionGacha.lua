@@ -798,6 +798,10 @@ function XUiEpicFashionGacha:OnBtnSkipGachaClick()
 end
 
 function XUiEpicFashionGacha:OnBtnStoryLineClick(isAutoOpen)
+    local functionId = XFestivalActivityConfig.GetFestivalById(self.GachaCfg.FestivalActivityId).FunctionOpenId
+    if not XMVCA.XSubPackage:CheckSubpackage(functionId) then
+        return
+    end
     self:SetSelfActive(false)
     self:OpenOneChildUi("UiEpicFashionGachaStageLine", self.GachaCfg.FestivalActivityId, self.Panel3D, isAutoOpen)
 

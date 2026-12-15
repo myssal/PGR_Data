@@ -80,6 +80,7 @@ function XDynamicDrawCanLiverTask:ResetData(data)
     self.TxtTaskName.text = config.Title
     self.TxtTaskDescribe.text = XUiHelper.ReplaceTextNewLine(config.Desc)
     self.TxtSubTypeTip.text = config.Suffix or ""
+    self.RootUi:HideTaskItemType(self)
     --self.RootUi:SetUiSprite(self.RImgTaskType, config.Icon)
     if self.RImgTaskType then
         self.RImgTaskType:SetRawImage(config.Icon)
@@ -425,7 +426,7 @@ function XDynamicDrawCanLiverTask:UpdateProgress(data)
             self.ImgProgress.fillAmount = pair.Value / result
             pair.Value = (pair.Value >= result) and result or pair.Value
             if self.TxtTaskNumQian then
-                self.TxtTaskNumQian.text = pair.Value .. "/" .. result
+                self.TxtTaskNumQian.text = string.format("<color=#0D70BC>%s</color>/%s", pair.Value, result)
             end
         end)
     else

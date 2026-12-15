@@ -79,6 +79,7 @@ function XFangKuaiStageData:UpdateBlocks(blocks, previewBlocks)
     self.LastLineNo = 0
     self.LastBlockId = 0
     self:ClearBlock()
+    self:SetTopPreviewBlock(nil)
     if blocks then
         for _, data in pairs(blocks) do
             local blockData = self:CreateBlockDataByServer(data)

@@ -5,7 +5,6 @@ local CONDITION_COLOR = {
     [false] = CS.UnityEngine.Color.red,
 }
 
---位置对应的颜色框
 local MEMBER_POS_COLOR = {
     [1] = "ImgRed",
     [2] = "ImgBlue",
@@ -17,24 +16,31 @@ function XUiGridAssignDeployMember:Ctor(rootUi, ui)
     self.Transform = ui.transform
     self.RootUi = rootUi
     XTool.InitUiObject(self)
+    self._PanelCareer = XTool.InitUiObjectByUi({}, self.PanelCareer)
+    self:InitElementGeneralSkill()
     self:InitComponent()
-    self:ResetMemberInfo()
 end
 
 function XUiGridAssignDeployMember:InitComponent()
     CsXUiHelper.RegisterClickEvent(self.BtnClick, function() self:OnMemberClick() end)
 end
 
-function XUiGridAssignDeployMember:ResetMemberInfo()
-    self.ImgLeaderTag.gameObject:SetActiveEx(false)
-    self.ImgFirstRole.gameObject:SetActiveEx(false)
-    self.PanelEmpty.gameObject:SetActiveEx(false)
-    self.PanelMember.gameObject:SetActiveEx(false)
-    self.ImgBlue.gameObject:SetActiveEx(false)
-    self.ImgRed.gameObject:SetActiveEx(false)
-    self.ImgYellow.gameObject:SetActiveEx(false)
+function XUiGridAssignDeployMember:InitElementGeneralSkill()
+    self._PanelElementGeneralSkill = XTool.InitUiObjectByUi({}, self.PanelElementGeneralSkill)
+    self._ElementGridList = {}
+    for index = 1, 3 do
+        local grid = XTool.InitUiObjectByUi({}, self._PanelElementGeneralSkill["GridElement" .. index])
+        grid._PanelElementTransform = XTool.InitUiObjectByUi({}, grid.PanelElementTransform)
+        grid.GameObject:SetActiveEx(false)
+        self._ElementGridList[index] = grid
+    end
+
+    self._PanelElementGeneralSkill.PanelGeneralSkillList.gameObject:SetActiveEx(false)
+    self._PanelElementGeneralSkill.GridGeneralSkill.gameObject:SetActiveEx(false)
+    self._GeneralSkillGridList = {}
 end
 
+-- Prefab 负责首次默认态，刷新负责覆盖本模式的业务状态
 function XUiGridAssignDeployMember:Refresh(groupId, teamOrder, teamData, memberOrder, obsCarrer, obsPos)
     self.GroupId = groupId
     self.TeamOrder = teamOrder
@@ -52,47 +58,128 @@ function XUiGridAssignDeployMember:Refresh(groupId, teamOrder, teamData, memberO
     local firstFightIndex = teamData:GetFirstFightIndex()
     self.ImgLeaderTag.gameObject:SetActiveEx(index == leaderIndex)
     self.ImgFirstRole.gameObject:SetActiveEx(index == firstFightIndex)
-    self[MEMBER_POS_COLOR[index]].gameObject:SetActiveEx(true)
+    for pos, goName in ipairs(MEMBER_POS_COLOR) do
+        self[goName].gameObject:SetActiveEx(index == pos)
+    end
 
     self.CharacterId = memberData:GetCharacterId()
-    if self.CharacterId and self.CharacterId ~= 0 then
-        self.PanelNotPassCondition.gameObject:SetActiveEx(true)
+    -- 边界公约按需求人数创建格子，不使用公共格子的锁定、援助和试用状态
+    self.PanelLock.gameObject:SetActiveEx(false)
+    self.PanelHelp.gameObject:SetActiveEx(false)
+    self.PanelTrial.gameObject:SetActiveEx(false)
+    if XTool.IsNumberValid(self.CharacterId) then
         local ability = memberData:GetCharacterAbility()
-        self.TxtNowAbility.color = CONDITION_COLOR[ability >= teamData:GetRequireAbility()]
-        self.TxtNowAbility.text = ability
-
-        self.RImgRoleHead:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(self.CharacterId))
-        self.PanelMember.gameObject:SetActiveEx(true)
+        self.TxtAbility.text = ability
+        self.TxtAbility.color = CONDITION_COLOR[ability >= teamData:GetRequireAbility()]
+        self.PanelAbility.gameObject:SetActiveEx(true)
         self.PanelEmpty.gameObject:SetActiveEx(false)
+        self.PanelNotEmpty.gameObject:SetActiveEx(true)
+        self.RImgRoleHead:SetRawImage(XMVCA.XCharacter:GetCharHalfBodyImage(self.CharacterId))
 
-        -- 职业图标
-        local carrerIconPath = nil
-        if not (self.TankEffect and self.AmplifierEffect and self.BreakerEffect and self.OverlinkerEffect) then
-            return
+        -- 1. 职业
+        -- 职业转换只改变当前格子的展示，不修改角色原始职业数据
+        local isCareerTransformed = XTool.IsNumberValid(obsPos) and obsPos == memberOrder and obsCarrer ~= XEnumConst.CHARACTER.Career.None
+        local career = isCareerTransformed and obsCarrer or XMVCA.XCharacter:GetCharacterCareer(self.CharacterId)
+        local iconPath = isCareerTransformed and XMVCA.XCharacter:GetNpcTypeIconObs(career) or XMVCA.XCharacter:GetNpcTypeIcon(career)
+        self.PanelCareer.gameObject:SetActiveEx(not string.IsNilOrEmpty(iconPath))
+        if not string.IsNilOrEmpty(iconPath) then self._PanelCareer.RImgCareer:SetRawImage(iconPath) end
+
+        self._PanelCareer.TransformEffectRoot.gameObject:SetActiveEx(isCareerTransformed)
+        local careerEffectNameMap = XEnumConst.CHARACTER.TransformEffectName.Career
+        local activeCareerEffectName = isCareerTransformed and careerEffectNameMap[career] or nil
+        for _, effectName in pairs(careerEffectNameMap) do
+            self._PanelCareer[effectName].gameObject:SetActiveEx(effectName == activeCareerEffectName)
         end
 
-        local isObsPos = XTool.IsNumberValid(obsPos) and obsPos == memberOrder and obsCarrer ~= XEnumConst.CHARACTER.Career.None
-        self.TankEffect.gameObject:SetActiveEx(isObsPos and obsCarrer == XEnumConst.CHARACTER.Career.Tank)
-        self.AmplifierEffect.gameObject:SetActiveEx(isObsPos and (obsCarrer == XEnumConst.CHARACTER.Career.Amplifier or obsCarrer == XEnumConst.CHARACTER.Career.Support))
-        self.BreakerEffect.gameObject:SetActiveEx(isObsPos and obsCarrer == XEnumConst.CHARACTER.Career.Breaker)
-        self.OverlinkerEffect.gameObject:SetActiveEx(isObsPos and obsCarrer == XEnumConst.CHARACTER.Career.Fusion)
+        -- 2. 元素
+        -- 元素转换只改变当前格子的显示，不修改角色原始元素数据
+        local transformElement, targetPosList = teamData:GetElementActiveTransform()
+        local isElementTransformed = table.contains(targetPosList, memberOrder) and XTool.IsNumberValid(transformElement)
+        local sourceElement = XMVCA.XCharacter:GetCharacterElement(self.CharacterId)
+        local elementList = XMVCA.XCharacter:GetCharacterAllElement(self.CharacterId, true)
+        local displayElementList = {}
+        local displayElementIndex = {}
+        for _, elementId in ipairs(elementList or {}) do
+            local displayElementId = elementId
+            local isTransformElement = isElementTransformed and elementId == sourceElement
+            if isTransformElement then displayElementId = transformElement end
 
-        if isObsPos then
-            carrerIconPath = XMVCA.XCharacter:GetNpcTypeIconObs(obsCarrer)
-        else
-            local carrer = XMVCA.XCharacter:GetCharacterCareer(self.CurCharacterId)
-            carrerIconPath = XMVCA.XCharacter:GetNpcTypeIcon(carrer)
+            local displayIndex = displayElementIndex[displayElementId]
+            if displayIndex then
+                if isTransformElement then displayElementList[displayIndex].IsTransformed = true end
+            else
+                table.insert(displayElementList, {
+                    ElementId = displayElementId,
+                    IsTransformed = isTransformElement,
+                })
+                displayElementIndex[displayElementId] = #displayElementList
+            end
         end
-    
-        if not string.IsNilOrEmpty(carrerIconPath) then
-            self.IconCareer.gameObject:SetActiveEx(true)
-            self.IconCareer:SetRawImage(carrerIconPath)
+
+        self.PanelElementGeneralSkill.gameObject:SetActiveEx(true)
+        for index, grid in ipairs(self._ElementGridList) do
+            local displayElement = displayElementList[index]
+            grid.GameObject:SetActiveEx(displayElement ~= nil)
+            if displayElement then
+                local elementId = displayElement.ElementId
+                local isTransformElement = displayElement.IsTransformed
+                local elementConfig = XMVCA.XCharacter:GetCharElement(elementId)
+                local panelElementTransform = grid._PanelElementTransform
+                grid.RImgElement.gameObject:SetActiveEx(not isTransformElement)
+                grid.PanelElementTransform.gameObject:SetActiveEx(isTransformElement)
+                if isTransformElement then
+                    panelElementTransform.RImgElementTransform:SetRawImage(elementConfig.IconTrans)
+                else
+                    grid.RImgElement:SetRawImage(elementConfig.Icon)
+                end
+
+                panelElementTransform.TransformEffectRoot.gameObject:SetActiveEx(isTransformElement)
+                for effectElementId, effectName in pairs(XEnumConst.CHARACTER.TransformEffectName.Element) do
+                    panelElementTransform[effectName].gameObject:SetActiveEx(isTransformElement and effectElementId == elementId)
+                end
+            end
         end
+
+        -- 3. 效应
+        local selectedSkillId = teamData:GetCurGeneralSkill()
+        local generalSkillIds = XMVCA.XCharacter:GetCharacterGeneralSkillIds(self.CharacterId) or {}
+        local generalSkillConfigs = XMVCA.XCharacter:GetModelCharacterGeneralSkill()
+        for index, skillId in ipairs(generalSkillIds) do
+            local grid = self._GeneralSkillGridList[index]
+            if not grid then
+                local template = self._PanelElementGeneralSkill.GridGeneralSkill
+                local obj = CS.UnityEngine.GameObject.Instantiate(template, template.transform.parent)
+                grid = XTool.InitUiObjectByUi({}, obj)
+                self._GeneralSkillGridList[index] = grid
+            end
+
+            local generalSkillConfig = generalSkillConfigs[skillId]
+            if generalSkillConfig then
+                local isActive = selectedSkillId == skillId
+                grid.RImgGeneralSkill.gameObject:SetActiveEx(isActive)
+                grid.RImgGeneralSkillNotActive.gameObject:SetActiveEx(not isActive)
+                if isActive then
+                    grid.RImgGeneralSkill:SetRawImage(generalSkillConfig.Icon)
+                else
+                    grid.RImgGeneralSkillNotActive:SetRawImage(generalSkillConfig.Icon)
+                end
+            end
+            grid.GameObject:SetActiveEx(true)
+        end
+        for index = #generalSkillIds + 1, #self._GeneralSkillGridList do
+            self._GeneralSkillGridList[index].GameObject:SetActiveEx(false)
+        end
+        self._PanelElementGeneralSkill.PanelGeneralSkillList.gameObject:SetActiveEx(#generalSkillIds > 0)
+        CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self._PanelElementGeneralSkill.PanelElementList)
+        CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self._PanelElementGeneralSkill.PanelGeneralSkillList)
+        CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self._PanelElementGeneralSkill.PanelContent)
     else
-        self.PanelNotPassCondition.gameObject:SetActiveEx(false)
-        self.PanelMember.gameObject:SetActiveEx(false)
-        self.IconCareer.gameObject:SetActiveEx(false)
+        self.PanelAbility.gameObject:SetActiveEx(false)
         self.PanelEmpty.gameObject:SetActiveEx(true)
+        self.PanelNotEmpty.gameObject:SetActiveEx(false)
+        self.PanelCareer.gameObject:SetActiveEx(false)
+        self._PanelCareer.TransformEffectRoot.gameObject:SetActiveEx(false)
+        self.PanelElementGeneralSkill.gameObject:SetActiveEx(false)
     end
 end
 

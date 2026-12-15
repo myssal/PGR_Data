@@ -69,7 +69,8 @@ function XUiPanelOtherSetPc:SaveChange()
 end
 
 function XUiPanelOtherSetPc:CheckDataIsChange()
-    return self._IsDirtyPc or XUiPanelOtherSetPc.Super.CheckDataIsChange(self)
+    return self._IsDirtyPc
+            or XUiPanelOtherSetPc.Super.CheckDataIsChange(self)
 end
 
 function XUiPanelOtherSetPc:ResetToDefault()

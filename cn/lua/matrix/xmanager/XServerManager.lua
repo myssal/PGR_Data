@@ -79,7 +79,7 @@ function XServerManager.SelectChannelServer(notTip)
 end
 
 function XServerManager.Init(cb)
-    XServerManager.Id = CS.UnityEngine.PlayerPrefs.GetInt(XPrefs.ServerId, 1)
+    XServerManager.Id = HaruPlayerPrefs.GetInt(XPrefs.ServerId, 1)
     XServerManager.LastServerId = XServerManager.Id
     XServerManager.RequestIndex = 1 --每次初始化重置为1
 
@@ -207,7 +207,7 @@ function XServerManager.Select(server)
 
     XServerManager.Id = server.Id
     XServerManager.ServerName = server.Name
-    CS.UnityEngine.PlayerPrefs.SetInt(XPrefs.ServerId, server.Id)
+    HaruPlayerPrefs.SetInt(XPrefs.ServerId, server.Id)
 end
 
 function XServerManager.CheckOpenSelect()

@@ -63,6 +63,10 @@ XArrangeConfigs.Types = {
     Filter = 31,        -- 滤镜解锁
     Anim = 32,          -- 动作解锁
     FashionColor = 34,   -- 涂装颜色
+    RelinkItem = 35,    -- Relink专属道具（ID段 34000000~34999999）
+    MainUiSkin = 36,    -- 主界面UI皮肤（7.0，ID段 35000000~35999999）
+    BigWorldMainlineItem = 37, -- BigWorld主线道具
+    CommanderItem = 38, --指挥官道具
     SkyTower = 39, --通天塔道具（ID段 38000000~38999999）
 }
 

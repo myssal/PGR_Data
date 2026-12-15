@@ -1,21 +1,41 @@
 local XDynamicTableNormal = require("XUi/XUiCommon/XUiDynamicTable/XDynamicTableNormal")
 --==========================================XUiPanelHeadNameplateInfo==================================
+---@class XUiPanelHeadNameplateInfo : XUiNode
+---@field private _RootUi XUiPlayerPersonalizedSetting 设置主界面
+---@field BtnType number 使用/卸下按钮状态
 local XUiPanelHeadNameplateInfo = XClass(XUiNode, 'XUiPanelHeadNameplateInfo')
 
 function XUiPanelHeadNameplateInfo:OnStart()
-    self.BtnHeadSure.CallBack = handler(self, self.OnBtnHeadNameplateSureClick)
+    if not XTool.UObjIsNil(self.BtnHeadSure) then
+        self.BtnHeadSure:AddEventListener(handler(self, self.OnBtnHeadSureClick))
+    end
+    if not XTool.UObjIsNil(self.BtnHeadCancel) then
+        self.BtnHeadCancel:AddEventListener(handler(self, self.OnBtnHeadCancelClick))
+    end
 end
 
 -- 用于访问顶层Ui，主要是方便访问公共变量，后续如果该系统进行MVCA改造后，界面公共变量可转移到Control，直接访问Control
 function XUiPanelHeadNameplateInfo:SetRootUi(root)
     self._RootUi = root
-    self.BtnHeadCancel.CallBack = handler(self._RootUi, self._RootUi.OnBtnCancelClick)
 end
 
-function XUiPanelHeadNameplateInfo:OnBtnHeadNameplateSureClick()
-    if self.BtnHeadSure.ButtonState == CS.UiButtonState.Disable then
+function XUiPanelHeadNameplateInfo:OnBtnHeadSureClick()
+    if not self._RootUi or self.BtnHeadSure.ButtonState == CS.UiButtonState.Disable then
         return
     end
+    --竞猜使用PanelEquipNum内独立按钮，此处只处理普通铭牌。
+    if self._RootUi.CurType == XHeadPortraitConfigs.HeadType.Nameplate and self.Parent:IsNodeShow() then
+        self:WearSelectedNameplate()
+    end
+end
+
+function XUiPanelHeadNameplateInfo:OnBtnHeadCancelClick()
+    if self._RootUi then
+        self._RootUi:OnBtnCancelClick()
+    end
+end
+
+function XUiPanelHeadNameplateInfo:WearSelectedNameplate()
     if self._RootUi.TempHeadNameplateId ~= nil then
         local id = 0
         if self.BtnType == XHeadPortraitConfigs.BtnState.Use then
@@ -33,6 +53,10 @@ function XUiPanelHeadNameplateInfo:OnBtnHeadNameplateSureClick()
         end
 
         XDataCenter.MedalManager.WearNameplate(id, function()
+            --请求返回时可能已切到Race等页签，共用详情与预览不能被旧回调覆盖。
+            if not self:IsValid() or not self.Parent:IsNodeShow() then
+                return
+            end
             if id == 0 then
                 self._RootUi.TempHeadNameplateId = 0
                 XUiManager.TipText("HeadFrameNonUsecomplete")
@@ -72,6 +96,9 @@ function XUiPanelHeadNameplateInfo:SetHeadNameplateDesc(info, Id ,curId)
     self.PanelTxt2.gameObject:SetActiveEx(true)
     self.TxtCondition2.text = XTime.TimestampToGameDateTimeString(data.GetTime)
 
+    --强制显示按钮，避免因UI调整而隐藏
+    self.BtnHeadSure.gameObject:SetActiveEx(true)
+
     if Id == curId then
         self.BtnHeadSure:SetButtonState(CS.UiButtonState.Normal)
         self.BtnHeadSure:SetName(CS.XTextManager.GetText("HeadFrameNonUse"))
@@ -101,12 +128,18 @@ function XUiPanelHeadNameplateInfo:SetHeadNameplateDesc(info, Id ,curId)
     end
 end
 --===========================================XUiPanelHeadNameplateSetting===============================
+---@class XUiPanelHeadNameplateSetting : XUiNode
+---@field private _PanelHeadNameplateInfo XUiPanelHeadNameplateInfo 普通铭牌详情控制器
+---@field private _HeadNameplateDynamicTable XDynamicTableNormal 普通铭牌列表
+---@field PageDatas table[] 普通铭牌组数据源
 local XUiPanelHeadNameplateSetting = XClass(XUiNode, 'XUiPanelHeadNameplateSetting')
 local XUiGridHeadNameplate = require('XUi/XUiPlayerPersonalizedSettings/XUiGridHeadNameplate')
 
 function XUiPanelHeadNameplateSetting:OnStart(headNameplate)
     self._PanelHeadNameplateInfo = XUiPanelHeadNameplateInfo.New(headNameplate, self)
     self._PanelHeadNameplateInfo:SetRootUi(self.Parent)
+    --详情节点初始可能隐藏；共享按钮不能依赖用户先进入普通铭牌页签才绑定。
+    self._PanelHeadNameplateInfo:CallStart()
     self._PanelHeadNameplateInfo:Close()
     self:InitHeadNameplateDynamicTable()
 end

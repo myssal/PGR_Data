@@ -93,13 +93,17 @@ function XDlcActivityAgency:DlcGetNonnegativeAttribs()
         [XDlcNpcAttribType.SprintSpeedCOE] = true,
         [XDlcNpcAttribType.BreakGauge] = true,
         [XDlcNpcAttribType.OverDrive] = true,
-        [XDlcNpcAttribType.RebootValue] = true,
+        [XDlcNpcAttribType.ReviveValue] = true,
         [XDlcNpcAttribType.SignalSkillDmgAmpP] = true,
         [XDlcNpcAttribType.CoreSkillDmgAmpP] = true,
         [XDlcNpcAttribType.NormalAtkDmgAmpP] = true,
         [XDlcNpcAttribType.ExSkillDmgAmpP] = true,
         [XDlcNpcAttribType.DodgeEnergy] = true,
         [XDlcNpcAttribType.HeavyEnergy] = true,
+        [XDlcNpcAttribType.TransformSkillEnergy1] = true,
+        [XDlcNpcAttribType.TransformSkillEnergy2] = true,
+        [XDlcNpcAttribType.HealTakenAmpP] = true,
+        [XDlcNpcAttribType.ExtraDmgP] = true,
     }
 end
 
@@ -144,6 +148,12 @@ function XDlcActivityAgency:DlcGetBaseAttrib(npcId, level)
     end
 
     local attribId = template.AttribId
+    local attribConfig = XMVCA.XDlcWorld:GetAttributeConfigById(attribId)
+
+    return self:DlcParseToXAttribs(attribConfig)
+end
+
+function XDlcActivityAgency:DlcGetAttribById(attribId)
     local attribConfig = XMVCA.XDlcWorld:GetAttributeConfigById(attribId)
 
     return self:DlcParseToXAttribs(attribConfig)

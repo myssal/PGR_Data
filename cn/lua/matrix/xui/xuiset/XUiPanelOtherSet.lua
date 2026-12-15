@@ -1,6 +1,10 @@
 ---@class XUiPanelOtherSet : XUiNode
+---@field LockRange UnityEngine.RectTransform 锁定范围设置整行，由 prefab 绑定。
+---@field private _lockRangeLevel number 面板暂存的锁定范围等级，点击保存后才写入本地设置。
 local XUiPanelOtherSet = XClass(XUiNode, "XUiPanelOtherSet")
+local XUiPanelAnimatedAvatarSet = require("XUi/XUiSet/ChildItem/XUiPanelAnimatedAvatarSet")
 local XUiSafeAreaAdapter = CS.XUiSafeAreaAdapter
+local XRLFightSettingsDLC = CS.StatusSyncFight.XRLFightSettingsDLC
 
 function XUiPanelOtherSet:OnStart()
     self:InitUi()
@@ -8,6 +12,8 @@ function XUiPanelOtherSet:OnStart()
     self.MaxOff = CS.XGame.ClientConfig:GetFloat("SpecialScreenOff")
     self.SetConfigs = XSetConfigs
     self._IsInitFocusTypeDlcHunt = false
+    self._lockRangeLevel = XRLFightSettingsDLC.SearchRangeLevel
+    self:InitLockRangeToggles()
 end
 
 function XUiPanelOtherSet:OnEnable()
@@ -98,6 +104,43 @@ function XUiPanelOtherSet:InitUi()
         self:ShowAgreement()
     end
     self:InitFightVibration()
+
+    --region 头像动态效果
+
+    if self.AnimatedAvatar then
+        self._AnimatedAvatarSet = XUiPanelAnimatedAvatarSet.New(self.AnimatedAvatar, self)
+        --节点在预制里可能非激活，显式 Open 保证 OnStart 跑过(Toggle 引用与监听就绪)，GetCache 才能安全铺值
+        self._AnimatedAvatarSet:Open()
+    end
+    
+    --endregion
+end
+
+---初始化锁定范围选项，只暂存选中的等级，保存前不影响战斗索敌。
+function XUiPanelOtherSet:InitLockRangeToggles()
+    self:UpdateLockRangeToggles()
+    self.TogLockRangeSmall.onValueChanged:AddListener(function(value)
+        if value then
+            self._lockRangeLevel = 1
+        end
+    end)
+    self.TogLockRangeMedium.onValueChanged:AddListener(function(value)
+        if value then
+            self._lockRangeLevel = 2
+        end
+    end)
+    self.TogLockRangeLarge.onValueChanged:AddListener(function(value)
+        if value then
+            self._lockRangeLevel = 3
+        end
+    end)
+end
+
+---按暂存等级刷新三个选项，不触发用户选择回调。
+function XUiPanelOtherSet:UpdateLockRangeToggles()
+    self.TogLockRangeSmall:SetIsOnWithoutNotify(self._lockRangeLevel == 1)
+    self.TogLockRangeMedium:SetIsOnWithoutNotify(self._lockRangeLevel == 2)
+    self.TogLockRangeLarge:SetIsOnWithoutNotify(self._lockRangeLevel == 3)
 end
 
 function XUiPanelOtherSet:AddListener()
@@ -271,6 +314,9 @@ function XUiPanelOtherSet:ShowFilings()
 end
 
 function XUiPanelOtherSet:GetCache()
+    -- 每次打开面板回读已保存的等级，丢弃上次未保存的选择。
+    self._lockRangeLevel = XRLFightSettingsDLC.SearchRangeLevel
+    self:UpdateLockRangeToggles()
     self.CustomLoadState = XDataCenter.LoadingManager.GetCustomLoadingState()
     self.DamageNumState = XSaveTool.GetData(self.SetConfigs.SelfNum) or self.SetConfigs.DamageNumSize.Middle
     self.CurNumStyle = XSaveTool.GetData(self.SetConfigs.NumStyleKey) or self.SetConfigs.NumStyleConfig.New
@@ -322,6 +368,13 @@ function XUiPanelOtherSet:GetCache()
 
     self.FightCameraVibration = XDataCenter.SetManager.FightCameraVibration
     self:SetUIVibrationSliderValue(self.FightCameraVibration)
+
+    --region 头像动态效果
+    if self._AnimatedAvatarSet then
+        self._AnimatedAvatarSet:Refresh(XMVCA.XHeadPortrait:GetMainlineBattleDynamicEnableLocal(),
+                XMVCA.XHeadPortrait:GetSkyGardenDynamicEnableLocal())
+    end
+    --endregion
 end
 
 function XUiPanelOtherSet:ResetToDefault()
@@ -373,6 +426,17 @@ function XUiPanelOtherSet:ResetToDefault()
     self.TGroupWeaponTransType:SelectIndex(self.WeaponTransType)
 
     self:SetUIVibrationSliderValue(self.SetConfigs.DefaultFightCameraVibration)
+
+    -- 与其他战斗选项一致，恢复默认后仍由保存按钮确认。
+    self._lockRangeLevel = XRLFightSettingsDLC.DEFAULT_SEARCH_RANGE_LEVEL
+    self:UpdateLockRangeToggles()
+
+    --region 头像动态效果
+    if self._AnimatedAvatarSet then
+        --默认值：战斗界面关、空中花园开
+        self._AnimatedAvatarSet:Refresh(false, true)
+    end
+    --endregion
 end
 
 function XUiPanelOtherSet:SaveChange()
@@ -411,7 +475,16 @@ function XUiPanelOtherSet:SaveChange()
     XDataCenter.SetManager.SetCaptionType(self.CaptionType)
     
     XDataCenter.SetManager.SetFightCameraVibration(self.FightCameraVibration)
-    
+    -- 手机和 PC 都在点击保存后更新战斗索敌范围。
+    XRLFightSettingsDLC.SearchRangeLevel = self._lockRangeLevel
+
+    --region 头像动态效果
+    if self._AnimatedAvatarSet then
+        XMVCA.XHeadPortrait:SetMainlineBattleDynamicEnableLocal(self._AnimatedAvatarSet:GetMainlineBattleEnable())
+        XMVCA.XHeadPortrait:SetSkyGardenDynamicEnableLocal(self._AnimatedAvatarSet:GetSkyGardenEnable())
+    end
+    --endregion
+
     local dict = {}
     dict["screen_off_value"] = math.floor(self.ScreenOffValue * 100)
     dict["custom_load_state"] = self.CustomLoadState
@@ -440,7 +513,20 @@ function XUiPanelOtherSet:CheckDataIsChange()
             --endregion focus dlcHunt
             self.InviteButton ~=XDataCenter.SetManager.InviteButton or
             self.WeaponTransType ~= XDataCenter.SetManager.WeaponTransType or
-            self.FightCameraVibration ~= XDataCenter.SetManager.FightCameraVibration
+            self.FightCameraVibration ~= XDataCenter.SetManager.FightCameraVibration or
+            self._lockRangeLevel ~= XRLFightSettingsDLC.SearchRangeLevel or
+            self:IsAnimatedAvatarChanged()
+end
+
+--- 头像动态效果开关是否被改动(子面板当前开关态 vs 本地缓存)
+---@return boolean
+function XUiPanelOtherSet:IsAnimatedAvatarChanged()
+    if self._AnimatedAvatarSet then
+        return self._AnimatedAvatarSet:GetMainlineBattleEnable() ~= XMVCA.XHeadPortrait:GetMainlineBattleDynamicEnableLocal()
+                or self._AnimatedAvatarSet:GetSkyGardenEnable() ~= XMVCA.XHeadPortrait:GetSkyGardenDynamicEnableLocal()
+    else
+        return false    
+    end
 end
 
 function XUiPanelOtherSet:IsFocusButtonChanged()
@@ -456,6 +542,9 @@ end
 function XUiPanelOtherSet:CancelChange()
     self.ScreenOffValue = self.SaveScreenOffValue
     self:SetSliderValueChanged(self.SaveScreenOffValue)
+    -- 取消时恢复已保存的等级和选中状态。
+    self._lockRangeLevel = XRLFightSettingsDLC.SearchRangeLevel
+    self:UpdateLockRangeToggles()
 end
 
 function XUiPanelOtherSet:OnSliderValueChanged(value)
@@ -606,6 +695,15 @@ function XUiPanelOtherSet:OnHtmlHrefClick(url, content)
 end
 
 function XUiPanelOtherSet:ShowPanel()
+    -- 锁定范围整行仅在 Relink 和大世界的 DLC 战斗中显示。
+    local showLockRange = false
+    if XFightUtil.IsDlcFighting() then
+        local worldType = XMVCA.XDlcWorld:GetWorldTypeById(XFightUtil.GetDlcWorldId())
+        showLockRange = worldType == XEnumConst.DlcWorld.WorldType.Relink
+                or worldType == XEnumConst.DlcWorld.WorldType.BigWorld
+    end
+    self.LockRange.gameObject:SetActiveEx(showLockRange)
+
     if self.Parent then
         self.Adaptation.gameObject:SetActiveEx(not self.Parent.IsFight)
     end

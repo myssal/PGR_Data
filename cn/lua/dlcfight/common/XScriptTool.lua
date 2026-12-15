@@ -153,7 +153,7 @@ function XScriptTool.GetJumperSettleData(proxy, timeRewordScore, questId, object
     end
     -- 三星
     for i, objectiveId in ipairs(objectiveIds) do
-        if proxy:IsQuestObjectiveFinished(objectiveId) then
+        if proxy:IsQuestObjectiveFinished(questId, objectiveId) then
             starCount = starCount + 1
         end
     end

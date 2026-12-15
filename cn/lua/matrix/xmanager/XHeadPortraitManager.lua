@@ -149,6 +149,8 @@ XHeadPortraitManagerCreator = function()
             end
 
             XPlayer.SetHeadPortrait(id)
+            -- 穿戴成功即视为已查看: 快捷穿戴等"立刻使用"入口同样要立即消除新获得标记, 不等进入个人设置界面
+            XHeadPortraitManager.SetHeadPortraitForOld(id)
             if cb then cb() end
         end)
     end
@@ -161,6 +163,8 @@ XHeadPortraitManagerCreator = function()
             end
 
             XPlayer.SetHeadFrame(id)
+            -- 同上: 头像框穿戴成功也立即清除新获得标记
+            XHeadPortraitManager.SetHeadPortraitForOld(id)
             if cb then cb() end
         end)
     end

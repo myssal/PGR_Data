@@ -8,6 +8,8 @@ local XUiPhotographActionPanel = require("XUi/XUiPhotograph/XUiPhotographActionP
 local XUiPhotographSDKPanel = require("XUi/XUiPhotograph/XUiPhotographSDKPanel")
 
 local XUiPhotographPortrait = XLuaUiManager.Register(XLuaUi, "UiPhotographPortrait")
+-- 看板宿主身份：配表 IsUseSelfUiAnims 列与场景动画 prefab Animation 节点名均以本界面名为键
+XUiPhotographPortrait.SignBoardUiName = XEnumConst.Favorability.XSignBoardUiName.UiPhotographPortrait
 local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
 local XUiPhotographFashionColor = require("XUi/XUiPhotograph/Panel/XUiPhotographFashionColor")
 local XUiPanelLackResources = require("XUi/XUiSubPackage/XUiPanel/XUiPanelLackResources")
@@ -93,6 +95,8 @@ function XUiPhotographPortrait:Update()
 end
 
 function XUiPhotographPortrait:OnDisable()
+    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self)
+
     if self.Timer then
         XScheduleManager.UnSchedule(self.Timer)
         self.Timer = nil
@@ -100,7 +104,6 @@ function XUiPhotographPortrait:OnDisable()
     if self.SignBoardPlayer then
         self.SignBoardPlayer:OnDisable()
     end
-    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self)
 
     -- 移除下载完成事件监听
     XEventManager.RemoveEventListener(XEventId.EVENT_RES_COMPLETE, self.OnFashionDownloadComplete, self)
@@ -136,7 +139,6 @@ function XUiPhotographPortrait:OnDestroy()
 
     XDataCenter.PhotographManager.ClearTextureCache()
     self.SwitchableScene:Stop()
-    self.MusicScene:OnDestroy()
 end
 
 function XUiPhotographPortrait:Close()
@@ -350,9 +352,7 @@ function XUiPhotographPortrait:InitUi()
     self.CG:SetSubtitlesEnable(false)
     
     ---@type XUiPanelSwitchableSceneAnim
-    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New()
-    ---@type XUiPanelMusicScene
-    self.MusicScene = require("XUi/XUiMusicScene/XUiPanelMusicScene").New(self)
+    self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New(self)
     ---@type XUiPanelPhotographSceneChange
     self._SceneChange = require("XUi/XUiPhotograph/XUiPanelPhotographSceneChange").New(self.PanelSceneChange, self)
     self._SceneChange:SetUpdateBatteryMode(handler(self, self.UpdateBatteryMode))
@@ -601,9 +601,8 @@ function XUiPhotographPortrait:OnUiSceneLoaded()
     self.CameraNear.gameObject:SetActiveEx(true)
     
     self:UpdateBatteryMode()
+    self.SwitchableScene:SetMusicOptions({ ForbidSwitch = true })
     self.SwitchableScene:Play(XDataCenter.PhotographManager.GetCurSelectSceneId(), self.UiSceneInfo.Transform)
-    self.MusicScene:SetForbidSwitch()
-    self.MusicScene:Play(XDataCenter.PhotographManager.GetCurSelectSceneId(), self.UiSceneInfo.Transform)
 end
 
 function XUiPhotographPortrait:UpdateScene(sceneId)
@@ -634,6 +633,13 @@ function XUiPhotographPortrait:ForcePlay(signBoardActionId, actionId)
     self.ActionCtrlPanel:SetBtnPlayState(false)
     XScheduleManager.ScheduleNextFrame(function()
         self.SignBoardPlayer:ForcePlayCross(config)
+        if self._SpecialActionConfig then
+            local dict = {}
+            dict["fashion_id"] = self.RoleModel.NowFashionId
+            dict["action_id"] = signBoardActionId
+            dict["role_id"] = XPlayer.Id
+            CS.XRecord.Record(dict, "1000055", "SignBoardSpecialInteraction")
+        end
     end)
     self.SignBoardPlayer:SetInterruptDetection(true)
 end
@@ -679,6 +685,9 @@ function XUiPhotographPortrait:PlaySignBoardElement(element, isCross)
     -- 播放动作/特效
     local actionId = element.SignBoardConfig.ActionId
     if actionId then
+        if self.RoleModel:CheckAnimaCanPlay(actionId) then
+            self.RoleModel:StopCurrentAnimationSfx()
+        end
         if isCross then
             self.RoleModel:PlayAnimaCross(actionId, true)
         else
@@ -730,13 +739,15 @@ function XUiPhotographPortrait:OnStop(playingElement, force)
     
     if playingElement then
         self.RoleAnimator.speed = 1
-        self:ChangeUiEffectAnimationSpeed(1)
+        self.RoleModel:SetUiEffectPaused(false)
         self.RoleModel:StopAnima(playingElement.SignBoardConfig.ActionId, force)
         self.RoleModel:LoadCurrentCharacterDefaultUiEffect()
         self.RoleModel:DisposeCharacterModelNodeEffectMappingPrefab()
     end
     self.SignBoardPlayer:SetInterruptDetection(false)
-    if self.ShotMode == SceneMode then
+    local isSpecialAction = playingElement
+            and XMVCA.XFavorability:GetSignBoardSpecialActionConfig(playingElement.SignBoardConfig.Id) ~= nil
+    if self.ShotMode == SceneMode and not isSpecialAction then
         self:RefreshActionView()
     end
 
@@ -761,34 +772,39 @@ function XUiPhotographPortrait:UpdateAnimation(pause)
     if not self.RoleAnimator then
         return
     end
-    local speed
+
     if pause then
-        speed = 0
+        self.RoleModel:PauseCurrentAnimationSfx()
+    else
+        self.RoleModel:ResumeCurrentAnimationSfx()
+    end
+
+    local speed = pause and 0 or 1
+    local isSpecialActionWaiting = self._SpecialActionConfig
+            and not self._IsPlayingSpecialActionOption
+            and self.SignBoardPlayer.PlayerData.PlayingElement == nil
+    if isSpecialActionWaiting then
+        self.RoleAnimator.speed = speed
+        self.RoleModel:SetUiEffectPaused(pause)
+        return
+    end
+
+    if pause then
         self.SignBoardPlayer:Pause()
         if self.PlayingCv then
             self.PlayingCv:Pause()
         end
     else
-        speed = 1
         self.SignBoardPlayer:Resume()
         if self.PlayingCv then
             self.PlayingCv:Resume()
         end
     end
     self.RoleAnimator.speed = speed
-    self:ChangeUiEffectAnimationSpeed(speed)
+    self.RoleModel:SetUiEffectPaused(pause)
     self.CG:ChangeCGState(pause)
 end
 
-
-function XUiPhotographPortrait:ChangeUiEffectAnimationSpeed(speed)
-    local roleUiEffectAnimators = self.RoleModel:GetUiEffectAnimators()
-    if not XTool.IsTableEmpty(roleUiEffectAnimators) then
-        for _, animator in pairs(roleUiEffectAnimators) do
-            animator.speed = speed
-        end
-    end
-end
 
 function XUiPhotographPortrait:Replay()
     if not XTool.IsNumberValid(self.SignBoardActionId) then
@@ -812,10 +828,24 @@ function XUiPhotographPortrait:Replay()
         XUiManager.TipError(data.config.ConditionDescript)
         return
     end
+
+    local specialActionConfig = XMVCA.XFavorability:GetSignBoardSpecialActionConfig(data.config.SignBoardActionId)
+    if specialActionConfig then
+        self:_ReplaySpecialAction(data.config.SignBoardActionId)
+        return
+    end
+
     self:UpdateAnimation(false)
     self.SignBoardPlayer:Stop(nil, true)
     self:ForcePlay(self.SignBoardActionId)
     self.CG:ReplayCG()
+end
+
+function XUiPhotographPortrait:_ReplaySpecialAction(signBoardId)
+    self:_PlaySpecialRoleActionUiBreakAnim()
+    local actionConfig = XMVCA.XFavorability:GetSignBoardConfigById(signBoardId)
+    self.ActionCtrlPanel:SetTxtTitle(actionConfig.Content)
+    self:ForcePlay(signBoardId)
 end
 
 function XUiPhotographPortrait:UpdateRoleModel(charId, fashionId, colorId)
@@ -1166,6 +1196,24 @@ end
 
 function XUiPhotographPortrait:PlayRoleActionUiDisableAnim(signBoardid)
     self:SetActionMask(true)
+
+    -- SpecialTip中选择分支动作时，界面已经处于隐藏状态，不重复播放隐藏动画
+    if self._IsPlayingSpecialActionOption then
+        return
+    end
+
+    local specialActionConfig = XMVCA.XFavorability:GetSignBoardSpecialActionConfig(signBoardid)
+    if specialActionConfig then
+        if XMVCA.XFavorability:CheckIsUseSelfUiAnim(signBoardid, self.SignBoardUiName) then
+            -- 停掉拍照自身的显隐动画，避免换镜头后末帧写回透明度
+            self:StopAnimation("UiDisable", true, false)
+            self:StopAnimation("UiEnable", true, false)
+        end
+        self._SpecialActionConfig = specialActionConfig
+        self._SpecialActionSignBoardId = signBoardid
+        self._IsPlayingSpecialActionOption = false
+    end
+
     if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
         self:PlayAnimation("UiDisableLamiya")
     elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardid, self.Name) then
@@ -1174,7 +1222,34 @@ function XUiPhotographPortrait:PlayRoleActionUiDisableAnim(signBoardid)
 end
 
 function XUiPhotographPortrait:PlayRoleActionUiEnableAnim(signBoardid)
+    if self._SpecialActionConfig then
+        self:_PlaySpecialRoleActionUiEnableAnim(signBoardid)
+        return
+    end
+
     self:SetActionMask(false)
+    self:_RestoreRoleActionUi(signBoardid)
+end
+
+function XUiPhotographPortrait:_PlaySpecialRoleActionUiEnableAnim(signBoardid)
+    if not self._IsPlayingSpecialActionOption then
+        XLuaUiManager.Open(
+            "UiFullScreenPhotograph",
+            self._SpecialActionConfig,
+            handler(self, self.PlaySpecialActionOption),
+            true
+        )
+        return
+    end
+
+    self:SetActionMask(false)
+    local actionConfig = XMVCA.XFavorability:GetSignBoardConfigById(self._SpecialActionSignBoardId)
+    self.ActionCtrlPanel:SetTxtTitle(actionConfig.Content)
+    self:_ClearSpecialActionState()
+    self:_RestoreRoleActionUi(signBoardid)
+end
+
+function XUiPhotographPortrait:_RestoreRoleActionUi(signBoardid)
     if XMVCA.XFavorability:CheckCurSceneAnimIsGachaLamiya() then
         self:PlayAnimation("UiEnableLamiya")
     elseif XMVCA.XFavorability:CheckIsUseNormalUiAnim(signBoardid, self.Name) then
@@ -1182,7 +1257,44 @@ function XUiPhotographPortrait:PlayRoleActionUiEnableAnim(signBoardid)
     end
 end
 
+---@param actionId number
+function XUiPhotographPortrait:PlaySpecialActionOption(actionId)
+    if not self._SpecialActionConfig or not XTool.IsNumberValid(actionId) then
+        return
+    end
+
+    local actionConfig = XMVCA.XFavorability:GetSignBoardConfigById(actionId)
+    if not actionConfig then
+        return
+    end
+
+    if not XMVCA.XFavorability:CheckCharacterActionUnlockBySignBoardActionId(actionId) then
+        return
+    end
+
+    self._IsPlayingSpecialActionOption = true
+    self.ActionCtrlPanel:SetTxtTitle(actionConfig.Content)
+    self:ForcePlay(actionId)
+end
+
+function XUiPhotographPortrait:_ClearSpecialActionState()
+    self._SpecialActionConfig = nil
+    self._SpecialActionSignBoardId = nil
+    self._IsPlayingSpecialActionOption = false
+end
+
+function XUiPhotographPortrait:_ResetRoleToDefaultStand()
+    if self.RoleModel then
+        self.RoleModel:PlayDefaultStandAnima()
+    end
+end
+
 function XUiPhotographPortrait:PlayRoleActionUiBreakAnim()
+    if self._SpecialActionConfig then
+        self:_PlaySpecialRoleActionUiBreakAnim()
+        return
+    end
+
     self:SetActionMask(false)
 
     if self.CG:IsCGExist() then
@@ -1193,6 +1305,30 @@ function XUiPhotographPortrait:PlayRoleActionUiBreakAnim()
         end)
     else
         self:PlayRoleActionUiBreakAnimCb(true)
+    end
+end
+
+function XUiPhotographPortrait:_PlaySpecialRoleActionUiBreakAnim()
+    -- SpecialTip阶段休怠已经自然结束，SignBoardPlayer中已没有PlayingElement，需要手动恢复镜头和UI
+    local needRestoreUi = XLuaUiManager.IsUiLoad("UiFullScreenPhotograph")
+    local signBoardId = self._SpecialActionSignBoardId
+    self:_ClearSpecialActionState()
+    self:SetActionMask(false)
+    if needRestoreUi then
+        XLuaUiManager.Close("UiFullScreenPhotograph")
+    end
+
+    if needRestoreUi then
+        XMVCA.XFavorability:SceneAnimStop()
+    end
+    self:UpdateAnimation(false)
+    self.SignBoardPlayer:Stop(nil, true)
+    self:_ResetRoleToDefaultStand()
+    if self.ShotMode == SceneMode then
+        self:RefreshActionView()
+    end
+    if needRestoreUi and XTool.IsNumberValid(signBoardId) then
+        self:_RestoreRoleActionUi(signBoardId)
     end
 end
 

@@ -39,6 +39,9 @@ function XUiPanelMainLineBanner:ClickChapterGrid(chapterMain, index)
     local chapter = XDataCenter.FubenMainLineManager.GetChapterCfgByChapterMain(chapterMain.Id, self.CurDiff)
     local chapterInfo = XDataCenter.FubenMainLineManager.GetChapterInfoByChapterMain(chapterMain.Id, self.CurDiff)
     if chapterInfo.Unlock then
+        if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.MainLine, chapterMain.Id) then
+            return
+        end
         self.ParentUi:PushUi(function()
             if chapterMain.Id == XDataCenter.FubenMainLineManager.TRPGChapterId then
                 XDataCenter.TRPGManager.PlayStartStory()
@@ -90,8 +93,8 @@ function XUiPanelMainLineBanner:SetPlayerPrefsPosX(difficultType)
 
     for _, type in pairs(difficultType) do
         local keyX = self:GetPlayerPrefsKey(type)
-        if CS.UnityEngine.PlayerPrefs.HasKey(keyX) then
-            self.PlayerPrefsPosX[type] = CS.UnityEngine.PlayerPrefs.GetFloat(keyX)
+        if HaruPlayerPrefs.HasKey(keyX) then
+            self.PlayerPrefsPosX[type] = HaruPlayerPrefs.GetFloat(keyX)
         end
     end
 end
@@ -132,7 +135,7 @@ end
 
 function XUiPanelMainLineBanner:SaveScrollPos(index)
     local keyX = self:GetPlayerPrefsKey(self.CurDiff)
-    CS.UnityEngine.PlayerPrefs.SetFloat(keyX, self:GetChapterPosXByIndex_X(index))
+    HaruPlayerPrefs.SetFloat(keyX, self:GetChapterPosXByIndex_X(index))
 end
 
 function XUiPanelMainLineBanner:ChapterLockTipMsg(chapterInfo)

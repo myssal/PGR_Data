@@ -5,11 +5,13 @@ local XActivityBrieButton = XClass(nil, "XActivityBrieButton", true)
 
 local ACTIVITYBRIEBUTTONISFIRSTTIMECLICK = "ActivityBrieButtonIsFirstTimeClick"
 
-function XActivityBrieButton:Ctor(ui, uiRoot, activityGroupId)
+---@param rootUi XLuaUi 面板实例，红点事件登记到它身上由框架在销毁时统一注销
+function XActivityBrieButton:Ctor(ui, uiRoot, activityGroupId, rootUi)
     self.BtnCom = ui
     self.GameObject = ui.gameObject
     self.Transform = ui.transform
     self.UiRoot = uiRoot
+    self.RootUi = rootUi
     self.activityGroupId = activityGroupId
     self.IsAlwaysCheck = false
     self.Offset = 0
@@ -124,7 +126,8 @@ function XActivityBrieButton:AddNewTagEvent(conditionGroup, args, isAlwaysCheck,
     self:_ReleaseTagRedPoint()
     self.IsAlwaysCheck = isAlwaysCheck
     if self:CheckFirstClicked(offset) or isAlwaysCheck then
-        self._TagRedPointEventId = XRedPointManager.AddRedPointEvent(self.BtnCom, self.OnNewTagEvent, self, conditionGroup, args, true)
+        -- tag 与红点共用同一个按钮节点时会被框架登记表判为重复注册，此处落在 tag 自身节点上避开
+        self._TagRedPointEventId = self.RootUi:AddRedPointEvent(self.BtnCom.TagObj, self.OnNewTagEvent, self, conditionGroup, args, true)
     else
         self.BtnCom:ShowTag(false)
     end
@@ -148,7 +151,8 @@ end
 
 function XActivityBrieButton:_ReleaseTagRedPoint()
     if XTool.IsNumberValid(self._TagRedPointEventId) then
-        XRedPointManager.RemoveRedPointEvent(self._TagRedPointEventId)
+        self.RootUi:RemoveRedPointEvent(self._TagRedPointEventId)
+        self._TagRedPointEventId = nil
     end
 end
 --endregion
@@ -164,7 +168,7 @@ end
 ---@param args any XRedPointConditions.Conditions用的参数
 function XActivityBrieButton:AddRedPointEvent(conditionGroup, args)
     self:_ReleaseRedPoint()
-    self._RedPointEventId = XRedPointManager.AddRedPointEvent(self.BtnCom, self.OnRedPointEvent, self, conditionGroup, args, true)
+    self._RedPointEventId = self.RootUi:AddRedPointEvent(self.BtnCom, self.OnRedPointEvent, self, conditionGroup, args, true)
 end
 
 function XActivityBrieButton:OnRedPointEvent(count)
@@ -220,7 +224,8 @@ end
 
 function XActivityBrieButton:_ReleaseRedPoint()
     if XTool.IsNumberValid(self._RedPointEventId) then
-        XRedPointManager.RemoveRedPointEvent(self._RedPointEventId)
+        self.RootUi:RemoveRedPointEvent(self._RedPointEventId)
+        self._RedPointEventId = nil
     end
 end
 --endregion

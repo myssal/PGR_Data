@@ -1,4 +1,5 @@
 local XUiPurchaseSceneMainPreview = XLuaUiManager.Register(XLuaUi, "UiPurchaseSceneMainPreview")
+local XUiPanelAsset = require("XUi/XUiCommon/XUiPanelAsset")
 
 local ShowCD = CS.XGame.ClientConfig:GetFloat("ScenePreviewUiHideCD")
 local HideDelayCD = CS.XGame.ClientConfig:GetFloat("ScenePreviewUiHideDelay")
@@ -12,21 +13,47 @@ end
 
 function XUiPurchaseSceneMainPreview:OnStart(sceneId, openType, data, checkCb, finishCb, beforeBuyCb, uiTypes)
     self.SceneId = sceneId
-    self:AutoSetUi()
     self.OpenType = openType
     self.CloseByHand = false
     self.Data = data
+    self._IsMainUiSkinPreview = data.IsMainUiSkinPreview  -- 是否是直接通过UI皮肤点进来的
     self.CheckBuyFun = checkCb
     self.UpdateCb = finishCb
     self.BeforeBuyReqFun = beforeBuyCb
     self.UiTypeList = uiTypes
+    self:AutoSetUi()
     
-    self.RawImageConsume:SetRawImage(XItemConfigs.GetItemIconById(self.Data.ConsumeId))
-    -- 计算实际价格，与涂装逻辑一致
-    local disCountValue = XDataCenter.PurchaseManager.GetLBDiscountValue(data)
-    local finalCount = math.modf(data.ConvertSwitch * disCountValue)
-    
-    self.BtnBuy:SetNameByGroup(0, finalCount)
+    self._ShopPurchaseOptionList = data.ShopPurchaseOptionList
+    if self._ShopPurchaseOptionList then
+        self:_InitShopBuy()
+    else
+        self.RawImageConsume:SetRawImage(XItemConfigs.GetItemIconById(self.Data.ConsumeId))
+        -- 计算实际价格，与涂装逻辑一致
+        local disCountValue = XDataCenter.PurchaseManager.GetLBDiscountValue(data)
+        local finalCount = math.modf(data.ConvertSwitch * disCountValue)
+
+        self.BtnBuy:SetNameByGroup(0, finalCount)
+        self.BtnBuy2.gameObject:SetActiveEx(false)
+    end
+end
+
+function XUiPurchaseSceneMainPreview:_InitShopBuy()
+    local rawImageConsume2 = XUiHelper.TryGetComponent(self.BtnBuy2.transform, "RawImageConsume", "RawImage")
+    self._BuyBtns = { self.BtnBuy, self.BtnBuy2 }
+    self._RawImageConsumes = { self.RawImageConsume, rawImageConsume2 }
+    local assetItemIds = {}
+    for index, purchaseOption in ipairs(self._ShopPurchaseOptionList) do
+        local btnBuy = self._BuyBtns[index]
+        btnBuy.gameObject:SetActiveEx(true)
+        btnBuy:SetButtonState(CS.UiButtonState.Normal)
+        btnBuy:SetNameByGroup(0, purchaseOption.ItemCount)
+        self._RawImageConsumes[index]:SetRawImage(XItemConfigs.GetItemIconById(purchaseOption.ConsumeId))
+        assetItemIds[index] = purchaseOption.ConsumeId
+    end
+    self.BtnBuy2.gameObject:SetActiveEx(#self._ShopPurchaseOptionList > 1)
+
+    local panelAsset = self.PanelAsset or XUiHelper.TryGetComponent(self.Transform, "SafeAreaContentPane/PanelAsset")
+    self.AssetPanel = XUiPanelAsset.New(self, panelAsset, table.unpack(assetItemIds))
 end
 
 function XUiPurchaseSceneMainPreview:OnEnable()
@@ -48,6 +75,7 @@ end
 function XUiPurchaseSceneMainPreview:OnDestroy()
     if not self.CloseByHand then
         self.CloseByHand = true
+        self:_ClearThemePackPreview()
         XDataCenter.PhotographManager.ClearPreviewSceneId()
         if self.OpenType ~= XPhotographConfigs.PreviewOpenType.SceneSetting then
             XDataCenter.GuideManager.SetDisableGuide(false)
@@ -77,6 +105,14 @@ function XUiPurchaseSceneMainPreview:AutoSetUi()
     self.Scene.gameObject:SetActiveEx(false)
     self.SceneText.gameObject:SetActiveEx(false)
 
+    if self._IsMainUiSkinPreview then
+        self.TogPreview.gameObject:SetActiveEx(false)
+        if self.SwitchBtn then
+            self.SwitchBtn.gameObject:SetActiveEx(false)
+        end
+        return
+    end
+
     if self.SwitchBtn == nil then return end
     if not XTool.IsTableEmpty(XPhotographConfigs.GetBackgroundSwitchDescById(self.SceneId)) then
         local btn = require("XUi/XUiSceneTip/XUiSwitchBtn")
@@ -95,7 +131,8 @@ function XUiPurchaseSceneMainPreview:AddClickListener()
     self:RegisterClickEvent(self.TogPreview, self.OnTogPreviewClick)
     self:RegisterClickEvent(self.BtnBack, self.Close)
     self:RegisterClickEvent(self.BtnUiAwake, self.OnBtnUiClick)
-    self:RegisterClickEvent(self.BtnBuy, self.OnBuyBtnClick)
+    self:RegisterClickEvent(self.BtnBuy, function() self:OnBuyBtnClick(1) end)
+    self:RegisterClickEvent(self.BtnBuy2, function() self:OnBuyBtnClick(2) end)
 end
 --endregion
 
@@ -112,6 +149,10 @@ end
 function XUiPurchaseSceneMainPreview:RefreshBuyButtonState()
     self._PackageIsEmpty = false
     self._SceneIsHave = false
+
+    if self._ShopPurchaseOptionList then
+        return
+    end
 
     -- 无礼包数据或全部购买时不可购买
     if not self.Data or (XTool.IsNumberValid(self.Data.BuyTimes) and self.Data.BuyTimes == self.Data.BuyLimitTimes) then
@@ -146,20 +187,24 @@ function XUiPurchaseSceneMainPreview:OnTogPreviewClick()
         self:PlayUiShowAnim()
         self.TogPreview.isOn = true
     else
+        self:_ClearThemePackPreview()
         XDataCenter.PhotographManager.ClearPreviewSceneId()
         XLuaUiManager.Open("UiPurchaseSceneTip", self.SceneId,self.OpenType, self.Data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, self.UiTypeList)
         XDataCenter.GuideManager.SetDisableGuide(false)
     end
 end
 
-function XUiPurchaseSceneMainPreview:OnBuyBtnClick()
+function XUiPurchaseSceneMainPreview:OnBuyBtnClick(currencyIndex)
     -- 如果所属界面隐藏，则显示UI，不触发购买请求
     if not self.InTimer then
         self:PlayUiShowAnim()
         return
     end
     
-    if self._PackageIsEmpty then
+    if self._ShopPurchaseOptionList then
+        self:_BuyPurchaseRequest(currencyIndex)
+        return
+    elseif self._PackageIsEmpty then
         XUiManager.TipText("PurchaseLiSellOut")
     elseif self._SceneIsHave then
         XUiManager.TipText("PurchaseRewardAllHaveErrorTips")
@@ -241,7 +286,13 @@ function XUiPurchaseSceneMainPreview:PlayChangeModeAnim()
 end
 
 function XUiPurchaseSceneMainPreview:ClearPreviewData()
+    self:_ClearThemePackPreview()
     XDataCenter.PhotographManager.ClearPreviewSceneId()
+    if self._IsMainUiSkinPreview then
+        self.CloseByHand = true
+        XLuaUiManager.RemoveTopOne("UiMain")
+        XDataCenter.GuideManager.SetDisableGuide(false)
+    end
     self.Super.Close(self)
     if self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting then
         XLuaUiManager.CloseWithCallback("UiMain", function()
@@ -251,7 +302,22 @@ function XUiPurchaseSceneMainPreview:ClearPreviewData()
 
 end
 
-function XUiPurchaseSceneMainPreview:_BuyPurchaseRequest()
+function XUiPurchaseSceneMainPreview:_ClearThemePackPreview()
+    if not self._ShopPurchaseOptionList or XMVCA.XMainUiSkin:ExGetPreviewMainUiSkinId() == 0 then
+        return
+    end
+    XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE,
+            XMVCA.XMainUiSkin:ExGetCurMainUiSkinId())
+end
+
+function XUiPurchaseSceneMainPreview:_BuyPurchaseRequest(currencyIndex)
+    if self._ShopPurchaseOptionList then
+        self.Data.ShopBuyCb(currencyIndex, function()
+            self:ClearPreviewData()
+        end)
+        return
+    end
     if self.Data and self.Data.Id then
         if not self.CurrentBuyCount or self.CurrentBuyCount == 0 then
             self.CurrentBuyCount = 1
@@ -272,6 +338,10 @@ end
 --endregion
 
 function XUiPurchaseSceneMainPreview:RefreshHintText()
+    if not self.PanelHintText then
+        return
+    end
+
     local hintText = XPhotographConfigs.GetBackgroundHintText(self.SceneId)
     if string.IsNilOrEmpty(hintText) then
         self.PanelHintText.gameObject:SetActiveEx(false)

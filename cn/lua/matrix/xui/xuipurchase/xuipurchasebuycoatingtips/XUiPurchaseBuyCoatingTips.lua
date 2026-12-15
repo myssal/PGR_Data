@@ -92,8 +92,7 @@ function XUiPurchaseBuyCoatingTips:RefreshTime()
     end
     local remain = self._EndTime - XTime.GetServerNowTimestamp()
     if remain > 0 then
-        self.TxtTime.text = XUiHelper.GetText("PurchaseSetOffTime",
-            XUiHelper.GetTime(remain, XUiHelper.TimeFormatType.PURCHASELB))
+        self.TxtTime.text = XUiHelper.GetTime(remain, XUiHelper.TimeFormatType.PURCHASELB)
     else
         self.TxtTime.text = XUiHelper.GetText("PurchaseLBSettOff")
         self:OnSettOff()

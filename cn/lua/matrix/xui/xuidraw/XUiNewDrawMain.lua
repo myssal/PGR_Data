@@ -65,8 +65,9 @@ function XUiNewDrawMain:OnEnable()
         self:RefreshScene()
     end
     -- 抽卡时等结束再弹窗
-    if self._IsActivityTargetWaitDraw then
-        self:_WhenDrawActivityStatusUpdate(self._UpdateTargetActivityType)
+    if self._PendingActivityTargetTip then
+        XUiManager.TipError(self._PendingActivityTargetTip)
+        self._PendingActivityTargetTip = nil
     end
 end
 
@@ -760,7 +761,6 @@ end
 
 -- 刷新页签标签
 function XUiNewDrawMain:_RefreshBtnTag()
-    local groupTargetData
     for index, uiButton in ipairs(self.AllBtnList) do
         local btnObjDir = {}
         local data = self.AllTabEntityList[index]
@@ -770,8 +770,8 @@ function XUiNewDrawMain:_RefreshBtnTag()
         if data.DrawGroupList then  -- 一级页签
             local isTenDiscount = false
             for _, drawData in ipairs(data.DrawGroupList) do
-                groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(drawData.Id)
-                if groupTargetData then
+                -- 检定活动的 NEW 与规则页使用同一展示条件
+                if XDataCenter.DrawManager.GetDrawGroupActivityTargetRuleCfg(drawData.Id) then
                     isShowTag = true
                 end
                 if XDataCenter.DrawManager.IsShowTagTenDiscount(drawData.Id) then
@@ -780,7 +780,7 @@ function XUiNewDrawMain:_RefreshBtnTag()
             end
             uiButton:ShowTag(not isTenDiscount and (data:IsShowTag() and (not data:IsShowFreeTip()) or isShowTag))
         else                        -- 二级页签
-            groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.GroupId)
+            local groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.GroupId)
             
             uiButton:ShowTag(data:IsShowTag() and (not data:IsShowFreeTip()) or isShowTag)
 
@@ -834,26 +834,19 @@ function XUiNewDrawMain:OnSelectTargetActivity(groupActivityTargetData)
     self:RefreshScene()
 end
 
-function XUiNewDrawMain:WhenDrawActivityStatusUpdate(tipType)
-    self._UpdateTargetActivityType = tipType
-    if XLuaUiManager.IsUiShow(self.Name) then
-        self:Refresh()
-        self:RefreshScene()
-        self:_WhenDrawActivityStatusUpdate(self._UpdateTargetActivityType)
-    else
-        self._IsActivityTargetWaitDraw = true
+function XUiNewDrawMain:WhenDrawActivityStatusUpdate(tipText)
+    if not XLuaUiManager.IsUiShow(self.Name) then
+        -- 暂存活动提示文案，回到抽卡主界面时再弹出。
+        self._PendingActivityTargetTip = tipText
+        return
     end
-end
 
-function XUiNewDrawMain:_WhenDrawActivityStatusUpdate(tipType)
-    if tipType == XDrawConfigs.DrawTargetTipType.Open then
-        XUiManager.TipErrorWithKey("DrawTargetActivityOpen")
-    elseif tipType == XDrawConfigs.DrawTargetTipType.Close then
-        XUiManager.TipErrorWithKey("DrawTargetActivityClose")
-    elseif tipType == XDrawConfigs.DrawTargetTipType.Update then
-        XUiManager.TipErrorWithKey("DrawTargetActivityUpdate")
+    self:Refresh()
+    self:RefreshScene()
+    if tipText then
+        XUiManager.TipError(tipText)
     end
-    self._IsActivityTargetWaitDraw = false
+    self._PendingActivityTargetTip = nil
 end
 --endregion
 
@@ -871,13 +864,12 @@ function XUiNewDrawMain:CreateMainBtn(data)
     end
 
     -- 校准一级页签
-    local groupTargetData
     local isShowTag = false
     local isLinkageCanReceive = false
     local isTenDiscount = false
     for _, drawData in ipairs(data.DrawGroupList) do
-        groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(drawData.Id)
-        if groupTargetData then
+        -- 检定活动的 NEW 与规则页使用同一展示条件
+        if XDataCenter.DrawManager.GetDrawGroupActivityTargetRuleCfg(drawData.Id) then
             isShowTag = true
         end
         local receiveCount, _ = XDataCenter.DrawManager:CheckIsCanReceiveLinkageRole(drawData.Id)
@@ -1334,6 +1326,13 @@ function XUiNewDrawMain:UpdatePurchase(cb)
             end
         else
             self.BtnDrawPurchaseLB.gameObject:SetActiveEx(false)
+            if not XTool.IsTableEmpty(self.DrawInfo.ExPurchaseIds)
+               or not XTool.IsTableEmpty(self.DrawInfo.ExComboPurchaseIds) then
+                if self.DrawInfo.PurchaseUiType and self.DrawInfo.PurchaseUiType ~= 0 then
+                    local uiType = self.DrawInfo.PurchaseUiType
+                    XDataCenter.PurchaseManager.GetPurchaseListRequest(uiType, cb)
+                end
+            end
         end
     end
 end

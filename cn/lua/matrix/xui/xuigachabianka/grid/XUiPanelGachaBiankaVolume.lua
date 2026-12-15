@@ -50,7 +50,7 @@ function XUiPanelGachaBiankaVolume:PlayStart()
     local musicVolume = XLuaAudioManager.GetCategoriesVolumeByType(XLuaAudioManager.SoundType.Music)
     local sfxVolume = XLuaAudioManager.GetCategoriesVolumeByType(XLuaAudioManager.SoundType.SFX)
     local voiceVolume = XLuaAudioManager.GetCategoriesVolumeByType(XLuaAudioManager.SoundType.Voice)
-    self.Slider.value = math.min(musicVolume, sfxVolume, voiceVolume)
+    self.Slider:SetValueWithoutNotify(math.min(musicVolume, sfxVolume, voiceVolume))
     self:ChangeTipColorImg()
 
     local isInit = not XSaveTool.GetData(Key)

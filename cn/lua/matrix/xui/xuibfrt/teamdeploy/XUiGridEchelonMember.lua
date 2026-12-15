@@ -6,15 +6,14 @@ local CONDITION_COLOR = {
     [false] = CS.UnityEngine.Color.red,
 }
 
----@class XUiGridEchelonMember
-local XUiGridEchelonMember = XClass(nil, "XUiGridEchelonMember")
-
---位置对应的颜色框
 local MEMBER_POS_COLOR = {
     [1] = "ImgRed",
     [2] = "ImgBlue",
     [3] = "ImgYellow",
 }
+
+---@class XUiGridEchelonMember
+local XUiGridEchelonMember = XClass(nil, "XUiGridEchelonMember")
 
 function XUiGridEchelonMember:Ctor(rootUi, ui, data)
     self.GameObject = ui.gameObject
@@ -23,11 +22,29 @@ function XUiGridEchelonMember:Ctor(rootUi, ui, data)
     self.RootUi = rootUi
     self.TeamTeamDataDic = {}
     XTool.InitUiObject(self)
-    self:InitAutoScript()
+    self._PanelCareer = XTool.InitUiObjectByUi({}, self.PanelCareer)
+    self:InitElementGeneralSkill()
+    self.BtnClick.CallBack = handler(self, self.OnBtnClickClick)
     self:ResetMemberInfo()
     self:UpdateMemberInfo(data)
 end
 
+function XUiGridEchelonMember:InitElementGeneralSkill()
+    self._PanelElementGeneralSkill = XTool.InitUiObjectByUi({}, self.PanelElementGeneralSkill)
+    self._ElementGridList = {}
+    for index = 1, 3 do
+        local grid = XTool.InitUiObjectByUi({}, self._PanelElementGeneralSkill["GridElement" .. index])
+        grid._PanelElementTransform = XTool.InitUiObjectByUi({}, grid.PanelElementTransform)
+        grid.GameObject:SetActiveEx(false)
+        self._ElementGridList[index] = grid
+    end
+
+    self._PanelElementGeneralSkill.PanelGeneralSkillList.gameObject:SetActiveEx(false)
+    self._PanelElementGeneralSkill.GridGeneralSkill.gameObject:SetActiveEx(false)
+    self._GeneralSkillGridList = {}
+end
+
+-- 这里只初始化成员数据，视图状态由 UpdateMemberInfo 统一处理
 function XUiGridEchelonMember:ResetMemberInfo()
     self.MemberIndex = nil
     self.RequireAbility = nil
@@ -40,24 +57,36 @@ function XUiGridEchelonMember:ResetMemberInfo()
     self.CharacterIdListWrap = {}
     self.TeamHasLeader = false
     self.TeamHasFirstFight = false
+end
 
+-- Prefab 只保证首次默认态；格子复用时先清掉上一份数据，锁定分支会提前返回
+function XUiGridEchelonMember:ResetMemberView()
+    self.PanelLock.gameObject:SetActiveEx(false)
+    self.PanelEmpty.gameObject:SetActiveEx(false)
+    self.PanelNotEmpty.gameObject:SetActiveEx(false)
+    self.PanelAbility.gameObject:SetActiveEx(false)
+    self.PanelCareer.gameObject:SetActiveEx(false)
+    self.PanelHelp.gameObject:SetActiveEx(false)
+    self.PanelTrial.gameObject:SetActiveEx(false)
     self.ImgLeaderTag.gameObject:SetActiveEx(false)
     self.ImgFirstRole.gameObject:SetActiveEx(false)
-    self.PanelEmpty.gameObject:SetActiveEx(false)
-    self.PanelSlect.gameObject:SetActiveEx(false)
-    self.PanelLock.gameObject:SetActiveEx(false)
-    self.PanelColour.gameObject:SetActiveEx(false)
-    self.ImgBlue.gameObject:SetActiveEx(false)
-    self.ImgRed.gameObject:SetActiveEx(false)
-    self.ImgYellow.gameObject:SetActiveEx(false)
+
+    for _, goName in ipairs(MEMBER_POS_COLOR) do
+        self[goName].gameObject:SetActiveEx(false)
+    end
+
+    self._PanelCareer.TransformEffectRoot.gameObject:SetActiveEx(false)
+    self.PanelElementGeneralSkill.gameObject:SetActiveEx(false)
 end
 
 ---@param data XBfrtEchelonData
 function XUiGridEchelonMember:UpdateMemberInfo(data)
+    self:ResetMemberView()
     self.GroupId = data.BfrtGroupId
     self.MemberIndex = data.MemberIndex
     self.EchelonRequireCharacterNum = data.EchelonRequireCharacterNum
     if self.MemberIndex > self.EchelonRequireCharacterNum then
+        self.PanelLock.gameObject:SetActiveEx(true)
         return
     end
 
@@ -72,103 +101,14 @@ function XUiGridEchelonMember:UpdateMemberInfo(data)
     self.TeamHasFirstFight = data.TeamHasFirstFight
     self._IsRecordPass = data.IsRecordPass
     self:CheckTeamNum()
-    self:InitPanelColour()
-    self:UpdateImgLeaderTag()
-    self:UpdateImgFirstRole()
-    self:UpdateCharacterInfo()
-end
-
---region Init
--- auto
--- Automatic generation of code, forbid to edit
-function XUiGridEchelonMember:InitAutoScript()
-    self:AutoInitUi()
-    self.SpecialSoundMap = {}
-    self:AutoAddListener()
-end
-
-function XUiGridEchelonMember:AutoInitUi()
-    self.BtnClick = self.Transform:Find("BtnClick"):GetComponent(typeof(CS.UnityEngine.UI.Button))
-    self.PanelSlect = self.Transform:Find("PanelSlect")
-    self.ImgMask = self.Transform:Find("PanelSlect/ImgMask"):GetComponent(typeof(CS.UnityEngine.UI.Image))
-    self.RImgRoleHead = self.Transform:Find("PanelSlect/ImgMask/RImgRoleHead"):GetComponent(typeof(CS.UnityEngine.UI.RawImage))
-    self.TxtNowAbility = self.Transform:Find("PanelSlect/PanelNotPassCondition/TxtNowAbility"):GetComponent(typeof(CS.UnityEngine.UI.Text))
-    self.PanelEmpty = self.Transform:Find("PanelEmpty")
-    self.PanelColour = self.Transform:Find("PanelColour")
-    self.ImgYellow = self.Transform:Find("PanelColour/ImgYellow"):GetComponent(typeof(CS.UnityEngine.UI.Image))
-    self.ImgBlue = self.Transform:Find("PanelColour/ImgBlue"):GetComponent(typeof(CS.UnityEngine.UI.Image))
-    self.ImgRed = self.Transform:Find("PanelColour/ImgRed"):GetComponent(typeof(CS.UnityEngine.UI.Image))
-    self.PanelLock = self.Transform:Find("PanelLock")
-end
---endregion
-
---region Ui - Member
-function XUiGridEchelonMember:UpdateImgLeaderTag()
-    if not self.TeamHasLeader then
-        return
-    end
-
     local captainPos = XDataCenter.BfrtManager.GetTeamCaptainPos(self.EchelonId, self.GroupId, self.EchelonIndex)
-    if self.MemberIndex <= self.EchelonRequireCharacterNum and self.MemberIndex == captainPos then
-        self.ImgLeaderTag.gameObject:SetActive(true)
-    else
-        self.ImgLeaderTag.gameObject:SetActive(false)
-    end
-end
-
-function XUiGridEchelonMember:UpdateImgFirstRole()
-    if not self.TeamHasFirstFight then
-        return
-    end
-
     local firstFightPos = XDataCenter.BfrtManager.GetTeamFirstFightPos(self.EchelonId, self.GroupId, self.EchelonIndex)
-
-    if self.MemberIndex <= self.EchelonRequireCharacterNum and self.MemberIndex == firstFightPos then
-        self.ImgFirstRole.gameObject:SetActive(true)
-    else
-        self.ImgFirstRole.gameObject:SetActive(false)
+    self.ImgLeaderTag.gameObject:SetActiveEx(self.TeamHasLeader and self.MemberIndex == captainPos)
+    self.ImgFirstRole.gameObject:SetActiveEx(self.TeamHasFirstFight and self.MemberIndex == firstFightPos)
+    for pos, goName in ipairs(MEMBER_POS_COLOR) do
+        self[goName].gameObject:SetActiveEx(self.TeamHasLeader and self.MemberIndex == pos)
     end
-end
-
-function XUiGridEchelonMember:UpdateCharacterInfo()
-    if self.MemberIndex > self.EchelonRequireCharacterNum then
-        return
-    end
-
-    local characterId = self.TeamList[self.EchelonIndex][self.MemberIndex]
-    if not characterId or characterId == 0 then
-        if self.MemberIndex <= self.EchelonRequireCharacterNum then
-            --没出人
-            self.PanelSlect.gameObject:SetActive(false)
-            self.PanelEmpty.gameObject:SetActive(true)
-            self.PanelLock.gameObject:SetActive(false)
-        else
-            --不能上人（要求两个人，第三个格子的状态）
-            self.PanelSlect.gameObject:SetActive(false)
-            self.PanelEmpty.gameObject:SetActive(false)
-            self.PanelLock.gameObject:SetActive(true)
-        end
-    else
-        --上了人
-        self.RImgRoleHead:SetRawImage(XMVCA.XCharacter:GetCharSmallHeadIcon(characterId))
-        self.PanelSlect.gameObject:SetActive(true)
-        self.PanelEmpty.gameObject:SetActive(false)
-        self.PanelLock.gameObject:SetActive(false)
-
-        local char = XMVCA.XCharacter:GetCharacter(characterId)
-        local nowAbility = char and char.Ability or 0
-        self.TxtNowAbility.text = math.floor(nowAbility)
-        self.TxtNowAbility.color = CONDITION_COLOR[nowAbility >= self.RequireAbility]
-    end
-end
-
-function XUiGridEchelonMember:InitPanelColour()
-    if not self.TeamHasLeader then
-        self.PanelColour.gameObject:SetActive(false)
-        return
-    end
-    self[MEMBER_POS_COLOR[self.MemberIndex]].gameObject:SetActive(true)
-    self.PanelColour.gameObject:SetActive(true)
+    self:UpdateCharacterInfo()
 end
 
 function XUiGridEchelonMember:CheckTeamNum()
@@ -176,6 +116,137 @@ function XUiGridEchelonMember:CheckTeamNum()
     for i = #self.TeamList[self.EchelonIndex], self.EchelonRequireCharacterNum + 1, -1 do
         self.TeamList[self.EchelonIndex][i] = 0
     end
+end
+
+--region Ui - Member
+function XUiGridEchelonMember:UpdateCharacterInfo()
+    if self.MemberIndex > self.EchelonRequireCharacterNum then
+        return
+    end
+
+    local entityId = self.TeamList[self.EchelonIndex][self.MemberIndex]
+    local team = XDataCenter.BfrtManager.GetTeam({
+        BfrtGroupId = self.GroupId,
+        EchelonIndex = self.EchelonIndex,
+        EchelonId = self.EchelonId,
+        EchelonType = self.EchelonType,
+    })
+    local isEmpty = not XTool.IsNumberValid(entityId)
+    self.PanelEmpty.gameObject:SetActiveEx(isEmpty)
+    self.PanelNotEmpty.gameObject:SetActiveEx(not isEmpty)
+    self.PanelAbility.gameObject:SetActiveEx(not isEmpty)
+    if isEmpty then
+        self.PanelCareer.gameObject:SetActiveEx(false)
+        self._PanelCareer.TransformEffectRoot.gameObject:SetActiveEx(false)
+        self.PanelElementGeneralSkill.gameObject:SetActiveEx(false)
+        return
+    end
+
+    local characterId = XRobotManager.GetCharacterId(entityId)
+    self.RImgRoleHead:SetRawImage(XMVCA.XCharacter:GetCharHalfBodyImage(characterId))
+    local char = XMVCA.XCharacter:GetCharacter(characterId)
+    local nowAbility = char and char.Ability or 0
+    self.TxtAbility.text = math.floor(nowAbility)
+    self.TxtAbility.color = CONDITION_COLOR[nowAbility >= self.RequireAbility]
+
+    -- 1. 职业
+    -- 职业转换只改变当前格子的展示，不修改角色原始职业数据
+    local transformCareer, transformPos = team:GetObservationActiveCareer()
+    local isCareerTransformed = XTool.IsNumberValid(transformPos) and transformPos == self.MemberIndex and transformCareer ~= XEnumConst.CHARACTER.Career.None
+    local career = isCareerTransformed and transformCareer or XMVCA.XCharacter:GetCharacterCareer(characterId)
+    local iconPath = isCareerTransformed and XMVCA.XCharacter:GetNpcTypeIconObs(career) or XMVCA.XCharacter:GetNpcTypeIcon(career)
+    self.PanelCareer.gameObject:SetActiveEx(not string.IsNilOrEmpty(iconPath))
+    if not string.IsNilOrEmpty(iconPath) then self._PanelCareer.RImgCareer:SetRawImage(iconPath) end
+
+    self._PanelCareer.TransformEffectRoot.gameObject:SetActiveEx(isCareerTransformed)
+    local careerEffectNameMap = XEnumConst.CHARACTER.TransformEffectName.Career
+    local activeCareerEffectName = isCareerTransformed and careerEffectNameMap[career] or nil
+    for _, effectName in pairs(careerEffectNameMap) do
+        self._PanelCareer[effectName].gameObject:SetActiveEx(effectName == activeCareerEffectName)
+    end
+
+    -- 2. 元素
+    -- 元素转换只改变当前格子的显示，不修改角色原始元素数据
+    local transformElement, targetPosList = team:GetElementActiveTransform()
+    local isElementTransformed = table.contains(targetPosList, self.MemberIndex) and XTool.IsNumberValid(transformElement)
+    local sourceElement = XMVCA.XCharacter:GetCharacterElement(characterId)
+    local elementList = XMVCA.XCharacter:GetCharacterAllElement(entityId, true)
+    local displayElementList = {}
+    local displayElementIndex = {}
+    for _, elementId in ipairs(elementList or {}) do
+        local displayElementId = elementId
+        local isTransformElement = isElementTransformed and elementId == sourceElement
+        if isTransformElement then displayElementId = transformElement end
+
+        local displayIndex = displayElementIndex[displayElementId]
+        if displayIndex then
+            if isTransformElement then displayElementList[displayIndex].IsTransformed = true end
+        else
+            table.insert(displayElementList, {
+                ElementId = displayElementId,
+                IsTransformed = isTransformElement,
+            })
+            displayElementIndex[displayElementId] = #displayElementList
+        end
+    end
+
+    self.PanelElementGeneralSkill.gameObject:SetActiveEx(true)
+    for index, grid in ipairs(self._ElementGridList) do
+        local displayElement = displayElementList[index]
+        grid.GameObject:SetActiveEx(displayElement ~= nil)
+        if displayElement then
+            local elementId = displayElement.ElementId
+            local isTransformElement = displayElement.IsTransformed
+            local elementConfig = XMVCA.XCharacter:GetCharElement(elementId)
+            local panelElementTransform = grid._PanelElementTransform
+            grid.RImgElement.gameObject:SetActiveEx(not isTransformElement)
+            grid.PanelElementTransform.gameObject:SetActiveEx(isTransformElement)
+            if isTransformElement then
+                panelElementTransform.RImgElementTransform:SetRawImage(elementConfig.IconTrans)
+            else
+                grid.RImgElement:SetRawImage(elementConfig.Icon)
+            end
+
+            panelElementTransform.TransformEffectRoot.gameObject:SetActiveEx(isTransformElement)
+            for effectElementId, effectName in pairs(XEnumConst.CHARACTER.TransformEffectName.Element) do
+                panelElementTransform[effectName].gameObject:SetActiveEx(isTransformElement and effectElementId == elementId)
+            end
+        end
+    end
+
+    -- 3. 效应
+    local selectedSkillId = team:GetCurGeneralSkill()
+    local generalSkillIds = XMVCA.XCharacter:GetCharacterGeneralSkillIds(characterId) or {}
+    local generalSkillConfigs = XMVCA.XCharacter:GetModelCharacterGeneralSkill()
+    for index, skillId in ipairs(generalSkillIds) do
+        local grid = self._GeneralSkillGridList[index]
+        if not grid then
+            local template = self._PanelElementGeneralSkill.GridGeneralSkill
+            local obj = CS.UnityEngine.GameObject.Instantiate(template, template.transform.parent)
+            grid = XTool.InitUiObjectByUi({}, obj)
+            self._GeneralSkillGridList[index] = grid
+        end
+
+        local generalSkillConfig = generalSkillConfigs[skillId]
+        if generalSkillConfig then
+            local isActive = selectedSkillId == skillId
+            grid.RImgGeneralSkill.gameObject:SetActiveEx(isActive)
+            grid.RImgGeneralSkillNotActive.gameObject:SetActiveEx(not isActive)
+            if isActive then
+                grid.RImgGeneralSkill:SetRawImage(generalSkillConfig.Icon)
+            else
+                grid.RImgGeneralSkillNotActive:SetRawImage(generalSkillConfig.Icon)
+            end
+        end
+        grid.GameObject:SetActiveEx(true)
+    end
+    for index = #generalSkillIds + 1, #self._GeneralSkillGridList do
+        self._GeneralSkillGridList[index].GameObject:SetActiveEx(false)
+    end
+    self._PanelElementGeneralSkill.PanelGeneralSkillList.gameObject:SetActiveEx(#generalSkillIds > 0)
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self._PanelElementGeneralSkill.PanelElementList)
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self._PanelElementGeneralSkill.PanelGeneralSkillList)
+    CS.UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(self._PanelElementGeneralSkill.PanelContent)
 end
 --endregion
 
@@ -272,12 +343,6 @@ function XUiGridEchelonMember:GetProxyInstance(viewData)
 end
 --endregion
 
---region Ui - BtnListener
-function XUiGridEchelonMember:AutoAddListener()
-    self.AutoCreateListeners = {}
-    XUiHelper.RegisterClickEvent(self, self.BtnClick, self.OnBtnClickClick)
-end
-
 ---@class XUiGridEchelonMemberViewData
 ---@field EchelonId
 ---@field BfrtGroupId
@@ -356,6 +421,5 @@ function XUiGridEchelonMember:OnBtnClickClick()
     -- 传入这个真正的 team 对象
     XMVCA.XFuben:OpenUiBattleRoleRoom(self.StageId, team, XUiBattleRoleRoomDefaultProxy)
 end
---endregion
 
 return XUiGridEchelonMember

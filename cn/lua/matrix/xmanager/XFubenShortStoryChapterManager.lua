@@ -420,7 +420,7 @@ XFubenShortStoryChapterManagerCreator = function()
                 XUiManager.TipMsg(checkDesription)
                 return
             end
-            if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ShortStory, chapterId) then
+            if not XMVCA.XSubPackage:CheckSubpackage(XFunctionManager.FunctionName.ShortStory, XFubenShortStoryChapterConfigs.GetChapterMainIdByChapterId(chapterId)) then
                 return
             end
             local chapterMainId = XFubenShortStoryChapterConfigs.GetChapterMainIdByChapterId(chapterId)

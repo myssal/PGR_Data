@@ -21,6 +21,8 @@ function XDlcPlayerData:Ctor(worldType, roomData, worldData)
     self._MouseSkillIds = nil
     self._HeadPortraitId = nil
     self._HeadFrameId = nil
+    -- 原房主Id，非0时优先按此Id判断房主，0时使用Leader
+    self._OriginalLeaderId = 0
 
     self:_InitCustomData(worldType)
     self:_InitWithRoomData(roomData)
@@ -54,6 +56,9 @@ function XDlcPlayerData:GetShowState()
 end
 
 function XDlcPlayerData:IsLeader()
+    if self._OriginalLeaderId ~= 0 then
+        return self._OriginalLeaderId == self._PlayerId
+    end
     return self._IsLeader
 end
 
@@ -93,10 +98,18 @@ function XDlcPlayerData:GetStyleType(pos)
     if character then
         return character:GetStyleType()
     end
-    return nil
+    return 0
 end
 
-function XDlcPlayerData:GetRelinkPlayerLevel(pos)
+function XDlcPlayerData:GetRelinkCharacterExp(pos)
+    local character = self._CharacterDataList[pos or 1]
+    if character then
+        return character:GetExp()
+    end
+    return 0
+end
+
+function XDlcPlayerData:GetRelinkCharacterLevel(pos)
     local character = self._CharacterDataList[pos or 1]
     if character then
         return character:GetLevel()
@@ -132,6 +145,48 @@ function XDlcPlayerData:GetRelinkEquLevel(pos)
     local character = self._CharacterDataList[pos or 1]
     if character then
         return character:GetRelinkEquLevel()
+    end
+    return 0
+end
+
+function XDlcPlayerData:GetRelinkTalentScore(pos)
+    local character = self._CharacterDataList[pos or 1]
+    if character then
+        return character:GetRelinkTalentScore()
+    end
+    return 0
+end
+
+-- 总评分 = 装分 + 天赋评分
+function XDlcPlayerData:GetRelinkTotalScore(pos)
+    local character = self._CharacterDataList[pos or 1]
+    if character then
+        return character:GetRelinkTotalScore()
+    end
+    return 0
+end
+
+---@return XDlcRelinkTalentTreeData
+function XDlcPlayerData:GetRelinkTalentTreeData(pos)
+    local character = self._CharacterDataList[pos or 1]
+    if character then
+        return character:GetTalentTreeData()
+    end
+    return nil
+end
+
+function XDlcPlayerData:GetRelinkFinalRankingId(pos)
+    local character = self._CharacterDataList[pos or 1]
+    if character then
+        return character:GetFinalRankingId()
+    end
+    return 0
+end
+
+function XDlcPlayerData:GetRelinkFinalRankingScore(pos)
+    local character = self._CharacterDataList[pos or 1]
+    if character then
+        return character:GetFinalRankingScore()
     end
     return 0
 end
@@ -184,6 +239,10 @@ function XDlcPlayerData:SetCharacterListBySource(characterList)
     end
 end
 
+function XDlcPlayerData:SetOriginalLeaderId(value)
+    self._OriginalLeaderId = value or 0
+end
+
 ---@param other XDlcPlayerData
 function XDlcPlayerData:Clone(other)
     self:Clear()
@@ -201,6 +260,7 @@ function XDlcPlayerData:Clone(other)
     self._MouseSkillIds = other._MouseSkillIds
     self._HeadPortraitId = other._HeadPortraitId
     self._HeadFrameId = other._HeadFrameId
+    self._OriginalLeaderId = other._OriginalLeaderId
 
     if other:HasCustomData() then
         if not self:HasCustomData() then
@@ -245,6 +305,7 @@ function XDlcPlayerData:Clear()
     self._MouseSkillIds = nil
     self._HeadPortraitId = nil
     self._HeadFrameId = nil
+    self._OriginalLeaderId = 0
     if self:HasCustomData() then
         self._CustomData:Clear()
     end
@@ -264,6 +325,7 @@ function XDlcPlayerData:_InitWithRoomData(data)
         self._IsClear = false
         self._HeadPortraitId = data.HeadPortraitId
         self._HeadFrameId = data.HeadFrameId
+        self._OriginalLeaderId = data.OriginalLeaderId or 0
 
         if not characterData then
             self._CharacterDataList[1] = XDlcCharacterData.New(data.WorldNpcData)
@@ -287,6 +349,7 @@ function XDlcPlayerData:_InitWithWorldData(data)
         self._IsClear = false
         self._HeadPortraitId = data.HeadPortraitId
         self._HeadFrameId = data.HeadFrameId
+        self._OriginalLeaderId = data.OriginalLeaderId or 0
 
         if not XTool.IsTableEmpty(multiplayerData) then
             self._Camp = multiplayerData.Camp

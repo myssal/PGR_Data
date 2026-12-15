@@ -214,7 +214,6 @@ function XUiGridGachaCanLiverTask:OnBtnFinishClick()
             chipCount > 0 and XMVCA.XEquip:CheckBagCount(chipCount, XEnumConst.EQUIP.CLASSIFY.AWARENESS) == false then
         return
     end
-    self._Control:SetLockTickout(true)
     XDataCenter.TaskManager.FinishTask(self.Data.Id, function(rewardGoodsList)
         for i = 1, #rewards do
             if rewards[i].RewardType == XRewardManager.XRewardType.Nameplate then
@@ -228,7 +227,6 @@ function XUiGridGachaCanLiverTask:OnBtnFinishClick()
         self.Parent:CheckAndRefreshFreeItemCanGet(true)
         
         self:OpenUiObtain(rewardGoodsList, nil, function()
-            self._Control:SetLockTickout(false)
             self.Parent:CheckAndRefreshFreeItemCanGet()
         end)
     end)

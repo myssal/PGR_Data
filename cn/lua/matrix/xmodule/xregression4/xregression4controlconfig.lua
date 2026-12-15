@@ -124,6 +124,12 @@ function XRegression4Control:GetPassportTaskList(taskType, groupId)
     return self:GetAgency():GetPassportTaskList(taskType, groupId)
 end
 
+--- 战令最后一档奖励是否已领取（免费轨）
+---@return boolean
+function XRegression4Control:IsPassportLastRewardReceived()
+    return self:GetAgency():IsPassportLastRewardReceived()
+end
+
 --endregion------------------战令 finish------------------
 
 --region   ------------------客户端配置 start-------------------

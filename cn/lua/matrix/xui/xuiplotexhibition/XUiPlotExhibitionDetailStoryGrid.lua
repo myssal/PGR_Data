@@ -113,7 +113,6 @@ end
 -- end
 
 function XUiPlotExhibitionDetailStoryGrid:OnClickSkip()
-    XMVCA.XMainLine2:RecordEnterChapterWay(XEnumConst.MAINLINE2.ENTER_CHAPTER_WAY_TYPE.PLOT)
     self._Control:SkipToChapter(self._Data)
 end
 

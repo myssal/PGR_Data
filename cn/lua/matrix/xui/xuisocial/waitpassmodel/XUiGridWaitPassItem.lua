@@ -119,8 +119,8 @@ function XUiGridWaitPassItem:Refresh(data, cb)
         self.TxtTime.gameObject:SetActiveEx(true)
     end
     
-    XUiPlayerHead.InitPortrait(data.Icon, data.HeadFrameId, self.PanelRoleOnLine)
-    XUiPlayerHead.InitPortrait(data.Icon, data.HeadFrameId, self.PanelRoleOffLine)
+    self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, data.Icon, data.HeadFrameId, true)
+    self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
 
     self:Show()
 end

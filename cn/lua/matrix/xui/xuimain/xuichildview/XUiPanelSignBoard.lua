@@ -1,5 +1,6 @@
----@class XUiPanelSignBoard
-local XUiPanelSignBoard = XClass(nil, "XUiPanelSignBoard")
+---@class XUiPanelSignBoard : XSignBoardBase
+local XSignBoardBase = require("XUi/XUiMain/XUiChildView/XSignBoardBase")
+local XUiPanelSignBoard = XClass(XSignBoardBase, "XUiPanelSignBoard")
 local XUiPanelRoleModel = require("XUi/XUiCharacter/XUiPanelRoleModel")
 
 XUiPanelSignBoard.SignBoardOpenType = {
@@ -13,12 +14,14 @@ local UiMainMenuType = {
 
 local DEFAULT_CV_TYPE = CS.XGame.Config:GetInt("DefaultCvType")
 
-function XUiPanelSignBoard:Ctor(ui, parent, openType, playCb, StopCb)
+-- Ctor 第 6 参 modelParent：MAIN 类型（PanelOther）由场景模型事件注入；FAVOR 类型不传，回退 Parent.UiModel 保持原行为
+function XUiPanelSignBoard:Ctor(ui, parent, openType, playCb, StopCb, modelParent)
     self.GameObject = ui.gameObject
     self.Transform = ui.transform
     XTool.InitUiObject(self)
     self.Parent = parent
     self.OpenType = openType
+    self.ModelParent = modelParent
 
     self.ClickTrigger = true
     self.CanBreakTrigger = false
@@ -37,8 +40,10 @@ end
 function XUiPanelSignBoard:Init()
     --模型
     local clearUiChildren = self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN
+    -- 挂载点优先事件注入（MAIN 类型由 PanelOther 传入），FAVOR 未传时回退 Parent.UiModel 保持原行为
+    local mountParent = self.ModelParent or (self.Parent.UiModel and self.Parent.UiModel.UiModelParent)
     ---@type XUiPanelRoleModel
-    self.RoleModel = XUiPanelRoleModel.New(self.Parent.UiModel.UiModelParent, self.Parent.Name, true, false, false, nil, nil, function()
+    self.RoleModel = XUiPanelRoleModel.New(mountParent, self.Parent.Name, true, false, false, nil, nil, function()
         if self.Parent.PlayChangeActionEffect then
             self.Parent:PlayChangeActionEffect()
         end
@@ -91,19 +96,25 @@ function XUiPanelSignBoard:SetDisplayCharacterId(displayCharacterId)
     self.IdleTab = XMVCA.XFavorability:FitterDailyPlayed(self.IdleTab)
 end
 
--- 这个刷新会调用场景随机涂装
-function XUiPanelSignBoard:RefreshCharModel()
+-- 这个刷新会调用场景随机涂装；fixedFashionId 由看板重建还原路径传入，传入时不走随机涂装
+function XUiPanelSignBoard:RefreshCharModel(fixedFashionId)
     if self.Parent.OnRefreshRoleBefore then
         self.Parent:OnRefreshRoleBefore()
     end
 
     -- 假涂装，当功能开启时仅ui系统的看板使用
-    local ranfomBackgroundCharFashionId = nil
-    if XDataCenter.PhotographManager.GetIsBackgroundRandomFashion() then
-        ranfomBackgroundCharFashionId = XDataCenter.PhotographManager.GetCharRandomBackgroundFashionDic(self.DisplayCharacterId)
+    local fashionId = nil
+    if XTool.IsNumberValid(fixedFashionId) then
+        fashionId = fixedFashionId
+    elseif XDataCenter.PhotographManager.GetIsBackgroundRandomFashion() then
+        fashionId = XDataCenter.PhotographManager.GetCharRandomBackgroundFashionDic(self.DisplayCharacterId)
     end
 
-    self.DisplayState = XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, self.DisplayCharacterId, nil, ranfomBackgroundCharFashionId)
+    self.DisplayState = XDataCenter.DisplayManager.UpdateRoleModel(self.RoleModel, self.DisplayCharacterId, nil, fashionId)
+    -- MAIN 看板每次真正上屏后记一份角色/涂装，供看板重建（换场景/换壳/预览实例）还原，避免重建时换人换涂装
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XDataCenter.DisplayManager.SetSignBoardDisplayInfo(self.DisplayCharacterId, self.RoleModel.NowFashionId)
+    end
 --[[    local face = self.DisplayState.Model.gameObject:FindTransform("R3WeilaMd010011Face")--ZStest
     self.FaceSkinnedMeshRenderer = face and face:GetComponent("SkinnedMeshRenderer")--ZStest
     local path = CS.XGame.ClientConfig:GetString("WeiLaStoryFace")
@@ -112,6 +123,95 @@ function XUiPanelSignBoard:RefreshCharModel()
         self.FaceSkinnedMeshRenderer.sharedMesh = resource.Asset
     end
     ]]
+end
+
+-- 这里暂时不考虑使用XGoInputhandler进行检测，而是使用原始的物理射线进行点击模型某个部位（碰撞体）的检测
+-- 原因是好感，主界面下的摄像机，并没有设置PhysicsRaycaster，这里做最小化改动避免改坏
+-- 此外使用PhysicsRaycaster还会造成UI交互的射线与物理射线产生冲突，可能会出现同时播放特殊动作+常规动作的情况
+---@param eventData UnityEngine.EventSystems.PointerEventData
+---@return boolean
+function XUiPanelSignBoard:_HandleSpecialClick(eventData)
+    if not eventData then
+        return false
+    end
+
+    if self.SignBoardPlayer:IsPlaying() and not self.CanBreakTrigger then
+        return false
+    end
+
+    local actionId = XMVCA.XFavorability:GetSpecialClickSignBoardActionId(self.DisplayCharacterId)
+    if not XTool.IsNumberValid(actionId) then
+        return false
+    end
+
+    if not XMVCA.XFavorability:CheckCharacterActionUnlockBySignBoardActionId(actionId) then
+        return false
+    end
+
+    local model = self.RoleModel:GetCurRoleModel()
+    if XTool.UObjIsNil(model) then
+        return false
+    end
+
+    local inputHandler = model:GetComponentInChildren(typeof(CS.XGoInputHandler), true)
+    if XTool.UObjIsNil(inputHandler) then
+        return false
+    end
+
+    local colliders = inputHandler:GetComponentsInChildren(typeof(CS.UnityEngine.Collider), true)
+    if not colliders or colliders.Length <= 0 then
+        return false
+    end
+
+    local uiModel = self.Parent.UiModel
+    local uiNearCamera = uiModel and uiModel.UiNearCamera
+    if XTool.UObjIsNil(uiNearCamera) then
+        return false
+    end
+
+    local pointerPosition = eventData.position
+    local screenPosition = CS.UnityEngine.Vector3(pointerPosition.x, pointerPosition.y, 0)
+    local ray = uiNearCamera:ScreenPointToRay(screenPosition)
+    local hits = CS.UnityEngine.Physics.RaycastAll(ray, uiNearCamera.farClipPlane, uiNearCamera.cullingMask)
+
+    for i = 0, hits.Length - 1 do
+        local hitCollider = hits[i].collider
+        for colliderIndex = 0, colliders.Length - 1 do
+            if hitCollider == colliders[colliderIndex] then
+                local dict = {}
+                dict["ui_first_button"] = XGlobalVar.BtnBuriedSpotTypeLevelOne.BtnUiMainBtnRole
+                dict["role_level"] = XPlayer.GetLevel()
+                dict["ui_second_button"] = 1
+                CS.XRecord.Record(dict, "200004", "UiOpen")
+
+                XMVCA.XFavorability:RequestTouchBoard(self.DisplayCharacterId)
+                self:PlaySpecialAction(actionId)
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
+-- 冰毛葫芦涂装彩蛋
+-- 1.播放最初的“休怠（点击葫芦）
+-- 2.播放SpecialTip选择的“酣饮/赋咏” （点击Tips的两个按钮，通过XUiMainOther做桥接）
+---@param actionId number
+function XUiPanelSignBoard:PlaySpecialAction(actionId)
+    if not self.Enable or not XTool.IsNumberValid(actionId) then
+        return
+    end
+
+    local favorabilityMain = self.Parent.FavorabilityMain
+    local cvType = favorabilityMain and favorabilityMain.CvType
+    self.CanBreakTrigger = false
+    self:ForcePlayCross(actionId, cvType, true, true)
+    local dict = {}
+    dict["fashion_id"] = self.RoleModel.NowFashionId
+    dict["action_id"] = actionId
+    dict["role_id"] = XPlayer.Id
+    CS.XRecord.Record(dict, "1000055", "SignBoardSpecialInteraction")
 end
 
 -- 这个刷新仅替换角色模型，且用默认战斗涂装
@@ -178,6 +278,13 @@ function XUiPanelSignBoard:CheckBtnReplaceDisable()
     return isDisable
 end
 
+function XUiPanelSignBoard:OnFashionActionCountUpdate()
+    local roleModel = self.RoleModel
+    if roleModel then
+        roleModel:UpdateFashionAccessoryEffect(roleModel.CurRoleName, roleModel.NowFashionId)
+    end
+end
+
 function XUiPanelSignBoard:RefreshUiShow()
     if self.BtnSceneSetting then
         local res = XRedPointConditions.Check(XRedPointConditions.Types.CONDITION_SCENE_SETTING)
@@ -190,6 +297,9 @@ function XUiPanelSignBoard:RefreshUiShow()
 end
 
 function XUiPanelSignBoard:OnEnable()
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XEventManager.AddEventListener(XEventId.EVENT_FASHION_ACTION_COUNT_UPDATE, self.OnFashionActionCountUpdate, self)
+    end
     self:RefreshUiShow()
 
     XScheduleManagerPro.ScheduleForever(self._OnUpdateTimer, self, 0)
@@ -217,6 +327,9 @@ function XUiPanelSignBoard:OnEnable()
 end
 
 function XUiPanelSignBoard:OnDisable()
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XEventManager.RemoveEventListener(XEventId.EVENT_FASHION_ACTION_COUNT_UPDATE, self.OnFashionActionCountUpdate, self)
+    end
     self:StopTimerShow()
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         self.PanelOpration.gameObject:SetActiveEx(false)
@@ -243,7 +356,13 @@ function XUiPanelSignBoard:OnDisable()
 end
 
 function XUiPanelSignBoard:OnDestroy()
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        XEventManager.RemoveEventListener(XEventId.EVENT_FASHION_ACTION_COUNT_UPDATE, self.OnFashionActionCountUpdate, self)
+    end
     XScheduleManagerPro.UnSchedule(self._OnUpdateTimer, self)
+    -- 操作按钮显隐的一次性定时器同样要撤：销毁路径（如 XUiMainOther:ReleaseSignBoard）直调 OnDestroy 不经过 OnDisable，
+    -- 残留的回调会在 Parent 置 nil 之后触发，崩在 _OnTimerShowEnd 索引 Parent
+    self:StopTimerShow()
 
     if self.SignBoardPlayer then
         self.SignBoardPlayer:OnDestroy()
@@ -251,6 +370,13 @@ function XUiPanelSignBoard:OnDestroy()
 
     if self.MultClickHelper then
         self.MultClickHelper:OnDestroy()
+    end
+
+    -- 角色模型挂在场景模型挂点上（不随本面板 prefab 销毁），面板销毁必须显式回收，
+    -- 否则重建看板后旧模型会留在挂点上（同屏两个角色）
+    if self.RoleModel then
+        self.RoleModel:RemoveRoleModelPool()
+        self.RoleModel = nil
     end
 
     self.Enable = false
@@ -271,6 +397,51 @@ end
 
 function XUiPanelSignBoard:_OnUpdateTimer()
     self:Update()
+end
+
+---停写操作栏起/收 Timeline：PlayAnimation 默认 Hold 持帧续评估，播完每帧覆写曲线终值
+---（本皮肤 Timeline 的 alpha 曲线末帧普遍录"隐藏"态，录反；C# XUiPlayTimelineAnimation 自行推进
+--- Director 逐帧求值，Pause 拦不住、必须 StopAnimation 正规停播）。
+---起收到位或流程中止后停写，已采样姿态保留；下次 PlayAnimation 重播不受影响。
+---StopAnimation 第一参传 true=静默清回调不触发（映射 C# isClearFinishCallBack；传 false 会 Invoke finCb(false)，
+---把收口回调在停播时再点一次）。
+function XUiPanelSignBoard:_StopOperationTimelines()
+    local sn = self.Parent and self.Parent.SkinNode
+    if not sn then
+        return
+    end
+    pcall(function() sn:StopAnimation("AnimOprationBegan", true, false) end)
+    pcall(function() sn:StopAnimation("AnimOprationEnd", true, false) end)
+end
+
+---操作栏退场收口（自然到点/打断共用）：播收尾动画把其曲线驱动的菜单姿态还回去、关操作栏、播完停写起/收对。
+---打断路径只停不播会把一级菜单留在 Began 末帧的收起姿态（实测：打断后一级菜单不展开，手动点开才恢复）。
+---isNatural：仅自然到点发 AOPAfterOperationShowEnd——打断链有自己的收尾，抢跑会跳过它的送回步骤。
+---幂等：OnStop 存在双调用路径（CG 行 Other:ForceStopAnim 直调 + player:Stop 正规链；>10s 动作自然收口后
+---自然 Stop 也会再进 OnStop），已收口则跳过——重播会把收尾动画在玩家眼前再放一遍，且把第一次播放的 finCb 拦腰截断。
+function XUiPanelSignBoard:_TeardownOperationBar(isNatural)
+    if self._OperationBarTornDown then
+        return
+    end
+    self._OperationBarTornDown = true
+    self:StopTimerShow()
+    local sn = self.Parent and self.Parent.SkinNode
+    if sn then
+        sn:PlayAnimation("AnimOprationEnd", handler(self, self._OnOperationEndAnimFinished))
+    end
+    self.PanelOpration.gameObject:SetActiveEx(false)
+    if isNatural then
+        self:AOPAfterOperationShowEnd()
+    end
+end
+
+---收尾动画播完：停写起/收对（结束 Hold 续评估即覆写源）
+function XUiPanelSignBoard:_OnOperationEndAnimFinished()
+    self:_StopOperationTimelines()
+end
+
+function XUiPanelSignBoard:_OnTimerShowEnd()
+    self:_TeardownOperationBar(true)
 end
 
 function XUiPanelSignBoard:Update()
@@ -315,18 +486,18 @@ function XUiPanelSignBoard:InitAutoScript()
 end
 
 function XUiPanelSignBoard:AutoInitUi()
-    --self.BtnRole = self.Transform:Find("BtnRole"):GetComponent(typeof(CS.UnityEngine.UI.Button))
+    --self.BtnRole = self.Transform:Find("BtnRole"):GetComponent("Button")
     self.PanelLayout = self.Transform:Find("PanelLayout")
     self.PanelChat = self.Transform:Find("PanelLayout/PanelChat")
     local txtContent = self.Transform:Find("PanelLayout/PanelChat/TxtList/Viewport/Content/TxtContent")
-    self.TxtContent = txtContent:GetComponent(typeof(CS.UnityEngine.UI.Text)) or txtContent:GetComponent("XUiRichTextCustomRender")
+    self.TxtContent = txtContent:GetComponent("Text") or txtContent:GetComponent("XUiRichTextCustomRender")
     self.PanelOpration = self.Transform:Find("PanelLayout/PanelOpration")
-    self.BtnReplace = self.Transform:Find("PanelLayout/PanelOpration/BtnReplace"):GetComponent(typeof(CS.UnityEngine.UI.Button))
+    self.BtnReplace = self.Transform:Find("PanelLayout/PanelOpration/BtnReplace"):GetComponent("Button")
     local btnSceneObj=self.Transform:Find('PanelLayout/PanelOpration/BtnSceneSetting')
     if btnSceneObj then
-        self.BtnSceneSetting=btnSceneObj:GetComponent(typeof(CS.UnityEngine.UI.Button))
+        self.BtnSceneSetting=btnSceneObj:GetComponent('Button')
     end
-    self.BtnCommunication = self.Transform:Find("PanelLayout/PanelOpration/BtnCommunication"):GetComponent(typeof(CS.UnityEngine.UI.Button))
+    self.BtnCommunication = self.Transform:Find("PanelLayout/PanelOpration/BtnCommunication"):GetComponent("Button")
     
     self.LayoutContent = self.PanelLayout:Find("PanelChat/TxtList/Viewport/Content"):GetComponent(typeof(CS.UnityEngine.RectTransform))
     self.LayoutContentOriginPos = XTool.Clone(self.LayoutContent.localPosition)
@@ -440,8 +611,8 @@ function XUiPanelSignBoard:DoRandomAndChangeDisplayCharacter()
 
         self:SetDisplayCharacterId(displayCharacterId)
         self:RefreshCharModel()
-        if self.Parent.PlayChangeModelEffect then
-            self.Parent:PlayChangeModelEffect()
+        if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+            XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_CHANGE_MODEL)
         end
         self.SignBoardPlayer:Stop()
     end
@@ -469,12 +640,30 @@ end
 --播放
 
 
+---场景模型根：镜头 prefab 的挂载父节点，其下才有场景自带的 UiNearRoot/UiModelParent。
+---事件注入的挂载点自身位于 模型根/UiNearRoot/UiModelParent，取它的父会少一级落成 UiNearRoot，
+---Story 镜头在那里取不到 SceneUiModelParent（XSignBoardCamAnimStory:387 绑定 nil Animator）。
+---@return UnityEngine.Transform|nil
+function XUiPanelSignBoard:_GetSceneModelRoot()
+    if self.ModelParent and not XTool.UObjIsNil(self.ModelParent) then
+        local uiModel = self.ModelParent:GetComponentInParent(typeof(CS.XUiModel))
+        if uiModel and not XTool.UObjIsNil(uiModel) then
+            return uiModel.transform
+        end
+    end
+    -- FAVOR 类型由 Ctor 不传挂载点，回退宿主界面自己的场景模型
+    local uiModelGo = self.Parent.UiModelGo
+    if uiModelGo and not XTool.UObjIsNil(uiModelGo) then
+        return uiModelGo.transform
+    end
+end
+
 -- v1.32 播放角色特殊动作场景动画
 function XUiPanelSignBoard:PlaySceneAnim(element)
-    if not element or not self.Parent.UiModelGo then
+    local animRoot = self:_GetSceneModelRoot()
+    if not element or not animRoot then
         return
     end
-    local animRoot = self.Parent.UiModelGo.transform
     local cameraFar = self.Parent:FindVirtualCamera("CamFarMain")
     local cameraNear = self.Parent:FindVirtualCamera("CamNearMain")
     local uiFarCam = animRoot:FindTransform("UiFarCamera")
@@ -488,7 +677,8 @@ end
 
 -- v1.32 播放角色特殊动作播放动画
 function XUiPanelSignBoard:PlayUiAnim()
-    if not self.Parent.UiModelGo then
+    -- 合法空态：无模型挂载点时跳过（UiModel 不存在/未加载）
+    if not self.ModelParent or XTool.UObjIsNil(self.ModelParent) then
         return
     end
     -- 隐藏Operation按钮完全交给策划用IsShowBtn控制
@@ -540,6 +730,10 @@ end
 
 --播放动作
 function XUiPanelSignBoard:PlayAnima(actionId)
+    -- 看板播放器结束动作时会走 OnStop；这里直接切模型动作，要在新动作开始前停掉旧音效。
+    if self.RoleModel:CheckAnimaCanPlay(actionId) then
+        self.RoleModel:StopCurrentAnimationSfx()
+    end
     self.RoleModel:PlayAnima(actionId, self.FromBegin)
     -- 检测 actionId + fashionId 去读表判断是否生成特效prefab
     self:CheckToLoadPanelCharacterMappingPrefab(actionId)
@@ -547,6 +741,10 @@ function XUiPanelSignBoard:PlayAnima(actionId)
 end
 
 function XUiPanelSignBoard:PlayAnimaCross(actionId)
+    -- 淡入新动作也会绕过看板播放器的 OnStop，旧音效同样需要清理。
+    if self.RoleModel:CheckAnimaCanPlay(actionId) then
+        self.RoleModel:StopCurrentAnimationSfx()
+    end
     self.RoleModel:PlayAnimaCross(actionId, self.FromBegin)
     -- 检测 actionId + fashionId 去读表判断是否生成特效prefab
     self:CheckToLoadPanelCharacterMappingPrefab(actionId)
@@ -577,6 +775,9 @@ end
 --停止
 function XUiPanelSignBoard:Stop(force)
     if self.SignBoardPlayer then
+        if not self.SignBoardPlayer.PlayerData.PlayingElement then
+            self.RoleModel:StopCurrentAnimationSfx()
+        end
         self.SignBoardPlayer:Stop(force)
     end
 end
@@ -601,7 +802,13 @@ function XUiPanelSignBoard:OnStop(playingElement, force)
     if self.RoleModel then
         self.RoleModel:StopAllManagedAudio()
     end
-
+    -- 动作停播即走操作栏退场收口：释放 10s 定时器 + 播收尾动画把菜单姿态还回去
+    -- （打断只停不播会让一级菜单留在收起态）；不发 AOP——打断链有自己的收尾，抢跑会跳过它的送回步骤
+    if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
+        self:_TeardownOperationBar(false)
+    else
+        self:StopTimerShow()
+    end
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
         if not self.Parent.GameObject.activeSelf then
             return
@@ -627,10 +834,19 @@ function XUiPanelSignBoard:OnStop(playingElement, force)
 end
 
 --点击
-function XUiPanelSignBoard:OnBtnRoleClick()
-    if self.ClickTrigger then
-        self.MultClickHelper:Click()
+---@param eventData UnityEngine.EventSystems.PointerEventData
+function XUiPanelSignBoard:OnBtnRoleClick(eventData)
+    if not self.ClickTrigger then
+        return
     end
+
+    -- 处理看板模型的特殊点击，如果不满足所需要的条件，会退化成常规点击的逻辑
+    if self:_HandleSpecialClick(eventData) then
+        return
+    end
+
+    -- 处理看板模型的常规点击
+    self.MultClickHelper:Click()
 end
 
 --根据好感度决定动作的播放
@@ -714,6 +930,9 @@ function XUiPanelSignBoard:OnMultClick(clickTimes, isIgnoreFashion)
         -- 标记这次播放是“点击触发”的，后面真正播放动作时再决定要不要播 CG
         self.PendingClickCg = true
         self.PendingClickCgRawId = config.Id   -- 原始点击 Id，有需要可以用来做调试
+        -- 点击语义 = 只播这一行：PlayNextCross 在 PlayOne 模式按「最高权重 + 全队列随机」挑行，而 OnEnable 会
+        -- SetPlayList 填满队列（播完才清空），不清队列时点击可能播成别的行（实测请求 1530514 实播 1020110）
+        self.SignBoardPlayer:ClearPlayList()
 
         if self.Parent.FavorabilityMain then
             self:ForcePlayCross(config.Id, self.Parent.FavorabilityMain.CvType, true, true)
@@ -876,12 +1095,14 @@ function XUiPanelSignBoard:Play(element)
     self:_PlayAction(element, false)
 
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
-        self.Parent:PlayAnimation("AnimOprationBegan")
+        -- AnimOprationBegan/End 在皮肤根 Animation 节点下（Parent=RootUi 无 Animation），经 RootUi.SkinNode 播放
+        self.Parent.SkinNode:PlayAnimation("AnimOprationBegan")
+        self._OperationBarTornDown = false -- 新一轮操作栏展示，收口幂等标记复位
         self:AOPAfterOperationShowBegin()
+        self:StopTimerShow()
         XScheduleManagerPro.ScheduleOnce(self._OnTimerShowEnd, self, CS.XGame.ClientConfig:GetInt("Interactionbuttonshowtime"))
     end
 end
-
 
 function XUiPanelSignBoard:AOPAfterOperationShowEnd()
     
@@ -918,25 +1139,22 @@ function XUiPanelSignBoard:PlayCross(element)
     XMVCA.XUiMain:SetLastPlaySignBoardCfgId(element.SignBoardConfig.Id)
 
     if self.OpenType == XUiPanelSignBoard.SignBoardOpenType.MAIN then
-        self.Parent:PlayAnimation("AnimOprationBegan")
+        -- AnimOprationBegan/End 在皮肤根 Animation 节点下（Parent=RootUi 无 Animation），经 RootUi.SkinNode 播放
+        self.Parent.SkinNode:PlayAnimation("AnimOprationBegan")
+        self._OperationBarTornDown = false -- 新一轮操作栏展示，收口幂等标记复位
         self:AOPAfterOperationShowBegin()
+        self:StopTimerShow()
         XScheduleManagerPro.ScheduleOnce(self._OnTimerShowEnd, self, CS.XGame.ClientConfig:GetInt("Interactionbuttonshowtime"))
     end
 end
 
-
-function XUiPanelSignBoard:_OnTimerShowEnd()
-    self.Parent:PlayAnimation("AnimOprationEnd")
-    self.PanelOpration.gameObject:SetActiveEx(false)
-    self:AOPAfterOperationShowEnd()
-end
 
 --============================
 -- UI显示
 --============================
 function XUiPanelSignBoard:_PlayUi(element)
     local cvId = element.SignBoardConfig.CvId
-    local cvType = element.CvType or CS.UnityEngine.PlayerPrefs.GetInt("CV_TYPE", DEFAULT_CV_TYPE)
+    local cvType = element.CvType or HaruPlayerPrefs.GetInt("CV_TYPE", DEFAULT_CV_TYPE)
     local content = XTool.IsNumberValid(cvId) and XMVCA.XFavorability:GetCvContentByIdAndType(cvId, cvType) or ""
 
     self.TxtSplitCvContent:ShowContent(cvId, cvType, content)
@@ -954,7 +1172,7 @@ function XUiPanelSignBoard:_PlayCv(element)
     local cvId = element.SignBoardConfig.CvId
     if not (cvId and cvId > 0 and self.CvTrigger) then return end
     
-    local cvType = element.CvType or CS.UnityEngine.PlayerPrefs.GetInt("CV_TYPE", DEFAULT_CV_TYPE)
+    local cvType = element.CvType or HaruPlayerPrefs.GetInt("CV_TYPE", DEFAULT_CV_TYPE)
     self:_DoPlayCv(cvId, cvType, element.SignBoardConfig)
 
     -- 播放某些看板Cv时检测静音Bgm

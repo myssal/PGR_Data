@@ -424,14 +424,14 @@ end
 
 function XTeam:GetIsShowRoleDetailInfo()
     local key = self:GetRoleDetailSaveKey()
-    if not CS.UnityEngine.PlayerPrefs.HasKey(key) then
+    if not HaruPlayerPrefs.HasKey(key) then
         return false
     end
-    return CS.UnityEngine.PlayerPrefs.GetInt(key) == 1
+    return HaruPlayerPrefs.GetInt(key) == 1
 end
 
 function XTeam:SaveIsShowRoleDetailInfo(value)
-    CS.UnityEngine.PlayerPrefs.SetInt(self:GetRoleDetailSaveKey(), value)
+    HaruPlayerPrefs.SetInt(self:GetRoleDetailSaveKey(), value)
 end
 
 function XTeam:GetRoleDetailSaveKey()
@@ -825,6 +825,107 @@ function XTeam:MatchObsTransformCareer(career, element)
     end
 
     return XEnumConst.CHARACTER.Career.None, hasCareerConfig
+end
+
+---将普通角色、机器人和特殊玩法实体统一转换为角色Id
+---@param team XTeam
+---@param entityId number
+---@return number
+local function getElementTransformCharacterId(team, entityId)
+    if not XTool.IsNumberValid(entityId) then
+        return 0
+    end
+
+    local fixedId = team:GetSpecialEntityId(entityId)
+    fixedId = XTool.IsNumberValid(fixedId) and fixedId or entityId
+    return XEntityHelper.GetCharacterIdByEntityId(fixedId)
+end
+
+---判断一条属性转换配置是否生效，并返回被转换的队友位置
+---@param team XTeam
+---@param config XTableCharacterElementTransform
+---@param idList table<number, number>
+---@return number[]
+local function matchElementTransformConfig(team, config, idList)
+    local triggerPos = 0
+    local triggerElement = 0
+
+    for pos, entityId in pairs(idList or {}) do
+        local characterId = getElementTransformCharacterId(team, entityId)
+        if characterId == config.TriggerCharacterId then
+            triggerPos = pos
+            triggerElement = XMVCA.XCharacter:GetCharacterElement(characterId)
+            break
+        end
+    end
+
+    if not XTool.IsNumberValid(triggerPos) or not XTool.IsNumberValid(triggerElement) then
+        return {}
+    end
+
+    -- 1. 先统计全部异属性队友，Trigger不参与转换。
+    local targetPosList = {}
+    for pos, entityId in pairs(idList or {}) do
+        if pos ~= triggerPos then
+            local characterId = getElementTransformCharacterId(team, entityId)
+            if XTool.IsNumberValid(characterId) and XMVCA.XCharacter:GetCharacterElement(characterId) ~= triggerElement then
+                tableInsert(targetPosList, pos)
+            end
+        end
+    end
+
+    if #targetPosList ~= config.DifferentElementCount then
+        return {}
+    end
+
+    -- 2. 异属性队友必须全部符合属性和职业白名单，否则不转换。
+    for _, pos in ipairs(targetPosList) do
+        local characterId = getElementTransformCharacterId(team, idList[pos])
+        local element = XMVCA.XCharacter:GetCharacterElement(characterId)
+        local career = XMVCA.XCharacter:GetCharacterCareer(characterId)
+        if not table.contains(config.SourceElementIds, element) or not table.contains(config.SourceCareerIds, career) then
+            return {}
+        end
+    end
+
+    if not XTool.IsNumberValid(config.TransformElementId) then
+        return {}
+    end
+
+    return targetPosList
+end
+
+---获取队伍中生效的属性转换结果
+---@return number transformElement
+---@return number[] targetPosList
+function XTeam:GetElementActiveTransform()
+    local configs = XMVCA.XCharacter:GetModelCharacterElementTransform()
+    if XTool.IsTableEmpty(configs) then
+        return 0, {}
+    end
+
+    -- 直接复用侦察职业转换的队伍成员获取入口，子类已有的特殊队伍实现也能自然生效
+    local idList = self:GetEntityIdListForObservation()
+    local activeTransformElement = 0
+    local activeTargetPosList = {}
+    local activeConfigId = 0
+
+    for _, config in pairs(configs) do
+        local targetPosList = matchElementTransformConfig(self, config, idList)
+        if not XTool.IsTableEmpty(targetPosList) then
+            -- 配置约定同一支队伍最多只能生效一条规则，异常命中多条时不执行转换
+            if XTool.IsNumberValid(activeConfigId) then
+                XLog.Error(string.format("[XTeam:GetElementActiveTransform] 同一队伍命中多条属性转换配置，ConfigId=%s,%s", activeConfigId, config.Id))
+                return 0, {}
+            end
+
+            activeConfigId = config.Id
+            activeTransformElement = config.TransformElementId
+            activeTargetPosList = targetPosList
+        end
+    end
+
+    return activeTransformElement, activeTargetPosList
 end
 
 --肉鸽特殊实体Id处理

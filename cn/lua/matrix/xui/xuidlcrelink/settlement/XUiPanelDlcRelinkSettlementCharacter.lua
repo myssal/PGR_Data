@@ -57,7 +57,8 @@ function XUiPanelDlcRelinkSettlementCharacter:Refresh(playerSettleResults, custo
         local fixedScore = self._Control:GetFixedScore(playerCustomData)
 
         grid:Open()
-        grid:Refresh(playerSettleResult, self.CustomData, fixedScore)
+        grid:Refresh(playerSettleResult, fixedScore)
+        grid:RefreshTag(self.CustomData)
         grid:SetTagBest(false)
 
         if fixedScore > maxSource then

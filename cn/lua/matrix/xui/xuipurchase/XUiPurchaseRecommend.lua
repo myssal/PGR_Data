@@ -5,11 +5,17 @@ local XUiPanelRecommendBase = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPane
 ---@class XUiRecommendGrid
 local XUiRecommendGrid = XClass(nil, "XUiRecommendGrid")
 
+local XUiPanelRecommendComboHelp = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendComboHelp")
+
 local RecommendUiProxy = {
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.BaselineSequence)] = XUiPanelRecommendComboHelp,
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.TacticalGathering)] = XUiPanelRecommendComboHelp,
     [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.Luna)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendLuna"),
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.Ishmael)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendLuna"),
     [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.CompanyPackage)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendCompanyPackage"),
     [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.ComboPackage)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendComboPackage/XUiPanelRecommendComboPackage"),
-    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.DynamicFace)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendDynamicFace")
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.DynamicFace)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendDynamicFace"),
+    [CS.XGame.ClientConfig:GetInt(XEnumConst.Purchase.Recommend.SeasonCard)] = require("XUi/XUiPurchase/XUiPanelRecommend/XUiPanelRecommendSeasonCard"), -- 国服季卡推荐位
 }
 
 function XUiRecommendGrid:Ctor(ui)
@@ -19,10 +25,7 @@ function XUiRecommendGrid:Ctor(ui)
 end
 
 ---@param data XPurchaseRecommend
----@param skipFunc function
----@param buyFinished function
----@param trackHelper XUiPurchaseTrackHelper|nil 埋点宿主（推荐列 RootUi.TrackHelper，可为 nil）
-function XUiRecommendGrid:SetData(data, skipFunc, buyFinished, trackHelper)
+function XUiRecommendGrid:SetData(data, skipFunc, buyFinished, rootUi)
     self:SetUiProxy(data:GetPurchasePackageId())
     local go
     if self.Transform.childCount > 0 then
@@ -31,8 +34,7 @@ function XUiRecommendGrid:SetData(data, skipFunc, buyFinished, trackHelper)
         go = self.GameObject:LoadPrefab(data:GetAssetPath())
     end
     self.UiPanelRecommend:SetUi(go)
-    -- 埋点：helper 向下注入（4.9 已移除 RootUi 下发；nil 时面板侧跳过埋点）
-    self.UiPanelRecommend.TrackHelper = trackHelper
+    self.UiPanelRecommend.RootUi = rootUi
     self.UiPanelRecommend:SetData(data, skipFunc, buyFinished)
 end
 
@@ -130,7 +132,15 @@ function XUiPurchaseRecommend:UpdateRecommend(uiType, childTabIndex)
         end
 
         uiObject:GetObject("StateControl"):ChangeState(stateName)
-        
+
+        local bannerUrl = recommend:GetBannerAssetUrl()
+        if string.IsNilOrEmpty(bannerUrl) then
+            button:SetRawImageVisible(false)
+        else
+            button:SetRawImage(bannerUrl)
+            button:SetRawImageVisible(true)
+        end
+
         button:ShowReddot(recommend:GetIsShowRedPoint())
         table.insert(btns, button)
     end)
@@ -169,7 +179,7 @@ function XUiPurchaseRecommend:OnDynamicTableEvent(event, index, grid)
                 return
             end
             self:OnRefresh()
-        end, self.RootUi.TrackHelper)
+        end, self.RootUi)
     elseif event == DYNAMIC_DELEGATE_EVENT.DYNAMIC_TWEEN_OVER then
         if self.DynamicTable:GetTweenIndex() == self.CurrentIndex - 1 then
             return

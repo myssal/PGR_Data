@@ -7,13 +7,14 @@ function XUiWheelChairManualPopupPassportCard:OnAwake()
     self.BtnClose.CallBack = handler(self, self.Close)
 end
 
-function XUiWheelChairManualPopupPassportCard:OnStart()
-    local url = self._Control:GetCurActivityPassportCardPrefabAddress()
+function XUiWheelChairManualPopupPassportCard:OnStart(manualId)
+    manualId = manualId or self._Control:GetLegacySeniorManualId()
+    local url = self._Control:GetCurActivityPassportCardPrefabAddress(manualId)
 
     if not string.IsNilOrEmpty(url) then
         local uiGo = self.PanelContent:LoadPrefab(url)
         XUiHelper.SetCanvasesSortingOrder(uiGo.transform)
-        self._SubPanel = XUiPanelWheelChairManualPopupPassportCard.New(uiGo, self)
+        self._SubPanel = XUiPanelWheelChairManualPopupPassportCard.New(uiGo, self, manualId)
         self._SubPanel:Open()
     end
 

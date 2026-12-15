@@ -18,6 +18,11 @@ end
 
 --region   ------------------Group start-------------------
 
+---@return string
+function XSubPackageControl:GetClientConfigValue(key, index)
+    return self._Model:GetClientConfigValue(key, index)
+end
+
 function XSubPackageControl:GetGroupIdList()
     return self._Model:GetGroupIdList()
 end

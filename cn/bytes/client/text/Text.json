@@ -1868,11 +1868,11 @@
     },
     {
         "Key": "CaptionType1",
-        "Text": "关闭：主界面构造体在播放动作时，不显示字幕"
+        "Text": "关闭：主界面角色在播放动作时，不显示字幕"
     },
     {
         "Key": "CaptionType2",
-        "Text": "开启：主界面构造体在播放动作时，显示字幕"
+        "Text": "开启：主界面角色在播放动作时，显示字幕"
     },
     {
         "Key": "EquipIsLock",
@@ -2672,7 +2672,7 @@
     },
     {
         "Key": "DormDesSecond",
-        "Text": "宿舍舒适度由：美观、舒适、实用组成，不同的伙伴喜欢的属性各不相同。\\n进入仓库可查看构造体/授格者/侵蚀体/人类喜欢的属性。舒适度可提升构造体的体力恢复速度（ps.伙伴喜欢的属性高的话，还可以恢复心情值）。\\n初始解锁一间宿舍，可使用家具币不断解锁其他宿舍。每个宿舍最多放置3个伙伴。\\n\\n家具可通过商店购买（ps.商店内的家具属性固定）/建造/改装获取。\\n建造仅可建造“基础套”家具，但可以自定义家具属性。\\n改装可以通过消耗图纸，更改家具的样子（还会出现特殊效果）。\\n\\n心情值很高的伙伴会定期赠送指挥官礼物，不断提高伙伴的心情值吧！"
+        "Text": "宿舍舒适度由：美观、舒适、实用组成，不同的伙伴喜欢的属性各不相同。\\n进入仓库可查看角色/授格者/侵蚀体/人类喜欢的属性。舒适度可提升角色的体力恢复速度（ps.伙伴喜欢的属性高的话，还可以恢复心情值）。\\n初始解锁一间宿舍，可使用家具币不断解锁其他宿舍。每个宿舍最多放置3个伙伴。\\n\\n家具可通过商店购买（ps.商店内的家具属性固定）/建造/改装获取。\\n建造仅可建造“基础套”家具，但可以自定义家具属性。\\n改装可以通过消耗图纸，更改家具的样子（还会出现特殊效果）。\\n\\n心情值很高的伙伴会定期赠送指挥官礼物，不断提高伙伴的心情值吧！"
     },
     {
         "Key": "DormDesWork",
@@ -2712,7 +2712,7 @@
     },
     {
         "Key": "DormBagCharacterCount",
-        "Text": "<size=26><color=#000000FF>拥有的泛用机体   </color></size><size=52><color=#0f70bc>{0}</color></size>/{1}"
+        "Text": "<size=26><color=#000000FF>拥有的泛用角色   </color></size><size=52><color=#0f70bc>{0}</color></size>/{1}"
     },
     {
         "Key": "DormBagHumanrCount",
@@ -3508,7 +3508,7 @@
     },
     {
         "Key": "PurchaseFirstPayTips",
-        "Text": "首次购买另赠{0}{1}"
+        "Text": "首次购买\\n另赠{0}{1}"
     },
     {
         "Key": "PurchaseYKDes",
@@ -3808,7 +3808,7 @@
     },
     {
         "Key": "PurchasePayGetText",
-        "Text": "购买额外赠送{0}{1}"
+        "Text": "购买额外赠送\\n{0}{1}"
     },
     {
         "Key": "BossSingleAutoSuccess",
@@ -3912,7 +3912,7 @@
     },
     {
         "Key": "DormNoPerson",
-        "Text": "无泛用机体"
+        "Text": "无泛用角色"
     },
     {
         "Key": "DormWorkSeleCount",
@@ -4032,7 +4032,7 @@
     },
     {
         "Key": "DormNullCharacter",
-        "Text": "暂无泛用机体"
+        "Text": "暂无泛用角色"
     },
     {
         "Key": "DormNullHumman",
@@ -4056,7 +4056,7 @@
     },
     {
         "Key": "DormTextCharType1",
-        "Text": "泛用机体"
+        "Text": "泛用角色"
     },
     {
         "Key": "DormTextCharType2",
@@ -4152,7 +4152,7 @@
     },
     {
         "Key": "TypeCharacter",
-        "Text": "泛用机体"
+        "Text": "泛用角色"
     },
     {
         "Key": "TypeIsomer",
@@ -4285,6 +4285,10 @@
     {
         "Key": "PurchasePayFirstGetText",
         "Text": "首次双倍"
+    },
+    {
+        "Key": "PurchasePayFirstGetTripleText",
+        "Text": "首次三倍"
     },
     {
         "Key": "BfrtStateNotPassed",
@@ -4797,6 +4801,14 @@
     {
         "Key": "MaxCanBuyText",
         "Text": "仓库位置有限，还可购买"
+    },
+    {
+        "Key": "CanShopBuyText",
+        "Text": "还可兑换"
+    },
+    {
+        "Key": "MaxCanShopBuyText",
+        "Text": "仓库位置有限，还可兑换"
     },
     {
         "Key": "GuildGiftBtnDes",
@@ -5657,6 +5669,18 @@
     {
         "Key": "UiFashionBtnNameCharacter",
         "Text": "角色"
+    },
+    {
+        "Key": "UiFashionHuluOwnedTip",
+        "Text": "墨字为当前必杀技释放最大位数"
+    },
+    {
+        "Key": "UiFashionHuluUnownedTip",
+        "Text": "获取涂装，解锁配件显示必杀技使用次数功能"
+    },
+    {
+        "Key": "UiFashionHuluUltimateUseCount",
+        "Text": "当前总释放次数为<color=#0365AB>{0}</color>"
     },
     {
         "Key": "GuildNameMinNameLengthTips",
@@ -6587,7 +6611,7 @@
     },
     {
         "Key": "ExhibitionCollectionLable1",
-        "Text": "泛用机体总收集率"
+        "Text": "泛用角色总收集率"
     },
     {
         "Key": "ExhibitionCollectionLable2",
@@ -6959,7 +6983,7 @@
     },
     {
         "Key": "TeamCharacterTypeNormalLimitText",
-        "Text": "实地指挥：仅可上阵泛用机体"
+        "Text": "实地指挥：仅可上阵泛用角色"
     },
     {
         "Key": "TeamCharacterTypeIsomerLimitText",
@@ -6983,7 +7007,7 @@
     },
     {
         "Key": "TeamCharacterTypeIsomerDebuffLimitDefaultText",
-        "Text": "常序区：推荐使用泛用机体"
+        "Text": "常序区：推荐使用泛用角色"
     },
     {
         "Key": "TeamCharacterTypeNormalDebuffLimitDefaultText",
@@ -6991,7 +7015,7 @@
     },
     {
         "Key": "TeamRequireCharacterNormalText",
-        "Text": "实地指挥：仅可上阵<color=#0D70BC> 泛用机体</color>"
+        "Text": "实地指挥：仅可上阵<color=#0D70BC> 泛用角色</color>"
     },
     {
         "Key": "TeamRequireCharacterIsomerText",
@@ -6999,7 +7023,7 @@
     },
     {
         "Key": "TeamRequireCharacterIsomerDebuffDefaultText",
-        "Text": "常序区：推荐使用<color=#0D70BC>泛用机体</color>"
+        "Text": "常序区：推荐使用<color=#0D70BC>泛用角色</color>"
     },
     {
         "Key": "TeamRequireCharacterNormalDebuffDefaultText",
@@ -7007,7 +7031,7 @@
     },
     {
         "Key": "TeamSelectCharacterTypeLimitTipNormal",
-        "Text": "仅可上阵泛用机体"
+        "Text": "仅可上阵泛用角色"
     },
     {
         "Key": "TeamSelectCharacterTypeLimitTipIsomer",
@@ -7019,7 +7043,7 @@
     },
     {
         "Key": "TeamSelectCharacterTypeLimitTipNormalDebuff",
-        "Text": "泛用机体在特遣区{0}，是否前往派遣泛用机体出战(确认后将自动清空小队成员)？"
+        "Text": "泛用角色在特遣区{0}，是否前往派遣泛用角色出战(确认后将自动清空小队成员)？"
     },
     {
         "Key": "TeamPrefabCharacterTypeLimitTipIsomerDebuff",
@@ -7027,7 +7051,7 @@
     },
     {
         "Key": "TeamPrefabCharacterTypeLimitTipNormalDebuff",
-        "Text": "泛用机体在特遣区{0}，是否前往派遣泛用机体出战(确认后将自动清空小队成员)？"
+        "Text": "泛用角色在特遣区{0}，是否前往派遣泛用角色出战(确认后将自动清空小队成员)？"
     },
     {
         "Key": "TeamPrefabDefaultName",
@@ -7047,7 +7071,7 @@
     },
     {
         "Key": "SwapCharacterTypeIsDiffirent",
-        "Text": "泛用机体与独域机体无法组队，替换后将强制清空小队中的其他成员，是否确认？"
+        "Text": "泛用角色与独域机体无法组队，替换后将强制清空小队中的其他成员，是否确认？"
     },
     {
         "Key": "CharacterTypeLimitNameNormal",
@@ -7067,7 +7091,7 @@
     },
     {
         "Key": "ChapterCharacterTypeLimitNormal",
-        "Text": "实地指挥：仅可上阵<color=#0D70BC>泛用机体</color>探索区域"
+        "Text": "实地指挥：仅可上阵<color=#0D70BC>泛用角色</color>探索区域"
     },
     {
         "Key": "ChapterCharacterTypeLimitIsomer",
@@ -7079,11 +7103,11 @@
     },
     {
         "Key": "ChapterCharacterTypeLimitNormalDebuff",
-        "Text": "特遣区：<color=#0D70BC>泛用机体</color> 攻击力下降9%"
+        "Text": "特遣区：<color=#0D70BC>泛用角色</color> 攻击力下降9%"
     },
     {
         "Key": "TeamCharacterTypeNotSame",
-        "Text": "泛用机体与独域机体无法编为同一队伍，上阵该角色将清空队伍中其他成员，是否确认？"
+        "Text": "泛用角色与独域机体无法编为同一队伍，上阵该角色将清空队伍中其他成员，是否确认？"
     },
     {
         "Key": "WorldBossAttributeAreaSchedule",
@@ -7395,7 +7419,7 @@
     },
     {
         "Key": "ClickClearGameTouchWrongHeadTip",
-        "Text": "点击错误的构造体头像扣除时间"
+        "Text": "点击错误的角色头像扣除时间"
     },
     {
         "Key": "ClickClearGameUnlock1",
@@ -7699,7 +7723,7 @@
     },
     {
         "Key": "PhotoModeChangeSuccess",
-        "Text": "同步至主界面成功"
+        "Text": "应用成功"
     },
     {
         "Key": "PhotoModeNotChooseText",
@@ -11850,6 +11874,14 @@
         "Text": "获取涂装<{0}>后解锁"
     },
     {
+        "Key": "UiFashionHeadPortraitCondition3SMax",
+        "Text": "成员品质达成SSS+后解锁"
+    },
+    {
+        "Key": "UiFashionHeadPortraitCondition3SMaxLowMemory",
+        "Text": "成员品质达成SSS+后解锁\\n当前设备内存较低，部分界面动态头像将显示为静态"
+    },
+    {
         "Key": "PartnerLongPressLevelUpSkillMax",
         "Text": "技能升至<color=#0E70BDFF>{2}(Max)</color>级，需要消耗——\\n螺母×<color=#0E70BDFF>{0}</color>    支援技能元件×<color=#0E70BDFF>{1}</color>\\n \\n是否确定升级技能"
     },
@@ -12071,7 +12103,7 @@
     },
     {
         "Key": "SSBMultyCharacterTypeInTeam",
-        "Text": "队伍对战时独域机体与泛用机体不能同时编入队伍"
+        "Text": "队伍对战时独域机体与泛用角色不能同时编入队伍"
     },
     {
         "Key": "SSBRepeatCharacterInTeam",
@@ -12155,7 +12187,7 @@
     },
     {
         "Key": "LoginCADPANoticDesc",
-        "Text": "1、本游戏是一款末世科幻题材的3D动作游戏。适用于年满12周岁以上的用户，建议未成年人在监护人的监护下使用游戏产品。\\n \\n2、本游戏设置了主线、角色剧情，通过游戏交互、人机对战等推进剧情。游戏中有少量基于文字的陌生人社交系统，该社交系统遵循相关法律法规进行管理。\\n \\n3、本游戏中有用户实名认证系统，认证为未成年的用户将受到以下游戏限制：\\n \\n·未满8周岁的用户不能充值；\\n·8周岁以上未满16周岁的未成年用户，单次充值金额不得超过50元人民币，每月充值金额累计不得超过200元人民币；\\n·16周岁以上的未成年用户，单次充值金额不得超过100元人民币，每月充值金额累计不得超过400元人民币。\\n·游戏仅会在周五、周六、周日和法定节假日的20时至21时，向未成年人提供1小时游戏服务。\\n \\n4、本游戏基于架空世界展开剧情，讲述了“帕弥什”爆发后的末世地球，指挥官带领构造体们共同对抗被“帕弥什”侵蚀的机械大军，收复地球家园的故事。玩家在游戏中可以体验到风格鲜明的美术设计、精美的游戏画面和高质量的游戏配乐。"
+        "Text": "1、本游戏是一款末世科幻题材的3D动作游戏。适用于年满12周岁以上的用户，建议未成年人在监护人的监护下使用游戏产品。\\n \\n2、本游戏设置了主线、角色剧情，通过游戏交互、人机对战等推进剧情。游戏中有少量基于文字的陌生人社交系统，该社交系统遵循相关法律法规进行管理。\\n \\n3、本游戏中有用户实名认证系统，认证为未成年的用户将受到以下游戏限制：\\n \\n·未满8周岁的用户不能充值；\\n·8周岁以上未满16周岁的未成年用户，单次充值金额不得超过50元人民币，每月充值金额累计不得超过200元人民币；\\n·16周岁以上的未成年用户，单次充值金额不得超过100元人民币，每月充值金额累计不得超过400元人民币。\\n·游戏仅会在周五、周六、周日和法定节假日的20时至21时，向未成年人提供1小时游戏服务。\\n \\n4、本游戏基于架空世界展开剧情，讲述了“帕弥什”爆发后的末世地球，指挥官带领角色们共同对抗被“帕弥什”侵蚀的机械大军，收复地球家园的故事。玩家在游戏中可以体验到风格鲜明的美术设计、精美的游戏画面和高质量的游戏配乐。"
     },
     {
         "Key": "ReformAwarenessSuitText",
@@ -15363,7 +15395,7 @@
     },
     {
         "Key": "RiftSettlePeople",
-        "Text": "投入泛用机体：{0}"
+        "Text": "投入泛用角色：{0}"
     },
     {
         "Key": "RiftMopupTime",
@@ -16303,7 +16335,7 @@
     },
     {
         "Key": "MazeQuickPassDesc",
-        "Text": "当指挥官与任意角色通关关卡后，再次与该角色进入关卡，会在关卡内开启快速通关传送点。\\n当指挥官与3个构造体通关关卡后，和任意构造体进入关卡都会开启快速通关传送点。\\n在关卡内进入快速通关传送点后，会直接传送至迷宫的终点。"
+        "Text": "当指挥官与任意角色通关关卡后，再次与该角色进入关卡，会在关卡内开启快速通关传送点。\\n当指挥官与3个角色通关关卡后，和任意角色进入关卡都会开启快速通关传送点。\\n在关卡内进入快速通关传送点后，会直接传送至迷宫的终点。"
     },
     {
         "Key": "MazeStoryBegin",
@@ -17266,8 +17298,16 @@
         "Text": "能量详情"
     },
     {
+        "Key": "CharacterElementTransformDescription",
+        "Text": "<color=#298BDA>（受元素转换影响，当前能量已变为{0}属性）</color>"
+    },
+    {
         "Key": "FashionHeadLiberation",
         "Text": "泛用式·终阶"
+    },
+    {
+        "Key": "FashionHeadEvolutionDynamic",
+        "Text": "泛用式·进化"
     },
     {
         "Key": "FilterAwarenessEmpty",
@@ -19982,10 +20022,6 @@
         "Text": "通关前置关卡"
     },
     {
-        "Key": "PacMan2Unlock",
-        "Text": "解锁"
-    },
-    {
         "Key": "BossInshotMaxLevel",
         "Text": "已达到最高等级"
     },
@@ -20039,7 +20075,7 @@
     },
     {
         "Key": "BountyChallengeProgress",
-        "Text": "{0}<color=#937B4E><size=25>/{1}</size></color>"
+        "Text": "{0}<color=#351a1d><size=25>/{1}</size></color>"
     },
     {
         "Key": "BountyChallengeFinalityTimeNoPass",
@@ -20155,7 +20191,7 @@
     },
     {
         "Key": "RaceMainCountDown",
-        "Text": "剩余时间：<color=#FFE800>{0}</color>"
+        "Text": "剩余时间：{0}"
     },
     {
         "Key": "RaceRoundTimeTip1",
@@ -20191,7 +20227,7 @@
     },
     {
         "Key": "RaceOneGuessState1",
-        "Text": "预测本场"
+        "Text": "赛事预测"
     },
     {
         "Key": "RaceOneGuessState2",
@@ -20219,7 +20255,7 @@
     },
     {
         "Key": "RaceGuessSuccessTip",
-        "Text": "成功预测"
+        "Text": "已成功选择Ta"
     },
     {
         "Key": "RaceGuessFailTip",
@@ -20511,7 +20547,7 @@
     },
     {
         "Key": "PurchaseMonthPlusDesc",
-        "Text": "1、规则说明：购买后可立刻获得1000活动角色研发券，并获得1份【黑卡月卡】（黑卡月卡共计可得3300黑卡和30中型血清组β奖励）。\\n2、黑卡月卡说明：获得后立即发放300黑卡，从激活当日开始每日登录可领取100黑卡，以及中型血清组β*1，持续30日。每日5:00后登录可自动领取当天奖励，或进入【主界面--活动】系统内找到【月卡】的页签，手动领取奖励。此页签也可查看指挥官当前黑卡月卡权限剩余天数。\\n3、限购说明：【月卡研发劵组合包】限购1次，不受当前【黑卡月卡】购买数量限制的影响。例如：指挥官当前已激活6张月卡达到上限，此时仍可购买【月卡研发劵组合包】，购买后黑卡月卡剩余天数相应增加。"
+        "Text": "1、规则说明：购买后可立刻获得1000活动角色研发券，并获得1份【黑卡月卡】（黑卡月卡共计可得3300黑卡和30中型血清组β奖励）。\\n2、黑卡月卡说明：获得后立即发放300黑卡，从激活当日开始每日登录可领取100黑卡，以及中型血清组β*1，持续30日。每日5:00后登录可自动领取当天奖励，或进入【主界面--发现】系统内找到【月卡】的页签，手动领取奖励。此页签也可查看指挥官当前黑卡月卡权限剩余天数。\\n3、限购说明：【月卡研发劵组合包】限购1次，不受当前【黑卡月卡】购买数量限制的影响。例如：指挥官当前已激活6张月卡达到上限，此时仍可购买【月卡研发劵组合包】，购买后黑卡月卡剩余天数相应增加。"
     },
     {
         "Key": "PurchaseComboTitle",
@@ -20583,7 +20619,7 @@
     },
     {
         "Key": "NecessaryResourcesNotDownloaded",
-        "Text": "未下载必要资源"
+        "Text": "未下载体验所需资源包"
     },
     {
         "Key": "MainLineEventBoardInferredAllSuccess",
@@ -22330,6 +22366,81 @@
         "Text": "完成峰值演算全部关卡才可计入峰值排行"
     },
     {
+        "Key": "UiLoginRepairTitleScanConfirm",
+        "Text": "扫描和修复提示"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanning",
+        "Text": "扫描检查进度"
+    },
+    {
+        "Key": "UiLoginRepairTitleScanResult",
+        "Text": "扫描检测结果"
+    },
+    {
+        "Key": "UiLoginRepairTitleRepairing",
+        "Text": "修复客户端"
+    },
+    {
+        "Key": "UiLoginRepairTitleRepairDone",
+        "Text": "修复完成"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanConfirm",
+        "Text": "将扫描并修复游戏文件，耗时取决于文件大小与硬件性能，请耐心等待。"
+    },
+    {
+        "Key": "UiLoginRepairInfoNoTraffic"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanning",
+        "Text": "扫描中...（%s/%s）"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanClean",
+        "Text": "所有文件均完整，无需修复"
+    },
+    {
+        "Key": "UiLoginRepairInfoScanDirty",
+        "Text": "检测到文件存在问题"
+    },
+    {
+        "Key": "UiLoginRepairInfoFileCount",
+        "Text": "需修复文件：%s个文件"
+    },
+    {
+        "Key": "UiLoginRepairInfoDownloadSize",
+        "Text": "需下载大小：%s"
+    },
+    {
+        "Key": "UiLoginRepairInfoRepairing",
+        "Text": "正在下载并修复文件，请耐心等待..."
+    },
+    {
+        "Key": "UiLoginRepairInfoRepairDone",
+        "Text": "所有文件已成功修复"
+    },
+    {
+        "Key": "UiLoginRepairInfoDownloadingSize",
+        "Text": "下载：%s"
+    },
+    {
+        "Key": "UiLoginRepairInfoMerging",
+        "Text": "文件整理中...（%s/%s）"
+    },
+    {
+        "Key": "UiLoginRepairInfoRemainTime",
+        "Text": "预计剩余时间：%s"
+    },
+    {
+        "Key": "UiLoginRepairBtnGiveUp",
+        "Text": "暂不修复"
+    },
+    {
+        "Key": "UiLoginRepairBtnRepair",
+        "Text": "确认修复"
+    },
+    {
         "Key": "ItemChoose",
         "Text": "已选"
     },
@@ -22395,7 +22506,7 @@
     },
     {
         "Key": "PacManMainScreenEasterEgg5",
-        "Text": "邀请最厉害的构造体来玩游戏，这绝对是你们最正确的决定。"
+        "Text": "邀请最厉害的角色来玩游戏，这绝对是你们最正确的决定。"
     },
     {
         "Key": "ReformSettlePerfectBalanceTip",
@@ -22478,20 +22589,244 @@
         "Text": "必须选择此砝码"
     },
     {
+        "Key": "ActivityPermanent",
+        "Text": "常驻"
+    },
+    {
+        "Key": "ActivityNovice",
+        "Text": "新手"
+    },
+    {
+        "Key": "ActivityWeeklyReward",
+        "Text": "本周奖励"
+    },
+    {
+        "Key": "MainPendingMailText",
+        "Text": "当前有邮件待处理"
+    },
+    {
+        "Key": "MainPendingNoticeText",
+        "Text": "当前有新的通知"
+    },
+    {
+        "Key": "CommanderPtNextProgress",
+        "Text": "下一战术配额：{0}/{1}"
+    },
+    {
+        "Key": "CommanderPtDetailDesc",
+        "Text": "提升战术特化等级可获得战术配额，配额可用于强化战备模块"
+    },
+    {
+        "Key": "CommanderSupplyDetailDesc",
+        "Text": "溢出的战术实绩会按比例转化为额外补给，每满一定数量的额外补给即可领取物品奖励"
+    },
+    {
+        "Key": "CommanderBonusSkillActivateSuccess",
+        "Text": "激活成功"
+    },
+    {
+        "Key": "CommanderBonusSkillStage",
+        "Text": "{0}阶"
+    },
+    {
+        "Key": "CommanderBonusSkillActivated",
+        "Text": "<color=#0F70BC>已激活</color>"
+    },
+    {
+        "Key": "CommanderBonusSkillPendingActivation",
+        "Text": "待激活"
+    },
+    {
+        "Key": "CommanderBonusSkillUnlockLevel",
+        "Text": "指挥终端Lv.{0}后激活"
+    },
+    {
+        "Key": "CommanderPeakSkillUnlockLevel",
+        "Text": "战术特化Lv.{0}后激活"
+    },
+    {
+        "Key": "CommanderPtAssignExitUnsaved",
+        "Text": "当前有未保存的点数调整，确定要离开吗？"
+    },
+    {
+        "Key": "CommanderPtAssignSaveSuccess",
+        "Text": "保存成功"
+    },
+    {
+        "Key": "CommanderPtAssignRemainAvailable",
+        "Text": "<color=#747474>{0}</color>"
+    },
+    {
+        "Key": "CommanderPtAssignRemainEmpty",
+        "Text": "<color=#CBCBCB>{0}</color>"
+    },
+    {
+        "Key": "CommanderPtMax",
+        "Text": "MAX"
+    },
+    {
+        "Key": "MainUiSkinApplySuccess",
+        "Text": "应用成功"
+    },
+    {
+        "Key": "MainUiSkinThemeApplySuccess",
+        "Text": "应用成功"
+    },
+    {
+        "Key": "SceneThemeApplySuccess",
+        "Text": "应用成功"
+    },
+    {
+        "Key": "SceneSettingSkinObtain",
+        "Text": "获得{0}界面皮肤"
+    },
+    {
+        "Key": "SkinSettingApply",
+        "Text": "应用"
+    },
+    {
+        "Key": "SkinSettingUsing",
+        "Text": "使用中"
+    },
+    {
+        "Key": "SkinSettingLock",
+        "Text": "未解锁"
+    },
+    {
+        "Key": "SkinSettingGet",
+        "Text": "获取"
+    },
+    {
+        "Key": "RemainReviveCount",
+        "Text": "剩余复活次数:{0}"
+    },
+    {
         "Key": "TransfiniteTowerBattleCoreNotFit",
         "Text": "超频核心不满足使用条件"
+    },
+    {
+        "Key": "FashionShopFilterAll",
+        "Text": "全部涂装"
+    },
+    {
+        "Key": "FashionShopFilterBlueprint",
+        "Text": "设计图购买"
+    },
+    {
+        "Key": "FashionShopFilterRainbowCard",
+        "Text": "虹卡购买"
+    },
+    {
+        "Key": "BWRewardSidebarMax",
+        "Text": "(MAX)"
+    },
+    {
+        "Key": "FashionDetailWear",
+        "Text": "立即穿戴"
+    },
+    {
+        "Key": "FashionDetailSuitWear",
+        "Text": "套装穿戴"
+    },
+    {
+        "Key": "PurchaseHKExchangeConfirmTips",
+        "Text": "是否花费<color=#6283E0>{0}</color>购买<color=#6283E0>【{1}】</color>？"
+    },
+    {
+        "Key": "TaskNewbieEXP",
+        "Text": "EXP+{0}"
     },
     {
         "Key": "ReformBalanceBubbleHigh",
         "Text": "当前代价质量大于等于{0}，难度较高"
     },
     {
+        "Key": "CommanderAttrIncreaseFormat",
+        "Text": "<color=#72B772>+{0}</color>"
+    },
+    {
+        "Key": "CommanderAttrDecreaseFormat",
+        "Text": "<color=#F61010>-{0}</color>"
+    },
+    {
+        "Key": "CommanderPtActiveCount",
+        "Text": "已激活{0}点战术配额"
+    },
+    {
+        "Key": "CommanderSupplyIssuedCount",
+        "Text": "当前已发放数量：{0}"
+    },
+    {
+        "Key": "CommanderBaseAttrRuleDesc",
+        "Text": "基础属性随等级自动提升"
+    },
+    {
+        "Key": "CommanderBaseLevelFormat",
+        "Text": "Lv.{0}"
+    },
+    {
+        "Key": "CommanderTotalPointsFormat",
+        "Text": "强化：{0}"
+    },
+    {
+        "Key": "SelectChapterToUninstall",
+        "Text": "请选择要卸载的章节资源"
+    },
+    {
+        "Key": "SelectChapterToDownload",
+        "Text": "请选择要下载的章节资源"
+    },
+    {
+        "Key": "ChapterAlreadyDownloaded",
+        "Text": "选择的章节资源已下载完成"
+    },
+    {
+        "Key": "UninstallChapterConfirm",
+        "Text": "确定要卸载选中的章节资源吗？"
+    },
+    {
         "Key": "ReformLockHardDifficulty",
         "Text": "通关普通模式解锁"
     },
     {
+        "Key": "ChapterDownloadTitle",
+        "Text": "剧情资源包-{0}"
+    },
+    {
         "Key": "LessThanOneHour",
         "Text": "不足1小时"
+    },
+    {
+        "Key": "DynamicPortraitOffTips",
+        "Text": "该头像为动态头像，部分界面暂未开启动态效果，将以静态形式展示。是否前往设置开启？"
+    },
+    {
+        "Key": "EvolutionHeadPortraitRewardTitle",
+        "Text": "进化奖励——{0}"
+    },
+    {
+        "Key": "EvolutionHeadPortraitRewardWearName",
+        "Text": "立即更换"
+    },
+    {
+        "Key": "EvolutionRewardUnlocked",
+        "Text": "已解锁动态头像"
+    },
+    {
+        "Key": "EvolutionRewardLocked",
+        "Text": "达成后可获得动态头像"
+    },
+    {
+        "Key": "DynamicPortraitOffBtnEquip",
+        "Text": "直接使用"
+    },
+    {
+        "Key": "DynamicPortraitOffBtnSetting",
+        "Text": "前往设置"
+    },
+    {
+        "Key": "UseDynamicPortraitSuccess",
+        "Text": "装备成功"
     },
     {
         "Key": "Regression4BoostDoubleNumPrefix",
@@ -22518,7 +22853,323 @@
         "Text": "问卷"
     },
     {
+        "Key": "PacMan2UnlockCountdownFormat",
+        "Text": "{0} 解锁"
+    },
+    {
+        "Key": "PacMan2UnlockDateFormat",
+        "Text": "{0} 解锁"
+    },
+    {
         "Key": "PacMan2CountdownDescription",
         "Text": "1.指挥官可以选择<color=#5968fd>滑动屏幕或点击按钮控制方向，PC端可以通过操作WASD控制方向。</color>\\n2.回收足够多的像素豆后，再通过回路信标离开吧！"
+    },
+    {
+        "Key": "DynamicPortraitEnableSetText1",
+        "Text": "开启后，战斗界面将展示头像动态效果。该效果会增加一定性能消耗，部分设备可能出现卡顿。"
+    },
+    {
+        "Key": "DynamicPortraitEnableSetText2",
+        "Text": "开启后，空中花园将展示头像动态效果。该效果会增加一定性能消耗，部分设备可能出现卡顿。"
+    },
+    {
+        "Key": "ActivityCenterTimeLimitTask",
+        "Text": "限时任务"
+    },
+    {
+        "Key": "ActivityCenterTask",
+        "Text": "任务"
+    },
+    {
+        "Key": "MainLineBWCurrentStage",
+        "Text": "当前关卡: %s-%s"
+    },
+    {
+        "Key": "QualityMaxHeadPreview",
+        "Text": "前往预览"
+    },
+    {
+        "Key": "QualityMaxHeadUsing",
+        "Text": "使用中"
+    },
+    {
+        "Key": "QualityMaxHeadToUse",
+        "Text": "前往使用"
+    },
+    {
+        "Key": "Alpha700PreviewStateOne",
+        "Text": "状态预览·一／零"
+    },
+    {
+        "Key": "Alpha700PreviewStateTwo",
+        "Text": "状态预览·二／壹佰"
+    },
+    {
+        "Key": "Alpha700PreviewStateThree",
+        "Text": "状态预览·三／拾万"
+    },
+    {
+        "Key": "RaceChatTabName",
+        "Text": "赛事"
+    },
+    {
+        "Key": "PlayerInfoChallengeRecentPeriods3",
+        "Text": "最近三期"
+    },
+    {
+        "Key": "ActivityCenterSeasonMissions",
+        "Text": "本期任务"
+    },
+    {
+        "Key": "ActivityCenterSpecialShop1",
+        "Text": "玩法商店"
+    },
+    {
+        "Key": "ActivityCenterSpecialShop2",
+        "Text": "玩法商店"
+    },
+    {
+        "Key": "ActivityCenterNormalMissions",
+        "Text": "活动任务"
+    },
+    {
+        "Key": "ActivityCenterPreHeatingStageProgress",
+        "Text": "关卡进度："
+    },
+    {
+        "Key": "ActivityCenterPreHeatingScoreProgress",
+        "Text": "积分进度："
+    },
+    {
+        "Key": "ActivityCenterPreHeatingViewedProgress",
+        "Text": "已查看："
+    },
+    {
+        "Key": "ActivityCenterNormalShop",
+        "Text": "活动商店"
+    },
+    {
+        "Key": "PlayerInfoUse",
+        "Text": "使用"
+    },
+    {
+        "Key": "PlayerInfoGoToGain",
+        "Text": "前往获取"
+    },
+    {
+        "Key": "PlayerInfoNoGainWay",
+        "Text": "暂无获取途径"
+    },
+    {
+        "Key": "PlayerInfoSaveLockedTip",
+        "Text": "存在预览未解锁内容，无法保存"
+    },
+    {
+        "Key": "PlayerInfoSaveAutoRemoveTip",
+        "Text": "保存成功，已自动卸下未拥有的物品"
+    },
+    {
+        "Key": "CanReceiveCheckInAward",
+        "Text": "签到奖励可领"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipTitle",
+        "Text": "指挥官形象提示"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipContent",
+        "Text": "本节剧情涉及指挥官战斗、演出内容\\n即将前往设置指挥官形象"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipGoSetting",
+        "Text": "前往设置"
+    },
+    {
+        "Key": "MainLineCommanderFashionTipNotUse",
+        "Text": "取消"
+    },
+    {
+        "Key": "ChatActivityMsg",
+        "Text": "活动频道"
+    },
+    {
+        "Key": "PlayerInfoStickerLimitTip",
+        "Text": "贴纸数量已达上限"
+    },
+    {
+        "Key": "PlayerInfoStickerCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoChallengeAtLeastOneTip",
+        "Text": "至少展示一个记录"
+    },
+    {
+        "Key": "ActivityEntryExperimentLevelShopName",
+        "Text": "商店"
+    },
+    {
+        "Key": "PurchaseSeasonCardDesc",
+        "Text": "购买季度惠礼后立即获得680黑卡，并为黑卡月卡增加90天有效时间。\\n季度惠礼增加的有效时间可与现有月卡有效期叠加，不受黑卡月卡购买数量限制。\\n在叠加后的黑卡月卡有效期内，每日5：00，可领取黑卡*100，以及中型血清组β*1。季度惠礼与黑卡月卡共用每日领取次数，每日仅可领取一次奖励。\\n季度惠礼在本次活动期间仅可购买1次。"
+    },
+    {
+        "Key": "SeasonCardBuyDesc1",
+        "Text": "可以与当前月卡时间叠加，且不受月卡购买数量限制"
+    },
+    {
+        "Key": "SeasonCardBuyDesc2",
+        "Text": "购买后立即获得680黑卡，总计可获得黑卡9680、中型血清组β×90"
+    },
+    {
+        "Key": "PlayerInfoMemberShowLimitTip",
+        "Text": "最多展示3个成员"
+    },
+    {
+        "Key": "PlayerInfoMemberEditShow",
+        "Text": "编辑展示 {0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoMemberChooseCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoFashionShowLimitTip",
+        "Text": "最多展示3个涂装"
+    },
+    {
+        "Key": "PlayerInfoFashionEditShow",
+        "Text": "编辑展示 {0}/{1}"
+    },
+    {
+        "Key": "PlayerInfoFashionMemberTitle",
+        "Text": "成员涂装数："
+    },
+    {
+        "Key": "PlayerInfoFashionWeaponTitle",
+        "Text": "武器涂装数："
+    },
+    {
+        "Key": "PlayerInfoFashionChooseCount",
+        "Text": "{0}/{1}"
+    },
+    {
+        "Key": "ActivityCenterMainLineProgress",
+        "Text": "剧情模式：{0}/{1}"
+    },
+    {
+        "Key": "ActivityCenterMainLineChallengeProgress",
+        "Text": "挑战模式：{0}/{1}"
+    },
+    {
+        "Key": "CommanderExpConvertToEnhance",
+        "Text": "转化为战术实绩+{0}"
+    },
+    {
+        "Key": "CommanderEnhanceExpTitle",
+        "Text": "战术实绩"
+    },
+    {
+        "Key": "CommanderEnhancePointGain",
+        "Text": "战术配额+{0}"
+    },
+    {
+        "Key": "MainLineCommanderDiyTipContent",
+        "Text": "默认形象适合剧情演出体验"
+    },
+    {
+        "Key": "CommanderAttrResultIncreaseFormat",
+        "Text": "<color=#72B772>{0}</color>"
+    },
+    {
+        "Key": "CommanderAttrResultDecreaseFormat",
+        "Text": "<color=#F61010>{0}</color>"
+    },
+    {
+        "Key": "CommanderTrainingInCombatTip",
+        "Text": "战斗中无法打开指挥终端"
+    },
+    {
+        "Key": "SubpackageDownloadBusyConfirm",
+        "Text": "有其他资源包正在下载，现在增加会进下载队列，不会立即开始下载，是否继续？"
+    },
+    {
+        "Key": "SubpackageSelectedResDownloading",
+        "Text": "当前资源正在下载"
+    },
+    {
+        "Key": "AnniversaryCommonActivityNotStart",
+        "Text": "活动未开启"
+    },
+    {
+        "Key": "Alpha700UpgradePreviewTip",
+        "Text": "酒壶随释放必杀技次数改变外观表现"
+    },
+    {
+        "Key": "Alpha700SceneSwitchName",
+        "Text": "风云变化"
+    },
+    {
+        "Key": "Alpha700UpgradePreviewName",
+        "Text": "进阶预览"
+    },
+    {
+        "Key": "DynamicHeadLowMemoryTips",
+        "Text": "当前设备内存较低，部分界面动态头像将显示为静态"
+    },
+    {
+        "Key": "DynamicHeadFrameLowMemoryTips",
+        "Text": "当前设备内存较低，部分界面动态头像框将显示为静态"
+    },
+    {
+        "Key": "MovieSpeedDislay",
+        "Text": "倍速 {0}"
+    },
+    {
+        "Key": "AnniversaryNotOfficial",
+        "Text": "请前往官方社媒查看"
+    },
+    {
+        "Key": "PurchaseHKExchangeConfirmTipsCount",
+        "Text": "{0}{1}"
+    },
+    {
+        "Key": "RelinkTrainningType",
+        "Text": "类型"
+    },
+    {
+        "Key": "RelinkTrainningHP",
+        "Text": "生命值"
+    },
+    {
+        "Key": "RelinkTrainningBreakGauge",
+        "Text": "韧性值"
+    },
+    {
+        "Key": "RelinkTrainningEnraged",
+        "Text": "暴怒"
+    },
+    {
+        "Key": "RelinkTrainningAction",
+        "Text": "行动"
+    },
+    {
+        "Key": "RelinkTrainningUnlimitedEnergy",
+        "Text": "无限能量"
+    },
+    {
+        "Key": "RelinkTrainningNoSkillCooldown",
+        "Text": "技能无冷却"
+    },
+    {
+        "Key": "RelinkTrainningLockHP",
+        "Text": "锁血"
+    },
+    {
+        "Key": "RelinkTrainningInvincible",
+        "Text": "无敌"
+    },
+    {
+        "Key": "MainLineBackpackGiftTips",
+        "Text": "关卡难度较高,赠送部分消耗品。仅可在当前关卡使用。"
     }
 ]

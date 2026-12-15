@@ -34,24 +34,25 @@ function XUiBigWorldTaskPopupEndingDetail:InitCb()
 end
 
 function XUiBigWorldTaskPopupEndingDetail:InitView()
-    self.RImgEnding:SetRawImage(self._Control:GetInviteQuestResultBanner(self._ResultId))
-    self.TxtName.text = self._Control:GetInviteQuestResultName(self._ResultId)
-    self.TxtDetail.text = XUiHelper.ReplaceTextNewLine(self._Control:GetInviteQuestResultDesc(self._ResultId))
-    
-    self:RefreshReward(self._Control:GetInviteQuestResultRewardId(self._ResultId))
+    local agency = XMVCA.XBigWorldQuest
+    self.RImgEnding:SetRawImage(agency:GetInviteQuestResultBanner(self._ResultId))
+    self.TxtName.text = agency:GetInviteQuestResultName(self._ResultId)
+    self.TxtDetail.text = XUiHelper.ReplaceTextNewLine(agency:GetInviteQuestResultDesc(self._ResultId))
+
+    self:RefreshReward(agency:GetInviteQuestResultRewardId(self._ResultId))
 
     self.BtnView.gameObject:SetActiveEx(self._IsPCMode)
     --策划需求：第一次弹窗时不也显示按钮，避免此时弹窗过多
     self.BtnAgain.gameObject:SetActiveEx(
-            not self._IsFromInvitation and 
-            not XMVCA.XBigWorldQuest:IsFirstFinishResult() and 
-            not self._Control:IsSingle2MultiInviteQuest(self._QuestId)
+            not self._IsFromInvitation and
+            not agency:IsFirstFinishResult() and
+            not agency:IsSingle2MultiInviteQuest(self._QuestId)
     )
-    
+
     self:RefreshTagNew(self._ShowTag)
 
     if self.Panel then
-        local resultIds = self._Control:GetInviteQuestResultIds(self._QuestId)
+        local resultIds = agency:GetInviteQuestResultIds(self._QuestId)
         self.Panel.gameObject:SetActiveEx(XTool.IsTableEmpty(resultIds) or #resultIds <= 1)
     end
 end

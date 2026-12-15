@@ -231,8 +231,14 @@ local dlcEventId = {
     -- Hud界面刷新红点
     EVENT_HUD_RED_POINT_REFRESH = NewId(),
 
+    -- 主线大世界战斗状态变化(入战/脱战)，参数：是否在战斗中
+    EVENT_MAINLINE_BW_COMBAT_STATE_CHANGED = NewId(),
+
     -- 大世界结算
     EVENT_BIG_WORLD_SETTLEMENT = NewId(),
+
+    -- 大世界关卡数据更新
+    EVENT_BIG_WORLD_STAGE_DATA_UPDATE = NewId(),
 
     --大世界功能开启开始
     EVENT_BIG_WORLD_FUNCTION_EVENT_BEGIN = NewId(),
@@ -326,6 +332,12 @@ local dlcEventId = {
 
     -- 环境角色加载完毕
     EVENT_BIG_WORLD_ECOLOGY_LOAD_COMPLETE = NewId(),
+
+    -- 主线背包刷新
+    EVENT_MAIN_LINE_BACKPACK_EQUIP_REFRESH = NewId(),
+
+    -- 行为树任务追踪UI附加显示条目变化(全量出现/清空/增量进度)
+    EVENT_QUEST_TRACK_UI_DISPLAY_CHANGED = NewId(),
 }
 
 return dlcEventId

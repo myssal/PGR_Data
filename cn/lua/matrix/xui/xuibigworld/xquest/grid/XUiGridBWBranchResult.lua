@@ -26,7 +26,7 @@ function XUiGridBWBranchResult:Refresh(data)
     self._ResultId = data.ResultId
     self._IsFinish = XMVCA.XBigWorldQuest:CheckInviteResultFinish(self._ResultId)
 
-    local resultIds = self._Control:GetInviteQuestResultIds(self._QuestId)
+    local resultIds = XMVCA.XBigWorldQuest:GetInviteQuestResultIds(self._QuestId)
     self.Panel.gameObject:SetActiveEx(XTool.IsTableEmpty(resultIds) or #resultIds <= 1)
 
     --self.BtnClick.gameObject:SetActiveEx(self._IsFinish)
@@ -37,9 +37,9 @@ function XUiGridBWBranchResult:Refresh(data)
     self.Locked.gameObject:SetActiveEx(not self._IsFinish)
     self.Receive.gameObject:SetActiveEx(XMVCA.XBigWorldQuest:CheckInviteResultFinish(self._ResultId))
 
-    local rewardId = self._Control:GetInviteQuestResultRewardId(self._ResultId)
-    local name = self._Control:GetInviteQuestResultName(self._ResultId)
-    local banner = self._Control:GetInviteQuestResultBanner(self._ResultId)
+    local rewardId = XMVCA.XBigWorldQuest:GetInviteQuestResultRewardId(self._ResultId)
+    local name = XMVCA.XBigWorldQuest:GetInviteQuestResultName(self._ResultId)
+    local banner = XMVCA.XBigWorldQuest:GetInviteQuestResultBanner(self._ResultId)
 
     self:RefreshReward(rewardId)
 

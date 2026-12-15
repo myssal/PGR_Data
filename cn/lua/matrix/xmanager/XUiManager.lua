@@ -499,7 +499,7 @@ function XUiManager.OpenGoodDetailUi(goodId, fromUiName, customData, hideSkipBtn
         XDataCenter.AutoWindowManager.StopAutoWindow()
         XLuaUiManager.Open("UiCharacterDetail", goodId)
     elseif goodsShowParams.RewardType == XRewardManager.XRewardType.Equip then
-        XMVCA.XEquip:OpenUiEquipPreview(goodId)
+        XMVCA:GetAgency(ModuleId.XEquip):OpenUiEquipPreview(goodId)
         --从Tips的ui跳转需要关闭Tips的UI
         if uiType == CsXUiType.Tips then
             XLuaUiManager.Close(fromUiName)
@@ -522,7 +522,12 @@ function XUiManager.OpenGoodDetailUi(goodId, fromUiName, customData, hideSkipBtn
             buyData.ItemCount = customData.ItemCount
             buyData.BuyCallBack = customData.BuyCallBack
         end
-        XLuaUiManager.Open("UiFashionDetail", goodId, false, buyData)
+        if buyData then
+            XLuaUiManager.Open("UiFashionDetail", goodId, false, buyData,
+                    nil, nil, nil, nil, nil, nil, nil, true)
+        else
+            XMVCA.XShop:OpenFashionDetailShowUi(goodId, false)
+        end
     elseif goodsShowParams.RewardType == XRewardManager.XRewardType.Partner then
         --从Tips的ui跳转需要关闭Tips的UI
         if uiType == CsXUiType.Tips then
@@ -536,7 +541,7 @@ function XUiManager.OpenGoodDetailUi(goodId, fromUiName, customData, hideSkipBtn
 
     elseif XDataCenter.ItemManager.IsWeaponFashion(goodId) then
         local weaponFashionId = XDataCenter.ItemManager.GetWeaponFashionId(goodId)
-        XLuaUiManager.Open("UiFashionDetail", weaponFashionId, true)
+        XMVCA.XShop:OpenFashionDetailShowUi(weaponFashionId, true)
     elseif goodsShowParams.RewardType == XRewardManager.XRewardType.Nameplate then
         XLuaUiManager.Open("UiNameplateTip", goodId, true, true)
     else
@@ -728,8 +733,14 @@ function XUiManager.AddControllerTips(openUiName)
     local config = tipsMap[openUiName] or tipsMap[XUiManager.DefaultControlTipsName]
     if not config.IsShow then return end
 
-    if not XLuaUiManager.IsUiLoad(ControllerTipsUiName) then
-        XLuaUiManager.Open(ControllerTipsUiName)
+    -- 主线大世界 UI 的手柄按键提示壳走主线副本(两套 prefab 并存, 按归属取壳)
+    local tipsUiName = ControllerTipsUiName
+    if string.StartsWith(openUiName, "UiMainLineBW") then
+        tipsUiName = "UiMainLineBWSetControllerTips"
+    end
+
+    if not XLuaUiManager.IsUiLoad(tipsUiName) then
+        XLuaUiManager.Open(tipsUiName)
     end
 
     local sort = config.Sort or 0

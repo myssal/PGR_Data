@@ -52,8 +52,16 @@ function XUiPurchaseBuyTips:OnStart(data, checkBuyFun, updateCb, beforeBuyReqFun
     self.PurchaseSignTipDic = {}    -- 签到礼包的奖励预览脚本实例，key:PrefabPath，value:PurchaseSignTip
     self.OpenBuyTipsList = {}
 
-    -- 检查是否是签到礼包
-    if self:CheckSignLBAndOpen(self.Data.SignInId, XUiPurchaseSignTip, false) then
+    -- 检查特殊礼包预览：季卡、签到礼包、月卡 Plus。
+    if self.Data.Id == XPurchaseConfigs.SeasonCardID
+        and self:CheckSignLBAndOpen(nil, require("XUi/XUiSignIn/XUiSignSeasonCard"), false,
+            CS.XGame.ClientConfig:GetString("SeasonCardBuyPrefab")) then
+        return
+    elseif XPurchaseConfigs.CheckSeasonCardCID(self.Data.Id) --英文服季卡C
+            and self:CheckSignLBAndOpen(nil, require("XUi/XUiSignIn/XUiSignSeasonCard"), false,
+            CS.XGame.ClientConfig:GetString("SeasonCardCBuyPrefab")) then
+        return
+    elseif self:CheckSignLBAndOpen(self.Data.SignInId, XUiPurchaseSignTip, false) then
         return
     elseif self.Data.PurchaseSignInInfo then
         local rewardCount = #self.Data.PurchaseSignInInfo.PurchaseSignInRewardInfos
@@ -151,8 +159,50 @@ end
 
 function XUiPurchaseBuyTips:OnEnable()
     XEventManager.AddEventListener(XEventId.EVENT_PURCHASE_QUICK_BUY_SKIP, self.Close, self)
+    if not self:RefreshPurchaseData() then
+        return
+    end
     -- SetList 放在Enable中跳出充值界面返回显示的时候重新刷新奖励列表
     self:SetList()
+end
+
+-- 返回购买弹窗时更新礼包数据、购买状态和价格；数据不存在时关闭弹窗并返回 false。
+function XUiPurchaseBuyTips:RefreshPurchaseData()
+    if XDataCenter.PurchaseManager.IsPurchaseInfosEmpty() then
+        return true
+    end
+    if self.Data.IsComboData then
+        local subId = self.Data.MainComboData and self.Data.Id
+        local comboId = self.Data.MainComboData and self.Data.MainComboData.Id or self.Data.Id
+        local data = XDataCenter.PurchaseManager.GetComboPurchaseDataById(comboId)
+        if not data then
+            self:DelayCall(handler(self, self.CloseImmediately), 0)
+            return false
+        end
+        self.Data = data
+        if subId then
+            for _, subData in ipairs(data.SubDatas) do
+                if subData.Id == subId then
+                    self.Data = subData
+                    break
+                end
+            end
+        end
+    else
+        if XPurchaseConfigs.IsYKID(self.Data.Id) or not self.PanelCommon.gameObject.activeSelf then
+            return true
+        end
+        local data = XDataCenter.PurchaseManager.GetPurchaseInfoDataById(self.Data.Id)
+        if not data then
+            self:DelayCall(handler(self, self.CloseImmediately), 0)
+            return false
+        end
+        self.Data = data
+    end
+    self:RefreshBuyTimesProgress()
+    self:InitAndCheckNormalDiscount()
+    self:CheckLBRewardIsHave()
+    return true
 end
 
 function XUiPurchaseBuyTips:OnDisable()
@@ -310,7 +360,7 @@ function XUiPurchaseBuyTips:InitAndRegisterTimer(textComponent)
             self:RegisterTimerFun(self.Data.Id, function()
                 self:UpdateTimerFun(textComponent)
             end)
-            textComponent.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+            textComponent.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
         else
             textComponent.gameObject:SetActiveEx(false)
 
@@ -337,7 +387,7 @@ function XUiPurchaseBuyTips:InitAndRegisterTimer(textComponent)
             if self.Data.TimeToUnShelve > 0 then
                 self.RemainTime = self.Data.TimeToUnShelve - self.NowTime
                 self.UpdateTimerType = UpdateTimerTypeEnum.SettOff
-                textComponent.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+                textComponent.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
             else
                 self.RemainTime = self.Data.TimeToShelve - self.NowTime
                 self.UpdateTimerType = UpdateTimerTypeEnum.SettOn
@@ -688,7 +738,7 @@ function XUiPurchaseBuyTips:UpdateTimerFun(textComponent)
     end
 
     if self.UpdateTimerType == UpdateTimerTypeEnum.SettOff then
-        textComponent.text = TextManager.GetText("PurchaseSetOffTime", XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB))
+        textComponent.text = XUiHelper.GetTime(self.RemainTime, XUiHelper.TimeFormatType.PURCHASELB)
         return
     end
 
@@ -719,7 +769,7 @@ function XUiPurchaseBuyTips:SetList()
     self.ListDayData = {}
     local rewards0 = self.Data.RewardGoodsList or {}
 
-    if self.Data.SubDatas then
+    if self.Data.SubDatas and not self.Data.IsSoldOut then
         rewards0 = self:RewardDataFilter(self.Data)
     end
     
@@ -1321,4 +1371,6 @@ function XUiPurchaseBuyTips:RewardDataFilter(data)
     end
     
     return result
-end 
+end
+
+return XUiPurchaseBuyTips

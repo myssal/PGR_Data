@@ -31,6 +31,7 @@ require("XManager/XModelManager") --Global
 require("XManager/XNotifyManager") --Global
 require("XManager/XOverseaManager") --Global
 require("XManager/XPgsAchievementManager") --Global
+require("XManager/XPgsGameStats") --Global
 require("XManager/XPermissionManager") --Global
 require("XManager/XPlatformShareManager") --Global
 require("XManager/XPlayerManager") --Global

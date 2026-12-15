@@ -109,7 +109,7 @@ function XUiEpicFashionGachaShow:InitUi()
     self.ResultUiCamera = self.UiModelGo.transform:Find("UiRoot/UiCamera11")
     self.ResultUiCamera.gameObject:SetActiveEx(false)
     ---@type UnityEngine.Camera
-    self.UiCamera = self.UiModelGo.transform:Find("UiRoot/Camera"):GetComponent(typeof(CS.UnityEngine.Camera))
+    self.UiCamera = self.UiModelGo.transform:Find("UiRoot/Camera"):GetComponent("Camera")
     ---@type UnityEngine.Transform
     self.PanelTenEnableAnim = self.UiModelGo.transform:Find("Animation/PanelTenEnable")
     ---@type UnityEngine.Transform
@@ -230,10 +230,8 @@ function XUiEpicFashionGachaShow:ShowBackgroundObtain()
         for i = 1, #self.RewardList do
             local reward = self.RewardList[i]
             if reward.RewardType == XRewardManager.XRewardType.Background then
-                local data = {
-                    BackgroundId = reward.TemplateId,
-                }
-                XLuaUiManager.Open("UiSceneSettingObtain", data)
+                local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(reward.TemplateId)
+                XLuaUiManager.Open("UiSceneSettingObtain", { BackgroundId = reward.TemplateId, SkinId = linkSkinId })
                 break
             end
         end

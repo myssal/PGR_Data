@@ -1186,7 +1186,7 @@ do
         local uuid = self._owner._uuid
         if self._isDead then
             -- self:LogError("setNpcDie")
-            self._proxy:NpcDie(uuid, nil, self._killerUuid)
+            self._proxy:NpcDie(uuid, 0, self._killerUuid)
         else
             self._proxy:ApplyMagic(uuid, uuid, 1010051, 0, 1) --锁血
         end

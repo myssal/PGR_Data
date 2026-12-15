@@ -127,7 +127,9 @@ function XUiPanelTaskWeekly:_FinishMultiReceive()
     -- 里程碑弹窗作为任务弹窗的关闭回调，保证两者先后出现
     local openActivenessObtain = function()
         if hasActivenessReward then
-            XUiManager.OpenUiObtain(activenessRewards, nil, nil, nil, horizontalNormalizedPosition)
+            XUiManager.OpenUiObtain(activenessRewards, nil, function()
+                XUiPanelTaskWeekly.JumpToSignCardAfterGetReward(activenessRewards)
+            end, nil, horizontalNormalizedPosition)
         end
     end
 
@@ -216,7 +218,7 @@ function XUiPanelTaskWeekly:GetWeeklyTasks()
     return XDataCenter.TaskManager.GetWeeklyTaskList()
 end
 
-function XUiPanelTaskWeekly.JumpToSignCardAfterGetReward()
+function XUiPanelTaskWeekly.JumpToSignCardAfterGetReward(rewards)
     local justOnceFlagKey = "XUiPanelTaskWeekly.JumpToSignCardAfterGetReward.justOnceFlagKey_" .. XPlayer.Id
     if XSaveTool.GetData(justOnceFlagKey) == "1" then return end
 
@@ -231,28 +233,27 @@ function XUiPanelTaskWeekly.JumpToSignCardAfterGetReward()
 
     if cardsMissed <= 0 then return end
 
-    local params = {
-        FunctionType = XAutoWindowConfigs.AutoFunctionType.Card,
-        WelfareId = XSignInConfigs.GetWelfareIdByPurchasePackageId(data.Id)
-    }
+    if XTool.IsTableEmpty(rewards) then
+        return
+    end
 
-    XLuaUiManager.Open("UiWelfare", nil, nil, params)
-
-    XDataCenter.GuideManager.PlayGuide(
-        CS.XGame.ClientConfig:GetInt("PurchaseYKFirstGetRetroactiveCardGuide"))
-
-    XSaveTool.SaveData(justOnceFlagKey, "1")
+    for _, reward in ipairs(rewards) do
+        if reward.TemplateId == data.DailyRewardSupplementGetConsumeItemId then
+            XMVCA.XActivityCenter:ExOpenSignCardForRetroactiveGuide(data.Id, function()
+                XDataCenter.GuideManager.PlayGuide(CS.XGame.ClientConfig:GetInt("PurchaseYKFirstGetRetroactiveCardGuide"))
+                XSaveTool.SaveData(justOnceFlagKey, "1")
+            end)
+            return
+        end
+    end
 end
 
 function XUiPanelTaskWeekly:OnGetReward()
     XDataCenter.TaskManager:GetWeeklyActivenessRewardRequest(function(resp)
         self:RefreshWeeklyTaskRewardBar()
-        XUiManager.OpenUiObtain(
-            resp.RewardGoodsList,
-            nil,
-            self.JumpToSignCardAfterGetReward,
-            nil,
-            0)
+        XUiManager.OpenUiObtain(resp.RewardGoodsList, nil, function()
+            XUiPanelTaskWeekly.JumpToSignCardAfterGetReward(resp.RewardGoodsList)
+        end, nil, 0)
     end)
 end
 

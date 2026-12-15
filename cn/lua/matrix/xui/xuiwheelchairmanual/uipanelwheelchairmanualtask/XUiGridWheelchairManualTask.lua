@@ -138,4 +138,8 @@ function XUiGridWheelchairManualTask:OnBtnSkipClick()
     end
 end
 
+function XUiGridWheelchairManualTask:SetRootCanvasGroupAlpha(alpha)
+    self.CanvasGroup.alpha = alpha
+end
+
 return XUiGridWheelchairManualTask

@@ -10,6 +10,7 @@ function XFashionAgency:InitRpc()
     --实现服务器事件注册
     --XRpc.XXX
     XRpc.FashionSyncNotify = handler(self, self.FashionSyncNotify)
+    XRpc.FashionActionCountNotify = handler(self, self.FashionActionCountNotify)
 end
 
 function XFashionAgency:FashionSyncNotify(data)
@@ -17,8 +18,14 @@ function XFashionAgency:FashionSyncNotify(data)
     self:SetFashionColorDic(data)
 end
 
+function XFashionAgency:FashionActionCountNotify(data)
+    XDataCenter.FashionManager.UpdateFashionActionCounts(data.FashionActionCounts)
+    XEventManager.DispatchEvent(XEventId.EVENT_FASHION_ACTION_COUNT_UPDATE)
+end
+
 function XFashionAgency:LoginNotify(data)
     self:SetFashionColorDic(data)
+    XDataCenter.FashionManager.UpdateFashionActionCounts(data.FashionActionCounts)
 end
 
 function XFashionAgency:SetFashionColorDic(data)
@@ -32,6 +39,8 @@ function XFashionAgency:FashionSwitchColorRequest(fashionId, colorId, cb)
             XUiManager.TipCode(res.Code)
             return
         end
+        local charId = XDataCenter.FashionManager.GetCharacterId(fashionId)
+        XDataCenter.DisplayManager.ClearSignBoardDisplayFashion(charId)
         if cb then
             cb()
         end
@@ -99,7 +108,7 @@ function XFashionAgency:GetFashionColorDescription(colorId)
     local desc = colorConf.Description
     if not desc or desc == "" then
         desc = XDataCenter.FashionManager.GetFashionDesc(
-            colorConf.OriginalFashionId)
+                colorConf.OriginalFashionId)
     end
     return desc
 end
@@ -109,7 +118,7 @@ function XFashionAgency:GetFashionColorWorldDescription(colorId)
     local desc = colorConf.WorldDescription
     if not desc or desc == "" then
         desc = XDataCenter.FashionManager.GetFashionWorldDescription(
-            colorConf.OriginalFashionId)
+                colorConf.OriginalFashionId)
     end
     return desc
 end

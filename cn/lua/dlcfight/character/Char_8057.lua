@@ -1,4 +1,6 @@
+--v1
 local Base = require("Common/XFightBase")
+local XFastBlackboard = require("Tools/Blackboard/XFastBlackboard")
 local XNpcFollowController = require("Character/Common/XNpcFollowController")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
@@ -6,13 +8,33 @@ local RelinkStateMachine = require("Tools/StateMachine/RelinkStateMachine")
 
 ---首席指挥官角色脚本
 ---@class XChar8057 : XFightBase
+---@field _lianyuBlackboard XFastBlackboard|false
+---@field _lianyuBossUUID number
 local XChar8057 = XDlcScriptManager.RegCharScript(8057, "XChar8057", Base)
+local LIANYU_BOSS_UUID_KEY = 8057981
 --region 函数: 脚本生命周期
+
+---本体明确管理的炼狱触手只由本体结算扣血；归属跨换端保留，不重启旧自主选技。
+---@param isGainControl boolean
+---@return nil
+function XChar8057:ScriptInit(isGainControl)
+    Base.ScriptInit(self, isGainControl)
+    if not self._lianyuBlackboard then
+        self._lianyuBlackboard = XFastBlackboard.New(self._proxy, self._uuid, "LianyuTentacle", XVarDomain.Npc, true)
+    end
+    self._lianyuBlackboard:InitBBSyncVar(LIANYU_BOSS_UUID_KEY, XFastBlackboard.ESyncVarType.Integer, 0)
+    self._lianyuBossUUID = self._lianyuBlackboard:GetSyncVarLocal(LIANYU_BOSS_UUID_KEY)
+    if self._lianyuBossUUID > 0 then
+        self.Move = false
+        self.Attack = false
+        self.Attack2 = false
+    end
+end
 
 function XChar8057:Init()
     Base.Init(self)
-    self.Move = true
-    self.Attack = true
+    self.Move = self._lianyuBossUUID <= 0
+    self.Attack = self.Move
     self.Attack2 = false
     self.YuJing = true
     self.YuJingCiShu = 0
@@ -33,9 +55,9 @@ function XChar8057:Init()
         end
     end
     self._NormalSkill1 = {
-        [1] = 805402,
-        [2] = 805412,
-        [3] = 805402,
+        [1] = 8054002,
+        [2] = 8054012,
+        [3] = 8054002,
         [4] = nil,
     }
 
@@ -67,6 +89,37 @@ function XChar8057:HandleEvent(eventType, eventArgs)
     Base.HandleEvent(self, eventType, eventArgs)
 end
 
+-- 8053状态树生成炼狱触手后会关闭其旧Lua自主选技，避免与状态树下发动作互相抢占。
+-- 保留受击与弹反；收到明确本体归属的触手停用旧固定5000扣血，避免与本体重复结算。
+---@param eventType number
+---@param eventArgs table
+---@return nil
+function XChar8057:HandleLuaEvent(eventType, eventArgs)
+    if eventType ~= EFightLuaEvent.RelinkSetAIActivate
+        or eventArgs.NpcUUid ~= self._uuid then
+        return
+    end
+
+    if eventArgs.LianyuBossUUID ~= nil and eventArgs.LianyuBossUUID > 0 then
+        self._lianyuBossUUID = eventArgs.LianyuBossUUID
+        self._lianyuBlackboard:SetSyncVar(LIANYU_BOSS_UUID_KEY, self._lianyuBossUUID)
+    end
+    self.Move = eventArgs.IsActivated
+    if eventArgs.IsActivated ~= true then
+        self.Attack = false
+        self.Attack2 = false
+    end
+end
+
+---@return nil
+function XChar8057:Terminate()
+    if self._lianyuBlackboard then
+        self._lianyuBlackboard:Terminate()
+        self._lianyuBlackboard = false
+    end
+    Base.Terminate(self)
+end
+
 function XChar8057:Update(dt)
     Base.Update(self, dt)
 
@@ -77,7 +130,7 @@ function XChar8057:Update(dt)
     if  self.Attack == true and self._proxy:CheckBuffByKind(self._uuid, 8053025)then
         self.Attack = false
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastActionToTarget(self._uuid,805411,self.PlayUUID[1])
+        self._proxy:CastActionToTarget(self._uuid,8054011,self.PlayUUID[1])
         self._proxy:AddTimerTask(5, function()--延迟5秒后，释放影牌技能
             self.Attack2 = true
         end)
@@ -105,15 +158,15 @@ function XChar8057:Update(dt)
         self.Attack = false
         self._proxy:AddTimerTask(6, function()--延迟0.6秒后，释放影牌技能
             self._proxy:AbortAction(self._uuid, true)
-            self._proxy:CastActionToTarget(self._uuid,805410,33)
+            self._proxy:CastActionToTarget(self._uuid,8054010,33)
         end)
         self._proxy:AddTimerTask(12, function()--延迟0.6秒后，释放影牌技能
             self._proxy:AbortAction(self._uuid, true)
-            self._proxy:CastActionToTarget(self._uuid,805410,33)
+            self._proxy:CastActionToTarget(self._uuid,8054010,33)
         end)
         self._proxy:AddTimerTask(18, function()--延迟0.6秒后，释放影牌技能
             self._proxy:AbortAction(self._uuid, true)
-            self._proxy:CastActionToTarget(self._uuid,805403,33)
+            self._proxy:CastActionToTarget(self._uuid,8054003,33)
             self.Attack2 = true
         end)
     end
@@ -122,7 +175,7 @@ function XChar8057:Update(dt)
         self.Attack2 = false
         self._proxy:AddTimerTask(6, function()--延迟0.6秒后，释放影牌技能
             self._proxy:AbortAction(self._uuid, true)
-            self._proxy:CastActionToTarget(self._uuid,805403,33)
+            self._proxy:CastActionToTarget(self._uuid,8054003,33)
             self.Attack2 = true
         end)
     end]]
@@ -155,7 +208,7 @@ function XChar8057:NormalSkill1() --常规技能组1
                 self._proxy:RemoveLink(self._uuid,self.ChouHenLianXian)
             end)
             self._proxy:AbortAction(self._uuid, true)
-            self._proxy:CastActionToTarget(self._uuid,805405,self.Target) -- 向最大仇恨目标按顺序释放常规技能组1
+            self._proxy:CastActionToTarget(self._uuid,8054005,self.Target) -- 向最大仇恨目标按顺序释放常规技能组1
             self._proxy:AddTimerTask(8, function()--延迟5秒后，释放影牌技能
                 self.Attack2 = true
             end)
@@ -164,7 +217,7 @@ function XChar8057:NormalSkill1() --常规技能组1
 
    --[[ if self.Skill1index1 >= 4 then --序号大于4则返回0
         if self.TanDaoCiShu < 1  then
-            self._proxy:CastActionToTarget(self._uuid,805403,self.Target)
+            self._proxy:CastActionToTarget(self._uuid,8054003,self.Target)
             self.TanDaoCiShu = 0
             self._proxy:AddTimerTask(7, function()--延迟5秒后，释放影牌技能
                 self.Attack2 = true
@@ -181,7 +234,7 @@ end
 function XChar8057:ClassCheck()
     if #self.PlayUUID == 1 then
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastActionToTarget(self._uuid,805401,self.PlayUUID[1])
+        self._proxy:CastActionToTarget(self._uuid,8054001,self.PlayUUID[1])
         self._proxy:AddTimerTask(6, function()--延迟5秒后，释放影牌技能
             self.Attack2 = true
         end)
@@ -199,7 +252,7 @@ function XChar8057:ClassCheck()
         end)
 
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastActionToTarget(self._uuid,805401,Juliindex[1].id)
+        self._proxy:CastActionToTarget(self._uuid,8054001,Juliindex[1].id)
         self._proxy:AddTimerTask(8, function()--延迟5秒后，释放影牌技能
             self.Attack2 = true
         end)
@@ -220,7 +273,7 @@ function XChar8057:ClassCheck()
         end)
 
         self._proxy:AbortAction(self._uuid, true)
-        self._proxy:CastActionToTarget(self._uuid,805401,Juliindex[1].id)
+        self._proxy:CastActionToTarget(self._uuid,8054001,Juliindex[1].id)
         self._proxy:AddTimerTask(8, function()--延迟5秒后，释放影牌技能
             self.Attack2 = true
         end)
@@ -239,8 +292,12 @@ function XChar8057:OnNpcGoingDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer, ki
         return
     end
 
+    -- 炼狱归属同步后只允许本体扣血；此旧Magic固定扣5000且没有Lua的最低1血保护。
+    if self._lianyuBossUUID > 0 then
+        return
+    end
     if not self._proxy:CheckBuffByKind(self._uuid, 8054004) then
-        self._proxy:ApplyMagic(self._uuid,self.BOSSuuid, 8053064, 1)
+        self._proxy:ApplyMagic(self._uuid,self.BOSSuuid, 8054008, 1)
     end
     
 end
@@ -255,7 +312,7 @@ function XChar8057:OnNpcBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, tri
     XLog.Warning("打印")
     self._proxy:AbortAction(self._uuid, true)
     self.TanDaoCiShu = self.TanDaoCiShu+1
-    self._proxy:CastActionToTarget(self._uuid,805409,self.Target)
+    self._proxy:CastActionToTarget(self._uuid,8054009,self.Target)
 end
 
 --[[
@@ -276,7 +333,7 @@ function XChar8057:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
 
     if not self._proxy:IsNpcDead(self._uuid)then
         if buffId == 8053033 then
-            self._proxy:NpcDie(self._uuid)
+            self._proxy:ApplyMagic(self.BOSSuuid, self._uuid, 80540111, 1)
         end
     end
 

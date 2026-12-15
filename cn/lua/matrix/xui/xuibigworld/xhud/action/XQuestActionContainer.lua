@@ -4,6 +4,11 @@
 ---@field _RunningAction XQuestBaseAction
 local XQuestActionContainer = XClass(nil, "XQuestActionContainer")
 
+local XQuestBaseAction = require("XUi/XUiBigWorld/XHud/Action/XQuestBaseAction")
+
+--对外暴露行为类型(表现层枚举定义在XQuestBaseAction上，经容器转发给View层使用)
+XQuestActionContainer.ActionType = XQuestBaseAction.ActionType
+
 local State = {
     Ready = 1,
     Running = 2,
@@ -13,10 +18,11 @@ local State = {
 function XQuestActionContainer:Ctor(finishCb)
     self._Pool = {}
     self._RunningQueue = {}
+    local ActionType = XQuestBaseAction.ActionType
     self._ActionType2Cls = {
-        [XMVCA.XBigWorldQuest.ActionType.PlayAnimation] = require("XUi/XUiBigWorld/XHud/Action/XQuestPlayAnimationAction"),
-        [XMVCA.XBigWorldQuest.ActionType.Timer] = require("XUi/XUiBigWorld/XHud/Action/XQuestTimerAction"),
-        [XMVCA.XBigWorldQuest.ActionType.Func] = require("XUi/XUiBigWorld/XHud/Action/XQuestFuncAction"),
+        [ActionType.PlayAnimation] = require("XUi/XUiBigWorld/XHud/Action/XQuestPlayAnimationAction"),
+        [ActionType.Timer] = require("XUi/XUiBigWorld/XHud/Action/XQuestTimerAction"),
+        [ActionType.Func] = require("XUi/XUiBigWorld/XHud/Action/XQuestFuncAction"),
     }
     self._FinishCb = finishCb
     self:UpdateState(State.Ready)
@@ -60,6 +66,11 @@ function XQuestActionContainer:Pause()
             else
                 --如果正在执行的行为没有结束，则暂停它
                 self._RunningAction:OnPause()
+                --OnPause内部可能直接Finish并回收当前行为(如XQuestTimerAction)，需及时清引用，
+                --否则Resume时对其调用OnResume会被IsFinished挡住，导致后续行为卡死
+                if self._RunningAction and self._RunningAction:IsFinished() then
+                    self._RunningAction = nil
+                end
             end
         end
     end
@@ -69,12 +80,17 @@ function XQuestActionContainer:Resume()
     if self._State ~= State.Pause then
         return
     end
-    
+
     self:UpdateState(self._LastState)
     --如果恢复之后仍然是Running,则直接执行下一个行为
     if self._State == State.Running then
         if self._RunningAction then
-            self._RunningAction:OnResume()
+            if self._RunningAction:IsFinished() then
+                self._RunningAction = nil
+                self:RunNext()
+            else
+                self._RunningAction:OnResume()
+            end
         else
             self:RunNext()
         end
@@ -112,13 +128,16 @@ end
 function XQuestActionContainer:Clear()
     for i = #self._RunningQueue, 1, -1 do
         local action = self._RunningQueue[i]
-        action:OnDestroy()
-        
-        self:RecycleAction(action)
+        action:Abort()
         table.remove(self._RunningQueue, i)
     end
+    --正在执行的行为同样中止回收(此前遗漏：Clear期间运行中的动画/定时器不回收，
+    --定时器继续跑且对象泄漏；Abort置完成态后迟到的异步回调会被IsFinished挡住)
+    if self._RunningAction then
+        self._RunningAction:Abort()
+        self._RunningAction = nil
+    end
     self:UpdateState(State.Ready)
-    self._RunningAction = nil
 end
 
 --- 回收Action

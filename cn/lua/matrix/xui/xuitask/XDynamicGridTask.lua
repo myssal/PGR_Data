@@ -1,4 +1,7 @@
 local XUiGridCommon = require("XUi/XUiObtain/XUiGridCommon")
+local DefaultProgressTextFormat = "%s/%s"
+local DefaultColoredProgressTextFormat = "<color=#0D70BC>%s</color>/%s"
+
 ---@class XDynamicGridTask
 local XDynamicGridTask = XClass(nil, "XDynamicGridTask")
 
@@ -70,6 +73,9 @@ function XDynamicGridTask:ResetData(data, params)
     
     local config = XDataCenter.TaskManager.GetTaskTemplate(self.Data.Id)
     self.tableData = config
+    local taskType = config.Type
+    local isNewPlayerTask = taskType == XDataCenter.TaskManager.TaskType.NewPlayer
+    local isNewbieTask = taskType == XDataCenter.TaskManager.TaskType.Newbie
     self.TxtTaskName.text = config.Title
     self.TxtTaskDescribe.text = XUiHelper.ReplaceTextNewLine(config.Desc)
     self.TxtSubTypeTip.text = config.Suffix or ""
@@ -77,7 +83,7 @@ function XDynamicGridTask:ResetData(data, params)
     if self.RImgTaskType then
         self.RImgTaskType:SetRawImage(config.Icon)
     end
-    self:UpdateProgress(self.Data)
+    self:UpdateProgress(self.Data, params and params.ProgressTextFormat)
     local rewards = XRewardManager.GetRewardList(config.RewardId)
     -- reset reward panel
 
@@ -126,6 +132,20 @@ function XDynamicGridTask:ResetData(data, params)
     end
     self._MainRewardCount = #rewards
 
+	-- 这里要判断RootUi是否有HideTaskItemType，活动任务不止在UiTask下有
+    if taskType == XDataCenter.TaskManager.TaskType.Activity and self.RootUi.HideTaskItemType then
+        self.RootUi:HideTaskItemType(self)
+    elseif isNewPlayerTask or isNewbieTask then
+        if self.RootUi.HideTaskItemTypeAndName then
+            self.RootUi:HideTaskItemTypeAndName(self)
+        end
+        if isNewPlayerTask and self.TxtActivityPoint then
+            self:RefreshNewPlayerTaskActivityPoint()
+        elseif isNewbieTask and self.TxtExp then
+            self:RefreshNewbieTaskExp()
+        end
+    end
+
     self:AprilFoolShowHandle()
 end
 
@@ -151,6 +171,47 @@ function XDynamicGridTask:AppendExtraReward(exRewardId)
         panel:Refresh(reward)
         panel:SetShowRImgUp(true)
     end
+end
+
+-- 7.0任务迭代， 文本显示经验值
+function XDynamicGridTask:RefreshNewbieTaskExp()
+    local teamExp = 0
+    local rewards = XRewardManager.GetRewardList(self.tableData.RewardId)
+    for i = 1, #rewards do
+        local reward = rewards[i]
+        if reward.TemplateId == XDataCenter.ItemManager.ItemId.TeamExp then
+            teamExp = teamExp + reward.Count
+        end
+    end
+
+    self.TxtExp.gameObject:SetActiveEx(teamExp > 0)
+    if teamExp > 0 then
+        self.TxtExp.text = XUiHelper.GetText("TaskNewbieEXP", teamExp)
+    end
+end
+
+-- 7.0任务迭代， Item不显示进度，文本显示进度
+function XDynamicGridTask:RefreshNewPlayerTaskActivityPoint()
+    local progressItemId = CS.XGame.ClientConfig:GetInt("NewPlayerTaskExpId")
+    local activityPoint = 0
+    local rewards = XRewardManager.GetRewardList(self.tableData.RewardId)
+    for i = 1, #rewards do
+        local reward = rewards[i]
+        if reward.TemplateId == progressItemId then
+            activityPoint = activityPoint + reward.Count
+            self.RewardPanelList[i]:Refresh()
+        end
+    end
+
+    self.TxtActivityPoint.gameObject:SetActiveEx(activityPoint > 0)
+    if activityPoint > 0 then
+        self.TxtActivityPoint.text = "+" .. activityPoint
+    end
+end
+
+function XDynamicGridTask:OnPointerActivityClick()
+    local progressItemId = CS.XGame.ClientConfig:GetInt("NewPlayerTaskExpId")
+    XLuaUiManager.Open("UiTip", progressItemId, nil, self.RootUi and self.RootUi.Name)
 end
 
 function XDynamicGridTask:AprilFoolShowHandle()
@@ -192,6 +253,9 @@ function XDynamicGridTask:AutoInitUi()
     self.BtnSkip = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/BtnSkip", "Button")
     self.TxtTaskName = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/TxtTaskName", "Text")
     self.TxtTaskDescribe = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/TxtTaskDescribe", "Text")
+    self.TxtExp = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/TxtExp", "Text")
+    self.TxtActivityPoint = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/PanelActivity/TxtActivityPoint", "Text")
+    self.PointerActivity = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/PanelActivity", "XUiPointer")
     self.TxtTaskNumQian = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/TxtTaskNumQian", "Text")
     self.TxtSubTypeTip = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/TxtSubTypeTip", "Text")
     self.ImgComplete = XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/ImgComplete", "Image") or XUiHelper.TryGetComponent(self.Transform, "PanelAnimation/ImgComplete", "RawImage")
@@ -229,6 +293,10 @@ end
 
 function XDynamicGridTask:AutoAddListener()
     self.AutoCreateListeners = {}
+
+    if self.PointerActivity then
+        self.PointerActivity:AddPointerClickListener(handler(self, self.OnPointerActivityClick))
+    end
 
     local clickXUiBtn = self.BtnClick:GetComponent("XUiButton")
     if not clickXUiBtn then
@@ -368,9 +436,14 @@ function XDynamicGridTask:OnBtnSkipClick()
     end
 end
 
-function XDynamicGridTask:UpdateProgress(data)
+function XDynamicGridTask:UpdateProgress(data, progressTextFormat)
     self.Data = data
     local config = XDataCenter.TaskManager.GetTaskTemplate(data.Id)
+    local isShowProgressColor = table.contains({
+        XDataCenter.TaskManager.TaskType.Activity,
+        XDataCenter.TaskManager.TaskType.NewPlayer,
+        XDataCenter.TaskManager.TaskType.Newbie,
+    }, config.Type)
     if #config.Condition < 2 then--显示进度
         self.ImgProgress.transform.parent.gameObject:SetActive(true)
         if self.TxtTaskNumQian then
@@ -381,7 +454,24 @@ function XDynamicGridTask:UpdateProgress(data)
             self.ImgProgress.fillAmount = pair.Value / result
             pair.Value = (pair.Value >= result) and result or pair.Value
             if self.TxtTaskNumQian then
-                self.TxtTaskNumQian.text = pair.Value .. "/" .. result
+                local progressText
+                if progressTextFormat ~= nil and progressTextFormat ~= "" then
+                    if type(progressTextFormat) == "string" then
+                        local success, text = pcall(string.format, progressTextFormat, pair.Value, result)
+                        if success then
+                            progressText = text
+                        else
+                            XLog.Error("XDynamicGridTask.UpdateProgress 格式化失败，任务Id=" .. tostring(data.Id) .. ", error=" .. tostring(text))
+                        end
+                    else
+                        XLog.Error("XDynamicGridTask.UpdateProgress 格式类型错误，任务Id=" .. tostring(data.Id) .. ", type=" .. type(progressTextFormat))
+                    end
+                end
+                if not progressText then
+                    local defaultFormat = isShowProgressColor and DefaultColoredProgressTextFormat or DefaultProgressTextFormat
+                    progressText = string.format(defaultFormat, pair.Value, result)
+                end
+                self.TxtTaskNumQian.text = progressText
             end
         end)
     else

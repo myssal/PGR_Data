@@ -9,6 +9,10 @@ local XUiPanelArenaSelfRank = XClass(XUiNode, "XUiPanelArenaSelfRank")
 function XUiPanelArenaSelfRank:OnStart(groupData)
     self._GroupData = groupData
     self:_InitDynamicTable()
+
+    if self.HeadV2P0 then
+        self.CommonPlayerHead = XUiHelper.XUiCommonPlayerHead(self.HeadV2P0, self)
+    end
 end
 
 function XUiPanelArenaSelfRank:_InitDynamicTable()
@@ -78,7 +82,12 @@ function XUiPanelArenaSelfRank:Refresh(challengeId)
             return
         end
 
-        XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+        if self.CommonPlayerHead then
+            self.CommonPlayerHead:RefreshShow(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId)
+        else
+            XUiPlayerHead.InitPortrait(XPlayer.CurrHeadPortraitId, XPlayer.CurrHeadFrameId, self.Head)
+        end
+        
 
         self.Parent:RefreshTime(data.BeginTime, data.EndTime)
         self.TxtPoint.text = selfInfo:GetPoint()

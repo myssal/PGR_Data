@@ -8,6 +8,7 @@ function XUiDialog:OnAwake()
     -- 修改name，因为XUiPcManager会按照name来查找esc键
     -- 为了方便修改，暂时使用代码来改名，如验证无问题，将改ui
     self.BtnClose.transform.name = "BtnCloseNoKeyboard"
+
 end
 
 function XUiDialog:OnStart(title, content, dialogType, closeCallback, sureCallback, data, cancelCallBack, isCallbackFirst)

@@ -13,11 +13,26 @@ function XUiSceneMainPreview:OnStart(sceneId,openType)
     self:AutoSetUi()
     self.OpenType=openType
     self.CloseByHand = false
+
+    -- 应用主题界面勾选：装配系统预览且已拥有配套皮肤时显示
+    -- ToggleSyncMainScene 为 Toggle 型 XUiButton（NameList 绑的是 RectTransform），勾选态用 Select/Normal 表达
+    if not XTool.UObjIsNil(self.ToggleSyncMainScene) then
+        self.BtnLinkApply = self.ToggleSyncMainScene:GetComponent(typeof(CS.XUiComponent.XUiButton))
+        -- 标准绑定：AddLuaEventListener(类级方法, self) 池化回调零 GC、随节点销毁自动回收；Toggle 回调参数为 0/1
+        self.BtnLinkApply:AddLuaEventListener(self.OnToggleSyncMainSceneClick, self)
+        -- 进入时按共享勾选态补上预览皮肤，保持勾选与主界面涂装一致。
+        if self:IsLinkApplyShow() and XMVCA.XMainUiSkin:ExIsLinkApply() then
+            self:ApplyLinkSkinPreview(true)
+        end
+    end
 end
 
 function XUiSceneMainPreview:OnEnable()
     self:StartScheduleToHideUi(HideDelayCD)
     self:Refresh()
+    -- 勾选态在 OnEnable 回读共享 ExIsLinkApply：UiSceneTip 叠在本界面之上改过勾选后 Close 回来，
+    -- 本界面不走 OnStart 只走 OnEnable，只在 OnStart 读会残留旧态（首开 OnStart→OnEnable 顺序保证 BtnLinkApply 已取）
+    self:RefreshSyncBtnState()
 
     XEventManager.DispatchEvent(XEventId.EVENT_SCENE_PREVIEW)
     XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UIMAIN_STATE_CHANGE)
@@ -34,6 +49,7 @@ function XUiSceneMainPreview:OnDestroy()
     if not self.CloseByHand then
         self.CloseByHand = true
         XDataCenter.PhotographManager.ClearPreviewSceneId()
+        XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
         if self.OpenType ~= XPhotographConfigs.PreviewOpenType.SceneSetting then
             XDataCenter.GuideManager.SetDisableGuide(false)
         end
@@ -53,7 +69,12 @@ end
 function XUiSceneMainPreview:StartScheduleToHideUi(time)
     self:StopScheduleToHideUi()
     self.HideTimer = XScheduleManager.ScheduleAtTimestamp(function()
-        self:PlayAnimationWithMask("UiDisable")
+        self.HideTimer = nil
+        -- 隐藏动画不加Mask：播放期间点击BtnUiAwake要能打断隐藏（见OnBtnUiClick）
+        self:PlayAnimation("UiDisable", function()
+            self.IsHiding = false
+        end)
+        self.IsHiding = true
         self.InTimer = false
     end, XTime.GetServerNowTimestamp() + time)
     self.InTimer = true
@@ -64,6 +85,7 @@ function XUiSceneMainPreview:StopScheduleToHideUi()
         XScheduleManager.UnSchedule(self.HideTimer)
     end
     self.InTimer = false
+    self.IsHiding = false
 end
 
 -- 播放Ui渐显动画
@@ -115,6 +137,13 @@ end
 
 -- 唤醒Ui
 function XUiSceneMainPreview:OnBtnUiClick()
+    -- 隐藏动画播放中：打断隐藏（Stop后Evaluate回到可见初态），重启隐藏倒计时
+    -- StopAnimation第二参在C#侧语义为isClearFinishCallBack，false=Stop时触发完成回调以复位IsHiding
+    if self.IsHiding then
+        self:StopAnimation("UiDisable", false, true)
+        self:StartScheduleToHideUi(ShowCD)
+        return
+    end
     if not self.InTimer then
         self:PlayUiShowAnim()
     else
@@ -123,7 +152,7 @@ function XUiSceneMainPreview:OnBtnUiClick()
 end
 
 function XUiSceneMainPreview:OnTogPreviewClick()
-    if not self.InTimer then 
+    if not self.InTimer then
         self:PlayUiShowAnim()
         self.TogPreview.isOn = true
     else
@@ -133,6 +162,43 @@ function XUiSceneMainPreview:OnTogPreviewClick()
         -- XLuaUiManager.Close("UiMain")
         XDataCenter.GuideManager.SetDisableGuide(false)
     end
+end
+
+---勾选 → 亮起 + UI 皮肤替换为配套皮肤；取消 → 恢复玩家当前皮肤
+function XUiSceneMainPreview:OnToggleSyncMainSceneClick(state)
+    local isOn = state == 1
+    XMVCA.XMainUiSkin:ExSetLinkApply(isOn)
+    self:ApplyLinkSkinPreview(isOn)
+end
+
+function XUiSceneMainPreview:ApplyLinkSkinPreview(isOn)
+    local linkSkinId = isOn and XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId) or 0
+    if XTool.IsNumberValid(linkSkinId) then
+        XMVCA.XMainUiSkin:ExSetPreviewMainUiSkinId(linkSkinId)
+    else
+        XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
+    end
+    XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_SKIN_SYNC_CHANGE, XMVCA.XMainUiSkin:ExGetCurMainUiSkinId())
+end
+
+function XUiSceneMainPreview:IsLinkApplyShow()
+    local linkSkinId = XMVCA.XMainUiSkin:ExGetThemePackSkinId(self.SceneId)
+    return self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting
+        and XTool.IsNumberValid(linkSkinId)
+        and XMVCA.XMainUiSkin:ExCheckSkinIsHaveById(linkSkinId)
+end
+
+function XUiSceneMainPreview:RefreshSyncBtnState()
+    if not self.BtnLinkApply then
+        return
+    end
+    local isShow = self:IsLinkApplyShow()
+    self.BtnLinkApply.gameObject:SetActiveEx(isShow)
+    if not isShow then
+        return
+    end
+
+    self.BtnLinkApply:SetButtonState(XMVCA.XMainUiSkin:ExIsLinkApply() and CS.UiButtonState.Select or CS.UiButtonState.Normal)
 end
 
 function XUiSceneMainPreview:Close()
@@ -162,6 +228,7 @@ end
 
 function XUiSceneMainPreview:ClearPreviewData()
     XDataCenter.PhotographManager.ClearPreviewSceneId()
+    XMVCA.XMainUiSkin:ExClearPreviewMainUiSkinId()
     --XLuaUiManager.Remove("UiSceneTip")
     self.Super.Close(self)
     if self.OpenType == XPhotographConfigs.PreviewOpenType.SceneSetting then

@@ -65,31 +65,43 @@ function XDyeMergeBlock:GetReceivedColor()
     return self._ReceivedColor
 end
 
---- 设置目标块每个方向接收到的原始颜色（由 UpdateTargetReceivedColors 写入）
---- 值拷贝语义：将 source 的内容拷贝进内部持久表，拷贝完成后冻结防止外部误写
----@param source table|nil {[adjDir]=colorId}，adjDir: 1=上 2=右 3=下 4=左
-function XDyeMergeBlock:SetReceivedDirColors(source)
-    local t = self._ReceivedDirColors
+--- 值拷贝语义：将 source 内容拷贝进字段持久表，拷贝完成后冻结防止外部误写
+local function SetDirMap(owner, fieldName, source)
+    local t = owner[fieldName]
     if not t then
         t = {}
-        self._ReceivedDirColors = t
+        owner[fieldName] = t
     end
-    -- 解冻
     setmetatable(t, nil)
-    -- 清空旧值
     for k in pairs(t) do t[k] = nil end
-    -- 值拷贝
     if source then
         for k, v in pairs(source) do t[k] = v end
     end
-    -- 冻结
     setmetatable(t, DirColorsLockMeta)
+end
+
+--- 设置目标块每个方向接收到的原始颜色（由 UpdateTargetReceivedColors 写入）
+---@param source table|nil {[adjDir]=colorId}，adjDir: 1=上 2=右 3=下 4=左
+function XDyeMergeBlock:SetReceivedDirColors(source)
+    SetDirMap(self, "_ReceivedDirColors", source)
 end
 
 --- 获取目标块每个方向接收到的原始颜色，未受色时返回 nil
 ---@return table|nil {[adjDir]=colorId}
 function XDyeMergeBlock:GetReceivedDirColors()
     return self._ReceivedDirColors
+end
+
+--- 设置目标块每个方向的供色来源方块 uid
+---@param source table|nil {[adjDir]=blockUid}
+function XDyeMergeBlock:SetReceivedDirSources(source)
+    SetDirMap(self, "_ReceivedDirSources", source)
+end
+
+--- 获取目标块每个方向的供色来源方块 uid，未受色时返回 nil
+---@return table|nil {[adjDir]=blockUid}
+function XDyeMergeBlock:GetReceivedDirSources()
+    return self._ReceivedDirSources
 end
 
 function XDyeMergeBlock:GetId()

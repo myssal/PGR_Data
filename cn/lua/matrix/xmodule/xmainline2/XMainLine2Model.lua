@@ -11,6 +11,8 @@ local TableKey =
     MainLine2ExhibitionModule = { CacheType = XConfigUtil.CacheType.Normal, DirPath = XConfigUtil.DirectoryType.Client },
     MainLine2ExhibitionChapter = { CacheType = XConfigUtil.CacheType.Normal },
     MainLine2EggsTreasure = { },
+    -- 编队房界面元素显隐控制表：表名与 .tab 同名；注册在本模块（parentPath "Fuben/MainLine2" 恰为 .tab 所在目录，XFuben 侧 parentPath "Fuben" 解析不到子目录）
+    BattleRoleRoomUiControl = { DirPath = XConfigUtil.DirectoryType.Client, CacheType = XConfigUtil.CacheType.Normal, Identifier = "StageId", ReadFunc = XConfigUtil.ReadType.Int },
 }
 
 local tableInsert = table.insert
@@ -197,13 +199,16 @@ function XMainLine2Model:GetMainCfgsByStoryTypeGroupId(storyType, groupId)
     return result
 end
 
+--- 获取主章节配置，省略主章节Id时返回全部配置。
+---@param mainId number|nil 主章节Id
+---@return XTableMainLine2Main|table<number, XTableMainLine2Main>|nil
 function XMainLine2Model:GetConfigMain(mainId)
     local cfgs = self._ConfigUtil:GetByTableKey(TableKey.MainLine2Main)
     if mainId then
         if cfgs[mainId] then
             return cfgs[mainId]
         else
-            XLog.Error("请检查配置表Share/Fuben/MainLine2/MainLine2Main.tab，未配置行Id = " .. tostring(id))
+            XLog.Error("请检查配置表Share/Fuben/MainLine2/MainLine2Main.tab，未配置行Id = " .. tostring(mainId))
         end
     else
         return cfgs
@@ -714,7 +719,7 @@ function XMainLine2Model:InitConfigExhibitionChapter()
 end
 
 function XMainLine2Model:GetFubenKey(exhibitionFubenType, exhibitionFubenConfigId)
-    return exhibitionFubenType * 100000 + exhibitionFubenConfigId
+    return exhibitionFubenType .. ":" .. exhibitionFubenConfigId
 end
 
 function XMainLine2Model:GetConfigMainLine2EggsTreasure(id)
@@ -728,6 +733,12 @@ function XMainLine2Model:GetConfigMainLine2EggsTreasure(id)
     else
         return cfgs
     end
+end
+
+--- 获取编队房界面元素隐藏配置（缺行返回 nil，缺行属常态勿刷错误日志）
+---@return XTableBattleRoleRoomUiControl @配置数据
+function XMainLine2Model:GetConfigBattleRoleRoomUiControl(stageId)
+    return self._ConfigUtil:GetCfgByTableKeyAndIdKey(TableKey.BattleRoleRoomUiControl, stageId, true)
 end
 
 function XMainLine2Model:GetEggConditionId(eggId)

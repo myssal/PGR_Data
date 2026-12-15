@@ -34,6 +34,7 @@ function XUiPanelFavorabilityMain:OnStart()
 end
 
 function XUiPanelFavorabilityMain:OnDisable()
+    XMVCA.XFavorability:RemoveRoleActionUiAnimListener(self.Parent)
     self.FavorabilityShow:UnSchedulePlay()
 end
 --endregion

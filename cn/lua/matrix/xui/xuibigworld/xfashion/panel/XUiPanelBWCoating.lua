@@ -51,6 +51,20 @@ function XUiPanelBWCoating:OnDynamicTableEvent(evt, index, grid)
     end
 end
 
+-- 复用当前数据与选中态复刷已实例化格子(不重建数据源/不重置选中), 用于外部显示条件(如头像动态开关)变化后回刷
+function XUiPanelBWCoating:RefreshGridsShow()
+    if XTool.IsTableEmpty(self._DataList) then
+        return
+    end
+
+    for index, grid in pairs(self._DynamicTable:GetGrids()) do
+        local data = self._DataList[index]
+        if data then
+            grid:Refresh(self._CharId, data, self._LastSelect, index)
+        end
+    end
+end
+
 function XUiPanelBWCoating:OnTouchGrid(index, grid)
     if self._LastGrid == grid then
         return

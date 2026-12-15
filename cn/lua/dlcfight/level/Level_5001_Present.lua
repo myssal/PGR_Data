@@ -176,10 +176,10 @@ end
 function XLevel5001Present:OnZoneElevatorActorTriggerEnter(eventType, eventArgs)
     ---进入区域传送
     if eventArgs.HostSceneObjectPlaceId == self.TpTrigger.PlaceId_1 then
-        self._proxy:TeleportWithBlackUi(eventArgs.EnteredActorUUID, self.TpTrigger.tpPos, self.TpTrigger.tpRot)
+        self._proxy:TeleportWithBlackUi(eventArgs.EnteredActorUUID, self.TpTrigger.tpPos, self.TpTrigger.tpRot, nil)
     end
     if eventArgs.HostSceneObjectPlaceId == self.TpTrigger.PlaceId_2 then
-        self._proxy:TeleportWithBlackUi(eventArgs.EnteredActorUUID, self.TpTrigger.tpPos, self.TpTrigger.tpRot)
+        self._proxy:TeleportWithBlackUi(eventArgs.EnteredActorUUID, self.TpTrigger.tpPos, self.TpTrigger.tpRot, nil)
     end
 
     if eventArgs.HostSceneObjectPlaceId == self._ArmamentElevator.PlaceId then

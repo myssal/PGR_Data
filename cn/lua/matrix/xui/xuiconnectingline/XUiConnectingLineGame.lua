@@ -11,6 +11,7 @@ local OPERATION_TYPE = XEnumConst.CONNECTING_LINE.OPERATION_TYPE
 ---@field private _Control XConnectingLineControl
 ---@class XUiConnectingLineGame:XLuaUi
 local XUiConnectingLineGame = XLuaUiManager.Register(XLuaUi, "UiConnectingLineGame")
+local XUiPreHeatingTaskButton = require("XUi/XUiCommon/XUiPreHeatingTaskButton")
 
 function XUiConnectingLineGame:Ctor()
     ---@type  XUiComponent.XUiLineRenderer
@@ -74,6 +75,9 @@ function XUiConnectingLineGame:OnAwake()
     XUiHelper.RegisterClickEvent(self, self.ButtonFinish, self.OnClickFinish)
     XUiHelper.RegisterClickEvent(self, self.PanelFinish, self.OnClickFinish)
     XUiHelper.RegisterClickEvent(self, self.BtnTask, self.OnClickTask)
+    if self.BtnPreHeatingTask then
+        self.PreHeatingTaskButton = XUiPreHeatingTaskButton.New(self.BtnPreHeatingTask, self)
+    end
 
     self.BtnChapter.gameObject:SetActiveEx(false)
 
@@ -109,6 +113,9 @@ function XUiConnectingLineGame:OnEnable()
     --self:UpdateByUiStatus()
     self:UpdateChapterBtnGroup()
     self:UpdateTaskRedPoint()
+    if self.PreHeatingTaskButton then
+        self.PreHeatingTaskButton:Refresh(XMVCA.XConnectingLine:GetActivityId(), XEnumConst.PreHeatingTask.GameType.ConnectingLine)
+    end
     self:UpdateTime()
     self:StartTimer()
 

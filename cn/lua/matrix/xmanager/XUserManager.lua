@@ -3,6 +3,7 @@ XUserManager = XUserManager or {}
 local Application = CS.UnityEngine.Application
 local Platform = Application.platform
 local RuntimePlatform = CS.UnityEngine.RuntimePlatform
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
 XUserManager.CHANNEL = {
     HARU = 1,
@@ -51,9 +52,9 @@ end
 function XUserManager.Init()
     XUserManager.Channel = CS.XRemoteConfig.Channel
     if not XUserManager.IsUseSdk() then
-        XUserManager.UserId = CS.UnityEngine.PlayerPrefs.GetString(XPrefs.UserId)
-        XUserManager.UserName = CS.UnityEngine.PlayerPrefs.GetString(XPrefs.UserName)
-        XUserManager.Token = CS.UnityEngine.PlayerPrefs.GetString(XPrefs.Token)
+        XUserManager.UserId = PlayerPrefs.GetString(XPrefs.UserId)
+        XUserManager.UserName = PlayerPrefs.GetString(XPrefs.UserName)
+        XUserManager.Token = PlayerPrefs.GetString(XPrefs.Token)
     end
     InitPlatform()
 end
@@ -106,8 +107,8 @@ function XUserManager.SetUserId(userId)
     XLog.Debug("userId:" .. tostring(userId))
     XUserManager.UserId = userId
     if not XUserManager.IsUseSdk() then
-        CS.UnityEngine.PlayerPrefs.SetString(XPrefs.UserId, XUserManager.UserId)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(XPrefs.UserId, XUserManager.UserId)
+        PlayerPrefs.Save()
     end
     CsXGameEventManager.Instance:Notify(XEventId.EVENT_USERID_CHANGE, userId)
 end
@@ -116,8 +117,8 @@ function XUserManager.SetUserName(userName)
     XUserManager.UserName = userName
 
     if not XUserManager.IsUseSdk() then
-        CS.UnityEngine.PlayerPrefs.SetString(XPrefs.UserName, XUserManager.UserName)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(XPrefs.UserName, XUserManager.UserName)
+        PlayerPrefs.Save()
     end
     CsXGameEventManager.Instance:Notify(XEventId.EVENT_USERNAME_CHANGE, userName)
 end
@@ -125,8 +126,8 @@ end
 function XUserManager.SetToken(token)
     XUserManager.Token = token
     if not XUserManager.IsUseSdk() then
-        CS.UnityEngine.PlayerPrefs.SetString(XPrefs.Token, XUserManager.Token)
-        CS.UnityEngine.PlayerPrefs.Save()
+        PlayerPrefs.SetString(XPrefs.Token, XUserManager.Token)
+        PlayerPrefs.Save()
     end
 end
 
@@ -212,10 +213,10 @@ XRpc.LoginResponse = function(response)
     if response.Token then
         XUserManager.ReconnectedToken = response.Token
         if not XUserManager.IsUseSdk() then
-            CS.UnityEngine.PlayerPrefs.SetString(XPrefs.UserId, XUserManager.UserId)
-            CS.UnityEngine.PlayerPrefs.SetString(XPrefs.UserName, XUserManager.UserName)
-            -- CS.UnityEngine.PlayerPrefs.SetString(XPrefs.Token, XUserManager.Token)
-            CS.UnityEngine.PlayerPrefs.Save()
+            PlayerPrefs.SetString(XPrefs.UserId, XUserManager.UserId)
+            PlayerPrefs.SetString(XPrefs.UserName, XUserManager.UserName)
+            -- PlayerPrefs.SetString(XPrefs.Token, XUserManager.Token)
+            PlayerPrefs.Save()
         end
     end
 end

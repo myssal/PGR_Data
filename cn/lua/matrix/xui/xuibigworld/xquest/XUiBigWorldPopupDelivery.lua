@@ -11,9 +11,10 @@ function XUiBigWorldPopupDelivery:OnAwake()
     self:InitCb()
 end
 
-function XUiBigWorldPopupDelivery:OnStart(objectiveId)
+function XUiBigWorldPopupDelivery:OnStart(questId, objectiveId)
+    self._QuestId = questId
     self._ObjectiveId = objectiveId
-    self._DeliverType = XMVCA.XBigWorldQuest:GetObjectiveItemsDeliverType(objectiveId)
+    self._DeliverType = XMVCA.XBigWorldQuest:GetQuestItemsDeliverType(questId, objectiveId)
     self:InitView()
 end
 
@@ -33,7 +34,7 @@ end
 function XUiBigWorldPopupDelivery:InitView()
     local bagItems = {}
     local deliveryItems = {}
-    local deliveryDict = XMVCA.XBigWorldQuest:GetObjectiveDeliveryItemDict(self._ObjectiveId)
+    local deliveryDict = XMVCA.XBigWorldQuest:GetQuestDeliveryItemDict(self._QuestId, self._ObjectiveId)
     if not XTool.IsTableEmpty(deliveryDict) then
         for itemId, itemCount in pairs(deliveryDict) do
             deliveryItems[#deliveryItems + 1] = {
@@ -168,11 +169,11 @@ function XUiBigWorldPopupDelivery:RefreshPanel()
     if self:IsManualDeliver() then
         self.PanelBag:Refresh(self._ObjectiveId, self.BagItems)
     end
-    self.PanelDelivery:Refresh(self._ObjectiveId, self.DeliveryItems)
+    self.PanelDelivery:Refresh(self._QuestId, self._ObjectiveId, self.DeliveryItems)
 end
 
 function XUiBigWorldPopupDelivery:IsManualDeliver()
-    return self._DeliverType == XMVCA.XBigWorldQuest.EItemsDeliverType.Manual
+    return self._DeliverType == XMVCA.XBigWorldQuest.QuestDeliverClassification.Manual
 end
 
 function XUiBigWorldPopupDelivery:ClearDeliverList()

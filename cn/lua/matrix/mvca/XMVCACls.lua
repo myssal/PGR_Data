@@ -417,26 +417,34 @@ function XMVCACls:_HotReloadAll()
 end
 
 function XMVCACls:_HotReloadAgency(id)
-    if self._AgencyDict[id] then --已经存在的
-        local oldAgency = self._AgencyDict[id]
-        oldAgency:Release()
-        local cls = XMVCAUtil.GetAgencyCls(id)
-        local newAgency = cls.New(id)
-        self._AgencyDict[id] = newAgency
-        self[id] = newAgency
-        newAgency:OnInit()
-        newAgency:InitRpc()
-        newAgency:InitEvent()
-    end
+    local agency = self._AgencyDict[id]
+    if not agency then return end
 
+    -- 原地重注册：不摧毁Agency对象，只替换行为注册
+    -- 方法体已在XHotReload的updateTable+UpdateClassType中被原地替换
+    -- 但Handler()闭包仍指向旧函数字节码，必须重新注册
+    agency:RemoveRpc()        -- 清除被AddRpc跟踪的RPC
+    agency:RemoveEvent()      -- 清除跨模块事件（含C#层事件）
+    agency:ClearEvent()       -- 清除内部_Event事件
+
+    -- 热重载回调（供业务层选择性初始化新增变量）
+    agency:OnHotReload()
+
+    -- 重新注册行为（创建新Handler闭包，捕获新函数引用）
+    agency:InitRpc()
+    agency:InitEvent()
+    agency:AfterInitManager()
+
+    -- 递归处理子Agency（它们的类方法也已被updateTable+UpdateClassType替换）
+    self:_HotReloadSubAgencyInPlace(agency)
+
+    -- 清理TabConfig（保持原有逻辑：热重载后需重新InitConfigByTabKey）
     if self._TabConfigDict[id] then
         local old = self._TabConfigDict[id]
         old:Release()
         self._TabConfigDict[id] = nil
     end
-    
-    local agency = self._AgencyDict[id]
-    if agency and agency._TabConfig then
+    if agency._TabConfig then
         agency._TabConfig = nil
     end
 
@@ -449,7 +457,23 @@ function XMVCACls:_HotReloadAgency(id)
     if control and control._TabConfig then
         control._TabConfig = nil
     end
-    XLog.Warning("热重载Agency后需要重登！")
+    XLog.Debug(string.format("Agency %s 热重载完成，无需重登！", id))
+end
+
+--- 递归原地更新子Agency的行为注册
+---@param agency XAgency
+function XMVCACls:_HotReloadSubAgencyInPlace(agency)
+    if not agency._SubAgencys then return end
+    for _, subAgency in pairs(agency._SubAgencys) do
+        subAgency:RemoveRpc()
+        subAgency:RemoveEvent()
+        subAgency:ClearEvent()
+        subAgency:OnHotReload()
+        subAgency:InitRpc()
+        subAgency:InitEvent()
+        -- 递归处理更深层的子Agency
+        self:_HotReloadSubAgencyInPlace(subAgency)
+    end
 end
 
 function XMVCACls:_HotReloadControl(id, oldCls, newCls)

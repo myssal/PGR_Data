@@ -24,11 +24,11 @@ function XUiVideoPreloadDownloadTip:OnBtnDownloadAllClick()
         return
     end
 
+    self.BtnDownloadAll:SetDisable(true)
+    self.IsOnCompleteThenEnterFight = true
     for k, resId in ipairs(self.ResIdList) do
         XMVCA.XSubPackage:AddResToDownload(resId)
     end
-    self.BtnDownloadAll:SetDisable(true)
-    self.IsOnCompleteThenEnterFight = true
 end
 
 function XUiVideoPreloadDownloadTip:OnBtnUiDownLoadMainClick()
@@ -62,9 +62,31 @@ function XUiVideoPreloadDownloadTip:InitDynamicTable()
     self.DynamicTable:GetGrid().gameObject:SetActiveEx(false)
 end
 
-function XUiVideoPreloadDownloadTip:OnStart(resIdList, enterFightCb)
-    self.ResIdList = resIdList
+function XUiVideoPreloadDownloadTip:OnStart(videoIds, enterFightCb)
+    self.VideoIds = videoIds
     self.EnterFightCb = enterFightCb
+    self.ResIdList = {}
+
+    -- 入口已筛出未下载视频，这里反查并生成去重的下载条目。
+    local resIdSet = {}
+    for _, videoId in ipairs(videoIds) do
+        local resIds = XMVCA.XSubPackage:GetVideoResIds(videoId, false)
+        -- 黄永熙设计：取归属中数值最小的ResId，优先命中视频专用段位。
+        local resId = resIds[1]
+        for _, ownerResId in ipairs(resIds) do
+            resId = math.min(resId, ownerResId)
+        end
+        local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
+        if resItem:GetState() == nil or resItem:GetTotalSize() < 0 then
+            XLog.Error("XUiVideoPreloadDownloadTip:OnStart InvalidResource, id = " .. resId)
+            self:Close()
+            return
+        end
+        if not resIdSet[resId] then
+            resIdSet[resId] = true
+            table.insert(self.ResIdList, resId)
+        end
+    end
 end
 
 function XUiVideoPreloadDownloadTip:OnEnable()
@@ -113,15 +135,14 @@ function XUiVideoPreloadDownloadTip:OnResDownloadComplete()
     end
 
     local isAllComplete = true
-    for _, resId in ipairs(self.ResIdList) do
-        local resItem = XMVCA.XSubPackage:GetResourceItem(resId)
-        if resItem:GetState() ~= XEnumConst.SUBPACKAGE.DOWNLOAD_STATE.COMPLETE then
+    for _, videoId in ipairs(self.VideoIds) do
+        if not XMVCA.XSubPackage:CheckVideoDownloadComplete(videoId) then
             isAllComplete = false
             break
         end
     end
 
-    -- 所有的Res下载都完成
+    -- 每个视频有一个归属Res满足下载要求即可进关。
     if not isAllComplete then
         return
     end

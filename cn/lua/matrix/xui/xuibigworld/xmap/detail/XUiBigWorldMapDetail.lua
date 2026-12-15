@@ -321,11 +321,11 @@ end
 
 function XUiBigWorldMapDetail:_RefreshQuest(questId, objectiveId)
     local rewardId = XMVCA.XBigWorldQuest:GetQuestRewardId(questId)
-    local progressText = XMVCA.XBigWorldQuest:GetObjectiveProgressDescByObjectiveId(questId, objectiveId)
+    local progressText = XMVCA.XBigWorldQuest:GetQuestNodeProgressDescription(questId, objectiveId)
 
-    self.TxtTitle.text = XMVCA.XBigWorldQuest:GetQuestText(questId)
+    self.TxtTitle.text = XMVCA.XBigWorldQuest:GetQuestName(questId)
     if XTool.IsNumberValid(objectiveId) then
-        self.TxtStoryDes.text = XUiHelper.ReplaceTextNewLine(XMVCA.XBigWorldQuest:GetObjectiveDesc(objectiveId) or "")
+        self.TxtStoryDes.text = XUiHelper.ReplaceTextNewLine(XMVCA.XBigWorldQuest:GetQuestNodeDescription(questId, objectiveId) or "")
     else
         self.TxtStoryDes.text = ""
     end

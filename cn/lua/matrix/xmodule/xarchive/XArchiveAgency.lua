@@ -35,6 +35,7 @@ function XArchiveAgency:InitRpc()
         self.ComicArchiveCom:UpdateComicDataFromLoginNotify(data)
 
         self.MonsterArchiveAgency:UpdateMonsterData()
+        self:UpdateCGAllList()
         self:CreateRedPointCountDicAll()
 
         XDataCenter.PartnerManager.UpdateAllPartnerStory()
@@ -46,7 +47,7 @@ function XArchiveAgency:InitRpc()
 
     XRpc.NotifyArchiveCgs = function(data)
         self._Model:SetArchiveShowedCGList(data.UnlockCgs)
-        self:SyncCGEntityUnlockState(data.UnlockCgs)
+        self:UpdateCGAllList()
         self.CGArchiveCom:AddNewCGRedPoint(data.UnlockCgs)
         XEventManager.DispatchEvent(XEventId.EVENET_ARCHIVE_NEW_CG)
     end
@@ -476,13 +477,20 @@ function XArchiveAgency:GetArchiveCgEntity(id)
     return self._Model:GetArchiveCGDetailData()[id]
 end
 
-function XArchiveAgency:SyncCGEntityUnlockState(unlockCgIds)
-    if XTool.IsTableEmpty(unlockCgIds) then return end
-    for _, cgId in pairs(unlockCgIds) do
-        local entity = self._Model._ArchiveCGDetailData[cgId]
-        if entity then
-            entity.IsLock = false
-            entity.LockDesc = ""
+function XArchiveAgency:UpdateCGAllList()--更新图鉴CG数据（热路径，不触发 Entity 创建）
+    local cgDetails = self._Model:GetCGDetail()
+    if not XTool.IsTableEmpty(cgDetails) then
+        for _, cfg in pairs(cgDetails) do
+            local isUnLock = false
+            local lockDes  = ""
+            if self._Model:GetShowedCGListById(cfg.Id) then
+                isUnLock = true
+            else
+                if cfg.Condition ~= 0 then
+                    _, lockDes = XConditionManager.CheckCondition(cfg.Condition)
+                end
+            end
+            self._Model:SetCGLockState(cfg.Id, not isUnLock, lockDes)
         end
     end
 end

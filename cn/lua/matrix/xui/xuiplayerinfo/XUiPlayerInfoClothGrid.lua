@@ -17,7 +17,7 @@ function XUiPlayerInfoClothGrid:OnBtnFashion()
         return
     end
     local IsWeaponFashion = self.FashionType == XPlayerInfoConfigs.FashionType.Weapon
-    XLuaUiManager.Open("UiFashionDetail", self.Fashion.Id, IsWeaponFashion)
+    XMVCA.XShop:OpenFashionDetailShowUi(self.Fashion.Id, IsWeaponFashion)
 end
 
 function XUiPlayerInfoClothGrid:UpdateGrid(fashion, fashionType)

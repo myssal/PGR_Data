@@ -490,8 +490,43 @@ function XUiPanelRoleModel:_StopRoleModelManagedAudio()
     self:StopPartnerSToCVoice()
 end
 
+function XUiPanelRoleModel:PauseCurrentAnimationSfx()
+    local sound = self:GetXAnimationSound()
+    if XTool.UObjIsNil(sound) then
+        return
+    end
+
+    -- 7.0 已出包，按组件 Stop 使用的两个私有集合取播放 UID。
+    local uids = {}
+    for uid in pairs(xlua.access(sound, "SFXAudioInfoCueIdDic")) do
+        table.insert(uids, uid)
+    end
+    for _, uid in pairs(xlua.access(sound, "SFXAudioInfoUidSet")) do
+        table.insert(uids, uid)
+    end
+
+    for _, uid in ipairs(uids) do
+        local info = CS.XAudioManager.FindById(uid, false)
+        if info and not info.Pausing then
+            self._PausedSfxUids = self._PausedSfxUids or {}
+            table.insert(self._PausedSfxUids, uid)
+            info:Pause()
+        end
+    end
+end
+
+function XUiPanelRoleModel:ResumeCurrentAnimationSfx()
+    if self._PausedSfxUids then
+        for _, id in ipairs(self._PausedSfxUids) do
+            CS.XAudioManager.ResumeAudioByUId(id)
+        end
+        self._PausedSfxUids = nil
+    end
+end
+
 ---停止当前模型动画事件触发的SFX。播放侧由Animator事件/XAnimationSound触发，不在Lua显式成对调用。
 function XUiPanelRoleModel:StopCurrentAnimationSfx()
+    self._PausedSfxUids = nil
     local xAnimationSound = self:GetXAnimationSound()
     if xAnimationSound then
         xAnimationSound:StopSFXByAudioInfoUIdSet()
@@ -509,21 +544,18 @@ end
 
 ---获取当前模型上的XAnimationSound组件。
 function XUiPanelRoleModel:GetXAnimationSound()
-    -- 如果已经获取过组件，直接返回缓存的结果
-    if not XTool.UObjIsNil(self._MyXAnimationSound) then
-        return self._MyXAnimationSound
-    end
-
-    -- 获取所有子物体中的XAnimationSound组件
     local transform = self:GetTransform()
     if not transform then
         return
     end
-    local animationSound = transform:GetComponent(typeof(CS.XAnimationSound))
 
-    -- 缓存结果并返回
-    self._MyXAnimationSound = animationSound
-    return animationSound
+    local sound = self._MyXAnimationSound
+    if not XTool.UObjIsNil(sound) and sound.transform == transform then
+        return sound
+    end
+
+    self._MyXAnimationSound = transform:GetComponent(typeof(CS.XAnimationSound))
+    return self._MyXAnimationSound
 end
 
 --endregion
@@ -1355,6 +1387,7 @@ colorId)
                 if not hideEffect then
                     self:UpdateCharacterLiberationLevelEffect(modelName, characterId, growUpLevel, fashionId)
                 end
+                self:UpdateFashionAccessoryEffect(modelName, self.NowFashionId)
 
                 if cb then
                     cb(model)
@@ -1459,6 +1492,7 @@ cb)
 
         local fashionId = character.FashionId or XMVCA.XCharacter:GetCharacterTemplate(character.Id).DefaultNpcFashtionId
         self:UpdateCharacterLiberationLevelEffect(modelName, characterId, character.LiberateLv, fashionId)
+        self:UpdateFashionAccessoryEffect(modelName, fashionId)
 
         if cb then
             cb(model)
@@ -1543,6 +1577,7 @@ function XUiPanelRoleModel:UpdateRobotModel(robotId, characterId, weaponCb, fash
         if not self.HideWeapon then
             self:UpdateCharacterWeaponModels(characterId, modelName, weaponCb, true, equipTemplateId, weaponFashionId)
         end
+        self:UpdateFashionAccessoryEffect(modelName, nowFashionId)
         if modelCb then
             modelCb(model)
         end
@@ -1625,6 +1660,7 @@ function XUiPanelRoleModel:UpdateRobotModelPublicNew(weaponFashionId,characterId
         if not self.HideWeapon then
             self:UpdateCharacterWeaponModels(characterId, modelName, weaponCb, true, equipTemplateId, weaponFashionId)
         end
+        self:UpdateFashionAccessoryEffect(modelName, fashionId)
         if modelCb then
             modelCb(model)
         end
@@ -1658,6 +1694,7 @@ function XUiPanelRoleModel:UpdateCharacterResModel(resId, characterId, targetUiN
             end
             
             self:UpdateCharacterLiberationLevelEffect(modelName, characterId, growUpLevel, fashionId)
+            self:UpdateFashionAccessoryEffect(modelName, fashionId)
 
             if cb then
                 cb(model)
@@ -1851,6 +1888,7 @@ function XUiPanelRoleModel:UpdateCharacterModelByFightNpcData(fightNpcData, cb, 
             self:UpdateRoleModel(modelName, nil, nil, function(model)
                 self:UpdateEquipsModelsByFightNpcData(model, fightNpcData, modelName)
                 self:UpdateCharacterLiberationLevelEffect(modelName, char.Id, char.LiberateLv, fashionId)
+                self:UpdateFashionAccessoryEffect(modelName, fashionId)
                 if cb then
                     cb(model)
                 end
@@ -2403,6 +2441,7 @@ function XUiPanelRoleModel:PlayWeaponAnima(actionId)
             
             
             local callback = function()
+                self:StopStandWeaponAnima()
                 for i = 1, #weaponModelList do
                     weaponModelList[i].gameObject:SetActiveEx(true)
                 end
@@ -2427,6 +2466,32 @@ function XUiPanelRoleModel:PlayWeaponAnima(actionId)
         self:AddPlayedAnimCallBack(animaCallback)
         return callback
     end
+    self:StopStandWeaponAnima()
+end
+
+-- 特殊动作自然进入待机时，只刷新武器，不重新播放角色动画。
+function XUiPanelRoleModel:PlaySpecialWeaponAnima(actionId)
+    -- 先执行旧动作的隐藏回调，避免下一帧把待机武器隐藏。
+    self:DoAnimaCrossFinishCallBack(true)
+    local weaponModelList = self:LoadWeaponModelWhenPlayAnima(actionId)
+    if XTool.IsTableEmpty(weaponModelList) then
+        return
+    end
+
+    self:UnBindWeaponBone(actionId)
+    for _, weaponModel in ipairs(weaponModelList) do
+        weaponModel.gameObject:SetActiveEx(true)
+    end
+    self._StandWeaponModelList = weaponModelList
+end
+
+function XUiPanelRoleModel:StopStandWeaponAnima()
+    for _, weaponModel in ipairs(self._StandWeaponModelList or table.empty) do
+        if not XTool.UObjIsNil(weaponModel) then
+            weaponModel.gameObject:SetActiveEx(self.IsStandAnimaShowWeapon)
+        end
+    end
+    self._StandWeaponModelList = nil
 end
 
 function XUiPanelRoleModel:CheckHasLoadEquipWhenPlayAnima(actionId)
@@ -2583,6 +2648,25 @@ function XUiPanelRoleModel:StopAnima(oriAnima, force)
     end
 end
 
+-- 常规的动画通过BreakTip关闭，是直接stop，从而跳转到状态机指向的下一个动作（这里基本上都是跳到Idle）
+-- 但特殊动画这里，休怠以及休怠待机在状态机指向的下个动作不是Idle，一次需要手动切换一下动作
+function XUiPanelRoleModel:PlayDefaultStandAnima()
+    self:StopStandWeaponAnima()
+    local curEntry = self._CachePool:Get(self.CurRoleName)
+    if not curEntry or XTool.UObjIsNil(curEntry.Model) then
+        return
+    end
+
+    local animator = curEntry.Model:GetComponent(typeof(CS.UnityEngine.Animator))
+    if not XTool.UObjIsNil(animator)
+            and XModelManager.CheckAnimatorAction(animator, DefaultRoleAnimaName) then
+        animator:Play(DefaultRoleAnimaName, 0, 0)
+        return
+    end
+
+    self:RePlayUiStand(curEntry)
+end
+
 ---@return UnityEngine.Animator
 function XUiPanelRoleModel:GetAnimator()
     local model = self.RoleModelPool[self.CurRoleName]
@@ -2596,25 +2680,51 @@ function XUiPanelRoleModel:GetAnimator()
     end
 end
 
----@return UnityEngine.Animator[]
-function XUiPanelRoleModel:GetUiEffectAnimators()
-    local model = self.RoleModelPool[self.CurRoleName]
-    if not model then
-        return nil
+function XUiPanelRoleModel:GetUiEffectComponents(model, componentType)
+    if not model or XTool.IsTableEmpty(model.UiEffect) then
+        return table.empty
     end
-    if XTool.IsTableEmpty(model.UiEffect) then
-        return nil
-    end
-    local animators = {}
+    local components = {}
     for _, effect in pairs(model.UiEffect) do
         if not XTool.UObjIsNil(effect) then
-            local list = effect.transform:GetComponentsInChildren(typeof(CS.UnityEngine.Animator))
+            local list = effect.transform:GetComponentsInChildren(componentType)
             for i = 0, list.Length - 1 do
-                table.insert(animators, list[i])
+                table.insert(components, list[i])
             end
         end
     end
-    return animators
+    return components
+end
+
+---@return UnityEngine.Animator[]
+function XUiPanelRoleModel:GetUiEffectAnimators()
+    return self:GetUiEffectComponents(self.RoleModelPool[self.CurRoleName], typeof(CS.UnityEngine.Animator))
+end
+
+function XUiPanelRoleModel:SetUiEffectPaused(pause)
+    local speed = pause and 0 or 1
+    for _, animator in ipairs(self:GetUiEffectAnimators()) do
+        animator.speed = speed
+    end
+
+    if pause then
+        local model = self.RoleModelPool[self.CurRoleName]
+        local particles = self:GetUiEffectComponents(model, typeof(CS.UnityEngine.ParticleSystem))
+        for _, particle in ipairs(particles) do
+            if particle.isPlaying then
+                particle:Pause(false)
+                self._PausedUiEffectParticles = self._PausedUiEffectParticles or {}
+                table.insert(self._PausedUiEffectParticles, particle)
+            end
+        end
+    elseif self._PausedUiEffectParticles then
+        for _, particle in ipairs(self._PausedUiEffectParticles) do
+            if not XTool.UObjIsNil(particle) and particle.isPaused then
+                particle:Play(false)
+            end
+        end
+        self._PausedUiEffectParticles = nil
+    end
 end
 
 function XUiPanelRoleModel:GetComponent(componentType)
@@ -2754,6 +2864,101 @@ showDefaultFx)
     else
         liberationFx:SetActiveEx(true)
     end
+end
+
+--- 更新涂装附件特效  目前只有冰白毛的黑卡涂装有
+---@param modelName string
+---@param fashionId number|nil
+function XUiPanelRoleModel:UpdateFashionAccessoryEffect(modelName, fashionId)
+    local modelInfo
+    local isSpecialModel = XModelManager.CheckModelIsSpecial(modelName)
+    if isSpecialModel then
+        if self.NewPanel then
+            modelName = XModelManager.GetMinorModelId(modelName)
+            modelInfo = modelName and self.NewPanel.RoleModelPool[modelName]
+        else
+            modelName = XModelManager.GetSpecialModelId(modelName)
+            modelInfo = self.RoleModelPool[modelName]
+        end
+    else
+        modelInfo = self.RoleModelPool[modelName]
+    end
+
+    local model = modelInfo and modelInfo.Model
+    if XTool.UObjIsNil(model) then
+        return
+    end
+
+    local accessoryConfig = XDataCenter.FashionManager.GetFashionAccessoryConfigsByFashionId(fashionId)[1]
+    local skillTimes = XDataCenter.FashionManager.GetSkillTimes(fashionId)
+    local effectPaths = XDataCenter.FashionManager.GetFashionAccessoryEffectPath(accessoryConfig and accessoryConfig.ModelEffectPath, skillTimes)
+    -- 大招次数小于等于0时，不显示葫芦上的文字特效
+    if XTool.IsTableEmpty(effectPaths) then
+        for _, effect in pairs(modelInfo.FashionAccessoryEffects or table.empty) do
+            if not XTool.UObjIsNil(effect) then
+                effect:SetActiveEx(false)
+            end
+        end
+        return
+    end
+
+    local effects = modelInfo.FashionAccessoryEffects or table.empty
+    local oldEffectPaths = modelInfo.FashionAccessoryEffectPaths or table.empty
+    -- 特效路径相同且缓存有效时直接显示，不重新查找挂点和加载
+    if XTool.TableShallowEquals(oldEffectPaths, effectPaths) and not XTool.UObjIsNil(effects[1]) and (#effectPaths == 1 or not XTool.UObjIsNil(effects[2])) then
+        for _, effect in ipairs(effects) do
+            effect:SetActiveEx(true)
+        end
+        return
+    end
+
+    for _, effect in pairs(effects) do
+        if not XTool.UObjIsNil(effect) then
+            XUiHelper.Destroy(effect)
+        end
+    end
+    modelInfo.FashionAccessoryEffects = nil
+    modelInfo.FashionAccessoryEffectPaths = nil
+
+    local rootName = accessoryConfig.ModelEffectRootName
+    if string.IsNilOrEmpty(rootName) then
+        XLog.Error(string.format(
+                "Fashion accessory root name is empty, fashionId:%s",
+                fashionId
+        ))
+        return
+    end
+
+    local rootTransform
+    if string.find(rootName, "/", 1, true) then
+        rootTransform = XUiHelper.FindTransformByStructure(model.transform, rootName)
+    else
+        rootTransform = model.transform:FindTransform(rootName)
+    end
+
+    if XTool.UObjIsNil(rootTransform) then
+        XLog.Error(string.format(
+                "Fashion accessory root not found, fashionId:%s, rootName:%s",
+                fashionId,
+                rootName
+        ))
+        return
+    end
+
+    local localPosition = XDataCenter.FashionManager.GetFashionAccessoryEffectLocalPosition(effectPaths, accessoryConfig.ModelEffectPosition)
+    effects = {}
+    for i, effectPath in ipairs(effectPaths) do
+        local effect = rootTransform.gameObject:LoadPrefabEx(effectPath, false)
+        if not XTool.UObjIsNil(effect) then
+            if localPosition then
+                effect.transform.localPosition = localPosition
+            end
+            effect:SetActiveEx(true)
+            effects[i] = effect
+        end
+    end
+    modelInfo.FashionAccessoryEffects = effects
+    modelInfo.FashionAccessoryEffectPaths = effectPaths
 end
 
 -- 给外部切换终解特效的接口
@@ -3224,6 +3429,12 @@ function XUiPanelRoleModel:_OnCacheEntryDestroy(key, entry)
         XUiHelper.Destroy(entry.LiberationFx)
     end
 
+    for _, effect in pairs(entry.FashionAccessoryEffects or {}) do
+        if not XTool.UObjIsNil(effect) then
+            XUiHelper.Destroy(effect)
+        end
+    end
+
     -- TempEffectGo（手环位置修正用的临时 GO）
     if entry.TempEffectGo and not XTool.UObjIsNil(entry.TempEffectGo) then
         XUiHelper.Destroy(entry.TempEffectGo)
@@ -3420,6 +3631,10 @@ function XUiPanelRoleModel:GetTransform()
     end
 
     local curModelInfo = self.RoleModelPool[self.CurRoleName]
+    if not curModelInfo or XTool.UObjIsNil(curModelInfo.Model) then
+        return
+    end
+
     return curModelInfo.Model.transform
 end
 

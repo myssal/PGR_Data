@@ -9,17 +9,6 @@ function XSkillAutoCombo:Init() --初始化
     Base.Init(self)
     self.ScriptName = "XSkillAutoCombo"
 end
-
-
-function XSkillAutoCombo:Update(dt)
-    Base.Update(self, dt)
-    local nextAction = self:GetComboActionId()
-    if nextAction == nil then
-        return
-    end
-    self:TryCastAction(nextAction)
-end
-
 ---@desc 获取下一连段ActionId
 ---@desc 获取下一连段ActionId和TimingId
 function XSkillAutoCombo:GetComboActionId()

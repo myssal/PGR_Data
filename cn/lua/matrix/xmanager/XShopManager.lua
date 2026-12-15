@@ -6,7 +6,7 @@ local MinCount = 0
 local MaxCount = 999
 XShopManager = XShopManager or {}
 
-local CSUnityEnginePlayerPrefs = CS.UnityEngine.PlayerPrefs
+local PlayerPrefs = CS.Haru.Sqlite.Storage.PlayerPrefs
 
 local SYNC_SHOP_SECOND = 5
 
@@ -44,6 +44,7 @@ XShopManager.ShopType = {
     Points = 3, -- 活动商店
     Recharge = 4, -- 累充商店
     Login = 5, -- 登陆
+    Skin = 6, -- 涂装商店
     Dorm = 101,
     Boss = 102,
     Arena = 103,
@@ -57,6 +58,11 @@ XShopManager.ShopType = {
     DlcHunt = 502, --Dlc
 }
 
+XShopManager.ShopSecondType = {
+    Exchange = 300, -- 兑换商店
+    Decomposition = 400, -- 分解商店
+}
+
 XShopManager.ShopTags = {
     Not = 0, --无
     HotSale = 1, --热销
@@ -64,6 +70,12 @@ XShopManager.ShopTags = {
     TimeLimit = 3, --限时
     DisCount = 4, --打折
     New = 5, --上新
+}
+
+XShopManager.SkinCurrencyType = {
+    All = 0,
+    HongKa = 1,
+    BluePrint = 2,
 }
 
 XShopManager.SecondTagType = {
@@ -406,8 +418,8 @@ function XShopManager.CheckShopActivityPeriod(shopId)
     return now >= startTime and now < endTime
 end
 
-function XShopManager.GetShopGoodsInfo(shopId, goodsId)
-    local goodsList = XShopManager.GetShopGoodsList(shopId, false, true)
+function XShopManager.GetShopGoodsInfo(shopId, goodsId, notDebugError)
+    local goodsList = XShopManager.GetShopGoodsList(shopId, notDebugError, true)
     for _, goods in pairs(goodsList) do
         if goods.Id == goodsId then
             return goods
@@ -542,6 +554,142 @@ function XShopManager.GetShopGoodsList(shopId, notDebugError, ignoreSort)
         end
     end)
     return list
+end
+
+function XShopManager.SortSkinShopGoodsList(goodsList)
+    tableSort(goodsList, function(a, b)
+        local goodsDataA = a[1].GoodsData
+        local goodsDataB = b[1].GoodsData
+        local templateIdA = goodsDataA.RewardGoods.TemplateId
+        local templateIdB = goodsDataB.RewardGoods.TemplateId
+        if XDataCenter.ItemManager.IsWeaponFashion(templateIdA) then
+            templateIdA = XDataCenter.ItemManager.GetWeaponFashionId(templateIdA)
+        end
+        if XDataCenter.ItemManager.IsWeaponFashion(templateIdB) then
+            templateIdB = XDataCenter.ItemManager.GetWeaponFashionId(templateIdB)
+        end
+        local isOwnA = XGoodsCommonManager.GetGoodsCurrentCount(templateIdA) > 0
+        local isOwnB = XGoodsCommonManager.GetGoodsCurrentCount(templateIdB) > 0
+        if isOwnA ~= isOwnB then
+            return not isOwnA
+        end
+
+        local isLockA = false
+        local isLockB = false
+        for _, conditionId in pairs(goodsDataA.ConditionIds) do
+            if not XConditionManager.CheckCondition(conditionId) then
+                isLockA = true
+                break
+            end
+        end
+        for _, conditionId in pairs(goodsDataB.ConditionIds) do
+            if not XConditionManager.CheckCondition(conditionId) then
+                isLockB = true
+                break
+            end
+        end
+        if isLockA ~= isLockB then
+            return not isLockA
+        end
+
+        local isHotSaleA = false
+        local isHotSaleB = false
+        for _, purchaseOption in ipairs(a) do
+            local goodsData = purchaseOption.GoodsData
+            isHotSaleA = isHotSaleA or goodsData.Tags == XShopManager.ShopTags.HotSale
+        end
+        for _, purchaseOption in ipairs(b) do
+            local goodsData = purchaseOption.GoodsData
+            isHotSaleB = isHotSaleB or goodsData.Tags == XShopManager.ShopTags.HotSale
+        end
+        if isHotSaleA ~= isHotSaleB then
+            return isHotSaleA
+        end
+
+        -- 购买方案中虹卡固定排在[1]，限时优先按虹卡判断；只有设计图时自然读取设计图
+        if goodsDataA.SelloutTime ~= goodsDataB.SelloutTime then
+            if goodsDataA.SelloutTime > 0 and goodsDataB.SelloutTime > 0 then
+                return goodsDataA.SelloutTime < goodsDataB.SelloutTime
+            elseif goodsDataA.SelloutTime > 0 and goodsDataB.SelloutTime <= 0 then
+                return XShopManager.GetLeftTime(goodsDataA.SelloutTime) > 0
+            elseif goodsDataA.SelloutTime <= 0 and goodsDataB.SelloutTime > 0 then
+                return XShopManager.GetLeftTime(goodsDataB.SelloutTime) < 0
+            end
+        end
+
+        -- 购买方案中虹卡固定排在[1]，有虹卡时按虹卡优先级排序；只有设计图时读取设计图
+        if goodsDataA.Priority ~= goodsDataB.Priority then
+            return goodsDataA.Priority > goodsDataB.Priority
+        end
+        return goodsDataA.Id < goodsDataB.Id
+    end)
+    return goodsList
+end
+
+-- 涂装商店，合并shopIds下每个shopId对应的goods，既然一个涂装可能会有两个good，那就拿一个list去装着两个goodsData
+function XShopManager.GetSkinShopGoodsList(shopIds, groupId, selectTag, ignoreSort)
+    local mergedGoodsList = {}  -- list 最终得到的对应涂装子页所有的涂装list
+    local mergedGoodsByTemplateId = {} -- dict 记录同一涂装对应的购买方案list
+    for _, shopId in ipairs(shopIds) do
+        local goodsList
+        if selectTag then -- 当前存在具体筛选标签，只获取该商店符合标签的商品
+            goodsList = XShopManager.GetScreenGoodsListByTagEx(shopId, groupId, selectTag)
+        else -- 默认点进涂装商店，以及点击角色筛选时，都会走这条拿数据，先不排序
+            goodsList = XShopManager.GetShopGoodsList(shopId, true, true)
+        end
+
+        -- 合并时出现虹卡和设计图共存的goods，需要额外兼容处理
+        for _, goodsData in ipairs(goodsList) do
+            local templateId = goodsData.RewardGoods.TemplateId
+            local purchaseOptionList = mergedGoodsByTemplateId[templateId]
+            if not purchaseOptionList then
+                purchaseOptionList = {}
+                mergedGoodsByTemplateId[templateId] = purchaseOptionList
+                tableInsert(mergedGoodsList, purchaseOptionList)
+            end
+
+            local isHongKa = false
+            for _, consume in ipairs(goodsData.ConsumeList) do  -- 这里正常来说，长度是1
+                if consume.Id == XDataCenter.ItemManager.ItemId.HongKa then
+                    isHongKa = true
+                    break
+                end
+            end
+            local currencyType = isHongKa and XShopManager.SkinCurrencyType.HongKa
+                    or XShopManager.SkinCurrencyType.BluePrint
+            local purchaseOption = {
+                ShopId = shopId,
+                GoodsData = goodsData,
+                CurrencyType = currencyType,
+            }
+            if isHongKa then
+                table.insert(purchaseOptionList, 1, purchaseOption) -- 虹卡购买方案固定在[1]
+            else
+                tableInsert(purchaseOptionList, purchaseOption)
+            end
+        end
+    end
+    if not ignoreSort then
+        XShopManager.SortSkinShopGoodsList(mergedGoodsList)
+    end
+    return mergedGoodsList
+end
+
+function XShopManager.FilterSkinShopGoodsByCurrency(goodsList, currencyType)
+    if not currencyType or currencyType == XShopManager.SkinCurrencyType.All then
+        return goodsList
+    end
+
+    local result = {}
+    for _, purchaseOptionList in ipairs(goodsList) do
+        for _, purchaseOption in ipairs(purchaseOptionList) do
+            if purchaseOption.CurrencyType == currencyType then
+                tableInsert(result, purchaseOptionList)
+                break
+            end
+        end
+    end
+    return result
 end
 
 function XShopManager.GetShopGoodsListDoNotSortCondition(shopId)
@@ -1123,8 +1271,8 @@ end
 
 function XShopManager.SetDailyShopSuitNotNew(suitId)
     local key = COOKIE_DAILYSHOPNEWSUIT_KEY .. suitId
-    CSUnityEnginePlayerPrefs.SetInt(XShopManager.GetCookieKeyStr(key), 1)
-    CSUnityEnginePlayerPrefs.Save()
+    PlayerPrefs.SetInt(XShopManager.GetCookieKeyStr(key), 1)
+    PlayerPrefs.Save()
 end
 
 function XShopManager.CheckDailyShopHasNewSuit(shopItemList)
@@ -1150,7 +1298,7 @@ function XShopManager.GetCookieKeyStr(key)
 end
 
 function XShopManager.ReadCookie(key)
-    return CSUnityEnginePlayerPrefs.HasKey(XShopManager.GetCookieKeyStr(key))
+    return PlayerPrefs.HasKey(XShopManager.GetCookieKeyStr(key))
 end
 
 function XShopManager.GetShopIsHide(shopId)

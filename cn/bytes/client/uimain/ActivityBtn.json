@@ -38,7 +38,8 @@
         "SkipId": 89042,
         "TimeId": 903,
         "Conditions": [
-            860748
+            860748,
+            100002
         ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainDownload.png",
         "RedPointConditions": [
@@ -83,10 +84,10 @@
     {
         "Id": 9,
         "Priority": 88,
-        "Name": "流绪天羽",
-        "NameEN": "Heavenly Tailwind",
+        "Name": "逐翼成章",
+        "NameEN": "Fledged Perfection",
         "SkipId": 89056,
-        "TimeId": 47301,
+        "TimeId": 52702,
         "Conditions": [
             774800
         ],
@@ -136,14 +137,15 @@
     {
         "Id": 13,
         "Priority": 98,
-        "Name": "疾雷手册",
-        "NameEN": "MANUAL",
+        "Name": "疾炎手册",
+        "NameEN": "Firestorm Manual",
         "ManagerName": "XWheelchairManual",
         "IsAgency": true,
         "SkipId": 89078,
         "TimeId": 906,
         "Conditions": [
-            770309
+            770310,
+            770308
         ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainWheelChair.png",
         "RedPointRefreshEventId": "EVENT_WHEELCHAIRMANUAL_REFRESH_MAINLEFTENTRANCE_REDDOT",
@@ -243,7 +245,6 @@
         "Name": "新锐武备",
         "NameEN": "Novice Arsenal",
         "SkipId": 50050,
-        "TimeId": 24,
         "Conditions": [
             863105
         ],
@@ -300,6 +301,9 @@
         "Name": "新客访临",
         "SkipId": 50124,
         "TimeId": 50301,
+        "Conditions": [
+            100002
+        ],
         "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtnDALSign408.png",
         "RedPointConditions": [
             "CONDITION_DATEALIVE_MAIN"
@@ -315,7 +319,7 @@
         "Conditions": [
             845031
         ],
-        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainSpRegression0301.png",
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainSpRegression0401.png",
         "LeftTimeFun": "GetRegression4",
         "EventId": "EVENT_REGRESSION4_ACTIVITY_STATUS_CHANGE",
         "RedPointConditions": [
@@ -336,7 +340,40 @@
         "LeftTimeFun": "GetReCall",
         "RedPointConditions": [
             "CONDITION_RECALL_H5_RED_POINT",
-            "CONDITION_ACTIVITY_BTN_ONCE"
+            "CONDITION_RECALL_H5_ONCE"
+        ]
+    },
+    {
+        "Id": 31,
+        "Priority": 99,
+        "Name": "拭剑问尘",
+        "NameEN": "The Sword's Reflection",
+        "SkipId": 80341,
+        "TimeId": 52000,
+        "Conditions": [
+            1050115
+        ],
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainGacha700.png",
+        "RedPointConditions": [
+            "CONDITION_GACHA_DRAW_OR_STORY"
+        ]
+    },
+    {
+        "Id": 32,
+        "Priority": 99,
+        "Name": "赴序纪梦",
+        "SkipId": 90090,
+        "TimeId": 52112,
+        "Conditions": [
+            850301
+        ],
+        "BtnIcon": "Assets/Product/Texture/Image/UiMain/MainBtn7thImg.png",
+        "RedPointConditions": [
+            "CONDITION_ANNIVERSARY_REPEATCHALLENGE",
+            "CONDITION_ANNIVERSARY_DRAW",
+            "CONDITION_ANNIVERSARY_SIGN_IN_REWARD_ANY",
+            "CONDITION_RECALL_H5_RED_POINT",
+            "CONDITION_RECALL_H5_ONCE"
         ]
     }
 ]

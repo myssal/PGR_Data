@@ -1,12 +1,12 @@
 local XUiChangeCombination = XLuaUiManager.Register(XLuaUi, "UiChangeCombination")
 local CSTextManagerGetText = CS.XTextManager.GetText
-function XUiChangeCombination:OnStart(drawId, count, IsChange, sureCb, closeCb)
+function XUiChangeCombination:OnStart(drawId, count, IsChange, sureCb, closeCb, targetTemplateId)
     self.Count = count
     self.IsChange = IsChange
     self.SureCb = sureCb
     self.CloseCb = closeCb
     self:SetButtonCallBack()
-    self:UpdatePanel(drawId)
+    self:UpdatePanel(drawId, targetTemplateId)
 end
 
 function XUiChangeCombination:OnEnable()
@@ -44,8 +44,8 @@ function XUiChangeCombination:OnBtnIconClick()
     end
 end
 
-function XUiChangeCombination:UpdatePanel(drawId)
-    local combination = XDataCenter.DrawManager.GetDrawCombination(drawId)
+function XUiChangeCombination:UpdatePanel(drawId, targetTemplateId)
+    local combination = targetTemplateId and { Id = drawId, GoodsId = { targetTemplateId } }or XDataCenter.DrawManager.GetDrawCombination(drawId)
     if not combination then return end
     local goodsList = combination.GoodsId or {}
     local type = #goodsList > 0 and XArrangeConfigs.GetType(goodsList[1]) or XArrangeConfigs.Types.Error

@@ -1,3 +1,4 @@
+--v1
 ---@enum EFightLuaEvent
 EFightLuaEvent = {
     --- 设置棋子AI是否启用 参数详看: XLuaEventArgsAutoChessSetAIEnable
@@ -38,6 +39,10 @@ EFightLuaEvent = {
     Theatre6AffixBlockBreak = 1017,
     --- 肉鸽6触发怒火攻击
     Theatre6AffixAngerDamage = 1018,
+    --- Haru2 通用弹刀成功事件
+    Haru20ParrySuccess = 1019,
+    --- 亚利乌斯3510024第4秒通知卡俄斯播放绑定核爆特效
+    AriusNuclearQTE = 1020,
 }
 
 --region Define - GetEventArgs
@@ -204,7 +209,28 @@ function Theatre6HitAffixArgs:Clear()
     self._triggeredTags = emptyTable
 end
 
+---@class AriusNuclearQTEEventArgs : LuaEventArgs
+---@field SourceNpcUUID number 发出通知的亚利乌斯运行时UUID
+---@field TargetNpcUUID number 接收通知的卡俄斯运行时UUID
+---@field SkillActionId number 通知所属动作配置ID
+---@field CastId number 本次动作释放编号
+local AriusNuclearQTEEventArgs = {
+    __type = EFightLuaEvent.AriusNuclearQTE,
+    __name = EventNamesById[EFightLuaEvent.AriusNuclearQTE],
+    SourceNpcUUID = 0,
+    TargetNpcUUID = 0,
+    SkillActionId = 0,
+    CastId = 0,
+}
+
+---回收时清空本次通知数据。
+---@return nil
+function AriusNuclearQTEEventArgs:Clear()
+    self.SourceNpcUUID, self.TargetNpcUUID, self.SkillActionId, self.CastId = 0, 0, 0, 0
+end
+
 local EventArgsPrototypes = {
+    [EFightLuaEvent.AriusNuclearQTE] = AriusNuclearQTEEventArgs,
     [EFightLuaEvent.AutoChessTriggerItemSkill] = AutoChessTriggerItemSkillEventArgs,
     [EFightLuaEvent.Theatre6SkillStart] = Theatre6SkillEventArgs,
     [EFightLuaEvent.Theatre6SkillEnd] = Theatre6SkillEventArgs,

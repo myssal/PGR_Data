@@ -6,6 +6,7 @@ local Day_Full = 1
 local Night_Low = 2
 local Open = XEnumConst.SwitchableScene.Setting.Open
 local Close = XEnumConst.SwitchableScene.Setting.Close
+local CalmStormMode = XEnumConst.SwitchableScene.CalmStormMode
 local Normal = XEnumConst.MusicScene.Mode.Normal
 local Music = XEnumConst.MusicScene.Mode.Music
 
@@ -30,6 +31,12 @@ function XUiPanelPhotographSceneChange:UpdateSceneChangeBtn()
         for i, btn in ipairs(self._SceneChangeBtns) do
             btn.gameObject:SetActiveEx(i - 1 == op)
         end
+    elseif XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        -- 平静/风云：按钮显示当前模式，点击后按自动→平静→风云→自动轮换。
+        local mode = XMVCA.XSwitchableScene:GetGyroSetting(sceneId)
+        self.BtnSceneChange1.gameObject:SetActiveEx(mode == CalmStormMode.Auto)
+        self.BtnSceneChange2.gameObject:SetActiveEx(mode == CalmStormMode.Calm)
+        self.BtnSceneChange3.gameObject:SetActiveEx(mode == CalmStormMode.Storm)
     elseif type == XPhotographConfigs.BackGroundType.Gyro then
         --开、关
         local op = XMVCA.XSwitchableScene:GetGyroSetting(sceneId)
@@ -39,6 +46,7 @@ function XUiPanelPhotographSceneChange:UpdateSceneChangeBtn()
     elseif type == XPhotographConfigs.BackGroundType.Music then
         --开、关
         local mode = XMVCA.XMusicScene:GetCurPlayMode(sceneId)
+        self.BtnSceneChange1.gameObject:SetActiveEx(false)
         self.BtnSceneChange2.gameObject:SetActiveEx(mode == Normal)
         self.BtnSceneChange3.gameObject:SetActiveEx(mode == Music)
     else
@@ -74,7 +82,10 @@ function XUiPanelPhotographSceneChange:SwitchMusicMode(mode)
 end
 
 function XUiPanelPhotographSceneChange:OnBtnSceneChange1Click()
-    if self:GetType() == XPhotographConfigs.BackGroundType.Gyro then
+    local sceneId = XDataCenter.PhotographManager.GetCurSelectSceneId()
+    if XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        self:SwitchGyroModel(CalmStormMode.Calm)
+    elseif self:GetType() == XPhotographConfigs.BackGroundType.Gyro then
         self:SwitchGyroModel(Open)
     else
         self:SwitchSceneMode(Day_Full)
@@ -83,7 +94,10 @@ end
 
 function XUiPanelPhotographSceneChange:OnBtnSceneChange2Click()
     local sceneType = self:GetType()
-    if sceneType == XPhotographConfigs.BackGroundType.Gyro then
+    local sceneId = XDataCenter.PhotographManager.GetCurSelectSceneId()
+    if XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        self:SwitchGyroModel(CalmStormMode.Storm)
+    elseif sceneType == XPhotographConfigs.BackGroundType.Gyro then
         return
     elseif sceneType == XPhotographConfigs.BackGroundType.Music then
         self:SwitchMusicMode(Music)
@@ -94,7 +108,10 @@ end
 
 function XUiPanelPhotographSceneChange:OnBtnSceneChange3Click()
     local sceneType = self:GetType()
-    if sceneType == XPhotographConfigs.BackGroundType.Gyro then
+    local sceneId = XDataCenter.PhotographManager.GetCurSelectSceneId()
+    if XMVCA.XSwitchableScene:IsSceneProxyType(sceneId, XEnumConst.SwitchableScene.SwitchType.CalmStorm) then
+        self:SwitchGyroModel(CalmStormMode.Auto)
+    elseif sceneType == XPhotographConfigs.BackGroundType.Gyro then
         self:SwitchGyroModel(Close)
     elseif sceneType == XPhotographConfigs.BackGroundType.Music then
         self:SwitchMusicMode(Normal)

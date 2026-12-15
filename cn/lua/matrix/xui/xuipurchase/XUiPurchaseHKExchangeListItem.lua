@@ -6,6 +6,9 @@ function XUiPurchaseHKExchangeListItem:Ctor(ui,uiRoot)
     self.Transform = ui.transform
     self.UiRoot = uiRoot
     XTool.InitUiObject(self)
+    if self.TxtNormalSelect then
+        self.DefaultFirstPayColor = self.TxtNormalSelect.color
+    end
 end
 
 -- 更新数据
@@ -16,6 +19,8 @@ function XUiPurchaseHKExchangeListItem:OnRefresh(itemData)
     end
 
     self.ItemData = itemData
+    self.UiConfig = XPurchaseConfigs.GetPurchaseExchangeUiConfig(itemData.Id)
+    self:RefreshFirstPayColor()
     self.DhAmount.text = CS.XTextManager.GetText("DhItemName", self.ItemData.RewardGoodsList[1].Count)
 
     -- 直接获得的道具
@@ -51,13 +56,15 @@ function XUiPurchaseHKExchangeListItem:OnRefresh(itemData)
         end
 
         if self.ItemData.BuyTimes == 0 or firstCount > 0 then
-            if firstCount == dirCount then -- 首次购买而且双倍
+            if firstCount == dirCount or firstCount == dirCount * 2 then -- 首次购买而且双倍/三倍
                 self.PanelFirstLabel.gameObject:SetActive(true)
                 self.PanelNormalLabel.gameObject:SetActive(true)
                 self:SetBuyTipActive(true)
-                self.TxtFirst.text = TextManager.GetText("PurchasePayFirstGetText")
+                -- 额外获得为直接获得的1倍显示首充双倍,2倍显示首充三倍
+                local firstTextKey = firstCount == dirCount and "PurchasePayFirstGetText" or "PurchasePayFirstGetTripleText"
+                self.TxtFirst.text = TextManager.GetText(firstTextKey)
                 if firstRewardGoods.TemplateId then
-                    self.TxtNormal.text = TextManager.GetText("PurchaseFirstPayTips",firstCount,XDataCenter.ItemManager.GetItemName(firstRewardGoods.TemplateId))
+                    self.TxtNormal.text = XUiHelper.ReplaceTextNewLine(TextManager.GetText("PurchaseFirstPayTips",firstCount,XDataCenter.ItemManager.GetItemName(firstRewardGoods.TemplateId)))
                     if self.TxtNormalSelect then
                         self.TxtNormalSelect.text = self.TxtNormal.text
                     end
@@ -67,7 +74,7 @@ function XUiPurchaseHKExchangeListItem:OnRefresh(itemData)
                 self.PanelNormalLabel.gameObject:SetActive(true)
                 self:SetBuyTipActive(true)
                 if firstRewardGoods.TemplateId then
-                    self.TxtNormal.text = TextManager.GetText("PurchaseFirstPayTips",firstCount,XDataCenter.ItemManager.GetItemName(firstRewardGoods.TemplateId))
+                    self.TxtNormal.text = XUiHelper.ReplaceTextNewLine(TextManager.GetText("PurchaseFirstPayTips",firstCount,XDataCenter.ItemManager.GetItemName(firstRewardGoods.TemplateId)))
                     if self.TxtNormalSelect then
                         self.TxtNormalSelect.text = self.TxtNormal.text
                     end
@@ -80,7 +87,7 @@ function XUiPurchaseHKExchangeListItem:OnRefresh(itemData)
             if extraCount > 0 and extraRewardGood.TemplateId then
                 self.PanelNormalLabel.gameObject:SetActive(true)
                 self:SetBuyTipActive(true)
-                self.TxtNormal.text = TextManager.GetText("PurchasePayGetText",extraCount,XDataCenter.ItemManager.GetItemName(extraRewardGood.TemplateId))
+                self.TxtNormal.text = XUiHelper.ReplaceTextNewLine(TextManager.GetText("PurchasePayGetText",extraCount,XDataCenter.ItemManager.GetItemName(extraRewardGood.TemplateId)))
                 if self.TxtNormalSelect then
                     self.TxtNormalSelect.text = self.TxtNormal.text
                 end
@@ -88,10 +95,21 @@ function XUiPurchaseHKExchangeListItem:OnRefresh(itemData)
         end
     end
 
-    local config = XPurchaseConfigs.GetPurchaseExchangeUiConfig(self.ItemData.Id)
     -- 图标
-    self.ImgBg:SetRawImage(config.NormalIcon)
-    self.ImgBgSelect:SetRawImage(config.SelectIcon)
+    self.ImgBg:SetRawImage(self.UiConfig.NormalIcon)
+    self.ImgBgSelect:SetRawImage(self.UiConfig.SelectIcon)
+end
+
+function XUiPurchaseHKExchangeListItem:RefreshFirstPayColor()
+    if not self.TxtNormalSelect then
+        return
+    end
+    local colorStr = self.UiConfig and self.UiConfig.FirstPayTextColor
+    if not string.IsNilOrEmpty(colorStr) then
+        self.TxtNormalSelect.color = XUiHelper.Hexcolor2Color(colorStr)
+    elseif self.DefaultFirstPayColor then
+        self.TxtNormalSelect.color = self.DefaultFirstPayColor
+    end
 end
 
 function XUiPurchaseHKExchangeListItem:Init(uiRoot)
