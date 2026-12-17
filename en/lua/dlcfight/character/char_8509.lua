@@ -1,4 +1,4 @@
---v49
+--v51
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -8,7 +8,11 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@class XChar8509 : XHaru20MonsterBase
 ---@field _armorActive boolean
 ---@field _bornEffectPlayed boolean
----@field _breakFeedbackTimerIds table<number, boolean>
+---@field _breakFeedbackCallbacks table<number, fun()> 本怪物实例待执行的延迟表现。
+---@field _breakFeedbackDueTimeMs table<number, integer> 延迟表现的到期毫秒数。
+---@field _breakFeedbackNextId integer 已分配的延迟表现编号。
+---@field _breakFeedbackFirstId integer 尚需检查的最小编号。
+---@field _breakFeedbackClockMs integer 按Update累加的毫秒时间。
 ---@field _deathPresentationEndTime number|false 正式死亡后的表现触发时间，false表示无待执行表现。
 ---@field _deathPresentationHidden boolean 本轮死亡是否已隐藏模型并播放特效。
 ---@field _commanderDeathRewardCaptured boolean
@@ -48,7 +52,7 @@ local XChar8509 = XDlcScriptManager.RegCharScript(8509, "XChar8509", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local IsClient = XMain.IsClient
-local PreActivate = EHaru2PTState.PreActivate
+local floor = math.floor
 local IsDebug = XMain.IsDebug
 local Warning = XLog.Warning
 local Error = XLog.Error
@@ -148,11 +152,11 @@ local GUARD_RED_TRIGGER_MISSILE_ID = 8500212 -- Blockend遗留Trigger，排除�
 local GUARD_BLOCK_BUFF_ID = 8500001
 local GUARD_BODY_EFFECT_BUFF_ID = 8500003
 local GUARD_RED_LIGHT_BUFF_ID = 8500015
-local COMMANDER_PT_REWARD_MAGIC_ID = 7000095
 local COMMANDER_NPC_ID = 7000
 local COMMANDER_FEMALE_NPC_ID = 7101 -- 女指挥官，与7000同规则。
 local COMMANDER_PT_BUFF_KIND = 7000215
 local COMMANDER_BREAK_REWARD_BUFF_ID = 8500907
+local COMMANDER_KILL_REWARD_BUFF_ID = 8500908
 local COMMANDER_UT_HIT_REASON = "commander UT hit"
 local COMMANDER_PT_HIT_REASON = "commander PT hit"
 local GUARD_RED_ATTACK_DETECT_MISSILE_ID = 8500001
@@ -803,6 +807,7 @@ function XChar8509:Update(dt)
     if not self._threeStateTerminated and self._proxy:CheckNpc(self._uuid) then
         self:PublishFirstBallColor()
     end
+    self:UpdateBreakFeedbackTimers(dt)
 end
 
 function XChar8509:CancelControl()
@@ -892,7 +897,15 @@ function XChar8509:ConsumeSignalBallBuffs(color)
 end
 
 function XChar8509:InitRuntimeValue()
-    self._breakFeedbackTimerIds = {}
+    if self._breakFeedbackCallbacks then
+        self:ClearBreakFeedbackTimers()
+    else
+        self._breakFeedbackCallbacks = {}
+        self._breakFeedbackDueTimeMs = {}
+        self._breakFeedbackNextId = 0
+        self._breakFeedbackFirstId = 1
+    end
+    self._breakFeedbackClockMs = 0
     self._deathPresentationEndTime = false
     self._deathPresentationHidden = false
     self._guardPlayerLockUUID = 0
@@ -1637,12 +1650,11 @@ function XChar8509:LaunchBreakFeedbackMissile(missileId, delaySeconds, positionX
         end
         return
     end
-    local timerId = 0
-    timerId = self._proxy:AddTimerTask(delaySeconds, function()
-        if not self._breakFeedbackTimerIds[timerId] then
-            return
-        end
-        self._breakFeedbackTimerIds[timerId] = nil
+    local timerId = self._breakFeedbackNextId + 1
+    self._breakFeedbackNextId = timerId
+    self._breakFeedbackDueTimeMs[timerId] = self._breakFeedbackClockMs + floor(delaySeconds * 1000)
+    -- 闭包保留本次子弹、出生位置及附属子弹，各次发射独立保存。
+    self._breakFeedbackCallbacks[timerId] = function()
         if self._threeStateTerminated or self._threeStateDead or not self._proxy:CheckNpc(self._uuid) or self._proxy:IsNpcDead(self._uuid) then
             return
         end
@@ -1657,19 +1669,52 @@ function XChar8509:LaunchBreakFeedbackMissile(missileId, delaySeconds, positionX
                 self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, 8500003, companionMissileId, positionX, positionY, positionZ, positionX, positionY, positionZ, 1)
             end
         end
-    end)
-    if timerId > 0 then
-        self._breakFeedbackTimerIds[timerId] = true
-    else
-        Error("[8509] 破防/破韧特效子弹延迟任务创建失败：" .. tostring(missileId))
+    end
+end
+
+---@param dt number
+function XChar8509:UpdateBreakFeedbackTimers(dt)
+    -- 沿用原计时器每次Update的毫秒累加口径，不使用墙钟时间。
+    self._breakFeedbackClockMs = self._breakFeedbackClockMs + floor(dt * 1000)
+    local firstId = self._breakFeedbackFirstId
+    local lastId = self._breakFeedbackNextId
+    if firstId > lastId then
+        return
+    end
+    local callbacks = self._breakFeedbackCallbacks
+    local dueTimeMs = self._breakFeedbackDueTimeMs
+    local clockMs = self._breakFeedbackClockMs
+    -- 固定本轮上限，执行期间新增的任务留到下一次Update。
+    for timerId = firstId, lastId do
+        if timerId < self._breakFeedbackFirstId then
+            return
+        end
+        local callback = callbacks[timerId]
+        if callback and clockMs >= dueTimeMs[timerId] then
+            if self._threeStateTerminated or self._threeStateDead or not self._proxy:CheckNpc(self._uuid) or self._proxy:IsNpcDead(self._uuid) then
+                self:ClearBreakFeedbackTimers()
+                return
+            end
+            -- 先移除再执行，回调内的死亡、失控或清理不会重复处理当前任务。
+            callbacks[timerId] = nil
+            dueTimeMs[timerId] = nil
+            callback()
+        end
+    end
+    while self._breakFeedbackFirstId <= self._breakFeedbackNextId and not callbacks[self._breakFeedbackFirstId] do
+        self._breakFeedbackFirstId = self._breakFeedbackFirstId + 1
     end
 end
 
 function XChar8509:ClearBreakFeedbackTimers()
-    for timerId in pairs(self._breakFeedbackTimerIds) do
-        self._breakFeedbackTimerIds[timerId] = nil
-        self._proxy:RemoveTimerTask(timerId)
+    local callbacks = self._breakFeedbackCallbacks
+    local dueTimeMs = self._breakFeedbackDueTimeMs
+    for timerId in pairs(callbacks) do
+        callbacks[timerId] = nil
+        dueTimeMs[timerId] = nil
     end
+    -- 不复用编号，清理后新增的任务不会与本轮旧任务混在一起。
+    self._breakFeedbackFirstId = self._breakFeedbackNextId + 1
 end
 
 ---@param color integer 三状态原颜色：1红、2蓝、3黄
@@ -1761,19 +1806,11 @@ function XChar8509:ApplyCommanderPtReward(commanderUUID, level, reason)
         return false
     end
     if level == 3 then
-        local blocked = self._proxy:CheckBuffByKind(commanderUUID, COMMANDER_PT_BUFF_KIND)
-        if commanderUUID == self._proxy:GetLocalPlayerSelfNpcId() then
-            blocked = blocked or self._proxy:Haru2IsPTActive() or self._proxy:Haru2GetPTState() == PreActivate
-        end
-        if blocked then
-            -- PT奖励缓存于8500907，PT结束后补发。
-            self._proxy:ApplyMagic(commanderUUID, commanderUUID, COMMANDER_BREAK_REWARD_BUFF_ID, 1)
-        else
-            self._proxy:ApplyMagic(commanderUUID, commanderUUID, COMMANDER_PT_REWARD_MAGIC_ID, 3)
-        end
+        -- 每次有效破球记录一层3000PT收益，由指挥官身上的Buff判断PT状态并发奖。
+        self._proxy:ApplyMagic(commanderUUID, commanderUUID, COMMANDER_BREAK_REWARD_BUFF_ID, 1)
     else
-        -- 击杀5000PT独立结算一次。
-        self._proxy:ApplyMagic(self._uuid, commanderUUID, COMMANDER_PT_REWARD_MAGIC_ID, 1)
+        -- 每次击杀记录一层5000PT收益，与破球收益独立缓存。
+        self._proxy:ApplyMagic(commanderUUID, commanderUUID, COMMANDER_KILL_REWARD_BUFF_ID, 1)
     end
     return true
 end

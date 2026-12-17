@@ -8,6 +8,11 @@ local RoundSubTitleFormatIndex = 2
 local RoundRankFormatIndex = 3
 local ChatNameplateDetailFirstLimitIndex = 1
 local ChatNameplateDetailSecondLimitIndex = 2
+local MainUiName = "UiMain"
+local RaceMainUiName = "UiRaceMain"
+local ChatUiName = "UiChatServeMain"
+local ToastHallUiName = "UiRaceToastHall"
+local ToastHallChatUiName = "UiRaceToastHallChat"
 
 ---@class XRaceChatNameplateIcon
 ---@field Icon string 铭牌图标路径
@@ -40,7 +45,9 @@ local ChatNameplateDetailSecondLimitIndex = 2
 ---@field private _TitleWearRequest table|nil 当前铭牌穿戴请求
 ---@field private _TitleRefreshTimer number|nil 合并增量通知后的刷新计时器
 ---@field private _IsTitleRefreshPending boolean 是否有查询需求等待穿戴请求结束
----@field private _WaitTimers table<number,number> 播报等待计时器
+---@field private _WaitTimers table<number,number> 各播报类型对应的下一档倒计时定时器Id
+---@field private _MainTipRecheckTimer number|nil 关闭聊天后延1帧复检主横幅的定时器Id
+---@field private _TipUiNameMap table<number,string> 播报类型到横幅UI名的只读映射
 ---@field private _IsRunningMatch boolean|nil 比赛是否进行中
 ---@field private _TipShowDict table|nil 各场景的播报显示状态
 ---@field private _ChatChannelBoundGroupId number|nil 已绑定的活动聊天频道分组Id，用于去重与活动轮替时解绑旧组
@@ -52,6 +59,11 @@ function XRaceAgency:OnInit()
     self.Enum = require("XModule/XRace/XRaceEnum")
     self.Util = require("XModule/XRace/XRaceUtil")
     self._WaitTimers = {}
+    self._MainTipRecheckTimer = nil
+    self._TipUiNameMap = {
+        [XEnumConst.Race.Tip.Main] = ToastHallUiName,
+        [XEnumConst.Race.Tip.Chat] = ToastHallChatUiName,
+    }
     self._IsTitleRefreshPending = false
     self._ChatRoundResultSequence = 0
     self._ChatRoundResultAppliedSequence = 0
@@ -99,6 +111,7 @@ function XRaceAgency:ResetAll()
         XScheduleManager.UnSchedule(timerId)
     end
     self._WaitTimers = {}
+    self:_CancelMainTipRecheckTimer()
     self._ChatChannelBoundGroupId = nil
 end
 
@@ -500,7 +513,12 @@ function XRaceAgency:NotifyRaceRoundEnd(data)
     end
     self._IsRunningMatch = false
     self._Model:SetRoleRandomSite(nil)
-    if self._Model:IsInMatchScene() then
+    -- 本场已结束，立刻关闭当前循环/残留的直播横幅与定时器
+    self:CloseTip(XEnumConst.Race.Tip.Main)
+    self:CloseTip(XEnumConst.Race.Tip.Chat)
+    -- 只有"直播场景内"才走局内结算；回放/本地场景 IsInMatchScene 也是 true，
+    -- 但直播结束不能被它们吞掉——否则跳过下面的局外刷新，主界面仍认为"比赛中"，再点观赛撞上已结束的直播→直播异常
+    if self._Model:IsInMatchScene() and self._Model:GetMatchMode() == XEnumConst.Race.GameMode.LiveStream then
         XEventManager.DispatchEvent(XEventId.EVENT_RACE_GAME_END_IN_SCENE, data.RoundId)
         return --走局内的结算逻辑
     end
@@ -510,38 +528,104 @@ function XRaceAgency:NotifyRaceRoundEnd(data)
     XNetwork.CallWithAutoHandleErrorCode("RaceGetAllRoundResultRequest", {}, function(res)
         self._Model:UpdateAllRoundResult(res)
         self:PublishChatRoundResults(res, activityId, playerId, sequence)
+        -- 玩家还在场景内（比如看回放）：只刷新数据，不派发"局外结束"事件——否则 EndGame 会把结算界面强拉到回放上
+        if self._Model:IsInMatchScene() then
+            return
+        end
         XEventManager.DispatchEvent(XEventId.EVENT_RACE_GAME_END, data.RoundId)
+        -- 轮次推进到下一场后，若玩家正停留在 UiMain 或合法聊天界面，自动衔接下一场播报定时链
+        self:CheckTip(XEnumConst.Race.Tip.Main)
+        self:CheckTip(XEnumConst.Race.Tip.Chat)
     end)
 end
 
 --region 飘字
 
--- UiMain的OnEnable时机可能比协议下发快
-function XRaceAgency:CheckOpenMainTip()
-    local inMainUi = XLuaUiManager.IsTopUiShow("UiMain")
-    if not inMainUi then
-        return
+---校验当前界面上下文是否允许展示指定类型的赛马横幅：
+---Tip.Main 仅限 UiMain 顶层；Tip.Chat 仅限在 UiMain 或 Race 模块内打开的 UiChatServeMain 顶层
+---@param tipType number
+---@return boolean
+function XRaceAgency:IsCanShowTip(tipType)
+    if tipType == XEnumConst.Race.Tip.Main then
+        if XLuaUiManager.IsUiShow(ChatUiName) or XLuaUiManager.IsUiPushing(ChatUiName) then
+            return false
+        end
+        if XLuaUiManager.IsTopUiShow(MainUiName) then
+            return true
+        end
+        return XLuaUiManager.GetTopUiName() == ToastHallUiName and XLuaUiManager.IsUiShow(MainUiName)
+    elseif tipType == XEnumConst.Race.Tip.Chat then
+        -- 仅允许从 UiMain 或 Race 相关界面（UiRaceMain 已加载在栈内）打开的聊天界面展示横幅
+        if not XLuaUiManager.IsUiShow(MainUiName) and not XLuaUiManager.IsUiLoad(RaceMainUiName) then
+            return false
+        end
+        if XLuaUiManager.IsTopUiShow(ChatUiName) then
+            return true
+        end
+        return XLuaUiManager.GetTopUiName() == ToastHallChatUiName and XLuaUiManager.IsUiShow(ChatUiName)
     end
-    if XLuaUiManager.IsUiLoad("UiChatServeMain") then
-        -- 避免从聊天横幅跳转活动主界面，然后点返回按钮时，同时出现2个横幅导致层级出问题
-        return
-    end
-    self:CheckTip(XEnumConst.Race.Tip.Main)
+    return false
 end
 
-function XRaceAgency:CheckOpenChatTip()
-    local inMainUi = XLuaUiManager.IsTopUiShow("UiChatServeMain")
-    if not inMainUi then
-        return
-    end
-    self:CheckTip(XEnumConst.Race.Tip.Chat)
+---@param tipType number
+---@return string|nil
+function XRaceAgency:_GetTipUiName(tipType)
+    return self._TipUiNameMap and self._TipUiNameMap[tipType]
 end
 
-function XRaceAgency:CheckTip(tipType)
+---@param tipType number
+function XRaceAgency:_CancelTipTimer(tipType)
     local timer = self._WaitTimers[tipType]
     if timer then
         XScheduleManager.UnSchedule(timer)
         self._WaitTimers[tipType] = nil
+    end
+end
+
+function XRaceAgency:_CancelMainTipRecheckTimer()
+    if self._MainTipRecheckTimer then
+        XScheduleManager.UnSchedule(self._MainTipRecheckTimer)
+        self._MainTipRecheckTimer = nil
+    end
+end
+
+---@param callback function
+function XRaceAgency:_ScheduleMainTipRecheck(callback)
+    self:_CancelMainTipRecheckTimer()
+    self._MainTipRecheckTimer = XScheduleManager.ScheduleNextFrame(function()
+        self._MainTipRecheckTimer = nil
+        callback()
+    end)
+end
+
+---@param tipType number
+---@param startTime number
+---@param beforeTime number
+function XRaceAgency:_ScheduleTipCheck(tipType, startTime, beforeTime)
+    self:_CancelTipTimer(tipType)
+    local nextTime = startTime - beforeTime * 60
+    local waitTime = (nextTime - XTime.GetServerNowTimestamp()) * 1000
+    self._WaitTimers[tipType] = XScheduleManager.ScheduleOnce(function()
+        self._WaitTimers[tipType] = nil
+        self:CheckTip(tipType)
+    end, waitTime)
+end
+
+-- UiMain的OnEnable时机可能比协议下发快
+function XRaceAgency:CheckOpenMainTip()
+    self:CheckTip(XEnumConst.Race.Tip.Main)
+end
+
+function XRaceAgency:CheckOpenChatTip()
+    -- 打开聊天前清理主横幅与主定时器，防止残留或在聊天内到点弹出
+    self:CloseMainTip()
+    self:CheckTip(XEnumConst.Race.Tip.Chat)
+end
+
+function XRaceAgency:CheckTip(tipType)
+    self:_CancelTipTimer(tipType)
+    if not self:IsCanShowTip(tipType) then
+        return
     end
     if not self:GetIsOpen(true) then
         return
@@ -564,44 +648,30 @@ function XRaceAgency:CheckTip(tipType)
     local leftMinute = math.max(startTime - nowTime, 0) / 60
     local maxBeforeTime = configs[#configs].BeforeTime
     if leftMinute > maxBeforeTime then
-        --还未到飘横幅的时候
-        self:DoCountDown(tipType, startTime, maxBeforeTime)
-    else
-        for i, v in ipairs(configs) do
-            if leftMinute <= v.BeforeTime then
-                if v.IsStill or not self._Model:IsTipHasShow(tipType, v.Id) then
-                    if self:IsTipShowing(tipType) then
-                        XEventManager.DispatchEvent(XEventId.EVENT_RACE_TOAST_HALL_UPDATE, v, tipType)
-                    else
-                        --不能打开2个同名的Ui界面
-                        if tipType == XEnumConst.Race.Tip.Main then
-                            local isChatShow = XLuaUiManager.IsUiShow("UiChatServeMain")
-                            if not isChatShow then
-                                self:SetTipShowing(tipType, true)
-                                XLuaUiManager.Open("UiRaceToastHall", v, tipType)
-                            end
-                        else
-                            self:SetTipShowing(tipType, true)
-                            XLuaUiManager.Open("UiRaceToastHallChat", v, tipType)
-                        end
+        -- 还未到首档播报时间，排程到首档时间点再检查
+        self:_ScheduleTipCheck(tipType, startTime, maxBeforeTime)
+        return
+    end
+    for i, v in ipairs(configs) do
+        if leftMinute <= v.BeforeTime then
+            if v.IsStill or not self._Model:IsTipHasShow(tipType, v.Id) then
+                if self:IsTipShowing(tipType) then
+                    XEventManager.DispatchEvent(XEventId.EVENT_RACE_TOAST_HALL_UPDATE, v, tipType)
+                else
+                    local uiName = self:_GetTipUiName(tipType)
+                    if uiName and not XLuaUiManager.IsUiShow(uiName) and not XLuaUiManager.IsUiPushing(uiName) then
+                        self:SetTipShowing(tipType, true)
+                        XLuaUiManager.Open(uiName, v, tipType)
                     end
                 end
-                -- 倒计时显示下一条播报
-                if i > 1 then
-                    self:DoCountDown(tipType, startTime, configs[i - 1].BeforeTime)
-                end
-                return
             end
+            -- 排程下一档更临近开赛的播报
+            if i > 1 then
+                self:_ScheduleTipCheck(tipType, startTime, configs[i - 1].BeforeTime)
+            end
+            return
         end
     end
-end
-
-function XRaceAgency:DoCountDown(tipType, startTime, beforeTime)
-    local nextTime = startTime - beforeTime * 60
-    local waitTime = (nextTime - XTime.GetServerNowTimestamp()) * 1000
-    self._WaitTimers[tipType] = XScheduleManager.ScheduleOnce(function()
-        self:CheckTip(tipType)
-    end, waitTime)
 end
 
 --todo 停服公告出现时隐藏
@@ -610,15 +680,39 @@ function XRaceAgency:CloseMainTip()
 end
 
 function XRaceAgency:CloseChatTip()
-    self:CloseTip(XEnumConst.Race.Tip.Chat)
-    self:CheckTip(XEnumConst.Race.Tip.Main)
+    self:CloseTip(XEnumConst.Race.Tip.Main)
+    -- 待聊天横幅退场播完彻底退栈后再经白名单入口复检主横幅（仅退回 UiMain 顶层且未播过时放行）
+    self:CloseTip(XEnumConst.Race.Tip.Chat, function()
+        self:CheckOpenMainTip()
+    end)
 end
 
-function XRaceAgency:CloseTip(tipType)
-    local timer = self._WaitTimers[tipType]
-    if timer then
-        XScheduleManager.UnSchedule(timer)
-        self._WaitTimers[tipType] = nil
+---@param tipType number
+---@param closeCb function|nil 关闭完成后的可选回调
+function XRaceAgency:CloseTip(tipType, closeCb)
+    self:_CancelTipTimer(tipType)
+    if tipType == XEnumConst.Race.Tip.Main then
+        self:_CancelMainTipRecheckTimer()
+    end
+    local uiName = self:_GetTipUiName(tipType)
+    if not uiName then
+        return
+    end
+    if XLuaUiManager.IsUiShow(uiName) then
+        if closeCb then
+            XLuaUiManager.CloseWithCallback(uiName, closeCb)
+        else
+            XLuaUiManager.Close(uiName)
+        end
+    elseif XLuaUiManager.IsUiLoad(uiName) then
+        -- 已被上层新 Normal 界面压在栈底隐藏：静默移出栈，避免返回时复原残留旧横幅
+        XLuaUiManager.Remove(uiName)
+        if closeCb then
+            self:_ScheduleMainTipRecheck(closeCb)
+        end
+    elseif closeCb then
+        -- 横幅未加载：延 1 帧待聊天退栈后执行复检
+        self:_ScheduleMainTipRecheck(closeCb)
     end
 end
 

@@ -204,21 +204,9 @@ function XUiDrawLog:InitActivityTargetPanel()
 end
 
 function XUiDrawLog:RefreshActivityTargetPanel()
-    local data = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.DrawInfo.GroupId)
-    local cfg = data and XDrawConfigs.GetDrawActivityTargetShowCfg(data:GetActivityId())
-    local hasRulePage = cfg and not string.IsNilOrEmpty(cfg.TabDesc)
-        and not XTool.IsTableEmpty(cfg.Desc) and not XTool.IsTableEmpty(cfg.Title)
-        and #cfg.Desc == #cfg.Title
-    if hasRulePage then
-        for index, desc in ipairs(cfg.Desc) do
-            if string.IsNilOrEmpty(desc) or string.IsNilOrEmpty(cfg.Title[index]) then
-                hasRulePage = false
-                break
-            end
-        end
-    end
-    self.TabGroup[INDEX.ACTIVITY_TARGET].gameObject:SetActiveEx(hasRulePage and true or false)
-    if hasRulePage then
+    local cfg = XDataCenter.DrawManager.GetDrawGroupActivityTargetRuleCfg(self.DrawInfo.GroupId)
+    self.TabGroup[INDEX.ACTIVITY_TARGET].gameObject:SetActiveEx(cfg ~= nil)
+    if cfg then
         self.TabGroup[INDEX.ACTIVITY_TARGET]:SetNameByGroup(0, cfg.TabDesc)
     end
 end

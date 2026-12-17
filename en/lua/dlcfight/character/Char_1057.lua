@@ -1,4 +1,4 @@
---v14
+--v16
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 ---@type XRelinkCharBase
@@ -116,6 +116,7 @@ local WrestleTierStableTime = 0.3
 ---@field _swordSkill1CountdownOwned boolean 是否正在显示剑盾1派生倒计时。
 ---@field _skill2CountdownBuff number|false 当前占用技能2倒计时的派生Buff，防止旧形态清掉新提示。
 ---@field _pendingFormRecovery boolean 是否等待初始化完成后恢复形态。
+---@field _pendingEnergyCapBuffCheck boolean 是否需要在下一次Update检查锋锐和超解上限Buff。
 ---@field _ownsSuperReleaseHoldTip boolean 切离本地角色时是否需要收回自己的长按提示。
 ---@field _talentSwordShieldForm boolean 当前是否为剑盾形态，用于区分真实变形与恢复。
 ---@field _fcTalentWindow boolean 当前是否处于FC超算空间。
@@ -146,6 +147,9 @@ local AXE_FORM_BUFF_ID = 105218
 local SWORD_SKILL1_WINDOW_BUFF = 105219
 local SWORD_SKILL2_WINDOW_BUFF = 1057001
 local AXE_SKILL2_WINDOW_BUFF = 1057003
+-- 锋锐和超解上限的Buff模板、Kind与添加Magic分别同号。
+local SHARPNESS_CAP_INIT_ID = 1057014
+local SUPER_RELEASE_CAP_INIT_ID = 1057015
 local SUPER_RELEASE_HOLD_TIP_BUFF = 1057030
 local SUPER_RELEASE_HOLD_TIP_ENERGY = 900
 local SUPER_RELEASE_HOLD_SKILL = 105732
@@ -171,6 +175,7 @@ local WRESTLE_SUCCESS_EXIT_SOUND_DELAY = 0.5
 ---@param isGainControl boolean
 function XCharR5Nanami2:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
+    self._pendingEnergyCapBuffCheck = true
     self._swordSkill1CountdownOwned = false
     self._skill2CountdownBuff = false
     self._ownsSuperReleaseHoldTip = false
@@ -254,6 +259,7 @@ end
 
 function XCharR5Nanami2:OnSelfReviveEvent()
     Base.OnSelfReviveEvent(self)
+    self._pendingEnergyCapBuffCheck = true
     -- 仅在自身真正复活后恢复挡泥板，出生和断线重连不触发。
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1052054, 1)
 end
@@ -312,6 +318,17 @@ end
 ---@param dt number @ delta time
 function XCharR5Nanami2:Update(dt)
     Base.Update(self, dt)
+    if self._pendingEnergyCapBuffCheck then
+        self._pendingEnergyCapBuffCheck = false
+        local proxy = self._proxy
+        local uuid = self._uuid
+        if not proxy:CheckBuffByKind(uuid, SHARPNESS_CAP_INIT_ID) then
+            proxy:ApplyMagic(uuid, uuid, SHARPNESS_CAP_INIT_ID, 1, 0, 1)
+        end
+        if not proxy:CheckBuffByKind(uuid, SUPER_RELEASE_CAP_INIT_ID) then
+            proxy:ApplyMagic(uuid, uuid, SUPER_RELEASE_CAP_INIT_ID, 1, 0, 1)
+        end
+    end
     if self._pendingFormRecovery and not self._proxy:IsNpcDead(self._uuid) then
         self._pendingFormRecovery = false
         self:ReconnectedCheckSkillGroup()
@@ -1051,6 +1068,10 @@ function XCharR5Nanami2:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buf
     Base.OnNpcRemoveBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     if npcUUID ~= self._uuid then
         return
+    end
+    if buffId == SHARPNESS_CAP_INIT_ID or buffId == SUPER_RELEASE_CAP_INIT_ID then
+        -- 移除事件早于Kind索引清理，在下一次Update确认缺失后再补。
+        self._pendingEnergyCapBuffCheck = true
     end
     if buffId == 1057901 then
         self:UpdateChainsawSharpness()

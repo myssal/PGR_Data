@@ -1,4 +1,4 @@
---v1
+--v2
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -39,6 +39,7 @@ local VIEWPORT_MARGIN = 0.05
 local BB_DOMAIN = 1 -- XVarDomain.Npc
 local ACTIVE_BUFF_KEY = 803205900
 local ELAPSED_KEY = 803205901
+local FLIGHT_GROUND_Y_KEY = 803205902 -- 供子Npc8039在创建期间读取的场地地面高度。
 
 --------------------------------------------------------------------临时变量--------------------------------------------------------------------
 -- C#接口按值读取Vector3，不持有此table；各次镜头判定顺序复用，不跨帧保存。
@@ -193,6 +194,10 @@ function BuffScript:SpawnPlane()
     -- 服务器没有本地镜头，保留原外围生成规则；客户端控制端只使用通过镜头检查的位置。
     local rotationY = (angle * RAD_TO_DEG + 180) % 360
     local camp = proxy:GetNpcCamp(npcUUID)
+    -- 状态树在GenerateNpc返回前就可能释放技能；先发布地面基准，不能等拿到planeUUID后再补。
+    -- 已生成飞机会缓存该值；此固定黑板随父Npc保留并回收，不受召唤Buff结束影响。
+    proxy:RegisterBBSync(BB_DOMAIN, npcUUID, FLIGHT_GROUND_Y_KEY)
+    proxy:SetBBFloat(BB_DOMAIN, npcUUID, FLIGHT_GROUND_Y_KEY, CENTER_Y)
     -- 只生成子Npc，不抢占8039已有的AI技能；继承持有者阵营和逻辑父子关系。
     local planeUUID = proxy:GenerateNpcForParentOptimise(npcUUID, SUMMON_NPC_ID, camp, positionX, positionY, positionZ, 0, rotationY, 0)
     if planeUUID == 0 then

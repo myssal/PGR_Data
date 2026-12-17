@@ -82,6 +82,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         Qtes = {},                          --破韧追击次数          --无
         FullChain = {},                     --个人参与FC或TC的累计次数
         TeamWorkSkillTimes = {},              --极限技释放次数
+        BlueParriesByPlayer = {},           -- 玩家自己的蓝光弹刀次数和已计数弹体，按 playerId 跨重连保留。
         --团队项目
         BreakCount = 0,                     --BOSS破韧次数
         LinkTimes = 0,                      --破韧次数
@@ -90,8 +91,7 @@ function XRelinkEventRecord:Init(Proxy, LevelName)
         DragonDpsCheckTimes = 0,             --白龙DPS检测通过次数
         DragonDpsCheckFailTimes = 0,          --白龙DPS检测失败次数
         OverDriveTimes = 0,                 --进入OD次数
-        MultiGuardTimes = 0,               --多人参与弹刀
-        CountedBlueParryMissiles = {},     -- 同一发蓝光被多人弹中，全队只记一次。
+        MultiGuardTimes = 0,               -- 仅原生多人弹刀成功，全队共享。
         IsPlayerWin = 0                    --玩家是否胜利，胜利1，失败0
     }
 
@@ -160,6 +160,9 @@ function XRelinkEventRecord:AddPlayerNpc(playerId, uuid)        --初始化所�
     self._data.Qtes[uuid] = 0
     self._data.FullChain[uuid] = 0
     self._playerIdDictionary[uuid] = playerId
+    if not self._data.BlueParriesByPlayer[playerId] then
+        self._data.BlueParriesByPlayer[playerId] = { Times = 0, CountedMissiles = {} }
+    end
     self._data.TeamWorkSkillTimes[uuid] = 0
 end
 
@@ -228,14 +231,13 @@ function XRelinkEventRecord:HandleEvent(eventType, eventArgs)
     elseif eventType == EWorldEvent.NpcCounterSuccessBroadcast then
         local uuid = eventArgs.CounterNpcUUID
         local missile = eventArgs.TriggerMissileUUID
-        local data = self._data
-        local counted = data.CountedBlueParryMissiles
-        if self._playerIdDictionary[uuid] ~= nil and missile > 0 and not counted[missile]
+        local parries = self._data.BlueParriesByPlayer[self._playerIdDictionary[uuid]]
+        if parries and missile > 0 and not parries.CountedMissiles[missile]
             and GameplayTag.CSMatchAnyTag(eventArgs.TriggerTag, BLUE_PARRY_TRIGGER_TAGS)
             and GameplayTag.CSMatchAnyTag(eventArgs.CounterTag, BLUE_PARRY_COUNTER_TAGS)
             and self._proxy:CheckNpc(uuid) and not self._proxy:CheckBuffByKind(uuid, TANK_ROLE_BUFF_KIND) then
-            counted[missile] = true
-            data.MultiGuardTimes = data.MultiGuardTimes + 1
+            parries.CountedMissiles[missile] = true
+            parries.Times = parries.Times + 1
         end
     elseif eventType == EWorldEvent.NpcAddBuff then  -- 白龙DPS检测
         if eventArgs.BuffTableId == 8005915 then
@@ -280,6 +282,7 @@ end
 function XRelinkEventRecord:SetResultData(Proxy)
     for uuid, _ in pairs(self._data.MakeDamageData) do
         local playerId = self._playerIdDictionary[uuid]
+        local multiGuardTimes = self._data.MultiGuardTimes + self._data.BlueParriesByPlayer[playerId].Times
         local damage =    self._data.MakeDamageData[uuid]
         local takeOnDamage =    self._data.TakeOnDamageData[uuid]
         local cure =    self._data.CureData[uuid]
@@ -302,6 +305,7 @@ function XRelinkEventRecord:SetResultData(Proxy)
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.Qtes, qte)                             --QTE追击
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain, fullchain) --133007 FC/TC个人参与次数
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.TeamWorkSkillTimes, teamWorkSkillTimes) --133022 极限技释放次数
+        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.MultiGuardTimes, multiGuardTimes) --133008 原生多人弹刀 + 本人蓝光弹刀
         --团队项目
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.BreakCount, self._data.BreakCount) --133012 BOSS破韧
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.LinkTimes, self._data.LinkTimes) --133006 Break
@@ -309,7 +313,6 @@ function XRelinkEventRecord:SetResultData(Proxy)
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.FullChain_3, self._data.FullChain_3) --133020 3人Fc
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.DragonDpsCheckTimes, self._data.DragonDpsCheckTimes) --133023 白龙DPS检测通过
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.OverDriveTimes, self._data.OverDriveTimes) --133024 OD次数
-        Proxy:SetFightResultCustomData(playerId, self._resultDataKey.MultiGuardTimes, self._data.MultiGuardTimes)  --133008 多人弹刀
         Proxy:SetFightResultCustomData(playerId, self._resultDataKey.DragonDpsCheckFailTimes, self._data.DragonDpsCheckFailTimes) --133025 白龙DPS检测失败
         
         if Proxy:CheckLevelMemoryInt(133026) == true then
@@ -337,7 +340,7 @@ function XRelinkEventRecord:SetResultData(Proxy)
         XLog.Debug("玩家"..playerId.."   OD次数:"..self._data.OverDriveTimes)
         XLog.Debug("玩家"..playerId.."   BOSS破韧次数:"..self._data.BreakCount)
         XLog.Debug("玩家"..playerId.."   Break次数:"..self._data.LinkTimes)
-        XLog.Debug("玩家"..playerId.."   多人弹刀:"..self._data.MultiGuardTimes)
+        XLog.Debug("玩家"..playerId.."   多人弹刀:"..multiGuardTimes)
         
         
     end 

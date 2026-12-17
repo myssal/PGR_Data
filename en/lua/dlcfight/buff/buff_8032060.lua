@@ -1,4 +1,4 @@
---v5
+--v6
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -25,15 +25,15 @@ local SKILL_ID = 8032030
 local BUFF_START_TIME = 0.58
 local FIRST_DAMAGE_TIME = 1.13
 local LAUNCH_ID = 8032002
-local WARNING_MISSILE_ID = 8032060
-local DAMAGE_MISSILE_ID = 8032000
+local WARNING_MISSILE_ID = 8032090
+local DAMAGE_MISSILE_ID = 8032086
 -- 按100108二阶段地面区域90000004居中；Boss出生点不代表战斗区域中心。
 local CENTER_X = 1683.29
 local CENTER_Y = 507.44
 local CENTER_Z = 1696.40
 local ROW_COUNT = 5
 local COLUMN_COUNT = 5
--- 8032000和8032060统一半径3米；保留9×7米点距，横向留3米、纵向留1米通道。
+-- 8032086和8032090统一半径3米；保留9×7米点距，横向留3米、纵向留1米通道。
 -- 每波沿Z轴布置5点，按X从小到大释放；面对场地-Z侧的8032时，顺序为右到左。
 local X_SPACING = 9
 local Z_SPACING = 7
@@ -70,7 +70,7 @@ function BuffScript:ScriptInit(isGainControl)
         return
     end
     if not proxy:GetMissileTemplateTags(WARNING_MISSILE_ID) or not proxy:GetMissileTemplateTags(DAMAGE_MISSILE_ID) then
-        Error("[Buff_8032060] 缺少8032060预警子弹或8032000伤害子弹，请在8032子弹编辑器重载并保存导出")
+        Error("[Buff_8032060] 缺少8032090预警子弹或8032086伤害子弹，请在8032子弹编辑器重载并保存导出")
         return
     end
 
@@ -171,7 +171,7 @@ function BuffScript:Terminate()
             end
         end
     end
-    -- 只清理本次预警；已经落下的雷电按8032000自身的1秒生命自然结束。
+    -- 只清理本次预警；已经落下的雷电按8032086自身的1秒生命自然结束。
     self._groundHeights = false
     self._warningUUIDs = false
     self._warningTimes = false

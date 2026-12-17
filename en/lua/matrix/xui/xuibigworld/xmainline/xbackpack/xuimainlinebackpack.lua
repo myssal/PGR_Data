@@ -170,11 +170,21 @@ function XUiMainLineBackpack:_RegisterButtonClicks()
 end
 
 function XUiMainLineBackpack:_RegisterSchedules()
-    -- 在此处注册定时器
+    self:_RemoveSchedules()
+    -- 首次打开时等待安全区和布局完成，再按实际宽度校正空格数量
+    self._LayoutRefreshTimerId = XScheduleManager.ScheduleNextFrame(Handler(self, self._OnLayoutRefresh))
 end
 
 function XUiMainLineBackpack:_RemoveSchedules()
-    -- 在此处移除定时器
+    if self._LayoutRefreshTimerId then
+        XScheduleManager.UnSchedule(self._LayoutRefreshTimerId)
+        self._LayoutRefreshTimerId = nil
+    end
+end
+
+function XUiMainLineBackpack:_OnLayoutRefresh()
+    self._LayoutRefreshTimerId = nil
+    self:_RefreshDynamicTable()
 end
 
 function XUiMainLineBackpack:_RegisterListeners()
@@ -247,7 +257,12 @@ function XUiMainLineBackpack:_InitTabs()
 end
 
 function XUiMainLineBackpack:_RefreshDynamicTable()
-    local items = self._Control:GetCurrentBackpackItemsByTabId(self._IndexTypeMap[self._CurrentSelectIndex])
+    local sourceItems = self._Control:GetCurrentBackpackItemsByTabId(self._IndexTypeMap[self._CurrentSelectIndex]) or table.empty
+    -- Control返回的是缓存数据，展示用空格只能写入副本，避免后续刷新重复累计
+    local items = {}
+    for index, item in ipairs(sourceItems) do
+        items[index] = item
+    end
     local emptyItem = { Id = 0, Count = 0 }
 
     if not XTool.IsTableEmpty(items) then

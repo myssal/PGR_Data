@@ -1,4 +1,4 @@
---v8
+--v11
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -6,7 +6,7 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XChar8035 : XHaru20MonsterBase
----@field _topHpUiInitialized boolean 是否已在UI就绪后禁用本单位顶部血条
+---@field _topHpUiInitialized boolean 是否已成功禁用本单位原生顶部血条标记
 local XChar8035 = XDlcScriptManager.RegCharScript(8035, "XChar8035", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -17,6 +17,8 @@ local IsDebug = XMain.IsDebug
 local IsClient = XMain.IsClient
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local DAMAGE_IMMUNITY_MAGIC_ID = 1000419
+local COMMON_TARGET_UI_TYPE = 30 -- EFightUiType.CommonTargetInfo。
 local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
 local EMPTY_TAGS = {}
 local PARRY_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_Sustain }
@@ -37,7 +39,7 @@ local PARRY_MARK_MAGIC_ID = 8020095
 local PARRY_KEEP_ACTION_BUFF_ID = 8031025
 ---通用拼刀效果
 local PARRY_FEEDBACK_MISSILE_ID = 8021118
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 local PARRY_PARTNER_TEMPLATE_ID = 8037
 local PARRY_SHAKE_MAGIC_ID = 8020031
 local PARRY_FOV_MAGIC_ID = 8020034
@@ -77,6 +79,8 @@ function XChar8035:ScriptInit(isGainControl)
     proxy:ApplyMagic(npcUUID, npcUUID, 1000418, 0, 0, 0)
     --添加免疫牵引
     proxy:ApplyMagic(npcUUID, npcUUID, 1000423, 0, 0, 0)
+    -- 出生及控制权接管时补充常驻免疫伤害，叠加上限由通用Buff配置管理。
+    proxy:ApplyMagic(npcUUID, npcUUID, DAMAGE_IMMUNITY_MAGIC_ID, 1)
 
     -- 初次出生时设置碰撞忽略；控制权转移时沿用关卡保存的状态，不重复同步。
     if not isGainControl and proxy:GetCurrentLevelId() == AIR_WALL_LEVEL_ID then
@@ -86,7 +90,7 @@ function XChar8035:ScriptInit(isGainControl)
     end
 end
 
----等待UI与表现层就绪后，仅关闭本单位的顶部血条，成功后不重复提交。
+---按实际加载的UI关闭本单位血条；缺少Relink目标面板时不进入原生禁用链。
 ---@param dt number
 ---@return nil
 function XChar8035:OnUpdate(dt)
@@ -100,20 +104,21 @@ function XChar8035:OnUpdate(dt)
     if not self._topHpUiInitialized then
         local uiManager = proxy.Level.Fight.UiManager
         if uiManager ~= nil and uiManager.UiFightDLC ~= nil then
-            local controlUi = uiManager.UiFightControlDLC
-            -- 控制面板已创建但内部血条尚未创建时，避免原生禁用接口访问空节点。
-            if controlUi == nil or controlUi.TopHpPanel ~= nil then
-                local found, npc = proxy.Level:TryGetActor(npcUUID)
-                if found and npc.RLNpc ~= nil then
-                    -- 原生标记只禁止本单位绑定顶部血条，不隐藏公共面板或其他Boss。
+            local found, npc = proxy.Level:TryGetActor(npcUUID)
+            if found and npc.RLNpc ~= nil then
+                local rlNpc = npc.RLNpc
+                local commonTargetUi = uiManager:GetUiByTypeID(COMMON_TARGET_UI_TYPE)
+                local controlUi = uiManager.UiFightControlDLC
+                -- 与8036一致：原生禁用会访问Relink目标面板，面板或顶部节点未就绪时等待重试。
+                if rlNpc.EnableTopHp and commonTargetUi ~= nil and (controlUi == nil or controlUi.TopHpPanel ~= nil) then
                     proxy:SetNpcTopHpEnable(npcUUID, false)
-                    -- Haru2面板不在原生禁用链中；仅清除已绑定本单位的节点。
-                    local haru2TargetUi = uiManager:GetUiByTypeID(HARU2_TARGET_UI_TYPE)
-                    if haru2TargetUi ~= nil then
-                        haru2TargetUi:DisableForNpc(npc)
-                    end
-                    self._topHpUiInitialized = true
                 end
+                local haru2TargetUi = uiManager:GetUiByTypeID(HARU2_TARGET_UI_TYPE)
+                if haru2TargetUi ~= nil then
+                    -- Haru2独立清除本单位绑定；原生标记未禁用前持续检查，防止受击重新绑定。
+                    haru2TargetUi:DisableForNpc(npc)
+                end
+                self._topHpUiInitialized = not rlNpc.EnableTopHp
             end
         end
     end
@@ -237,31 +242,32 @@ function XChar8035:PlayParryFeedback(counterNpcUUID, triggerMissileUUID)
     feedbackY = max(feedbackY, bossY + PARRY_MIN_FEEDBACK_HEIGHT)
     self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, PARRY_FEEDBACK_MISSILE_ID, PARRY_FEEDBACK_MISSILE_ID, feedbackX, feedbackY, feedbackZ, feedbackX, feedbackY, feedbackZ, 1)
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    -- Boss顿帧。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+
+    -- 同步顿帧给仍在场的 8037，避免双方拼刀时重复添加。
+    for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
+        if npcUUID ~= self._uuid and self._proxy:CheckNpc(npcUUID) then
+            local template = self._proxy:GetNpcTemplate(npcUUID)
+            if template and template.Id == PARRY_PARTNER_TEMPLATE_ID and not self._proxy:CheckBuffByKind(npcUUID, PARRY_HIT_STOP_MAGIC_ID) then
+                self._proxy:ApplyMagic(self._uuid, npcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+            end
+        end
+    end
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(PARRY_FEEDBACK_DELAY, function()
         if not self._proxy:CheckNpc(self._uuid) then
             return
         end
 
-        -- Boss顿帧。
-        self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-
-        -- 同步顿帧给仍在场的 8037，避免双方拼刀时重复添加。
-        for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
-            if npcUUID ~= self._uuid and self._proxy:CheckNpc(npcUUID) then
-                local template = self._proxy:GetNpcTemplate(npcUUID)
-                if template and template.Id == PARRY_PARTNER_TEMPLATE_ID and not self._proxy:CheckBuffByKind(npcUUID, PARRY_HIT_STOP_MAGIC_ID) then
-                    self._proxy:ApplyMagic(self._uuid, npcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-                end
-            end
-        end
-
         if not counterNpcUUID or not self._proxy:CheckNpc(counterNpcUUID) or not self._proxy:IsPlayerNpc(counterNpcUUID) then
             return
         end
-
-        -- 玩家顿帧。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
 
         -- 玩家震屏。
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_SHAKE_MAGIC_ID, 1, 0, 0)

@@ -31,7 +31,7 @@ local TEAM_SKILL_CV_ACTIONS = {
     [1000562] = EFightCVAction.CastTeamworkSkillAlternate,
 }
 local CHAIN_SECOND_LINE_TIME = 1.3
-local FULL_CHAIN_THIRD_LINE_TIME = 2.5
+local FULL_CHAIN_THIRD_LINE_TIME = 2.6
 
 -- 动作语音只从关卡Logic的Buff事件转发一次；不在各端Present重新广播。
 function XRelinkChainAudioPlayer.PlayTeamSkillCvOnBuff(audioPlayer, npcUUID, buffId)

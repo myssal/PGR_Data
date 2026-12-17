@@ -1,8 +1,9 @@
---v4
+--v5
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Timer = require("Level/Common/XTaskScheduler")
 local XRelinkLevelUI = require("Level/Common/XRelinkLevelUI")
 local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
+local EFightCVAction = require("Enum/XFightCVAction")
 local XRelinkChainAudioPlayer = require("Tools/Audio/XRelinkChainAudioPlayer")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
@@ -144,7 +145,7 @@ end
 
 -- 每帧执行
 ---@param dt number 本帧时长
-function XLevelScript90011:Update(dt) -- 更新公共UI、统一入场流程，并处理胜利音效与结算表现。
+function XLevelScript90011:Update(dt) -- 更新公共UI、统一入场流程，并处理胜利音效、角色CV与结算表现。
     self._chainAudioPlayer:Update(dt)
     self._timer:Update(dt)
     self._enter:Update(dt)
@@ -161,7 +162,7 @@ function XLevelScript90011:Update(dt) -- 更新公共UI、统一入场流程，�
         self._phaseValue = self._proxy:GetLevelMemoryInt(40001) -- 获取40001值
         -- 入场动画与UI恢复统一由公共模块按EnterType及本关配置推进。
         if self._phaseValue == 7 then -- 公共模块防重复显示，并在传送充能结束后保持输入锁定。
-            self._levelUI:ShowWinUI()
+            self:ShowWinUI()
         elseif self._phaseValue == 100 and self._initLosedStartPhase == false then -- 失败提示显示3秒后关闭。
             self:ShowLoseUI()
         end
@@ -184,6 +185,14 @@ function XLevelScript90011:ControlLevelUI(switchType) -- 保留原开关参数�
     end
 end
 
+-- 胜利传送阶段首次显示公共胜利UI后，延迟1秒播放角色CV；结算音效继续由Update监听胜利结果播放。
+function XLevelScript90011:ShowWinUI()
+    if not self._levelUI:ShowWinUI() then
+        return
+    end
+    self._timer:Schedule(1, self, self.PlayWinCV)
+end
+
 -- 失败时由公共UI关闭操作和复活面板，显示失败提示并在3秒后关闭。
 function XLevelScript90011:ShowLoseUI()
     if self._levelUI:ShowLoseUI() then
@@ -197,6 +206,14 @@ function XLevelScript90011:CloseMasterChangeTip(tipVersion)
     if self._masterChangeTipVersion == tipVersion then
         self._proxy:CloseTip(90201)
     end
+end
+
+-- 在本端播放当前角色的胜利语音，已进入失败表现时跳过。
+function XLevelScript90011:PlayWinCV()
+    if self._initLosedStartPhase then
+        return
+    end
+    self._proxy:PlayNpcCVOptimise(self._localPlayerNpc, 0, EFightCVAction.NotifyEnemyDead, EAudioLuaFuncSyncType.NpcController)
 end
 
 return XLevelScript90011

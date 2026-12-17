@@ -1,4 +1,4 @@
---v9
+--v10
 -- 20261204_加速枪一闪流程：本轮正式输入、目标和模板复验后，动作提交前由523随机安全换位2米。
 -- 枪一闪1：本文件只处理正式输入、动作起手与本Skill输出轨的配对清理。
 -- 只接受普攻键1、蓝球键15；处决200及旧105不进入523，第二枪可以在这两个键间换键接续。
@@ -124,7 +124,7 @@ function SkillScript:Exec()
     end
     self._gunFlashTargetId = targetId
     if IsDebug then
-        XLog.Debug("[枪一闪]提交正式动作", self._uuid, targetId, self.SkillId, self.GunFlashAction, castId, inputKey, self.GunFlashBuff)
+        XLog.Debug("[枪一闪 v10]提交正式首枪动作", self._uuid, targetId, self.SkillId, self.GunFlashAction, castId, inputKey, self.GunFlashBuff)
     end
     -- 始终使用本Skill自身代理；起止时间读取正式Action配置，不猜测动画裁剪参数。
     local started = self._proxy:CastActionToTargetEx(self._uuid, self.GunFlashAction, targetId, actionTemplate.StartTime, actionTemplate.EndTime)
@@ -143,7 +143,11 @@ function SkillScript:GetGunFlashBuff()
         return false
     end
     local template = self._proxy:GetNpcTemplate(self._uuid)
-    if not template or template.Id ~= self.GunFlashNpc or template.ScriptId == 0 then
+    if not template or template.ScriptId == 0 then
+        return false
+    end
+    -- 与刀一闪一致，按单位模板或基础模板兼容男女指挥官。
+    if template.Id ~= self.GunFlashNpc and template.Id ~= 7101 and template.BaseNpcId ~= self.GunFlashNpc and template.BaseNpcId ~= 7101 then
         return false
     end
     local commander = self._proxy:GetActorScriptObject(EScriptType.Npc, self._uuid, template.ScriptId)

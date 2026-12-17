@@ -1297,6 +1297,24 @@ XDrawManagerCreator = function()
         return XDrawManager.GetDrawActivityTargetInfo(activityId)
     end
 
+    ---@return XTableDrawActivityTargetShow|nil
+    function XDrawManager.GetDrawGroupActivityTargetRuleCfg(groupId)
+        local activityTargetData = XDrawManager.GetDrawGroupActivityTargetInfo(groupId)
+        local cfg = activityTargetData and XDrawConfigs.GetDrawActivityTargetShowCfg(activityTargetData:GetActivityId())
+        if not cfg or string.IsNilOrEmpty(cfg.TabDesc)
+            or XTool.IsTableEmpty(cfg.Desc) or XTool.IsTableEmpty(cfg.Title)
+            or #cfg.Desc ~= #cfg.Title then
+            return nil
+        end
+
+        for index, desc in ipairs(cfg.Desc) do
+            if string.IsNilOrEmpty(desc) or string.IsNilOrEmpty(cfg.Title[index]) then
+                return nil
+            end
+        end
+        return cfg
+    end
+
     ---@return table
     function XDrawManager.GetDrawGroupActivityTargetInfoDir()
         return _DrawGroupActivityTargetDir

@@ -1,15 +1,15 @@
---v23
+--v27
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 --[[
 7100529 一闪词缀：三文件交接总览
 
 20261202_双刀拆分：527首刀使用119/Attack100，落在目标面前；528第二刀及后续使用120/Attack99，穿过目标。
-两刀在0.43秒各发一次正式伤害，按GetFlashDamageMagic核对技能、实际命中目标和批次；528仍仅由真实斩杀续接。
+两刀在0.43秒各发一次正式伤害，按GetFlashDamageMagic核对技能、实际命中目标和批次；本刀斩杀或正式生命伤害真实击杀均可续接528。
 
 20261203_实际命中目标结算：起手目标只引导正式技能移动；每刀首次合法伤害前登记实际命中敌人，
 本刀伤害前破韧快照、削韧、斩杀死亡与奖励统一认该敌人，登记后不再换目标。登记不等于命中或斩杀成功。
-只接本人当前119/120及对应伤害、动作批次；未命中、未破韧或结算失败沿用结束清理，不额外补伤害。
+只接本人当前119/120及对应伤害、动作批次；未命中、未破韧且未击杀或结算失败沿用结束清理，不额外补伤害。
 
 20261202_资格到期恢复原生：529技能组的AutoChangeOnDisable配为0，资格消失只改变可用性，
 由本Buff通过正式SetSkillGroup归还200键后移除资格；不改引擎代码或角色脚本。
@@ -43,7 +43,10 @@ Skill_7000120.lua只注册连闪入口，返回技能7000120、动作7000120、�
    资格本身的3秒/1秒从实际授予起算。
 4. SelectFlashTarget筛选水平12米内存活敌人：已破韧优先，其次弱点剩余绝对值、距离、实体编号。
    527/528保留正式交互键200槽位；首闪、连闪都仅在正式预检允许立即释放时显示按钮。
-   可释放时副本图标循环高亮，同时镜头聚焦预检目标并施加7100602；起手或窗口关闭时恢复。
+   可释放时副本图标循环高亮，仅施加7100602拉近效果；不设置、夺回或恢复公共镜头目标。
+   每次527/528真实生效时按候选目标硬锁一次；之后玩家换锁、取消锁定或按钮显隐都不再追锁。
+   玩家新按键进入119/120且正式动作输出成功后，按最终搜索部位再硬锁一次；两次设锁均走原生接口。
+   起手或窗口关闭时只移除拉近效果，不恢复旧锁定；目标失效继续由原生锁定系统处理。
    已起手及等待续接期间保留源槽位与键盘/手柄绑定，但隐藏词缀和原生按钮美术。
    待死亡确认及既有等待结束后复查12米内目标，下一刀资格与释放条件都满足才再次显示。
 5. 正式自定义交互键200输入进入技能输出：底部共用技能类IsReady检查资格、搜索部位、正式条件及打断门禁；
@@ -51,10 +54,12 @@ Skill_7000120.lua只注册连闪入口，返回技能7000120、动作7000120、�
 6. OnNpcCastActionAfterEvent收到真实动作开始后锁定本轮资格、技能批次与起手目标。
    资格仍在引擎中保留正式按钮槽位；真实动作起手后立即隐藏，执行和续接等待期间不响应下一次点击。
 7. 正式配置负责动画、位移、无敌、子弹和首刀普通伤害7100113、连闪专属普通伤害7100624；本文件不手动补一次普通伤害。
-   ChangeDamageBeforeCalc登记本刀首次实际命中敌人；HandleDamage/HandleBreak只接该结算目标：
-   命中前已破韧，或本击使弱点归零，才进入斩杀候选。
+   ChangeDamageBeforeCalc登记本刀首次实际命中敌人；AfterDamageCalc核对同一伤害上下文、目标和动作批次，
+   命中前已处于弱点破坏时补齐计算完成证据，即使生命伤害为0，也进入原有单目标斩杀流程。
+   此处不提前杀怪、不覆盖NpcDamage去重；HandleDamage把本刀正式生命伤害致死登记为一闪成功候选，无需命中前破韧。
+   HandleBreak保留本击新破韧判定；两条路径都须真实死亡确认，正常数值致死不重复NpcDie或额外取奖。
 8. ProcessFlashExecution仅对119/120在更新阶段复核破韧、锁血和动作有效性，再请求目标NpcDie；
-   正常伤害已使破韧目标死亡时不重复秒杀；只按真实斩杀续接528，命中未破韧或退出时打空会收回本轮资格和按钮。
+   本刀正式生命伤害致死也按成功续接528，不重复秒杀；未破韧且未击杀或退出时打空会收回本轮资格和按钮。
 9. 成功词缀一闪等待到点后照常开放528，保留旧一刀的后摇；仅玩家新按键通过正式门禁并释放下一刀时切招。
    无目标、资格到期或玩家不按键只回收资格与按钮，不主动打断成功旧刀；旧退出按动作批次清理，不影响新刀。
    之后每轮120成功仍给528，不能回到527。普通攻击血量击杀、未命中或他人击杀不冒认斩杀。
@@ -95,9 +100,8 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _waitReasons table
 ---@field _prepared table|false
 ---@field _activeFlash table|false
----@field _flashFocusTarget number 一闪按键窗口提示的目标，0表示未接管
----@field _flashFocusSkillId number 当前镜头提示对应的正式技能
----@field _previousFlashFocusTarget number 接管前或锁定系统最新的相机聚焦目标
+---@field _flashCameraHintTarget number 拉近提示对应的一闪候选，仅供提示清理，0表示未启用
+---@field _flashCameraHintSkillId number 当前拉近提示对应的正式技能
 ---@field _pendingGrant table|false
 ---@field _normalStart table|false
 ---@field _knifeExecutionStart table|false 当前普通刀表现各段共用的起手破韧快照
@@ -151,6 +155,7 @@ local type = type
 local floor = math.floor
 local cos = math.cos
 local NpcChangeDamageBeforeCalc = EWorldEvent.NpcChangeDamageBeforeCalc
+local NpcCalcDamageAfter = EWorldEvent.NpcCalcDamageAfter
 local typeof = typeof
 ---@type table
 local Renderer
@@ -194,7 +199,6 @@ local BossMonster = ENpcKind.BossMonster
 local None = EHaru2PBState.None
 local End = EHaru2PBState.End
 local LockLife = ENpcFlag.LockLife
-local LockTargetChanged = EWorldEvent.LockTargetChanged
 local NpcPart = CS.StatusSyncFight.EUnifiedTargetType.NpcPart
 
 -- UI 类型仅在客户端解析，服务端加载脚本时不触碰客户端程序集。
@@ -224,7 +228,7 @@ local MAX_BUFF_LEVEL = 3
 local EMPTY_LIST = {}
 local SKILL_BRIDGE_METHODS = { "IsReady", "Exec" }
 local EXECUTION_BRIDGE_METHODS = { "OnNpcDamageEvent", "OnNpcBrokenAfter" }
-local SCRIPT_REVISION = "20261208_529保留后摇按键接续_v23"
+local SCRIPT_REVISION = "20261209_529生命伤害击杀也续接_v27"
 -- 【正式流程】7100524现为快速强化射击的3秒标记，由7100523管理；不禁用或重置本词缀。
 -- 主Buff沿用正式操作键，只在一闪和普通处决交接时切换已配置的技能组。
 -- 自定义交互键200、技能组优先级、条件、移动、动画、无敌和普通伤害均由正式配置负责。
@@ -350,7 +354,6 @@ local EVENTS = {
     NpcRevive,
     NpcAddBuff,
     SUCCESS_WORLD_EVENT,
-    LockTargetChanged,
 }
 
 --------------------------------------------------------------------临时变量--------------------------------------------------------------------
@@ -384,9 +387,8 @@ function XBuffScript7100529:ScriptInit(isGainControl)
     self._flashBeforeDiagnostic, self._flashDamageDiagnostic, self._flashBreakDiagnostic, self._flashBrokenDiagnostic = "", "", "", ""
     Base.ScriptInit(self, isGainControl)
     self:ReleaseFlashUi("主Buff初始化或重新获得控制权")
-    self._flashFocusTarget = 0
-    self._flashFocusSkillId = 0
-    self._previousFlashFocusTarget = 0
+    self._flashCameraHintTarget = 0
+    self._flashCameraHintSkillId = 0
     self._checkingFlashButton = false
     self._terminated = false
     self._controlCancelled = false
@@ -918,6 +920,39 @@ function XBuffScript7100529:ChangeDamageBeforeCalc(args)
     end
 end
 
+-- 命中前已破韧时，正式计算后事件补齐零生命伤害缺失NpcDamage的分支。
+-- 只记录同一击的计算完成证据；发起端回调之后目标仍可修改伤害，实际斩杀留给Update复核。
+---@param args AfterDamageCalcEventArgs
+function XBuffScript7100529:AfterDamageCalc(args)
+    Base.AfterDamageCalc(self, args)
+    if not args or args.Launcher ~= self._uuid or not self:IsEnabled() then
+        return
+    end
+    local run = self:GetRun(args.SkillActionId, args.SkillActionCastId)
+    if not run or not run.isFlash or run ~= self._activeFlash or not run.consumed
+        or run.cancelled or run.exited or run.aborted or run.succeeded or run.flowSerial ~= self._flowSerial
+        or not run.hasHitTarget or args.Id ~= self:GetFlashDamageMagic(run.skillId) or args.Target ~= run.targetUUID then
+        return
+    end
+    local hit = run.latestHit
+    if not hit or hit.calcConfirmed or not hit.beforeBroken
+        or hit.contextId ~= args.ContextId or hit.magicId ~= args.Id or hit.targetUUID ~= args.Target
+        or hit.sourceActionId ~= args.SkillActionId or hit.sourceCastId ~= args.SkillActionCastId
+        or run.target ~= self._proxy.Level:GetActor(args.Target) then
+        return
+    end
+    -- 不写hit.confirmed：后续NpcDamage仍须登记正常数值致死与真实死亡归属。
+    hit.calcConfirmed = true
+    run.hitConfirmed, run.readyToExecute = true, true
+    if IsDebug and ENABLE_DEBUG_LOG then
+        Warning("7100529：命中已弱点破坏目标，计算完成后进入斩杀候选，角色=" .. tostring(self._uuid)
+            .. "，技能=" .. tostring(run.skillId) .. "，动作=" .. tostring(run.actionId) .. "，批次=" .. tostring(run.castId)
+            .. "，目标=" .. tostring(args.Target) .. "，伤害Magic=" .. tostring(args.Id) .. "，伤害上下文=" .. tostring(args.ContextId)
+            .. "，发起端计算物理伤害=" .. tostring(args.PhysicalDamage) .. "，元素伤害=" .. tostring(args.ElementDamage)
+            .. "；等待本击生命结算结束，锁血时继续等待，不重复正常数值致死")
+    end
+end
+
 ---@param launcherId number
 ---@param targetId number
 ---@param magicId number
@@ -985,8 +1020,8 @@ function XBuffScript7100529:OnNpcDieEvent(npcUUID, npcPlaceId, npcKind, isPlayer
         end
         return
     end
-    if self._flashFocusTarget == npcUUID then
-        self:ReleaseFlashFocus("一闪提示目标死亡")
+    if self._flashCameraHintTarget == npcUUID then
+        self:ReleaseFlashCameraHint("一闪提示目标死亡")
     end
     local previous = self._deaths[npcUUID]
     if not previous then
@@ -1091,8 +1126,6 @@ function XBuffScript7100529:HandleEvent(eventType, args)
         self:HandleBreak(args)
     elseif eventType == SUCCESS_WORLD_EVENT then
         self:OnExecuteEnemySuccess(args)
-    elseif eventType == LockTargetChanged and (self._flashFocusTarget or 0) > 0 then
-        self:RefreshFlashFocus()
     else
         Base.HandleEvent(self, eventType, args)
     end
@@ -1186,6 +1219,7 @@ function XBuffScript7100529:Terminate()
         self._proxy:UnregisterEvent(eventId)
     end
     self._proxy:UnregisterEventByTarget(NpcChangeDamageBeforeCalc, self._uuid)
+    self._proxy:UnregisterEventByTarget(NpcCalcDamageAfter, self._uuid)
     Base.Terminate(self)
     self._deaths = self._deaths or {}
     for key in pairs(self._deaths) do
@@ -1209,6 +1243,7 @@ function XBuffScript7100529:InitEventCallBackRegister()
         self._proxy:RegisterEvent(eventId)
     end
     self._proxy:RegisterEventByTarget(NpcChangeDamageBeforeCalc, self._uuid)
+    self._proxy:RegisterEventByTarget(NpcCalcDamageAfter, self._uuid)
 end
 
 ---@param uuid number
@@ -2034,7 +2069,7 @@ function XBuffScript7100529:UpdateFlashUi()
     self:CreateFlashUi()
     local ui = self._flashUi
     if not ui then
-        self:ReleaseFlashFocus("一闪按钮暂未挂载")
+        self:ReleaseFlashCameraHint("一闪按钮暂未挂载")
         return
     end
     local state = self:GetFlashUiState()
@@ -2099,9 +2134,9 @@ function XBuffScript7100529:UpdateFlashUi()
         end
     end
     if ui.ready then
-        self:StartFlashFocus(skillId, selected)
+        self:StartFlashCameraHint(skillId, selected)
     else
-        self:ReleaseFlashFocus("一闪按钮暂不可用")
+        self:ReleaseFlashCameraHint("一闪按钮暂不可用")
     end
     self:RenderFlashUi()
 end
@@ -2348,7 +2383,7 @@ function XBuffScript7100529:ReleaseFlashUi(reason)
             Error("7100529 UI 回收失败，角色=" .. tostring(self._uuid) .. "，步骤=" .. name .. "，原因=" .. tostring(err))
         end
     end
-    Cleanup("镜头提示", function() self:ReleaseFlashFocus(reason) end)
+    Cleanup("镜头提示", function() self:ReleaseFlashCameraHint(reason) end)
     local ui = self._flashUi
     if not ui then
         return
@@ -2642,7 +2677,7 @@ function XBuffScript7100529:PrepareSkill(skillId, targetId)
     -- 资格窗口已由玩家使用，仅延长引擎标记以保持正式槽位。下一次资格重新计时。
     self._qualificationHoldUntil = self._prepared.preparedAt + QUALIFICATION_HOLD_LIMIT
     self._proxy:ChangeBuffTimeByTemplateIdOptimise(config.buffId, QUALIFICATION_HOLD_LIMIT, EBuffModifyType.Value, EBuffValueRefType.BornTime)
-    self:ReleaseFlashFocus("玩家已按下一闪，正式请求已冻结")
+    self:ReleaseFlashCameraHint("玩家已按下一闪，正式请求已冻结")
     self:RefreshFlashUiState("正式一闪请求已冻结")
     if IsDebug and ENABLE_DEBUG_LOG then
         Warning("7100529：角色="
@@ -2701,80 +2736,90 @@ function XBuffScript7100529:ExitExecutionFlow(reason)
     end
 end
 
--- 仅从按钮的正式预检成功分支进入。原生锁定目标与技能索敌规则继续由原流程管理。
+-- Buff与正式Skill共用原有部位解析；保留原锁定部位和部位筛选顺序，不另行索敌。
+---@param targetUUID number
+---@return number|nil
+function XBuffScript7100529:GetFlashSearchTarget(targetUUID)
+    local level = self._proxy.Level
+    local manager = level and level.Fight and level.Fight.SearchTargetManager
+    local targets = manager and manager.BeSearchTargetList
+    if not targets then
+        return nil
+    end
+    local lockId, lockNpcUUID = self._proxy:GetLockTarget()
+    local selectedId = 0
+    for i = 0, targets.Count - 1 do
+        local target = targets[i]
+        if target.BelongingUUID == targetUUID and target.TargetType == NpcPart and target.IsValid and target.UID ~= 0 then
+            if lockNpcUUID == targetUUID and target.UID == lockId then
+                return target.UID
+            end
+            if selectedId == 0 or target.UID < selectedId then
+                selectedId = target.UID
+            end
+        end
+    end
+    return selectedId ~= 0 and selectedId or nil
+end
+
+-- 资格真实生效后的一次性硬锁；复用正式Skill的目标部位解析，不重新按镜头索敌。
 ---@param skillId number
----@param targetId number
-function XBuffScript7100529:StartFlashFocus(skillId, targetId)
-    local oldTarget = self._flashFocusTarget or 0
-    if not IsClient or oldTarget == targetId then
+---@param targetUUID number
+function XBuffScript7100529:LockFlashQualificationTarget(skillId, targetUUID)
+    if not IsClient then
+        return
+    end
+    local searchTargetId = self:GetFlashSearchTarget(targetUUID)
+    if not searchTargetId then
+        Error("[一闪529锁定] 资格设锁失败，角色=" .. tostring(self._uuid) .. "，技能=" .. skillId .. "，目标=" .. targetUUID .. "，原因=选定敌人没有有效搜索部位")
         return
     end
     local proxy = self._proxy
-    local currentTarget = proxy:GetNpcFocusTarget(self._uuid)
-    if currentTarget ~= targetId and not proxy:SetNpcFocusTarget(self._uuid, targetId) then
-        self:ReleaseFlashFocus("一闪提示目标已失效")
+    proxy:SetHardLock(self._uuid, searchTargetId)
+    if IsDebug and ENABLE_DEBUG_LOG then
+        local _, lockedNpcUUID = proxy:GetLockTarget()
+        Debug("[一闪529锁定] 资格开放，首次硬锁请求已发送，角色=" .. tostring(self._uuid) .. "，技能=" .. skillId .. "，候选目标=" .. targetUUID .. "，搜索部位=" .. searchTargetId .. "，当前生效目标=" .. lockedNpcUUID .. "；本窗口不再追锁")
+    end
+end
+
+-- 仅在按钮正式预检成功时施加拉近；候选记录不写入公共镜头或原生锁定目标。
+---@param skillId number
+---@param targetId number
+function XBuffScript7100529:StartFlashCameraHint(skillId, targetId)
+    local oldTarget = self._flashCameraHintTarget or 0
+    if not IsClient or oldTarget == targetId and self._flashCameraHintSkillId == skillId then
         return
     end
-    if oldTarget == 0 or currentTarget ~= oldTarget then
-        self._previousFlashFocusTarget = currentTarget
-    end
-    self._flashFocusTarget = targetId
-    self._flashFocusSkillId = skillId
+    self._flashCameraHintTarget = targetId
+    self._flashCameraHintSkillId = skillId
+    local proxy = self._proxy
     if oldTarget == 0 then
         proxy:ApplyMagic(self._uuid, self._uuid, FLASH_FOV_BUFF, 1)
         if not proxy:CheckBuffByKind(self._uuid, FLASH_FOV_BUFF) then
-            Error("[一闪529镜头] FOV施加失败，角色=" .. self._uuid .. "，技能=" .. skillId .. "，目标=" .. targetId .. "，效果=" .. FLASH_FOV_BUFF)
+            Error("[一闪529镜头] 拉近施加失败，角色=" .. tostring(self._uuid) .. "，技能=" .. skillId .. "，候选目标=" .. targetId .. "，效果=" .. FLASH_FOV_BUFF)
             return
         end
     end
     if IsDebug and ENABLE_DEBUG_LOG then
-        Debug("[一闪529镜头] 按键可用，聚焦目标，角色=" .. self._uuid .. "，技能=" .. skillId .. "，目标=" .. targetId .. "，效果=" .. FLASH_FOV_BUFF)
-    end
-end
-
--- 常规锁定刷新时保存它的新目标，提示结束后交还镜头。
-function XBuffScript7100529:RefreshFlashFocus()
-    local targetId = self._flashFocusTarget
-    local proxy = self._proxy
-    local currentTarget = proxy:GetNpcFocusTarget(self._uuid)
-    if currentTarget == targetId then
-        return
-    end
-    self._previousFlashFocusTarget = currentTarget
-    if not self:IsLiveEnemy(targetId) or not proxy:SetNpcFocusTarget(self._uuid, targetId) then
-        self:ReleaseFlashFocus("锁定刷新时一闪提示目标已失效")
+        Debug("[一闪529镜头] 按键可用，仅拉近，原生锁定管理目标，角色=" .. tostring(self._uuid) .. "，技能=" .. skillId .. "，候选目标=" .. targetId .. "，效果=" .. FLASH_FOV_BUFF)
     end
 end
 
 ---@param reason string
-function XBuffScript7100529:ReleaseFlashFocus(reason)
-    local targetId = self._flashFocusTarget or 0
+function XBuffScript7100529:ReleaseFlashCameraHint(reason)
+    local targetId = self._flashCameraHintTarget or 0
     if targetId == 0 then
         return
     end
-    local previousTarget = self._previousFlashFocusTarget
-    local skillId = self._flashFocusSkillId
-    self._flashFocusTarget = 0
-    self._flashFocusSkillId = 0
-    self._previousFlashFocusTarget = 0
+    local skillId = self._flashCameraHintSkillId
+    self._flashCameraHintTarget = 0
+    self._flashCameraHintSkillId = 0
     local proxy = self._proxy
-    local restoredTarget = 0
     if proxy:CheckNpc(self._uuid) then
         proxy:RemoveBuff(self._uuid, FLASH_FOV_BUFF)
-        restoredTarget = proxy:GetNpcFocusTarget(self._uuid)
-        if restoredTarget == targetId or restoredTarget == 0 and (not proxy:CheckNpc(targetId) or proxy:IsNpcDead(targetId)) then
-            -- 镜头已由其他流程接管时，保留它选中的目标。
-            if previousTarget > 0 and not proxy:IsNpcDead(previousTarget)
-                and (previousTarget == restoredTarget or proxy:SetNpcFocusTarget(self._uuid, previousTarget)) then
-                restoredTarget = previousTarget
-            else
-                proxy:RemoveNpcFocusTarget(self._uuid)
-                restoredTarget = 0
-            end
-        end
     end
     if IsDebug and ENABLE_DEBUG_LOG then
-        Debug("[一闪529镜头] 退出提示，角色=" .. self._uuid .. "，技能=" .. skillId .. "，先前目标=" .. targetId .. "，恢复目标=" .. restoredTarget .. "，原因=" .. reason)
+        Debug("[一闪529镜头] 退出拉近，不修改原生镜头目标，角色=" .. tostring(self._uuid) .. "，技能=" .. skillId .. "，候选目标=" .. targetId .. "，原因=" .. reason)
     end
 end
 
@@ -2862,17 +2907,23 @@ function XBuffScript7100529:HandleDamage(args)
     end
     if hit.beforeBroken then
         run.readyToExecute = true
-        -- 正式DamageV3会在NpcDamage之后立刻处理生命死亡。
-        -- 已破韧目标若被这一击正常数值打死，本身已满足斩杀条件，只确认死亡，不再重复NpcDie。
-        -- 未破韧目标的普通生命击杀仍不续链；不能把死亡后才到达的削韧事件倒算成斩杀。
-        if self._proxy:GetNpcAttribValueOptimise(args.TargetId, 0) <= 0 then
-            run.executionRequested, run.executionRequestedAt, run.naturalExecution = true, self:Now(), true
-            self._deathCandidates[args.TargetId] = { run = run, magicId = self:GetFlashDamageMagic(run.skillId), executeType = "一闪斩杀", sourceActionId = run.actionId, sourceCastId = run.castId, time = self:Now() }
-            -- 其他回调可能让真实死亡先于完整Damage到达；仅在完整命中补齐后确认，不凭Before提前授奖。
-            local death = self._deaths[args.TargetId]
-            if death and death.killerUUID == self._uuid and death.magicId == self:GetFlashDamageMagic(run.skillId) then
-                self:ConfirmExecution(args.TargetId, run, "一闪斩杀")
-            end
+    end
+    -- 正式DamageV3先扣血、发NpcDamage，再处理生命死亡。
+    -- 本刀正式伤害把已登记目标打至0血，也可续接528，不再要求命中前破韧。
+    -- 此处只登记死亡候选；仍由真实死亡及同一伤害Magic确认，不重复NpcDie或额外取奖。
+    if self._proxy:GetNpcAttribValueOptimise(args.TargetId, 0) <= 0 then
+        run.executionRequested, run.executionRequestedAt, run.naturalExecution = true, self:Now(), true
+        self._deathCandidates[args.TargetId] = { run = run, magicId = self:GetFlashDamageMagic(run.skillId), executeType = "一闪斩杀", sourceActionId = run.actionId, sourceCastId = run.castId, time = self:Now() }
+        if IsDebug and ENABLE_DEBUG_LOG then
+            Warning("7100529：本刀正式生命伤害致死，登记词缀一闪成功候选，角色=" .. tostring(self._uuid)
+                .. "，技能=" .. tostring(run.skillId) .. "，动作=" .. tostring(run.actionId) .. "，批次=" .. tostring(run.castId)
+                .. "，目标=" .. tostring(args.TargetId) .. "，伤害Magic=" .. tostring(args.MagicId)
+                .. "，命中前破韧=" .. tostring(hit.beforeBroken) .. "；等待真实死亡确认后续接7100528，不重复斩杀")
+        end
+        -- 其他回调可能让真实死亡先于完整Damage到达；命中证据补齐后确认，不凭伤害前快照提前授奖。
+        local death = self._deaths[args.TargetId]
+        if death and death.killerUUID == self._uuid and death.magicId == self:GetFlashDamageMagic(run.skillId) then
+            self:ConfirmExecution(args.TargetId, run, "一闪斩杀")
         end
     end
     -- DamageV3先结算血量再削韧；不在本回调提前秒杀，Update时核对完整结果。
@@ -3273,7 +3324,8 @@ function XBuffScript7100529:ProcessGrants()
     if pending ~= self._pendingGrant or not self:IsEnabled() or pending.flowSerial ~= self._flowSerial or run.cancelled then
         return
     end
-    if not self:SelectFlashTarget() then
+    local qualificationTarget = self:SelectFlashTarget()
+    if not qualificationTarget then
         self._pendingGrant = false
         if run.isFlash then
             local reason = "续接等待结束，复查" .. SEARCH_DISTANCE .. "米内没有有效目标"
@@ -3330,6 +3382,8 @@ function XBuffScript7100529:ProcessGrants()
         return
     end
     self._grantTransition = false
+    -- 每次资格事务成功只设锁一次，后续Update与UI刷新不再修正玩家锁定。
+    self:LockFlashQualificationTarget(buffId == CHAIN_BUFF and 7000120 or 7000119, qualificationTarget)
     self:RefreshFlashUiState("资格实际生效，开放对应一闪")
     if IsDebug and ENABLE_DEBUG_LOG then
         Warning("7100529：角色="
@@ -3360,7 +3414,7 @@ end
 ---@param reason string
 function XBuffScript7100529:ResetFlow(reason)
     self._flashBeforeDiagnostic, self._flashDamageDiagnostic, self._flashBreakDiagnostic, self._flashBrokenDiagnostic = "", "", "", ""
-    self:ReleaseFlashFocus(reason)
+    self:ReleaseFlashCameraHint(reason)
     self:ReleaseFlashUiInput(reason)
     self:RefreshQualificationLifetime(nil, nil)
     if IsDebug and ENABLE_DEBUG_LOG then
@@ -3500,26 +3554,7 @@ do
     ---@param targetUUID number
     ---@return number|nil
     function XCommanderFlash529Skill:GetSelectedSearchTarget(targetUUID)
-        local level = self._proxy.Level
-        local manager = level and level.Fight and level.Fight.SearchTargetManager
-        local targets = manager and manager.BeSearchTargetList
-        if not targets then
-            return nil
-        end
-        local lockId, lockNpcUUID = self._proxy:GetLockTarget()
-        local selectedId = 0
-        for i = 0, targets.Count - 1 do
-            local target = targets[i]
-            if target.BelongingUUID == targetUUID and target.TargetType == NpcPart and target.IsValid and target.UID ~= 0 then
-                if lockNpcUUID == targetUUID and target.UID == lockId then
-                    return target.UID
-                end
-                if selectedId == 0 or target.UID < selectedId then
-                    selectedId = target.UID
-                end
-            end
-        end
-        return selectedId ~= 0 and selectedId or nil
+        return XBuffScript7100529.GetFlashSearchTarget(self, targetUUID)
     end
 
     -- 预检查和执行前共用的纯资格检查；PrepareSkill 后不再调用，避免拒绝自己的冻结请求。
@@ -3609,6 +3644,15 @@ do
         end
         if self._preparedRequest == request then
             self._preparedRequest = false
+        end
+        -- 正式动作输出成功后第二次修正锁定，使用本次冻结的搜索部位，不用预览目标或重新索敌。
+        if IsClient then
+            self._proxy:SetHardLock(self._uuid, searchTargetId)
+            if IsDebug and ENABLE_DEBUG_LOG then
+                local _, lockedNpcUUID = self._proxy:GetLockTarget()
+                Debug("[一闪529锁定] 正式起手，第二次硬锁请求已发送，角色=" .. tostring(self._uuid) .. "，技能=" .. self.SkillId .. "，动作=" .. self._flashActionId
+                    .. "，最终目标=" .. targetUUID .. "，搜索部位=" .. searchTargetId .. "，当前生效目标=" .. lockedNpcUUID)
+            end
         end
         return true
     end

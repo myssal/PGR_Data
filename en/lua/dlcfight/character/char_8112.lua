@@ -1,4 +1,4 @@
---v86
+--v87
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XRelinkMonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -110,6 +110,7 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _recordedTargetMoveRemaining number
 ---@field _recordedTargetMoveCallback fun(deltaTime: number)|false
 ---@field _returnToCenterPending boolean 跨换端保存的回场请求。
+---@field _returnToCenterCooldownUntil number|nil 下次可接受回场通知的战斗时间，旧实例热更未注册时为空。
 ---@field _returnToCenterNeedsPublish boolean 等状态树上下文可用后写入开关。
 ---@field _returnToCenterActive boolean 本端正在执行专用的8112036回场叶。
 ---@field _returnToCenterStarted boolean 专用回场动作已实际起播。
@@ -684,9 +685,21 @@ function XChar8112:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, 
     if npcUUID == self._uuid and buffId == 81120051 and not self._leavingControl and not self._deathBehaviorStopped then
         local npc = self._proxy.Level:GetActor(self._uuid)
         if npc and npc.IsLocalControl and not self._returnToCenterPending then
-            self:SetHongZhaSyncValue("_returnToCenterPending", true)
-            self._returnToCenterNeedsPublish = true
-            self:PublishReturnToCenter()
+            local cooldownUntil = self._returnToCenterCooldownUntil
+            local now = self._proxy:GetFightTime()
+            if cooldownUntil and now < cooldownUntil then
+                -- 不续CD；清掉本次未接纳的通知，避免影响普通8112036的落点记录。
+                self._proxy:RemoveBuffByKindAndCount(self._uuid, 81120051, 0)
+            else
+                -- 热更前已存在的实例可能尚无此同步字段；等新开局或接管注册后启用CD。
+                if cooldownUntil then
+                    local cooldownSeconds = 30
+                    self:SetHongZhaSyncValue("_returnToCenterCooldownUntil", now + cooldownSeconds)
+                end
+                self:SetHongZhaSyncValue("_returnToCenterPending", true)
+                self._returnToCenterNeedsPublish = true
+                self:PublishReturnToCenter()
+            end
         end
     end
     local missileId = WRESTLE2_PUNISH_BUFF_MISSILES[buffId]
@@ -2448,12 +2461,14 @@ function XChar8112:MonsterConfigMain(isGainControl)
         _newEagleODSource = 179,
         _handoverSkillTicket = 180,
         _returnToCenterPending = 181,
+        _returnToCenterCooldownUntil = 182,
     }
     self.monsterSubSyncValueDic = {
         _openingAnimationPlayed = { Base.SyncValueType.bool, false },
         _newEagleODSource = { Base.SyncValueType.int, 0 },
         _handoverSkillTicket = { Base.SyncValueType.int, 0 },
         _returnToCenterPending = { Base.SyncValueType.bool, false },
+        _returnToCenterCooldownUntil = { Base.SyncValueType.float, 0 },
         _defensePenaltyOwnedLocks = { Base.SyncValueType.int, 0 },
         _eagleCvFollowupDeadline = { Base.SyncValueType.float, 0 },
         _initialThreatTargetCount = { Base.SyncValueType.int, 0 },
@@ -5854,7 +5869,7 @@ function XChar8112:PublishReturnToCenter()
     end
 end
 
----真正起播时消费开关并移除触发标记，下一次进入边界仍能触发NpcAddBuff。
+---消费回场开关并移除触发标记，不重置独立的回场冷却。
 ---@return nil
 function XChar8112:ConsumeReturnToCenter()
     if not self._returnToCenterPending then

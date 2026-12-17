@@ -1,4 +1,4 @@
---v6
+--v7
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Timer = require("Level/Common/XTaskScheduler")
 local XRelinkLevelUI = require("Level/Common/XRelinkLevelUI")
@@ -44,6 +44,8 @@ local ActorTrigger = EWorldEvent.ActorTrigger
 local EnterLevel = EWorldEvent.EnterLevel
 local MasterControllerChanged = EWorldEvent.MasterControllerChanged
 local LockTargetChanged = EWorldEvent.LockTargetChanged
+local Wrestle2Result = EWorldEvent.Wrestle2Result
+local Success = EWrestle2Result.Success
 local Warning = XLog.Warning
 local Stage = FightAudioOperationControllerType.Stage
 local ipairs = ipairs
@@ -92,6 +94,10 @@ local DEAD_FIGHT_INSIDE_MAX_Z = 53.03
 -- 与角色脚本写入的两个关卡台词频道对应。
 local BOSS_CV_CHANNEL = 8053800
 local SECOND_PHASE_CV_CHANNEL = 8056800
+local CHIKO_WRESTLE_ID = 2
+local CHIKO_CV_KIND = 8056
+local BIANKA_WRESTLE_NPC_ID = 1054
+local BOSS_WRESTLE_REPLY_DELAY = 1.5
 -- 沿用Level_90009_Logic的本体/左右触手配对；难度关的NpcId不同，但部位Id与8053共用。
 local SIDE_TENTACLE_NPC_IDS = {
     [8053] = { 8054, 8055 },
@@ -124,6 +130,28 @@ function XLevelScript90009:Ctor(proxy) -- 创建关卡计时器、公共UI和统
     self._spawnPoint = {}
 end
 
+--------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---正式联机端由服务器同步角力结果，客户端Present各播一次，不要求本端加载Logic或收到1000558。
+---@param bossUUID number
+---@param roleUUID number
+---@param wrestleId number
+---@param result number
+---@return nil
+function XLevelScript90009:OnWrestleEggResult(bossUUID, roleUUID, wrestleId, result)
+    if wrestleId ~= CHIKO_WRESTLE_ID or result ~= Success then
+        return
+    end
+    local template = self._proxy:GetNpcTemplate(roleUUID)
+    if not template or template.Id ~= BIANKA_WRESTLE_NPC_ID then
+        return
+    end
+    self._proxy:PlayNpcCVOptimise(roleUUID, BIANKA_WRESTLE_NPC_ID, EFightCVAction.WrestleSuccessChikoEgg, ScriptController)
+    self._timer:Schedule(BOSS_WRESTLE_REPLY_DELAY, self, self.PlayWrestleEggReply, bossUUID)
+    if IsDebug then
+        Debug("[90009WrestleCV] Present播比安卡39，安排千子43，关卡=", self._levelId, " 比安卡UUID=", roleUUID, " 千子UUID=", bossUUID)
+    end
+end
+
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
 -- 初始化
 function XLevelScript90009:Init() -- 初始化客户端事件、点位和千子统一入场流程。
@@ -134,6 +162,7 @@ function XLevelScript90009:Init() -- 初始化客户端事件、点位和千子�
     self._proxy:RegisterEvent(ActorTrigger) -- 事件注册：触发区碰撞
     self._proxy:RegisterEvent(EnterLevel)
     self._proxy:RegisterEvent(MasterControllerChanged) -- 各客户端响应主控切换提示。
+    self._proxy:RegisterEvent(Wrestle2Result)
     self:EnsurePartLockRedirectListener()
     self._masterChangeTipVersion = 0
     self._phaseBgmPlaying = 0 -- 尚未收到阶段BGM事件；同一状态不重复播放或停止。
@@ -158,6 +187,10 @@ end
 ---@param eventArgs table
 function XLevelScript90009:HandleEvent(eventType, eventArgs) -- 进场表现由公共模块处理，出生位置和朝向统一由Logic同步；处理越界、Buff提示及BGM，主控切换提示4秒后关闭。
     self._chainAudioPlayer:HandleEvent(eventType, eventArgs)
+    if eventType == Wrestle2Result then
+        self:OnWrestleEggResult(eventArgs.BossUUID, eventArgs.TRoleUUID, eventArgs.WrestleId, eventArgs.Result)
+        return
+    end
     if eventType == LockTargetChanged then
         self:TryRedirectBossPartLock()
         return
@@ -249,6 +282,12 @@ function XLevelScript90009:Terminate()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---@param bossUUID number
+---@return nil
+function XLevelScript90009:PlayWrestleEggReply(bossUUID)
+    self._proxy:PlayNpcCVOptimise(bossUUID, CHIKO_CV_KIND, EFightCVAction.BossWrestleChikoBiankaEgg, ScriptController)
+end
+
 ---本端按发布顺序播放单个Boss的台词；每个频道每帧最多一条，不因Boss换主控而重播。
 ---@param proxy StatusSyncFight.XFightScriptProxy
 ---@param channel number

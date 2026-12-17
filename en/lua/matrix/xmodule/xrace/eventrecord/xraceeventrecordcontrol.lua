@@ -288,6 +288,11 @@ function XRaceEventRecordControl:HasPendingChatReturn(uiName)
     return isReturnStateValid(model, state) and state.UiName == uiName
 end
 
+---清空小报前往聊天后保存的待返回快照（用于上游宿主强制退出时切断关聊天重开小报回调）
+function XRaceEventRecordControl:ClearPendingChatReturn()
+    self._Model:ClearEventRecordUiState()
+end
+
 function XRaceEventRecordControl:OpenRaceChat(state)
     if not state or not XLuaUiManager.IsUiShow(state.UiName) or XLuaUiManager.IsUiShow(ChatUiName) then
         return false

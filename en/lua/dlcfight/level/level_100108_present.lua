@@ -1,4 +1,4 @@
---v13
+--v23
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local FightBase = require("Common/XFightBase")
 local CommanderAimBuff = require("Buff/Buff_8032080")
@@ -25,11 +25,13 @@ local CommanderLevelBase = require("Gameplay/Haru2CommanderFight/XHaru2Commander
 ---@field _commanderAimInputRestoreRequests table<number, boolean> 8032080结束后仍待恢复输入的原指挥官UUID。
 ---@field _commanderAimUiRestorePending boolean 是否仍待恢复8032080的全局Player来源UI。
 ---@field _commanderAimUiRestoreNpcUUID number 待恢复UI优先使用的原指挥官UUID。
+---@field _localAimInputUiSyncPending boolean 本端切人或8032080屏蔽释放后待同步技能2、技能3与奥义的Input来源UI。
 local XLevelScript100108Present = XDlcScriptManager.RegLevelPresentScript(100108, "XLevelScript100108Present", CommanderLevelBase)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local pairs = pairs
 local next = next
+local IsDebug = XMain.IsDebug
 local SwitchChar = EWorldEvent.SwitchChar
 local LevelDestroyNpc = EWorldEvent.LevelDestroyNpc
 
@@ -52,8 +54,16 @@ local PORTRAIT_WEAK_LINK_STATE = 4
 -- 三段奥义使用独立动作；按完整动作寿命等待，不以可打断后摇或固定秒数放行。
 local CHAOS_ULTIMATE_ACTION_IDS = { [7013501] = true, [7013502] = true, [7013503] = true }
 local PT_RETURN_START_TIMEOUT = 1
-local PT_SYSTEM_FUNCTION = CS.StatusSyncFight.ESystemFunctionType.Haru2PowerTime
-local COMMANDER_PT_BLOCK_BUFF_KIND = 7000207
+-- 底层重载按C#枚举类型匹配，不能传XDlcFightEnum中的Lua数字。
+local AIM_INPUT_KEY = CS.StatusSyncFight.ENpcOperationKey.Ball2
+local ULTIMATE_INPUT_KEY = CS.StatusSyncFight.ENpcOperationKey.ExSkill
+local SPECIAL_BALL_INPUT_KEY = CS.StatusSyncFight.ENpcOperationKey.Ball3
+local CONTROL_PANEL_PROXY_TYPE = typeof(CS.StatusSyncFight.XUiHaru2FightMainLineControlPanel)
+local CONTROL_PANEL_NODE_TYPE = typeof(CS.StatusSyncFight.XUiHaru2MainLineControlPanelNode)
+local CHANGE_NPC_UI_SOURCE = CS.StatusSyncFight.EUiStateControlSource.ChangeNpc
+local INPUT_UI_CONTROL_SOURCE = CS.StatusSyncFight.EUiStateControlSource.Input
+local INPUT_UI_SHOW_STATE = CS.StatusSyncFight.EUiState.Show
+local INPUT_UI_DISABLE_STATE = CS.StatusSyncFight.EUiState.Disable
 local AI_CONTROL_SOURCE = CS.StatusSyncFight.EAIControlSource.LevelAction
 local AI_CONTROL_REASON = CS.StatusSyncFight.ESetAIEnabledReason.QuestControl
 local BASE_ATTACK_ACTION_TYPE = CS.StatusSyncFight.ESwitchInActionType.BaseAttack
@@ -81,6 +91,7 @@ function XLevelScript100108Present:Ctor(proxy)
     self._commanderAimInputRestoreRequests = {}
     self._commanderAimUiRestorePending = false
     self._commanderAimUiRestoreNpcUUID = 0
+    self._localAimInputUiSyncPending = false
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
@@ -126,7 +137,17 @@ function XLevelScript100108Present:Init()
     self._uuid = 0
     self:InitLuaEvent()
     self._initialized = true
-    CommanderLevelBase.Init(self)
+    -- 本关IMC由主线操作面板管理；保留父类的玩家容器、控制中心与事件初始化。
+    self._playerNpcContainer:Init(function(npcUUID, index)
+        local npcObj = self._proxy:GetActorScriptObject(EScriptType.Npc, npcUUID, self._proxy:GetNpcTemplate(npcUUID).ScriptId)
+        if npcObj and npcObj.LevelCreateCallBack then
+            npcObj:LevelCreateCallBack()
+        end
+    end, nil)
+    self._fightControlCenter:Init()
+    self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)
+    self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)
+    self._proxy:RegisterEvent(EWorldEvent.LevelDestroyNpc)
 end
 
 -- 控制权恢复沿用同一初始化保护，不重复创建事件或指挥官模块。
@@ -142,6 +163,13 @@ XLevelScript100108Present.CancelControl = FightBase.CancelControl
 function XLevelScript100108Present:Update(deltaTime)
     if self._terminated then
         return
+    end
+    -- 只消费进入本次Update前登记的切人或屏蔽释放请求；更新中新登记的请求留到下一次处理。
+    if self._localAimInputUiSyncPending then
+        self._localAimInputUiSyncPending = false
+        if not self:SyncLocalAimButtonInputUi() then
+            self._localAimInputUiSyncPending = true
+        end
     end
     -- Buff结束后由关卡继续恢复；放在PT初始化前，避免等待模型或控制中心时漏处理。
     if self._commanderAimUiRestorePending or next(self._commanderAimInputRestoreRequests) then
@@ -189,22 +217,10 @@ function XLevelScript100108Present:Update(deltaTime)
             return
         end
         self._commanderUUID = commanderUUID
+        -- 仅建立指挥官PT配置，是否开放由关卡流程控制，不主动解除出生Buff或系统功能屏蔽。
         center._commanderInitialized = proxy:Haru2ConfigureCommanderPT(commanderUUID)
         if not center._commanderInitialized then
             return
-        end
-        -- 指挥官出生脚本默认添加7000207，它既回退PT充能又隐藏/禁用按钮53；本关就绪后解除一次。
-        -- 通过原Buff移除流程恢复按钮，不修改通用Buff，也不主动充能或添加8032031。
-        if proxy:CheckBuffByKind(commanderUUID, COMMANDER_PT_BLOCK_BUFF_KIND) then
-            proxy:RemoveBuff(commanderUUID, COMMANDER_PT_BLOCK_BUFF_KIND)
-        end
-        -- 本关PT默认开放，不依赖8032031；复用一次性初始化分支，不逐帧消耗功能屏蔽计数。
-        local powerTime = controller.Player.PowerTimeComponent
-        if not powerTime.IsSystemEnabled then
-            proxy:SetSystemFuncEntryEnable(PT_SYSTEM_FUNCTION, true)
-            if not powerTime.IsSystemEnabled then
-                XLog.Error("[100108] 初始化时已解除一层PT屏蔽，但PT仍被其他来源关闭；请检查功能23的屏蔽来源，不循环强制解除。")
-            end
         end
     end
     if self._chaosPortraitSyncPending then
@@ -247,6 +263,8 @@ function XLevelScript100108Present:HandleEvent(eventType, eventArgs)
     end
     CommanderLevelBase.HandleEvent(self, eventType, eventArgs)
     if eventType == SwitchChar and eventArgs.InNpcUUID == self._proxy:GetLocalPlayerNpcId() then
+        -- 不在切人事件栈里刷新，等待输入管理器完成当前角色状态的切换。
+        self._localAimInputUiSyncPending = true
         self:SyncCommanderBackstage()
     end
 end
@@ -272,6 +290,7 @@ function XLevelScript100108Present:Terminate()
     end
     self._commanderAimUiRestorePending = false
     self._commanderAimUiRestoreNpcUUID = 0
+    self._localAimInputUiSyncPending = false
     self:ClearChaosBattleProtection()
     if not self._initialized then
         return
@@ -279,7 +298,19 @@ function XLevelScript100108Present:Terminate()
     self:ClearChaosManualControlBuff()
     self:ClearChaosPTReturnAction()
     self:ReleaseChaosFightStateTree()
-    CommanderLevelBase.Terminate(self)
+    -- 保留父类的处决恢复锁与控制中心清理，不移除主线操作面板管理的IMC。
+    if not self._executionTerminated then
+        self._executionTerminated = true
+        for owner in pairs(self._pbRecoveryLockOwners) do
+            self:ReleaseHaru2PBRecoveryLock(owner)
+        end
+        self._knifeExecutionRecoveryOwners = false
+        self._pbDirectEndRecoveryActions = false
+        self._pbRecoveryLockOwners = false
+        self._pbRecoveryLockNpcMap = false
+        self._pbRecoverBrokenEvents = false
+        self._fightControlCenter:Terminate()
+    end
     self:ClearLuaEvent()
 end
 
@@ -295,7 +326,7 @@ XLevelScript100108Present.UnRegisterLuaEvent = FightBase.UnRegisterLuaEvent
 
 XLevelScript100108Present.ClearLuaEvent = FightBase.ClearLuaEvent
 
--- 只接收8032080实际释放后未完成的请求，不根据“没有Buff”逐帧强制解禁。
+-- 8032080实际释放后登记当前角色的Input来源补同步，并保留尚未完成的指挥官恢复请求。
 ---@param commanderUUID number 原本被屏蔽的指挥官UUID
 ---@param inputPending boolean 是否待恢复原指挥官输入
 ---@param uiPending boolean 是否待恢复全局UI
@@ -304,6 +335,7 @@ function XLevelScript100108Present:QueueCommanderAimButtonRestore(commanderUUID,
     if self._terminated then
         return false
     end
+    self._localAimInputUiSyncPending = true
     if inputPending then
         self._commanderAimInputRestoreRequests[commanderUUID] = true
     end
@@ -334,6 +366,97 @@ function XLevelScript100108Present:UpdateCommanderAimButtonRestores()
             self._commanderAimUiRestoreNpcUUID = commanderUUID
         end
     end
+end
+
+-- 主干直接同步当前节点；7.0使用按NPC接口，避免读取该分支不存在的SwitchManager。
+---@return boolean 是否已处理；当前角色UI尚未就绪时保留请求。
+function XLevelScript100108Present:SyncLocalAimButtonInputUi()
+    local proxy = self._proxy
+    local npcUUID = proxy:GetLocalPlayerNpcId()
+    if npcUUID == 0 or not proxy:CheckNpc(npcUUID) then
+        return true
+    end
+    local npc = proxy.Level:GetActor(npcUUID)
+    if not npc.IsLocalControl then
+        return true
+    end
+    local fight = proxy.Level.Fight
+    local uiManager = fight.UiManager
+    if not uiManager.UiFightDLC then
+        return false
+    end
+    -- 按已注册Proxy类型查询，避开枚举中旧子UI名称；未创建时静默等待下一次Update。
+    local controlUi = uiManager:GetUi(CONTROL_PANEL_PROXY_TYPE)
+    if not controlUi then
+        return false
+    end
+    local switchManager = uiManager.SwitchManager
+    if not switchManager then
+        -- 7.0按NPC定向写入；只检查节点是否存在，不以按钮显隐作为恢复条件。
+        local hasNpcUi = controlUi:GetNpcUiState(npc)
+        if not hasNpcUi then
+            return false
+        end
+        local inputEnabled = fight.InputManager:CheckOperationEnabled(npc, AIM_INPUT_KEY)
+        local uiState = INPUT_UI_SHOW_STATE
+        if not inputEnabled then
+            uiState = INPUT_UI_DISABLE_STATE
+        end
+        controlUi:SetUiState(npc, AIM_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, uiState)
+        local ultimateInputEnabled = fight.InputManager:CheckOperationEnabled(npc, ULTIMATE_INPUT_KEY)
+        local ultimateUiState = INPUT_UI_SHOW_STATE
+        if not ultimateInputEnabled then
+            ultimateUiState = INPUT_UI_DISABLE_STATE
+        end
+        controlUi:SetUiState(npc, ULTIMATE_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, ultimateUiState)
+        local specialBallInputEnabled = fight.InputManager:CheckOperationEnabled(npc, SPECIAL_BALL_INPUT_KEY)
+        local specialBallUiState = INPUT_UI_SHOW_STATE
+        if not specialBallInputEnabled then
+            specialBallUiState = INPUT_UI_DISABLE_STATE
+        end
+        controlUi:SetUiState(npc, SPECIAL_BALL_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, specialBallUiState)
+        if IsDebug then
+            XLog.Warning("[Skill2Diag][100108][InputUiSync] 7.0兼容v21；主控UUID/技能2输入/UI状态/奥义输入/UI状态/技能3输入/UI状态：", npcUUID, inputEnabled, uiState, ultimateInputEnabled, ultimateUiState, specialBallInputEnabled, specialBallUiState)
+        end
+        return true
+    end
+    -- 主干同签名Proxy接口会写公共Input开关，继续定向写当前节点。
+    local nodes = controlUi.UiNodes
+    if not nodes then
+        return false
+    end
+    for index = 0, nodes.Count - 1 do
+        local node = nodes[index]
+        if node:GetType() == CONTROL_PANEL_NODE_TYPE then
+            -- 后台节点由ChangeNpc来源禁用；只处理当前节点，不以按钮本身的可见性筛选。
+            local hasState, rootState = switchManager:TryGetState(node, node.GameObject)
+            if hasState and not rootState.DisableControlSource:HasFlag(CHANGE_NPC_UI_SOURCE) then
+                local inputEnabled = fight.InputManager:CheckOperationEnabled(npc, AIM_INPUT_KEY)
+                local uiState = INPUT_UI_SHOW_STATE
+                if not inputEnabled then
+                    uiState = INPUT_UI_DISABLE_STATE
+                end
+                node:SetUiState(AIM_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, uiState)
+                local ultimateInputEnabled = fight.InputManager:CheckOperationEnabled(npc, ULTIMATE_INPUT_KEY)
+                local ultimateUiState = INPUT_UI_SHOW_STATE
+                if not ultimateInputEnabled then
+                    ultimateUiState = INPUT_UI_DISABLE_STATE
+                end
+                node:SetUiState(ULTIMATE_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, ultimateUiState)
+                local specialBallInputEnabled = fight.InputManager:CheckOperationEnabled(npc, SPECIAL_BALL_INPUT_KEY)
+                local specialBallUiState = INPUT_UI_SHOW_STATE
+                if not specialBallInputEnabled then
+                    specialBallUiState = INPUT_UI_DISABLE_STATE
+                end
+                node:SetUiState(SPECIAL_BALL_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, specialBallUiState)
+                if IsDebug then
+                    XLog.Warning("[Skill2Diag][100108][InputUiSync] 主干v21；主控UUID/技能2输入/UI状态/奥义输入/UI状态/技能3输入/UI状态：", npcUUID, inputEnabled, uiState, ultimateInputEnabled, ultimateUiState, specialBallInputEnabled, specialBallUiState)
+                end
+                return true
+            end
+        end
+    end
+    return false
 end
 
 -- 通用控制中心先读取已有登场表；只在指挥官普通登场缺少配置时使用此回调。

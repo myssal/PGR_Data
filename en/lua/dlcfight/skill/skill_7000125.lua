@@ -1,4 +1,4 @@
---v14
+--v15
 -- 20261202_追加精准枪处决纯表现：同轮B/C/D→7000136（Attack119，0.43到2.63秒）→固定7000126（Attack97）；不新增伤害、处决或子弹。
 -- 20261202_原地枪一闪：二枪存活目标改为正式NPC动作目标，供LookAt帧事件持续瞄准；身份失效仍按原记录点起手，不改开火或97接续。
 -- B/C/D共用脚本7000125，技能编号取self.SkillId，起手动作取Template.ActionList1的首项。
@@ -192,7 +192,11 @@ function SkillScript:GetGunFlashBuff()
         return false
     end
     local template = self._proxy:GetNpcTemplate(self._uuid)
-    if not template or template.Id ~= self.GunFlashNpc or template.ScriptId == 0 then
+    if not template or template.ScriptId == 0 then
+        return false
+    end
+    -- 与刀一闪一致，按单位模板或基础模板兼容男女指挥官。
+    if template.Id ~= self.GunFlashNpc and template.Id ~= 7101 and template.BaseNpcId ~= self.GunFlashNpc and template.BaseNpcId ~= 7101 then
         return false
     end
     local commander = self._proxy:GetActorScriptObject(EScriptType.Npc, self._uuid, template.ScriptId)
@@ -272,7 +276,7 @@ function SkillScript:StartReservedGunFlashSecond(castId, inputKey)
     end
     self._lastAcceptedGunFlashCastId = castId
     if IsDebug then
-        XLog.Debug("[枪一闪]二枪实际动作已起手", self._uuid, targetId, skillId, actionId, castId, actionCastId, self.GunFlashBuff, "NPC目标跟随", useNpcTarget)
+        XLog.Debug("[枪一闪 v15]二枪实际动作已起手", self._uuid, targetId, skillId, actionId, castId, actionCastId, self.GunFlashBuff, "NPC目标跟随", useNpcTarget)
     end
     return true
 end

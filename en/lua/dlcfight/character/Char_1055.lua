@@ -8,6 +8,11 @@ local MultiParryAction = 1055042
 ---@class XCharR5LivH : Char_R5LivBase
 local XCharR5LivH = XDlcScriptManager.RegCharScript(1055, "XCharR5LivH", Base)
 
+-- 飞刃沿用种花的 1 米射线抬高及墙内退距；局部探测容差小于抬高量，能识别导航未命中时的原值。
+local BLADE_PROBE_HEIGHT = 1
+local BLADE_WALL_INSET = 1
+local BLADE_SURFACE_TOLERANCE = 0.5
+
 local ExButtonEffectStep = {
     Inactive = 0,
     WaitEnergy48 = 1,
@@ -82,7 +87,6 @@ function XCharR5LivH:InitR5LivChildConfig()
     self._atk5ChargeEffectBuff2 = 105501202
     self._atk5ChargeLvUpEffectBuff1 = 105501213
     self._atk5ChargeLvUpEffectBuff2 = 105501214
-    self._chargeCamBuffKind = 10550144
     -- 普攻5蓄力镜头暂未接入运行逻辑，仅保留配表 ID 备查。
     -- self._atk5ChargeCamBuffL0a = 105501440
     -- self._atk5ChargeCamBuffL0b = 105501441
@@ -213,7 +217,7 @@ function XCharR5LivH:OnNpcEnergyChange(npcUUID, attribId, delta)
     end
 end
 
--- 1055 进入中断状态时清空蓄力和镜头；切入受击动作时消耗最早生成的一把飞刃。
+-- 1055 进入中断状态时清空蓄力；切入受击动作时消耗最早生成的一把飞刃。
 function XCharR5LivH:OnNpcActionStateChange(npcUUID, prevState, nextState)
     Base.OnNpcActionStateChange(self, npcUUID, prevState, nextState)
 
@@ -228,17 +232,13 @@ function XCharR5LivH:OnNpcActionStateChange(npcUUID, prevState, nextState)
             tostring(ENpcAction.Dying), tostring(ENpcAction.Revive), tostring(ENpcAction.Death)))
     end
 
-    -- 首次进入受击、濒死、死亡或复活状态时清空蓄力和镜头；中断状态之间切换不重复清理。
+    -- 首次进入受击、濒死、死亡或复活状态时清空蓄力；中断状态之间切换不重复清理。
     local wasInterrupted = prevState == ENpcAction.BeHit or prevState == ENpcAction.Dying
         or prevState == ENpcAction.Death or prevState == ENpcAction.Revive
     local isInterrupted = nextState == ENpcAction.BeHit or nextState == ENpcAction.Dying
         or nextState == ENpcAction.Death or nextState == ENpcAction.Revive
     if isInterrupted and not wasInterrupted then
         self:ClearChargeState()
-        -- 技能打断帧可能已清掉镜头，仅在仍有蓄力镜头 Buff 时补清理。
-        if self._proxy:CheckBuffByKind(self._uuid, self._chargeCamBuffKind) then
-            self:ClearChargeCamBuffs()
-        end
     end
 
     if nextState ~= ENpcAction.BeHit then
@@ -317,17 +317,11 @@ function XCharR5LivH:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId, T
 
     if self:IsAtk5ChargeSk(self._lastEndedSkId) and not self:ShouldKeepChargeStateOnNextSk(SkillId) then
         self:ClearChargeState()
-        self:ClearChargeCamBuffs()
     end
 
     if SkillId == self._atk4Id or SkillId == self._atk4stId then
         self._AtkButtonCheck = self._proxy:GetSkillGroupLastHitId(self._uuid, self._skillGroups.atk)
     end
-end
-
--- 对应 atk4 镜头兜底：1055 普攻4正常衔接 atk5/atk5Ex 蓄力时保留镜头，不由 base 提前清理。
-function XCharR5LivH:ShouldSkipAtk4CamClearOnNextSk(SkillId)
-    return Base.ShouldSkipAtk4CamClearOnNextSk(self, SkillId) or SkillId == self._atk5ExChargeId
 end
 
 -- 对应105501710：FC期间持有710时，三技能场景效果圈固定替换为50米905，优先于106101705尺寸圈。
@@ -802,6 +796,9 @@ function XCharR5LivH:GenerateFlyingBladeNpcInRandomRange()
     end
 
     local pos = self:GetFlyingBladeSpawnPosition(selfPos)
+    if not pos then
+        return
+    end
     local camp = self._proxy:GetNpcCamp(self._uuid)
     local rotation = self._proxy:GetNpcRotation(self._uuid)
     -- 1062 必须作为 1055 的逻辑子 NPC 生成，后续 KillChildNpc 才能通过父子关系校验。
@@ -896,52 +893,72 @@ function XCharR5LivH:IsValidFlyingBladeOverflowTarget(targetUuid)
         and not self._proxy:CompareNpcCamp(self._uuid, targetUuid)
 end
 
--- 对应 bladeTrigger：从多个随机候选点中选择距离已有飞刃更分散的生成位置。
+-- 对应 bladeTrigger：只用已修正的场内落点比较刀间距；没有已有飞刃时取首个有效点。
 function XCharR5LivH:GetFlyingBladeSpawnPosition(selfPos)
     local bestPos = nil
     local bestNearestDistSq = -1
     local bestQualifiedPos = nil
     local bestQualifiedDistSq = -1
-    local hasExistingBlade = false
-    local candidateCount = self._flyingBladeNpcSpawnCandidateCount or 1
     local minDistance = self._flyingBladeNpcMinSpawnDistance or 0
     local minDistanceSq = minDistance * minDistance
-
+    local candidateCount = self._flyingBladeNpcSpawnCandidateCount or 1
     for _ = 1, candidateCount do
         local candidatePos = self:GetRandomFlyingBladeSpawnPosition(selfPos)
-        local nearestDistSq, hasValidBlade = self:GetNearestFlyingBladeDistanceSq(candidatePos)
-
-        if hasValidBlade then
-            hasExistingBlade = true
+        if candidatePos then
+            local nearestDistSq, hasValidBlade = self:GetNearestFlyingBladeDistanceSq(candidatePos)
+            if not hasValidBlade then
+                return candidatePos
+            end
             if nearestDistSq >= minDistanceSq and nearestDistSq > bestQualifiedDistSq then
                 bestQualifiedDistSq = nearestDistSq
                 bestQualifiedPos = candidatePos
             end
-
             if nearestDistSq > bestNearestDistSq then
                 bestNearestDistSq = nearestDistSq
                 bestPos = candidatePos
             end
-        elseif not hasExistingBlade then
-            return candidatePos
         end
     end
+    if bestPos then
+        return bestQualifiedPos or bestPos
+    end
 
-    return bestQualifiedPos or bestPos or self:GetRandomFlyingBladeSpawnPosition(selfPos)
+    -- 候选全失效时，只回退到丽芙脚下。即使本关缺导航，也只接受脚边实际命中的地面。
+    local probeY = selfPos.y + BLADE_PROBE_HEIGHT
+    local found, distance = self._proxy:GetGroundDistOptimise(selfPos.x, probeY, selfPos.z, BLADE_PROBE_HEIGHT + BLADE_SURFACE_TOLERANCE)
+    if found and distance > 0 then
+        return { x = selfPos.x, y = probeY - distance, z = selfPos.z }
+    end
+    -- 丽芙在空中时，尝试脚下附近的导航地面；仍无法确认就不生成。
+    return self:TryGetFlyingBladeGroundPos(selfPos, selfPos.x, selfPos.z, BLADE_SURFACE_TOLERANCE)
 end
 
--- 对应 bladeTrigger：在丽芙周围 10-20 米环形范围内随机生成一个飞刃候选位置。
+-- 对应 bladeTrigger：保留 10～20 米环形随机分布，候选先按种花方式收回空气墙内并投到导航面。
 function XCharR5LivH:GetRandomFlyingBladeSpawnPosition(selfPos)
     local angle = self._proxy:RandomFloat(0, 6.283185307179586)
     local minRadius = self._flyingBladeNpcMinRandomRadius or 0
     local maxRadius = self._flyingBladeNpcRandomRadius or minRadius
     local radiusSq = self._proxy:RandomFloat(minRadius * minRadius, maxRadius * maxRadius)
     local radius = math.sqrt(radiusSq)
-    return {
-        x = selfPos.x + math.cos(angle) * radius,
-        y = selfPos.y,
-        z = selfPos.z + math.sin(angle) * radius,
-    }
+    return self:TryGetFlyingBladeGroundPos(selfPos, selfPos.x + math.cos(angle) * radius, selfPos.z + math.sin(angle) * radius, maxRadius)
+end
+
+-- 导航查询失败会原样返回。抬高复查点，只有投回同层导航面且下方有对应实体地面才生成飞刃。
+function XCharR5LivH:TryGetFlyingBladeGroundPos(selfPos, x, z, extentXZ)
+    local maxRadius = self._flyingBladeNpcRandomRadius
+    local navX, navY, navZ = self._proxy:FindReachableNavMeshNearPointOptimise(self._uuid, x, selfPos.y, z, BLADE_PROBE_HEIGHT, BLADE_WALL_INSET, extentXZ, maxRadius, extentXZ)
+    local checkX, checkY, checkZ = self._proxy:FindNavMeshNearPointOptimise(navX, navY + BLADE_PROBE_HEIGHT, navZ, BLADE_SURFACE_TOLERANCE, BLADE_PROBE_HEIGHT + BLADE_SURFACE_TOLERANCE, BLADE_SURFACE_TOLERANCE)
+    if math.abs(checkY - navY) > BLADE_SURFACE_TOLERANCE or (checkX - selfPos.x) ^ 2 + (checkZ - selfPos.z) ^ 2 > extentXZ * extentXZ then
+        return nil
+    end
+
+    -- 射线至少从角色所在高度上方开始；若先碰到另一层地面，不把刀埋到那一层下面。
+    local probeY = math.max(selfPos.y, checkY) + BLADE_PROBE_HEIGHT
+    local found, distance = self._proxy:GetGroundDistOptimise(checkX, probeY, checkZ, probeY - checkY + BLADE_SURFACE_TOLERANCE)
+    if found and distance > 0 and math.abs(probeY - distance - checkY) <= BLADE_SURFACE_TOLERANCE then
+        return { x = checkX, y = probeY - distance, z = checkZ }
+    end
+    return nil
 end
 
 -- 对应 bladeTrigger：计算候选点到最近有效飞刃的距离，用于分散飞刃生成。

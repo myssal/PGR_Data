@@ -774,6 +774,11 @@ function XUiMainSkinRoleAction:PlayRoleActionUiBreakAnim()
         XEventManager.DispatchEvent(XEventId.EVENT_MAIN_SCENE_ANIM_PLAY_BREAK)
         return
     end
+    -- 自然到点：BreakTip 跟随 UIANIM_END 自动关闭会回调到这里，Stop 已先 SetStatus(IDLE) 再派 END，
+    -- 正常播完不需要 Dark 全黑过渡（UI 恢复由 PlayRoleActionUiEnableAnim 走 Restore）；玩家点击打断时仍是 PLAYING
+    if not self.Node.Other:IsSignBoardActionPlaying() then
+        return
+    end
     self:_HoldBreakMask()
     self:FadeDark(1, handler(self, self._OnDarkEnableForRoleActionBreak))
 end

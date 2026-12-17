@@ -169,6 +169,7 @@ return {
     ["GetAutoChessCharacterId"] = fast["GetAutoChessCharacterId"],
     ["GetAutoChessNpc"] = fast["GetAutoChessNpc"],
     ["GetAutoChessNpcAutoMode"] = fast["GetAutoChessNpcAutoMode"],
+    ["GetBallSlotContextOptimise"] = fast["GetBallSlotContextOptimise"],
     ["GetBuffCountByKind"] = fast["GetBuffCountByKind"],
     ["GetBuffLevel"] = fast["GetBuffLevel"],
     ["GetBuffStacks"] = fast["GetBuffStacks"],

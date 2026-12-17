@@ -1,13 +1,15 @@
---v21
+--v25
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XChar8036 : XHaru20MonsterBase
----@field _topHpUiInitialized boolean 是否已在UI就绪后禁用本单位顶部血条
+---@field _topHpUiInitialized boolean 是否已成功禁用本单位原生顶部血条标记
 ---@field _parryMissileBlockUntil number
 ---@field _parryRemovalUUIDs number[]
+---@field _parryPendingRemovalUUIDs number[] 出生回调登记的待清理子弹，不与现有子弹收集缓冲共用
+---@field _parryPendingRemovalCount number
 ---@field _twinFrameHitchImmune boolean
 ---@field _twinFrameHitchRestoreOnInit boolean
 ---@field _cameraTracePlayerUUID number
@@ -31,6 +33,8 @@ local Npc = CS.StatusSyncFight.EActorType.Npc
 local Missile = CS.StatusSyncFight.EActorType.Missile
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local DAMAGE_IMMUNITY_MAGIC_ID = 1000419
+local COMMON_TARGET_UI_TYPE = 30 -- EFightUiType.CommonTargetInfo。
 local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
 local PARRY_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_Sustain }
 local PARRY_COUNTER_TAGS = {
@@ -55,7 +59,7 @@ local PARRY_KEEP_ACTION_BUFF_ID = 8031025
 local PARRY_FEEDBACK_MISSILE_ID = 8036011
 ---二人合击拼刀成功表现，与普通拼刀独立配置。
 local TWIN_PARRY_FEEDBACK_MISSILE_ID = 8036012
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 -- 搭档按NPC模板识别，取脚本对象时统一使用这些模板共用的脚本ID8037。
 local PARRY_PARTNER_SCRIPT_ID = 8037
 local PARRY_PARTNER_NPC_IDS = {
@@ -125,6 +129,11 @@ function XChar8036:OnInit()
     if not self._parryRemovalUUIDs then
         self._parryRemovalUUIDs = {}
     end
+    -- 同一实例控制权重入保留待清理UUID，交给下一次Update处理；只初始化一次缓冲。
+    if not self._parryPendingRemovalUUIDs then
+        self._parryPendingRemovalUUIDs = {}
+        self._parryPendingRemovalCount = 0
+    end
     proxy:RegisterEvent(EWorldEvent.MissileCreate)
     proxy:SetNpcBreakGaugeActive(npcUUID, false)
 end
@@ -140,9 +149,11 @@ function XChar8036:ScriptInit(isGainControl)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000418, 0, 0, 0)
     --添加免疫牵引
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000423, 0, 0, 0)
+    -- 出生及控制权接管时补充常驻免疫伤害，叠加上限由通用Buff配置管理。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, DAMAGE_IMMUNITY_MAGIC_ID, 1)
 end
 
----等待UI与表现层就绪后，仅关闭本单位的顶部血条，成功后不重复提交。
+---按实际加载的UI关闭本单位血条；缺少Relink面板时不进入原生禁用链。
 ---@param dt number
 ---@return nil
 function XChar8036:OnUpdate(dt)
@@ -157,20 +168,21 @@ function XChar8036:OnUpdate(dt)
     if not self._topHpUiInitialized then
         local uiManager = proxy.Level.Fight.UiManager
         if uiManager ~= nil and uiManager.UiFightDLC ~= nil then
-            local controlUi = uiManager.UiFightControlDLC
-            -- 控制面板已创建但内部血条尚未创建时，避免原生禁用接口访问空节点。
-            if controlUi == nil or controlUi.TopHpPanel ~= nil then
-                local found, npc = proxy.Level:TryGetActor(npcUUID)
-                if found and npc.RLNpc ~= nil then
-                    -- 原生标记只禁止本单位绑定顶部血条，不隐藏公共面板或其他Boss。
+            local found, npc = proxy.Level:TryGetActor(npcUUID)
+            if found and npc.RLNpc ~= nil then
+                local rlNpc = npc.RLNpc
+                local commonTargetUi = uiManager:GetUiByTypeID(COMMON_TARGET_UI_TYPE)
+                local controlUi = uiManager.UiFightControlDLC
+                -- 原生禁用会访问Relink目标面板；缺少面板或顶部节点未就绪时不调用。
+                if rlNpc.EnableTopHp and commonTargetUi ~= nil and (controlUi == nil or controlUi.TopHpPanel ~= nil) then
                     proxy:SetNpcTopHpEnable(npcUUID, false)
-                    -- Haru2面板不在原生禁用链中；仅清除已绑定本单位的节点。
-                    local haru2TargetUi = uiManager:GetUiByTypeID(HARU2_TARGET_UI_TYPE)
-                    if haru2TargetUi ~= nil then
-                        haru2TargetUi:DisableForNpc(npc)
-                    end
-                    self._topHpUiInitialized = true
                 end
+                local haru2TargetUi = uiManager:GetUiByTypeID(HARU2_TARGET_UI_TYPE)
+                if haru2TargetUi ~= nil then
+                    -- Haru2独立清除本单位绑定；未禁用原生标记时持续检查，防止受击重新绑定。
+                    haru2TargetUi:DisableForNpc(npc)
+                end
+                self._topHpUiInitialized = not rlNpc.EnableTopHp
             end
         end
     end
@@ -179,6 +191,13 @@ end
 ---只归还本脚本申请的一层普通顿帧免疫，保留其他来源及基类清理。
 ---@return nil
 function XChar8036:OnTerminate()
+    self._parryMissileBlockUntil = 0
+    -- 子弹实体仍交给原生父子生命周期清理，此处只释放脚本持有的UUID。
+    local removalUUIDs = self._parryPendingRemovalUUIDs
+    for index = 1, self._parryPendingRemovalCount do
+        removalUUIDs[index] = nil
+    end
+    self._parryPendingRemovalCount = 0
     self._cameraTracePlayerUUID = 0
     self._cameraTraceEndTime = 0
     self._cameraTraceNextTime = 0
@@ -317,7 +336,7 @@ function XChar8036:OnAfterParry(context)
     self:MovePlayerAlongWorldZ(context.CounterNpcUUID, offsetZ)
 end
 
----原生无创建前否决接口；在出生通知中立即销毁本单位新弹，只放行纯拼刀反馈。
+---出生通知只屏蔽NPC命中并登记延迟清理，避免技能绑定拿到回收后UUID；纯拼刀反馈仍放行。
 ---@param missileUUID number
 function XChar8036:OnMissileCreateEvent(missileUUID)
     Base.OnMissileCreateEvent(self, missileUUID)
@@ -332,15 +351,30 @@ function XChar8036:OnMissileCreateEvent(missileUUID)
     local found, missile = proxy.Level:TryGetActor(missileUUID)
     if found and missile.ActorType == Missile and missile.Launcher ~= nil and missile.Launcher.UUID == self._uuid
         and missile.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID and missile.Template.Id ~= TWIN_PARRY_FEEDBACK_MISSILE_ID then
-        proxy:DestroyMissileByUUID(missileUUID)
+        -- 出生事件先于技能绑定，不能在此回收对象；先登记UUID，待发射调用返回后清理。
+        local removalCount = self._parryPendingRemovalCount + 1
+        self._parryPendingRemovalCount = removalCount
+        self._parryPendingRemovalUUIDs[removalCount] = missileUUID
+        -- 原生使用手动碰撞查询，仅关闭GameObject或Collider不能阻止伤害。
+        -- 只修改此弹的命中忽略集合，不改共享模板、预制体或碰撞组，回收时由原生清理。
+        local colliderComponent = missile.ColliderComponent
+        local actors = proxy.Level:GetActors():GetEnumerator()
+        while actors:MoveNext() do
+            local actor = actors.Current
+            if actor.ActorType == Npc then
+                colliderComponent:IgnoreHitColliders(actor:GetColliders(), true)
+            end
+        end
+        actors:Dispose()
     end
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
----保留 Base 更新；诊断直接放在入口，避免 Base 在 dt=0 时跳过 OnUpdate。
+---保留Base更新；延迟清弹和诊断直接放在入口，避免dt=0时跳过OnUpdate。
 ---@param dt number
 function XChar8036:Update(dt)
     Base.Update(self, dt)
+    self:RemovePendingParryMissiles()
     if IsClient and IsDebug and self._cameraTracePlayerUUID ~= 0 then
         local now = Time.unscaledTime
         if now > self._cameraTraceEndTime or self._cameraTraceSampleCount >= CAMERA_TRACE_MAX_SAMPLES then
@@ -497,6 +531,34 @@ function XChar8036:MovePlayerAlongWorldZ(playerUUID, offsetZ)
     end
 end
 
+---发射绑定完成后的Update清理待销毁弹；快照批次不包含销毁过程中再次出生的子弹。
+---@return nil
+function XChar8036:RemovePendingParryMissiles()
+    local removalCount = self._parryPendingRemovalCount
+    if removalCount == 0 then
+        return
+    end
+    local removalUUIDs = self._parryPendingRemovalUUIDs
+    local proxy = self._proxy
+    for index = 1, removalCount do
+        local missileUUID = removalUUIDs[index]
+        removalUUIDs[index] = nil
+        -- 技能结束或其他拼刀清弹可能已移除实体，先查询避免重复销毁。
+        local found, missile = proxy.Level:TryGetActor(missileUUID)
+        if found and missile.ActorType == Missile and missile.Launcher ~= nil and missile.Launcher.UUID == self._uuid
+            and missile.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID and missile.Template.Id ~= TWIN_PARRY_FEEDBACK_MISSILE_ID then
+            proxy:DestroyMissileByUUID(missileUUID)
+        end
+    end
+    -- 销毁可能生成死亡子弹并再次入队；保留它们到后续Update，不覆盖或丢弃新登记。
+    local pendingCount = self._parryPendingRemovalCount - removalCount
+    for index = 1, pendingCount do
+        removalUUIDs[index] = removalUUIDs[removalCount + index]
+        removalUUIDs[removalCount + index] = nil
+    end
+    self._parryPendingRemovalCount = pendingCount
+end
+
 ---使用战斗时钟，单位顿帧不会把窗口拉长；重复成功从最新一次重新计满 0.5 秒。
 function XChar8036:BeginParryMissileBlock()
     local proxy = self._proxy
@@ -590,23 +652,24 @@ function XChar8036:PlayParryFeedback(counterNpcUUID, triggerMissileUUID, trigger
     feedbackY = max(feedbackY, bossY + PARRY_MIN_FEEDBACK_HEIGHT)
     self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, feedbackMissileId, feedbackMissileId, feedbackX, feedbackY, feedbackZ, feedbackX, feedbackY, feedbackZ, 1)
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    -- 8031召唤的双子由召唤者统一顿帧；独立放置或召唤者离场时保留本地反馈。
+    if not self:HasParrySyncOwner() then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(PARRY_FEEDBACK_DELAY, function()
         if not self._proxy:CheckNpc(self._uuid) then
             return
         end
 
-        -- 8031召唤的双子由召唤者统一顿帧；独立放置或召唤者离场时保留本地反馈。
-        if not self:HasParrySyncOwner() then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-        end
-
         if not counterNpcUUID or not self._proxy:CheckNpc(counterNpcUUID) or not self._proxy:IsPlayerNpc(counterNpcUUID) then
             return
         end
-
-        -- 玩家顿帧。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
 
         -- 玩家震屏。
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_SHAKE_MAGIC_ID, 1, 0, 0)

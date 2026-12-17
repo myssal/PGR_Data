@@ -7,6 +7,8 @@ function XUiSignCard:Ctor(ui, rootUi)
     self.RootUi = rootUi
 
     XTool.InitUiObject(self)
+    self.PanelBuy.gameObject:SetActiveEx(false)
+    self.PanelGet.gameObject:SetActiveEx(false)
     self:InitAddListen()
 end
 
@@ -139,29 +141,47 @@ function XUiSignCard:Refresh(configId, isShow, isAuto, onDailyRewardReady)
     self.TipText01.text = ykConfig.Tips[1]
     self.TipText02.text = ykConfig.Tips[2]
 
-    self:RefreshButtons(configId, false)
+    -- 弱网下接口还没回包时先用快照渲染
+    local useSnapshot = XDataCenter.PurchaseManager.GetYKInfoData() == nil
+    local snapshot = useSnapshot and XDataCenter.PurchaseManager.GetYKInfoSnapshot() or nil
+    self:RefreshButtons(configId, false, nil, snapshot, useSnapshot)
     XDataCenter.PurchaseManager.YKInfoDataReq(function()
         self.PanelBuy.gameObject:SetActive(false)
         self.PanelGet.gameObject:SetActive(false)
 
         self:RefreshButtons(configId, isAuto, onDailyRewardReady)
+        -- 服务端已确认当前没有有效月卡，丢弃旧快照
+        if not XDataCenter.PurchaseManager.GetYKInfoData() then
+            XDataCenter.PurchaseManager.ClearYKInfoSnapshot()
+        end
         XEventManager.DispatchEvent(XEventId.EVENT_SING_IN_OPEN_BTN, true)
     end)
 end
 
-function XUiSignCard:RefreshButtons(configId, isAuto, onDailyRewardReady)
+---@param snapshot table|nil 弱网快照，useSnapshot 为 true 时使用
+---@param useSnapshot boolean|nil true=只按快照渲染，不自动领奖
+function XUiSignCard:RefreshButtons(configId, isAuto, onDailyRewardReady, snapshot, useSnapshot)
     if not configId then
         configId = self.ConfigId
     end
     self.ConfigId = configId
     self.Config = XSignInConfigs.GetSignCardConfig(configId)
 
-    local data = XDataCenter.PurchaseManager.GetYKInfoData()
+    local data
+    if useSnapshot then
+        data = snapshot
+    else
+        data = XDataCenter.PurchaseManager.GetYKInfoData()
+    end
     local isBuy = data ~= nil and data.Id == self.Config.Param[2] and data.DailyRewardRemainDay > 0
     if isBuy then
-        self:RefreshGet()
-        self:AutoGetReward(isAuto, onDailyRewardReady)
+        self.PanelBuy.gameObject:SetActiveEx(false)
+        self:RefreshGet(data)
+        if not useSnapshot then
+            self:AutoGetReward(isAuto, onDailyRewardReady)
+        end
     else
+        self.PanelGet.gameObject:SetActiveEx(false)
         self:RefreshBuy()
     end
 end
@@ -209,11 +229,14 @@ function XUiSignCard:RefreshBuy()
 end
 
 
-function XUiSignCard:RefreshGet()
-    local data = XDataCenter.PurchaseManager.GetYKInfoData()
+---@param data table|nil 月卡数据，不传则读实时的
+function XUiSignCard:RefreshGet(data)
+    data = data or XDataCenter.PurchaseManager.GetYKInfoData()
     if not data or data.Id ~= self.Config.Param[2] then
         return
     end
+    
+    XDataCenter.PurchaseManager.SetYKInfoSnapshot(data)
 
     local remainDay = not XOverseaManager.IsJP_KR_ENRegion() and data.DailyRewardRemainDay or data.DailyRewardRemainDay - 1
     if remainDay < 0 then

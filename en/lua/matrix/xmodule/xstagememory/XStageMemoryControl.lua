@@ -3,7 +3,6 @@
 local XStageMemoryControl = XClass(XControl, "XStageMemoryControl")
 
 function XStageMemoryControl:OnInit()
-    XMVCA.XStageMemory:SetHasViewedToday()
     self._Data = {
         RemainTime = 0,
         ---@type XStageMemoryControlStage[]
@@ -170,19 +169,24 @@ end
 
 ---@param data XStageMemoryControlStage
 function XStageMemoryControl:EnterFight(data)
-    if not data.IsUnlock then
-        return
-    end
-    if not data.Id then
+    if not data or not data.Id then
         XLog.Error("[XStageMemoryControl] 进入战斗失败，找不到对应的关卡配置")
         return
     end
-    local stage = XMVCA.XFuben:GetStageCfg(data.Id)
-    if stage then
-        XMVCA.XFuben:EnterFight(stage, 0)
-    else
-        XLog.Error("[XStageMemoryControl] 进入战斗失败，找不到对应的关卡配置:" .. data.Id)
+    local agency = XMVCA.XStageMemory
+    -- 点击时重新检查开放状态，避免使用过期的 IsUnlock。
+    if not agency:IsStageUnlocked(data.Id) then
+        return
     end
+    local stage = XMVCA.XFuben:GetStageCfg(data.Id)
+    if not stage then
+        XLog.Error("[XStageMemoryControl] 进入战斗失败，找不到对应的关卡配置:" .. data.Id)
+        return
+    end
+
+    -- 点击开始战斗即视为已读，不等待通关或战斗结果。
+    agency:SetStageViewed(data.Id)
+    XMVCA.XFuben:EnterFight(stage, 0)
 end
 
 ---@param data XStageMemoryControlReward

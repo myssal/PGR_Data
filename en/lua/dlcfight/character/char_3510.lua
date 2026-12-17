@@ -25,43 +25,12 @@ local PLAYER_HIT_SHIELD_BUFF_ID = 3508014
 
 -- Attack04各段一次性触发，互斥Kind仅替换自身持续段；不逐帧重启相位。
 local ATTACK04_SHAKE_EVENTS = {
-    {time=2.0, finish=5.4, magicId=3510206},
-    {time=3.2, finish=3.6, magicId=3510205},
-    {time=4.0, finish=4.4, magicId=3510219},
     {time=4.1, finish=4.35, lightKnockback=true},
-    {time=5.4, finish=7.3, magicId=3510207},
-    {time=7.3, finish=7.75, magicId=3510208},
-    {time=7.3, finish=9.2, magicId=3510209},
-    {time=8.2, finish=8.6, magicId=3510220},
-    {time=9.2, finish=12.4, magicId=3510216},
 }
 
 
 -- 二阶段Attack04：两次实际轻推，不播放受击动作；第二下8.5秒快速FOV及专用冲击。
-local PHASE2_ATTACK04_SHAKE_MISSILES = {
-    [3510205] = 3510152,
-    [3510206] = 3510153,
-    [3510207] = 3510154,
-    [3510208] = 3510155,
-    [3510209] = 3510156,
-    [3510216] = 3510157,
-    [3510219] = 3510158,
-    [3510220] = 3510159,
-    [3510222] = 3510160,
-}
-local PHASE2_ATTACK04_SHAKE_EVENTS = {
-    {time=2.0, finish=5.4, magicId=3510206},
-    {time=3.2, finish=3.6, magicId=3510205},
-    {time=4.0, finish=4.4, magicId=3510219},
-    {time=4.1, finish=4.35, lightKnockback=true, distance=2, duration=0.6, fovOnly=true, fovBuffId=3508241},
-    {time=5.4, finish=7.3, magicId=3510207},
-    {time=7.3, finish=7.75, magicId=3510208},
-    {time=7.3, finish=9.2, magicId=3510209},
-    {time=8.2, finish=8.5, magicId=3510220},
-    {time=8.45, finish=8.5, magicId=3510219},
-    {time=8.5, finish=8.85, magicId=3510222, lightKnockback=true, distance=4, duration=0.6, fovOnly=true, fovBuffId=3508240},
-    {time=9.2, finish=12.4, magicId=3510216},
-}
+-- 3510023震动/击退发射已迁入G013动作帧事件，效果由命中Buff播放。
 
 ---大恒星只通知连续前飞和镜头过渡，不再闪屏或传送。
 local GIANT_LIFETIME_SECONDS = 20
@@ -154,6 +123,7 @@ local PLANET_FLIGHT = {
     [2] = { startGap = 551, startSpeed = 2.5, cruise = 2.6, ramp = 35, acceleration = 0.4, finishTolerance = 10 },
 }
 local PLANET_FORWARD_SHIFT_RATIO = 0.3 -- 出生点到流程预计玩家的前向间距缩短30%。
+local PHASE2_PLANET_MIN_BORN_Z = 9050 -- 玩家最近Z=9000；星球出生至少留50米前方余量。
 local PHASE2_ATTACK22_MAX_SIDE = 83.5 -- 对齐3510024最外侧普通星球弹出生横向距离。
 local PHASE2_ATTACK22_SOURCE_MAX_SIDE = 187.5
 local PLANET_WAVE_DELAY_SCALE = 0.25 -- 更集中同一波内部的逐发间隔；波次起点和波次间隔保持不变。
@@ -188,12 +158,24 @@ local PHASE1_ENERGY_GROUPS = {
     } },
 }
 local PHASE2_ENERGY_GROUPS = {
-    [3510024] = {}, -- 本技能不生成中恒星。
+    [3510024] = {
+        {at=2.4,forward=300,shots={
+            {launch=351051001,missile=351060122,x=-40,y=315,targetX=6,targetY=0,directOffset=true},
+            {launch=351051003,missile=351060122,x=40,y=315,targetX=-6,targetY=0,directOffset=true},
+        }},
+        {at=6.4,forward=300,shots={
+            {launch=351051031,missile=351060122,x=-20,y=330,targetX=6,targetY=0,directOffset=true},
+            {launch=351051035,missile=351060122,x=20,y=330,targetX=-6,targetY=0,directOffset=true},
+        }},
+    },
     [3510023] = {
-        -- 三颗轻追踪中恒星组成高位三角，和下方平铺星球弹错开出生及飞行高度。
-        {at=8.65,forward=300,shots={{launch=351002317,missile=351060122,x=-40,y=315,targetX=0,targetY=0,directOffset=true}}},
-        {at=9.0,forward=300,shots={{launch=351002323,missile=351060122,x=0,y=300,targetX=0,targetY=0,forwardAttack=true}}},
-        {at=9.35,forward=300,shots={{launch=351002333,missile=351060122,x=40,y=315,targetX=0,targetY=0,directOffset=true}}},
+        -- 上排左右各一颗，最后下排左右同时出现，组成对称梯形。
+        {at=8.65,forward=300,shots={{launch=351002317,missile=351060122,x=-20,y=330,targetX=6,targetY=0,directOffset=true}}},
+        {at=9.0,forward=300,shots={{launch=351002323,missile=351060122,x=20,y=330,targetX=-6,targetY=0,directOffset=true}}},
+        {at=9.35,forward=300,shots={
+            {launch=351002333,missile=351060122,x=40,y=315,targetX=-6,targetY=0,directOffset=true},
+            {launch=351002317,missile=351060122,x=-40,y=315,targetX=6,targetY=0,directOffset=true},
+        }},
     },
     [3510022] = {},
 }
@@ -542,7 +524,7 @@ local PLANET_WAVES_BY_ACTION = {
 ---定时强制释放模式配置。skillActionId 为 0 时，该模式不释放技能。
 ---initialDelay、interval 单位为秒；首次释放从战斗开始计时。
 local TimedForceSkill = {
-    skillActionId = 3510001, -- 测试强制模式默认关闭，避免每3秒打断两阶段动作。
+    skillActionId = 3510015, -- 测试强制模式默认关闭，避免每3秒打断两阶段动作。
     initialDelay = 1,
     interval = 25,
 }
@@ -685,9 +667,7 @@ end
 ---显示整把剑；先清两种隐藏Buff，再添加显示剑标记。
 function XChar3510:ShowSword()
     self:ClearSwordHideBuffs()
-    if not self._proxy:TryQueryBuffLevel(self._uuid, ShowSwordBuffId) then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, ShowSwordBuffId, 1)
-    end
+    self._proxy:ApplyMagic(self._uuid, self._uuid, ShowSwordBuffId, 1)
 end
 
 ---设置亚利乌斯怪物 AI 开关；关闭后不释放技能，未缓存玩家时仍由Tick查找。
@@ -783,8 +763,8 @@ function XChar3510:UpdatePhaseSequenceEnd()
     if player and player.StopFlyCombatForwardMove then player:StopFlyCombatForwardMove() end
     local config = self._phaseEndConfig and self._phaseEndConfig[self._sequencePhase]
     if config and config.callback then
+        self:ShowSword() --先添加显示剑Buff，再执行关卡通知回调。
         config.callback(self, self._sequencePhase)
-        self:ShowSword() --先执行关卡通知回调，再添加显示剑Buff
     else
         self:OnPhaseSequenceEnd(self._sequencePhase)
     end
@@ -804,13 +784,13 @@ function XChar3510:OnPhaseSequenceEnd(phase)
             playerScript:StopFlyCombatForwardMove()
         end
     end
+    self:ShowSword() --先添加显示剑Buff，再发送阶段结束信号。
     if phase == 1 then
         self._proxy:SendCombatSignal(self._uuid, 9) --一阶段结束标记备进QTE
     end
     if phase == 2 then
         self._proxy:SendCombatSignal(self._uuid, 10) --二阶段结束标记准备进QTE
     end
-    self:ShowSword() --信号发送调用返回后，再添加显示剑Buff
 end
 
 ---重新武装当前阶段序列，供收尾回调里再循环一轮时调用。
@@ -1312,7 +1292,7 @@ end
 
 function XChar3510:StartAttack04CameraShake(actionId, isAbort)
     self:ClearAttack04CameraShake()
-    if (actionId ~= 3510015 and actionId ~= 3510023) or isAbort or not self.isMonsterAiOpen then return end
+    if actionId ~= 3510015 or isAbort or not self.isMonsterAiOpen then return end
     local hasTime, elapsed = self._proxy:TryGetNpcCurrentActionElapsedTime(self._uuid)
     local castId = self._proxy:GetNpcSkillActionCastId(self._uuid, actionId)
     if not hasTime or elapsed >= 12.4 or castId < 0 then return end
@@ -1335,30 +1315,19 @@ function XChar3510:UpdateAttack04CameraShake()
     local target = self:GetValidTarget()
     if not target then return end
     context.target = target
-    local events = context.actionId == 3510023 and PHASE2_ATTACK04_SHAKE_EVENTS or ATTACK04_SHAKE_EVENTS
+    local events = ATTACK04_SHAKE_EVENTS
     local event = events[context.index]
     while event and elapsed >= event.time do
         if elapsed < event.finish then
             if event.lightKnockback then
-                if context.actionId == 3510015 or context.actionId == 3510023 then
-                    local player = context.actionId ~= 3510023 and proxy:GetActorScriptObject(EScriptType.Npc, target, 3508)
-                    if context.actionId == 3510023 then
-                        proxy:LaunchMissile(self._uuid, target, 351002493, event.distance == 2 and 3510161 or 3510162, 1)
-                    end
-                    if player and player.PlayBattleLightKnockback and player:PlayBattleLightKnockback(event.fovOnly, event.distance, event.fovBuffId, event.duration) then
-                        -- 固定Boss流程预测也计入15米，不用玩家位置反推子弹出生点。
-                        self:UpdatePlanetFlightPrediction()
-                        self._planetKnockbackPrediction = {startedAt=proxy:GetFightTime(), duration=event.duration or 1.2, distance=event.distance or 15}
-                    end
+                local player = proxy:GetActorScriptObject(EScriptType.Npc, target, 3508)
+                if player and player.PlayBattleLightKnockback and player:PlayBattleLightKnockback(event.fovOnly, event.distance, event.fovBuffId, event.duration) then
+                    self:UpdatePlanetFlightPrediction()
+                    self._planetKnockbackPrediction = {startedAt=proxy:GetFightTime(), duration=event.duration or 1.2, distance=event.distance or 15}
                 end
             end
             if event.magicId then
-                if context.actionId == 3510023 then
-                    local probeId = PHASE2_ATTACK04_SHAKE_MISSILES[event.magicId]
-                    if probeId then proxy:LaunchMissile(self._uuid, target, 351002493, probeId, 1) end
-                else
-                    proxy:ApplyMagic(self._uuid, target, event.magicId, 1, 0, 1)
-                end
+                proxy:ApplyMagic(self._uuid, target, event.magicId, 1, 0, 1)
             end
         end
         context.index = context.index + 1
@@ -1701,6 +1670,17 @@ function XChar3510:IsPlanetPathClearOfLasers(born, destination, clearance)
     return true
 end
 
+---只约束二阶段星球出生；保留Boss本地横向布局，不使用玩家实时位置。
+function XChar3510:GetPlanetBornForward(actionId, boss, yaw, lateral, forward)
+    if actionId < 3510021 or actionId > 3510024 then return forward end
+    local cosine = math.cos(yaw)
+    if cosine < -0.001 then
+        local limit = (boss.z - math.sin(yaw) * lateral - PHASE2_PLANET_MIN_BORN_Z) / -cosine
+        return math.min(forward, limit)
+    end
+    return forward
+end
+
 function XChar3510:LaunchPlanetStar(context, shot, index)
     local target = self:GetValidTarget()
     if not target then return end
@@ -1719,11 +1699,12 @@ function XChar3510:LaunchPlanetStar(context, shot, index)
     height = height + (context.heightOffset or 0)
     local lateral = shot.x
     if context.actionId == 3510022 then lateral = lateral * PHASE2_ATTACK22_MAX_SIDE / PHASE2_ATTACK22_SOURCE_MAX_SIDE end
+    forward = self:GetPlanetBornForward(context.actionId, boss, yaw, lateral, forward)
     -- 子弹出生偏移始终以发射者本地前向为基准；shot.x/z 在Boss朝向平面内旋转到世界坐标。
     local born = {
         x = boss.x + cosine * lateral + sine * forward,
         y = math.max(1358.923, boss.y + height),
-        z = boss.z - sine * shot.x + cosine * forward,
+        z = boss.z - sine * lateral + cosine * forward,
     }
     -- 当前玩家位置仅决定射线方向；分散目标点、延伸1000米，经过玩家后继续直飞。
     local player = self._proxy:GetNpcPosition(target)
@@ -1816,7 +1797,8 @@ function XChar3510:UpdateSkill12EnergyPair()
     local sine, cosine = math.sin(yaw), math.cos(yaw)
     local forward = group.forward or ((self:PredictPlanetPanelForward() or 484.6) - (group.gap or 80))
     for _, shot in ipairs(group.shots) do
-        local born = {x=boss.x+cosine*shot.x+sine*forward, y=math.max(1358.923, boss.y+shot.y), z=boss.z-sine*shot.x+cosine*forward}
+        local bornForward = self:GetPlanetBornForward(context.actionId, boss, yaw, shot.x, forward)
+        local born = {x=boss.x+cosine*shot.x+sine*bornForward, y=math.max(1358.923, boss.y+shot.y), z=boss.z-sine*shot.x+cosine*bornForward}
         local destination
         if shot.forwardAttack then
             -- 这发中恒星沿发射者自身朝向直飞，不通过玩家坐标反算弹道。

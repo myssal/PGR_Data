@@ -1,4 +1,4 @@
---v78
+--v81
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XFightBase
 local Base = require("Common/XFightBase")
@@ -220,6 +220,8 @@ local OD_BREAK_REQUEST_KEY = "Break已成立"
 local OD_BREAK_ACTIVE_KEY = "Break流程中"
 local OD_BREAK_LOCKS_KEY = "BreakOwnedLocks"
 local DEAD_FIGHT_PENALTY_READY_KEY = "DeadFightPenaltyReady"
+local RAGE_LASER_PHASE = 5
+local DEAD_FIGHT_FAILURE_LASER_PHASE = 7
 local COMBAT_PHASE_BUFF_POLL_INTERVAL = 0.25
 local FC_PARALYSIS_BUFF_ID = 1200028
 local BREAK_QTE_HIT_TAGS = { EGameplayTag.Magic_RelinkDamage_HitType_Break }
@@ -261,6 +263,7 @@ local WRESTLE2_SUCCESS_OD_MAGIC = 8006105 -- 玩家角力成功：直接扣除BO
 local NON_T_PARRY_REQUIRED_COUNT = 2 -- 非T有效弹刀累计两次视同角力成功；原生UI初值在Start确认后按此门槛对齐。
 local NON_T_PARRY_STATE_TREE_KEY = "非T弹刀链执行中"
 local NON_T_PARRY_LOCK_COUNT = 3 -- 共用角力的OD、破韧、削韧保护，不锁血或添加T位镜头。
+local LASER_GAUGE_LOCK_COUNT = 3 -- 激光持有OD、破韧、削韧锁。
 local WRESTLE2_LOCKS = {
     { 1000465, 1000466 }, -- OD
     { 1000467, 1000468 }, -- 破韧
@@ -540,6 +543,10 @@ function XChar8056:ScriptInit(isGainControl)
     if isGainControl and (self._deadFightGaugeLocked or self._deadFightActiveStartTime > 0 or self._deadFightRetiringPrisonUUID > 0) then
         -- 旧端可能已按15秒规则解锁；正在运行的水牢仍然持锁。
         self:EnsureDeadFightGaugeLocks()
+    end
+    if isGainControl then
+        -- 原生换端会强制打断旧动作；由有权修改Buff的新主控解除旧激光的锁。
+        self:EndLaserGaugeLock()
     end
     if self._openingBirthDeadline <= 0 then
         self:SetSyncValue("_openingBirthDeadline", self._proxy:GetFightTime() + OPENING_BIRTH_DELAY_SECONDS)
@@ -1004,6 +1011,24 @@ function XChar8056:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targ
     end
     if launcherId ~= self._uuid or isAbort == true then
         return
+    end
+
+    if skillId >= 8056041 and skillId <= 8056043 then
+        self:BeginLaserGaugeLock()
+    elseif skillId == 8056030 or skillId == 8056031 then
+        -- 水牢准备也复用这两段闪现，仅在激光阶段起播时补锁。
+        local context = self:GetSequenceContext()
+        if context then
+            local phase = context.Blackboard:GetInt("CombatPhase")
+            if phase == RAGE_LASER_PHASE or phase == DEAD_FIGHT_FAILURE_LASER_PHASE then
+                self:BeginLaserGaugeLock()
+            else
+                self:EndLaserGaugeLock()
+            end
+        end
+    else
+        -- 激光流程被其他状态抢占时，首个非激光动作兜底清掉旧锁。
+        self:EndLaserGaugeLock()
     end
 
     if COUNTER_WARNING_ACTIONS[skillId] then
@@ -1768,6 +1793,7 @@ function XChar8056:StopDeathBehaviors()
     self:FinishWrestle2(false)
     self:CleanupDeadFightObjects(false, false)
     self:ReleaseDeadFightGaugeLock()
+    self:EndLaserGaugeLock()
     self._proxy:CanceAllPlayerBreakResilienceLockTarget()
     -- 不使用ResumeWrestle2StateTree，避免清理函数顺带返回OD2。
     local npc = self._proxy.Level:GetActor(self._uuid)
@@ -1853,12 +1879,18 @@ function XChar8056:SetSyncValue(varName, value)
     end
 end
 
----激光从首段准备动作开始持有双锁，狂暴的8056041/8056042/8056043回环不释放。
+---激光从准备段起锁OD、破韧和削韧；中间换段或狂暴循环不释放。
 ---@return nil
 function XChar8056:BeginLaserGaugeLock()
-    self:SetSyncValue("_laserGaugeLocked", true)
-    self._proxy:ApplyMagic(self._uuid, self._uuid, 1000465, 1, 0, 0)
-    self._proxy:ApplyMagic(self._uuid, self._uuid, 1000467, 1, 0, 0)
+    if not self._laserGaugeLocked then
+        self:SetSyncValue("_laserGaugeLocked", true)
+    end
+    for index = 1, LASER_GAUGE_LOCK_COUNT do
+        local lockMagic = WRESTLE2_LOCKS[index][1]
+        if not self._proxy:CheckBuffByKind(self._uuid, lockMagic) then
+            self._proxy:ApplyMagic(self._uuid, self._uuid, lockMagic, 1, 0, 0)
+        end
+    end
 end
 
 ---水牢准备、实战和退场共同持有OD、破韧和削韧三把锁。
@@ -1884,7 +1916,7 @@ function XChar8056:ReleaseSharedGaugeLock(index)
         self._proxy:RemoveBuff(self._uuid, magic[1])
         return
     end
-    if self._deadFightGaugeLocked or index <= 2 and self._laserGaugeLocked then
+    if self._deadFightGaugeLocked or index <= LASER_GAUGE_LOCK_COUNT and self._laserGaugeLocked then
         return
     end
     if index >= 2 and self:IsOdBreakExclusive() then
@@ -1923,8 +1955,7 @@ function XChar8056:ReleaseDeadFightGaugeLock()
     end
 end
 
----仅在整条惩罚激光退出后释放激光持有权；死斗持有权未释放时仍保留双锁。
-
+---释放激光持有权；水牢、角力或Break仍需要的锁继续保留。
 ---@return nil
 function XChar8056:EndLaserGaugeLock()
     if not self._laserGaugeLocked then
@@ -1935,8 +1966,9 @@ function XChar8056:EndLaserGaugeLock()
         self:SetSyncValue("_wrestle2DeferredGaugeUnlock", true)
         return
     end
-    self:ReleaseSharedGaugeLock(1)
-    self:ReleaseSharedGaugeLock(2)
+    for index = 1, LASER_GAUGE_LOCK_COUNT do
+        self:ReleaseSharedGaugeLock(index)
+    end
 end
 
 ---从同步黑板恢复已添加初始仇恨的玩家集合。
@@ -2730,7 +2762,7 @@ function XChar8056:FinishWrestle2(resumeTree)
     local mask = self._wrestle2OwnedLocks or 0
     for index, magic in ipairs(WRESTLE2_LOCKS) do
         local owned = floor(mask / 2 ^ (index - 1)) % 2 == 1
-        if index <= 2 then
+        if index <= LASER_GAUGE_LOCK_COUNT then
             owned = owned or self._wrestle2DeferredGaugeUnlock
         end
         if owned then
@@ -3497,7 +3529,7 @@ function XChar8056:ApplyBreakGameplayLocks(contextId)
     end
 end
 
----恢复动作起播时只释放Break自身持有的锁，仍被水牢/激光/角力持有的破韧锁保留。
+---恢复动作起播时只释放Break自身持有的锁，保留水牢、激光或角力仍持有的韧性锁。
 ---@return nil
 function XChar8056:ReleaseBreakGameplayLocks()
     local context = self:GetSequenceContext()
@@ -3509,7 +3541,7 @@ function XChar8056:ReleaseBreakGameplayLocks()
     if mask % 2 == 1 and not self._deadFightGaugeLocked and not self._laserGaugeLocked and not self._wrestle2Active then
         self._proxy:ApplyMagic(self._uuid, self._uuid, 1000468, 1, 0, 0)
     end
-    if mask % 4 >= 2 and not self._deadFightGaugeLocked then
+    if mask % 4 >= 2 and not self._deadFightGaugeLocked and not self._laserGaugeLocked and not self._wrestle2Active then
         self._proxy:ApplyMagic(self._uuid, self._uuid, 1000470, 1, 0, 0)
     end
     if mask >= 4 then
@@ -4233,7 +4265,7 @@ function XChar8056:ApplyRageLaserPlayerEffects(contextId)
     self:SetStateTreeTaskStatus(contextId, Succeeded)
 end
 
----惩罚激光8056043实际退出后释放激光双锁并清空动态目标UUID。
+---惩罚激光8056043实际退出后释放OD及韧性锁，并清空动态目标UUID。
 ---原生动作任务的IsDone可早于OnExit；必须等当前技能引用清除后再完成收尾。
 ---状态树会先进入“OD2惩罚分支”；80560020延后到该分支最后一段8056027结束后再添加。
 ---@param contextId number

@@ -1,10 +1,11 @@
---v1
+--v2
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
 --------------------------------------------------------------------注册实例--------------------------------------------------------------------
 ---@class XBuffScript8031063 : XBuffBase
 ---@field _removeForDeath boolean 已倒地或等待复活，禁止继续处理本次反击窗口
+---@field _slowEndRequested boolean 已收到合击解除时缓通知，禁止继续输入或恢复减速
 ---@field _acceptedSkillPending boolean 原输入系统已接受技能，等待正常更新切换时缓
 ---@field _replayPending boolean 已收到按下输入，等待原缓存成功输出
 ---@field _retryUntil number 缓存重试截止战斗时间，不延长原输入记录的生命
@@ -28,6 +29,8 @@ local WINDOW_BUFF_KIND = 8031063
 local SLOW_BUFF_KIND = 8031060
 local COUNTER_BUFF_KIND = 8031064
 local COUNTER_MAGIC_ID = 8031064
+local SLOW_END_BUFF_ID = 8031062
+local SLOW_END_CASTER_NPC_ID = 8036
 local COUNTER_INVINCIBLE_MAGIC_ID = 8031066
 local INPUT_RETRY_TIME = 0.15
 local FIRST_GAMEPLAY_KEY = ENpcOperationKey.Attack
@@ -40,6 +43,8 @@ local LAST_SWITCH_KEY = ENpcOperationKey.SwitchNpc6
 function XBuffScript8031063:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
     self._removeForDeath = self._removeForDeath == true or self._proxy:IsNpcDead(self._uuid)
+    self._slowEndRequested = self._slowEndRequested == true
+    self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
     self._proxy:RegisterEvent(NpcGoingDie)
     self._proxy:RegisterEvent(NpcWaitRevive)
     self._proxy:RegisterEvent(NpcDie)
@@ -61,7 +66,7 @@ end
 ---@param tags table
 function XBuffScript8031063:OnSkillBeginBefore(launcherNpcUuid, targetNpcUuid, skillId, tags)
     Base.OnSkillBeginBefore(self, launcherNpcUuid, targetNpcUuid, skillId, tags)
-    if not IsClient or self._removeForDeath or launcherNpcUuid ~= self._uuid or self._replaying then
+    if not IsClient or self._removeForDeath or self._slowEndRequested or launcherNpcUuid ~= self._uuid or self._replaying then
         return
     end
     local proxy = self._proxy
@@ -86,6 +91,12 @@ function XBuffScript8031063:Update(dt)
     Base.Update(self, dt)
     local proxy = self._proxy
     local npcUUID = self._uuid
+    if self._slowEndRequested then
+        self._acceptedSkillPending = false
+        self._replayPending = false
+        proxy:RemoveBuff(npcUUID, WINDOW_BUFF_KIND)
+        return
+    end
     if self._removeForDeath or proxy:IsNpcDead(npcUUID) then
         self._removeForDeath = true
         self._acceptedSkillPending = false
@@ -172,6 +183,14 @@ end
 ---@param eventArgs table
 ---@return nil
 function XBuffScript8031063:HandleEvent(eventType, eventArgs)
+    if eventType == EWorldEvent.NpcAddBuff and eventArgs.BuffTableId == SLOW_END_BUFF_ID then
+        local casterTemplate = self._proxy:GetNpcTemplate(eventArgs.CasterUUID)
+        if casterTemplate and casterTemplate.Id == SLOW_END_CASTER_NPC_ID then
+            -- 8036007给范围内的玩家施加减速，结束帧事件却只作用于技能目标；所有持有者都监听这次结束通知。
+            -- 这里只锁存，下一次正常Update再移除自身，避免事件派发中销毁正在读取的时缓脚本。
+            self._slowEndRequested = true
+        end
+    end
     if (eventType == NpcGoingDie or eventType == NpcWaitRevive or eventType == NpcDie) and eventArgs.NpcId == self._uuid then
         -- 倒地事件早于死亡状态切换，先锁存，避免结束回调在复活后恢复时缓。
         self._removeForDeath = true
@@ -234,7 +253,7 @@ function XBuffScript8031063:CompleteCounter()
     local proxy = self._proxy
     local npcUUID = self._uuid
     -- 选技可能切换本端角色，不能再给已经切出的角色处理反击起手。
-    if self._removeForDeath or npcUUID ~= proxy:GetLocalPlayerNpcId() or proxy:IsNpcDead(npcUUID) then
+    if self._removeForDeath or self._slowEndRequested or npcUUID ~= proxy:GetLocalPlayerNpcId() or proxy:IsNpcDead(npcUUID) then
         return
     end
     self._movementReleased = true

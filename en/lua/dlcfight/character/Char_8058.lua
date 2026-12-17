@@ -1,4 +1,4 @@
---v8
+--v9
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Common/XFightBase")
 local XFastBlackboard = require("Tools/Blackboard/XFastBlackboard")
@@ -226,8 +226,8 @@ function XChar8058:Update(dt)
             if IsDebug then
                 Warning("光剑破碎执行死亡")
             end
-            -- 只传当前主控已确认存在的光剑UUID；默认击杀者由原生死亡接口回退到自身。
-            self._proxy:NpcDie(self._uuid)
+            -- 显式沿用原来的自身击杀归属，避免原生接口查找默认的击杀者UUID 0。
+            self._proxy:NpcDie(self._uuid, 0, self._uuid)
         end
         return
     end

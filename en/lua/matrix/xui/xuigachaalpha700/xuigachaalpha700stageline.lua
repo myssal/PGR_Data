@@ -193,6 +193,14 @@ function XUiGachaAlpha700StageLine:PlayStory(stageId)
         XDataCenter.MovieManager.PlayMovie(movieId, function()
             local ui = XLuaUiManager.GetTopLuaUi("UiGachaAlpha700StageLine")
             if ui and ui.Ui and ui.Ui.IsEnable and ui._ChapterConfig.Id == chapterId then
+                local setting = ui.UiSceneInfo and ui.UiSceneInfo.SceneSetting
+                if not XTool.UObjIsNil(setting) then
+                    CS.XGraphicManager.BindScene(setting)
+                    setting:ReapplyLighting()
+                end
+
+                -- 默认光照恢复后，立即重新应用当前天气。
+                ui._Scene:ReapplySceneWeather()
                 ui:RefreshChapter(true)
             end
         end, nil, nil, nil, nil, nil, stageId)

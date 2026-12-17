@@ -1,4 +1,4 @@
---v77
+--v78
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XFightBase
 local Base = require("Common/XFightBase")
@@ -188,6 +188,10 @@ local LEFT_SIDE_TENTACLE_KIND = 8054000
 local RIGHT_SIDE_TENTACLE_KIND = 8055000
 local LEFT_SIDE_TENTACLE_PART = 8053001
 local RIGHT_SIDE_TENTACLE_PART = 8053002
+local SUMMONED_TENTACLE_PART_ID = 8054001
+local SUMMONED_TENTACLE_REVEAL_ACTION_ID = 8054011
+local TENTACLE_SEARCH_BLOCK_BUFF_ID = 8053023
+local SEARCH_TARGET_PART_ID_MASK = 0xffffffff
 local LEFT_SIDE_TENTACLE_BROKEN = 8054013
 local RIGHT_SIDE_TENTACLE_BROKEN = 8054014
 local LEFT_SIDE_TENTACLE_LOCK_BLOCK = 8054006
@@ -1498,7 +1502,7 @@ function XChar8053:StateTreeTask(npcUUID, contextId, eventName)
     elseif eventName == "MarkSixTentacles" then
         self:MarkSixTentacles(contextId)
     elseif eventName == "BeginSixTentacle805411" then
-        self:BeginSixTentacleAction(contextId, 8054011)
+        self:BeginSixTentacleAction(contextId, SUMMONED_TENTACLE_REVEAL_ACTION_ID)
     elseif eventName == "BeginSixTentacle805401" then
         self:BeginSixTentacleAction(contextId, 8054001)
     elseif eventName == "PollSixTentacleAction" then
@@ -3867,6 +3871,7 @@ function XChar8053:KillSummonedTentacles()
     for i = 1, #self._summonedTentacleUUIDs do
         local uuid = self._summonedTentacleUUIDs[i]
         if self:NpcAlive(uuid) then
+            self:RestoreSummonedTentacleSearchBlock(uuid)
             self._proxy:NpcDie(uuid, 0, self._uuid)
         end
     end
@@ -3993,10 +3998,35 @@ function XChar8053:SpawnSixTentacles(contextId)
     end
 end
 
+---出生Buff早于部位索敌登记时可能漏记禁锁；只补缺失的一层，仍由8053023移除时解除。
+---@param uuid number
+---@return nil
+function XChar8053:RestoreSummonedTentacleSearchBlock(uuid)
+    local proxy = self._proxy
+    local level = proxy.Level
+    local exists, npc = level:TryGetActor(uuid)
+    if not exists or not npc.IsLocalControl or not proxy:CheckBuffByKind(uuid, TENTACLE_SEARCH_BLOCK_BUFF_ID) then
+        return
+    end
+    local manager = level.Fight.SearchTargetManager
+    -- 读取索敌管理器持有的原目标，不缓存引用，也不借锁定列表的范围筛选判断禁锁。
+    local targets = manager.BeSearchTargetList
+    for index = 0, targets.Count - 1 do
+        local target = targets[index]
+        if target.BelongingUUID == uuid and target.UID & SEARCH_TARGET_PART_ID_MASK == SUMMONED_TENTACLE_PART_ID then
+            if target.CanBeSearch then
+                manager:BlockTargetSearchByNpcAndPartId(npc, SUMMONED_TENTACLE_PART_ID, true)
+            end
+            return
+        end
+    end
+end
+
 ---复用原有AI通知传递本体归属；触手把归属同步到自身黑板，换端后不再走旧固定扣血。
 ---@param uuid number
 ---@return nil
 function XChar8053:BindSummonedTentacle(uuid)
+    self:RestoreSummonedTentacleSearchBlock(uuid)
     -- 生成及接管重新绑定时立即补免疫；后续Update只补缺失项，不重复叠加Buff。
     self:RefreshTentacleParalysisImmunity(uuid, self._lianyuFlowActive and not self._deathBehaviorStopped and not self._proxy:IsNpcDead(self._uuid))
     -- 原有通知同步派发，接收者仅读取本次字段，不持有参数表；完成后可复用。
@@ -4084,6 +4114,9 @@ function XChar8053:CastSixTentacleAction(actionId)
         local uuid = self._summonedTentacleUUIDs[i]
         if self:NpcAlive(uuid) then
             self._proxy:AbortAction(uuid, true)
+            if actionId == SUMMONED_TENTACLE_REVEAL_ACTION_ID then
+                self:RestoreSummonedTentacleSearchBlock(uuid)
+            end
             self._proxy:CastActionToTarget(uuid, actionId, target)
         end
     end
@@ -4095,7 +4128,7 @@ end
 function XChar8053:StartSixTentacleTimeline(epoch)
     self._proxy:AddTimerTask(3, function()
         if epoch == self._lianyuEpoch and not self._lianyuTimelineKill then
-            self:CastSixTentacleAction(8054011)
+            self:CastSixTentacleAction(SUMMONED_TENTACLE_REVEAL_ACTION_ID)
         end
     end)
     self._proxy:AddTimerTask(8, function()
@@ -4166,10 +4199,14 @@ function XChar8053:BeginSixTentacleAction(contextId, actionId)
         return
     end
     for i = 1, #actors do
-        self._proxy:AbortAction(actors[i], true)
-        self._proxy:CastActionToTarget(actors[i], actionId, target)
+        local uuid = actors[i]
+        self._proxy:AbortAction(uuid, true)
+        if actionId == SUMMONED_TENTACLE_REVEAL_ACTION_ID then
+            self:RestoreSummonedTentacleSearchBlock(uuid)
+        end
+        self._proxy:CastActionToTarget(uuid, actionId, target)
     end
-    local delay = actionId == 8054011 and 5 or 6
+    local delay = actionId == SUMMONED_TENTACLE_REVEAL_ACTION_ID and 5 or 6
     self:SetSyncValue("_sixTentacleActionDeadline", self._proxy:GetFightTime() + delay)
     self:SetTaskStatus(contextId, Running)
 end

@@ -1,4 +1,4 @@
---v2
+--v3
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -14,6 +14,7 @@ local FEMALE_02_SUMMON_NPC_ID = 8065
 local FEMALE_01_MODEL_ID = "Com1ChieffMd01001SG"
 local MALE_02_MODEL_ID = "Com1ChiefmMd02001SG"
 local FEMALE_02_MODEL_ID = "Com1ChieffMd02001SG"
+local FEMALE_03_MODEL_ID = "Com1ChieffMd03001SG"
 -- 100108 的 PB1 (1699.63, 425.729, 6756.24951) 加原偏移 (49.12, 6.27, 74.35) 换算为固定世界坐标。
 local SUMMON_POSITION_X = 1748.75
 local SUMMON_POSITION_Y = 431.999
@@ -30,7 +31,7 @@ function XBuffScript8031024:ScriptInit(isGainControl)
         return
     end
 
-    -- 初版男指挥官及未匹配的模型默认召唤 8037；按指挥官当前实际模型选择其他模板。
+    -- 初版及第三套男指挥官模型默认召唤8037；第三套女模型与初版女模型共同使用8049，其他映射不变。
     local summonNpcId = DEFAULT_SUMMON_NPC_ID
     if CS.StatusSyncFight.XFightConfig.IsClient then
         local playerUUID = proxy:GetLocalPlayerSelfNpcId()
@@ -39,7 +40,7 @@ function XBuffScript8031024:ScriptInit(isGainControl)
             local rlNpc = playerNpc.RLNpc
             if rlNpc then
                 local modelId = rlNpc.ModelId
-                if modelId == FEMALE_01_MODEL_ID then
+                if modelId == FEMALE_01_MODEL_ID or modelId == FEMALE_03_MODEL_ID then
                     summonNpcId = FEMALE_01_SUMMON_NPC_ID
                 elseif modelId == MALE_02_MODEL_ID then
                     summonNpcId = MALE_02_SUMMON_NPC_ID

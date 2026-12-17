@@ -1,4 +1,4 @@
---v2
+--v3
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
 local GameplayTag = require("Tools/GameplayTag/GameplayTag")
@@ -27,7 +27,7 @@ local PARRY_MARK_MAGIC_ID = 8020095
 
 ---通用拼刀效果
 local PARRY_FEEDBACK_MISSILE_ID = 8021118
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 local PARRY_SHAKE_MAGIC_ID = 8020031
 local PARRY_FOV_MAGIC_ID = 8020034
 local PARRY_FEEDBACK_DELAY = 0.2
@@ -223,7 +223,13 @@ function XChar8033:PlayParryFeedback(
         )
     end
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1)
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(
             PARRY_FEEDBACK_DELAY or 0,
             function()
@@ -231,27 +237,11 @@ function XChar8033:PlayParryFeedback(
                     return
                 end
 
-                -- Boss顿帧。
-                self._proxy:ApplyMagic(
-                        self._uuid,
-                        self._uuid,
-                        PARRY_HIT_STOP_MAGIC_ID,
-                        1
-                )
-
                 if not counterNpcUUID
                         or not self._proxy:CheckNpc(counterNpcUUID)
                         or not self._proxy:IsPlayerNpc(counterNpcUUID) then
                     return
                 end
-
-                -- 玩家顿帧。
-                self._proxy:ApplyMagic(
-                        self._uuid,
-                        counterNpcUUID,
-                        PARRY_HIT_STOP_MAGIC_ID,
-                        1
-                )
 
                 -- 玩家震屏。
                 self._proxy:ApplyMagic(

@@ -1044,8 +1044,8 @@ end
 function XUiSceneSettingMain:OnStart()
     ---@type XUiPanelSwitchableSceneAnim
     self.SwitchableScene = require("XUi/XUiSwitchableScene/XUiPanelSwitchableSceneAnim").New(self)
-    -- 设置页中的平静/风云场景跟随右侧选项显示，不响应陀螺仪。
-    self.SwitchableScene:SetCalmStormOptions({ DisableGyro = true, UsePreview = true })
+    -- 设置页开放 PC 和手机交互，预览状态与大厅隔离。
+    self.SwitchableScene:SetCalmStormOptions({ UsePreview = true })
     
     local curSceneId = XDataCenter.PhotographManager.GetCurSceneId()
     self.CurSelectedBackgroundId = curSceneId    

@@ -17,6 +17,7 @@ function XUiStageMemoryStage:Update(data)
     else
         self.BtnTongBlue:SetButtonState(CS.UiButtonState.Disable)
     end
+    self.BtnTongBlue:ShowReddot(XMVCA.XStageMemory:IsShowStageRedPoint(data.Id))
     if self.Clear then
         if data.IsPassed then
             self.Clear.gameObject:SetActiveEx(true)

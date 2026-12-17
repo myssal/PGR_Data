@@ -761,7 +761,6 @@ end
 
 -- 刷新页签标签
 function XUiNewDrawMain:_RefreshBtnTag()
-    local groupTargetData
     for index, uiButton in ipairs(self.AllBtnList) do
         local btnObjDir = {}
         local data = self.AllTabEntityList[index]
@@ -771,8 +770,8 @@ function XUiNewDrawMain:_RefreshBtnTag()
         if data.DrawGroupList then  -- 一级页签
             local isTenDiscount = false
             for _, drawData in ipairs(data.DrawGroupList) do
-                groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(drawData.Id)
-                if groupTargetData then
+                -- 检定活动的 NEW 与规则页使用同一展示条件
+                if XDataCenter.DrawManager.GetDrawGroupActivityTargetRuleCfg(drawData.Id) then
                     isShowTag = true
                 end
                 if XDataCenter.DrawManager.IsShowTagTenDiscount(drawData.Id) then
@@ -781,7 +780,7 @@ function XUiNewDrawMain:_RefreshBtnTag()
             end
             uiButton:ShowTag(not isTenDiscount and (data:IsShowTag() and (not data:IsShowFreeTip()) or isShowTag))
         else                        -- 二级页签
-            groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.GroupId)
+            local groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(self.GroupId)
             
             uiButton:ShowTag(data:IsShowTag() and (not data:IsShowFreeTip()) or isShowTag)
 
@@ -865,13 +864,12 @@ function XUiNewDrawMain:CreateMainBtn(data)
     end
 
     -- 校准一级页签
-    local groupTargetData
     local isShowTag = false
     local isLinkageCanReceive = false
     local isTenDiscount = false
     for _, drawData in ipairs(data.DrawGroupList) do
-        groupTargetData = XDataCenter.DrawManager.GetDrawGroupActivityTargetInfo(drawData.Id)
-        if groupTargetData then
+        -- 检定活动的 NEW 与规则页使用同一展示条件
+        if XDataCenter.DrawManager.GetDrawGroupActivityTargetRuleCfg(drawData.Id) then
             isShowTag = true
         end
         local receiveCount, _ = XDataCenter.DrawManager:CheckIsCanReceiveLinkageRole(drawData.Id)

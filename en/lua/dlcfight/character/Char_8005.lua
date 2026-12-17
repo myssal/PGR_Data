@@ -1,4 +1,4 @@
---v20
+--v22
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Common/XFightBase")
 require("Character/Common/XNpcFollowController")
@@ -2021,6 +2021,11 @@ function XChar8005:CancelControl()
     Base.CancelControl(self)
     self._wrestleSoundController = false
     if XMain.IsClient and not self._wrestleSoundTerminated then
+        local fight = self._proxy.Level.Fight
+        -- 主动撤退时会先失去主控。此时或正在离场时，不再为镜像端补挂音效监听。
+        if fight.HasRequestedExit or fight.IsLeavingLevel then
+            return
+        end
         -- C#在CancelControl返回后注销所有监听，下一帧再补回纯表现监听。
         self._wrestleSoundRegisterTask = CS.XScheduleManager.ScheduleNextFrame(self._wrestleSoundRegisterHandler)
     end
@@ -5219,15 +5224,15 @@ function XChar8005:QueueWrestleTierSound(advantage)
     end
 end
 
---- 取消旧任务；有角力上下文或待清音效时发出全部停止Cue，重连快照可强制清理。
+--- 取消旧任务；有本端角力音效状态或待清音效时发出全部停止Cue，重连快照可强制清理。
 ---@param forceStop boolean|nil 重连快照即使没有本端档位跟踪，也必须停止旧循环。
 ---@return nil
 function XChar8005:ClearWrestleTierSound(forceStop)
     if not IsClient then
         return
     end
-    -- 初次进关、初次分配主控和空闲实例销毁时，不播放带收尾声音的停止Cue。
-    local shouldStopSound = forceStop == true or self._wrestleSoundActive or self._wrestleSoundTier ~= false or self._wrestleSoundExitTask ~= false or self._proxy:Wrestle2GetFlowType() == 1
+    -- 销毁时玩法上下文可能已释放，只读本端音效状态；空闲清理不播放带收尾声音的停止Cue。
+    local shouldStopSound = forceStop == true or self._wrestleSoundActive or self._wrestleSoundTier ~= false or self._wrestleSoundExitTask ~= false
     self:CancelWrestleSoundSwitch()
     if self._wrestleSoundExitTask then
         CS.XScheduleManager.UnSchedule(self._wrestleSoundExitTask)

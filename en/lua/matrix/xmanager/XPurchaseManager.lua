@@ -22,6 +22,9 @@ XPurchaseManagerCreator = function()
     local LBExpireIdKey = "LBExpireIdKey"
     local LBExpireIdDic = nil
     local IsYKShowContinueBuy = false
+    -- 月卡数据弱网快照：接口回包前 UI 先按上次真实结果渲染，回包后再覆盖
+    local YKInfoSnapshot = nil
+    local YKInfoSnapshotPlayerId = nil
     local WeekCardData = {}
 
     local PurchaseSelectionData = nil -- 礼包自选数据，仅UI使用，不长期缓存
@@ -1606,6 +1609,33 @@ XPurchaseManagerCreator = function()
             end
         end
     end
+
+    --region 月卡数据弱网快照：接口回包前 UI 先用上次真实结果渲染，仅供展示，不参与业务判断
+
+    ---@return table|nil
+    function XPurchaseManager.GetYKInfoSnapshot()
+        -- 切角色/账号后失效，避免拿上一个人的月卡状态渲染
+        if YKInfoSnapshotPlayerId ~= XPlayer.Id then
+            return nil
+        end
+        return YKInfoSnapshot
+    end
+
+    ---@param data table|nil
+    function XPurchaseManager.SetYKInfoSnapshot(data)
+        if not data then
+            return
+        end
+        YKInfoSnapshotPlayerId = XPlayer.Id
+        YKInfoSnapshot = data
+    end
+
+    function XPurchaseManager.ClearYKInfoSnapshot()
+        YKInfoSnapshot = nil
+        YKInfoSnapshotPlayerId = nil
+    end
+
+    --endregion
 
     -- 检查是否显示购买月卡红点
     function XPurchaseManager.CheckYKContinueBuy()

@@ -285,7 +285,7 @@ function XUiHaru2CommanderSkillDetailMain:_PlayVideo(videoId)
     end
 
     self.RImgVideoPlayer:SetInfoByVideoId(videoId)
-    self.RImgVideoPlayer:Prepare()
+    self.RImgVideoPlayer:RePlay()
 end
 
 function XUiHaru2CommanderSkillDetailMain:_StopVideo()

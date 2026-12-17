@@ -1,4 +1,4 @@
---v1
+--v3
 -- V4.x 千子
 ---@class XLevelScript90009_Logic
 local XLevelScript90009 = XDlcScriptManager.RegLevelLogicScript(90009, "XLevelLogicScript90009") -- 注册脚本类到管理器（逻辑脚本注册
@@ -9,7 +9,15 @@ local XRelinkLevelEntry = require("Level/Common/XRelinkLevelEntry")
 local XRelinkLevelAudioPlayer = require("Tools/Audio/XRelinkLevelAudioPlayer")
 local XRelinkLevelSettlement = require("Level/Common/XRelinkLevelSettlement")
 local XRelinkPlayerDefeat = require("Level/Common/XRelinkPlayerDefeat")
+local FightCVAction = require("Enum/XFightCVAction")
 
+--------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local CHIKO_WRESTLE_ID = 2
+local CHIKO_CV_KIND = 8056
+local BIANKA_WRESTLE_NPC_ID = 1054
+local WRESTLE_SUCCESS_CV_BUFF_ID = 1000558
+
+--------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---@param proxy XDlcCSharpFuncs
 function XLevelScript90009:Ctor(proxy) -- 构造计时器、玩家容器、每关掉线累计及原有关卡依赖实例。
     self._proxy = proxy                -- 脚本代理对象，通过它来调用战斗程序开放的函数接口。
@@ -24,6 +32,27 @@ function XLevelScript90009:Ctor(proxy) -- 构造计时器、玩家容器、每�
     self._levelEntry = XRelinkLevelEntry.New(proxy)
 end
 
+--------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---彩蛋由各端Present播放。Logic保留千子默认认可台词，不再同步旧的玩家终结语音或重复的回应。
+---@param eventType number
+---@param eventArgs userdata
+---@return boolean 已处理语音，不再转发给通用播放器。
+function XLevelScript90009:TryFilterWrestleEggCv(eventType, eventArgs)
+    if eventType == EWorldEvent.NpcAddBuff and eventArgs.BuffTableId == WRESTLE_SUCCESS_CV_BUFF_ID then
+        local speakerUUID = eventArgs.NpcUUID
+        local template = self._proxy:GetNpcTemplate(speakerUUID)
+        return template ~= nil and template.Id == BIANKA_WRESTLE_NPC_ID
+    elseif eventType == EWorldEvent.Wrestle2Result and eventArgs.WrestleId == CHIKO_WRESTLE_ID and eventArgs.Result == EWrestle2Result.Success then
+        local template = self._proxy:GetNpcTemplate(eventArgs.TRoleUUID)
+        if template and template.Id == BIANKA_WRESTLE_NPC_ID then
+            self._audioPlayer:PlayNpcCV(eventArgs.BossUUID, CHIKO_CV_KIND, FightCVAction.BossWrestleSuccessPraise, EAudioLuaFuncSyncType.All)
+            return true
+        end
+    end
+    return false
+end
+
+--------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
 function XLevelScript90009:Init() -- 初始化关卡状态和按巴拉德倍率变化同比调整的死亡掉落参数，先初始化障碍组、关闭水墙并开启团队技系统，再通过关卡ID映射生成千子，并按G10本体对应组生成左右触手，并仅通过生成参数指定敌人出生朝向、重置入场通知与AI开启标记；通过公共Enter管理出生检测，二阶段空气墙初始化关闭并等待原起手信号开启。 每关重置玩家累计掉线时间。 传送人数复用本关在线宽限记录。 重置本关逻辑停用状态。
     self._isLevelLogicStopped = false -- 发起切关前保持结算、掉落及传送门正常运行。
     self._playerDefeat:Init()
@@ -328,7 +357,9 @@ function XLevelScript90009:HandleEvent(eventType, eventArgs) -- 转发服务端�
     if self._isLevelLogicStopped then return end
     self._playerNpcContainer:HandleEvent(eventType, eventArgs)
     self._eventRecord:HandleEvent(eventType, eventArgs)
-    self._audioPlayer:HandleEvent(eventType, eventArgs)
+    if not self:TryFilterWrestleEggCv(eventType, eventArgs) then
+        self._audioPlayer:HandleEvent(eventType, eventArgs)
+    end
     if eventType == EWorldEvent.NpcAddBuff then
         if eventArgs.BuffTableId == 80560012 then     -- 开启水墙magic
             self:SetWaterWallActive(true)

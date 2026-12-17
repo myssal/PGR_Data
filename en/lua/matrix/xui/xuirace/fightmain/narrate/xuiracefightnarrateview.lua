@@ -22,6 +22,12 @@ end
 
 function XUiRaceFightNarrateView:OnEnable()
     self:_SetEvent(true)
+    -- 补播：倒计时/开赛瞬间父链未激活时暂存的解说，等面板显示后补上（OnEnable 时父链必可见）
+    local pending = self._PendingConfig
+    self._PendingConfig = nil
+    if pending then
+        self:_PlayOne(pending)
+    end
 end
 
 function XUiRaceFightNarrateView:OnDisable()
@@ -62,9 +68,24 @@ end
 ---region 播放接口
 
 
+---自身是否可见：activeInHierarchy 会一路检查整条父链（PanelRaceMatch 在倒计时/等待态隐藏时这里就是 false），
+---所以判断自己即可——self.GameObject 就是 PanelNarrateView 节点，不需要绕到 Parent.PanelNarrateView（同一个节点）
+---@return boolean
+function XUiRaceFightNarrateView:IsVisible()
+    return self.GameObject ~= nil and self.GameObject.activeInHierarchy
+end
+
 ---@param config XTableRaceTimeline
 function XUiRaceFightNarrateView:_PlayOne(config)
     if not config then
+        return
+    end
+
+    -- 兼容：解说视图 PanelNarrateView 挂在 PanelRaceMatch（比赛 UI 容器）下，倒计时(CountDown)/等待(Wait) 态该容器隐藏。
+    -- 此时对 cell 做 SetActive(true)，activeInHierarchy 仍为 false，触发框架 XUiNode 校验报错。
+    -- 自身不可见时暂存这一条，等 OnEnable（容器切到 Matching 显示）时补播，既不报错也不丢解说。
+    if not self:IsVisible() then
+        self._PendingConfig = config
         return
     end
 

@@ -17,10 +17,12 @@
 ---@field TxtRewardPreview UnityEngine.UI.Text 奖励数量预览
 ---@field _3DCamera XUiPanelRace3DCamera
 ---@field _GuessToggleListView XUiRaceGuessToggleListView
+---@field private _IsExitingOnGuessEnd boolean 预测时间结束是否已发起强退（防秒级轮询重复弹窗提示）
 local XUiRacePredict = XLuaUiManager.Register(XLuaUi, "UiRacePredict")
 
 local RoundState = XEnumConst.Race.RoundState
 local EventRecordTodayUiName = "UiRacePopupEventRecordToday"
+local ChatUiName = "UiChatServeMain"
 
 
 function XUiRacePredict:OnAwake()
@@ -54,6 +56,7 @@ function XUiRacePredict:OnNotify(evt, ui)
 end
 
 function XUiRacePredict:OnEnable()
+    self._IsExitingOnGuessEnd = false
     self:_SetEvent(true)
 
     local initVoteType = self._PredictControl:GetCurSelection()
@@ -278,6 +281,27 @@ function XUiRacePredict:_OnUpdateHudScheduleCb()
     self:_UpdateHud()
 end
 
+---预测时间结束强制退出：先清空小报聊天返回快照并静默移出压在本页上的关联弹窗，再退出自身（不误伤开赛提示）
+function XUiRacePredict:_ForceExitOnGuessEnd()
+    if self._IsExitingOnGuessEnd then
+        return
+    end
+    self._IsExitingOnGuessEnd = true
+    self._Control:OpenTip("RaceGuessFailTip")
+    self._Control:GetEventRecordControl():ClearPendingChatReturn()
+    if XLuaUiManager.IsUiLoad(ChatUiName) then
+        XLuaUiManager.Remove(ChatUiName)
+    end
+    if XLuaUiManager.IsUiLoad(EventRecordTodayUiName) then
+        XLuaUiManager.Remove(EventRecordTodayUiName)
+    end
+    if XLuaUiManager.IsTopUiShow(self.Name) then
+        self:Close()
+    else
+        XLuaUiManager.Remove(self.Name)
+    end
+end
+
 ---秒级轮询（OnEnable 经 _SetEvent 拉起）：活动结束处理/预测时间外踢回/轮次数据刷新
 function XUiRacePredict:_OnTickScheduleCb()
     local endTime = self._Control:GetTime()
@@ -286,8 +310,7 @@ function XUiRacePredict:_OnTickScheduleCb()
         return
     end
     if not self._PredictControl:IsInGuessTime() then
-        self._Control:OpenTip("RaceGuessFailTip")
-        self:Close()
+        self:_ForceExitOnGuessEnd()
         return
     end
 end

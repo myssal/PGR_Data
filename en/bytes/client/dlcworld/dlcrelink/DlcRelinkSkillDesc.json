@@ -1610,7 +1610,7 @@
         "Id": 601,
         "Name": "Radiant Blade",
         "Desc": "<b>[Radiant Blade]</b> - <color=#ffdd93>Tap Basic Attack</color>\\nAttacks the target with her greatsword and martial arts techniques in up to {0} phases.\\n- Deals total DMG equal to {1}% ATK.\\n- Recovers {2} Signature Energy in total.\\n- Recovers {3} [Commandment] in total.",
-        "DescNum": "4|344|23|14|19",
+        "DescNum": "4|344|10|19",
         "SimpleDesc": "<b>[Radiant Blade]</b> - <color=#ffdd93>Tap Basic Attack</color>\\nAttacks the target with her greatsword and martial arts techniques in up to {0} phases.",
         "SimpleDescNum": 4,
         "TypeDesc": "Basic Attack",
@@ -1627,13 +1627,16 @@
             "Mechanism 1 Description",
             "Mechanism 2 Description"
         ],
-        "VideoConfigId": 31212
+        "VideoConfigId": 31212,
+        "SecondSkill": [
+            602
+        ]
     },
     {
         "Id": 602,
         "Name": "Sword Dance",
         "Desc": "<b>[Sword Dance]</b> - <color=#ffdd93>Sword Dance Form + Tap Basic Attack</color>\\nAttacks the target with her greatsword in up to {0} phases. Repeatedly tap Basic Attack to sustain Phase 3, [Sword Dance - Flurry].\\n- The first two phases deal total DMG equal to {1}% ATK.\\n- Recovers {2} Signature Energy in total.\\n- Each [Sword Dance - Flurry] slash consumes {3} [Commandment] and deals DMG equal to {4}% ATK.\\n- [Sword Dance - Flurry] slashes that consume [Commandment] deal {5}% more DMG.",
-        "DescNum": "3|170|5|8|31|50",
+        "DescNum": "3|170|6|8|31|50",
         "SimpleDesc": "<b>[Sword Dance]</b> - <color=#ffdd93>Sword Dance Form + Tap Basic Attack</color>\\nAttacks the target with her greatsword in up to {0} phases. Repeatedly tap Basic Attack to sustain Phase 3, [Sword Dance - Flurry].\\n- Each [Sword Dance - Flurry] slash consumes [Commandment].\\n- [Sword Dance - Flurry] slashes that consume [Commandment] deal more DMG.",
         "SimpleDescNum": 3,
         "TypeDesc": "Basic Attack",
@@ -1650,7 +1653,10 @@
             "Mechanism 1 Description",
             "Mechanism 2 Description"
         ],
-        "VideoConfigId": 31210
+        "VideoConfigId": 31210,
+        "SecondSkill": [
+            601
+        ]
     },
     {
         "Id": 603,
@@ -1743,17 +1749,19 @@
             "Mechanism 1 Description",
             "Mechanism 2 Description"
         ],
-        "VideoConfigId": 31207
+        "VideoConfigId": 31207,
+        "SecondSkill": [
+            607
+        ]
     },
     {
         "Id": 607,
         "Name": "Shattering Sky",
         "Desc": "<b>[Shattering Sky]</b> - <color=#ffdd93>Sword Dance Form + Tap Skill 3</color>\\nLeaps into the air, then strikes the enemy with a heavy downward slash and enters [Radiant Blade].\\n- Deals {0}% DMG in total.\\n- Recovers {1} Signature Energy in total.",
-        "DescNum": "265|5",
+        "DescNum": "265|4",
         "SimpleDesc": "<b>[Shattering Sky]</b> - <color=#ffdd93>Sword Dance Form + Tap Skill 3</color>\\nLeaps into the air, then strikes the enemy with a heavy downward slash and enters [Radiant Blade].",
         "TypeDesc": "Skill 3",
         "Icon": "Assets/Product/Texture/Image/IconSkill/IconSkillIconRelink/IconSkillIconRelinkR5Bianka42.png",
-        "Cd": 18,
         "AttribType": 1,
         "Tags": [
             "Skill DMG"
@@ -1766,7 +1774,10 @@
             "Mechanism 1 Description",
             "Mechanism 2 Description"
         ],
-        "VideoConfigId": 31208
+        "VideoConfigId": 31208,
+        "SecondSkill": [
+            606
+        ]
     },
     {
         "Id": 608,

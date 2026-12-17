@@ -1,4 +1,4 @@
---v1
+--v3
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local BuffBase = require("Buff/BuffBase/XBuffBase")
 
@@ -12,6 +12,7 @@ local BuffScript = XDlcScriptManager.RegBuffScript(8032080, "XBuffScript8032080"
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local pairs = pairs
+local IsDebug = XMain.IsDebug
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local AIM_MARK_BUFF_KIND = 7000004
@@ -36,6 +37,9 @@ function BuffScript:ScriptInit(isGainControl)
     self._commanderUUID = 0
     self._exitPending = self._exitPending ~= false
     self._aimExitPrepared = false
+    if IsDebug then
+        XLog.Warning("[Skill2Diag][8032080][Init] 诊断版本v3；Buff持有者UUID/当前主控UUID/指挥官UUID：", self._uuid, self._proxy:GetLocalPlayerNpcId(), self._proxy:GetLocalPlayerSelfNpcId())
+    end
     -- 初始化只登记请求，下一逻辑帧处理输入抬起和动作，避免同步动作链在Buff初始化期间添加Buff。
 end
 
@@ -66,6 +70,9 @@ function BuffScript:Update(dt)
         _commanderLockCounts[commanderUUID] = lockCount + 1
         if lockCount == 0 then
             -- Player来源与角色脚本的Npc来源隔离；同时禁止键盘输入，并隐藏普通及瞄准态的技能2按钮。
+            if IsDebug then
+                XLog.Warning("[Skill2Diag][8032080][Lock] Buff持有者UUID/屏蔽指挥官UUID/当前主控UUID：", self._uuid, commanderUUID, proxy:GetLocalPlayerNpcId())
+            end
             proxy:SetPlayerButtonOpEnabled(AIM_OPERATION_KEY, commanderUUID, false)
             -- 输入接口会同步通知UI；期间最后一份Buff已结束时，不再补写禁用覆盖恢复结果。
             if (_commanderLockCounts[commanderUUID] or 0) > 0 then
@@ -106,7 +113,7 @@ function BuffScript:Terminate()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
----@desc 最后一份8032080结束时分别恢复输入和UI，未完成请求由当前关卡继续处理。
+---@desc 最后一份8032080结束时恢复指挥官输入和UI，并交由当前关卡补同步主控角色技能2的Input来源。
 function BuffScript:RestoreAimButton()
     local commanderUUID = self._commanderUUID
     if not commanderUUID or commanderUUID == 0 then
@@ -120,6 +127,9 @@ function BuffScript:RestoreAimButton()
         return
     end
     lockCount = lockCount - 1
+    if IsDebug then
+        XLog.Warning("[Skill2Diag][8032080][Release] Buff持有者UUID/原指挥官UUID/剩余屏蔽数/持有控制权/当前主控UUID：", self._uuid, commanderUUID, lockCount, self._hasControl, self._proxy:GetLocalPlayerNpcId())
+    end
     if lockCount > 0 then
         _commanderLockCounts[commanderUUID] = lockCount
         return
@@ -128,11 +138,15 @@ function BuffScript:RestoreAimButton()
     local proxy = self._proxy
     local inputPending = not BuffScript.TryRestoreCommanderAimInput(proxy, commanderUUID)
     local uiPending = not BuffScript.TryRestoreCommanderAimUi(proxy, commanderUUID)
+    if IsDebug then
+        XLog.Warning("[Skill2Diag][8032080][RestoreResult] 原指挥官UUID/输入待重试/UI待重试/当前主控UUID：", commanderUUID, inputPending, uiPending, proxy:GetLocalPlayerNpcId())
+    end
+    -- 即使指挥官恢复已完成，也登记一次当前主控的Input来源补同步，覆盖8032081在切人后移除屏蔽的路径。
+    local levelScript = proxy:GetLevelScriptObject(EScriptType.LevelPresent, proxy.Level.LevelId)
+    if levelScript and levelScript.QueueCommanderAimButtonRestore and levelScript:QueueCommanderAimButtonRestore(commanderUUID, inputPending, uiPending) then
+        return
+    end
     if inputPending or uiPending then
-        local levelScript = proxy:GetLevelScriptObject(EScriptType.LevelPresent, proxy.Level.LevelId)
-        if levelScript and levelScript.QueueCommanderAimButtonRestore and levelScript:QueueCommanderAimButtonRestore(commanderUUID, inputPending, uiPending) then
-            return
-        end
         if not levelScript or not levelScript._terminated then
             XLog.Error("[8032080] 按键恢复未完成且关卡没有接收请求；关卡/指挥官/输入/UI：", proxy.Level.LevelId, commanderUUID, inputPending, uiPending)
         end
@@ -150,6 +164,9 @@ function BuffScript.TryRestoreCommanderAimInput(proxy, commanderUUID)
     if not proxy.Level:GetActor(commanderUUID).IsLocalPlayer then
         return false
     end
+    if IsDebug then
+        XLog.Warning("[Skill2Diag][8032080][InputRestore] 输入目标UUID/当前主控UUID：", commanderUUID, proxy:GetLocalPlayerNpcId())
+    end
     proxy:SetPlayerButtonOpEnabled(AIM_OPERATION_KEY, commanderUUID, true)
     return true
 end
@@ -162,6 +179,9 @@ function BuffScript.TryRestoreCommanderAimUi(proxy, commanderUUID)
     -- 新指挥官实例上的屏蔽同样占用全局UI，不能被旧实例的延迟恢复解除。
     for _, lockCount in pairs(_commanderLockCounts) do
         if lockCount > 0 then
+            if IsDebug then
+                XLog.Warning("[Skill2Diag][8032080][UiRestoreSkipped] 仍有屏蔽接管；原指挥官UUID/屏蔽数/当前主控UUID：", commanderUUID, lockCount, proxy:GetLocalPlayerNpcId())
+            end
             return true
         end
     end
@@ -172,7 +192,13 @@ function BuffScript.TryRestoreCommanderAimUi(proxy, commanderUUID)
     if uiNpcUUID == 0 or not proxy:CheckNpc(uiNpcUUID) or not proxy.Level:GetActor(uiNpcUUID).IsLocalPlayer then
         return false
     end
+    if IsDebug then
+        XLog.Warning("[Skill2Diag][8032080][UiRestoreSend] 原指挥官UUID/UI目标UUID/UI目标Kind/当前主控UUID/当前指挥官UUID：", commanderUUID, uiNpcUUID, proxy:GetNpcKind(uiNpcUUID), proxy:GetLocalPlayerNpcId(), proxy:GetLocalPlayerSelfNpcId())
+    end
     proxy:SetPlayerOperationUiState(CONTROL_UI_TYPE, AIM_OPERATION_KEY, uiNpcUUID, UI_STATE_SHOW)
+    if IsDebug then
+        XLog.Warning("[Skill2Diag][8032080][UiRestoreReturned] 恢复接口已返回，不代表按钮已显示；UI目标UUID：", uiNpcUUID)
+    end
     return true
 end
 

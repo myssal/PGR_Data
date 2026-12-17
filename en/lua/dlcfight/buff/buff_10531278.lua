@@ -1,4 +1,4 @@
---v2
+--v3
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -7,6 +7,7 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _reportUpdate boolean 是否尚未记录首次更新
 ---@field _entryGrace number 新挂载时等待入窗状态落地的剩余时间
 ---@field _closeDone boolean 是否已经请求清理
+---@field _removePending boolean 是否等待下一次更新移除自身
 local Script = XDlcScriptManager.RegBuffScript(10531278, "XBuffFinalJudgement10531278", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -29,6 +30,7 @@ function Script:ScriptInit(isGainControl)
     self._reportUpdate = true
     self._entryGrace = isGainControl and 0 or ENTRY_GRACE_TIME
     self._closeDone = false
+    self._removePending = false
     if IsDebug then
         Warning("[终焉审判外挂] Boss主控初始化", "targetUUID", self._uuid, "buffUUID", self._buffUUID, "isGainControl", isGainControl)
     end
@@ -59,6 +61,15 @@ end
 ---@param dt number
 function Script:Update(dt)
     Base.Update(self, dt)
+    if self._removePending then
+        local boss = self._proxy.Level:GetActor(self._uuid)
+        if boss and boss.IsLocalControl then
+            self._removePending = false
+            -- Buff 更新期间有 Occupy 保护，代理 Update 结束后才实际回收。
+            boss.BuffComponent:TryRemoveBuff(self._buffUUID, REMOVE_TYPE)
+        end
+        return
+    end
     if self._closeDone ~= false then
         return
     end
@@ -155,7 +166,8 @@ function Script:CloseJudgement()
     if IsDebug then
         Warning("[终焉审判外挂] 退窗回收请求完成", "targetUUID", bossId, "keepTeamEffects", keepTeamEffects)
     end
-    boss.BuffComponent:TryRemoveBuff(self._buffUUID, REMOVE_TYPE)
+    -- 先结束当前事件回调，下一次更新再请求移除自身。
+    self._removePending = true
 end
 
 return Script

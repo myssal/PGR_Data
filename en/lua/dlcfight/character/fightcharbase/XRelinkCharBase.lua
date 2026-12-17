@@ -1165,6 +1165,7 @@ function XRelinkCharBase:OnSelfReviveEvent()
 
         -- 播放被救的感谢语音
         if hasPlayerInRange then
+            self._cvRescueVoiceTime = self._proxy:GetFightTime()
             self._proxy:PlayNpcCV(self._uuid, 0, EFightCVAction.RescuedByTeammate, EAudioLuaFuncSyncType.All)
         end
     end
@@ -1241,7 +1242,17 @@ function XRelinkCharBase:OnNpcCureEvent(launcherId, targetId, magicId, kind, val
         return
     end
 
-    if launcherId == self._uuid then
+    -- 复活事件后会补发同一时刻的回血通知，已播被救语音时不重复感谢。
+    if self._cvRescueVoiceTime ~= nil then
+        if self._cvRescueVoiceTime ~= self._proxy:GetFightTime() then
+            self._cvRescueVoiceTime = nil
+        elseif magicId == 0 and skillActionId == 0 then
+            self._cvRescueVoiceTime = nil
+            return
+        end
+    end
+
+    if launcherId == 0 or launcherId == self._uuid then
         return
     end
 

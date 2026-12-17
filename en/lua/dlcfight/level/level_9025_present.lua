@@ -1,4 +1,4 @@
---v2
+--v3
 -- 7.0Relink小怪关_前端
 ---@class XLevelScript9025_Present
 ---@field _chainAudioPlayer XRelinkChainAudioPlayer
@@ -149,14 +149,15 @@ function XLevelScript9025:UpdateWaveStageInfo() -- 首波刷新同步到本端�
     )
 end
 
-function XLevelScript9025:ClearWaveStageInfo() -- 用空文本覆盖波次任务位并隐藏面板，防止切关后旧波次内容再次显示。
+function XLevelScript9025:ClearWaveStageInfo() -- 清空波次内容，仅在本端玩家NPC仍存在时隐藏任务子面板；离关NPC已回收时跳过隐藏，保留公共胜利流程的DPS显示状态。
     self._proxy:HideMechanismBar(9025002)
     self._proxy:ShowStageInfo(
         self._emptyStageInfoTextId, self._emptyStageInfoTextId, 1, false, {}, {}
     )
     self._lastDisplayedWave = 0
-    if self._localPlayerNpc then
-        self._proxy:SetLevelUiState(EFightUiType.RelinkTips, self._localPlayerNpc, 3)
+    local localPlayerNpc = self._localPlayerNpc
+    if localPlayerNpc and self._proxy:CheckNpc(localPlayerNpc) then
+        self._levelUI:HideVictoryTaskPanel()
     end
 end
 
@@ -198,7 +199,7 @@ function XLevelScript9025:UpdateUI() -- 同步40001关卡结算数值并更新�
 end
 
 
--- 处理入场及死区进入事件；只回传本端实际越界玩家到本关Center，离开死区不重复处理。
+-- 处理入场及死区进入事件；只回传本端实际越界玩家到本关Center，恢复Idle、落地状态和本端镜头，退出不重复处理。
 ---@param eventType number
 ---@param eventArgs userdata
 function XLevelScript9025:HandleEvent(eventType, eventArgs)
@@ -210,7 +211,9 @@ function XLevelScript9025:HandleEvent(eventType, eventArgs)
         local localPlayerNpc = self._proxy:GetLocalPlayerNpcId()
         if localPlayerNpc ~= 0 and eventArgs.EnteredActorUUID == localPlayerNpc
             and eventArgs.TriggerState == 1 and eventArgs.HostSceneObjectPlaceId == self._deathZoneId then
-            self._proxy:SetNpcPosition(localPlayerNpc, self._centerPoint, false)
+            self._proxy:SetNpcPosition(localPlayerNpc, self._centerPoint, true) -- 回传并恢复Idle，避免保留越界前的动作状态。
+            self._proxy:TeleportResetNpcOnGround(localPlayerNpc) -- 清除空中状态与竖直动量，并由NPC控制端同步。
+            self._proxy:ResetCamera(true, 0, true) -- 仅恢复实际越界玩家本端的默认镜头。
             self._levelUI:ShowOutOfBoundsTip()
             XLog.Warning("玩家进入外围或地底死区，传送回本关中心点")
         end

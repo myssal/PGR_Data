@@ -435,8 +435,9 @@ function XBigWorldGamePlayAgency:EnterFight()
 end
 
 --- 退出战斗
+---@param targetInputMapId XInputMapId|nil 退出后使用的输入映射，省略时保留当前映射
 --------------------------
-function XBigWorldGamePlayAgency:ExitFight()
+function XBigWorldGamePlayAgency:ExitFight(targetInputMapId)
     if not self:IsInGame() then
         return
     end
@@ -461,7 +462,16 @@ function XBigWorldGamePlayAgency:ExitFight()
     self:_DisposeTempVar()
     --关闭流式纹理
     XMipStreamingManager.ExitBigWorld()
-    if exitCallback and XLoginManager.IsLogin() then
+    if not XLoginManager.IsLogin() then
+        return
+    end
+
+    -- 结算页销毁可能恢复战内键位，等旧玩法清理完成后再切回局外输入。
+    if targetInputMapId and CS.XInputManager.CurInputMapID ~= targetInputMapId then
+        CS.XInputManager.SetCurInputMap(targetInputMapId)
+    end
+
+    if exitCallback then
         exitCallback()
     end
 end
@@ -534,7 +544,7 @@ function XBigWorldGamePlayAgency:OnEventExitFight()
     if self:_HasGamePlayState(self.BigWorldGamePlayState.InFight) then
         self:ExitDlcFightAndEnterFubenFight()
     else
-        self:ExitFight()
+        self:ExitFight(CS.XInputMapId.System)
     end
 end
 

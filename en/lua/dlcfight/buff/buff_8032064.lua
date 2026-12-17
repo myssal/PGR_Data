@@ -1,4 +1,4 @@
---v4
+--v6
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -15,10 +15,15 @@ local INITIAL_PULL_MISSILE_ID = 8032064
 local STREAM_MISSILE_ID = 8032040
 local STREAM_WARNING_MISSILE_ID = 8032065
 local POSITION_LAUNCH_ID = 8032002
--- 黑洞固定世界坐标；蓄力特效和朝黑洞释放的湍流同步使用此点位。
+-- 黑洞和初始吸附仍使用此固定世界坐标，不随湍流的中轴布局改变。
 local CENTER_X = 1679.66
 local CENTER_Y = 507.5902
 local CENTER_Z = 1683.07
+-- 两侧边墙X内沿1657.341786与1705.978214的中线；后侧内沿Z=1719.0582135，原点留在墙内。
+local STREAM_ORIGIN_X = 1681.66
+local STREAM_ORIGIN_Z = 1718
+-- 以原伤害轴向包围范围中点Z=1693反转180度，保留原50米范围，不把湍流翻到场地外。
+local STREAM_DAMAGE_ORIGIN_Z = 1668
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---@param isGainControl boolean
@@ -66,12 +71,18 @@ function BuffScript:ScriptInit(isGainControl)
             XLog.Error("[Buff_8032064] 缺少湍流子弹，子弹ID:" .. missileId .. "，请检查8032子弹编辑器导出")
             return
         end
-        local posX, posY, posZ = proxy:GetNpcPositionOptimise(npcUUID)
-        -- 预警和伤害使用相同的出生点计算与中心目标，均保持水平朝向黑洞。
-        -- 预警由独立帧事件提前触发，不延迟或补发伤害；技能被中断后不会产生新的伤害子弹。
-        local success = proxy:LaunchMissileFromPosToPosOptimise(npcUUID, POSITION_LAUNCH_ID, missileId, posX, posY, posZ, centerX, posY, centerZ, proxy:GetBuffLevel())
+        local _, posY = proxy:GetNpcPositionOptimise(npcUUID)
+        local streamOriginZ = STREAM_ORIGIN_Z
+        local streamTargetZ = centerZ
+        if buffId == STREAM_BUFF_ID then
+            streamOriginZ = STREAM_DAMAGE_ORIGIN_Z
+            streamTargetZ = STREAM_ORIGIN_Z
+        end
+        -- 伤害沿世界+Z展开，与预警网格由窄到宽的方向一致；旧预警分支仍保持原发射方向。
+        -- 保留原高度、半径、夹角和触发时机；预警不延迟或补发伤害，技能被中断后不生成新的伤害子弹。
+        local success = proxy:LaunchMissileFromPosToPosOptimise(npcUUID, POSITION_LAUNCH_ID, missileId, STREAM_ORIGIN_X, posY, streamOriginZ, STREAM_ORIGIN_X, posY, streamTargetZ, proxy:GetBuffLevel())
         if not success then
-            XLog.Error("[Buff_8032064] 朝中央黑洞发射湍流子弹失败，发射ID8032002，子弹ID:" .. missileId)
+            XLog.Error("[Buff_8032064] 固定中轴湍流发射失败，发射ID8032002，子弹ID:" .. missileId)
         end
     end
 end

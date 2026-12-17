@@ -266,7 +266,7 @@ local _setBlackboardBool = false
 local XChar8025 = XDlcScriptManager.RegCharScript(8025, "XChar8025", Base)
 
 ---仅声明本怪物的默认处决表现；多项等权选择，不填写时继承基类普通刀。
-XChar8025.DefaultKnifeExecutionTypes = { Base.KnifeExecutionType.QUICK_FLASH, Base.KnifeExecutionType.AIR_PRESS }
+XChar8025.DefaultKnifeExecutionTypes = { Base.KnifeExecutionType.QUICK_FLASH }
 XChar8025.KnifeExecutionHeadPartId = 1 -- 沧龙头部FishBoneM05。
 XChar8025.KnifeExecutionHeadOffsetY = 1.5 -- 实机按头部模型高度调整。
 

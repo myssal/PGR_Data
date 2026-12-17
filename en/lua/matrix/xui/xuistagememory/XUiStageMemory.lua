@@ -40,9 +40,10 @@ end
 
 function XUiStageMemory:OnEnable()
     XMVCA.XFunction:EnterFunction(XFunctionManager.FunctionName.StageMemory)
-    
+
     XEventManager.AddEventListener(XEventId.EVENT_STAGE_MEMORY_UPDATE_TIME, self.UpdateTime, self)
     XEventManager.AddEventListener(XEventId.EVENT_STAGE_MEMORY_UPDATE_REWARD, self.Update, self)
+    XEventManager.AddEventListener(XEventId.EVENT_STAGE_MEMORY_UPDATE_RED_POINT, self.OnStageStateChanged, self)
     self:Update()
     self:UpdateTime()
 
@@ -55,6 +56,16 @@ end
 function XUiStageMemory:OnDisable()
     XEventManager.RemoveEventListener(XEventId.EVENT_STAGE_MEMORY_UPDATE_TIME, self.UpdateTime, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_STAGE_MEMORY_UPDATE_REWARD, self.Update, self)
+    XEventManager.RemoveEventListener(XEventId.EVENT_STAGE_MEMORY_UPDATE_RED_POINT, self.OnStageStateChanged, self)
+end
+
+function XUiStageMemory:OnStageStateChanged()
+    if not XMVCA.XStageMemory:ExCheckInTime() then
+        self:Close()
+        return
+    end
+    self:Update()
+    self:UpdateArrow(self._SelectedIndex or 1)
 end
 
 function XUiStageMemory:Close()

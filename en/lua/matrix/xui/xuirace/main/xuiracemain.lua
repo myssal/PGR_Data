@@ -70,10 +70,12 @@ end
 
 function XUiRaceMain:OnDisable()
     self._IsMainEnabled = false
+    XMVCA.XRace:CloseMainTip()
     self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_VIEW_MAIN_DISABLE)
 end
 
 function XUiRaceMain:OnDestroy()
+    XMVCA.XRace:CloseMainTip()
     self._FinishShowNodes = nil
     self._Control:SetRoleRandomSite(nil)
     self._Control:ResetAutoPopupState()

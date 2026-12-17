@@ -35,8 +35,6 @@ function XUiRaceToastHall:OnAwake()
     self._IsAnimReady = false
     self.BtnRaceToast.CallBack = handler(self, self.OnBtnRaceToastClick)
 
-    XEventManager.AddEventListener(XEventId.EVENT_SCENE_UIMAIN_DISABLE, self.CloseMainTip, self)
-    XEventManager.AddEventListener(XEventId.EVENT_SCENE_UICHAT_DISABLE, self.CloseChatTip, self)
     XEventManager.AddEventListener(XEventId.EVENT_RACE_TOAST_HALL_UPDATE, self.ShowTip, self)
 end
 
@@ -54,6 +52,11 @@ function XUiRaceToastHall:OnNotify(evt, ui)
 end
 
 function XUiRaceToastHall:OnStart(data, tipType)
+    self._TipType = tipType
+    if not XMVCA.XRace:IsCanShowTip(tipType) then
+        self:Close()
+        return
+    end
     self:ShowTip(data, tipType)
 end
 
@@ -68,8 +71,6 @@ function XUiRaceToastHall:OnDestroy()
     self._MathLerp = nil
     self._LayoutRebuilder = nil
     XMVCA.XRace:SetTipShowing(self._TipType, false)
-    XEventManager.RemoveEventListener(XEventId.EVENT_SCENE_UIMAIN_DISABLE, self.CloseMainTip, self)
-    XEventManager.RemoveEventListener(XEventId.EVENT_SCENE_UICHAT_DISABLE, self.CloseChatTip, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_RACE_TOAST_HALL_UPDATE, self.ShowTip, self)
 end
 
@@ -81,6 +82,13 @@ end
 ---@param tipType number
 function XUiRaceToastHall:ShowTip(data, tipType)
     if not data then
+        return
+    end
+    if self._TipType and self._TipType ~= tipType then
+        return
+    end
+    if not XMVCA.XRace:IsCanShowTip(tipType) then
+        self:Close()
         return
     end
     self._CurTipData = data
@@ -264,25 +272,14 @@ end
 --region 按钮与关闭响应
 
 function XUiRaceToastHall:OnBtnRaceToastClick()
-    if not XMVCA.XDlcRelink:CheckCanOpenOtherFunction() then
+    if XMVCA.XDlcRoom:IsInRoom() then
+        XUiManager.TipText("InRoomSkipTip")
         return
     end
     if XLuaUiManager.IsStackUiOpen(RaceMainUiName) or XLuaUiManager.IsUiPushing(RaceMainUiName) then
         return
     end
     XMVCA.XRace:OpenMain()
-end
-
-function XUiRaceToastHall:CloseMainTip()
-    if self._TipType == XEnumConst.Race.Tip.Main then
-        self:Close()
-    end
-end
-
-function XUiRaceToastHall:CloseChatTip()
-    if self._TipType == XEnumConst.Race.Tip.Chat then
-        self:Close()
-    end
 end
 
 --endregion 按钮与关闭响应

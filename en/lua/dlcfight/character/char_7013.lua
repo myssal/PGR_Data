@@ -1,4 +1,4 @@
---v9
+--v26
 -- 卡厄斯 2.0/DLC：红字组的表侧事件只负责触发与资格 Gate；跨动作状态、领域 UUID 与 UI 收口由此脚本统一管理。
 ---@type XHaru2CharBase
 local Base = require("Gameplay/Haru2Fight/XHaru2CharBase")
@@ -9,7 +9,7 @@ local Base = require("Gameplay/Haru2Fight/XHaru2CharBase")
 ---@field _chaosCombatExitDowngradePlaying boolean
 ---@field _chaosCombatExitDowngradeExited boolean
 ---@field _chaosCombatExitTreePause table|nil
----@field _chaosFieldDelayedClear table|nil
+---@field _chaosCombatExitCleanup table|nil 领域清理与退阶共用的脱战延后请求。
 ---@field _chaosWasBackstage boolean
 ---@field _chaosAiModeActive boolean 已完成留场AI交接，实际运行仍遵守多来源仲裁。
 ---@field _chaosStateTreeAI XAIComponent|false 已同步自身开关意图的AI组件。
@@ -17,14 +17,23 @@ local Base = require("Gameplay/Haru2Fight/XHaru2CharBase")
 ---@field _chaosPausedStateTree XStateTreeComponent|false 本角色实际直接暂停的树。
 ---@field _chaosPausedStateTreeExecutor XStateTreeExecutor|false 直接暂停时的执行器，重建后不得沿用归属。
 ---@field _chaosApproachTask table|false
+---@field _chaosApproachPath userdata|nil 选点校验用的原生路径缓冲，不是当前移动命令。
 ---@field _chaosApproachLastResult table|false
 ---@field _chaosApproachWaitingAt number|false
+---@field _chaosApproachPauseNpc XNpc|false 已回收8032203暂停期间移动命令的本端NPC。
+---@field _chaosSixWingAvatar table|nil 单次六翅演出，按本体Action/Cast隔离。
+---@field _chaosSixWingAvatarInstance table|nil 初始化预创建并隐藏的小卡，按本体/关卡保留。
+---@field _chaosSixWingAvatarLeavingLevel boolean|nil 离关/销毁后禁止Update补建。
+---@field _chaosSixWingAvatarPrepareFailed boolean|nil 初始化创建失败后不每帧重试。
+---@field _chaosSoulDestroyTimes table<number, number>|nil 待回收旧灵魂UUID及销毁截止战斗时间。
+---@field _chaosSoulDestroyVisuals table<number, table>|nil 待回收旧灵魂的外形状态，不与新灵魂共享。
 local XChar7013 = XDlcScriptManager.RegCharScript(7013, "XChar7013", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local Error = XLog.Error
 local tostring = tostring
 local ipairs = ipairs
+local pairs = pairs
 local sqrt = math.sqrt
 local abs = math.abs
 local rad = math.rad
@@ -41,6 +50,10 @@ local CHAOS_STATE_TREE_PAUSE_BUFF = 8032203
 -- 与状态树7013的目标筛选器保持同一候选顺序：沧龙、子俊一阶段、子俊二阶段。
 local CHAOS_APPROACH_TARGET_PLACE_IDS = { 110000006, 90000001, 90000002 }
 local CHAOS_APPROACH_DISTANCE = 5
+local CHAOS_APPROACH_ATTACK_RANGE = 7  -- 与7013战斗状态树正常技能的平面距离上限一致。
+local CHAOS_APPROACH_MAX_FLOOR_DELTA = 2
+local CHAOS_APPROACH_SAMPLE_EXTENTS = { x = 0.65, y = 2, z = 0.65 }
+local CHAOS_APPROACH_PROJECTION_RADII = { 0.5, 1.5, 3, 5, 7 }
 local CHAOS_APPROACH_DISTANCE_TOLERANCE = 0.5
 local CHAOS_APPROACH_ARRIVAL_TOLERANCE = 0.25
 local CHAOS_APPROACH_TARGET_REFRESH_DISTANCE = 0.75
@@ -48,7 +61,13 @@ local CHAOS_APPROACH_STUCK_SECONDS = 2
 local CHAOS_APPROACH_TIMEOUT_SECONDS = 15
 local CHAOS_APPROACH_ACTION_WAIT_SECONDS = 15
 local CHAOS_APPROACH_FAILURE_LOG_INTERVAL = 2
-local CHAOS_APPROACH_POINT_ANGLES = { 0, 30, -30, 60, -60, 90, -90 }
+local CHAOS_APPROACH_POINT_ANGLES = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 }
+local CHAOS_APPROACH_NO_POINT_KEY = "ApproachNoPoint"
+local CHAOS_APPROACH_COMMANDER_KIND = 7000
+local CHAOS_APPROACH_COMMANDER_RANGE = 3
+local CHAOS_APPROACH_COMMANDER_FOLLOW_DISTANCE = 5
+local CHAOS_APPROACH_COMMANDER_RADII = { 2.75, 1.5, 0.5 }
+local setStateTreeBool
 
 local CHAOS_STAGE_ONE_BUFF = 7013992
 local CHAOS_STAGE_TWO_BUFF = 7013993
@@ -70,11 +89,23 @@ local CHAOS_INITIAL_SKILL_BALL_COUNT = 8
 local CHAOS_TWO_WING_FIRST_BALL3_SKILL_GROUP = 701315 -- Skill32：本局首次二翅 Ball3
 local CHAOS_TWO_WING_REPEAT_BALL3_SKILL_GROUP = 701325 -- Skill34：首次后所有二翅 Ball3
 local CHAOS_TWO_WING_FIRST_BALL3_ACTION_ID = 7013503 -- Skill32 的 AOYI3 动作
+local CHAOS_SIX_WING_AVATAR_TEMPLATE_ID = 7113
+local CHAOS_SIX_WING_AVATAR_THROW_IMMUNITY_MAGIC_ID = 8031098
+local CHAOS_SIX_WING_AVATAR_PAUSE_IMMUNITY_MAGIC_ID = 7013987
+local CHAOS_SIX_WING_AVATAR_TEMP_IMMUNITY_MAGIC_ID = 7013527
+local CHAOS_SIX_WING_AVATAR_ACTION_ID = 7113001 -- 小卡自己的Attack53，起手效果由动作表施加。
+local CHAOS_SIX_WING_AVATAR_HIDE_TIME = 3
+local CHAOS_SIX_WING_AVATAR_EFFECT_BUFFS = { 7113001, 7113002, 7113003 }
 local CHAOS_UI_BLOCK_BUFF = 7013978
 local CHAOS_FIELD_MISSILE_ID = 701310209
 local CHAOS_FIELD_LAUNCH_ID = 701310209
--- 脱战后保留2.5秒创建窗口，等大招晚到的ChaosLaunchField后再统一回收。
-local CHAOS_FIELD_COMBAT_EXIT_CLEAR_DELAY = 2.5
+-- 脱战后至少等待2.5秒，奥义尚未结束则继续等；领域回收与退一翅一起执行。
+local CHAOS_COMBAT_EXIT_PROCESS_DELAY = 2.5
+local CHAOS_COMBAT_EXIT_ULTIMATE_ACTIONS = {
+    [7013501] = true,
+    [7013502] = true,
+    [7013503] = true,
+}
 -- 一阶攻核心（7013701）斩杀领域：逻辑命中与视觉表现必须分成独立实例，不能复用一阶大招的701310209。
 local CHAOS_ATTACK_CORE_FIELD_LOGIC_MISSILE_ID = 701370117
 local CHAOS_ATTACK_CORE_FIELD_LOGIC_LAUNCH_ID = 701370117
@@ -99,6 +130,9 @@ local CHAOS_DOPPELGANGER_BUFF_MAGIC_IDS = {
 local CHAOS_SOUL_MARK_BUFF = 7013996
 local CHAOS_SOUL_HOLD_MISSILE_ID = 701370220
 local CHAOS_SOUL_JOINT = "Bip001"
+-- 原敌人的通用受击挂点；魂体自身仍用正常站姿Bip001与外形球心对齐。
+-- 效果7013709的MagicParam[5]（接收者/原敌人）须同步为HitCase。
+local CHAOS_SOUL_SOURCE_JOINT = "HitCase"
 -- 主线DoSetHeightEx的0→2.5m、0.3秒、Linear；DLC改为实体位移，不叠加模型高度。
 local CHAOS_SOUL_RISE_HEIGHT = 2.5
 local CHAOS_SOUL_RISE_SECONDS = 0.3
@@ -115,6 +149,7 @@ local CHAOS_SOUL_LOCK_LIFE_FLAG = 43 -- 生命保底1，仍扣血并按finalDama
 local CHAOS_SOUL_HOLD_RENEW_SECONDS = 9000 -- 221寿命9999秒，提前续接；计时使用Fight.Time。
 local CHAOS_SOUL_HOLD_RETRY_SECONDS = 0.5
 local CHAOS_SOUL_HOLD_MAX_FAILURES = 3
+local CHAOS_SOUL_DESTROY_DELAY = 0.5 -- 保留灵魂挂点，等待红线销毁过渡结束。
 local CHAOS_CORE_CAMERA_ACTIONS = {
     [7013701] = true,
     [7013702] = true,
@@ -339,14 +374,18 @@ local CHAOS_ATTACK_SP_MISSILE_ACTIONS = {
 }
 
 function XChar7013:ScriptInit(isGainControl)
+    self._chaosSixWingAvatarLeavingLevel = false
+    self._chaosSixWingAvatarPrepareFailed = false
+    self:ClearChaosSixWingAvatar()
     self:ClearChaosCameraDitherBlock()
     self:ClearChaosCombatExitDowngrade()
     self:ClearChaosAttackSpRecovery()
     self:ClearChaosSixWingCoreQualification()
     -- 单机短时清理不跨脚本/主控重建继承；旧回调也用状态对象校验失效。
-    self:CancelChaosFieldDelayedClear()
+    self:CancelChaosCombatExitCleanup()
     -- 短时移动任务不跨脚本/主控重建保存；恢复后的Tick会按当前目标重新选点。
     self:ClearChaosApproachTask()
+    self._chaosApproachPauseNpc = false
     self._chaosCombatExitHandled = false
     self._chaosCombatExitDowngradePending = false
     self._chaosCombatExitDowngradePlaying = false
@@ -384,6 +423,7 @@ function XChar7013:ScriptInit(isGainControl)
     self._chaosAttackCoreLogicFieldUuid = nil
     self._chaosAttackCoreVisualFieldUuid = nil
     self:ClearChaosDoppelganger()
+    self:FlushChaosDoppelgangerDestroy(true)
     self._chaosSpecialAttackLinkId = nil
     self._isChaosUltimateUiBlocked = false
     -- 7013004 的抗打断优先级为 4；三个派生动作默认优先级为 0，
@@ -401,6 +441,7 @@ function XChar7013:ScriptInit(isGainControl)
     self:RefreshChaosStageState()
     self:GrantChaosInitialStageTestEnergy()
     self:RefreshChaosCameraDitherBlock()
+    self:PrepareChaosSixWingAvatar()
 end
 
 ---角色出生时补满第一层红、蓝球；镜像转本地控制再次进入 ScriptInit 时不重复补球。
@@ -773,7 +814,7 @@ function XChar7013:MarkChaosYellowCombo(skillActionId, keyFrameId)
     -- 不在Keyframe.Run/AbortOccupy内部切动作；下一次Update消费，规避同步重入。
 end
 
----真正退后台才清领域/退六翅；留场AI不退阶，不在换人/动作退出栈内切动画层。
+---真正退后台才清领域/灵魂及退六翅；留场AI不退阶，不在换人/动作退出栈内切动画层。
 ---@return boolean isBackstage 本次更新是否仍在后台
 function XChar7013:UpdateChaosBackgroundRetreat()
     if not self._proxy:CheckActorExist(self._uuid) then
@@ -786,6 +827,10 @@ function XChar7013:UpdateChaosBackgroundRetreat()
         return false
     end
 
+    -- 覆盖未经过SwitchChar或后台切换后晚到的魂体；无自有状态时不重复回收。
+    if self._chaosDoppelgangerUuid or self._chaosSoulVisual or self._chaosSoulHover then
+        self:ClearChaosDoppelganger()
+    end
     if not self._chaosWasBackstage then
         self._chaosWasBackstage = true
         -- 也覆盖没有经过SwitchChar的真正退后台；仅删除当前角色的三枚领域模板。
@@ -878,10 +923,46 @@ function XChar7013:ReleaseChaosCombatExitTree()
 end
 
 function XChar7013:ClearChaosCombatExitDowngrade()
+    self:CancelChaosCombatExitCleanup()
     self._chaosCombatExitDowngradePending = false
     self._chaosCombatExitDowngradePlaying = false
     self._chaosCombatExitDowngradeExited = false
     self:ReleaseChaosCombatExitTree()
+end
+
+---以当前真实Action判断奥义，不能把SubscribeSkillId当作动作Id。
+function XChar7013:IsChaosCombatExitUltimatePlaying()
+    local hasAction, _, _, actionId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
+    return hasAction and CHAOS_COMBAT_EXIT_ULTIMATE_ACTIONS[actionId] == true
+end
+
+---延时与奥义等待结束后，同一轮Update先回收领域，再交给现有降格/失败兜底。
+---@return boolean processing 本次Update是否正在等待或处理脱战收尾。
+function XChar7013:UpdateChaosCombatExitCleanup(dt)
+    local pending = self._chaosCombatExitCleanup
+    if not pending then return false end
+    if not self._chaosCombatExitHandled or not self:GetChaosCombatExitNpc() then
+        self:ClearChaosCombatExitDowngrade()
+        self:ClearChaosField()
+        return false
+    end
+    if not pending.ready then
+        if not pending.taskId then
+            -- 定时器创建失败时仍按脚本Update时钟等待，不提前打断奥义或立即退阶。
+            pending.elapsed = pending.elapsed + math.max(0, dt or 0)
+            pending.ready = pending.elapsed >= CHAOS_COMBAT_EXIT_PROCESS_DELAY
+        end
+        if not pending.ready then return true end
+    end
+    if self:IsChaosCombatExitUltimatePlaying() then return true end
+    -- 先消费本次请求，防销毁子弹回调重入；重新入战可在回调中取消尚未启动的退阶。
+    self:CancelChaosCombatExitCleanup()
+    self:ClearChaosField()
+    if self._chaosCombatExitHandled and self:GetChaosCombatExitNpc()
+        and (self._chaosStage == 2 or self._chaosStage == 6) then
+        self._chaosCombatExitDowngradePending = true
+    end
+    return true
 end
 
 ---脱战只尝试一次关卡降格；不在世界事件栈重入Cast，不抢占六翅正常降格入口。
@@ -914,6 +995,8 @@ function XChar7013:UpdateChaosCombatExitDowngrade()
         self:ClearChaosCombatExitDowngrade()
         return false
     end
+    -- 收尾中的同步回调可能切到另一条奥义，仍等该Action退出后再尝试降格。
+    if self:IsChaosCombatExitUltimatePlaying() then return true end
     self._chaosCombatExitDowngradePending = false
     self._chaosCombatExitDowngradePlaying = true
     self._chaosCombatExitDowngradeExited = false
@@ -930,6 +1013,7 @@ end
 
 function XChar7013:InitEventCallBackRegister()
     Base.InitEventCallBackRegister(self)
+    self._proxy:RegisterEvent(EWorldEvent.LeaveLevel)
     self._proxy:RegisterEvent(EWorldEvent.MissileCreate)
     self._proxy:RegisterEvent(EWorldEvent.MissileHit)
     self._proxy:RegisterEvent(EWorldEvent.MissileDead)
@@ -1022,11 +1106,63 @@ function XChar7013:ClearChaosApproachTask()
     local task = self._chaosApproachTask
     self._chaosApproachTask = false
     self._chaosApproachWaitingAt = false
-    if task and task.MoveIssued and self._proxy:CheckActorExist(self._uuid)
-        and self._proxy:GetLocalPlayerNpcId() ~= self._uuid then
-        -- 只回收本任务发出的移动命令，不打断技能，也不停止玩家摇杆移动。
-        self._proxy:NpcStopMove(self._uuid)
+    if not task or not task.MoveIssued or not self._proxy:CheckActorExist(self._uuid) then return end
+
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    if not npc or not npc.IsLocalControl then return end
+    local isPlayer = self._proxy:GetLocalPlayerNpcId() == self._uuid
+    -- 导航可能有多个路点；StopMove只切移动状态，仍需撤销本任务持有的命令。
+    if npc.MoveComponent then npc.MoveComponent:ClearCmdTargetPos() end
+    if not isPlayer then self._proxy:NpcStopMove(self._uuid) end
+end
+
+---@param contextId number
+---@return boolean handled
+function XChar7013:HandleChaosApproachBackstage(contextId)
+    if not self._proxy:IsNpcBackState(self._uuid) then return false end
+    self:RefreshChaosStateTreeControl()
+    -- 回调已经派发，按控制权撤销收尾。恢复后Tick会用当前目标重新选点。
+    self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
+    return true
+end
+
+-- 只处理留场AI的剧情暂停，不停止手操/后台/镜像NPC，不清黑板或中断技能。
+-- 移除Buff后只解除本次移动收口标记，是否恢复树仍由既有多来源仲裁决定。
+---@param hasPauseBuff boolean|nil AddBuff回调可传true，避免依赖同帧Kind索引刷新。
+---@return boolean paused
+function XChar7013:PauseChaosApproachForBuff(hasPauseBuff)
+    local proxy = self._proxy
+    if not proxy:CheckActorExist(self._uuid) then
+        self._chaosApproachPauseNpc = false
+        return false
     end
+    if hasPauseBuff == nil then
+        hasPauseBuff = proxy:CheckBuffByKind(self._uuid, CHAOS_STATE_TREE_PAUSE_BUFF)
+    end
+    if not hasPauseBuff or proxy:IsNpcDead(self._uuid)
+        or proxy:GetLocalPlayerNpcId() == self._uuid or proxy:GetCharState(self._uuid) ~= Stay then
+        self._chaosApproachPauseNpc = false
+        return false
+    end
+    local npc = proxy.Level and proxy.Level:GetActor(self._uuid)
+    if not npc or not npc.IsLocalControl then
+        self._chaosApproachPauseNpc = false
+        return false
+    end
+    local mover = npc.MoveComponent
+    if mover and (self._chaosApproachPauseNpc ~= npc or self._chaosApproachTask
+        or self._chaosApproachWaitingAt or mover.HasCmdTargetPos) then
+        local moveIssued = self._chaosApproachTask and self._chaosApproachTask.MoveIssued
+        self:ClearChaosApproachTask()
+        if not moveIssued then
+            -- 剧情暂停也需要收掉尚未正式归属接近任务的旧命令。
+            mover:ClearCmdTargetPos()
+            proxy:NpcStopMove(self._uuid)
+        end
+        self._chaosApproachPauseNpc = npc
+    end
+    self:SetChaosStateTreeEnabled(false)
+    return true
 end
 
 ---@param contextId number
@@ -1064,6 +1200,38 @@ function XChar7013:FinishChaosApproachTask(contextId, status, reason)
     self:ClearChaosApproachTask()
     -- contextId只在本次同步派发内有效，绝不保存到Update或延时回调中使用。
     self._proxy:SetStateTreeTaskContext(contextId, status)
+end
+
+---@param noPoint boolean
+---@return boolean
+function XChar7013:SetChaosApproachNoPoint(noPoint)
+    local level = self._proxy.Level
+    local npc = level and level:GetActor(self._uuid)
+    local tree = npc and npc.StateTreeComponent
+    local executor = tree and tree.Executor
+    local context = executor and executor.Context
+    if not context then return false end
+
+    local blackboard = context.Blackboard
+    if not noPoint and not blackboard:GetBool(CHAOS_APPROACH_NO_POINT_KEY) then
+        return true
+    end
+    if not setStateTreeBool then
+        -- XLua 需要先绑定值类型泛型。沿公开写入口保留黑板同步与调试标记。
+        local runtime = rawget(_G, "xlua")
+        if not runtime or not runtime.get_generic_method then return false end
+        local bind = runtime.get_generic_method(CS.StatusSyncFight.XStateTreeBlackboard, "TrySet")
+        if not bind then return false end
+        setStateTreeBool = bind(CS.System.Boolean)
+    end
+    return setStateTreeBool(blackboard, CHAOS_APPROACH_NO_POINT_KEY, noPoint)
+end
+
+function XChar7013:FinishChaosApproachWithoutPoint(contextId, reason)
+    -- 旧树或未初始化的黑板继续走原失败过渡。Finish统一撤销本次移动命令。
+    local marked = self:SetChaosApproachNoPoint(true)
+    local status = marked and EStateTreeRunStatus.Succeeded or EStateTreeRunStatus.Failed
+    self:FinishChaosApproachTask(contextId, status, reason)
 end
 
 ---@return number
@@ -1112,43 +1280,210 @@ function XChar7013:WaitChaosApproachAction(contextId)
     self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
 end
 
----先试角色这一侧的5米点；受墙体/导航投影影响时，再尝试邻近侧向点。
----普通MoveTo不会复杂绕障；投影失败仍可能返回原点，因此到达/受阻必须另行检测。
+---Boss的XZ用于找地面锚点；实际落点取导航网格高度，不跟随Boss腾空高度。
+---@param npc XNpc 本端控制的卡厄斯
 ---@param selfPos table|userdata
 ---@param targetPos table|userdata
----@return table|nil
-function XChar7013:SelectChaosApproachPoint(selfPos, targetPos)
-    local dx, dz = selfPos.x - targetPos.x, selfPos.z - targetPos.z
+---@return userdata|nil
+function XChar7013:SelectChaosApproachPoint(npc, selfPos, targetPos)
+    local nav = IsClient and self._proxy.Level.NavMesh
+    if not nav or not nav.IsValid or not npc.IsLocalControl or npc:CheckFlag(ENpcFlag.ForbidMove) then return nil end
+    self._chaosApproachPath = self._chaosApproachPath or CS.System.Collections.Generic.List(CS.UnityEngine.Vector3)()
+    local path = self._chaosApproachPath
+
+    local function project(x, z, extents)
+        local found, point = nav:FindNearestPointOnNavMesh({ x = x, y = selfPos.y, z = z }, extents)
+        if found and point and abs(point.y - selfPos.y) <= CHAOS_APPROACH_MAX_FLOOR_DELTA then
+            return point
+        end
+    end
+
+    local function reachable(point)
+        -- 用站立高度判关卡空气墙，防止网格烘焙包含墙外地面。
+        if npc:CheckObstacleToPoint(1, { x = point.x, y = point.y + 1, z = point.z }) then return false end
+        local status = nav:FindPath(selfPos, point, path)
+        if status ~= CS.StatusSyncFight.XNavMesh.DtStatus.DT_SUCCESS or path.Count == 0 then return false end
+        local last = path[path.Count - 1]
+        return ChaosApproachDistanceXZ(last, point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE
+            and abs(last.y - point.y) <= 0.5
+    end
+
+    local candidates, visited = {}, {}
+    local function collect(point)
+        if not point then return end
+        local distance = ChaosApproachDistanceXZ(point, targetPos)
+        if distance > CHAOS_APPROACH_ATTACK_RANGE then return end
+        local key = string.format("%.2f/%.2f/%.2f", point.x, point.y, point.z)
+        if visited[key] then return end
+        visited[key] = true
+        candidates[#candidates + 1] = { point = point, distance = distance, order = #candidates + 1 }
+    end
+
+    local anchor = project(targetPos.x, targetPos.z, CHAOS_APPROACH_SAMPLE_EXTENTS)
+    if not anchor or ChaosApproachDistanceXZ(anchor, targetPos) > 0.05 or not reachable(anchor) then
+        collect(anchor)
+        anchor = nil
+        -- 投影不到可用点时，采样周围地面，从距Boss投影最近的候选开始验证。
+        collect(project(targetPos.x, targetPos.z, { x = 7, y = 2, z = 7 }))
+        for _, radius in ipairs(CHAOS_APPROACH_PROJECTION_RADII) do
+            for degrees = 0, 315, 45 do
+                local angle = rad(degrees)
+                collect(project(targetPos.x + radius * cos(angle),
+                    targetPos.z + radius * sin(angle), CHAOS_APPROACH_SAMPLE_EXTENTS))
+            end
+        end
+        local blocked, hit = npc:CheckObstacleToPoint(1, { x = targetPos.x, y = selfPos.y + 1, z = targetPos.z })
+        if blocked and hit then
+            local distance = ChaosApproachDistanceXZ(hit, selfPos)
+            if distance > 0.001 then
+                local scale = math.min(0.5 / distance, 1)
+                collect(project(hit.x + (selfPos.x - hit.x) * scale,
+                    hit.z + (selfPos.z - hit.z) * scale, CHAOS_APPROACH_SAMPLE_EXTENTS))
+            end
+        end
+        table.sort(candidates, function(a, b)
+            if a.distance == b.distance then return a.order < b.order end
+            return a.distance < b.distance
+        end)
+        for _, candidate in ipairs(candidates) do
+            if reachable(candidate.point) then
+                anchor = candidate.point
+                break
+            end
+        end
+        if not anchor then return nil end
+    end
+
+    local dx, dz = selfPos.x - anchor.x, selfPos.z - anchor.z
     local length = sqrt(dx * dx + dz * dz)
     if length < 0.0001 then
         dx, dz, length = 0, 1, 1
     end
     dx, dz = dx / length, dz / length
-    local best, bestDistance
-    for _, angle in ipairs(CHAOS_APPROACH_POINT_ANGLES) do
-        local angleRad = rad(angle)
-        local cosValue, sinValue = cos(angleRad), sin(angleRad)
-        local candidate = {
-            x = targetPos.x + (dx * cosValue - dz * sinValue) * CHAOS_APPROACH_DISTANCE,
-            y = selfPos.y,
-            z = targetPos.z + (dx * sinValue + dz * cosValue) * CHAOS_APPROACH_DISTANCE,
-        }
-        local point = self._proxy:FindReachableNavMeshNearPoint(
-            self._uuid, candidate, 1, 0.5, { x = 1, y = 3, z = 1 })
-        local targetDistance = ChaosApproachDistanceXZ(point, targetPos)
-        if abs(targetDistance - CHAOS_APPROACH_DISTANCE) <= CHAOS_APPROACH_DISTANCE_TOLERANCE
-            and abs(point.y - selfPos.y) <= 2 then
-            local distance = ChaosApproachDistanceXZ(point, selfPos)
-            if not bestDistance or distance < bestDistance then
-                best, bestDistance = { x = point.x, y = point.y, z = point.z }, distance
+    local preferred, fallback
+    local preferredDistance, fallbackError, fallbackDistance
+    local function consider(point)
+        if not point or ChaosApproachDistanceXZ(point, targetPos) > CHAOS_APPROACH_ATTACK_RANGE then return end
+        local travel = ChaosApproachDistanceXZ(point, selfPos)
+        if travel <= CHAOS_APPROACH_ARRIVAL_TOLERANCE then return end
+        local error = abs(ChaosApproachDistanceXZ(point, anchor) - CHAOS_APPROACH_DISTANCE)
+        if error <= CHAOS_APPROACH_DISTANCE_TOLERANCE then
+            if (not preferredDistance or travel < preferredDistance) and reachable(point) then
+                preferred, preferredDistance = point, travel
+            end
+        elseif not preferred and (not fallbackError or error < fallbackError
+            or (error == fallbackError and travel < fallbackDistance)) and reachable(point) then
+            fallback, fallbackError, fallbackDistance = point, error, travel
+        end
+    end
+
+    for _, degrees in ipairs(CHAOS_APPROACH_POINT_ANGLES) do
+        local angle = rad(degrees)
+        local offsetX, offsetZ = dx * cos(angle) - dz * sin(angle), dx * sin(angle) + dz * cos(angle)
+        consider(project(anchor.x + offsetX * CHAOS_APPROACH_DISTANCE,
+            anchor.z + offsetZ * CHAOS_APPROACH_DISTANCE, CHAOS_APPROACH_SAMPLE_EXTENTS))
+    end
+    if not preferred then
+        for _, candidate in ipairs(candidates) do consider(candidate.point) end
+        consider(anchor)
+    end
+    return preferred or fallback
+end
+
+---@return number
+function XChar7013:GetChaosApproachCommanderUUID()
+    local level = self._proxy.Level
+    local npc = level and level:GetActor(self._uuid)
+    local controller = npc and npc.Controller
+    if not controller then return 0 end
+    local function valid(candidate)
+        return candidate and candidate.UUID ~= self._uuid and self._proxy:CheckActorExist(candidate.UUID) and candidate.Controller == controller
+            and candidate.Level == level and candidate.Template.Kind == CHAOS_APPROACH_COMMANDER_KIND
+            and not candidate.IsDead and not self._proxy:IsNpcBackState(candidate.UUID)
+    end
+    -- 按同编队Kind筛选，PT切主控后仍能找到本人指挥官，不绑定角色模板ID。
+    local commander = controller.PlayerSelfNpc
+    if valid(commander) then return commander.UUID end
+    local team = controller:GetTeamPlayerNpcList()
+    for index = 0, team.Count - 1 do
+        local candidate = team[index]
+        if valid(candidate) then return candidate.UUID end
+    end
+    return 0
+end
+
+---@return userdata|nil
+function XChar7013:SelectChaosCommanderWaitPoint(npc, selfPos, commanderPos)
+    local nav = IsClient and self._proxy.Level.NavMesh
+    if not nav or not nav.IsValid or not npc.IsLocalControl or npc:CheckFlag(ENpcFlag.ForbidMove) then return nil end
+    self._chaosApproachPath = self._chaosApproachPath or CS.System.Collections.Generic.List(CS.UnityEngine.Vector3)()
+    local path = self._chaosApproachPath
+    local candidates, visited = {}, {}
+    local function collect(x, z)
+        local found, point = nav:FindNearestPointOnNavMesh({ x = x, y = selfPos.y, z = z }, CHAOS_APPROACH_SAMPLE_EXTENTS)
+        if not found or not point or abs(point.y - selfPos.y) > CHAOS_APPROACH_MAX_FLOOR_DELTA
+            or ChaosApproachDistanceXZ(point, commanderPos) > CHAOS_APPROACH_COMMANDER_RANGE then return end
+        local key = string.format("%.2f/%.2f/%.2f", point.x, point.y, point.z)
+        if visited[key] then return end
+        visited[key] = true
+        candidates[#candidates + 1] = { point = point, distance = ChaosApproachDistanceXZ(point, selfPos), order = #candidates + 1 }
+    end
+    local dx, dz = selfPos.x - commanderPos.x, selfPos.z - commanderPos.z
+    local length = sqrt(dx * dx + dz * dz)
+    if length < 0.0001 then dx, dz, length = 0, 1, 1 end
+    dx, dz = dx / length, dz / length
+    -- 把当前点纳入候选，已在3米范围内不再反复换点；圆周留0.25米到达余量。
+    if length <= CHAOS_APPROACH_COMMANDER_RANGE then collect(selfPos.x, selfPos.z) end
+    for _, radius in ipairs(CHAOS_APPROACH_COMMANDER_RADII) do
+        for _, degrees in ipairs(CHAOS_APPROACH_POINT_ANGLES) do
+            local angle = rad(degrees)
+            local offsetX, offsetZ = dx * cos(angle) - dz * sin(angle), dx * sin(angle) + dz * cos(angle)
+            collect(commanderPos.x + radius * offsetX, commanderPos.z + radius * offsetZ)
+        end
+    end
+    collect(commanderPos.x, commanderPos.z)
+    table.sort(candidates, function(a, b)
+        if a.distance == b.distance then return a.order < b.order end
+        return a.distance < b.distance
+    end)
+    for _, candidate in ipairs(candidates) do
+        local point = candidate.point
+        if not npc:CheckObstacleToPoint(1, { x = point.x, y = point.y + 1, z = point.z }) then
+            local status = nav:FindPath(selfPos, point, path)
+            if status == CS.StatusSyncFight.XNavMesh.DtStatus.DT_SUCCESS and path.Count > 0 then
+                local last = path[path.Count - 1]
+                if ChaosApproachDistanceXZ(last, point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE and abs(last.y - point.y) <= 0.5 then
+                    return point
+                end
             end
         end
     end
-    return best
+    return nil
+end
+
+---@return userdata|nil, number|nil, table|nil, string|nil
+function XChar7013:SelectChaosApproachDestination(npc, selfPos, targetPos)
+    local point = npc and self:SelectChaosApproachPoint(npc, selfPos, targetPos)
+    if point then return point end
+    local commanderUUID = npc and self:GetChaosApproachCommanderUUID() or 0
+    if commanderUUID == 0 then return nil end
+    local commanderPos = self._proxy:GetNpcPosition(commanderUUID)
+    -- 等待每0.5秒回Root重选，这里同时约束首次Enter及正常接近失效后的回退。
+    if ChaosApproachDistanceXZ(selfPos, commanderPos) <= CHAOS_APPROACH_COMMANDER_FOLLOW_DISTANCE then
+        return nil, commanderUUID, commanderPos, "距指挥官不超过5米，继续等待"
+    end
+    point = self:SelectChaosCommanderWaitPoint(npc, selfPos, commanderPos)
+    return point, commanderUUID, commanderPos
 end
 
 ---@param contextId number
 function XChar7013:BeginChaosApproachTask(contextId)
+    if self:HandleChaosApproachBackstage(contextId) then return end
+    self:SetChaosApproachNoPoint(false)
+    if self:PauseChaosApproachForBuff() then
+        self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
+        return
+    end
     local canRun, reason = self:CanRunChaosApproachTask()
     if not canRun then
         self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Failed, reason)
@@ -1172,29 +1507,40 @@ function XChar7013:BeginChaosApproachTask(contextId)
     end
     local selfPos = self._proxy:GetNpcPosition(self._uuid)
     local targetPos = self._proxy:GetNpcPosition(targetUUID)
-    if abs(ChaosApproachDistanceXZ(selfPos, targetPos) - CHAOS_APPROACH_DISTANCE)
-        <= CHAOS_APPROACH_DISTANCE_TOLERANCE then
-        self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Succeeded, "已处于目标5米附近")
+    if ChaosApproachDistanceXZ(selfPos, targetPos) <= CHAOS_APPROACH_ATTACK_RANGE then
+        self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Succeeded, "已进入目标平面技能范围")
         return
     end
-    local point = self:SelectChaosApproachPoint(selfPos, targetPos)
-    if not point then
-        self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Failed, "没有符合距离的选点")
+    local npc = self._proxy.Level:GetActor(self._uuid)
+    local point, commanderUUID, commanderPos, waitReason = self:SelectChaosApproachDestination(npc, selfPos, targetPos)
+    if point and commanderUUID and ChaosApproachDistanceXZ(selfPos, point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE
+        and abs(selfPos.y - point.y) <= 0.5 then
+        self:FinishChaosApproachWithoutPoint(contextId, "已在指挥官附近的合法等待点")
+        return
+    end
+    if not point or not npc:NavigateToNoSync(point, CS.StatusSyncFight.ENpcMoveType.Run) then
+        self:FinishChaosApproachWithoutPoint(contextId, waitReason or "没有可达的地面选点")
         return
     end
     local now = self._proxy:GetNpcTime(self._uuid)
     self._chaosApproachTask = {
         TargetUUID = targetUUID, Point = point,
-        TargetPosition = { x = targetPos.x, y = targetPos.y, z = targetPos.z },
+        TargetPosition = { x = targetPos.x, z = targetPos.z },
+        CommanderUUID = commanderUUID,
+        CommanderPosition = commanderPos and { x = commanderPos.x, z = commanderPos.z },
         ProgressPosition = { x = selfPos.x, y = selfPos.y, z = selfPos.z },
         StartedAt = now, LastProgressAt = now, MoveIssued = true,
     }
-    self._proxy:NpcMoveTo(self._uuid, point, ENpcMoveType.Run)
     self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
 end
 
 ---@param contextId number
 function XChar7013:TickChaosApproachTask(contextId)
+    if self:HandleChaosApproachBackstage(contextId) then return end
+    if self:PauseChaosApproachForBuff() then
+        self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
+        return
+    end
     local task = self._chaosApproachTask
     local canRun, reason = self:CanRunChaosApproachTask()
     if not canRun then
@@ -1223,9 +1569,20 @@ function XChar7013:TickChaosApproachTask(contextId)
     local now = self._proxy:GetNpcTime(self._uuid)
     local selfPos = self._proxy:GetNpcPosition(self._uuid)
     local targetPos = self._proxy:GetNpcPosition(task.TargetUUID)
-    local inDistance = abs(ChaosApproachDistanceXZ(selfPos, targetPos) - CHAOS_APPROACH_DISTANCE)
-        <= CHAOS_APPROACH_DISTANCE_TOLERANCE
-    if inDistance and ChaosApproachDistanceXZ(selfPos, task.Point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE then
+    if task.CommanderUUID then
+        if self:GetChaosApproachCommanderUUID() ~= task.CommanderUUID then
+            self:FinishChaosApproachWithoutPoint(contextId, "等待点指挥官已不可用")
+            return
+        end
+    end
+    local inDistance = ChaosApproachDistanceXZ(selfPos, targetPos) <= CHAOS_APPROACH_ATTACK_RANGE
+    local reached = ChaosApproachDistanceXZ(selfPos, task.Point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE
+        and abs(selfPos.y - task.Point.y) <= 0.5
+    -- 回指挥官时固定本轮P点；到点即等待，指挥官的位置变化由下一轮判断。
+    if task.CommanderUUID and reached then
+        self:FinishChaosApproachWithoutPoint(contextId, "已到达指挥官附近等待点")
+        return
+    elseif not task.CommanderUUID and inDistance and reached then
         self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Succeeded, "已到达选点")
         return
     end
@@ -1240,18 +1597,52 @@ function XChar7013:TickChaosApproachTask(contextId)
         self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Failed, "持续受阻，返回重选")
         return
     end
-    if ChaosApproachDistanceXZ(targetPos, task.TargetPosition) >= CHAOS_APPROACH_TARGET_REFRESH_DISTANCE
-        or (not inDistance and ChaosApproachDistanceXZ(selfPos, task.Point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE) then
-        local point = self:SelectChaosApproachPoint(selfPos, targetPos)
-        if not point then
-            self:FinishChaosApproachTask(contextId, EStateTreeRunStatus.Failed, "目标移动后没有符合距离的选点")
+    if not task.CommanderUUID and (ChaosApproachDistanceXZ(targetPos, task.TargetPosition) >= CHAOS_APPROACH_TARGET_REFRESH_DISTANCE
+        or (reached and not inDistance)) then
+        local npc = self._proxy.Level:GetActor(self._uuid)
+        local point, commanderUUID, nextCommanderPos, waitReason = self:SelectChaosApproachDestination(npc, selfPos, targetPos)
+        if point and commanderUUID and ChaosApproachDistanceXZ(selfPos, point) <= CHAOS_APPROACH_ARRIVAL_TOLERANCE
+            and abs(selfPos.y - point.y) <= 0.5 then
+            task.Point = point
+            self:FinishChaosApproachWithoutPoint(contextId, "已在指挥官附近的合法等待点")
+            return
+        end
+        if not point or not npc:NavigateToNoSync(point, CS.StatusSyncFight.ENpcMoveType.Run) then
+            self:FinishChaosApproachWithoutPoint(contextId, waitReason or "目标移动后没有可达的地面选点")
             return
         end
         task.Point = point
-        task.TargetPosition = { x = targetPos.x, y = targetPos.y, z = targetPos.z }
-        self._proxy:NpcMoveTo(self._uuid, point, ENpcMoveType.Run)
+        task.TargetPosition = { x = targetPos.x, z = targetPos.z }
+        task.CommanderUUID = commanderUUID
+        task.CommanderPosition = nextCommanderPos and { x = nextCommanderPos.x, z = nextCommanderPos.z }
     end
     self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
+end
+
+-- 只在原生Idle下调整待机子状态，移动收尾、受击和技能仍由原状态机完成。
+function XChar7013:UpdateChaosWaitFightIdle()
+    if not IsClient or not self:CanRunChaosApproachTask()
+        or self._proxy:GetCharState(self._uuid) ~= Stay
+        or self._proxy:CheckBuffByKind(self._uuid, CHAOS_STATE_TREE_PAUSE_BUFF)
+        or self._proxy:TryGetNpcSkillLifecycle(self._uuid)
+        or self._proxy:CheckNpcOnAir(self._uuid) then
+        return
+    end
+    local level = self._proxy.Level
+    local npc = level and level:GetActor(self._uuid)
+    if not npc or not npc.IsLocalControl or npc.HasAbnormalFlag or npc.IsInThrow then return end
+
+    local fsm, animator = npc.FSMComponent, npc.AnimatorComponent
+    if not fsm or not animator or not fsm:IsActionState(CS.StatusSyncFight.ENpcAction.Idle) then return end
+    local idle = fsm.IdleFSM
+    local fightIdle = CS.StatusSyncFight.ENpcIdleType.FightIdle
+    local hasFightThreat = npc.FightTarget ~= nil or (npc.IdleUseThreatMechanics and npc.FightThreatSign)
+    if not idle or not hasFightThreat then return end
+    local animation = idle:GetAnimName(fightIdle, nil)
+    if not animation or not animator:HasState(animation) then return end
+    if not fsm:IsIdleState(fightIdle) or animator.CurAnimation ~= animation then
+        idle:Switch(fightIdle, true)
+    end
 end
 
 function XChar7013:StateTreeTask(npcUUID, contextId, eventName)
@@ -1263,6 +1654,13 @@ function XChar7013:StateTreeTask(npcUUID, contextId, eventName)
     elseif eventName == "ChaosApproachExit" or eventName == "ChaosApproachCompleted" then
         self:ClearChaosApproachTask()
         self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Succeeded)
+    elseif eventName == "ChaosWaitEnter" or eventName == "ChaosWaitTick" then
+        if eventName == "ChaosWaitEnter" then
+            -- 过渡已消费选点结果，避免此标记进入下一轮。
+            self:SetChaosApproachNoPoint(false)
+        end
+        self:UpdateChaosWaitFightIdle()
+        self._proxy:SetStateTreeTaskContext(contextId, EStateTreeRunStatus.Running)
     else
         Base.StateTreeTask(self, npcUUID, contextId, eventName)
     end
@@ -1754,6 +2152,8 @@ end
 function XChar7013:OnNpcCastActionBeforeEvent(skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
     Base.OnNpcCastActionBeforeEvent(self, skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
     if launcherId == self._uuid then
+        -- 新动作只清上一轮演出，保留预创建小卡；显示由有效0秒帧事件提交。
+        self:ClearChaosSixWingAvatar()
         if skillActionId == CHAOS_TIER2_CORE1_ACTION_ID then
             self:ClearChaosTier2CoreFx(true)
         elseif skillActionId == CHAOS_TIER2_CORE2_ACTION_ID then
@@ -1803,8 +2203,9 @@ end
 
 -- 只控制战斗树，不关闭AI总开关或角色脚本，也不重置黑板/中断当前技能。
 ---@param enabled boolean
+---@param ensureBackstageDisabled boolean|nil 后台树仍在运行时补发关闭意图。
 ---@return boolean accepted 本角色开启意图已接入组件，实际运行由多来源仲裁决定。
-function XChar7013:SetChaosStateTreeEnabled(enabled)
+function XChar7013:SetChaosStateTreeEnabled(enabled, ensureBackstageDisabled)
     local proxy = self._proxy
     if not proxy:CheckActorExist(self._uuid) then
         return false
@@ -1820,7 +2221,10 @@ function XChar7013:SetChaosStateTreeEnabled(enabled)
     end
     if ai then
         -- 只在意图变化或组件重建时同步，避免每帧重复发AI控制消息。
-        if self._chaosStateTreeAI ~= ai or self._chaosStateTreeEnabled ~= enabled then
+        -- 若同一来源后来被开启，以实际运行状态为准重新关树。
+        local retryBackstageDisable = ensureBackstageDisabled and not enabled
+            and tree and tree.IsRunning and ai.ShouldRunFightStateTree
+        if self._chaosStateTreeAI ~= ai or self._chaosStateTreeEnabled ~= enabled or retryBackstageDisable then
             self._chaosStateTreeAI = ai
             self._chaosStateTreeEnabled = enabled
             ai:SetFightStateTreeEnabled(enabled, CHAOS_STATE_TREE_CONTROL_SOURCE, CHAOS_STATE_TREE_CONTROL_REASON)
@@ -1861,27 +2265,24 @@ function XChar7013:RefreshChaosStateTreeControl()
     if not proxy:CheckActorExist(self._uuid) or not proxy.Level:GetActor(self._uuid).IsLocalControl then
         return
     end
-    if self._chaosCombatExitDowngradePlaying then return end
+    local isBackstage = proxy:IsNpcBackState(self._uuid)
     -- 未绑定小队/尚未确定主控时按后台等待；GetCharState返回Lua数字枚举。
-    local isStay = not proxy:IsNpcDead(self._uuid) and proxy:GetCharState(self._uuid) == Stay
+    local isStay = not isBackstage and not proxy:IsNpcDead(self._uuid) and proxy:GetCharState(self._uuid) == Stay
     local template = proxy:GetNpcTemplate(self._uuid)
     local hasTree = template and template.StateTreeId and template.StateTreeId > 0
     if not isStay or not hasTree then
         self:ClearChaosApproachTask()
-        -- 不依赖旧AI模式标记，出生、切手操/后台以及后台树重建都必须关树。
-        self:SetChaosStateTreeEnabled(false)
+        -- 控制权交接先于脱战降格保护。后台仅回收本任务发出的移动。
+        self:SetChaosStateTreeEnabled(false, isBackstage)
         if self._chaosAiModeActive then
             self._chaosAiModeActive = false
-            proxy:NpcStopMove(self._uuid)
+            if not isBackstage then proxy:NpcStopMove(self._uuid) end
         end
         -- 7013921按设计保留，切回手操/后台均不移除。
         return
     end
-    if proxy:CheckBuffByKind(self._uuid, CHAOS_STATE_TREE_PAUSE_BUFF) then
-        -- 仅暂停本角色的战斗树，保留留场AI交接状态、节点和黑板；移除后沿原流程恢复。
-        self:SetChaosStateTreeEnabled(false)
-        return
-    end
+    if self._chaosCombatExitDowngradePlaying then return end
+    if self:PauseChaosApproachForBuff() then return end
     if self._chaosAiModeActive then
         -- 其他来源暂停期间保留自身开启票，不每帧反复开关；组件重建后重发意图。
         self._chaosAiModeActive = self:SetChaosStateTreeEnabled(true)
@@ -1960,9 +2361,13 @@ function XChar7013:RefreshChaosCameraDitherBlock(hasBuff)
 end
 
 function XChar7013:Update(dt)
+    -- 必须先处理已到期的销魂请求，后台和镜头分支早退也不跳过收尾。
+    self:FlushChaosDoppelgangerDestroy(false)
+    self:UpdateChaosSixWingAvatar()
     self:RefreshChaosCameraDitherBlock()
     local isBackstage = self:UpdateChaosBackgroundRetreat()
-    local combatExitDowngradeProcessing = self:UpdateChaosCombatExitDowngrade()
+    local combatExitDowngradeProcessing = self:UpdateChaosCombatExitCleanup(dt)
+    if self:UpdateChaosCombatExitDowngrade() then combatExitDowngradeProcessing = true end
     self:RefreshChaosStateTreeControl()
     -- 在角色Update中刷新资格；原生输入/缓存仍由技能系统消费，不在Buff添加回调中重入Cast。
     self:UpdateChaosSpecialBallCombo()
@@ -2038,6 +2443,9 @@ function XChar7013:OnNpcAddBuffEvent(casterNpcUUID, npcUUID, buffTableId, buffKi
     Base.OnNpcAddBuffEvent(self, casterNpcUUID, npcUUID, buffTableId, buffKinds, buffUUID)
     if npcUUID ~= self._uuid then
         return
+    end
+    if buffTableId == CHAOS_STATE_TREE_PAUSE_BUFF then
+        self:PauseChaosApproachForBuff(true)
     end
     if buffTableId == CHAOS_CAMERA_DITHER_BLOCK_BUFF then
         self:RefreshChaosCameraDitherBlock(true)
@@ -2199,8 +2607,8 @@ function XChar7013:EndUltimateUiBlock()
 end
 
 function XChar7013:LaunchChaosField()
-    -- 只允许本次脱战的2.5秒窗口内补建；清理完成后不再接受晚到帧重建。
-    if self._chaosCombatExitHandled and not self._chaosFieldDelayedClear then
+    -- 统一脱战收尾前允许奥义晚到帧补建；实际收尾后不再接受迟到帧重建。
+    if self._chaosCombatExitHandled and not self._chaosCombatExitCleanup then
         return
     end
     -- 一阶大招可重复触发该事件；已有仍存活的领域时沿用实例，避免重复创建或重置其生命周期。
@@ -2214,40 +2622,36 @@ function XChar7013:LaunchChaosField()
     end
 end
 
-function XChar7013:CancelChaosFieldDelayedClear()
-    local pending = self._chaosFieldDelayedClear
+function XChar7013:CancelChaosCombatExitCleanup()
+    local pending = self._chaosCombatExitCleanup
     -- 先使回调失效：代理RemoveTimerTask在帧尾才移除，不能只依赖取消ID。
-    self._chaosFieldDelayedClear = nil
+    self._chaosCombatExitCleanup = nil
     if pending and pending.taskId and pending.taskId > 0 then
         self._proxy:RemoveTimerTask(pending.taskId)
     end
 end
 
-function XChar7013:ScheduleChaosFieldCombatExitClear()
+function XChar7013:ScheduleChaosCombatExitCleanup()
     -- 重复脱战通知不重置首次脱战的截止时间。
-    if self._chaosFieldDelayedClear then
+    if self._chaosCombatExitCleanup then
         return
     end
-    local pending = {}
-    self._chaosFieldDelayedClear = pending
-    pending.taskId = self._proxy:AddTimerTask(CHAOS_FIELD_COMBAT_EXIT_CLEAR_DELAY, function()
-        if self._chaosFieldDelayedClear ~= pending then
+    local pending = { ready = false, elapsed = 0 }
+    self._chaosCombatExitCleanup = pending
+    pending.taskId = self._proxy:AddTimerTask(CHAOS_COMBAT_EXIT_PROCESS_DELAY, function()
+        if self._chaosCombatExitCleanup ~= pending then
             return
         end
-        self._chaosFieldDelayedClear = nil
-        if self._chaosCombatExitHandled then
-            self:ClearChaosField()
-        end
+        pending.taskId = nil
+        pending.ready = true -- 定时器只标记到时；回收和施法由下一次角色Update统一执行。
     end)
     if not pending.taskId or pending.taskId <= 0 then
-        -- 无可用定时任务时仍保证回收，不留下999秒领域。
-        self:ClearChaosField()
+        pending.taskId = nil -- 由Update的elapsed降级计时，保持同一等待与奥义保护。
     end
 end
 
 function XChar7013:ClearChaosField()
-    -- 二大/显式清理/换人/后台/死亡/Terminate仍立即收口，并作废旧延迟。
-    self:CancelChaosFieldDelayedClear()
+    -- 技能自身清领域不取消待执行的脱战退阶；整次请求由重新入战/角色生命周期取消。
     if self._chaosFieldMissileUuid and self._proxy:CheckActorExist(self._chaosFieldMissileUuid) then
         self._proxy:DestroyMissileByUUID(self._chaosFieldMissileUuid)
     end
@@ -2341,13 +2745,15 @@ function XChar7013:StopChaosSoulHoldMissile(state)
     end
 end
 
-function XChar7013:ClearChaosSoulHover()
+function XChar7013:ClearChaosSoulHover(isDestroying)
     local state = self._chaosSoulHover
     self._chaosSoulHover = nil
     if not state then return end
     -- 兼容旧版本状态的清理；新版本绝不再创建220顿帧弹。
     if state.holdMissileUuid then self:StopChaosSoulHoldMissile(state) end
-    if self._proxy:CheckNpc(state.uuid) then
+    -- 销毁链已先禁用魂体碰撞，不再恢复重力/碰撞/受击标记；由NPC销毁统一回收。
+    -- 只停止悬浮、仍保留NPC时，继续成对恢复本脚本持有的状态。
+    if not isDestroying and self._proxy:CheckNpc(state.uuid) then
         if state.originalJumpGravity then
             self._proxy:SetNpcGravity(state.uuid, state.originalJumpGravity, state.originalFallGravity)
         end
@@ -2457,9 +2863,9 @@ function XChar7013:UpdateChaosSoulHover()
     if state.phase == "waitModel" then
         local sourceUuid = self._chaosDoppelgangerSourceUuid
         if not self:HasChaosSpecialAttackLinkJoint(uuid, CHAOS_SOUL_JOINT)
-            or not self:HasChaosSpecialAttackLinkJoint(sourceUuid, CHAOS_SOUL_JOINT) then
+            or not self:HasChaosSpecialAttackLinkJoint(sourceUuid, CHAOS_SOUL_SOURCE_JOINT) then
             if now >= state.modelDeadline then
-                XLog.Warning("[ChaosSoul] 灵魂/原目标Bip001未就绪，不隐藏模型或连接原点；请检查对应模型挂点。")
+                XLog.Warning("[ChaosSoul] 灵魂Bip001/原目标HitCase未就绪，不隐藏模型或连接原点；请检查对应模型挂点。")
                 self:ClearChaosDoppelganger()
             end
             return
@@ -2520,9 +2926,12 @@ function XChar7013:UpdateChaosSoulHover()
     end
 end
 
-function XChar7013:ClearChaosSoulVisual()
-    local state = self._chaosSoulVisual
-    self._chaosSoulVisual = nil -- 先解除所有权，清理重复调用不重复恢复隐藏计数。
+---@param pendingState table|nil 指定旧魂外形时，不操作当前新灵魂的状态。
+function XChar7013:ClearChaosSoulVisual(pendingState)
+    local state = pendingState or self._chaosSoulVisual
+    if self._chaosSoulVisual == state then
+        self._chaosSoulVisual = nil -- 先解除所有权，清理重复调用不重复恢复隐藏计数。
+    end
     if not state then return end
     if state.renderCallback then
         chaosSoulBeforeRender("-", state.renderCallback)
@@ -2632,17 +3041,67 @@ function XChar7013:UpdateChaosSoulVisual()
     end
 end
 
+-- 10米受击盒也是非Trigger Collider。销毁前先停用本魂体的全部逻辑碰撞，
+-- 防止移除21或C# OnDestroy恢复默认Layer时，在真正移除对象前重新参与推挤。
+function XChar7013:DisableChaosSoulCollisionsForDestroy(uuid)
+    if not IsClient then return end
+    local level = self._proxy.Level
+    local npc = level and level:GetActor(uuid)
+    local root = npc and npc.NodeComponent and npc.NodeComponent.Root
+    if not root then return end -- 逻辑对象尚未创建或已回收时，没有需要停用的Collider。
+    local colliders = root:GetComponentsInChildren(typeof(CS.UnityEngine.Collider), true)
+    for index = 0, colliders.Length - 1 do
+        local collider = colliders[index]
+        if collider then collider.enabled = false end
+    end
+end
+
+---先断开旧魂的转伤和红线，保留本体与外形0.5秒，等待红线销毁过渡。
 function XChar7013:ClearChaosDoppelganger()
     local uuid = self._chaosDoppelgangerUuid
-    local ownedLockLife = self._chaosSoulOwnedLockLife
-    self._chaosDoppelgangerUuid = nil -- 先解除配对，避免DestroyNpc引发死亡事件重入。
+    self._chaosDoppelgangerUuid = nil -- 先解除配对，Buff移除/DestroyNpc回调不得重复接管旧魂。
     self._chaosDoppelgangerSourceUuid = nil
     self._chaosSoulOwnedLockLife = nil
-    self:ClearChaosSoulVisual()
-    self:ClearChaosSoulHover()
     if uuid and self._proxy:CheckNpc(uuid) then
-        if ownedLockLife then self._proxy:RemoveNpcFlag(uuid, CHAOS_SOUL_LOCK_LIFE_FLAG) end
-        self._proxy:DestroyNpc(uuid)
+        self._chaosSoulDestroyTimes = self._chaosSoulDestroyTimes or {}
+        self._chaosSoulDestroyVisuals = self._chaosSoulDestroyVisuals or {}
+        if not self._chaosSoulDestroyTimes[uuid] then
+            self._chaosSoulDestroyTimes[uuid] = self._proxy.Level.Fight.Time + CHAOS_SOUL_DESTROY_DELAY
+            self._chaosSoulDestroyVisuals[uuid] = self._chaosSoulVisual
+        end
+        self._chaosSoulVisual = nil -- 停止续弹和渲染跟随；旧外形由待回收UUID单独持有。
+        self:DisableChaosSoulCollisionsForDestroy(uuid)
+        self:ClearChaosSoulHover(true)
+        -- 先请求删线，再结束转伤Buff，避免Buff占用延迟End时仍留下旧链接。
+        self._proxy:RemoveAllActorLink(uuid, uuid)
+        self._proxy:RemoveBuff(uuid, CHAOS_DOPPELGANGER_DAMAGE_TRANSFER_MAGIC_ID)
+        return
+    end
+    self:ClearChaosSoulVisual()
+    self:ClearChaosSoulHover(true)
+end
+
+---@param force boolean 重置/失去控制/离关不会保证下一Update，强制收口自己持有的旧魂。
+function XChar7013:FlushChaosDoppelgangerDestroy(force)
+    local times = self._chaosSoulDestroyTimes
+    if not times then
+        return
+    end
+    local currentTime = self._proxy.Level.Fight.Time
+    local visuals = self._chaosSoulDestroyVisuals
+    for uuid, destroyTime in pairs(times) do
+        if force or currentTime >= destroyTime then
+            local visual = visuals[uuid]
+            times[uuid] = nil
+            visuals[uuid] = nil -- 先解除待回收所有权，销毁回调重入不重复处理。
+            if visual then
+                self:ClearChaosSoulVisual(visual)
+            end
+            if self._proxy:CheckNpc(uuid) then
+                -- 锁血/免受击/无视NPC碰撞由销毁回收，不重新开放物理碰撞。
+                self._proxy:DestroyNpc(uuid)
+            end
+        end
     end
 end
 
@@ -2777,12 +3236,256 @@ function XChar7013:ApplyChaosTier2ExtraDamageBuffs(skillActionId)
     end
 end
 
+-- UUID仅在同一个本体/关卡中复用，避免切关后对同号的新Actor执行清理。
+function XChar7013:GetChaosSixWingAvatarInstance()
+    local instance = self._chaosSixWingAvatarInstance
+    local level = self._proxy.Level
+    if not instance or instance.level ~= level or not level
+        or level:GetActor(self._uuid) ~= instance.parent
+        or level:GetActor(instance.uuid) ~= instance.npc then return nil end
+    return instance
+end
+
+-- 初始化时预创建并缓存隐藏；本体尚未注册时由Update补一次，不在大招中临时创建。
+function XChar7013:PrepareChaosSixWingAvatar()
+    if self._chaosSixWingAvatarLeavingLevel or self._chaosSixWingAvatarPrepareFailed
+        or not self._proxy:CheckNpc(self._uuid) or self._proxy:IsNpcDead(self._uuid) then return end
+    local level = self._proxy.Level
+    local parent = level and level:GetActor(self._uuid)
+    if not parent or not parent.IsLocalControl then return end
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if instance then return instance end
+    self:ClearChaosSixWingAvatar(true)
+    local action = parent.SkillActionComponent and parent.SkillActionComponent.CurrentSkillAction
+    if action and action.Id == CHAOS_TWO_WING_FIRST_BALL3_ACTION_ID then return end
+    local ok, uuid = pcall(self._proxy.GenerateNpcForParent, self._proxy,
+        self._uuid, CHAOS_SIX_WING_AVATAR_TEMPLATE_ID, self._proxy:GetNpcCamp(self._uuid),
+        self._proxy:GetNpcPosition(self._uuid), self._proxy:GetNpcRotation(self._uuid), true)
+    if not ok or not uuid or uuid <= 0 then
+        self._chaosSixWingAvatarPrepareFailed = true
+        XLog.Warning("[ChaosSixWingAvatar] 初始化小卡失败，请核对7113模板及模型资源；" .. tostring(uuid))
+        return
+    end
+    instance = { uuid = uuid, level = level, parent = parent, npc = level:GetActor(uuid), ownedHide = true }
+    self._chaosSixWingAvatarInstance = instance
+    -- 预创建的演出小卡初始化即免疫投技；复用实例时不重复施加。
+    self._proxy:ApplyMagic(self._uuid, uuid, CHAOS_SIX_WING_AVATAR_THROW_IMMUNITY_MAGIC_ID, 1, 0, 1)
+    self._proxy:ApplyMagic(self._uuid, uuid, CHAOS_SIX_WING_AVATAR_PAUSE_IMMUNITY_MAGIC_ID, 1, 0, 1)
+    self._proxy:ApplyMagic(self._uuid, uuid, CHAOS_SIX_WING_AVATAR_TEMP_IMMUNITY_MAGIC_ID, 1, 0, 1)
+    -- 隐藏先于模型异步完成，准备期间也不显示默认出生/站立姿态。
+    self._proxy:SetNpcJointActive(uuid, "Default", false)
+    self:FollowChaosSixWingAvatar(instance)
+    return instance
+end
+
+-- 演出子NPC仅跟随本体，不参与选招/伤害/物理推挤，也不每帧发送传送同步。
+function XChar7013:FollowChaosSixWingAvatar(state)
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if not instance or (state ~= instance and self._chaosSixWingAvatar ~= state)
+        or state.uuid ~= instance.uuid then return end
+    local parent, avatar = instance.parent, instance.npc
+    if not parent.IsLocalControl or not avatar.IsLocalControl then return end
+    local root = avatar.NodeComponent and avatar.NodeComponent.Root
+    if root and instance.colliderRoot ~= root and IsClient then
+        local colliders = root:GetComponentsInChildren(typeof(CS.UnityEngine.Collider), true)
+        for index = 0, colliders.Length - 1 do
+            if colliders[index] then colliders[index].enabled = false end
+        end
+        instance.colliderRoot = root
+    end
+    if avatar.MoveComponent then
+        avatar.MoveComponent:SetPosition(parent.Position)
+        avatar.MoveComponent:SetRotation(parent.Rotation)
+    end
+end
+
+function XChar7013:FollowChaosSixWingAvatarRender(state)
+    if self._chaosSixWingAvatar ~= state then return end
+    self:FollowChaosSixWingAvatar(state)
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if not instance or instance.uuid ~= state.uuid then return end
+    local parentRoot = instance.parent.RLNpc and instance.parent.RLNpc.Transform
+    local avatarRoot = instance.npc.RLNpc and instance.npc.RLNpc.Transform
+    if parentRoot and avatarRoot and instance.npc.IsLocalControl then
+        avatarRoot.position = parentRoot.position
+        avatarRoot.rotation = parentRoot.rotation
+    end
+end
+
+function XChar7013:BeginChaosSixWingAvatar(skillActionId)
+    if skillActionId ~= CHAOS_TWO_WING_FIRST_BALL3_ACTION_ID
+        or not self._proxy:CheckNpc(self._uuid) or self._proxy:IsNpcDead(self._uuid)
+        or self._proxy:IsNpcBackState(self._uuid) then return end
+    local parent = self._proxy.Level:GetActor(self._uuid)
+    local action = parent and parent.SkillActionComponent and parent.SkillActionComponent.CurrentSkillAction
+    if not parent or not parent.IsLocalControl or not action or action.Id ~= skillActionId
+        or action.ElapsedTime >= CHAOS_SIX_WING_AVATAR_HIDE_TIME then return end
+    local old = self._chaosSixWingAvatar
+    if old and old.castId == action.CastId and old.actionId == action.Id then return end
+    self:ClearChaosSixWingAvatar()
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if not instance then
+        XLog.Warning("[ChaosSixWingAvatar] 初始化小卡尚未创建，本次不在大招中临时补建。")
+        return
+    end
+    local state = { uuid = instance.uuid, actionId = action.Id, castId = action.CastId, phase = "loading" }
+    self._chaosSixWingAvatar = state
+    self:FollowChaosSixWingAvatar(state)
+    if chaosSoulBeforeRender then
+        state.renderCallback = function()
+            local success, err = pcall(self.FollowChaosSixWingAvatarRender, self, state)
+            if not success and self._chaosSixWingAvatar == state then
+                XLog.Warning("[ChaosSixWingAvatar] 小卡跟随失败，清理本次演出；" .. tostring(err))
+                self:ClearChaosSixWingAvatar()
+            end
+        end
+        chaosSoulBeforeRender("+", state.renderCallback)
+    end
+    self:UpdateChaosSixWingAvatar()
+end
+
+function XChar7013:HideChaosSixWingAvatar(skillActionId)
+    local state = self._chaosSixWingAvatar
+    if not state or (skillActionId and skillActionId ~= state.actionId) then return end
+    if state.phase == "hidden" then return end
+    -- 加载晚到超过3秒也只隐藏保留，不补播、不销毁预创建实例。
+    state.phase = "hidden"
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if not instance or instance.uuid ~= state.uuid then return end
+    if not instance.ownedHide then
+        self._proxy:SetNpcJointActive(instance.uuid, "Default", false)
+        instance.ownedHide = true
+    end
+    if instance.npc.IsLocalControl
+        and self._proxy:CheckNpcCurrentAction(instance.uuid, CHAOS_SIX_WING_AVATAR_ACTION_ID) then
+        self._proxy:AbortAction(instance.uuid, true)
+    end
+    -- 三项普通Buff仍按5/5/3秒自然计时；母动作结束才清本次残留。
+end
+
+function XChar7013:UpdateChaosSixWingAvatar()
+    if self._chaosSixWingAvatarLeavingLevel then return end
+    if not self._proxy:CheckNpc(self._uuid) or self._proxy:IsNpcDead(self._uuid) then
+        self:ClearChaosSixWingAvatar(true)
+        return
+    end
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if not instance then
+        self:PrepareChaosSixWingAvatar()
+        return
+    end
+    if self._proxy:IsNpcDead(instance.uuid) then
+        self:ClearChaosSixWingAvatar(true)
+        return
+    end
+    local state = self._chaosSixWingAvatar
+    if not state then
+        -- 预创建阶段保持完整三维逻辑位置，模型隐藏，不持续注册渲染回调。
+        self:FollowChaosSixWingAvatar(instance)
+        return
+    end
+    local parent, avatar = instance.parent, instance.npc
+    local action = parent.SkillActionComponent and parent.SkillActionComponent.CurrentSkillAction
+    if self._proxy:IsNpcBackState(self._uuid) or not parent.IsLocalControl or not avatar.IsLocalControl
+        or not action or action.Id ~= state.actionId or action.CastId ~= state.castId then
+        self:ClearChaosSixWingAvatar()
+        return
+    end
+    self:FollowChaosSixWingAvatar(state)
+    if action.ElapsedTime >= CHAOS_SIX_WING_AVATAR_HIDE_TIME then
+        self:HideChaosSixWingAvatar(state.actionId)
+        return
+    end
+    if state.phase ~= "loading" or not avatar.RLNpc or not avatar.RLNpc.LoadCompleted then return end
+    local templateAction = avatar.SkillActionComponent and avatar.SkillActionComponent.SkillTable[CHAOS_SIX_WING_AVATAR_ACTION_ID]
+    if not templateAction or templateAction.Template.Animation ~= "Attack53"
+        or templateAction.Template.CastTime < CHAOS_SIX_WING_AVATAR_HIDE_TIME then
+        XLog.Warning("[ChaosSixWingAvatar] 7113001动作模板不正确，请核对Attack53、释放时间及起手效果导出。")
+        self:ClearChaosSixWingAvatar()
+        return
+    end
+    self._proxy:SetNpcAnimationLayer(state.uuid, 0)
+    if not self._proxy:CastActionEx(state.uuid, CHAOS_SIX_WING_AVATAR_ACTION_ID, action.ElapsedTime, 0) then
+        XLog.Warning("[ChaosSixWingAvatar] 7113001起手失败，清理本次演出。")
+        self:ClearChaosSixWingAvatar()
+        return
+    end
+    state.phase = "playing"
+    self._proxy:SetNpcJointActive(state.uuid, "Default", true)
+    instance.ownedHide = false
+end
+
+-- 默认只清单次演出并保留隐藏NPC；销毁/离关显式传true。
+function XChar7013:ClearChaosSixWingAvatar(destroyInstance)
+    local state = self._chaosSixWingAvatar
+    self._chaosSixWingAvatar = nil -- 先解除Cast所有权，避免Abort/移Buff事件重入。
+    if state and state.renderCallback and chaosSoulBeforeRender then
+        chaosSoulBeforeRender("-", state.renderCallback)
+        state.renderCallback = nil
+    end
+    local instance = self:GetChaosSixWingAvatarInstance()
+    if destroyInstance then self._chaosSixWingAvatarInstance = nil end
+    if not instance then
+        self._chaosSixWingAvatarInstance = nil
+        return
+    end
+    if not instance.ownedHide then
+        self._proxy:SetNpcJointActive(instance.uuid, "Default", false)
+        instance.ownedHide = true
+    end
+    local npc = instance.npc
+    if npc.IsLocalControl then
+        if self._proxy:CheckNpcCurrentAction(instance.uuid, CHAOS_SIX_WING_AVATAR_ACTION_ID) then
+            self._proxy:AbortAction(instance.uuid, true)
+        end
+        for _, buffId in ipairs(CHAOS_SIX_WING_AVATAR_EFFECT_BUFFS) do
+            if self._proxy:CheckBuffByKind(instance.uuid, buffId) then
+                self._proxy:RemoveBuff(instance.uuid, buffId)
+            end
+        end
+    end
+    if not destroyInstance then return end
+    -- 销毁前退出物理/显示；释放自己持有的一层隐藏，不影响别的隐藏来源。
+    local root = npc.NodeComponent and npc.NodeComponent.Root
+    if root and IsClient then
+        local colliders = root:GetComponentsInChildren(typeof(CS.UnityEngine.Collider), true)
+        for index = 0, colliders.Length - 1 do
+            if colliders[index] then colliders[index].enabled = false end
+        end
+    end
+    self._proxy:SetNpcActive(instance.uuid, false)
+    if instance.ownedHide then
+        self._proxy:SetNpcJointActive(instance.uuid, "Default", true)
+        instance.ownedHide = false
+    end
+    if npc.IsLocalControl then self._proxy:DestroyNpc(instance.uuid) end
+end
+
+function XChar7013:OnLeaveLevel(npcUUID, isPlayer, isMasterPlayer, levelId)
+    Base.OnLeaveLevel(self, npcUUID, isPlayer, isMasterPlayer, levelId)
+    if npcUUID ~= self._uuid then return end
+    self._chaosSixWingAvatarLeavingLevel = true
+    self:ClearChaosSixWingAvatar(true)
+end
+
+function XChar7013:OnEnterLevel(npcUUID, isPlayer, isMasterPlayer, levelId)
+    Base.OnEnterLevel(self, npcUUID, isPlayer, isMasterPlayer, levelId)
+    if npcUUID ~= self._uuid then return end
+    self._chaosSixWingAvatarLeavingLevel = false
+    self._chaosSixWingAvatarPrepareFailed = false
+    self:PrepareChaosSixWingAvatar()
+end
+
 function XChar7013:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillActionId, keyFrameId, skillId)
     Base.OnNpcSkillActionKeyframeSendEvent(self, launcher, eventName, skillActionId, keyFrameId, skillId)
     if launcher ~= self._uuid then
         return
     end
-    if eventName == "ChaosLaunchField" then
+    if eventName == "ChaosSixWingAvatarStart" then
+        self:BeginChaosSixWingAvatar(skillActionId)
+    elseif eventName == "ChaosSixWingAvatarHide" then
+        self:HideChaosSixWingAvatar(skillActionId)
+    elseif eventName == "ChaosLaunchField" then
         self:LaunchChaosField()
     elseif eventName == "ChaosTier2CoreFxStart" then
         self:StartChaosTier2CoreFx(skillActionId)
@@ -2817,10 +3520,15 @@ function XChar7013:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillA
     elseif eventName == "ChaosTier2ResourceConvert" then
         self:ConvertChaosTier2Core2Resource()
     elseif eventName == "ChaosForwardTeleport" and skillActionId == CHAOS_TIER2_CORE2_ACTION_ID then
-        -- 由二翅核心2的帧事件一次触发；直接定位，不重置当前动作，也不做路径碰撞校正。
-        local position = self._proxy:GetNpcOffsetPositionByFacing(
+        -- 一次提交前向位移，让角色控制器处理场景阻挡；受阻时保留实际落点，不传送补足距离。
+        local position = self._proxy:GetNpcPosition(self._uuid)
+        local targetPosition = self._proxy:GetNpcOffsetPositionByFacing(
             self._uuid, { x = 0, y = 0, z = 0 }, CHAOS_TIER2_CORE2_FORWARD_TELEPORT_DISTANCE)
-        self._proxy:SetNpcPosition(self._uuid, position, false)
+        self._proxy:MoveNpc(self._uuid, {
+            x = targetPosition.x - position.x,
+            y = targetPosition.y - position.y,
+            z = targetPosition.z - position.z,
+        })
     elseif eventName == "LinkCoreSkill" then
         self:TryCastChaosTier2Core2(skillActionId)
     elseif eventName == "ChaosDowngradeResourceCompensate" then
@@ -2839,6 +3547,9 @@ function XChar7013:OnNpcExitActionEvent(skillActionId, launcherId, targetId, tar
     Base.OnNpcExitActionEvent(self, skillActionId, launcherId, targetId, targetSceneObjId, isAbort)
     if launcherId ~= self._uuid then
         return
+    end
+    if self._chaosSixWingAvatar and self._chaosSixWingAvatar.actionId == skillActionId then
+        self:ClearChaosSixWingAvatar()
     end
     self:PruneChaosAttackSpRecovery()
     if skillActionId == CHAOS_COMBAT_EXIT_DOWNGRADE_ACTION_ID and self._chaosCombatExitDowngradePlaying then
@@ -2901,13 +3612,10 @@ function XChar7013:OnCombatStateChange(inCombat)
         self:ClearChaosAttackCoreField()
         if not self._chaosCombatExitHandled then
             self._chaosCombatExitHandled = true
-            self:ScheduleChaosFieldCombatExitClear()
-            if self._chaosStage == 2 or self._chaosStage == 6 then
-                self._chaosCombatExitDowngradePending = true
-            end
+            self:ScheduleChaosCombatExitCleanup()
         end
     elseif inCombat == true then
-        self:CancelChaosFieldDelayedClear()
+        self:CancelChaosCombatExitCleanup()
         self._chaosCombatExitHandled = false
         -- 仅取消尚未起手的请求；已开始的7013803仍由自身帧和退出清理收口。
         self._chaosCombatExitDowngradePending = false
@@ -2916,14 +3624,18 @@ function XChar7013:OnCombatStateChange(inCombat)
 end
 
 function XChar7013:OnSwitchChar(outNpcUUID, inNpcUUID, keyId, switchContext)
+    if outNpcUUID == self._uuid then self:ClearChaosSixWingAvatar() end
     -- 换入或真正退后台立即停树；换出留场仍等下一次Update再交接AI。
-    if inNpcUUID == self._uuid or outNpcUUID == self._uuid and self._proxy:GetCharState(self._uuid) ~= Stay then
+    if inNpcUUID == self._uuid or outNpcUUID == self._uuid
+        and (self._proxy:IsNpcBackState(self._uuid) or self._proxy:GetCharState(self._uuid) ~= Stay) then
         self:RefreshChaosStateTreeControl()
     end
     Base.OnSwitchChar(self, outNpcUUID, inNpcUUID, keyId, switchContext)
     if outNpcUUID ~= self._uuid then
         return
     end
+    -- 留场助战与退后台都属于自身换出，立即回收灵魂、外形弹和连接表现。
+    self:ClearChaosDoppelganger()
     self:ClearChaosCombatExitDowngrade()
     self:ClearChaosTier2CoreFx()
     self._chaosSixWingBallConsumeSnapshot = nil
@@ -2940,6 +3652,10 @@ function XChar7013:OnSwitchChar(outNpcUUID, inNpcUUID, keyId, switchContext)
 end
 
 function XChar7013:OnNpcDieEvent(npcUUID)
+    local avatar = self._chaosSixWingAvatarInstance
+    if npcUUID == self._uuid or (avatar and npcUUID == avatar.uuid) then
+        self:ClearChaosSixWingAvatar(true)
+    end
     if npcUUID == self._chaosDoppelgangerUuid or npcUUID == self._chaosDoppelgangerSourceUuid then
         self:ClearChaosDoppelganger()
         return
@@ -2967,17 +3683,25 @@ function XChar7013:OnNpcDieEvent(npcUUID)
 end
 
 function XChar7013:CancelControl()
+    self:ClearChaosSixWingAvatar()
     self:ClearChaosCombatExitDowngrade()
+    self:ClearChaosField()
+    self:ClearChaosApproachTask()
+    self._chaosApproachPauseNpc = false
+    self:FlushChaosDoppelgangerDestroy(true)
     Base.CancelControl(self)
 end
 
 function XChar7013:Terminate()
+    self._chaosSixWingAvatarLeavingLevel = true
+    self:ClearChaosSixWingAvatar(true)
     self:ClearChaosCameraDitherBlock()
     self:ClearChaosAttackSpRecovery()
     self._proxy:UnregisterNpcEnergyChangeEventByAttrib(self._uuid, CHAOS_RESOURCE_B_ATTRIB)
     self:ClearChaosSixWingCoreQualification()
     self._chaosWasBackstage = false
     self:ClearChaosApproachTask()
+    self._chaosApproachPauseNpc = false
     self._proxy:UnregisterEventByTarget(EWorldEvent.StateTreeTask, self._uuid)
     self._proxy:UnregisterEventByTarget(EWorldEvent.NpcAIDisable, self._uuid)
     self._proxy:UnregisterEventByTarget(EWorldEvent.NpcAIReset, self._uuid)
@@ -3003,6 +3727,7 @@ function XChar7013:Terminate()
     self:ClearChaosField()
     self:ClearChaosAttackCoreField()
     self:ClearChaosDoppelganger()
+    self:FlushChaosDoppelgangerDestroy(true)
     self:ClearChaosTransientStates()
     self:ClearChaosResourceEnergies(true)
     self:EndUltimateUiBlock()

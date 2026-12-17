@@ -1,4 +1,4 @@
---v3
+--v4
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local BuffBase = require("Buff/BuffBase/XBuffBase")
 
@@ -10,7 +10,8 @@ local BuffBase = require("Buff/BuffBase/XBuffBase")
 ---@field _holderImmunityAdded boolean 是否由本脚本给持有者添加当前免伤
 ---@field _playerImmunityAdded boolean 是否由本脚本给玩家添加免伤
 ---@field _playerHpUiHidden boolean 是否由本实例申请玩家血条隐藏
----@field _holderHpUiState number 已提交的持有者血条状态；0表示尚未提交
+---@field _holderHpUiState number 已申请的持有者血条状态；0表示尚未申请
+---@field _hpUiUpdateTime number 距离上次重申双方血条权限的时间
 ---@field _resilienceUiState number 已成功提交的持有者韧性条权限；0表示尚未提交
 local BuffScript = XDlcScriptManager.RegBuffScript(8032058, "XBuffScript8032058", BuffBase)
 
@@ -19,8 +20,8 @@ local IMMUNITY_BUFF_ID = 1000419
 local RELEASE_PROTECTION_BUFF_ID = 8032037
 local PLAYER_HP_UI_TYPE = 54 -- EFightUiType.Haru2HpBar，当前操控角色血量。
 local BOSS_HP_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo，Boss血条面板。
-local UI_CONTROL_SOURCE_MONSTER = 8 -- EUiStateControlSource.Monster，控制双方血条的公共UI开关。
-local UI_CONTROL_SOURCE_NPC = 32 -- EUiStateControlSource.Npc，仅用于持有者韧性条权限。
+local UI_CONTROL_SOURCE_NPC = 32 -- EUiStateControlSource.Npc，按持有者管理双方血条与自身韧性条权限。
+local HP_UI_UPDATE_INTERVAL = 0.2
 local UI_STATE_SHOW = 1
 local UI_STATE_HIDE = 2
 
@@ -37,6 +38,7 @@ function BuffScript:ScriptInit(isGainControl)
     self._playerImmunityAdded = false
     self._playerHpUiHidden = false
     self._holderHpUiState = 0
+    self._hpUiUpdateTime = 0
     self._resilienceUiState = 0
 end
 
@@ -72,8 +74,6 @@ function BuffScript:Update(dt)
                     return
                 end
             end
-            proxy:SetFightUiState(PLAYER_HP_UI_TYPE, 0, UI_CONTROL_SOURCE_MONSTER, UI_STATE_HIDE)
-            self._playerHpUiHidden = true
         end
     end
 
@@ -104,9 +104,16 @@ function BuffScript:Update(dt)
         hpUiType = PLAYER_HP_UI_TYPE
         hpUiState = uiState
     end
-    if self._holderHpUiState ~= hpUiState then
-        -- Monster来源走公共UI开关，不要求持有者是本地玩家；未创建UI时由管理器保存权限。
-        proxy:SetFightUiState(hpUiType, 0, UI_CONTROL_SOURCE_MONSTER, hpUiState)
+    self._hpUiUpdateTime = self._hpUiUpdateTime + dt
+    if self._holderHpUiState ~= hpUiState or self._hpUiUpdateTime >= HP_UI_UPDATE_INTERVAL then
+        self._hpUiUpdateTime = 0
+        -- 7.0的绑定UI不接受Monster来源传入0；Npc来源按持有者聚合公共面板权限，不依赖血条节点已创建。
+        -- UI尚未创建或重建时，后续每0.2秒重申一次，不能只依赖本实例的状态缓存。
+        if npcUUID ~= self._playerUUID then
+            proxy:SetFightUiState(PLAYER_HP_UI_TYPE, npcUUID, UI_CONTROL_SOURCE_NPC, UI_STATE_HIDE)
+            self._playerHpUiHidden = true
+        end
+        proxy:SetFightUiState(hpUiType, npcUUID, UI_CONTROL_SOURCE_NPC, hpUiState)
         self._holderHpUiState = hpUiState
     end
     -- 韧性条独立于Boss血条；只改变UI权限，不开启韧性系统，也不改变锁定图标。
@@ -151,16 +158,17 @@ function BuffScript:ClearEffects()
     self._playerImmunityAdded = false
     self._playerHpUiHidden = false
     self._holderHpUiState = 0
+    self._hpUiUpdateTime = 0
     self._resilienceUiState = 0
-    -- 公共血条开关不随持有者销毁自动释放；只恢复本实例已申请的面板，保留Level等其他来源的限制。
-    if playerHpUiHidden or npcUUID == playerUUID and holderHpUiState ~= 0 then
-        proxy:SetFightUiState(PLAYER_HP_UI_TYPE, 0, UI_CONTROL_SOURCE_MONSTER, UI_STATE_SHOW)
-    end
-    if npcUUID ~= playerUUID and holderHpUiState ~= 0 then
-        proxy:SetFightUiState(BOSS_HP_UI_TYPE, 0, UI_CONTROL_SOURCE_MONSTER, UI_STATE_SHOW)
-    end
     local holderExists = proxy:CheckNpc(npcUUID)
     if holderExists then
+        -- 只释放本持有者的Npc来源请求，保留其他Npc及Level等来源的限制；持有者销毁由UI管理器自动释放。
+        if playerHpUiHidden or npcUUID == playerUUID and holderHpUiState ~= 0 then
+            proxy:SetFightUiState(PLAYER_HP_UI_TYPE, npcUUID, UI_CONTROL_SOURCE_NPC, UI_STATE_SHOW)
+        end
+        if npcUUID ~= playerUUID and holderHpUiState ~= 0 then
+            proxy:SetFightUiState(BOSS_HP_UI_TYPE, npcUUID, UI_CONTROL_SOURCE_NPC, UI_STATE_SHOW)
+        end
         if playerUUID ~= npcUUID then
             proxy:SetHaru2ResilienceUiState(UI_STATE_SHOW, npcUUID, UI_CONTROL_SOURCE_NPC)
         end

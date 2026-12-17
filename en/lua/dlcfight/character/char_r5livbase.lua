@@ -39,6 +39,8 @@ local Base = require("Character/FightCharBase/XRelinkCharBase")
 ---@field _atk4ChargeCamBuffL2b number
 ---@field _atk4ChargeCamBuffRightA number
 ---@field _atk4ChargeCamBuffRightB number
+---@field _atkComboCameraOwnerBuff number
+---@field _chargeCamBuffKind number
 ---@field _chargeCamClearMagic number
 ---@field _sk2Ex1LeftCamBuff number
 ---@field _normalBuff number
@@ -211,6 +213,8 @@ function CharR5LivBase:ScriptInit(isGainControl)
     self._atk4ChargeCamBuffL2b = 105501447
     self._atk4ChargeCamBuffRightA = 105501456
     self._atk4ChargeCamBuffRightB = 105501457
+    self._atkComboCameraOwnerBuff = 105501487
+    self._chargeCamBuffKind = 10550144
     self._chargeCamClearMagic = 105501448
     self._sk2Ex1LeftCamBuff = 105501469
     self._normalBuff = 105501103
@@ -400,6 +404,12 @@ function CharR5LivBase:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buff
     end
 
     if npcUUID ~= self._uuid then
+        return
+    end
+
+    -- 普攻4/5同帧续用标记时保留左右预瞄；离开连段后只移除本组镜头（含EX发射广角）。
+    if buffId == self._atkComboCameraOwnerBuff then
+        self._proxy:RemoveBuff(self._uuid, self._chargeCamBuffKind)
         return
     end
 
@@ -747,7 +757,7 @@ function CharR5LivBase:OnNpcCastActionAfterEvent(SkillId, LauncherId, TargetId, 
     end
 end
 
--- 新动作开始前处理终结技与破韧技贴地、空中打断残影、圈内普攻弱霸体，并兜底清除被打断的普攻4镜头。
+-- 新动作开始前处理终结技与破韧技贴地、空中打断残影和圈内普攻弱霸体。
 ---@param SkillId number
 ---@param LauncherId number
 ---@param TargetId number
@@ -761,10 +771,6 @@ function CharR5LivBase:OnNpcCastActionBeforeEvent(SkillId, LauncherId, TargetId,
 
     self:TrySnapToGroundBeforeAction(SkillId)
     self:TryAddAirAttackInterruptAfterimageBuff(SkillId)
-
-    if self:IsAtk4Sk(self._lastEndedSkId) and not self:IsAtk4Sk(SkillId) and not self:ShouldSkipAtk4CamClearOnNextSk(SkillId) then
-        self:ClearChargeCamBuffs()
-    end
 
     self:TryApplySceneCircleWeakSuperArmorOnBasicAttack(SkillId)
 end
@@ -961,13 +967,6 @@ end
 ---@return boolean
 function CharR5LivBase:IsDodgeSk(skillId)
     return skillId == self._frontDodgeId or skillId == self._backDodgeId
-end
-
--- 对应 atk4 镜头兜底：识别普攻4/普攻4派生，供动作打断后的清镜头判断使用。
----@param skillId number
----@return boolean
-function CharR5LivBase:IsAtk4Sk(skillId)
-    return skillId == self._atk4Id or skillId == self._atk4stId
 end
 
 -- 对应普攻4/5与白球2空中打断：从指定空中来源切入共享目标动作时添加残影、消失与隐藏表现 Buff，不处理角色贴地。
@@ -1253,13 +1252,6 @@ end
 -- 对应 clearCamera：清理蓄力/预览镜头 Buff，避免切技能后残留镜头表现。
 function CharR5LivBase:ClearChargeCamBuffs()
     self._proxy:ApplyMagic(self._uuid, self._uuid, self._chargeCamClearMagic, 1, 0, 0)
-end
-
--- 对应 atk4 镜头兜底：atk4 正常衔接普攻5时保留镜头，子类可扩展其它豁免。
----@param skillId number
----@return boolean
-function CharR5LivBase:ShouldSkipAtk4CamClearOnNextSk(skillId)
-    return skillId == self._atk5ShootId
 end
 
 -- 对应 atk4Shoot：随机抽取六个发射位并按随机间隔发射，每轮独立记录是否已结算回能。

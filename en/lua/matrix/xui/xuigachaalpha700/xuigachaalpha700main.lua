@@ -122,6 +122,7 @@ function XUiGachaAlpha700Main:OnEnable()
 end
 
 function XUiGachaAlpha700Main:OnDisable()
+    self:StopEntrySubtitle()
     self.PanelEntryBlock.gameObject:SetActiveEx(false)
     self._Active = false
     if self._NeedRestoreGachaButtons then
@@ -141,12 +142,43 @@ function XUiGachaAlpha700Main:OnDisable()
     if self._Volume then self._Volume:HideAll() end
 end
 
+-- 按配音语种选择字幕时间轴，普通话和粤语均使用 CN。
+function XUiGachaAlpha700Main:PlayEntrySubtitle()
+    local cvType = CS.XAudioManager.CvType
+    local name = "AnimEnableLongCN"
+    if cvType == XEnumConst.CV_TYPE.JPN then
+        name = "AnimEnableLongJP"
+    elseif cvType == XEnumConst.CV_TYPE.EN then
+        name = "AnimEnableLongEN"
+    end
+
+    self._EntrySubtitleName = name
+    self:PlayAnimation(name)
+end
+
+-- 停止时间轴后隐藏字幕，处理正常结束和中途离开。
+function XUiGachaAlpha700Main:StopEntrySubtitle()
+    local name = self._EntrySubtitleName
+    self._EntrySubtitleName = nil
+    if name then
+        self:StopAnimation(name, false, false)
+    end
+
+    local panel = self.SafeAreaContentPane.transform:Find("PanelSubTitle")
+    if not XTool.UObjIsNil(panel) then
+        panel.gameObject:SetActiveEx(false)
+    end
+end
+
 function XUiGachaAlpha700Main:PlayEnableAnim()
+    self:StopEntrySubtitle()
     local isSkip = XSaveTool.GetData(self._SkipBtnKey)
     local name = isSkip and "AnimEnableShort" or "AnimEnableLong"
     local entry = { Name = name, UiFinished = false, SceneFinished = false }
     self._EntryAnimation = entry
     self._PageAnimating = true
+    -- 入场期间隐藏剧情蓝点，避免先于剧情按钮显示。
+    self.BtnStoryLine:ShowReddot(false)
     self.PanelEntryBlock.gameObject:SetActiveEx(true)
     self.SafeAreaContentPane.blocksRaycasts = false
     self:RefreshDrawButtons()
@@ -160,8 +192,10 @@ function XUiGachaAlpha700Main:PlayEnableAnim()
             entry.UiFinished = true
         end
         if not entry.UiFinished or not entry.SceneFinished then return end
+        self:StopEntrySubtitle()
         self._EntryAnimation = nil
         self._PageAnimating = false
+        self.BtnStoryLine:ShowReddot(XDataCenter.GachaManager.CheckGachaStoryRedPoint(self._GachaId))
         self.PanelEntryBlock.gameObject:SetActiveEx(false)
         self.SafeAreaContentPane.blocksRaycasts = true
         if not isSkip then self._Volume:PlayEnd() end
@@ -169,6 +203,7 @@ function XUiGachaAlpha700Main:PlayEnableAnim()
     end
     if not isSkip then
         self._Volume:PlayStart()
+        self:PlayEntrySubtitle()
         -- 与往期一致：首次长入场后默认勾上跳过，之后尊重玩家选择。
         if not XSaveTool.GetData(self._HasBeenKey) then
             self.BtnSkip:SetButtonState(CS.UiButtonState.Select)
@@ -206,7 +241,7 @@ end
 function XUiGachaAlpha700Main:Refresh()
     XMVCA.XActivityCenter:ForceRefresh()
     if self._GachaConfig then
-        self.BtnStoryLine:ShowReddot(XDataCenter.GachaManager.CheckGachaStoryRedPoint(self._GachaId))
+        self.BtnStoryLine:ShowReddot(not self._PageAnimating and XDataCenter.GachaManager.CheckGachaStoryRedPoint(self._GachaId))
         local chapter = XFestivalActivityConfig.GetFestivalsTemplates()[self._GachaConfig.FestivalActivityId]
         local finished, total = 0, 0
         for _, stageId in ipairs(chapter and chapter.StageId or {}) do
@@ -297,15 +332,21 @@ function XUiGachaAlpha700Main:RefreshDrawButtons()
     local config = self._GachaConfig
     local totalTimes = config and XDataCenter.GachaManager.GetTotalGachaTimes(self._GachaId) or 0
     local maxTimes = self._ExchangeConfig and self._ExchangeConfig.TotalBuyCountMax
+    local isFinished = maxTimes and totalTimes >= maxTimes or false
     for index, button in ipairs({ self.BtnGacha, self.BtnGacha2 }) do
         local count = config and config.BtnGachaCount[index]
         local canDraw = count and count > 0 and maxTimes and maxTimes - totalTimes >= count
-        button:SetDisable(not canDraw or self._GachaRequesting == true or self._PageAnimating == true)
+        local disabled = not canDraw
+        local canClick = not disabled and not self._GachaRequesting and not self._PageAnimating
+        button:SetDisable(disabled, canClick)
         local panel = {}
         XTool.InitUiObjectByUi(panel, button)
-        -- 研发完毕只在达到总上限时显示，不能把请求中或不足十连当作抽完。
-        local isFinished = maxTimes and totalTimes >= maxTimes or false
-        panel.Disable.gameObject:SetActiveEx(isFinished)
+        -- 显示真正的禁用背景，并关闭正常发光背景。
+        panel.NormalVisual.gameObject:SetActiveEx(not disabled)
+        panel.Disable.gameObject:SetActiveEx(disabled)
+
+        -- 只有达到总上限才显示“研发完毕”。
+        panel.TxtFinished.gameObject:SetActiveEx(isFinished)
         panel.TxtBtn.gameObject:SetActiveEx(not isFinished)
         panel.ImgUseItemIcon.gameObject:SetActiveEx(true)
         panel.TxtUseItemCount.gameObject:SetActiveEx(true)

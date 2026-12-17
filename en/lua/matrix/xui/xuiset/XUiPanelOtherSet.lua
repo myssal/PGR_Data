@@ -1,4 +1,5 @@
 ---@class XUiPanelOtherSet : XUiNode
+---@field LockRange UnityEngine.RectTransform 锁定范围设置整行，由 prefab 绑定。
 ---@field private _lockRangeLevel number 面板暂存的锁定范围等级，点击保存后才写入本地设置。
 local XUiPanelOtherSet = XClass(XUiNode, "XUiPanelOtherSet")
 local XUiPanelAnimatedAvatarSet = require("XUi/XUiSet/ChildItem/XUiPanelAnimatedAvatarSet")
@@ -694,6 +695,15 @@ function XUiPanelOtherSet:OnHtmlHrefClick(url, content)
 end
 
 function XUiPanelOtherSet:ShowPanel()
+    -- 锁定范围整行仅在 Relink 和大世界的 DLC 战斗中显示。
+    local showLockRange = false
+    if XFightUtil.IsDlcFighting() then
+        local worldType = XMVCA.XDlcWorld:GetWorldTypeById(XFightUtil.GetDlcWorldId())
+        showLockRange = worldType == XEnumConst.DlcWorld.WorldType.Relink
+                or worldType == XEnumConst.DlcWorld.WorldType.BigWorld
+    end
+    self.LockRange.gameObject:SetActiveEx(showLockRange)
+
     if self.Parent then
         self.Adaptation.gameObject:SetActiveEx(not self.Parent.IsFight)
     end

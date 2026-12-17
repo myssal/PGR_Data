@@ -1,9 +1,22 @@
---v16
--- 20261209_523两枪命中原生Buff：每枪伤害请求后施加7100495，在目标HitCase播放原生爆点；97原有爆炸与结算保持。
--- 20261209_523伤害表现解耦：到点请求7100581并播放命中；97先7100495再7100593，不以同步命中回包阻塞表现。
+--v35
+-- 20261211_523查询与补清理修正：查询失败不消耗移除请求次数；缺失身份核实本轮Buff后补齐；处决与97查询失败继续流程。
+-- 20261211_523容错补全：Buff待移除编号独立保留并按事件确认；查询各自回退，展示按目标隔离，清理完整复位。
+-- 20261211_523单项失败继续：镜头、受击弹和反馈独立保护；伤害异常不重发、不伪造结果；两目标分别结算，清理复位。
+-- 20261210_523枪斩杀释放死亡兼容：7000041同目标同批次的Magic0释放结算使生命归零后，以真实死亡开放原首枪资格；退出清理标记。
+-- 20261210_523同目标二枪重新受击：仅撤本轮首枪定身和爆点，保留禁移禁法、锁血锁韧；二枪开火重新计0.26秒定身，表现只认本枪实例。
+-- 20261210_523资格前镜头准备：先原生锁定首枪候选，等待0.2战斗秒再发524和时缓；保留完整5秒资格和原输入链。
+-- 20261210_523最终爆炸受击：97统一爆炸解除定身后生成700012602小范围无伤害受击弹，复用700012501发射器；原两枪、伤害和后摇不变。
+-- 20261209_523固定第二枪开关：FixedSecondSkill为0沿用B/C/D轮换，填对应技能编号只播放该动作；默认C，手动及超时接枪共用。
+-- 20261209_523复用529硬锁：按本枪目标取得有效搜索部位UID；预提交和正式起手各设锁一次，完整演出仍关闭。
+-- 20261209_523锁定观测：仅在设锁后、真实起手和开火记录本地角色、锁定目标及相机聚焦；不改变玩法。
+-- 20261209_523起手接口修复：端判断使用7.0原生XMain.IsClient；旧实例锁韧登记缺失时安全清理。
+-- 20261209_523目标即时受击：请求每枪伤害时发射目标位置无伤害受击弹，蓝色检测和0.26秒定身保持。
+-- 20261209_523锁韧恢复：两枪起手施加专用7100667，目标维持破韧至97判定结束；同目标共用实例，结束只清本轮持有。
+-- 20261209_523原生三层命中：开火直接施加493/495/496，按实际添加确认并有限补发；0.26秒后怪物和特效一起冻结，97先解冻再引爆。
+-- 20261209_523起手原生硬锁：两枪起手对本枪目标硬锁一次；取消仅锁定模式的聚焦追锁和结束恢复，镜头仍关闭。
+-- 20261209_523原生爆炸：两枪开火及97到点直接施加7100495，不等待伤害回包；即时伤害、震屏与0.26秒定身保持。
+-- 正常切二枪、精准枪处决表现和97保留每枪计时；蓝色检测弹、索敌和真实伤害归属保持。
 -- 本轮结果与死亡保留至完成或既有超时；不增加请求编号或延迟伤害匹配，迟到回包认领仍待正式接口。
--- 20261208_523原生爆点：97二段伤害请求前施加7100495，沿用原生HitCase绑定、0.42缩放与3秒Buff寿命。
--- 20261208_523统一命中表现：取消700012601受击弹；7100581请求后唯一播放爆点、顿帧和震屏，延续原受击展示与97结算。
 -- 20261208_523延后绑定：初始化只安排待绑定；首次Update确认角色脚本与三个访问接口后登记，失控、卸载及主Buff移除取消等待。
 -- 20261204_枪斩杀起点适配：7000041真实起手已越过0.15秒来源通知时，登记本批次节点已到；仍以同目标真实枪狙杀死亡发524。
 -- 20261204_枪斩杀资格独立窗口：原生枪斩杀成功发出524后，后摇退出或时缓结束只回收来源时缓；首枪仍按普攻/蓝球和原资格时长启动。
@@ -11,7 +24,7 @@
 -- 20261204_加速枪一闪流程：第二枪开火前1倍，开火后651按2.65倍完整播完；取消二枪596、656及本人652顿帧。
 -- 首枪保持起手位置，由A100现有转向和瞄准帧控制角色动作。
 -- 20261202_追加精准枪处决纯表现：二枪主体结束→7000136（Attack119，0.43到2.63秒）→原7000126（Attack97）；伤害、死亡、奖励及子弹逻辑不变。
--- 523既有完整镜头和两枪目标对准均关闭；7000136的官方帧事件镜头由A100独立负责。
+-- 523完整镜头关闭；两枪起手仅原生硬锁一次，7000136的官方帧事件镜头由A100独立负责。
 -- 20261202_正式特效：四枪枪焰及对应残影由A100绑定，成功位移落点复用新闪现资源。
 -- 20261202_镜头开关：默认关闭523越肩、后拉、特写、回弹及622机位锁；656仍随二枪真正起手施加并在开火时回收，两枪输入、动作、伤害和震屏保持。
 -- 20261202_原地枪一闪：两枪不再侧闪或瞬间转头；A100帧事件负责0到0.10秒平滑瞄准，BCD保留原枪口角度。两枪开火、输入窗口、镜头、伤害及97结算时间保持。
@@ -28,24 +41,24 @@
 -- 20261126_镜头阶段收敛：资格窗口保持原镜头，首枪越肩与后拉，二枪越肩与推进，97真正起手统一退镜；玩法与伤害流程保持v33。
 --[[
 枪一闪词缀：7100523常驻主效果，7100524首枪5秒资格，7100591第二枪资格。
-整体流程：本人枪狙杀死亡与同批次后坐力通知到齐→双圆心选敌→首枪资格524→正式技能7000129→首枪开火0.2秒后开放591→蓝球或普攻打断接枪，或两秒自动接二枪和97；伤害与动作独立推进。
+整体流程：本人枪狙杀死亡与同批次后坐力通知到齐→双圆心选敌→原生锁定并等待0.2战斗秒→首枪资格524→正式技能7000129→首枪开火0.2秒后开放591→蓝球或普攻打断接枪，或两秒自动接二枪和97；伤害与动作独立推进。
 共存规则：523只认蓝球15、普攻1；处决200及旧105不启动首枪或手动接二枪。不读取或清理529的527/528资格。
 首枪候选位于死亡点或指挥官任一方的20米范围内即可。精准枪处决7000041的按键窗口跟随后坐力，期间单人启用世界时缓7100616。
-资格窗口及两枪均保持原生镜头：523完整镜头和两枪目标对准开关都已关闭。新增7000136的镜头表现仅由A100复制的官方帧事件负责，不启用523旧镜头。
+首枪资格前留0.2战斗秒给原生锁定过渡；两枪起手仍复核射击目标，结束交回原生系统，不额外重置机位或施加镜头Buff。7000136的镜头表现仍由A100复制的官方帧事件负责。
 四个正式动作依次为Attack11701/02/03/04，长度均为1.133333秒，统一在动作0.12秒开火。
 首枪起手到末姿势仍使用D100的7100596自身时缓；第二枪不申请596和656，0.12动作秒开火后由651加速2.65倍，完整播完1.133333动作秒再接136。二枪命中只顿住目标，不给本人652。
 UseInPlaceFlash=true时不走旧6米侧闪；首枪原地起手。A100帧事件仍负责平滑瞄准，BCD的0.10秒枪口偏角及0.12秒开火时间不变。
 旧侧闪选点仅在UseInPlaceFlash=false时执行；原地模式保留二枪622至620/621的机位过渡与现有97回弹，不发传送消失/到达特效。
-首枪开火0.2秒后从本组尚未使用的B（7000125）、C（7000127）、D（7000128）等概率抽一个，再发7100591。
-二枪正式起手时计数。每三个有效二枪各播一次B、C、D，起手前取消的轮次不消耗切片。普攻键1、蓝球键15可开启首枪和接续二枪。等满2个战斗秒也会自动接枪，解除定格并直接接二枪。
+FixedSecondSkill为0时，首枪开火0.2秒后从本组尚未使用的B（7000125）、C（7000127）、D（7000128）等概率抽一个；填对应技能编号时固定该切片，再发7100591。
+二枪正式起手时计数。原轮换模式每三个有效二枪各播一次B、C、D；固定模式始终播放同一切片，起手前取消的轮次不消耗切片。普攻键1、蓝球键15可开启首枪和接续二枪。等满2个战斗秒也会自动接枪，解除定格并直接接二枪。
 首枪开火0.2秒后玩家点击或等待两秒后解除首枪时缓及已有定格，在玩家10米与首枪目标10米的并集内按529索敌规则重新确认二枪目标并接B/C/D。二枪存活目标使用正式NPC动作目标，失效目标仍按最后记录点完成动作。
 首枪保留650原动作冲量；二枪650添加/移除同时停用，651在0.12秒加、主体结束移除。
 B/C/D播放Attack11702/03/04完整动作。开火前目标已定住，弹到点后保留短暂命中展示，动作主体结束即向同一二枪目标播放7000136纯表现，演出结束接原7000126（Attack97），命中、展示不阻断接续；目标失效或演出提交失败跳过演出接97。
-两枪的动作目标仍为本轮实际射击目标，但523不再接管两枪镜头。既有越肩、后拉、二枪特写、回弹及目标对准保持关闭；新增7000136的官方镜头帧与两枪镜头开关独立。
+两枪的动作、伤害与原生锁定使用同一本枪目标；97起手及中断沿用已有退出路径恢复原锁定。越肩、后拉、二枪特写和回弹保持关闭，7000136官方镜头帧独立。
 侧闪复用Char_1061的FindReachableNavMeshNearPointOptimise：先收回空气墙内并查询导航落点，再由FixGroundPosByNpcOptimise检查地面及角色容纳。
 导航水平范围2米、高度范围3米，地面水平修正最多1.2米；修正后重新核对范围和6米位移。侧区12点都失败才在玩家周围6到8米范围内再试6点。
 第二目标与首目标不同且首目标仍有效时，首目标侵入最终落点到第二目标的射击通道就直接淘汰；通道以保守占位半径判断，兜底也不能绕过此规则。全部不合格则原地开枪，不阻断接续。
-两枪复用已有定时导向表现弹700012401/700012501；到点请求伤害后每枪施加7100495，沿用原生目标HitCase爆点。子弹不碰撞、不附带伤害Magic。
+两枪伤害节点生成700012401/700012501无伤害受击弹；每枪施加7100493/495/496并在0.26秒后定住目标及特效，伤害仍由Lua唯一结算。
 取消、中断、死亡、失控或主Buff移除都按实例回收定格，不改变世界或其他目标的速率。
 97的帧事件700012601控制爆炸时机，届时对本轮已请求枪伤害且仍有效的目标统一请求7100593；第二枪或97在开火后被中断仍补结算。
 7100594为专用锁血：发弹前取得本人实例，首枪目标保留到第二枪和二段都完成；解除本轮锁血后统一死亡。
@@ -88,10 +101,14 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _firstTargetDiagnosticLines string[] 首枪失败日志的复用行缓冲
 ---@field _sourceExpiresAt number
 ---@field _sourceDead boolean
+---@field _sourceReleaseDeathReady boolean 本次7000041的Magic0释放结算已使来源目标生命归零
 ---@field _sourceReady boolean
 ---@field _sourceSlowActive boolean 本轮持有世界时缓
 ---@field _firstWindowDetachedFromSource boolean 已发出的首枪资格是否已脱离来源后摇，防止重复退出日志和清理
 ---@field _nextFirstTargetCheckAt number 首枪窗口下次目标检验时点
+---@field _firstQualificationReadyAt number 镜头准备结束的战斗时刻，0表示没有待发资格
+---@field _firstQualificationTargetId number 镜头准备选定的首枪候选NPC
+---@field _firstQualificationTargetActor userdata|boolean 候选实体，防止同编号替换
 ---@field _preparedSourceAction number
 ---@field _preparedSourceTarget number
 ---@field _preparedSourceTime number
@@ -111,10 +128,25 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _actionCastIds table<number,number>
 ---@field _targetIds table<number,number>
 ---@field _targetActors table<number,userdata|boolean>
+---@field BreakRecoveryLockBuff number 523专用禁止韧性恢复Buff及AddBuff Magic
+---@field _breakRecoveryLockUUIDs table<number,number> 两枪锁韧实例，同目标共用一份
 ---@field _blueDetectMissileIds table<number,number> 两枪独立的无伤害蓝色状态检测弹实例
 ---@field BlueDetectMissile number 蓝色破防检测弹模板和发射器编号
+---@field ShotHitMissiles table<number,number> 两枪无伤害受击弹模板及发射器
 ---@field _missileIds table<number,number>
----@field _hitPresentationStarted table<number,boolean> 每枪伤害请求后的命中表现去重
+---@field _hitPresentationStarted table<number,boolean> 每枪开火原生爆点与震屏去重
+---@field BlastHitMissile number 最终爆炸小范围无伤害受击弹
+---@field BlastHitLaunch number 复用二枪目标位置发射器
+---@field ShotHitEffectMagic number 97节点直接施加的原生爆炸Magic7100495
+---@field ShotHitEffectMagics table<number,number> 三层原生命中Magic，数组顺序493/495/496
+---@field ShotEffectRetrySeconds number 未确认命中特效的补发间隔，单位秒
+---@field ShotEffectMaxAttempts number 每枪命中特效的最大请求轮数，包含首次
+---@field _shotEffectUUIDs table<number,table<number,number>> 两枪三层特效的已确认实例
+---@field _shotEffectAttempts table<number,number> 每枪命中特效已请求轮数
+---@field _shotEffectRetryAt table<number,number> 每枪下次确认及补发时刻
+---@field _shotEffectClosed table<number,boolean> 每枪特效是否已结束接收
+---@field _shotEffectRequestStage number 同步添加事件对应的本枪阶段
+---@field _shotEffectRequestId number 同步添加事件对应的效果编号
 ---@field _shotFired table<number,boolean>
 ---@field _shotHit table<number,boolean>
 ---@field _shotFinished table<number,boolean>
@@ -126,13 +158,11 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _controlSkillUUIDs table<number,number>
 ---@field _lockUUIDs table<number,number> 本轮锁血Buff实例
 ---@field _lockStartedAt table<number,number> 本轮锁血取得时刻
----@field _shotDueAt table<number,number> 两发定向表现弹的到点结算时刻
 ---@field _launchPosition table<string,number> 本轮发弹起点复用坐标
 ---@field _shotTargetPositions table<number,table<string,number>> 两发登记目标点，二枪失效时用于后摇朝向
----@field ShotFlightSeconds number 已有定向表现弹的Duration，单位战斗秒
 ---@field SecondInputDelaySeconds number 首枪开火到开放二枪输入的战斗秒数
 ---@field _secondWindowOpensAt number 首枪开火后的二枪资格开放时刻
----@field HitDisplaySeconds number 定身成功后继续展示目标的战斗秒数
+---@field HitDisplaySeconds number 开火后目标短顿帧结束至定身的战斗秒数
 ---@field MuzzleHeight number
 ---@field MuzzleForward number
 ---@field ShotTargetHeight number
@@ -145,7 +175,7 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _processingBlasts boolean 97结算的同步重入保护
 ---@field _resultWaitStarted boolean 97动作结束后是否已回收目标控制并记录结果等待
 ---@field BlastFallbackEffect string 目标已消失时使用的同资源坐标爆点
----@field _freezeDueAt table<number,number> 弹到点后的命中展示结束时刻
+---@field _freezeDueAt table<number,number> 每枪开火后0.26秒的定身时刻
 ---@field _freezeApplied table<number,boolean> 本轮开火前是否已经控制目标
 ---@field _displayCompleted table<number,boolean> 该阶段目标受击和定住展示是否完成
 ---@field _shotLifeBefore table<number,number>
@@ -199,7 +229,8 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field TeleportNavMeshRangeXZ number 导航落点局部搜索水平范围，单位米
 ---@field TeleportNavMeshRangeY number 导航落点局部搜索高度范围，单位米
 ---@field FirstSkill number
----@field SecondSkillCandidates number[] B/C/D正式技能数组，已使用的切片放在本组数组前部
+---@field FixedSecondSkill number 固定第二枪：0为原轮换，7000125为B，7000127为C，7000128为D
+---@field SecondSkillCandidates number[] 本次模式的正式技能数组，已使用的切片放在本组数组前部
 ---@field SecondSkill number 本轮选中的第二枪技能，0表示未抽取
 ---@field FirstAction number
 ---@field SecondAction number
@@ -211,10 +242,7 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field _executionPresentationEnded boolean 本轮演出已结束或已跳过
 ---@field _executionPresentationActionCastId number 本轮7000136正式动作批次
 ---@field _executionPresentationBudgetSeconds number 本轮已生效的额外保护秒数，清理后归零
----@field FirstMissile number
----@field SecondMissile number
 ---@field ShotDamage number
----@field ShotHitMagic number 两枪命中时请求的原生爆点AddBuff效果7100495
 ---@field BlastDamage number
 ---@field GunSnipeDamage number
 ---@field AdsorbExecutionDamage number
@@ -223,6 +251,7 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field RewardDropPercent number 目标初始奖励比例，1为100%
 ---@field RewardIndependentOfPool boolean 词缀额外投放，不消耗普通死亡奖励池
 ---@field FirstWindowSeconds number
+---@field FirstCameraPrepareSeconds number 首枪资格前原生镜头准备时长，单位战斗秒
 ---@field SecondWaitSeconds number
 ---@field SecondHandoffGraceSeconds number 接枪确认后延长正式动作条件的安全余量
 ---@field SourceTimeoutSeconds number
@@ -263,9 +292,8 @@ local Base = require("Buff/BuffBase/XBuffBase")
 ---@field RecoilBlastAnimationTime number 700012601在97原始动画上的秒数，用于识别被起点跳过的爆炸节点
 ---@field TeleportDepartureEffect string
 ---@field TeleportArrivalEffect string
----@field BlastEffectMagic number 原生枪处决爆点AddBuff效果7100495
 ---@field EnableGunFlashCamera boolean 是否启用523完整镜头演出，不影响两枪流程、时缓及震屏
----@field EnableGunFlashTargetCamera boolean 完整镜头关闭时，是否仅启用两枪目标对准
+---@field EnableGunFlashHardLock boolean 每枪起手对本枪目标原生硬锁一次，不持续追锁
 ---@field FirstShotCameraBuffKinds number[] A100首枪越肩位置、旋转和FOV
 ---@field FirstShotPullBackCameraBuffKinds number[] A100首枪开火后的后拉效果
 ---@field SecondShotCameraBuffKinds number[] A100二枪起手至97起手的特写偏移和FOV
@@ -282,6 +310,7 @@ local XBuffScript7100523 = XDlcScriptManager.RegBuffScript(7100523, "XBuffScript
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local IsDebug = XMain.IsDebug
+local ENpcCampType = ENpcCampType
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 function XBuffScript7100523:Ctor()
@@ -297,7 +326,8 @@ function XBuffScript7100523:Ctor()
     self.PoseHoldBuff = 7100595 -- D100：修改速率Buff，倍率0、安全寿命3秒；只定格本人，不跟随本人速率计时。
     self.ShotSlowBuff = 7100596 -- D100：仅首枪自身倍率0.25、安全寿命8秒；首枪到末姿势时移除。
     self.FirstSkill = 7000129
-    self.SecondSkillCandidates = {7000125, 7000127, 7000128}
+    self.FixedSecondSkill = 0 -- 调试开关：0恢复原轮换；7000125固定B，7000127固定C，7000128固定D。
+    self.SecondSkillCandidates = self.FixedSecondSkill == 0 and {7000125, 7000127, 7000128} or {self.FixedSecondSkill}
     self.SecondSkill = 0
     self.FirstAction = 7000129
     self.SecondAction = 0
@@ -309,21 +339,23 @@ function XBuffScript7100523:Ctor()
     self._executionPresentationEnded = false
     self._executionPresentationActionCastId = 0
     self._executionPresentationBudgetSeconds = 0
-    -- 复用已有纯表现弹：固定目标点、无碰撞且无伤害，旁怪不能截弹；伤害由本Buff到点唯一结算。
-    self.FirstMissile = 700012401
-    self.SecondMissile = 700012501
+    self.ShotHitMissiles = {700012401, 700012501} -- 两枪目标位置受击弹，只触发怪物动作，不承担伤害与特效。
+    self.BlastHitMissile = 700012602 -- 最终爆炸只补正式受击，范围内旁怪不追加伤害。
+    self.BlastHitLaunch = 700012501 -- 复用已有目标位置发射器，不新增发射器配置。
     self.BlueDetectMissile = 700012601 -- 只检测蓝色状态，伤害与表现仍由原流程唯一结算。
-    self.ShotHitMagic = 7100495 -- 每枪伤害请求后施加原生爆点Buff，目标HitCase绑定、缩放0.42、寿命3秒。
-    self.ShotHitEffect = "FxZhihuiguanPoren02" -- 原生Buff使用的资源；目标同步失效时沿最后有效坐标作视觉兜底。
-    self.ShotFlightSeconds = 0.35 -- 只同步子弹编辑器两颗弹的Duration=0.35；飞行、驻留和外观由子弹配置负责。
-    self.SecondInputDelaySeconds = 0.20 -- 从首枪正式开火帧计时，到点开放蓝球和普攻，允许打断未播完的首枪。
+    self.ShotHitEffectMagic = 7100495 -- 97原生爆点，不等待伤害结果。
+    self.ShotHitEffectMagics = {7100493, 7100495, 7100496} -- 两枪三层原生命中反馈，保持资源随怪物时间倍率冻结。
+    self.ShotEffectRetrySeconds = 0.08 -- 只在短窗口内确认或补发，不重复请求伤害。
+    self.ShotEffectMaxAttempts = 3 -- 首次加最多两轮补发，超限只报告一次，不阻塞技能。
+    self.ShotHitEffect = "FxZhihuiguanPoren02" -- 目标失效时保留最后记录坐标的同资源兜底。
+    self.SecondInputDelaySeconds = 1 -- 从首枪正式开火帧计时，到点开放蓝球和普攻，允许打断未播完的首枪。
     self._secondWindowOpensAt = 0
     self.ShotSelfPauseMagic = 7100652 -- D100：首枪有效伤害确认后触发本人短顿帧。
     self.ShotTargetPauseMagic = 7100653 -- D100：命中目标短顿帧。
     self.ShotHitShakeMagic = 7100654 -- D100：弹着小震屏；97沿用原处决震屏。
     self.SecondFireShakeMagic = 7100655 -- D100：上下短震屏，只在二枪正式开火事件去重后触发一次。
     self.ShotTargetPauseSeconds = 0.06 -- 与D100目标顿帧保持一致，不占用原受击展示时间。
-    self.HitDisplaySeconds = 0.20 -- 正式伤害确认后先播放受击，固定等待该时间再施加7100592。
+    self.HitDisplaySeconds = 0.20 -- 与0.06秒短顿帧合计：开火后0.26战斗秒定身，不等待伤害回包。
     self.LockLifeMaxHoldSeconds = 6.0 -- 先保证523自身97后摇完整；与7100529的实际冲突以实机日志为准。
     self.ShotDamage = 7100581
     self.BlastDamage = 7100593
@@ -336,8 +368,9 @@ function XBuffScript7100523:Ctor()
     self.RewardDropPercent = 1 -- 正式接口单位为0到1，按目标初始战斗奖励总额计算。
     self.RewardIndependentOfPool = true -- 词缀额外掉落，普通死亡投放不影响本次额度。
     self.FirstWindowSeconds = 5 -- 首枪资格安全上限，单位战斗秒；原生枪斩杀后摇退出不再提前撤销已发出的资格。
-    self.SecondWaitSeconds = 2 -- 自动接续时点须早于7100591与7100595的安全寿命。
-    self.SecondHandoffGraceSeconds = 2 -- 只延长本轮专用资格，起手或取消即按实例移除。
+    self.FirstCameraPrepareSeconds = 0.75 -- 先让原生镜头转向候选，再发524；准备期间不申请世界时缓。
+    self.SecondWaitSeconds = 0.45 -- 自动接续时点须早于7100591与7100595的安全寿命。
+    self.SecondHandoffGraceSeconds = 0.45 -- 只延长本轮专用资格，起手或取消即按实例移除。
     self.SourceTimeoutSeconds = 12
     self.ResultTimeoutSeconds = 8
     self.FirstPlayerTargetRange = 20
@@ -381,11 +414,12 @@ function XBuffScript7100523:Ctor()
     self.FirstHoldEventName = "GunFlash1Hold" -- A100：700012909，首枪动画末姿势通知。
     self.RecoilBlastEventName = "GunFlashRecoilBlast" -- A100帧事件700012601。
     self.RecoilBlastAnimationTime = 0.25 -- 原始动画时间，须与700012601的D列保持一致；起点已越过时在97正式起手开放结算。
-    self.TeleportDepartureEffect = "FxTongyonXiaoshi"
+    self.TeleportDepartureEffect = ""
     self.TeleportArrivalEffect = "FxZhihuiguanAtk117shanxian"
-    self.BlastEffectMagic = 7100495 -- 原生枪处决特效2，绑定目标HitCase，缩放0.42，寿命3秒。
     self.EnableGunFlashCamera = false -- 完整演出开关：越肩、后拉、特写、回弹及622机位锁。
-    self.EnableGunFlashTargetCamera = false -- 用户关闭523既有两枪目标对准；不屏蔽7000136官方帧事件镜头。
+    self.BreakRecoveryLockBuff = 7100667
+    self._breakRecoveryLockUUIDs = {0, 0}
+    self.EnableGunFlashHardLock = true -- 复用529的一次原生硬锁节奏；完整镜头及7000136官方帧事件镜头独立。
     self.FirstShotCameraBuffKinds = {7100597, 7100598, 7100599}
     self.FirstShotPullBackCameraBuffKinds = {7100645}
     self.SecondCameraSlowBuff = 7100656 -- A100：0.3倍世界时缓，寿命0.09战斗秒；正常1倍基准下实际约0.3秒，与620/621渐入同步。
@@ -425,6 +459,7 @@ function XBuffScript7100523:Ctor()
     self._sourceActor = false
     self._sourceExpiresAt = 0
     self._sourceDead = false
+    self._sourceReleaseDeathReady = false
     self._sourceReady = false
     self._firstWindowDetachedFromSource = false
     self._preparedSourceAction = 0
@@ -433,6 +468,9 @@ function XBuffScript7100523:Ctor()
     self._aimExitTime = -1
     self._sourceSlowActive = false
     self._nextFirstTargetCheckAt = 0
+    self._firstQualificationReadyAt = 0
+    self._firstQualificationTargetId = 0
+    self._firstQualificationTargetActor = false
     self._sourceDeathPosition = { x = 0, y = 0, z = 0 }
     self._sourceStartPlayerPosition = { x = 0, y = 0, z = 0 }
     self._sourceDeathPlayerPosition = { x = 0, y = 0, z = 0 }
@@ -446,6 +484,12 @@ function XBuffScript7100523:Ctor()
     self._missileIds = { 0, 0 }
     self._blueDetectMissileIds = { 0, 0 } -- 仅登记本轮检测弹生命周期。
     self._hitPresentationStarted = { false, false }
+    self._shotEffectUUIDs = {{0, 0, 0}, {0, 0, 0}}
+    self._shotEffectAttempts = {0, 0}
+    self._shotEffectRetryAt = {0, 0}
+    self._shotEffectClosed = {false, false}
+    self._shotEffectRequestStage = 0
+    self._shotEffectRequestId = 0
     self._shotFired = { false, false }
     self._shotHit = { false, false }
     self._shotFinished = { false, false }
@@ -457,7 +501,6 @@ function XBuffScript7100523:Ctor()
     self._controlSkillUUIDs = { 0, 0 }
     self._lockUUIDs = { 0, 0 }
     self._lockStartedAt = { 0, 0 }
-    self._shotDueAt = { 0, 0 }
     self._launchPosition = { x = 0, y = 0, z = 0 }
     self._shotTargetPositions = { { x = 0, y = 0, z = 0 }, { x = 0, y = 0, z = 0 } }
     self._shotStartPositions = { { x = 0, y = 0, z = 0 }, { x = 0, y = 0, z = 0 } }
@@ -468,6 +511,20 @@ function XBuffScript7100523:Ctor()
     self._shotTargetPositionValid = { false, false }
     self._blastEffectPlayed = { false, false }
     self._processingBlasts = false
+    self.CleanupRetrySeconds = 0.2 -- 仅有未确认Buff时限频补清理。
+    self.CleanupMaxAttempts = 3 -- 含首次请求，超限保留编号但停止自动重试。
+    self._cleanupNpcIds = {} ---@type table<string, number> NPC编号:Buff实例编号到所属NPC编号。
+    self._cleanupBuffUUIDs = {} ---@type table<string, number> 组合键到原Buff实例编号，移除接口仍使用原编号。
+    self._cleanupActors = {} ---@type table<string, userdata|boolean> 按组合键保留原目标身份，避免同编号替换。
+    self._cleanupAttempts = {} ---@type table<string, number> 每个NPC的Buff实例已请求的移除次数。
+    self.CleanupMaxQueryFailures = 10 -- 查询失败单独限次，不占用3次移除请求预算。
+    self._cleanupQueryFailures = {} ---@type table<string, number> 每个NPC的Buff实例累计查询失败次数。
+    self._cleanupRetryArmed = false
+    self._cleanupRetryLeft = 0
+    self._gunFlashFailureRounds = {} ---@type table<string, number> 本轮同原因异常只记录一次。
+    self._shotRequestFailed = {false, false}
+    self._blastRequestFailed = {false, false}
+    self._deathRequestFailed = {false, false}
     self._resultWaitStarted = false
     self.BlastFallbackEffect = "FxZhihuiguanPoren02"
     self._freezeDueAt = { 0, 0 }
@@ -512,7 +569,9 @@ function XBuffScript7100523:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionBefore)
     self._proxy:RegisterEvent(EWorldEvent.NpcCastActionAfter)
     self._proxy:RegisterEvent(EWorldEvent.NpcExitAction)
-    self._proxy:RegisterEvent(EWorldEvent.LockTargetChanged)
+    if self.EnableGunFlashCamera then
+        self._proxy:RegisterEvent(EWorldEvent.LockTargetChanged)
+    end
     -- 源表兼有本人和广播范围；同时订阅，回调仍核对本人、动作、批次并按每枪去重。
     self._proxy:RegisterEvent(EWorldEvent.NpcSkillActionKeyframeSendEvent)
     self._proxy:RegisterEventByTarget(EWorldEvent.NpcSkillActionKeyframeSendEvent, self._uuid)
@@ -539,14 +598,15 @@ function XBuffScript7100523:ScriptInit(isGainControl)
     self._characterBindAttempts = 0
     -- 出生Magic早于角色脚本登记；首次更新开始静默等待，初始化链中不施加新增Buff。
     if IsDebug then
-        XLog.Debug("[枪一闪523] 初始化20261209_523静默重试绑定_v17，等待角色脚本，角色", self._uuid, "实例", self._buffUUID,
+        XLog.Debug("[枪一闪523] 初始化20261211_523清理组合键_v35，等待角色脚本，角色", self._uuid, "实例", self._buffUUID,
             "绑定重试间隔", self.CharacterBindRetrySeconds,
             "原地模式", self.UseInPlaceFlash, "完整镜头", self.EnableGunFlashCamera,
-            "目标对准镜头", self.EnableGunFlashTargetCamera, "首枪", self.FirstSkill,
-            "首枪等待秒数", self.FirstWindowSeconds, "二枪候选", table.concat(self.SecondSkillCandidates, ","),
+            "起手原生硬锁", self.EnableGunFlashHardLock, "首枪", self.FirstSkill,
+            "首枪等待秒数", self.FirstWindowSeconds, "镜头准备秒数", self.FirstCameraPrepareSeconds, "固定二枪技能", self.FixedSecondSkill,
+            "二枪候选", table.concat(self.SecondSkillCandidates, ","),
             "二枪等待秒数", self.SecondWaitSeconds, "落点特效", self.TeleportArrivalEffect,
             "二枪纯表现动作", self.ExecutionPresentationAction, "后摇动作", self.RecoilAction,
-            "首枪原地起手", true, "二枪加速Buff", 7100651)
+            "首枪原地起手", true, "二枪加速Buff", 7100651, "两枪索敌仅阵营2_v35")
     end
 end
 
@@ -558,6 +618,26 @@ end
 ---@param buffUUID number
 function XBuffScript7100523:OnNpcAddBuffEvent(casterUUID, npcUUID, buffId, buffKinds, buffUUID)
     Base.OnNpcAddBuffEvent(self, casterUUID, npcUUID, buffId, buffKinds, buffUUID)
+    if buffId == self.BreakRecoveryLockBuff and casterUUID == self._uuid then
+        if self._active and not self._isClearing and self._state >= 2 then
+            for stage = 1, 2 do
+                if self._targetIds[stage] == npcUUID and self._targetActors[stage] == self._proxy.Level:GetActor(npcUUID) then
+                    self._breakRecoveryLockUUIDs[stage] = buffUUID
+                    if self._targetIds[1] == self._targetIds[2] then
+                        self._breakRecoveryLockUUIDs[1], self._breakRecoveryLockUUIDs[2] = buffUUID, buffUUID
+                    end
+                    if IsDebug then
+                        XLog.Debug("[枪一闪523] 目标锁韧Buff实际添加，角色", self._uuid, "轮", self._round, "阶段", stage,
+                            "目标", npcUUID, "Buff", buffId, "实例", buffUUID)
+                    end
+                    return
+                end
+            end
+        end
+        -- 已结束或原实体失效后的迟到添加，只移除本次确认的专用实例。
+        self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, npcUUID, buffUUID)
+        return
+    end
     if not self._active or casterUUID ~= self._uuid then
         return
     end
@@ -582,6 +662,28 @@ function XBuffScript7100523:OnNpcAddBuffEvent(casterUUID, npcUUID, buffId, buffK
                 if IsDebug then
                     XLog.Debug("[枪一闪523] 外部524资格开放首枪测试，角色=" .. self._uuid .. "，资格实例=" .. buffUUID .. "；此记录不证明枪狙杀入口已经成功")
                 end
+            end
+        end
+    elseif buffId == self.ShotHitEffectMagics[1] or buffId == self.ShotHitEffectMagics[2] or buffId == self.ShotHitEffectMagics[3] then
+        local effectIndex = buffId == self.ShotHitEffectMagics[1] and 1 or buffId == self.ShotHitEffectMagics[2] and 2 or 3
+        local stage = self._shotEffectRequestStage
+        if stage == 0 or self._shotEffectRequestId ~= buffId or self._targetIds[stage] ~= npcUUID then
+            stage = 0
+            -- 两枪同目标时优先认领最近开火、仍等待该效果的阶段。
+            for index = 2, 1, -1 do
+                if self._targetIds[index] == npcUUID and self._hitPresentationStarted[index] and not self._shotEffectClosed[index]
+                    and self._shotEffectAttempts[index] > 0 and self._shotEffectUUIDs[index][effectIndex] == 0 then
+                    stage = index
+                    break
+                end
+            end
+        end
+        if stage > 0 and not self._isClearing and not self._shotEffectClosed[stage]
+            and self._targetActors[stage] == self._proxy.Level:GetActor(npcUUID) and self._shotEffectUUIDs[stage][effectIndex] == 0 then
+            self._shotEffectUUIDs[stage][effectIndex] = buffUUID
+            if IsDebug then
+                XLog.Debug("[枪一闪523] 原生命中特效实际添加，角色", self._uuid, "轮", self._round, "阶段", stage,
+                    "目标", npcUUID, "Buff", buffId, "实例", buffUUID, "请求轮数", self._shotEffectAttempts[stage])
             end
         end
     elseif buffId == self.FreezeBuff or buffId == self.LockLifeBuff or buffId == self.ControlMoveBuff or buffId == self.ControlSkillBuff then
@@ -611,8 +713,25 @@ end
 ---@param buffKinds table
 ---@param buffUUID number
 function XBuffScript7100523:OnNpcRemoveBuffEvent(casterUUID, npcUUID, buffId, buffKinds, buffUUID)
+    self:ConfirmGunFlashCleanup(npcUUID, buffUUID)
     Base.OnNpcRemoveBuffEvent(self, casterUUID, npcUUID, buffId, buffKinds, buffUUID)
     if npcUUID ~= self._uuid then
+        if buffId == self.BreakRecoveryLockBuff and self._breakRecoveryLockUUIDs then
+            for stage = 1, 2 do
+                if self._targetIds[stage] == npcUUID and self._breakRecoveryLockUUIDs[stage] == buffUUID then
+                    self._breakRecoveryLockUUIDs[stage] = 0
+                end
+            end
+        end
+        for stage = 1, 2 do
+            if self._targetIds[stage] == npcUUID then
+                for effectIndex = 1, #self.ShotHitEffectMagics do
+                    if self._shotEffectUUIDs[stage][effectIndex] == buffUUID then
+                        self._shotEffectUUIDs[stage][effectIndex] = 0
+                    end
+                end
+            end
+        end
         for stage = 1, 2 do
             if buffId == self.FreezeBuff and self._targetIds[stage] == npcUUID and self._freezeUUIDs[stage] == buffUUID then
                 self._freezeUUIDs[stage] = 0
@@ -697,7 +816,9 @@ function XBuffScript7100523:HandleEvent(eventType, args)
         if args.SkillActionId == self.FirstAction then
             if self._state == 2 and args.LauncherNpcUUID == self._uuid and not args.IsAbort
                 and args.SkillActionCastId == self._actionCastIds[1] and args.SkillCastId == self._skillCastIds[1] then
-                self:ResetGunFlash("首枪主体结束前未收到末姿势定格事件")
+                self._poseHoldActionPending = false
+                self:OpenGunFlashSecondWindow()
+                XLog.Warning("[枪一闪523] 首枪主体结束未取得末姿势，继续二枪窗口，角色", self._uuid, "轮", self._round)
             end
         elseif self._state == 4 and args.SkillActionId == self.SecondAction
             and args.LauncherNpcUUID == self._uuid and not args.IsAbort
@@ -723,7 +844,7 @@ function XBuffScript7100523:HandleEvent(eventType, args)
             end
         end
     elseif eventType == EWorldEvent.LockTargetChanged then
-        if self._cameraPhase > 0 and self:IsGunFlashEnabled() then
+        if self.EnableGunFlashCamera and self._cameraPhase > 0 and self:IsGunFlashEnabled() then
             self:RefreshCameraTarget()
         end
     elseif eventType == EWorldEvent.NpcDie then
@@ -744,10 +865,10 @@ function XBuffScript7100523:HandleEvent(eventType, args)
         for stage = 1, 2 do
             if self._missileIds[stage] > 0 and args.MissileUUID == self._missileIds[stage] then
                 self._shotFinished[stage] = true
-                -- 表现弹消失只记录实例生命周期；到点伤害按本轮固定目标和Duration结算，避免提前清理导致漏伤害。
+                -- 即时受击弹消失只记录生命周期，伤害和0.26秒定身任务不受影响。
                 if IsDebug then
                     XLog.Debug("[枪一闪523] 子弹消失，角色=" .. self._uuid .. "，阶段=" .. stage
-                        .. "，子弹实例=" .. args.MissileUUID .. "，伤害已结算=" .. tostring(self._shotDamageCompleted[stage]) .. "，到点时刻=" .. self._shotDueAt[stage])
+                        .. "，子弹实例=" .. args.MissileUUID .. "，伤害已结算=" .. tostring(self._shotDamageCompleted[stage]) .. "，坐标爆点已提交=" .. tostring(self._hitPresentationStarted[stage]))
                 end
             end
         end
@@ -761,6 +882,10 @@ function XBuffScript7100523:Update(dt)
     Base.Update(self, dt)
     if self._terminated then
         return
+    end
+    if self._cleanupRetryArmed then
+        self._cleanupRetryLeft = math.max(0, self._cleanupRetryLeft - math.max(0, dt))
+        if self._cleanupRetryLeft == 0 then self:ProcessGunFlashCleanup() end
     end
     if self._characterBindPending then
         -- 未就绪不撤销等待；间隔内只更新本实例计时，绑定成功后不再查询。
@@ -783,6 +908,10 @@ function XBuffScript7100523:Update(dt)
         return
     end
     local now = self:Now()
+    -- 只在本轮有待发资格时检查截止时刻，不缓存按键或占用Skill批次。
+    if self._firstQualificationReadyAt > 0 and now >= self._firstQualificationReadyAt then
+        self:FinishGunFlashFirstCameraPreparation()
+    end
     if self._state >= 2 then
         self:ProcessGunFlashShots()
         self:ProcessGunFlashHitPresentation()
@@ -805,13 +934,16 @@ function XBuffScript7100523:Update(dt)
     end
     self._nextPollAt = now + self.ResultPollInterval
     if self._state == 7 and self._executionPresentationStarted then
-        local target = self:GetGunFlashEnemy(self._targetIds[2], false)
-        if not target or target ~= self._targetActors[2] then
-            self:FinishGunFlashExecutionPresentation("演出期间二枪目标失效，沿记录点接原97")
+        local targetOk, target = self:TryGunFlashCall("处决表现期间目标查询", self.GetGunFlashEnemy,
+            self, self._targetIds[2], false)
+        -- 查询报错只跳过本次目标检查，仍执行本帧总超时；确认失效才提前接97。
+        if targetOk and (not target or target ~= self._targetActors[2]) then
+            self:TryGunFlashCall("处决失效接97", self.FinishGunFlashExecutionPresentation,
+                self, "演出期间二枪目标失效，沿记录点接原97")
         end
     end
     if self._cameraPhase > 0 and not self._proxy:CheckNpc(self._cameraTarget) then
-        self:ExitCamera("镜头目标已移除")
+        self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "镜头目标已移除")
     end
     if self._sourceAction > 0 and self._state == 0 and now > self._sourceExpiresAt then
         self:ClearGunSnipeSource()
@@ -827,7 +959,7 @@ function XBuffScript7100523:Update(dt)
             if self:FindGunFlashTarget(1, false) == 0 then
                 self:ResetGunFlash("双圆心内已无合法敌人")
             elseif self._sourceSlowActive and self._proxy:GetPlayerCount() > 1 then
-                self:ReleaseGunSnipeSlow("战斗加入其他玩家")
+                self:TryGunFlashCall("ReleaseGunSnipeSlow", self.ReleaseGunSnipeSlow, self, "战斗加入其他玩家")
             end
         end
     elseif self._state >= 2 and self._roundDeadline > 0 and now >= self._roundDeadline then
@@ -845,7 +977,7 @@ function XBuffScript7100523:CancelControl()
     self._skills[1] = false
     self._skills[2] = false
     if self._character then
-        self._character:DetachGunFlash523(self, self._buffUUID)
+        self:TryGunFlashCall("解除角色绑定", self._character.DetachGunFlash523, self._character, self, self._buffUUID)
     end
     self._character = false
     Base.CancelControl(self)
@@ -859,7 +991,7 @@ function XBuffScript7100523:Terminate()
     self._skills[1] = false
     self._skills[2] = false
     if self._character then
-        self._character:DetachGunFlash523(self, self._buffUUID)
+        self:TryGunFlashCall("解除角色绑定", self._character.DetachGunFlash523, self._character, self, self._buffUUID)
     end
     self._character = false
     Base.Terminate(self)
@@ -913,6 +1045,33 @@ function XBuffScript7100523:TryBindGunFlashCharacter()
     return true
 end
 
+-- 单项外部调用失败只影响本项，不包住整段Update，不自动重发伤害。
+function XBuffScript7100523:TryGunFlashCall(reason, operation, ...)
+    local ok, result, second, third, fourth, fifth, sixth = pcall(operation, ...)
+    if not ok then
+        local failures = self._gunFlashFailureRounds
+        if not failures or failures[reason] ~= self._round then
+            if failures then failures[reason] = self._round end
+            XLog.Error("[枪一闪523] 单项执行异常，继续后续流程，角色", self._uuid, "轮", self._round,
+                "阶段", self._state, "步骤", reason, "目标1", self._targetIds[1], "目标2", self._targetIds[2], "异常", tostring(result))
+        end
+        return false
+    end
+    return true, result, second, third, fourth, fifth, sixth
+end
+
+function XBuffScript7100523:ApplyGunFlashMagic(launcherId, targetId, magicId, level)
+    return self:TryGunFlashCall("施加效果" .. magicId .. "目标" .. targetId,
+        self._proxy.ApplyMagic, self._proxy, launcherId, targetId, magicId, level)
+end
+
+function XBuffScript7100523:GetGunFlashActor(npcId)
+    local level = self._proxy.Level
+    if not level then return nil end
+    local ok, actor = self:TryGunFlashCall("读取实体" .. npcId, level.GetActor, level, npcId)
+    return ok and actor or nil
+end
+
 ---@return number
 function XBuffScript7100523:Now()
     return self._proxy:GetFightTime()
@@ -927,9 +1086,10 @@ end
 
 ---@param targetId number
 ---@param dead boolean
+---@param requireCamp2 boolean|nil 两枪选目标时要求阵营2
 ---@return userdata|boolean
 ---@return string|nil 被筛掉时的原因，用于首枪索敌诊断
-function XBuffScript7100523:GetGunFlashEnemy(targetId, dead)
+function XBuffScript7100523:GetGunFlashEnemy(targetId, dead, requireCamp2)
     if targetId <= 0 or targetId == self._uuid then
         return false, "无效编号或指挥官本人"
     end
@@ -942,6 +1102,9 @@ function XBuffScript7100523:GetGunFlashEnemy(targetId, dead)
     local kind = self._proxy:GetNpcKind(targetId)
     if kind ~= ENpcKind.NormalMonster and kind ~= ENpcKind.EliteMonster and kind ~= ENpcKind.BossMonster then
         return false, "NPC类型不符"
+    end
+    if requireCamp2 and self._proxy:GetNpcCamp(targetId) ~= ENpcCampType.Camp2 then
+        return false, "非阵营2"
     end
     -- 7.0版本冲锋临时实现：保留关卡敌我关系和实体身份核对，等待语义等价的公开查询。
     local owner = self._proxy.Level:GetActor(self._uuid)
@@ -982,7 +1145,7 @@ function XBuffScript7100523:FindGunFlashTarget(stage, requireBroken)
         -- 二枪按玩家10米与首目标10米的并集选敌，排序规则与529一致。
         for index = 1, #self._scanIds do
             local targetId = self._scanIds[index]
-            local target = self:GetGunFlashEnemy(targetId, false)
+            local target = self:GetGunFlashEnemy(targetId, false, true)
             if target and targetId ~= firstTargetId and self._proxy:GetNpcAttribValueOptimise(targetId, 0) > 0 then
                 local playerDistance = self._proxy:GetNpcDistance(self._uuid, targetId, true)
                 local firstTargetDistance = self._proxy:GetNpcDistance(firstTargetId, targetId, true)
@@ -1013,7 +1176,8 @@ function XBuffScript7100523:FindGunFlashTarget(stage, requireBroken)
             end
         end
 
-        if bestId == 0 and self.AllowRepeatWhenNoSecondTarget and firstTarget == self._targetActors[1]
+        if bestId == 0 and self.AllowRepeatWhenNoSecondTarget and firstTarget and firstTarget == self._targetActors[1]
+            and self._proxy:GetNpcCamp(firstTargetId) == ENpcCampType.Camp2
             and self._proxy:GetNpcAttribValueOptimise(firstTargetId, 0) > 0
             and (not requireBroken or self._proxy:GetNpcInBrokenState(firstTargetId)) then
             bestId = firstTargetId
@@ -1033,7 +1197,7 @@ function XBuffScript7100523:FindGunFlashTarget(stage, requireBroken)
     local bestDistance = math.huge
     for index = 1, #self._scanIds do
         local targetId = self._scanIds[index]
-        if self:GetGunFlashEnemy(targetId, false) then
+        if self:GetGunFlashEnemy(targetId, false, true) then
             local position = self._proxy:GetNpcPosition(targetId)
             local dx, dy, dz = position.x - centerX, position.y - centerY, position.z - centerZ
             local distance = dx * dx + dy * dy + dz * dz
@@ -1134,10 +1298,11 @@ function XBuffScript7100523:RequestGunFlashSecond(skillId, castId, inputKey)
     self._secondInputKey = inputKey
     self._roundDeadline = self:Now() + self.ResultTimeoutSeconds
     -- 保留591供B/C/D的正式动作条件使用。按钮可用性由等待阶段控制。
-    self._proxy:ChangeBuffTimeByTemplateIdOptimise(self.SecondQualificationBuff, self.SecondHandoffGraceSeconds, 0, 0)
-    self:ReleaseGunFlashPerformance("确认第二枪")
-    self:ReleaseGunFlashShotSlow("已确认第二枪，解除首枪减速以接续新动作")
-    self:ReleaseGunFlashPose("已确认第二枪，解除首枪已有末姿势定格")
+    self:TryGunFlashCall("二枪资格接续时间", self._proxy.ChangeBuffTimeByTemplateIdOptimise,
+        self._proxy, self.SecondQualificationBuff, self.SecondHandoffGraceSeconds, 0, 0)
+    self:TryGunFlashCall("ReleaseGunFlashPerformance", self.ReleaseGunFlashPerformance, self, "确认第二枪")
+    self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, "已确认第二枪，解除首枪减速以接续新动作")
+    self:TryGunFlashCall("ReleaseGunFlashPose", self.ReleaseGunFlashPose, self, "已确认第二枪，解除首枪已有末姿势定格")
     self:SubmitGunFlashSecond()
     local accepted = self._state == 4 or self._actionCastIds[2] > 0
     if accepted and IsDebug then
@@ -1190,7 +1355,15 @@ function XBuffScript7100523:BeginGunFlash(stage, castId, inputKey)
         local position = self._proxy:GetNpcPosition(targetId)
         self._firstTargetPosition.x, self._firstTargetPosition.y, self._firstTargetPosition.z = position.x, position.y, position.z
     end
-    -- 此处只锁定业务目标；阶段Buff保留到正式动作真正起手，避免释放条件在移除后失败。
+    -- 和529一样在起手硬锁一次；后续动作、爆点与伤害沿用本枪目标，不持续追锁。
+    if target then
+        self:TryGunFlashCall("AcquireGunFlashBreakRecoveryLock", self.AcquireGunFlashBreakRecoveryLock, self, stage)
+        self:TryGunFlashCall("LockGunFlashTarget", self.LockGunFlashTarget, self, stage, targetId)
+        if self.EnableGunFlashCamera then
+            self:TryGunFlashCall("EnterCameraPhase", self.EnterCameraPhase, self, firstShot and 1 or 4, targetId, "本枪技能起手")
+        end
+    end
+    -- 阶段Buff仍保留到正式动作真正起手，锁定失败不阻断技能。
     if IsDebug then
         XLog.Debug("[枪一闪523] 正式技能提交，角色=" .. self._uuid .. "，轮=" .. self._round .. "，阶段=" .. stage .. "，技能=" .. (stage == 1 and self.FirstSkill or self.SecondSkill) .. "，批次=" .. castId .. "，目标=" .. targetId .. "，按键=" .. inputKey)
     end
@@ -1222,7 +1395,7 @@ function XBuffScript7100523:GrantGunFlashQualification(stage)
     self._state = stage == 1 and 1 or 3
     self._windowDeadline = self:Now() + (stage == 1 and self.FirstWindowSeconds or self.SecondWaitSeconds)
     self._grantStage = stage
-    self._proxy:ApplyMagic(self._uuid, self._uuid, stage == 1 and self.FirstQualificationBuff or self.SecondQualificationBuff, self._proxy:GetBuffLevel())
+    self:ApplyGunFlashMagic(self._uuid, self._uuid, stage == 1 and self.FirstQualificationBuff or self.SecondQualificationBuff, self._proxy:GetBuffLevel())
     self._grantStage = 0
     if IsDebug then
         XLog.Debug("[枪一闪523] 开放资格，角色=" .. self._uuid .. "，轮=" .. self._round .. "，阶段=" .. stage .. "，Buff=" .. (stage == 1 and self.FirstQualificationBuff or self.SecondQualificationBuff)
@@ -1245,13 +1418,15 @@ function XBuffScript7100523:HoldGunFlashFirstPose(args)
         return
     end
     -- 二枪资格已提前开放。若玩家尚未点击而首枪播到末姿势，就定格当前Action，不重置两秒等待。
-    if not self:HoldGunFlashPose(1) then
-        if self._state == 2 or self._state == 3 then
-            self:ResetGunFlash("首枪定格配置缺失或未能生效")
-        end
+    local poseOk, poseReady = self:TryGunFlashCall("首枪末姿势定格", self.HoldGunFlashPose, self, 1)
+    self:TryGunFlashCall("首枪末姿势解除时缓", self.ReleaseGunFlashShotSlow, self, "首枪末姿势成功或失败均结束596")
+    if not poseOk or not poseReady then
+        self._poseHoldRequested = false
+        self._poseHoldActionPending = false
+        if self._state == 2 then self:OpenGunFlashSecondWindow() end
+        XLog.Warning("[枪一闪523] 首枪末姿势未定格，保留二枪资格继续，角色", self._uuid, "轮", self._round)
         return
     end
-    self:ReleaseGunFlashShotSlow("首枪已到末姿势定格")
     if self._state == 2 then
         self:OpenGunFlashSecondWindow()
     end
@@ -1269,7 +1444,7 @@ function XBuffScript7100523:OpenGunFlashSecondWindow()
     self._secondWindowOpensAt = 0
     -- 只结束首枪自身输出占用，不退出Action；蓝球和普攻可经正式特许打断切入本轮B/C/D。
     if self._skills[1] then
-        self._skills[1]:ReleaseGunFlashCast(self._skillCastIds[1])
+        self:TryGunFlashCall("释放技能占用", self._skills[1].ReleaseGunFlashCast, self._skills[1], self._skillCastIds[1])
     end
     if self._state ~= 2 then
         return
@@ -1295,7 +1470,7 @@ function XBuffScript7100523:HoldGunFlashPose(stage)
     local activeRound = self._round
     self._poseHoldActionPending = true
     self._poseHoldRequested = true
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self.PoseHoldBuff, 1)
+    self:ApplyGunFlashMagic(self._uuid, self._uuid, self.PoseHoldBuff, 1)
     self._poseHoldRequested = false
     if self._state ~= state or self._round ~= activeRound then
         return false
@@ -1307,9 +1482,9 @@ function XBuffScript7100523:HoldGunFlashPose(stage)
         return false
     end
     if stage == 2 and IsDebug then
-        XLog.Debug("[枪一闪523] 第二枪末姿势已定格等待弹着，角色", self._uuid, "轮", self._round, "技能", self.SecondSkill,
+        XLog.Debug("[枪一闪523] 第二枪末姿势已定格，开火反馈独立推进，角色", self._uuid, "轮", self._round, "技能", self.SecondSkill,
             "动作", self.SecondAction, "批次", self._actionCastIds[2], "目标", self._targetIds[2],
-            "定格实例", self._poseHoldBuffUUID, "弹着时刻", self._shotDueAt[2])
+            "定格实例", self._poseHoldBuffUUID, "定身时刻", self._freezeDueAt[2])
     end
     return true
 end
@@ -1319,7 +1494,7 @@ function XBuffScript7100523:ReleaseGunFlashPose(reason)
     local buffUUID = self._poseHoldBuffUUID
     self._poseHoldBuffUUID = 0
     self._poseHoldRequested = false
-    self:RemoveGunFlashBuffInstance(self._uuid, buffUUID)
+    self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, self._uuid, buffUUID)
     if IsDebug and buffUUID > 0 then
         XLog.Debug("[枪一闪523] 解除本轮定格，角色", self._uuid, "轮", self._round, "首枪动作", self.FirstAction,
             "二枪动作", self.SecondAction, "目标1", self._targetIds[1], "目标2", self._targetIds[2],
@@ -1337,8 +1512,8 @@ function XBuffScript7100523:StartGunFlashShotSlow(stage)
                 "动作", self.SecondAction, "目标", self._targetIds[2], "阶段", self._state)
             return false
         end
-        self:ReleaseGunFlashShotSlow("二枪起手，结束本人首枪减速")
-        self:ReleaseSecondCameraSlow("二枪起手，不再申请656世界时缓")
+        self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, "二枪起手，结束本人首枪减速")
+        self:TryGunFlashCall("ReleaseSecondCameraSlow", self.ReleaseSecondCameraSlow, self, "二枪起手，不再申请656世界时缓")
         XLog.Debug("[枪一闪523] 二枪完整动作提速开始，角色", self._uuid, "轮", self._round,
             "技能", self.SecondSkill, "动作", self.SecondAction, "动作批次", self._actionCastIds[2],
             "目标", self._targetIds[2], "开火动作秒", 0.12, "开火后倍率Buff", 7100651,
@@ -1347,7 +1522,7 @@ function XBuffScript7100523:StartGunFlashShotSlow(stage)
     end
     -- 596仅保留首枪原有减速；不接管公共速率。
     if not self._proxy:CheckBuffByKind(self._uuid, self.ShotSlowBuff) then
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self.ShotSlowBuff, 1)
+        self:ApplyGunFlashMagic(self._uuid, self._uuid, self.ShotSlowBuff, 1)
     end
     local expectedState = stage == 1 and 2 or 4
     if self._state ~= expectedState or not self._proxy:CheckBuffByKind(self._uuid, self.ShotSlowBuff) then
@@ -1390,9 +1565,9 @@ function XBuffScript7100523:ReleaseGunFlashShotSlow(reason)
     if not self._shotSlowActive then
         return
     end
-    self._shotSlowActive = false
     -- 596仅由本词缀两枪使用。通过正式Kind清理本专用时缓，不新增内部Buff组件访问。
     self._proxy:RemoveBuffByKindAndCount(self._uuid, self.ShotSlowBuff, 0)
+    self._shotSlowActive = false
     if IsDebug then
         XLog.Debug("[枪一闪523] 开火前自身时缓结束，角色", self._uuid, "轮", self._round,
             "首枪动作", self.FirstAction, "二枪动作", self.SecondAction, "Buff", self.ShotSlowBuff, "原因", reason)
@@ -1423,7 +1598,14 @@ function XBuffScript7100523:HandleGunFlashAction(eventType, args)
                 self:ClearGunSnipeSource()
             end
         end
-        if actionId == self.FirstAction and (self._state == 3 or self._state == 6) then
+        if actionId == self.FirstAction and self._state == 6 then
+            -- 正式接二枪会退出首枪Action；保留首枪0.26秒定身任务，不把接续误判为整轮取消。
+            if IsDebug then
+                XLog.Debug("[枪一闪523] 首枪退出正在接二枪，保留开火反馈与定身计时，角色", self._uuid, "轮", self._round,
+                    "首枪动作", actionId, "首枪批次", self._actionCastIds[1], "首枪目标", self._targetIds[1], "二枪技能", self.SecondSkill)
+            end
+            return
+        elseif actionId == self.FirstAction and self._state == 3 then
             -- 退出事件没有动作批次字段；引擎正常退出会先清CurrentSkillAction再派发。
             -- 若当前仍是本轮首枪，说明并未真正退出，不能让迟到通知撤掉本轮定格资格。
             if self._proxy:CheckNpcCurrentAction(self._uuid, self.FirstAction)
@@ -1434,12 +1616,17 @@ function XBuffScript7100523:HandleGunFlashAction(eventType, args)
                 end
                 return
             end
-            self:ResetGunFlash(self._state == 3 and "首枪在定格等按键时退出或被打断" or "首枪在正式开火前退出或被打断")
+            if args.IsAbort and not self._isTransitioning then
+                self:ResetGunFlash("首枪等待接枪时被外部中断")
+            elseif IsDebug then
+                XLog.Debug("[枪一闪523] 首枪正常退出保留二枪资格和定身计时，角色", self._uuid, "轮", self._round, "动作", actionId, "目标", self._targetIds[1])
+            end
         elseif actionId == self.FirstAction and self._state == 2 then
             if args.IsAbort and not self._isTransitioning then
                 self:ResetGunFlash("第一枪动作被中断")
             elseif self._shotFired[1] then
-                self:ResetGunFlash("首枪已退出但未收到主体结束定格事件，检查动作后摇与32002派发")
+                -- 正常退出不依赖末姿势通知；已开火就继续二枪资格，计时不随Action退出丢失。
+                self:OpenGunFlashSecondWindow()
             else
                 self:ResetGunFlash("第一枪结束但未收到正式开火通知")
             end
@@ -1501,7 +1688,8 @@ function XBuffScript7100523:HandleGunFlashAction(eventType, args)
         end
         -- 仅在本轮二枪镜头仍被接管时退出目标对准或切回弹；重复通知不重新抢镜。
         if self._cameraPhase == 4 then
-            local cameraReady = self:EnterCameraPhase(5, self._targetIds[2], "97后摇确认起手，结束二枪特写")
+            local cameraOk, cameraReady = self:TryGunFlashCall("97起手镜头", self.EnterCameraPhase,
+                self, 5, self._targetIds[2], "97后摇确认起手，结束二枪特写")
             if IsDebug then
                 XLog.Debug("[枪一闪523] 97确认起手后切换镜头，角色", self._uuid, "轮", self._round,
                     "动作", actionId, "动作批次", self._recoilActionCastId, "目标", self._targetIds[2],
@@ -1546,7 +1734,7 @@ function XBuffScript7100523:HandleGunFlashAction(eventType, args)
             return
         end
         if stage == 1 then
-            self:ReleaseGunSnipeSlow("首枪动作真正开始")
+            self:TryGunFlashCall("ReleaseGunSnipeSlow", self.ReleaseGunSnipeSlow, self, "首枪动作真正开始")
         else
             self._poseHoldActionPending = false
         end
@@ -1558,30 +1746,32 @@ function XBuffScript7100523:HandleGunFlashAction(eventType, args)
         if stage == 2 then
             self._secondBodyEnded = false
         end
-        if not self:StartGunFlashShotSlow(stage) then
-            self:ResetGunFlash("动作起手缺少开火前自身时缓")
-            return
+        local slowOk, slowReady = self:TryGunFlashCall("起手自身时缓", self.StartGunFlashShotSlow, self, stage)
+        if not slowOk or not slowReady then
+            XLog.Warning("[枪一闪523] 起手时缓未取得，按原动作速度继续，角色", self._uuid, "轮", self._round, "阶段", stage)
         end
         self._isTransitioning = true
-        self:RemoveGunFlashBuffInstance(self._uuid, self._stageBuffUUIDs[stage])
+        self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, self._uuid, self._stageBuffUUIDs[stage])
         self._stageBuffUUIDs[stage] = 0
         self._isTransitioning = false
         -- 正式动作起手只禁止移动和施法，保留正常idle与受击动画；7100592在受击弹命中后延迟施加。
-        if not self:AcquireGunFlashControl(stage) and IsDebug then
+        local controlOk, controlReady = self:TryGunFlashCall("起手目标控制" .. stage, self.AcquireGunFlashControl, self, stage)
+        if (not controlOk or not controlReady) and IsDebug then
             XLog.Warning("[枪一闪523] 开火前目标禁移禁法未取得，发弹前再次核对，角色", self._uuid, "轮", self._round,
                 "阶段", stage, "目标", self._targetIds[stage], "动作", actionId,
                 "禁移Buff", self.ControlMoveBuff, "禁法Buff", self.ControlSkillBuff)
         end
-        if not self:AcquireGunFlashLock(stage) and IsDebug then
+        local lockOk, lockReady = self:TryGunFlashCall("起手锁血" .. stage, self.AcquireGunFlashLock, self, stage)
+        if (not lockOk or not lockReady) and IsDebug then
             XLog.Warning("[枪一闪523] 本轮目标锁血未取得，保留两枪和后摇动作，角色", self._uuid, "轮", self._round,
                 "阶段", stage, "目标", self._targetIds[stage], "动作", actionId)
         end
         if stage == 1 then
             -- 原地模式跳过换位及立即转向；保留同一入口和0.12秒开火时序，A100帧事件负责本枪瞄准。
-            self:TeleportGunFlash(1)
-            self:EnterCameraPhase(1, self._targetIds[1], "首枪正式起手")
+            self:TryGunFlashCall("TeleportGunFlash", self.TeleportGunFlash, self, 1)
+            self:TryGunFlashCall("EnterCameraPhase", self.EnterCameraPhase, self, 1, self._targetIds[1], "首枪正式起手")
         else
-            self:EnterCameraPhase(4, self._targetIds[2], "二枪正式起手")
+            self:TryGunFlashCall("EnterCameraPhase", self.EnterCameraPhase, self, 4, self._targetIds[2], "二枪正式起手")
             -- 第二枪不申请656，开火后651负责整体提速；136沿自己的表现帧播放。
             local count = self._secondSkillCycleCount + 1
             local total = #self.SecondSkillCandidates
@@ -1591,6 +1781,9 @@ function XBuffScript7100523:HandleGunFlashAction(eventType, args)
                     "动作批次", actionCastId, "目标", self._targetIds[2], "本组已触发", count, "本组总数", total)
             end
         end
+        -- 与529一致：正式起手后再次提交本枪硬锁，覆盖起手阶段的原生锁定变化。
+        self:TryGunFlashCall("LockGunFlashTarget", self.LockGunFlashTarget, self, stage, self._targetIds[stage])
+        self:TryGunFlashCall("TraceGunFlashLock", self.TraceGunFlashLock, self, stage, "动作真正开始")
         if IsDebug then
             XLog.Debug("[枪一闪523] 动作真正开始并消费资格，角色", self._uuid, "轮", self._round, "阶段", stage,
                 "技能", skillId, "技能批次", skillCastId, "动作", actionId, "动作批次", actionCastId, "目标", self._targetIds[stage])
@@ -1639,6 +1832,7 @@ function XBuffScript7100523:HandleGunFlashFrame(args)
         return
     end
     self._shotFired[stage] = true
+    self:TryGunFlashCall("TraceGunFlashLock", self.TraceGunFlashLock, self, stage, "正式开火帧")
     if IsDebug then
         XLog.Debug("[枪一闪523] 收到正式开火帧，角色", self._uuid, "轮", self._round, "阶段", stage,
             "事件", args.EventName, "帧事件", args.KeyframeId, "动作", args.SkillActionId, "批次", args.SkillActionCastId)
@@ -1647,31 +1841,19 @@ function XBuffScript7100523:HandleGunFlashFrame(args)
         self._secondWindowOpensAt = self:Now() + self.SecondInputDelaySeconds
     end
     if stage == 2 then
-        self:ReleaseGunFlashShotSlow("第二枪正式0.12秒开火帧，恢复动作速度")
+        self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, "第二枪正式0.12秒开火帧，恢复动作速度")
     end
     if stage == 1 then
-        self:EnterCameraPhase(2, self._targetIds[stage], "首枪开火")
+        self:TryGunFlashCall("EnterCameraPhase", self.EnterCameraPhase, self, 2, self._targetIds[stage], "首枪开火")
     else
         -- 世界时缓只覆盖拉近过程；开火保留620/621，直到97确认起手才转入回弹阶段。
-        self:ReleaseSecondCameraSlow("第二枪开火，保留特写并结束拉近时缓")
+        self:TryGunFlashCall("ReleaseSecondCameraSlow", self.ReleaseSecondCameraSlow, self, "第二枪开火，保留特写并结束拉近时缓")
     end
-    if stage == 2 then
-        -- 已通过动作、批次和开火去重；镜头失败不作为发弹或97接续的门禁。
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self.SecondFireShakeMagic, 1)
-        if IsDebug then
-            XLog.Debug("[枪一闪523] 二枪0.12秒开火与短震屏，角色", self._uuid, "轮", self._round,
-                "动作", args.SkillActionId, "动作批次", args.SkillActionCastId, "目标", self._targetIds[stage],
-                "镜头阶段", self._cameraPhase, "完整镜头", self.EnableGunFlashCamera,
-                "镜头对准本枪目标", self._cameraTarget == self._targetIds[stage],
-                "震屏Magic", self.SecondFireShakeMagic)
-        end
-    end
-    -- 开火时独立安排伤害到点，表现弹或目标控制申请失败不能取消本枪伤害请求。
-    self._shotDueAt[stage] = self:Now() + self.ShotFlightSeconds
-    self:LaunchGunFlashBlueDetectMissile(stage)
-    if not self:LaunchGunFlashVisualMissile(stage) then
-        XLog.Warning("[枪一闪523] 表现弹创建失败，保留到点伤害和97，角色", self._uuid, "轮", self._round,
-            "阶段", stage, "目标", self._targetIds[stage], "Magic", self.ShotDamage, "到点时刻", self._shotDueAt[stage])
+    -- 先提交独立于子弹和伤害回包的开火反馈；蓝色检测弹失败不能掐掉本枪表现。
+    local round = self._round
+    self:TryGunFlashCall("开火准备" .. stage, self.PrepareGunFlashFire, self, stage)
+    if self._round == round and self._state >= 2 and not self._terminated and not self._isClearing then
+        self:TryGunFlashCall("蓝色检测入口" .. stage, self.LaunchGunFlashBlueDetectMissile, self, stage)
     end
 end
 
@@ -1713,12 +1895,17 @@ function XBuffScript7100523:StartGunFlashExecutionPresentation()
     self._isTransitioning = true
     local round = self._round
     local castId = self._skillCastIds[2]
-    self:ReleaseGunFlashPerformance("二枪主体结束，接精准枪处决纯表现")
-    self:ReleaseGunFlashShotSlow("新增演出前恢复本人动作速率")
+    self:TryGunFlashCall("ReleaseGunFlashPerformance", self.ReleaseGunFlashPerformance, self, "二枪主体结束，接精准枪处决纯表现")
+    self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, "新增演出前恢复本人动作速率")
     self._poseHoldActionPending = false
-    self:ReleaseGunFlashPose("新增演出前解除本人定格")
+    self:TryGunFlashCall("ReleaseGunFlashPose", self.ReleaseGunFlashPose, self, "新增演出前解除本人定格")
     local skill = self._skills[2]
-    local switched = skill and skill:CastGunFlashExecutionPresentation(castId, self._targetIds[2]) or false
+    local switched = false
+    if skill then
+        local ok, accepted = self:TryGunFlashCall("精准枪处决表现提交", skill.CastGunFlashExecutionPresentation,
+            skill, castId, self._targetIds[2])
+        switched = ok and accepted or false
+    end
     if self._round ~= round or self._skillCastIds[2] ~= castId then
         return
     end
@@ -1726,7 +1913,8 @@ function XBuffScript7100523:StartGunFlashExecutionPresentation()
     if self._state ~= 7 then
         return
     end
-    if not switched or not self:ConfirmGunFlashExecutionPresentation() then
+    local confirmedOk, confirmed = self:TryGunFlashCall("确认精准枪处决表现", self.ConfirmGunFlashExecutionPresentation, self)
+    if not switched or not confirmedOk or not confirmed then
         self:FinishGunFlashExecutionPresentation("纯表现未真实起手，跳过演出接原97")
     end
 end
@@ -1750,13 +1938,13 @@ function XBuffScript7100523:StartGunFlashRecoil()
     if not self._secondBodyEnded or self._state ~= 7 or not self._executionPresentationEnded then
         return
     end
-    self:ReleaseGunFlashPerformance("二枪主体结束接97")
+    self:TryGunFlashCall("ReleaseGunFlashPerformance", self.ReleaseGunFlashPerformance, self, "二枪主体结束接97")
     -- 纯表现结束或跳过后接原97；伤害与展示结果独立推进，不作为后摇门禁。
     self._state = 5
     self._isTransitioning = true
     self._poseHoldActionPending = false
-    self:ReleaseGunFlashShotSlow("第二枪完整播放后接97")
-    self:ReleaseGunFlashPose("第二枪完整播放且弹着完成，准备播放97后坐力")
+    self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, "第二枪完整播放后接97")
+    self:TryGunFlashCall("ReleaseGunFlashPose", self.ReleaseGunFlashPose, self, "第二枪完整播放且弹着完成，准备播放97后坐力")
     local skill = self._skills[2]
     local switched = false
     if skill then
@@ -1764,11 +1952,14 @@ function XBuffScript7100523:StartGunFlashRecoil()
         local lastShotPosition = self._shotTargetPositions[2]
         local targetX, targetY, targetZ = lastShotPosition.x, lastShotPosition.y, lastShotPosition.z
         local targetId = self._targetIds[2]
-        local target = self:GetGunFlashEnemy(targetId, false)
-        if target and target == self._targetActors[2] then
-            targetX, targetY, targetZ = self._proxy:GetNpcPositionOptimise(targetId)
+        local targetOk, target = self:TryGunFlashCall("97目标查询", self.GetGunFlashEnemy, self, targetId, false)
+        if targetOk and target and target == self._targetActors[2] then
+            local ok, x, y, z = self:TryGunFlashCall("97目标位置", self._proxy.GetNpcPositionOptimise, self._proxy, targetId)
+            if ok then targetX, targetY, targetZ = x, y, z end
         end
-        switched = skill:CastGunFlashRecoil(self._skillCastIds[2], targetX, targetY, targetZ)
+        local ok, accepted = self:TryGunFlashCall("97动作提交", skill.CastGunFlashRecoil,
+            skill, self._skillCastIds[2], targetX, targetY, targetZ)
+        switched = ok and accepted or false
     end
     self._isTransitioning = false
     if self._state ~= 5 then
@@ -1789,12 +1980,12 @@ function XBuffScript7100523:FinishGunFlashRecoil(reason)
     -- 已发射子弹与已经发生的受击结算继续有效。后摇提前结束时，二段补齐已开火枪的伤害请求，不等待展示或真实结果。
     self._state = 5
     self._recoilEnded = true
-    self:ReleaseGunFlashShotSlow(reason)
+    self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, reason)
     self._poseHoldActionPending = false
-    self:ExitCamera(reason)
-    self:ReleaseGunFlashPose(reason)
+    self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, reason)
+    self:TryGunFlashCall("ReleaseGunFlashPose", self.ReleaseGunFlashPose, self, reason)
     if self._skills[2] then
-        self._skills[2]:ReleaseGunFlashCast(self._skillCastIds[2])
+        self:TryGunFlashCall("释放技能占用", self._skills[2].ReleaseGunFlashCast, self._skills[2], self._skillCastIds[2])
     end
     if IsDebug then
         XLog.Debug("[枪一闪523] 后坐力阶段结束，角色", self._uuid, "轮", self._round, "目标1", self._targetIds[1],
@@ -1806,6 +1997,20 @@ end
 function XBuffScript7100523:HandleGunFlashDamage(args)
     if args.LauncherId ~= self._uuid or not self:IsGunFlashEnabled() or self._isClearing then
         return
+    end
+    -- 原生枪斩杀释放补伤害的Magic为0；先核对本次动作、批次和目标，生命归零后仍等待真实死亡。
+    if self._state == 0 and not self._sourceDead and not self._sourceReleaseDeathReady
+        and self._sourceAction == self.GunSnipeAction and args.MagicId == 0 and args.RealDamage > 0
+        and args.SkillActionId == self._sourceAction and args.SkillActionCastId == self._sourceCastId
+        and args.TargetId == self._sourceTarget and self._sourceActor == self._proxy.Level:GetActor(args.TargetId)
+        and self:Now() <= self._sourceExpiresAt and self:IsGunSnipeSourceCurrent()
+        and self._proxy:GetNpcAttribValueOptimise(args.TargetId, 0) <= 0 then
+        self._sourceReleaseDeathReady = true
+        if IsDebug then
+            XLog.Debug("[枪一闪523] 枪斩杀释放收尾致死结算已登记，等待真实死亡，角色", self._uuid,
+                "动作", self._sourceAction, "动作批次", self._sourceCastId, "目标", self._sourceTarget,
+                "伤害Magic", args.MagicId, "释放伤害", args.RealDamage, "资格Buff", self.FirstQualificationBuff)
+        end
     end
     -- 本效果两个伤害Magic专用；ApplyMagic没有原子弹的动作上下文，以本轮正在结算的阶段精确认领。
     local stage = self._applyingStage
@@ -1863,14 +2068,31 @@ end
 ---@param stage number
 ---@param reason string
 function XBuffScript7100523:FinishGunFlashShotWithoutResult(stage, reason)
-    self._shotDueAt[stage] = 0
     self._shotDamageCompleted[stage] = true
     self._displayCompleted[stage] = true
     self._freezeDueAt[stage] = 0
-    -- 本枪未产生伤害也保留已发出的表现弹；97爆炸或中断统一回收，不因伤害结果提前消失。
+    -- 原目标失效只结束实体伤害与控制；已提交的坐标爆点、震屏和蓝色检测弹沿既有流程回收。
     if IsDebug then
         XLog.Debug("[枪一闪523] 本枪结果结束，动作继续，角色", self._uuid, "轮", self._round, "阶段", stage,
             "目标", self._targetIds[stage], "有效伤害命中", self._shotHit[stage], "原因", reason)
+    end
+end
+
+---@param stage number 本轮枪阶段
+function XBuffScript7100523:LaunchGunFlashHitMissile(stage)
+    local targetId = self._targetIds[stage]
+    local missileId = self.ShotHitMissiles[stage]
+    local ok, launched, missileUUID = self:TryGunFlashCall("两枪受击弹" .. stage, self._proxy.LaunchMissile,
+        self._proxy, self._uuid, targetId, missileId, missileId, self._proxy:GetBuffLevel())
+    if launched and missileUUID and missileUUID > 0 then
+        self._missileIds[stage] = missileUUID
+        if IsDebug then
+            XLog.Debug("[枪一闪523] 伤害节点生成目标位置受击弹，角色", self._uuid, "轮", self._round,
+                "阶段", stage, "目标", targetId, "伤害Magic", self.ShotDamage, "子弹", missileId, "实例", missileUUID)
+        end
+    else
+        XLog.Error("[枪一闪523] 目标位置受击弹发射失败，保留伤害与表现，角色", self._uuid, "轮", self._round,
+            "阶段", stage, "目标", targetId, "子弹", missileId, "伤害Magic", self.ShotDamage)
     end
 end
 
@@ -1883,144 +2105,251 @@ function XBuffScript7100523:ApplyGunFlashShotDamage(stage)
     local targetId = self._targetIds[stage]
     local actor = self:GetGunFlashEnemy(targetId, false)
     if not actor or actor ~= self._targetActors[stage] then
-        self:FinishGunFlashShotWithoutResult(stage, "弹到点时原目标失效，不请求伤害、不改换目标")
+        self:FinishGunFlashShotWithoutResult(stage, "开火时原目标失效，不请求实体伤害；保留坐标爆点和震屏")
         return
     end
     local round = self._round
     local position = self._shotTargetPositions[stage]
-    position.x, position.y, position.z = self:GetGunFlashHitPosition(stage)
+    local hitOk, x, y, z = self:TryGunFlashCall("当前命中位置" .. stage, self.GetGunFlashHitPosition, self, stage)
+    if hitOk then position.x, position.y, position.z = x, y, z end
     self._shotTargetPositionValid[stage] = true
     self._shotLifeBefore[stage] = self._proxy:GetNpcAttribValue(targetId, ENpcAttrib.Life)
     self._shotShieldBefore[stage] = self._proxy:GetNpcProtector(targetId)
     self._shotDamageRequested[stage] = true
-    self._shotDueAt[stage] = 0
+    -- 与正式伤害请求同一节点生成受击弹，不等回包、不追加飞行延迟。
+    self:TryGunFlashCall("两枪受击入口" .. stage, self.LaunchGunFlashHitMissile, self, stage)
+    if self._terminated or self._isClearing or self._state < 2 or self._round ~= round then
+        return
+    end
     self._protectorChange, self._protectorHurtChange = 0, 0
     self._applyingStage, self._applyingMagic = stage, self.ShotDamage
-    self._proxy:ApplyMagic(self._uuid, targetId, self.ShotDamage, self._proxy:GetBuffLevel())
+    local requested = self:ApplyGunFlashMagic(self._uuid, targetId, self.ShotDamage, self._proxy:GetBuffLevel())
     self._applyingStage, self._applyingMagic = 0, 0
-    -- 回调可同步结束本轮；只在本轮仍有效时继续表现，不把请求成功冒充真实命中。
+    -- 回调可同步结束本轮；开火表现已独立提交，不把伤害请求冒充真实命中。
     if self._terminated or self._isClearing or self._state < 2 or self._round ~= round
         or self._targetIds[stage] ~= targetId or self._targetActors[stage] ~= actor then
         return
     end
+    self._shotRequestFailed[stage] = not requested
     self._shotDamageCompleted[stage] = true
     if IsDebug then
-        XLog.Debug("[枪一闪523] 到点已请求伤害，表现不等回包，角色", self._uuid, "轮", round, "阶段", stage,
+        XLog.Debug("[枪一闪523] 开火即时请求伤害，爆点和震屏已独立提交，角色", self._uuid, "轮", round, "阶段", stage,
             "目标", targetId, "Magic", self.ShotDamage, "结果已返回", self._shotResultReceived[stage], "真实命中", self._shotHit[stage])
     end
-    self:PlayGunFlashHitPresentation(stage)
 end
 
 ---@param stage number
-function XBuffScript7100523:PlayGunFlashHitPresentation(stage)
-    if self._hitPresentationStarted[stage] or not self._shotDamageRequested[stage]
-        or self._terminated or self._isClearing or self._state < 2 then
+function XBuffScript7100523:PlayGunFlashFireExplosion(stage)
+    if self._hitPresentationStarted[stage] or self._terminated or self._isClearing or self._state < 2 then
         return
     end
     local targetId = self._targetIds[stage]
-    local actor = self:GetGunFlashEnemy(targetId, false)
-    local targetValid = actor and actor == self._targetActors[stage]
-    if not targetValid and not self._shotTargetPositionValid[stage] then
-        self._displayCompleted[stage] = true
-        self._freezeDueAt[stage] = 0
-        return
-    end
-    self._hitPresentationStarted[stage] = true
+    local actorOk, actor = self:TryGunFlashCall("爆点目标查询" .. stage, self.GetGunFlashEnemy, self, targetId, false)
+    if not actorOk then actor = false end
+    local targetValid = not not actor and actor == self._targetActors[stage]
     local position = self._shotTargetPositions[stage]
     if targetValid then
-        position.x, position.y, position.z = self:GetGunFlashHitPosition(stage)
+        local hitOk, x, y, z = self:TryGunFlashCall("当前命中位置" .. stage, self.GetGunFlashHitPosition, self, stage)
+        if hitOk then position.x, position.y, position.z = x, y, z end
         self._shotTargetPositionValid[stage] = true
     end
+    -- 先登记去重和定身时刻；正常切动作不清理这些实例内记录。
+    self._hitPresentationStarted[stage] = true
+    self._displayCompleted[stage] = not targetValid
+    self._freezeDueAt[stage] = targetValid and self:Now() + self.ShotTargetPauseSeconds + self.HitDisplaySeconds or 0
     local round = self._round
     if targetValid then
-        -- 每枪独立去重；原生7100495无限制且不覆盖旧实例，同一目标连续两枪也分别播放。
-        self._proxy:ApplyMagic(self._uuid, targetId, self.ShotHitMagic, 1)
-        if IsDebug then
-            XLog.Debug("[枪一闪523] 两枪命中请求原生Buff爆点，角色", self._uuid, "轮", round,
-                "阶段", stage, "目标", targetId, "动作批次", self._actionCastIds[stage],
-                "Magic", self.ShotHitMagic, "Buff", 7100495, "绑定", "HitCase", "缩放", 0.42)
+        if stage == 2 and targetId == self._targetIds[1] and actor == self._targetActors[1] then
+            -- 同目标二枪重新展示：首枪旧计时不能在二枪受击期间补定身。
+            self._freezeDueAt[1] = 0
+            self._displayCompleted[1] = true
+            self:TryGunFlashCall("ReleaseGunFlashHitEffects", self.ReleaseGunFlashHitEffects, self, 1)
+            if self._round ~= round or self._state < 2 or self._terminated or self._isClearing or self._finalized then
+                return
+            end
+            local freezeUUID = self._freezeUUIDs[1]
+            self._freezeUUIDs[1] = 0
+            self._freezeApplied[1], self._freezeApplied[2] = false, false
+            -- 仅撤本轮7100592；7100604禁止移动、禁法、锁血和锁韧实例继续保留。
+            self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, freezeUUID)
+            if self._round ~= round or self._state < 2 or self._terminated or self._isClearing or self._finalized then
+                return
+            end
+            if IsDebug then
+                XLog.Debug("[枪一闪523] 同目标二枪重开受击窗口，角色", self._uuid, "轮", round, "目标", targetId,
+                    "技能", self.SecondSkill, "动作", self.SecondAction, "撤销定身实例", freezeUUID,
+                    "禁移Buff", self.ControlMoveBuff, "保留禁移实例", self._controlMoveUUIDs[1], "禁移仍存在", self._proxy:CheckBuffByKind(targetId, self.ControlMoveBuff),
+                    "二枪定身时刻", self._freezeDueAt[stage])
+            end
         end
+        -- 原生入口负责目标挂点及渲染初始化，先播放爆点再请求本枪伤害。
+        self:RequestGunFlashHitEffects(stage)
+    elseif self._shotTargetPositionValid[stage] then
+        -- 目标已失效时沿用坐标兜底，不给替换后的实体施加爆点。
+        self:TryGunFlashCall("坐标特效", self._proxy.CreateCommonEffectOptimise, self._proxy, self.ShotHitEffect, position.x, position.y, position.z, 0, 0, 0)
     else
-        -- 目标已同步死亡时不能再绑定Buff，只沿用最后有效坐标补同资源视觉。
-        self._proxy:CreateCommonEffectOptimise(self.ShotHitEffect, position.x, position.y, position.z, 0, 0, 0)
-        if IsDebug then
-            XLog.Debug("[枪一闪523] 命中目标已失效，最后有效位置补原生爆点，角色", self._uuid, "轮", round,
-                "阶段", stage, "目标", targetId, "特效", self.ShotHitEffect,
-                "坐标", position.x, position.y, position.z)
-        end
+        XLog.Error("[枪一闪523] 开火缺少记录命中坐标，保留震屏和动作，角色", self._uuid, "轮", round, "阶段", stage, "目标", targetId, "特效", self.ShotHitEffect)
     end
     if self._state < 2 or self._round ~= round or self._terminated or self._isClearing then
         return
     end
-    targetValid = targetValid and self:GetGunFlashEnemy(targetId, false) == self._targetActors[stage]
-    if targetValid then
-        self._freezeDueAt[stage] = self:Now() + self.ShotTargetPauseSeconds + self.HitDisplaySeconds
-        if stage == 1 then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, self.ShotSelfPauseMagic, 1)
-        end
-        self._proxy:ApplyMagic(self._uuid, targetId, self.ShotTargetPauseMagic, 1)
-        self._proxy:ApplyMagic(self._uuid, self._uuid, self.ShotHitShakeMagic, 1)
+    -- 本人反馈只认本枪开火；实体目标失效或伤害结果未返回都不能屏蔽震屏。
+    self:ApplyGunFlashMagic(self._uuid, self._uuid, self.ShotHitShakeMagic, 1)
+    if stage == 1 then
+        self:ApplyGunFlashMagic(self._uuid, self._uuid, self.ShotSelfPauseMagic, 1)
     else
-        -- 未取得锁血导致目标同步死亡时，仅在最后有效坐标补视觉，不对替换实例施加控制。
-        self._displayCompleted[stage] = true
-        self._freezeDueAt[stage] = 0
+        self:ApplyGunFlashMagic(self._uuid, self._uuid, self.SecondFireShakeMagic, 1)
+    end
+    if targetValid and self:GetGunFlashEnemy(targetId, false) == actor then
+        self:ApplyGunFlashMagic(self._uuid, targetId, self.ShotTargetPauseMagic, 1)
     end
     if IsDebug then
-        XLog.Debug("[枪一闪523] 伤害请求后播放命中表现，角色", self._uuid, "轮", round,
-            "阶段", stage, "目标", targetId, "动作批次", self._actionCastIds[stage], "Magic", self.ShotDamage,
-            "爆点Magic", self.ShotHitMagic, "特效", self.ShotHitEffect, "目标仍有效", not not targetValid,
-            "真实命中", self._shotHit[stage], "展示结束时刻", self._freezeDueAt[stage])
+        XLog.Debug("[枪一闪523] 开火即时爆点和震屏已提交，角色", self._uuid, "轮", round, "阶段", stage,
+            "目标", targetId, "动作批次", self._actionCastIds[stage], "爆炸Magic", targetValid and self.ShotHitEffectMagic or 0, "特效", self.ShotHitEffect, "坐标", position.x, position.y, position.z,
+            "震屏Magic", self.ShotHitShakeMagic, "二枪震屏Magic", stage == 2 and self.SecondFireShakeMagic or 0,
+            "目标仍有效", targetValid, "定身施加时刻", self._freezeDueAt[stage], "不等待伤害回包", true)
+    end
+end
+
+---@param stage number
+function XBuffScript7100523:RequestGunFlashHitEffects(stage)
+    local targetId = self._targetIds[stage]
+    if self._terminated or self._isClearing or self._finalized or self._state < 2 or self._shotEffectClosed[stage]
+        or self:GetGunFlashEnemy(targetId, false) ~= self._targetActors[stage] or not self._targetActors[stage] then
+        self._shotEffectRetryAt[stage] = 0
+        return
+    end
+    self._shotEffectAttempts[stage] = self._shotEffectAttempts[stage] + 1
+    local attempt = self._shotEffectAttempts[stage]
+    self._shotEffectRetryAt[stage] = self:Now() + self.ShotEffectRetrySeconds
+    local round = self._round
+    for effectIndex = 1, #self.ShotHitEffectMagics do
+        local magic = self.ShotHitEffectMagics[effectIndex]
+        -- 补发只认本枪实际添加的实例，首枪残留或其他来源的同Kind不能代替本枪。
+        if self._shotEffectUUIDs[stage][effectIndex] == 0 then
+            self._shotEffectRequestStage, self._shotEffectRequestId = stage, magic
+            self:ApplyGunFlashMagic(self._uuid, targetId, magic, 1)
+            self._shotEffectRequestStage, self._shotEffectRequestId = 0, 0
+            if self._terminated or self._isClearing or self._round ~= round or self._state < 2 or self._shotEffectClosed[stage] then
+                return
+            end
+            if IsDebug then
+                XLog.Debug("[枪一闪523] 请求原生命中特效，角色", self._uuid, "轮", round, "阶段", stage, "目标", targetId,
+                    "Magic", magic, "请求轮数", attempt, "实际添加实例", self._shotEffectUUIDs[stage][effectIndex])
+            end
+        end
+    end
+end
+
+---@param stage number
+function XBuffScript7100523:ConfirmGunFlashHitEffects(stage)
+    local targetId = self._targetIds[stage]
+    if self._shotEffectClosed[stage] or not self._targetActors[stage] or self:GetGunFlashEnemy(targetId, false) ~= self._targetActors[stage] then
+        self._shotEffectRetryAt[stage] = 0
+        return
+    end
+    local complete = true
+    for effectIndex = 1, #self.ShotHitEffectMagics do
+        if self._shotEffectUUIDs[stage][effectIndex] == 0 then
+            complete = false
+        end
+    end
+    if complete then
+        self._shotEffectRetryAt[stage] = 0
+        if IsDebug then
+            XLog.Debug("[枪一闪523] 三层命中特效确认结束，角色", self._uuid, "轮", self._round, "阶段", stage,
+                "目标", targetId, "493实例", self._shotEffectUUIDs[stage][1], "495实例", self._shotEffectUUIDs[stage][2], "496实例", self._shotEffectUUIDs[stage][3])
+        end
+    elseif self._shotEffectAttempts[stage] < self.ShotEffectMaxAttempts then
+        self:RequestGunFlashHitEffects(stage)
+    else
+        self._shotEffectRetryAt[stage] = 0
+        XLog.Error("[枪一闪523] 三层命中特效补发结束仍有缺失，继续定住与97，角色", self._uuid, "轮", self._round,
+            "阶段", stage, "目标", targetId, "请求轮数", self._shotEffectAttempts[stage], "493实例", self._shotEffectUUIDs[stage][1],
+            "495实例", self._shotEffectUUIDs[stage][2], "496实例", self._shotEffectUUIDs[stage][3])
+    end
+end
+
+---@param stage number
+function XBuffScript7100523:ReleaseGunFlashHitEffects(stage)
+    self._shotEffectClosed[stage] = true
+    self._shotEffectRetryAt[stage] = 0
+    local targetId = self._targetIds[stage]
+    local targetMatches = self._targetActors[stage] and self._targetActors[stage] == self:GetGunFlashActor(targetId)
+    for effectIndex = 1, #self.ShotHitEffectMagics do
+        local buffUUID = self._shotEffectUUIDs[stage][effectIndex]
+        self._shotEffectUUIDs[stage][effectIndex] = 0
+        if buffUUID > 0 and targetMatches then
+            self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, buffUUID)
+        end
+    end
+end
+
+function XBuffScript7100523:ProcessGunFlashHitTarget(stage, now)
+    if self._shotEffectRetryAt[stage] > 0 and now >= self._shotEffectRetryAt[stage] then
+        self:TryGunFlashCall("确认命中表现" .. stage, self.ConfirmGunFlashHitEffects, self, stage)
+        if self._state < 2 or self._terminated or self._isClearing or self._finalized then
+            return
+        end
+    end
+    if self._hitPresentationStarted[stage] and not self._displayCompleted[stage] and self._freezeDueAt[stage] > 0
+        and now >= self._freezeDueAt[stage] then
+        local targetId = self._targetIds[stage]
+        local target = self:GetGunFlashEnemy(targetId, false)
+        if target and target == self._targetActors[stage] then
+            local freezeOk, freezeReady = self:TryGunFlashCall("目标定身" .. stage, self.AcquireGunFlashFreeze, self, stage)
+            if not freezeOk or not freezeReady then
+                XLog.Error("[枪一闪523] 受击展示结束但7100592施加失败，跳过本枪定身并继续97，角色", self._uuid,
+                    "轮", self._round, "阶段", stage, "目标", targetId)
+            end
+        elseif IsDebug then
+            XLog.Debug("[枪一闪523] 命中表现结束时目标已死亡或失效，跳过7100592，角色", self._uuid, "轮", self._round,
+                "阶段", stage, "目标", targetId)
+        end
+        self._displayCompleted[stage] = true
+        self._freezeDueAt[stage] = 0
+        if IsDebug then
+            XLog.Debug("[枪一闪523] 受击展示完成，角色", self._uuid, "轮", self._round, "阶段", stage,
+                "目标", targetId, "定身实例", self._freezeUUIDs[stage])
+        end
     end
 end
 
 function XBuffScript7100523:ProcessGunFlashHitPresentation()
-    if self._state < 2 or self._finalized then
-        return
-    end
+    if self._state < 2 or self._finalized then return end
     local now = self:Now()
+    local round = self._round
     for stage = 1, 2 do
-        if self._hitPresentationStarted[stage] and not self._displayCompleted[stage] and self._freezeDueAt[stage] > 0
-            and now >= self._freezeDueAt[stage] then
-            local targetId = self._targetIds[stage]
-            local target = self:GetGunFlashEnemy(targetId, false)
-            if target and target == self._targetActors[stage] then
-                if not self:AcquireGunFlashFreeze(stage) then
-                    XLog.Error("[枪一闪523] 受击展示结束但7100592施加失败，跳过本枪定身并继续97，角色", self._uuid,
-                        "轮", self._round, "阶段", stage, "目标", targetId)
-                end
-            elseif IsDebug then
-                XLog.Debug("[枪一闪523] 命中表现结束时目标已死亡或失效，跳过7100592，角色", self._uuid, "轮", self._round,
-                    "阶段", stage, "目标", targetId)
-            end
-            self._displayCompleted[stage] = true
+        local ok = self:TryGunFlashCall("本枪展示" .. stage, self.ProcessGunFlashHitTarget, self, stage, now)
+        if not ok then
+            self._shotEffectRetryAt[stage] = 0
             self._freezeDueAt[stage] = 0
-            if IsDebug then
-                XLog.Debug("[枪一闪523] 受击展示完成，角色", self._uuid, "轮", self._round, "阶段", stage,
-                    "目标", targetId, "定身实例", self._freezeUUIDs[stage])
-            end
+            self._displayCompleted[stage] = true
         end
+        if self._round ~= round or self._state < 2 or self._isClearing or self._finalized then return end
     end
 end
 
----@param args userdata
 function XBuffScript7100523:HandleGunFlashDeath(args)
     if args.NpcId == self._uuid then
         self:ResetGunFlash("指挥官死亡")
         return
     end
     if self._cameraPhase > 0 and args.NpcId == self._cameraTarget then
-        self:ExitCamera("镜头目标死亡")
+        self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "镜头目标死亡")
     end
     if args.KillerUUID ~= self._uuid or not self:IsGunFlashEnabled() or not self:GetGunFlashEnemy(args.NpcId, true) then
         return
     end
     if self._state == 0 and not self._sourceDead and args.NpcId == self._sourceTarget
         and self._sourceActor == self._proxy.Level:GetActor(args.NpcId) and self:Now() <= self._sourceExpiresAt
-        and (self._sourceAction == self.GunSnipeAction and args.MagicId == self.GunSnipeDamage
+        and (self._sourceAction == self.GunSnipeAction
+            and (args.MagicId == self.GunSnipeDamage or args.MagicId == 0 and self._sourceReleaseDeathReady and self:IsGunSnipeSourceCurrent())
             or (self._sourceAction == 7000111 or self._sourceAction == 7000112) and args.MagicId == self.AdsorbExecutionDamage) then
         local position = self._proxy:GetNpcPosition(args.NpcId)
         self._sourceDeathPosition.x, self._sourceDeathPosition.y, self._sourceDeathPosition.z = position.x, position.y, position.z
         self._sourceDead = true
+        self._sourceReleaseDeathReady = false
         if IsDebug then
             local deathPlayerPosition = self._sourceDeathPlayerPosition
             deathPlayerPosition.x, deathPlayerPosition.y, deathPlayerPosition.z = self._proxy:GetNpcPositionOptimise(self._uuid)
@@ -2041,7 +2370,71 @@ function XBuffScript7100523:HandleGunFlashDeath(args)
     end
 end
 
+function XBuffScript7100523:ProcessGunFlashBlastTarget(stage)
+    local targetId = self._targetIds[stage]
+    local shotWasFired = self._shotFired[stage]
+        or stage == 1 and targetId == self._targetIds[2] and self._shotFired[2]
+    if not (stage == 1 or targetId ~= self._targetIds[1]) or not shotWasFired then return end
+    local round = self._round
+    self:TryGunFlashCall("最终爆点" .. stage, self.PlayGunFlashBlastEffect, self, stage)
+    if self._state ~= 5 or self._round ~= round or self._isClearing then return end
+    local actor = self:GetGunFlashEnemy(targetId, false)
+    local shotRequested = self._shotDamageRequested[stage]
+        or stage == 1 and targetId == self._targetIds[2] and self._shotDamageRequested[2]
+    if actor and actor == self._targetActors[stage] and shotRequested and not self._blastRequested[stage] then
+        self._blastRequested[stage] = true
+        self._blastLifeBefore[stage] = self._proxy:GetNpcAttribValue(targetId, ENpcAttrib.Life)
+        self._blastShieldBefore[stage] = self._proxy:GetNpcProtector(targetId)
+        self._protectorChange, self._protectorHurtChange = 0, 0
+        self._applyingStage, self._applyingMagic = stage, self.BlastDamage
+        local requested = self:ApplyGunFlashMagic(self._uuid, targetId, self.BlastDamage, self._proxy:GetBuffLevel())
+        self._applyingStage, self._applyingMagic = 0, 0
+        if self._state ~= 5 or self._round ~= round then return end
+        self._blastRequestFailed[stage] = not requested
+        if IsDebug then
+            XLog.Debug("[枪一闪523] 97二段伤害请求结束，角色", self._uuid, "轮", round, "阶段", stage,
+                "目标", targetId, "Magic", self.BlastDamage, "请求未抛异常", requested, "真实命中", self._blastHit[stage])
+        end
+    end
+end
+
+function XBuffScript7100523:ResolveGunFlashDeathTarget(stage)
+    local targetId = self._targetIds[stage]
+    local actor = self:GetGunFlashEnemy(targetId, false)
+    local pending = self._deathRequested[stage] and not self._deathConfirmed[stage] and not self._deathRequestFailed[stage]
+    if actor and actor == self._targetActors[stage] then
+        local resultPending = self._shotDamageRequested[stage] and not self._shotResultReceived[stage] and not self._shotRequestFailed[stage]
+            or self._blastRequested[stage] and not self._blastResultReceived[stage] and not self._blastRequestFailed[stage]
+        if stage == 1 and targetId == self._targetIds[2] then
+            resultPending = resultPending or self._shotDamageRequested[2] and not self._shotResultReceived[2] and not self._shotRequestFailed[2]
+        end
+        if resultPending then return false end
+        if stage == 1 or targetId ~= self._targetIds[1] then
+            local broken = self._blastHit[stage] and self._proxy:GetNpcInBrokenState(targetId)
+            if not self._deathRequested[stage] and (broken or self._lethalMagic[stage] > 0)
+                and not self._proxy:CheckNpcFlag(targetId, ENpcFlag.LockLife) then
+                self._deathRequested[stage] = true
+                local magic = broken and self.QuickSnipeDeathMagic or self._lethalMagic[stage]
+                local round = self._round
+                local ok = self:TryGunFlashCall("真实死亡请求" .. stage, self._proxy.NpcDie, self._proxy, targetId, magic, self._uuid)
+                if self._round ~= round or self._state ~= 5 then return true end
+                self._deathRequestFailed[stage] = not ok
+                return not ok
+            end
+        end
+    end
+    return not pending
+end
+
 function XBuffScript7100523:ProcessGunFlashBlasts()
+    if self._processingBlasts or self._state ~= 5 then return end
+    self:TryGunFlashCall("最终结算收尾", self.ProcessGunFlashBlastsInternal, self)
+    -- 所有返回路径包括异常都释放重入标志；具体目标在内部各自保护。
+    self._processingBlasts = false
+    self._applyingStage, self._applyingMagic = 0, 0
+end
+
+function XBuffScript7100523:ProcessGunFlashBlastsInternal()
     if self._state ~= 5 or self._processingBlasts or self._applyingStage > 0 or self._terminated or self._isClearing
         or not (self._recoilBlastReady or self._recoilEnded) then
         return
@@ -2052,7 +2445,12 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
         -- 快按越过飞行/展示时，仅补齐已开火的枪，不凭97节点虚构未开火伤害。
         for stage = 1, 2 do
             if self._shotFired[stage] and not self._shotDamageCompleted[stage] then
-                self:ApplyGunFlashShotDamage(stage)
+                local ok = self:TryGunFlashCall("补结算本枪伤害" .. stage, self.ApplyGunFlashShotDamage, self, stage)
+                self._applyingStage, self._applyingMagic = 0, 0
+                if not ok then
+                    self._shotRequestFailed[stage] = true
+                    self._shotDamageCompleted[stage] = true
+                end
                 if self._state ~= 5 or self._round ~= round then
                     self._processingBlasts = false
                     return
@@ -2061,17 +2459,22 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
         end
         -- 先清两枪待定身时刻和共享定身，防止爆炸之后又补7100592。
         for stage = 1, 2 do
+            self:TryGunFlashCall("ReleaseGunFlashHitEffects", self.ReleaseGunFlashHitEffects, self, stage)
+            if self._state ~= 5 or self._round ~= round then
+                self._processingBlasts = false
+                return
+            end
             local targetId = self._targetIds[stage]
             local freezeUUID = self._freezeUUIDs[stage]
             self._freezeDueAt[stage] = 0
             self._displayCompleted[stage] = true
             self._freezeUUIDs[stage] = 0
             self._freezeApplied[stage] = false
-            if freezeUUID > 0 and self._targetActors[stage] == self._proxy.Level:GetActor(targetId) then
+            if freezeUUID > 0 and self._targetActors[stage] == self:GetGunFlashActor(targetId) then
                 if stage == 1 and targetId == self._targetIds[2] and freezeUUID == self._freezeUUIDs[2] then
                     self._freezeUUIDs[2] = 0
                 end
-                self:RemoveGunFlashBuffInstance(targetId, freezeUUID)
+                self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, freezeUUID)
                 if self._state ~= 5 or self._round ~= round then
                     self._processingBlasts = false
                     return
@@ -2079,42 +2482,17 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
             end
         end
         for stage = 1, 2 do
-            local targetId = self._targetIds[stage]
-            local shotWasFired = self._shotFired[stage]
-                or stage == 1 and targetId == self._targetIds[2] and self._shotFired[2]
-            if (stage == 1 or targetId ~= self._targetIds[1]) and shotWasFired then
-                -- 原生绑定爆点先于伤害请求，缺宿主时只补最后有效坐标的视觉。
-                self:PlayGunFlashBlastEffect(stage)
-                if self._state ~= 5 or self._round ~= round then
-                    self._processingBlasts = false
-                    return
-                end
-                local actor = self:GetGunFlashEnemy(targetId, false)
-                local shotRequested = self._shotDamageRequested[stage]
-                    or stage == 1 and targetId == self._targetIds[2] and self._shotDamageRequested[2]
-                if actor and actor == self._targetActors[stage] and shotRequested and not self._blastRequested[stage] then
-                    self._blastRequested[stage] = true
-                    self._blastLifeBefore[stage] = self._proxy:GetNpcAttribValue(targetId, ENpcAttrib.Life)
-                    self._blastShieldBefore[stage] = self._proxy:GetNpcProtector(targetId)
-                    self._protectorChange, self._protectorHurtChange = 0, 0
-                    self._applyingStage, self._applyingMagic = stage, self.BlastDamage
-                    self._proxy:ApplyMagic(self._uuid, targetId, self.BlastDamage, self._proxy:GetBuffLevel())
-                    self._applyingStage, self._applyingMagic = 0, 0
-                    if self._state ~= 5 or self._round ~= round then
-                        self._processingBlasts = false
-                        return
-                    end
-                    if IsDebug then
-                        XLog.Debug("[枪一闪523] 97已请求二段伤害，爆点不等回包，角色", self._uuid, "轮", round,
-                            "阶段", stage, "目标", targetId, "Magic", self.BlastDamage, "爆点Magic", self.BlastEffectMagic,
-                            "结果已返回", self._blastResultReceived[stage], "真实命中", self._blastHit[stage])
-                    end
-                end
+            local ok = self:TryGunFlashCall("最终目标结算" .. stage, self.ProcessGunFlashBlastTarget, self, stage)
+            self._applyingStage, self._applyingMagic = 0, 0
+            if not ok and self._blastRequested[stage] then self._blastRequestFailed[stage] = true end
+            if self._state ~= 5 or self._round ~= round then
+                self._processingBlasts = false
+                return
             end
         end
         self._finalized = true
         for stage = 1, 2 do
-            self:ReleaseGunFlashBlueDetectMissile(stage, "97爆炸")
+            self:TryGunFlashCall("ReleaseGunFlashBlueDetectMissile", self.ReleaseGunFlashBlueDetectMissile, self, stage, "97爆炸")
             if self._state ~= 5 or self._round ~= round then
                 self._processingBlasts = false
                 return
@@ -2122,7 +2500,7 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
             local missileUUID = self._missileIds[stage]
             if missileUUID > 0 and not self._shotFinished[stage] then
                 self._shotFinished[stage] = true
-                self._proxy:DestroyMissileByUUID(missileUUID)
+                self:TryGunFlashCall("销毁受击弹", self._proxy.DestroyMissileByUUID, self._proxy, missileUUID)
                 if self._state ~= 5 or self._round ~= round then
                     self._processingBlasts = false
                     return
@@ -2132,8 +2510,8 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
             local lockUUID = self._lockUUIDs[stage]
             self._lockUUIDs[stage] = 0
             self._lockStartedAt[stage] = 0
-            if lockUUID > 0 and self._targetActors[stage] == self._proxy.Level:GetActor(targetId) then
-                self:RemoveGunFlashBuffInstance(targetId, lockUUID)
+            if lockUUID > 0 and self._targetActors[stage] == self:GetGunFlashActor(targetId) then
+                self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, lockUUID)
             end
             if self._state ~= 5 or self._round ~= round then
                 self._processingBlasts = false
@@ -2147,39 +2525,12 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
     end
     local allResolved = true
     for stage = 1, 2 do
-        local targetId = self._targetIds[stage]
-        local actor = self:GetGunFlashEnemy(targetId, false)
-        if self._deathRequested[stage] and not self._deathConfirmed[stage] then
-            allResolved = false
+        local ok, resolved = self:TryGunFlashCall("目标死亡归属" .. stage, self.ResolveGunFlashDeathTarget, self, stage)
+        if self._state ~= 5 or self._round ~= round then
+            self._processingBlasts = false
+            return
         end
-        if actor and actor == self._targetActors[stage] then
-            local resultPending = self._shotDamageRequested[stage] and not self._shotResultReceived[stage]
-                or self._blastRequested[stage] and not self._blastResultReceived[stage]
-            if stage == 1 and targetId == self._targetIds[2] then
-                resultPending = resultPending or self._shotDamageRequested[2] and not self._shotResultReceived[2]
-            end
-            if resultPending then
-                allResolved = false
-            elseif stage == 1 or targetId ~= self._targetIds[1] then
-                local broken = self._blastHit[stage] and self._proxy:GetNpcInBrokenState(targetId)
-                if not self._deathRequested[stage] and (broken or self._lethalMagic[stage] > 0) then
-                    if not self._proxy:CheckNpcFlag(targetId, ENpcFlag.LockLife) then
-                        self._deathRequested[stage] = true
-                        local magic = broken and self.QuickSnipeDeathMagic or self._lethalMagic[stage]
-                        self._proxy:NpcDie(targetId, magic, self._uuid)
-                        if self._state ~= 5 or self._round ~= round then
-                            self._processingBlasts = false
-                            return
-                        end
-                        if IsDebug then
-                            XLog.Debug("[枪一闪523] 真实结果后请求死亡，角色", self._uuid, "轮", round,
-                                "目标", targetId, "破韧斩杀", broken, "死亡Magic", magic)
-                        end
-                    end
-                    allResolved = false
-                end
-            end
-        end
+        if ok and not resolved then allResolved = false end
     end
     self._processingBlasts = false
     if self._recoilEnded then
@@ -2187,20 +2538,20 @@ function XBuffScript7100523:ProcessGunFlashBlasts()
             self:ResetGunFlash("97后摇与本轮真实结果结清")
         elseif not self._resultWaitStarted then
             self._resultWaitStarted = true
-            -- 等待只保留记录，不延长动作和目标禁移禁法；超时沿用本轮安全清理。
+            -- 等待保留真实结果和锁韧实例，不延长动作与禁移禁法；超时沿用本轮安全清理。
             for stage = 1, 2 do
                 local targetId = self._targetIds[stage]
                 local moveUUID, skillUUID = self._controlMoveUUIDs[stage], self._controlSkillUUIDs[stage]
                 self._controlMoveUUIDs[stage] = 0
                 self._controlSkillUUIDs[stage] = 0
-                if self._targetActors[stage] == self._proxy.Level:GetActor(targetId) then
+                if self._targetActors[stage] == self:GetGunFlashActor(targetId) then
                     if stage == 1 and targetId == self._targetIds[2] then
                         if moveUUID == self._controlMoveUUIDs[2] then self._controlMoveUUIDs[2] = 0 end
                         if skillUUID == self._controlSkillUUIDs[2] then self._controlSkillUUIDs[2] = 0 end
                     end
-                    self:RemoveGunFlashBuffInstance(targetId, moveUUID)
+                    self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, moveUUID)
                     if self._state ~= 5 or self._round ~= round then return end
-                    self:RemoveGunFlashBuffInstance(targetId, skillUUID)
+                    self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, skillUUID)
                     if self._state ~= 5 or self._round ~= round then return end
                 end
             end
@@ -2218,28 +2569,50 @@ function XBuffScript7100523:PlayGunFlashBlastEffect(stage)
         return
     end
     local targetId = self._targetIds[stage]
-    local actor = self:GetGunFlashEnemy(targetId, false)
+    local actorOk, actor = self:TryGunFlashCall("爆点目标查询" .. stage, self.GetGunFlashEnemy, self, targetId, false)
+    if not actorOk then actor = false end
     local positionStage = stage
     if stage == 1 and targetId == self._targetIds[2] and self._shotTargetPositionValid[2] then
         positionStage = 2
     end
+    local position = self._shotTargetPositions[positionStage]
     if actor and actor == self._targetActors[stage] then
-        self._blastEffectPlayed[stage] = true
-        self._proxy:ApplyMagic(self._uuid, targetId, self.BlastEffectMagic, 1)
-        if IsDebug then
-            XLog.Debug("[枪一闪523] 97先请求原生绑定爆点，角色", self._uuid, "轮", self._round,
-                "阶段", stage, "目标", targetId, "Magic", self.BlastEffectMagic, "绑定", "HitCase", "缩放", 0.42)
+        local hitOk, x, y, z = self:TryGunFlashCall("当前命中位置" .. stage, self.GetGunFlashHitPosition, self, stage)
+        if hitOk then position.x, position.y, position.z = x, y, z end
+        self._shotTargetPositionValid[positionStage] = true
+    elseif not self._shotTargetPositionValid[positionStage] then
+        return
+    end
+    self._blastEffectPlayed[stage] = true
+    local targetValid = not not actor and actor == self._targetActors[stage]
+    if targetValid then
+        -- 共享定身已由统一爆炸入口回收，受击由子弹碰撞链执行，不承担额外伤害。
+        local round = self._round
+        local ok, launched, missileUUID = self:TryGunFlashCall("最终受击弹" .. stage, self._proxy.LaunchMissile,
+            self._proxy, self._uuid, targetId, self.BlastHitLaunch, self.BlastHitMissile, self._proxy:GetBuffLevel())
+        if launched and missileUUID and missileUUID > 0 then
+            if IsDebug then
+                XLog.Debug("[枪一闪523] 最终爆炸小范围受击弹已生成，角色", self._uuid, "轮", round,
+                    "阶段", stage, "目标", targetId, "动作", self.RecoilAction,
+                    "发射器", self.BlastHitLaunch, "子弹", self.BlastHitMissile, "实例", missileUUID)
+            end
+        else
+            XLog.Error("[枪一闪523] 最终爆炸受击弹发射失败，保留原爆点及伤害，角色", self._uuid,
+                "轮", round, "阶段", stage, "目标", targetId, "动作", self.RecoilAction,
+                "发射器", self.BlastHitLaunch, "子弹", self.BlastHitMissile)
         end
-    elseif self._shotTargetPositionValid[positionStage] then
-        self._blastEffectPlayed[stage] = true
-        local position = self._shotTargetPositions[positionStage]
-        -- 现有坐标接口无缩放参数；缺宿主兜底使用同资源默认缩放，不创建替代伤害。
-        local created = self._proxy:CreateCommonEffectOptimise(self.BlastFallbackEffect, position.x, position.y, position.z, 0, 0, 0)
-        if IsDebug then
-            XLog.Debug("[枪一闪523] 97目标失效，最后有效位置补爆点，角色", self._uuid, "轮", self._round,
-                "阶段", stage, "原目标", targetId, "特效", self.BlastFallbackEffect, "创建结果", created,
-                "坐标", position.x, position.y, position.z)
+        if self._terminated or self._isClearing or self._round ~= round or self._state ~= 5 then
+            return
         end
+        -- 97先向本轮目标施加原生爆点，再结算二段伤害和死亡。
+        self:ApplyGunFlashMagic(self._uuid, targetId, self.ShotHitEffectMagic, 1)
+    else
+        self:TryGunFlashCall("坐标特效", self._proxy.CreateCommonEffectOptimise, self._proxy, self.BlastFallbackEffect, position.x, position.y, position.z, 0, 0, 0)
+    end
+    if IsDebug then
+        XLog.Debug("[枪一闪523] 97到点爆炸已提交，角色", self._uuid, "轮", self._round,
+            "阶段", stage, "目标", targetId, "爆炸Magic", targetValid and self.ShotHitEffectMagic or 0, "特效", self.BlastFallbackEffect,
+            "坐标", position.x, position.y, position.z, "目标仍有效", targetValid)
     end
 end
 
@@ -2285,7 +2658,7 @@ function XBuffScript7100523:StartSecondCameraSlow(reason)
         return
     end
     self._secondCameraSlowActive = true
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self.SecondCameraSlowBuff, 1)
+    self:ApplyGunFlashMagic(self._uuid, self._uuid, self.SecondCameraSlowBuff, 1)
     if not self._proxy:CheckBuffByKind(self._uuid, self.SecondCameraSlowBuff) then
         self._secondCameraSlowActive = false
         XLog.Error("[枪一闪523] 二枪拉近世界时缓施加失败，继续原发弹与动作流程，角色", self._uuid, "轮", self._round,
@@ -2318,7 +2691,7 @@ function XBuffScript7100523:ApplyGunFlashCameraKinds(cameraKinds, reason)
     local applied = 0
     for i = 1, #cameraKinds do
         local kind = cameraKinds[i]
-        self._proxy:ApplyMagic(self._uuid, self._uuid, kind, 1)
+        self:ApplyGunFlashMagic(self._uuid, self._uuid, kind, 1)
         if self._proxy:CheckBuffByKind(self._uuid, kind) then
             applied = applied + 1
         else
@@ -2336,8 +2709,9 @@ function XBuffScript7100523:RemoveGunFlashCameraKinds(cameraKinds, reason)
     local removed = false
     for i = 1, #cameraKinds do
         local kind = cameraKinds[i]
-        if self._proxy:CheckBuffByKind(self._uuid, kind) then
-            self._proxy:RemoveBuffByKindAndCount(self._uuid, kind, 0)
+        local ok, hasBuff = self:TryGunFlashCall("检查镜头Buff" .. kind, self._proxy.CheckBuffByKind, self._proxy, self._uuid, kind)
+        if ok and hasBuff then
+            self:TryGunFlashCall("移除镜头Buff" .. kind, self._proxy.RemoveBuffByKindAndCount, self._proxy, self._uuid, kind, 0)
             removed = true
         end
     end
@@ -2365,7 +2739,7 @@ function XBuffScript7100523:HoldGunFlashTeleportCamera(reason)
         return false
     end
     self._teleportCameraHoldRequested = true
-    self._proxy:ApplyMagic(self._uuid, self._uuid, self.TeleportCameraHoldBuff, 1)
+    self:ApplyGunFlashMagic(self._uuid, self._uuid, self.TeleportCameraHoldBuff, 1)
     self._teleportCameraHoldRequested = false
     local held = self._teleportCameraHoldUUID > 0
         and self._proxy:CheckBuffByKind(self._uuid, self.TeleportCameraHoldBuff)
@@ -2393,6 +2767,119 @@ function XBuffScript7100523:ReleaseGunFlashTeleportCamera(reason)
         XLog.Debug("[枪一闪523] 解除二枪闪前机位锁，角色", self._uuid, "轮", self._round,
             "动作", self.SecondAction, "目标", self._targetIds[2], "Buff", self.TeleportCameraHoldBuff,
             "实例", buffUUID, "解锁过渡配置秒", 0.18, "原因", reason)
+    end
+end
+
+---@param stage number 当前枪阶段
+function XBuffScript7100523:AcquireGunFlashBreakRecoveryLock(stage)
+    -- 兼容热更新前的实例，只在首次接入本轮锁韧时补齐登记。
+    if not self._breakRecoveryLockUUIDs then
+        self.BreakRecoveryLockBuff = 7100667
+        self._breakRecoveryLockUUIDs = {0, 0}
+    end
+    local targetId = self._targetIds[stage]
+    if stage == 2 and targetId == self._targetIds[1] then
+        self._breakRecoveryLockUUIDs[2] = self._breakRecoveryLockUUIDs[1]
+        return
+    end
+    self:ApplyGunFlashMagic(self._uuid, targetId, self.BreakRecoveryLockBuff, 1)
+    if IsDebug then
+        XLog.Debug("[枪一闪523] 请求目标禁止韧性恢复，角色", self._uuid, "轮", self._round, "阶段", stage,
+            "目标", targetId, "Buff", self.BreakRecoveryLockBuff, "实例", self._breakRecoveryLockUUIDs[stage])
+    end
+end
+
+---@param reason string 本轮结束原因
+function XBuffScript7100523:ReleaseGunFlashBreakRecoveryLocks(reason)
+    -- 旧实例尚未持有锁韧Buff时，无需回收。
+    if not self._breakRecoveryLockUUIDs then
+        return
+    end
+    for stage = 1, 2 do
+        local buffUUID = self._breakRecoveryLockUUIDs[stage]
+        local targetId = self._targetIds[stage]
+        self._breakRecoveryLockUUIDs[stage] = 0
+        if stage == 1 and targetId == self._targetIds[2] and buffUUID == self._breakRecoveryLockUUIDs[2] then
+            self._breakRecoveryLockUUIDs[2] = 0
+        end
+        if buffUUID > 0 and self._targetActors[stage] == self:GetGunFlashActor(targetId) then
+            self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, buffUUID)
+            if IsDebug then
+                XLog.Debug("[枪一闪523] 解除本轮目标锁韧，角色", self._uuid, "轮", self._round, "阶段", stage,
+                    "目标", targetId, "Buff", self.BreakRecoveryLockBuff, "实例", buffUUID, "原因", reason)
+            end
+        end
+    end
+end
+
+---@param stage number 当前枪阶段
+---@param targetId number 本枪已经选定的目标Npc编号
+---@param stage number 当前枪阶段
+---@param point string 本次离散观测节点
+function XBuffScript7100523:TraceGunFlashLock(stage, point)
+    if not IsDebug or not XMain.IsClient then
+        return
+    end
+    local proxy = self._proxy
+    local localPlayerId = proxy:GetLocalPlayerNpcId()
+    local searchTargetId, lockedTargetId = proxy:GetLockTarget()
+    local focusTargetId = proxy:GetNpcFocusTarget(self._uuid)
+    XLog.Debug("[枪一闪523] 锁定与镜头节点观测，角色", self._uuid, "轮", self._round, "阶段", stage,
+        "节点", point, "本地角色", localPlayerId, "本人是本地角色", localPlayerId == self._uuid,
+        "动作", stage == 1 and self.FirstAction or self.SecondAction, "动作批次", self._actionCastIds[stage],
+        "本枪目标", self._targetIds[stage], "锁定目标", lockedTargetId, "搜索部位", searchTargetId,
+        "锁定类型", proxy:GetCurLockTargetType(), "相机聚焦目标", focusTargetId)
+end
+
+function XBuffScript7100523:GetGunFlashSearchTarget(targetUUID)
+    local level = self._proxy.Level
+    local manager = level and level.Fight and level.Fight.SearchTargetManager
+    local targets = manager and manager.BeSearchTargetList
+    if not targets then
+        return nil
+    end
+    local lockId, lockNpcUUID = self._proxy:GetLockTarget()
+    local selectedId = 0
+    for i = 0, targets.Count - 1 do
+        local target = targets[i]
+        if target.BelongingUUID == targetUUID and target.TargetType == CS.StatusSyncFight.EUnifiedTargetType.NpcPart and target.IsValid and target.UID ~= 0 then
+            if lockNpcUUID == targetUUID and target.UID == lockId then
+                return target.UID
+            end
+            if selectedId == 0 or target.UID < selectedId then
+                selectedId = target.UID
+            end
+        end
+    end
+    return selectedId ~= 0 and selectedId or nil
+end
+
+function XBuffScript7100523:LockGunFlashTarget(stage, targetId, reason)
+    local proxy = self._proxy
+    if not self.EnableGunFlashHardLock or not XMain.IsClient then
+        return
+    end
+    local searchTargetId = self:GetGunFlashSearchTarget(targetId)
+    if not searchTargetId then
+        XLog.Warning("[枪一闪523] 本枪目标没有有效搜索部位，跳过硬锁并继续动作，角色", self._uuid,
+            "轮", self._round, "阶段", stage, "目标", targetId)
+        return
+    end
+    -- 复用529的实际部位UID入口，不重新选择本枪目标。
+    proxy:SetHardLock(self._uuid, searchTargetId)
+    self:TryGunFlashCall("TraceGunFlashLock", self.TraceGunFlashLock, self, stage, reason or "起手设锁后")
+    if IsDebug then
+        local searchTargetId, lockedTarget = proxy:GetLockTarget()
+        local lockType = proxy:GetCurLockTargetType()
+        local skillId = stage == 1 and self.FirstSkill or self.SecondSkill
+        local actionId = stage == 1 and self.FirstAction or self.SecondAction
+        if lockedTarget == targetId and lockType == ELockTargetType.HardLock then
+            XLog.Debug("[枪一闪523] 原生硬锁成功，原因", reason or "技能起手", "角色", self._uuid, "轮", self._round, "阶段", stage,
+                "技能", skillId, "动作", actionId, "射击目标", targetId, "锁定部位", searchTargetId)
+        else
+            XLog.Warning("[枪一闪523] 原生硬锁即时读回未匹配，待起手及开火复核，原因", reason or "技能起手", "角色", self._uuid, "轮", self._round, "阶段", stage,
+                "技能", skillId, "动作", actionId, "射击目标", targetId, "实际目标", lockedTarget, "锁定类型", lockType)
+        end
     end
 end
 
@@ -2431,7 +2918,7 @@ function XBuffScript7100523:RefreshCameraTarget()
     end
     local targetId = self._cameraTarget
     if targetId <= 0 or not self._proxy:CheckNpc(targetId) then
-        self:ExitCamera("镜头目标失效")
+        self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "镜头目标失效")
         return
     end
     local currentTarget = self._proxy:GetNpcFocusTarget(self._uuid)
@@ -2442,7 +2929,7 @@ function XBuffScript7100523:RefreshCameraTarget()
         self._cameraOriginalTarget = currentTarget
     end
     if not self:SetGunFlashCameraTarget(targetId, false, "锁定变化后保持射击目标") then
-        self:ExitCamera("锁定变化后镜头目标失效")
+        self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "锁定变化后镜头目标失效")
     elseif IsDebug then
         XLog.Debug("[枪一闪523] 镜头保持射击目标，角色", self._uuid, "轮", self._round, "阶段", self._cameraPhase,
             "射击目标", targetId, "外部新目标", currentTarget, "退出恢复目标", self._cameraOriginalTarget)
@@ -2455,33 +2942,6 @@ end
 ---@return boolean 镜头阶段是否成功进入，不决定发弹与动作接续
 function XBuffScript7100523:EnterCameraPhase(phase, targetId, reason)
     if not self.EnableGunFlashCamera then
-        if not self.EnableGunFlashTargetCamera or phase == 5 then
-            self:ExitCamera(reason)
-            return true
-        end
-        if phase ~= 1 and phase ~= 4 then
-            return true
-        end
-        if not self._proxy:CheckNpc(self._uuid) or targetId <= 0 or not self._proxy:CheckNpc(targetId) then
-            self:ExitCamera("目标对准镜头目标无效")
-            return false
-        end
-        if self._cameraPhase <= 0 then
-            self._cameraOriginalTarget = self._proxy:GetNpcFocusTarget(self._uuid)
-        end
-        self._cameraPhase = phase
-        self._cameraTarget = targetId
-        if not self:SetGunFlashCameraTarget(targetId, true, reason) then
-            self:ExitCamera("目标对准镜头设置失败")
-            return false
-        end
-        if IsDebug then
-            local skillId = phase == 1 and self.FirstSkill or self.SecondSkill
-            local actionId = phase == 1 and self.FirstAction or self.SecondAction
-            XLog.Debug("[枪一闪523] 两枪目标对准镜头进入，角色", self._uuid, "轮", self._round, "阶段", phase,
-                "技能", skillId, "动作", actionId, "射击目标", targetId,
-                "原目标", self._cameraOriginalTarget, "原因", reason)
-        end
         return true
     end
     if not self._proxy:CheckNpc(self._uuid) then
@@ -2501,14 +2961,14 @@ function XBuffScript7100523:EnterCameraPhase(phase, targetId, reason)
         return true
     end
     if targetId <= 0 or not self._proxy:CheckNpc(targetId) then
-        self:ExitCamera("镜头阶段目标无效")
+        self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "镜头阶段目标无效")
         return false
     end
     self._cameraPhase = phase
     self._cameraTarget = targetId
     local keepTeleportCamera = phase == 4 and self._teleportCameraHoldUUID > 0
     if (phase == 1 or phase == 4) and not self:SetGunFlashCameraTarget(targetId, not keepTeleportCamera, reason) then
-        self:ExitCamera("镜头越肩目标设置失败")
+        self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "镜头越肩目标设置失败")
         return false
     end
     if phase == 1 then
@@ -2520,10 +2980,10 @@ function XBuffScript7100523:EnterCameraPhase(phase, targetId, reason)
         self:ApplyGunFlashCameraKinds(self.FirstShotPullBackCameraBuffKinds, reason)
     elseif phase == 4 then
         -- 先设置新目标，再解锁触发已有0.18秒机位过渡；620与622互斥，必须在挂620前解除。
-        self:ReleaseGunFlashTeleportCamera("二枪真实起手，机位追向落点")
+        self:TryGunFlashCall("ReleaseGunFlashTeleportCamera", self.ReleaseGunFlashTeleportCamera, self, "二枪真实起手，机位追向落点")
         self:RemoveGunFlashCameraKinds(self.GunFlashCameraAllBuffKinds, reason)
         if not self:ApplyGunFlashCameraKinds(self.SecondShotCameraBuffKinds, reason) then
-            self:ExitCamera("二枪开火前特写效果施加失败")
+            self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "二枪开火前特写效果施加失败")
             return false
         end
         if IsDebug then
@@ -2531,13 +2991,13 @@ function XBuffScript7100523:EnterCameraPhase(phase, targetId, reason)
                 "动作批次", self._actionCastIds[2], "目标", targetId, "位置Buff", self.SecondShotCameraBuffKinds[1], "FOVBuff", self.SecondShotCameraBuffKinds[2])
         end
     elseif phase == 5 then
-        self:ReleaseSecondCameraSlow("97确认起手，回收剩余拉近时缓")
+        self:TryGunFlashCall("ReleaseSecondCameraSlow", self.ReleaseSecondCameraSlow, self, "97确认起手，回收剩余拉近时缓")
         self:RemoveGunFlashCameraKinds(self.FirstShotCameraBuffKinds, reason)
         self:RemoveGunFlashCameraKinds(self.FirstShotPullBackCameraBuffKinds, reason)
         -- 97确认起手先回收二枪特写，避免620的互斥配置阻止646/647回弹生效。
         self:RemoveGunFlashCameraKinds(self.SecondShotCameraBuffKinds, reason)
         if not self:ApplyGunFlashCameraKinds(self.SecondShotPushCameraBuffKinds, reason) then
-            self:ExitCamera("97起手回弹效果施加失败")
+            self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "97起手回弹效果施加失败")
             return false
         end
     end
@@ -2551,20 +3011,7 @@ function XBuffScript7100523:EnterCameraPhase(phase, targetId, reason)
 end
 
 ---@param reason string
-function XBuffScript7100523:ExitCamera(reason)
-    -- 换位至起手之间镜头阶段可为0，仍须清掉本轮机位锁。
-    self:ReleaseGunFlashTeleportCamera(reason)
-    self:ReleaseSecondCameraSlow(reason)
-    if self._cameraPhase <= 0 then
-        return
-    end
-    local phase = self._cameraPhase
-    local targetId = self._cameraTarget
-    local originalTarget = self._cameraOriginalTarget
-    self._cameraPhase = 0
-    self._cameraTarget = 0
-    self._cameraSettingTarget = true
-    self:RemoveGunFlashCameraKinds(self.GunFlashCameraAllBuffKinds, reason)
+function XBuffScript7100523:RestoreGunFlashCameraTarget(targetId, originalTarget)
     local restoredTarget = 0
     if self._proxy:CheckNpc(self._uuid) then
         local currentTarget = self._proxy:GetNpcFocusTarget(self._uuid)
@@ -2580,6 +3027,28 @@ function XBuffScript7100523:ExitCamera(reason)
             end
         end
     end
+    return restoredTarget
+end
+
+function XBuffScript7100523:ExitCamera(reason)
+    -- 换位至起手之间镜头阶段可为0，仍须清掉本轮机位锁。
+    self:TryGunFlashCall("ReleaseGunFlashTeleportCamera", self.ReleaseGunFlashTeleportCamera, self, reason)
+    self:TryGunFlashCall("ReleaseSecondCameraSlow", self.ReleaseSecondCameraSlow, self, reason)
+    if self._cameraPhase <= 0 then
+        return
+    end
+    local phase = self._cameraPhase
+    local targetId = self._cameraTarget
+    local originalTarget = self._cameraOriginalTarget
+    self._cameraPhase = 0
+    self._cameraTarget = 0
+    self._cameraSettingTarget = true
+    if self.EnableGunFlashCamera then
+        self:TryGunFlashCall("退出镜头Buff", self.RemoveGunFlashCameraKinds, self, self.GunFlashCameraAllBuffKinds, reason)
+    end
+    local restoreOk, restoredTarget = self:TryGunFlashCall("恢复镜头原目标", self.RestoreGunFlashCameraTarget,
+        self, targetId, originalTarget)
+    if not restoreOk then restoredTarget = 0 end
     self._cameraSettingTarget = false
     self._cameraOriginalTarget = 0
     if IsDebug then
@@ -2808,7 +3277,7 @@ function XBuffScript7100523:TeleportGunFlash(stage)
     local actualSeparationSq = (actualX - previousX) ^ 2 + (actualZ - previousZ) ^ 2
     local reached = actualMoveSq >= minMoveSq and actualSeparationSq >= minMoveSq
     if stage == 2 and not reached then
-        self:ReleaseGunFlashTeleportCamera("二枪实际换位未达标，沿用原镜头")
+        self:TryGunFlashCall("ReleaseGunFlashTeleportCamera", self.ReleaseGunFlashTeleportCamera, self, "二枪实际换位未达标，沿用原镜头")
     end
     if reached then
         local effectYaw = deg(atan(targetX - actualX, targetZ - actualZ))
@@ -2857,18 +3326,158 @@ end
 
 ---@param npcId number
 ---@param buffUUID number
-function XBuffScript7100523:RemoveGunFlashBuffInstance(npcId, buffUUID)
-    if buffUUID <= 0 or not self._proxy:CheckNpc(npcId) then
+-- 清理按NPC编号＋Buff实例编号登记；不同NPC的同号Buff各自重试、各自确认。
+-- 待清理记录独立于两枪动作记录，只有实际移除事件或原实体已退出才销账。
+function XBuffScript7100523:RegisterGunFlashCleanup(npcId, buffUUID, actor)
+    if buffUUID <= 0 then return end
+    local cleanupKey = npcId .. ":" .. buffUUID
+    if self._cleanupNpcIds[cleanupKey] then
+        -- 调用方仍持有原实体时可以补齐；不覆盖已经登记的原身份。
+        if self._cleanupNpcIds[cleanupKey] == npcId and actor and not self._cleanupActors[cleanupKey] then
+            self._cleanupActors[cleanupKey] = actor
+        end
         return
     end
-    local npc = self._proxy.Level:GetActor(npcId)
-    if npc then
-        -- 7.0版本冲锋临时实现：按本轮运行编号清理目标定身、锁血以及本人资格和定格，等待公开的实例移除接口。
-        npc.BuffComponent:TryRemoveBuff(buffUUID, CS.StatusSyncFight.EBuffEndType.RemoveByTemplateId)
+    self._cleanupNpcIds[cleanupKey] = npcId
+    self._cleanupBuffUUIDs[cleanupKey] = buffUUID
+    self._cleanupActors[cleanupKey] = actor or false
+    self._cleanupAttempts[cleanupKey] = 0
+    self._cleanupQueryFailures[cleanupKey] = 0
+end
+
+function XBuffScript7100523:ConfirmGunFlashCleanup(npcId, buffUUID, entityExited)
+    local cleanupKey = npcId .. ":" .. buffUUID
+    if self._cleanupNpcIds[cleanupKey] ~= npcId then return end
+    self._cleanupNpcIds[cleanupKey] = nil
+    self._cleanupBuffUUIDs[cleanupKey] = nil
+    self._cleanupActors[cleanupKey] = nil
+    self._cleanupAttempts[cleanupKey] = nil
+    self._cleanupQueryFailures[cleanupKey] = nil
+    if not next(self._cleanupNpcIds) then self._cleanupRetryArmed = false end
+    if IsDebug then
+        XLog.Debug(entityExited and "[枪一闪523] 待清理原实体已退出，停止向同编号新实体发请求，角色" or "[枪一闪523] 本轮Buff实际移除已确认，角色",
+            self._uuid, "目标", npcId, "Buff实例", buffUUID)
     end
 end
 
----@return boolean
+function XBuffScript7100523:QueryGunFlashCleanupActor(npcId, buffUUID, expected)
+    if not self._proxy:CheckNpc(npcId) then return false, false, true end
+    local level = self._proxy.Level
+    local actor = level and level:GetActor(npcId)
+    if not actor then return false, false, false end
+    if expected and actor ~= expected then return false, false, true end
+    local component = actor.BuffComponent
+    if not component then return false, false, false end
+    if not expected then
+        local buffTable = component:GetBuffTable()
+        local found, buff = buffTable:TryGetValue(buffUUID)
+        if not found or not buff or buff.Id ~= buffUUID or buff.Npc ~= actor
+            or not buff.Caster or buff.Caster.UUID ~= self._uuid then
+            return false, false, false
+        end
+    end
+    return actor, component, false
+end
+
+function XBuffScript7100523:AttemptGunFlashCleanup(cleanupKey)
+    local npcId = self._cleanupNpcIds[cleanupKey]
+    if not npcId then return true end
+    local buffUUID = self._cleanupBuffUUIDs[cleanupKey]
+    local attempts = self._cleanupAttempts[cleanupKey]
+    if attempts >= self.CleanupMaxAttempts
+        or self._cleanupQueryFailures[cleanupKey] >= self.CleanupMaxQueryFailures then return false end
+    local expected = self._cleanupActors[cleanupKey]
+    local ok, actor, component, entityExited = self:TryGunFlashCall("补清理查询实例" .. cleanupKey,
+        self.QueryGunFlashCleanupActor, self, npcId, buffUUID, expected)
+    if ok and entityExited then
+        self:ConfirmGunFlashCleanup(npcId, buffUUID, true)
+        return true
+    end
+    if not ok or not actor or not component then
+        self._cleanupQueryFailures[cleanupKey] = self._cleanupQueryFailures[cleanupKey] + 1
+        return false
+    end
+    if not expected then
+        self._cleanupActors[cleanupKey] = actor
+        if IsDebug then
+            XLog.Debug("[枪一闪523] 已核实本轮Buff并补齐清理实体，角色", self._uuid,
+                "目标", npcId, "Buff实例", buffUUID)
+        end
+    end
+    -- 只有实际尝试调用移除时计次数；void返回仍等待实际移除事件确认。
+    self._cleanupAttempts[cleanupKey] = attempts + 1
+    self:TryGunFlashCall("补清理Buff实例" .. cleanupKey, component.TryRemoveBuff,
+        component, buffUUID, CS.StatusSyncFight.EBuffEndType.RemoveByTemplateId)
+    return self._cleanupNpcIds[cleanupKey] == nil
+end
+
+function XBuffScript7100523:ProcessGunFlashCleanup(firstOnly)
+    self._cleanupRetryArmed = false
+    for cleanupKey, npcId in pairs(self._cleanupNpcIds) do
+        local buffUUID = self._cleanupBuffUUIDs[cleanupKey]
+        if self._cleanupAttempts[cleanupKey] < self.CleanupMaxAttempts
+            and self._cleanupQueryFailures[cleanupKey] < self.CleanupMaxQueryFailures then
+            if not firstOnly or self._cleanupAttempts[cleanupKey] == 0 then
+                self:TryGunFlashCall("补清理实例" .. cleanupKey, self.AttemptGunFlashCleanup, self, cleanupKey)
+            end
+            if self._cleanupNpcIds[cleanupKey] then
+                if self._cleanupAttempts[cleanupKey] < self.CleanupMaxAttempts
+                    and self._cleanupQueryFailures[cleanupKey] < self.CleanupMaxQueryFailures then
+                    self._cleanupRetryArmed = true
+                else
+                    XLog.Error("[枪一闪523] Buff移除未确认，已停止自动重试并保留编号，角色", self._uuid,
+                        "目标", npcId, "Buff实例", buffUUID, "请求次数", self._cleanupAttempts[cleanupKey], "查询失败次数", self._cleanupQueryFailures[cleanupKey])
+                end
+            end
+        end
+    end
+    self._cleanupRetryLeft = self.CleanupRetrySeconds
+end
+
+function XBuffScript7100523:SnapshotGunFlashCleanup()
+    local ownerOk, owner = self:TryGunFlashCall("退出登记宿主", self.GetGunFlashActor, self, self._uuid)
+    if not ownerOk then owner = false end
+    self:RegisterGunFlashCleanup(self._uuid, self._poseHoldBuffUUID, owner)
+    for stage = 1, 2 do
+        local npcId, actor = self._targetIds[stage], self._targetActors[stage]
+        self:RegisterGunFlashCleanup(self._uuid, self._stageBuffUUIDs[stage], owner)
+        self:RegisterGunFlashCleanup(npcId, self._controlMoveUUIDs[stage], actor)
+        self:RegisterGunFlashCleanup(npcId, self._controlSkillUUIDs[stage], actor)
+        self:RegisterGunFlashCleanup(npcId, self._lockUUIDs[stage], actor)
+        self:RegisterGunFlashCleanup(npcId, self._freezeUUIDs[stage], actor)
+        self:RegisterGunFlashCleanup(npcId, self._breakRecoveryLockUUIDs[stage], actor)
+        for index = 1, #self.ShotHitEffectMagics do
+            self:RegisterGunFlashCleanup(npcId, self._shotEffectUUIDs[stage][index], actor)
+        end
+    end
+end
+
+function XBuffScript7100523:RemoveGunFlashBuffInstance(npcId, buffUUID)
+    if buffUUID <= 0 then return true end
+    local cleanupKey = npcId .. ":" .. buffUUID
+    local expected = self._cleanupActors[cleanupKey]
+    if not expected then
+        -- 两枪已经保存的原目标身份优先；宿主身份缺失留给精确Buff核实。
+        for stage = 1, 2 do
+            if self._targetIds[stage] == npcId and self._targetActors[stage] then
+                expected = self._targetActors[stage]
+                break
+            end
+        end
+    end
+    self:RegisterGunFlashCleanup(npcId, buffUUID, expected)
+    -- 同一实例已经发过请求时等待确认，不在一次清理里重复提交。
+    if self._cleanupAttempts[cleanupKey] == 0 then
+        self:TryGunFlashCall("首次移除实例" .. cleanupKey, self.AttemptGunFlashCleanup, self, cleanupKey)
+    end
+    if self._cleanupNpcIds[cleanupKey] and self._cleanupAttempts[cleanupKey] < self.CleanupMaxAttempts
+        and self._cleanupQueryFailures[cleanupKey] < self.CleanupMaxQueryFailures then
+        self._cleanupRetryArmed = true
+        self._cleanupRetryLeft = self.CleanupRetrySeconds
+    end
+    return self._cleanupNpcIds[cleanupKey] == nil
+end
+
 function XBuffScript7100523:IsGunSnipeSourceCurrent()
     return self._sourceAction > 0 and self._sourceCastId > 0
         and self._proxy:CheckNpcCurrentAction(self._uuid, self._sourceAction)
@@ -2892,7 +3501,7 @@ function XBuffScript7100523:DiagnoseGunFlashFirstTargetFailure()
     for index = 1, #ids do
         local id = ids[index]
         if id ~= self._uuid and id ~= self._sourceTarget then
-            local _, reject = self:GetGunFlashEnemy(id, false)
+            local _, reject = self:GetGunFlashEnemy(id, false, true)
             if self._proxy:CheckNpc(id) then
                 local x, y, z = self._proxy:GetNpcPositionOptimise(id)
                 local px, py, pz = x - playerX, y - playerY, z - playerZ
@@ -2924,7 +3533,8 @@ function XBuffScript7100523:DiagnoseGunFlashFirstTargetFailure()
 end
 
 function XBuffScript7100523:TryOpenGunFlashFirstWindow()
-    if self._isClearing or self._state ~= 0 or not self._sourceDead or not self._sourceReady then
+    if self._isClearing or self._state ~= 0 or self._firstQualificationReadyAt > 0
+        or not self._sourceDead or not self._sourceReady then
         return
     end
     if self:Now() > self._sourceExpiresAt or not self:IsGunSnipeSourceCurrent() then
@@ -2941,7 +3551,48 @@ function XBuffScript7100523:TryOpenGunFlashFirstWindow()
         return
     end
 
+    local target = self:GetGunFlashEnemy(targetId, false)
+    if not target then
+        self:ClearGunSnipeSource()
+        return
+    end
     self._round = self._round + 1
+    self._firstQualificationTargetId = targetId
+    self._firstQualificationTargetActor = target
+    self._firstQualificationReadyAt = self:Now() + self.FirstCameraPrepareSeconds
+    self:TryGunFlashCall("LockGunFlashTarget", self.LockGunFlashTarget, self, 1, targetId, "首枪资格前镜头准备")
+    if IsDebug then
+        XLog.Debug("[枪一闪523] 开始首枪镜头准备，暂不发资格，角色", self._uuid, "轮", self._round,
+            "来源动作", self._sourceAction, "来源批次", self._sourceCastId, "首枪目标", targetId,
+            "准备秒数", self.FirstCameraPrepareSeconds, "资格开放时刻", self._firstQualificationReadyAt, "资格Buff", self.FirstQualificationBuff)
+    end
+end
+
+-- 到点只复核本次来源和目标；发出后沿用完整资格窗口及正式输入。
+function XBuffScript7100523:FinishGunFlashFirstCameraPreparation()
+    if self._firstQualificationReadyAt <= 0 or self:Now() < self._firstQualificationReadyAt then
+        return
+    end
+    if self._isClearing or self._state ~= 0 or not self:IsGunFlashEnabled()
+        or not self._sourceDead or not self._sourceReady
+        or self:Now() > self._sourceExpiresAt or not self:IsGunSnipeSourceCurrent() then
+        self:ClearGunSnipeSource("镜头准备期间来源或控制权失效")
+        return
+    end
+    local targetId = self._firstQualificationTargetId
+    local target = self:GetGunFlashEnemy(targetId, false)
+    if not target or target ~= self._firstQualificationTargetActor then
+        self:ClearGunSnipeSource("镜头准备期间首枪目标失效")
+        return
+    end
+    -- 先清待发标记，避免同步添加事件或后续Update重复授予。
+    self._firstQualificationReadyAt = 0
+    self._firstQualificationTargetId = 0
+    self._firstQualificationTargetActor = false
+    if IsDebug then
+        XLog.Debug("[枪一闪523] 首枪镜头准备结束，开始完整资格窗口，角色", self._uuid, "轮", self._round,
+            "首枪目标", targetId, "战斗时刻", self:Now(), "资格Buff", self.FirstQualificationBuff, "窗口秒数", self.FirstWindowSeconds)
+    end
     self:GrantGunFlashQualification(1)
     if self._state ~= 1 or not self._proxy:CheckBuffByKind(self._uuid, self.FirstQualificationBuff) then
         self:ResetGunFlash("首枪资格未实际生效")
@@ -2976,7 +3627,7 @@ function XBuffScript7100523:DetachGunFlashFirstWindowFromSource(reason)
     end
     self._firstWindowDetachedFromSource = true
     -- 不重发524、不延长窗口、不清来源死亡点；先标记再回收时缓，避免同步Buff移除通知撤销首枪资格。
-    self:ReleaseGunSnipeSlow(reason)
+    self:TryGunFlashCall("ReleaseGunSnipeSlow", self.ReleaseGunSnipeSlow, self, reason)
     if IsDebug then
         XLog.Debug("[枪一闪523] 来源后摇结束，保留已发首枪资格，角色", self._uuid, "轮", self._round, "来源动作", self._sourceAction,
             "来源批次", self._sourceCastId, "处决目标", self._sourceTarget, "资格Buff", self.FirstQualificationBuff,
@@ -2989,23 +3640,33 @@ function XBuffScript7100523:ReleaseGunSnipeSlow(reason)
     if not self._sourceSlowActive then
         return
     end
-    self._sourceSlowActive = false
     if self._proxy:CheckNpc(self._uuid) and self._proxy:CheckBuffByKind(self._uuid, self.GunSnipeSlowBuff) then
         self._proxy:RemoveBuff(self._uuid, self.GunSnipeSlowBuff)
     end
+    self._sourceSlowActive = false
     if IsDebug then
         XLog.Debug("[枪一闪523] 结束后坐力世界时缓，角色", self._uuid, "动作", self._sourceAction, "批次", self._sourceCastId,
             "处决目标", self._sourceTarget, "Buff", self.GunSnipeSlowBuff, "原因", reason)
     end
 end
 
-function XBuffScript7100523:ClearGunSnipeSource()
+---@param reason string|nil 取消准备的离散原因
+function XBuffScript7100523:ClearGunSnipeSource(reason)
+    if self._firstQualificationReadyAt > 0 and IsDebug then
+        XLog.Debug("[枪一闪523] 取消首枪镜头准备，未发资格，角色", self._uuid, "轮", self._round,
+            "来源动作", self._sourceAction, "来源批次", self._sourceCastId, "首枪目标", self._firstQualificationTargetId,
+            "资格Buff", self.FirstQualificationBuff, "原因", reason or "来源退出、到期或被新的来源替换")
+    end
+    self._firstQualificationReadyAt = 0
+    self._firstQualificationTargetId = 0
+    self._firstQualificationTargetActor = false
     self._sourceAction = 0
     self._sourceCastId = 0
     self._sourceTarget = 0
     self._sourceActor = false
     self._sourceExpiresAt = 0
     self._sourceDead = false
+    self._sourceReleaseDeathReady = false
     self._sourceReady = false
     self._firstWindowDetachedFromSource = false
     self._nextFirstTargetCheckAt = 0
@@ -3015,67 +3676,8 @@ function XBuffScript7100523:ClearGunSnipeSource()
 end
 
 ---@param reason string
-function XBuffScript7100523:ResetGunFlash(reason)
-    self:ReleaseGunFlashPerformance(reason)
-    if self._isClearing then
-        return
-    end
-    self._isClearing = true
-    local oldState = self._state
-    local abortHeldAction = false
-    if (self._poseHoldActionPending or self._executionPresentationStarted) and self._proxy:CheckNpc(self._uuid) then
-        local hasAction, skillId, skillCastId, actionId, actionCastId = self._proxy:TryGetNpcSkillLifecycle(self._uuid)
-        abortHeldAction = hasAction and (actionId == self.FirstAction and skillId == self.FirstSkill
-            and skillCastId == self._skillCastIds[1] and actionCastId == self._actionCastIds[1]
-            or actionId == self.SecondAction and skillId == self.SecondSkill and skillCastId == self._skillCastIds[2]
-            and actionCastId == self._actionCastIds[2]
-            or self._executionPresentationStarted and actionId == self.ExecutionPresentationAction
-            and skillId == self.SecondSkill and skillCastId == self._skillCastIds[2]
-            and actionCastId == self._executionPresentationActionCastId)
-    end
-    self._state = 0
-    self:ReleaseGunFlashShotSlow(reason)
-    self:ReleaseGunSnipeSlow(reason)
-    self:ExitCamera(reason)
-    self._poseHoldActionPending = false
-    self:ReleaseGunFlashPose(reason)
-    if abortHeldAction then
-        -- 只退出已经核对归属的本轮受控动作。
-        self._proxy:AbortAction(self._uuid, true)
-    end
-    self._isTransitioning = false
-    self._grantStage = 0
-    self._applyingStage, self._applyingMagic = 0, 0
-    self._protectorChange, self._protectorHurtChange = 0, 0
+function XBuffScript7100523:ResetGunFlashRecords()
     for stage = 1, 2 do
-        local targetId = self._targetIds[stage]
-        if targetId > 0 and self._targetActors[stage] == self._proxy.Level:GetActor(targetId) then
-            self:RemoveGunFlashBuffInstance(targetId, self._controlMoveUUIDs[stage])
-            self:RemoveGunFlashBuffInstance(targetId, self._controlSkillUUIDs[stage])
-            self:RemoveGunFlashBuffInstance(targetId, self._lockUUIDs[stage])
-            self._controlMoveUUIDs[stage] = 0
-            self._controlSkillUUIDs[stage] = 0
-            self._lockUUIDs[stage] = 0
-            if (stage == 1 or targetId ~= self._targetIds[1]) and self._lethalMagic[stage] > 0 and not self._deathRequested[stage]
-                and self:GetGunFlashEnemy(targetId, false) and not self._proxy:CheckNpcFlag(targetId, ENpcFlag.LockLife) then
-                self._deathRequested[stage] = true
-                self._proxy:NpcDie(targetId, self._lethalMagic[stage], self._uuid)
-                if IsDebug then
-                    XLog.Debug("[枪一闪523] 中断收尾结清已发生致死伤害，角色=" .. self._uuid .. "，目标=" .. targetId .. "，Magic=" .. self._lethalMagic[stage] .. "，原因=" .. reason)
-                end
-            end
-        end
-    end
-    for stage = 1, 2 do
-        self:ReleaseGunFlashBlueDetectMissile(stage, reason)
-        if self._missileIds[stage] > 0 and not self._shotFinished[stage] then
-            self._proxy:DestroyMissileByUUID(self._missileIds[stage])
-        end
-        if self._skills[stage] and self._skillCastIds[stage] > 0 then
-            self._skills[stage]:ReleaseGunFlashCast(self._skillCastIds[stage])
-        end
-        self:RemoveGunFlashBuffInstance(self._uuid, self._stageBuffUUIDs[stage])
-        self:RemoveGunFlashBuffInstance(self._targetIds[stage], self._freezeUUIDs[stage])
         self._stageBuffUUIDs[stage] = 0
         self._freezeUUIDs[stage] = 0
         self._skillCastIds[stage] = 0
@@ -3084,6 +3686,9 @@ function XBuffScript7100523:ResetGunFlash(reason)
         self._targetActors[stage] = false
         self._missileIds[stage] = 0
         self._hitPresentationStarted[stage] = false
+        self._shotEffectAttempts[stage] = 0
+        self._shotEffectRetryAt[stage] = 0
+        self._shotEffectClosed[stage] = false
         self._shotFired[stage] = false
         self._shotHit[stage] = false
         self._shotFinished[stage] = false
@@ -3093,9 +3698,11 @@ function XBuffScript7100523:ResetGunFlash(reason)
         self._lockRequested[stage] = false
         self._lockUUIDs[stage] = 0
         self._lockStartedAt[stage] = 0
-        self._shotDueAt[stage] = 0
         self._shotDamageRequested[stage] = false
         self._shotDamageCompleted[stage] = false
+        self._shotRequestFailed[stage] = false
+        self._blastRequestFailed[stage] = false
+        self._deathRequestFailed[stage] = false
         self._shotResultReceived[stage] = false
         self._blastResultReceived[stage] = false
         self._shotTargetPositionValid[stage] = false
@@ -3114,6 +3721,19 @@ function XBuffScript7100523:ResetGunFlash(reason)
         self._deathConfirmed[stage] = false
         self._executionPublished[stage] = false
     end
+    self._grantStage = 0
+    self._protectorChange, self._protectorHurtChange = 0, 0
+    self._poseHoldBuffUUID = 0
+    self._poseHoldRequested = false
+    self._poseHoldActionPending = false
+    self._shotSlowActive = false
+    self._sourceSlowActive = false
+    self._secondCameraSlowActive = false
+    self._teleportCameraHoldUUID = 0
+    self._teleportCameraHoldRequested = false
+    self._cameraPhase = 0
+    self._cameraTarget = 0
+    self._cameraOriginalTarget = 0
     self._windowDeadline = 0
     self._roundDeadline = 0
     self._secondInputKey = 0
@@ -3135,8 +3755,143 @@ function XBuffScript7100523:ResetGunFlash(reason)
     self._firstFireX, self._firstFireZ, self._firstTargetYaw = 0, 0, 0
     self._recoilActionCastId = 0
     self._scanAt = -1
-    self:ClearGunSnipeSource()
+    self._firstQualificationReadyAt = 0
+    self._firstQualificationTargetId = 0
+    self._firstQualificationTargetActor = false
+    self._sourceAction = 0
+    self._sourceCastId = 0
+    self._sourceTarget = 0
+    self._sourceActor = false
+    self._sourceExpiresAt = 0
+    self._sourceDead = false
+    self._sourceReleaseDeathReady = false
+    self._sourceReady = false
+    self._firstWindowDetachedFromSource = false
+    self._nextFirstTargetCheckAt = 0
+    self._preparedSourceAction = 0
+    self._preparedSourceTarget = 0
+    self._preparedSourceTime = 0
+    for stage = 1, 2 do
+        self._controlMoveUUIDs[stage] = 0
+        self._controlSkillUUIDs[stage] = 0
+        self._breakRecoveryLockUUIDs[stage] = 0
+        self._blueDetectMissileIds[stage] = 0
+        for index = 1, #self.ShotHitEffectMagics do self._shotEffectUUIDs[stage][index] = 0 end
+    end
+end
+
+function XBuffScript7100523:ReleaseGunFlashRoundObjects()
+    for stage = 1, 2 do
+        local missileUUID = self._missileIds[stage]
+        if missileUUID > 0 and not self._shotFinished[stage] then
+            self:TryGunFlashCall("补清理受击弹" .. stage, self._proxy.DestroyMissileByUUID, self._proxy, missileUUID)
+        end
+        local blueUUID = self._blueDetectMissileIds[stage]
+        if blueUUID > 0 then
+            self:TryGunFlashCall("补清理蓝色弹" .. stage, self._proxy.DestroyMissileByUUID, self._proxy, blueUUID)
+        end
+        local skill = self._skills[stage]
+        if skill and self._skillCastIds[stage] > 0 then
+            self:TryGunFlashCall("补释放技能占用" .. stage, skill.ReleaseGunFlashCast, skill, self._skillCastIds[stage])
+        end
+    end
+end
+
+function XBuffScript7100523:ResetGunFlash(reason)
+    if self._isClearing then return end
+    self._isClearing = true
+    self:TryGunFlashCall("退出登记Buff", self.SnapshotGunFlashCleanup, self)
+    local cleanupOk = self:TryGunFlashCall("本轮退出清理", self.ResetGunFlashInternal, self, reason)
+    if not cleanupOk then
+        -- 内部提前失败时，各个节奏与镜头释放仍独立执行，再统一复位。
+        self:TryGunFlashCall("补释放动作倍率", self.ReleaseGunFlashPerformance, self, reason)
+        self:TryGunFlashCall("补释放首枪时缓", self.ReleaseGunFlashShotSlow, self, reason)
+        self:TryGunFlashCall("补释放来源时缓", self.ReleaseGunSnipeSlow, self, reason)
+        self:TryGunFlashCall("补退出镜头", self.ExitCamera, self, reason)
+        self:TryGunFlashCall("补释放本人定格", self.ReleaseGunFlashPose, self, reason)
+        self:TryGunFlashCall("补释放目标锁韧", self.ReleaseGunFlashBreakRecoveryLocks, self, reason)
+    end
+    self:TryGunFlashCall("补释放本轮对象", self.ReleaseGunFlashRoundObjects, self)
+    self:TryGunFlashCall("退出补清理Buff", self.ProcessGunFlashCleanup, self, true)
+    self:ResetGunFlashRecords()
+    self._state = 0
     self._isClearing = false
+    self._isTransitioning = false
+    self._processingBlasts = false
+    self._cameraSettingTarget = false
+    self._applyingStage, self._applyingMagic = 0, 0
+    self._shotEffectRequestStage, self._shotEffectRequestId = 0, 0
+    if self._gunFlashFailureRounds then
+        for key in pairs(self._gunFlashFailureRounds) do self._gunFlashFailureRounds[key] = nil end
+    end
+end
+
+function XBuffScript7100523:ResetGunFlashInternal(reason)
+    self:TryGunFlashCall("ReleaseGunFlashPerformance", self.ReleaseGunFlashPerformance, self, reason)
+    local oldState = self._state
+    local abortHeldAction = false
+    if (self._poseHoldActionPending or self._executionPresentationStarted) and self._proxy:CheckNpc(self._uuid) then
+        local ok, hasAction, skillId, skillCastId, actionId, actionCastId = self:TryGunFlashCall("清理读取动作生命周期",
+            self._proxy.TryGetNpcSkillLifecycle, self._proxy, self._uuid)
+        hasAction = ok and hasAction
+        abortHeldAction = hasAction and (actionId == self.FirstAction and skillId == self.FirstSkill
+            and skillCastId == self._skillCastIds[1] and actionCastId == self._actionCastIds[1]
+            or actionId == self.SecondAction and skillId == self.SecondSkill and skillCastId == self._skillCastIds[2]
+            and actionCastId == self._actionCastIds[2]
+            or self._executionPresentationStarted and actionId == self.ExecutionPresentationAction
+            and skillId == self.SecondSkill and skillCastId == self._skillCastIds[2]
+            and actionCastId == self._executionPresentationActionCastId)
+    end
+    self._state = 0
+    self:TryGunFlashCall("ReleaseGunFlashShotSlow", self.ReleaseGunFlashShotSlow, self, reason)
+    self:TryGunFlashCall("ReleaseGunSnipeSlow", self.ReleaseGunSnipeSlow, self, reason)
+    self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, reason)
+    self._poseHoldActionPending = false
+    self:TryGunFlashCall("ReleaseGunFlashPose", self.ReleaseGunFlashPose, self, reason)
+    if abortHeldAction then
+        -- 只退出已经核对归属的本轮受控动作。
+        self:TryGunFlashCall("退出本轮受控动作", self._proxy.AbortAction, self._proxy, self._uuid, true)
+    end
+    self._isTransitioning = false
+    self._grantStage = 0
+    self._applyingStage, self._applyingMagic = 0, 0
+    self._shotEffectRequestStage, self._shotEffectRequestId = 0, 0
+    self._protectorChange, self._protectorHurtChange = 0, 0
+    self:TryGunFlashCall("ReleaseGunFlashBreakRecoveryLocks", self.ReleaseGunFlashBreakRecoveryLocks, self, reason)
+    for stage = 1, 2 do
+        local targetId = self._targetIds[stage]
+        if targetId > 0 and self._targetActors[stage] == self:GetGunFlashActor(targetId) then
+            self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, self._controlMoveUUIDs[stage])
+            self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, self._controlSkillUUIDs[stage])
+            self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, targetId, self._lockUUIDs[stage])
+            self._controlMoveUUIDs[stage] = 0
+            self._controlSkillUUIDs[stage] = 0
+            self._lockUUIDs[stage] = 0
+            if (stage == 1 or targetId ~= self._targetIds[1]) and self._lethalMagic[stage] > 0 and not self._deathRequested[stage]
+                and self:GetGunFlashEnemy(targetId, false) and not self._proxy:CheckNpcFlag(targetId, ENpcFlag.LockLife) then
+                self._deathRequested[stage] = true
+                self:TryGunFlashCall("清理时真实死亡请求" .. stage, self._proxy.NpcDie,
+                    self._proxy, targetId, self._lethalMagic[stage], self._uuid)
+                if IsDebug then
+                    XLog.Debug("[枪一闪523] 中断收尾结清已发生致死伤害，角色=" .. self._uuid .. "，目标=" .. targetId .. "，Magic=" .. self._lethalMagic[stage] .. "，原因=" .. reason)
+                end
+            end
+        end
+    end
+    for stage = 1, 2 do
+        self:TryGunFlashCall("ReleaseGunFlashHitEffects", self.ReleaseGunFlashHitEffects, self, stage)
+        self:TryGunFlashCall("ReleaseGunFlashBlueDetectMissile", self.ReleaseGunFlashBlueDetectMissile, self, stage, reason)
+        if self._missileIds[stage] > 0 and not self._shotFinished[stage] then
+            local ok, destroyed = self:TryGunFlashCall("销毁受击弹", self._proxy.DestroyMissileByUUID, self._proxy, self._missileIds[stage])
+            if ok and destroyed then self._missileIds[stage] = 0 end
+        end
+        if self._skills[stage] and self._skillCastIds[stage] > 0 then
+            local ok = self:TryGunFlashCall("释放技能占用", self._skills[stage].ReleaseGunFlashCast, self._skills[stage], self._skillCastIds[stage])
+            if ok then self._skillCastIds[stage] = 0 end
+        end
+        self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, self._uuid, self._stageBuffUUIDs[stage])
+        self:TryGunFlashCall("移除本轮Buff", self.RemoveGunFlashBuffInstance, self, self._targetIds[stage], self._freezeUUIDs[stage])
+    end
     if IsDebug and oldState > 0 then
         XLog.Debug("[枪一闪523] 流程清理，角色=" .. self._uuid .. "，轮=" .. self._round .. "，旧阶段=" .. oldState .. "，原因=" .. reason .. "；保留523和普通射击库存")
     end
@@ -3185,13 +3940,13 @@ function XBuffScript7100523:SubmitGunFlashSecond()
     end
 
     self._targetIds[2], self._targetActors[2] = targetId, target
-    self:ExitCamera("二枪提交前退出首枪镜头")
+    self:TryGunFlashCall("ExitCamera", self.ExitCamera, self, "二枪提交前退出首枪镜头")
     if IsDebug then
         XLog.Debug("[枪一闪523] 首枪开火后按键或超时接二枪，角色", self._uuid, "轮", self._round, "原地模式", self.UseInPlaceFlash,
             "首枪动作", self.FirstAction, "首枪批次", self._actionCastIds[1], "目标", targetId,
             "第二枪技能", selectedSkill, "第二枪动作", self.SecondAction, "按键", self._secondInputKey)
     end
-    self:TeleportGunFlash(2)
+    self:TryGunFlashCall("TeleportGunFlash", self.TeleportGunFlash, self, 2)
     if self._state ~= 6 then
         return
     end
@@ -3220,9 +3975,15 @@ function XBuffScript7100523:GetGunFlashHitPosition(stage)
     end
 
     -- 先查目标自身的默认部位；不能使用相机方向索敌，否则可能拿到旁怪部位。
-    local partX, partY, partZ = self._proxy:GetNpcPartBonePositionOptimise(targetId, 0)
-    local rootPosition = self._proxy:GetNpcPosition(targetId)
-    if math.abs(partY - rootPosition.y) > 0.1 then
+    local partOk, partX, partY, partZ = self:TryGunFlashCall("读取命中挂点" .. targetId,
+        self._proxy.GetNpcPartBonePositionOptimise, self._proxy, targetId, 0)
+    local rootOk, rootPosition = self:TryGunFlashCall("读取命中根位置" .. targetId,
+        self._proxy.GetNpcPosition, self._proxy, targetId)
+    if not rootOk or not rootPosition then
+        local recorded = self._shotTargetPositions[stage]
+        return recorded.x, recorded.y, recorded.z, 0
+    end
+    if partOk and math.abs(partY - rootPosition.y) > 0.1 then
         if IsDebug then
             XLog.Debug("[枪一闪523] 获取目标默认Hit骨骼，角色=" .. self._uuid .. "，轮=" .. self._round .. "，阶段=" .. stage
                 .. "，目标=" .. targetId .. "，坐标=" .. partX .. "," .. partY .. "," .. partZ)
@@ -3246,8 +4007,8 @@ function XBuffScript7100523:LaunchGunFlashBlueDetectMissile(stage)
         or self:GetGunFlashEnemy(targetId, false) ~= self._targetActors[stage] then
         return
     end
-    local launched, missileUUID = self._proxy:LaunchMissile(self._uuid, targetId,
-        self.BlueDetectMissile, self.BlueDetectMissile, self._proxy:GetBuffLevel())
+    local ok, launched, missileUUID = self:TryGunFlashCall("蓝色检测弹" .. stage, self._proxy.LaunchMissile,
+        self._proxy, self._uuid, targetId, self.BlueDetectMissile, self.BlueDetectMissile, self._proxy:GetBuffLevel())
     if launched and missileUUID and missileUUID > 0 then
         self._blueDetectMissileIds[stage] = missileUUID
         if IsDebug then
@@ -3265,24 +4026,29 @@ function XBuffScript7100523:ReleaseGunFlashBlueDetectMissile(stage, reason)
     if missileUUID <= 0 then
         return
     end
-    self._blueDetectMissileIds[stage] = 0
-    local destroyed = self._proxy:DestroyMissileByUUID(missileUUID)
+    local ok, destroyed = self:TryGunFlashCall("销毁蓝色检测弹", self._proxy.DestroyMissileByUUID, self._proxy, missileUUID)
+    if ok and destroyed then self._blueDetectMissileIds[stage] = 0 end
     if IsDebug then
         XLog.Debug("[枪一闪523] 回收蓝色检测弹，角色", self._uuid, "轮", self._round, "阶段", stage,
             "子弹实例", missileUUID, "回收成功", destroyed, "原因", reason)
     end
 end
 
-function XBuffScript7100523:LaunchGunFlashVisualMissile(stage)
+---@param stage number
+---@return boolean 目标位置是否已准备好
+function XBuffScript7100523:PrepareGunFlashFirePosition(stage, actor)
     local targetId = self._targetIds[stage]
-    local actor = self:GetGunFlashEnemy(targetId, false)
-    local origin = self._proxy:GetNpcPosition(self._uuid)
+    local start = self._shotStartPositions[stage]
+    local originOk, origin = self:TryGunFlashCall("开火本人位置" .. stage, self._proxy.GetNpcPosition, self._proxy, self._uuid)
+    if not originOk or not origin then origin = start end
     local target = self._shotTargetPositions[stage]
-    local targetX, targetY, targetZ = self:GetGunFlashHitPosition(stage)
+    local targetX, targetY, targetZ = target.x, target.y, target.z
+    local hitOk, x, y, z = self:TryGunFlashCall("开火命中位置" .. stage, self.GetGunFlashHitPosition, self, stage)
+    if hitOk then targetX, targetY, targetZ = x, y, z end
     if actor and actor == self._targetActors[stage] then
         if targetX == 0 and targetY == 0 and targetZ == 0 then
-            local position = self._proxy:GetNpcPosition(targetId)
-            targetX, targetY, targetZ = position.x, position.y + self.ShotTargetHeight, position.z
+            local ok, position = self:TryGunFlashCall("开火目标根位置" .. stage, self._proxy.GetNpcPosition, self._proxy, targetId)
+            if ok and position then targetX, targetY, targetZ = position.x, position.y + self.ShotTargetHeight, position.z end
         end
     end
     if actor and actor == self._targetActors[stage] then
@@ -3292,7 +4058,8 @@ function XBuffScript7100523:LaunchGunFlashVisualMissile(stage)
         targetX, targetY, targetZ = target.x, target.y, target.z
     end
     if IsDebug and self.UseInPlaceFlash then
-        local _, yaw = self._proxy:GetNpcRotationOptimise(self._uuid)
+        local ok, _, yaw = self:TryGunFlashCall("开火本人朝向" .. stage, self._proxy.GetNpcRotationOptimise, self._proxy, self._uuid)
+        yaw = ok and yaw or 0
         local targetYaw = math.deg(math.atan(targetX - origin.x, targetZ - origin.z))
         local yawOffset = (yaw - targetYaw + 180) % 360 - 180
         local startPosition = self._shotStartPositions[stage]
@@ -3306,76 +4073,47 @@ function XBuffScript7100523:LaunchGunFlashVisualMissile(stage)
         self._firstFireX, self._firstFireZ = origin.x, origin.z
         local firstTargetPosition = self._firstTargetPosition
         if actor and actor == self._targetActors[stage] then
-            local rootPosition = self._proxy:GetNpcPosition(targetId)
-            firstTargetPosition.x, firstTargetPosition.y, firstTargetPosition.z = rootPosition.x, rootPosition.y, rootPosition.z
-            local _, yaw = self._proxy:GetNpcRotationOptimise(targetId)
-            self._firstTargetYaw = yaw
+            local rootOk, rootPosition = self:TryGunFlashCall("首枪记录目标根位置", self._proxy.GetNpcPosition, self._proxy, targetId)
+            if rootOk and rootPosition then
+                firstTargetPosition.x, firstTargetPosition.y, firstTargetPosition.z = rootPosition.x, rootPosition.y, rootPosition.z
+            else
+                firstTargetPosition.x, firstTargetPosition.y, firstTargetPosition.z = targetX, targetY - self.ShotTargetHeight, targetZ
+            end
+            local yawOk, _, yaw = self:TryGunFlashCall("首枪记录目标朝向", self._proxy.GetNpcRotationOptimise, self._proxy, targetId)
+            if yawOk then self._firstTargetYaw = yaw end
         else
             firstTargetPosition.x, firstTargetPosition.y, firstTargetPosition.z = targetX, targetY - self.ShotTargetHeight, targetZ
         end
     end
-    local dx, dz = targetX - origin.x, targetZ - origin.z
-    local distance = math.sqrt(dx * dx + dz * dz)
-    if distance < 0.001 then
-        dx, dz, distance = 0, 1, 1
+end
+
+function XBuffScript7100523:PrepareGunFlashFire(stage)
+    local targetId = self._targetIds[stage]
+    local actorOk, actor = self:TryGunFlashCall("开火目标" .. stage, self.GetGunFlashEnemy, self, targetId, false)
+    if not actorOk then actor = false end
+    self:TryGunFlashCall("开火记录坐标" .. stage, self.PrepareGunFlashFirePosition, self, stage, actor)
+    -- 先提交原生爆点或失效坐标兜底和震屏，再处理伤害，不等待结果回包。
+    local round = self._round
+    self:TryGunFlashCall("开火表现" .. stage, self.PlayGunFlashFireExplosion, self, stage)
+    if self._round ~= round or self._state < 2 or self._terminated or self._isClearing then
+        return false
     end
-    local launch = self._launchPosition
-    launch.x, launch.y, launch.z = origin.x + dx / distance * self.MuzzleForward, origin.y + self.MuzzleHeight, origin.z + dz / distance * self.MuzzleForward
-    local templateId = stage == 1 and self.FirstMissile or self.SecondMissile
-    -- 有效目标只禁止移动和施法；7100592在伤害请求后的受击展示结束再施加。
-    if actor and actor == self._targetActors[stage] and not self:AcquireGunFlashControl(stage) then
+    -- 有效目标只禁止移动与施法；7100592在开火爆炸后0.26秒再施加。
+    local controlOk, controlReady = true, true
+    if actor and actor == self._targetActors[stage] then
+        controlOk, controlReady = self:TryGunFlashCall("开火目标控制" .. stage, self.AcquireGunFlashControl, self, stage)
+    end
+    if not controlOk or not controlReady then
         XLog.Error("[枪一闪523] 开火前未能禁止选定目标移动和施法，角色", self._uuid, "轮", self._round,
             "阶段", stage, "目标", targetId, "动作", stage == 1 and self.FirstAction or self.SecondAction,
             "禁移Buff", self.ControlMoveBuff, "禁法Buff", self.ControlSkillBuff)
-        -- 控制申请失败仅记录，不阻塞正式发弹、到点伤害和97。
+        -- 控制申请失败仅记录，不阻塞目标坐标爆炸、到点伤害和97。
     end
-    -- 正式发射器直接绑定本轮目标NPC，不依赖镜头聚焦或玩家公开锁定状态。
-    -- 发射器负责枪口出生位置和目标胸部偏移；命中爆点由Lua按本轮目标播放，不改伤害归属。
-    local launched, missileUUID = false, 0
-    if actor and actor == self._targetActors[stage] then
-        launched, missileUUID = self._proxy:LaunchMissile(self._uuid, targetId, templateId, templateId, self._proxy:GetBuffLevel())
-        if launched and missileUUID and missileUUID > 0 then
-            local gotPosition, muzzleX, muzzleY, muzzleZ = self._proxy:TryGetMissilePositionByUUIDOptimise(missileUUID)
-            if gotPosition then
-                launch.x, launch.y, launch.z = muzzleX, muzzleY, muzzleZ
-            else
-                XLog.Error("[枪一闪523] 正式枪口出生点读取失败，沿用坐标起点，角色", self._uuid,
-                    "轮", self._round, "阶段", stage, "目标", targetId, "子弹实例", missileUUID)
-            end
-            XLog.Debug("[枪一闪523] 固定NPC正式枪口发弹，角色", self._uuid, "轮", self._round, "阶段", stage,
-                "目标", targetId, "发射器", templateId, "子弹实例", missileUUID,
-                "动作", stage == 1 and self.FirstAction or self.SecondAction, "动作批次", self._actionCastIds[stage])
-        else
-            XLog.Error("[枪一闪523] 固定NPC正式枪口发弹失败，回退坐标发弹，角色", self._uuid,
-                "轮", self._round, "阶段", stage, "目标", targetId, "发射器", templateId)
-        end
-    end
-    if not launched or not missileUUID or missileUUID <= 0 then
-        -- 目标已失效或正式创建失败时保留既有坐标兜底，不重新索敌、不增加接枪条件。
-        launched, missileUUID = self._proxy:LaunchMissileFromPosToPos(self._uuid, templateId, templateId, launch, target, self._proxy:GetBuffLevel())
-        XLog.Debug("[枪一闪523] 正式枪口坐标兜底发弹，角色", self._uuid, "轮", self._round, "阶段", stage,
-            "目标", targetId, "发射器", templateId)
-    end
-    if not launched or not missileUUID or missileUUID <= 0 then
-        XLog.Error("[枪一闪523] 表现弹创建失败，角色", self._uuid, "轮", self._round, "阶段", stage,
-            "目标", targetId, "发射器", templateId)
-        return false
-    end
-    self._missileIds[stage] = missileUUID
-    local hasTemplate, actualTemplate = self._proxy:MissileUUIDToTemplateId(missileUUID)
-    if not hasTemplate or actualTemplate ~= templateId then
-        return false
-    end
-    -- 到点计时已在正式开火帧登记，子弹创建是否成功不改变该时刻。
-    if IsDebug then
-        XLog.Debug("[枪一闪523] 开火世界坐标，角色", self._uuid, "轮", self._round, "阶段", stage,
-            "动作", stage == 1 and self.FirstAction or self.SecondAction, "动作批次", self._actionCastIds[stage],
-            "目标", targetId, "角色坐标", origin.x, origin.y, origin.z, "发弹点", launch.x, launch.y, launch.z,
-            "目标Hit点", target.x, target.y, target.z)
-        XLog.Debug("[枪一闪523] 已控制目标的定向表现弹发射，角色", self._uuid, "轮", self._round, "阶段", stage,
-            "子弹配置", templateId, "子弹实例", missileUUID, "动作", stage == 1 and self.FirstAction or self.SecondAction,
-            "动作批次", self._actionCastIds[stage], "目标", targetId, "到点时刻", self._shotDueAt[stage],
-            "命中表现", self.ShotHitEffect)
+    local damageOk = self:TryGunFlashCall("开火伤害入口" .. stage, self.ApplyGunFlashShotDamage, self, stage)
+    self._applyingStage, self._applyingMagic = 0, 0
+    if not damageOk and self._round == round and not self._isClearing then
+        self._shotRequestFailed[stage] = true
+        self._shotDamageCompleted[stage] = true
     end
     return true
 end
@@ -3413,13 +4151,13 @@ function XBuffScript7100523:AcquireGunFlashControl(stage)
 
     if not moveReady then
         self._controlMoveRequested[ownerStage] = true
-        self._proxy:ApplyMagic(self._uuid, targetId, self.ControlMoveBuff, self._proxy:GetBuffLevel())
+        self:ApplyGunFlashMagic(self._uuid, targetId, self.ControlMoveBuff, self._proxy:GetBuffLevel())
         self._controlMoveRequested[ownerStage] = false
         moveReady = self._controlMoveUUIDs[ownerStage] > 0 and self._proxy:CheckBuffByKind(targetId, self.ControlMoveBuff)
     end
     if not skillReady then
         self._controlSkillRequested[ownerStage] = true
-        self._proxy:ApplyMagic(self._uuid, targetId, self.ControlSkillBuff, self._proxy:GetBuffLevel())
+        self:ApplyGunFlashMagic(self._uuid, targetId, self.ControlSkillBuff, self._proxy:GetBuffLevel())
         self._controlSkillRequested[ownerStage] = false
         skillReady = self._controlSkillUUIDs[ownerStage] > 0 and self._proxy:CheckBuffByKind(targetId, self.ControlSkillBuff)
     end
@@ -3448,7 +4186,7 @@ function XBuffScript7100523:AcquireGunFlashFreeze(stage)
     end
     self._freezeUUIDs[ownerStage] = 0
     self._freezeRequested[ownerStage] = true
-    self._proxy:ApplyMagic(self._uuid, targetId, self.FreezeBuff, self._proxy:GetBuffLevel())
+    self:ApplyGunFlashMagic(self._uuid, targetId, self.FreezeBuff, self._proxy:GetBuffLevel())
     self._freezeRequested[ownerStage] = false
     self._freezeApplied[stage] = self._freezeUUIDs[ownerStage] > 0
     if IsDebug then
@@ -3472,7 +4210,7 @@ function XBuffScript7100523:AcquireGunFlashLock(stage)
         return false
     end
     self._lockRequested[stage] = true
-    self._proxy:ApplyMagic(self._uuid, targetId, self.LockLifeBuff, self._proxy:GetBuffLevel())
+    self:ApplyGunFlashMagic(self._uuid, targetId, self.LockLifeBuff, self._proxy:GetBuffLevel())
     self._lockStartedAt[stage] = self:Now()
     if IsDebug then
         XLog.Debug("[枪一闪523] 取得本轮锁血，角色=" .. self._uuid .. "，轮=" .. self._round .. "，阶段=" .. stage .. "，目标=" .. targetId
@@ -3482,14 +4220,7 @@ function XBuffScript7100523:AcquireGunFlashLock(stage)
 end
 
 function XBuffScript7100523:ProcessGunFlashShots()
-    local now = self:Now()
-    for stage = 1, 2 do
-        if self._shotFired[stage] and not self._shotDamageRequested[stage] and self._shotDueAt[stage] > 0 and now >= self._shotDueAt[stage] then
-            self._shotDueAt[stage] = 0
-            -- 目标已定身，表现弹按Duration到达固定点；伤害只认本轮选定实例，既不撞旁怪也不重复结算。
-            self:ApplyGunFlashShotDamage(stage)
-        end
-    end
+    -- 每枪伤害已经在开火帧请求；这里只推进二枪主体结束后的原有演出。
     if self._state == 4 and self._secondBodyEnded then
         self:StartGunFlashExecutionPresentation()
     end

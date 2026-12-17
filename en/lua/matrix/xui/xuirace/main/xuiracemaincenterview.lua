@@ -26,6 +26,13 @@ end
 function XUiRaceMainCenterView:OnEnable()
     self._IsBeatEffectEnabled = true
     self:_SetBeatEffectsActive(false)
+    -- 队伍卡只在 OnStart 填一次；从局内回来时轮次结果已在结算里更新（RequestAllRoundResult），这里重算人数
+    if not self._TeamLeft then
+        return
+    end
+    local XRaceEnum = XMVCA.XRace.Enum
+    self._TeamLeft:SetTeamId(XRaceEnum.TeamColor.Blue)
+    self._TeamRight:SetTeamId(XRaceEnum.TeamColor.Red)
 end
 
 function XUiRaceMainCenterView:OnDisable()
