@@ -1,4 +1,4 @@
---v9
+--v11
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -17,6 +17,7 @@ local IsDebug = XMain.IsDebug
 local IsClient = XMain.IsClient
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
+local DAMAGE_IMMUNITY_MAGIC_ID = 1000419
 local COMMON_TARGET_UI_TYPE = 30 -- EFightUiType.CommonTargetInfo。
 local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
 local EMPTY_TAGS = {}
@@ -38,7 +39,7 @@ local PARRY_MARK_MAGIC_ID = 8020095
 local PARRY_KEEP_ACTION_BUFF_ID = 8031025
 ---通用拼刀效果
 local PARRY_FEEDBACK_MISSILE_ID = 8021118
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 local PARRY_PARTNER_TEMPLATE_ID = 8037
 local PARRY_SHAKE_MAGIC_ID = 8020031
 local PARRY_FOV_MAGIC_ID = 8020034
@@ -78,6 +79,8 @@ function XChar8035:ScriptInit(isGainControl)
     proxy:ApplyMagic(npcUUID, npcUUID, 1000418, 0, 0, 0)
     --添加免疫牵引
     proxy:ApplyMagic(npcUUID, npcUUID, 1000423, 0, 0, 0)
+    -- 出生及控制权接管时补充常驻免疫伤害，叠加上限由通用Buff配置管理。
+    proxy:ApplyMagic(npcUUID, npcUUID, DAMAGE_IMMUNITY_MAGIC_ID, 1)
 
     -- 初次出生时设置碰撞忽略；控制权转移时沿用关卡保存的状态，不重复同步。
     if not isGainControl and proxy:GetCurrentLevelId() == AIR_WALL_LEVEL_ID then
@@ -239,31 +242,32 @@ function XChar8035:PlayParryFeedback(counterNpcUUID, triggerMissileUUID)
     feedbackY = max(feedbackY, bossY + PARRY_MIN_FEEDBACK_HEIGHT)
     self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, PARRY_FEEDBACK_MISSILE_ID, PARRY_FEEDBACK_MISSILE_ID, feedbackX, feedbackY, feedbackZ, feedbackX, feedbackY, feedbackZ, 1)
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    -- Boss顿帧。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+
+    -- 同步顿帧给仍在场的 8037，避免双方拼刀时重复添加。
+    for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
+        if npcUUID ~= self._uuid and self._proxy:CheckNpc(npcUUID) then
+            local template = self._proxy:GetNpcTemplate(npcUUID)
+            if template and template.Id == PARRY_PARTNER_TEMPLATE_ID and not self._proxy:CheckBuffByKind(npcUUID, PARRY_HIT_STOP_MAGIC_ID) then
+                self._proxy:ApplyMagic(self._uuid, npcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+            end
+        end
+    end
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(PARRY_FEEDBACK_DELAY, function()
         if not self._proxy:CheckNpc(self._uuid) then
             return
         end
 
-        -- Boss顿帧。
-        self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-
-        -- 同步顿帧给仍在场的 8037，避免双方拼刀时重复添加。
-        for _, npcUUID in ipairs(self._proxy:GetNpcList()) do
-            if npcUUID ~= self._uuid and self._proxy:CheckNpc(npcUUID) then
-                local template = self._proxy:GetNpcTemplate(npcUUID)
-                if template and template.Id == PARRY_PARTNER_TEMPLATE_ID and not self._proxy:CheckBuffByKind(npcUUID, PARRY_HIT_STOP_MAGIC_ID) then
-                    self._proxy:ApplyMagic(self._uuid, npcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-                end
-            end
-        end
-
         if not counterNpcUUID or not self._proxy:CheckNpc(counterNpcUUID) or not self._proxy:IsPlayerNpc(counterNpcUUID) then
             return
         end
-
-        -- 玩家顿帧。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
 
         -- 玩家震屏。
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_SHAKE_MAGIC_ID, 1, 0, 0)

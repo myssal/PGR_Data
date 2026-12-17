@@ -83,14 +83,44 @@ function XUiPanelGachaAlpha700Scene:StopSceneInteraction()
     player:OnDestory()
 end
 
--- 卡池演出期间暂停风云 Timeline 和陀螺仪，避免两段演出同时控制场景。
-function XUiPanelGachaAlpha700Scene:PauseSceneInteraction()
-    if self._SwitchableScene then self._SwitchableScene:Pause() end
+-- 只限制天气切换，不停止当前天气画面。
+function XUiPanelGachaAlpha700Scene:SetSceneWeatherLocked(locked)
+    local player = self._SwitchableScene
+    if not player then return end
+
+    player:SetCalmStormOptions({
+        ForceAuto = true,
+        Runtime = self._Options.CalmStorm,
+        DisableGyro = locked,
+        AllowAutoReturn = not locked,
+    })
 end
 
+-- 重新应用当前天气，不改变天气切换的限制。
+function XUiPanelGachaAlpha700Scene:ReapplySceneWeather()
+    if self._SwitchableScene then
+        self._SwitchableScene:Resume()
+    end
+end
+
+-- 卡池演出期间暂停风云 Timeline 和陀螺仪，避免两段演出同时控制场景。
 -- 卡池演出结束或中断后，按当前风云状态恢复交互。
+-- keepWeather 为 true 时，保留天气画面，只禁止切换。
+function XUiPanelGachaAlpha700Scene:PauseSceneInteraction(keepWeather)
+    if not self._SwitchableScene then return end
+
+    if keepWeather then
+        self:SetSceneWeatherLocked(true)
+        self:ReapplySceneWeather()
+    else
+        self._SwitchableScene:Pause()
+    end
+end
+
+-- 动作结束或中断，恢复天气切换。
 function XUiPanelGachaAlpha700Scene:ResumeSceneInteraction()
-    if self._SwitchableScene then self._SwitchableScene:Resume() end
+    self:SetSceneWeatherLocked(false)
+    self:ReapplySceneWeather()
 end
 
 function XUiPanelGachaAlpha700Scene:Init3DSceneInfo()
@@ -351,25 +381,30 @@ end
 
 -- 剧情入场完成后保留剧情镜头，允许播放退场。
 function XUiPanelGachaAlpha700Scene:PlayStoryEntry(finishCallback)
-    return self:PlayPageTimeline(self._Panel3D and self._Panel3D.AnimEnableStory, function(isFinished)
-        if isFinished then
-            self._StoryReady = true
-            self:StopFrameAudio()
-            self:ResumeSceneInteraction()
-        end
-        finishCallback(isFinished)
-    end)
+    return self:PlayPageTimeline(
+        self._Panel3D and self._Panel3D.AnimEnableStory,
+        function(isFinished)
+            if isFinished then
+                self._StoryReady = true
+                self:StopFrameAudio()
+                self:ResumeSceneInteraction()
+            end
+            finishCallback(isFinished)
+        end,
+        true
+    )
 end
 
 function XUiPanelGachaAlpha700Scene:PlayStoryExit(finishCallback)
     if not self._StoryReady then
         return false
     end
-    return self:PlayPageTimeline(self._Panel3D and self._Panel3D.AnimDisableStory, finishCallback)
+
+    return self:PlayPageTimeline(self._Panel3D and self._Panel3D.AnimDisableStory, finishCallback, true)
 end
 
 -- 共用层只播传入的节点并报告结果，具体收尾留给播放入口。
-function XUiPanelGachaAlpha700Scene:PlayPageTimeline(timeline, finishCallback)
+function XUiPanelGachaAlpha700Scene:PlayPageTimeline(timeline, finishCallback, keepWeather)
     self:StopPageAnimation()
     local director = timeline and timeline:GetComponent(typeof(CS.UnityEngine.Playables.PlayableDirector))
     if not director or not director.playableAsset then
@@ -377,7 +412,7 @@ function XUiPanelGachaAlpha700Scene:PlayPageTimeline(timeline, finishCallback)
         return false
     end
     self:SetCamera("Normal")
-    self:PauseSceneInteraction()
+    self:PauseSceneInteraction(keepWeather)
     local animation = { Timeline = timeline, Callback = finishCallback }
     self._PageAnimation = animation
     timeline.gameObject:SetActiveEx(true)
@@ -430,6 +465,16 @@ function XUiPanelGachaAlpha700Scene:PlayGacha(quality, finishCallback)
     if not director or not director.playableAsset then
         return false
     end
+
+    -- 抽卡演出开始前，先完成正在进行的天气过渡，
+    -- 应用最终画面，并执行原有的天气状态更新回调。
+    local scenePlayer = self._SwitchableScene and self._SwitchableScene._Player
+    local proxy = scenePlayer and scenePlayer:GetProxy()
+    local transition = proxy and proxy._Playback
+    if transition and not XTool.UObjIsNil(transition.Node) then
+        CS.XUiPlayTimelineAnimation.Finish(transition.Node.gameObject)
+    end
+
     self:PauseSceneInteraction()
     local playback = {}
     self._GachaPlayback = playback

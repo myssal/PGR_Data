@@ -1,4 +1,4 @@
---v33
+--v39
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -29,6 +29,13 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field private _pendingFormalCombat boolean 是否已收到信号8但尚未被状态树消费；用于保护恢复门
 ---@field private _normalBreakSuperArmorBlocked boolean 是否禁止破韧期间添加常驻霸体8038006
 ---@field private _restoreNormalBreakSuperArmor boolean 破韧进入前是否持有8038006，恢复结束后补回
+---@field private _lastSmallLightningShakeTime number 上次小雷落地震屏的战斗时间，同帧阵列只震一次
+---@field private _blackHoleShakeMissileUUID integer 正在维持弱吸附震屏的黑洞子弹UUID，0表示没有
+---@field private _streamShakeMissileUUID integer 正在维持强震屏的湍流伤害子弹UUID，0表示没有
+---@field private _blackHoleWeakShakeDelay number 黑洞出生强吸附结束前的弱震屏等待时间
+---@field private _areaShakeRefreshTime number 黑洞和湍流共用震屏通道的下次续播倒计时
+---@field private _pendingLaserShakeMissiles table<integer, boolean>|false 尚未开始发射震屏的激光子弹UUID；false表示已结束
+---@field private _lastLaserShakeTime number 上次激光发射震屏的战斗时间，同帧多束合并
 local XChar8032 = XDlcScriptManager.RegCharScript(8032, "XChar8032", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -71,8 +78,29 @@ local PARRY_ON_HIT_BUFF_ID = 8082031
 
 ---通用拼刀效果
 local PARRY_FEEDBACK_MISSILE_ID = 8021118
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 local PARRY_SHAKE_MAGIC_ID = 8020031
+-- 对应源表效果8032400、8032401的震屏Magic；直接执行，不额外给Boss添加临时Buff。
+local SMALL_LIGHTNING_SHAKE_MAGIC_ID = 803240000
+local LARGE_LIGHTNING_SHAKE_MAGIC_ID = 803240100
+-- 激光8032037带0.63秒预备期；按原生子弹时钟触发，36使用8032408的较强震屏，37使用8032407。
+local LASER_SHAKE_MISSILE_ID = 8032037
+local LASER_SINGLE_ACTION_ID = 8032036
+local LASER_CONTINUOUS_ACTION_ID = 8032037
+local LASER_SINGLE_FIRE_SHAKE_MAGIC_ID = 803240800
+local LASER_CONTINUOUS_FIRE_SHAKE_MAGIC_ID = 803240700
+local ARRAY_LIGHTNING_MISSILE_ID = 8032086
+local TRACKING_LIGHTNING_MISSILE_ID = 8032079
+local LARGE_LIGHTNING_DAMAGE_MISSILE_ID = 8032002
+-- 黑洞出生、弱吸附和湍流伤害使用独立互斥通道；不修改其他技能的落雷震屏。
+local BLACK_HOLE_SHAKE_MISSILE_ID = 8032038
+local STREAM_SHAKE_MISSILE_ID = 8032040
+local BLACK_HOLE_CREATE_SHAKE_MAGIC_ID = 803240200
+local BLACK_HOLE_WEAK_SHAKE_MAGIC_ID = 803240300
+local STREAM_SUSTAIN_SHAKE_MAGIC_ID = 803240400
+local AREA_STOP_SHAKE_MAGIC_ID = 803240500
+local BLACK_HOLE_INITIAL_PULL_TIME = 0.65
+local AREA_SHAKE_REFRESH_INTERVAL = 0.2
 local PARRY_FOV_MAGIC_ID = 8020034
 local PARRY_FEEDBACK_DELAY = 0.2
 ---拼刀特效最低高度
@@ -162,6 +190,7 @@ local GUARD_RESELECT_INTERVAL = 0.2
 local GUARD_DAMAGE_MULTIPLIER = 0.1
 local NORMAL_BREAK_STATE_BUFF_ID = 1000523
 local NORMAL_BREAK_SUPER_ARMOR_BUFF_ID = 8038006
+local NORMAL_BREAK_GRAVITY_RESET_MAGIC_ID = 8031005
 local LEGACY_NORMAL_BREAK_PARALYSIS_BUFF_ID = 1000524
 -- 正式破韧只播放一次右轻受击（Hit2）；使用已有受击模板，不结算伤害、不附加位移或转向。
 local NORMAL_BREAK_HIT_TEMPLATE_ID = 8032000
@@ -197,6 +226,11 @@ end
 
 ---脚本初始化入口：启动 Base 的 Awake → Config → Init 流程。
 function XChar8032:ScriptInit()
+    if IsClient then
+        self:InitLaserShakeState()
+    end
+    self:ClearAreaShakeState()
+    self._lastSmallLightningShakeTime = -1
     self._normalBreakParalysisCleared = false
     self._horizontalMoveBuff = false
     self:ClearGuardRequest()
@@ -240,6 +274,8 @@ function XChar8032:OnInit()
     self._lockEffectPendingClear = true
     if IsClient then
         self._proxy:RegisterEvent(EWorldEvent.LockTargetChanged)
+        self._proxy:RegisterEvent(EWorldEvent.MissileCreate)
+        self._proxy:RegisterEvent(EWorldEvent.MissileDead)
         self._lockUiHidden = self._proxy:SetHaru2LockUiState(MONSTER_UI_HIDE, self._uuid, MONSTER_UI_CONTROL_SOURCE)
     end
     self._proxy:SetNpcOverDriveActive(self._uuid, false)
@@ -385,6 +421,8 @@ end
 ---@param dt number
 ---@return nil
 function XChar8032:OnUpdate(dt)
+    self:UpdateLaserShake()
+    self:UpdateAreaShake(dt)
     -- 反弹命中不受当前技能是否已结束影响；只清理已销毁的子弹实例，不保留C#对象。
     local reflectedMissiles = self._reflectedFinalSwordQiMissiles
     if reflectedMissiles then
@@ -481,10 +519,22 @@ end
 ---Boss 离场时释放锁定图标隐藏请求，并清理玩家身上残留的镜头档位。
 ---@return nil
 function XChar8032:OnTerminate()
+    self._pendingLaserShakeMissiles = false
+    self._lastLaserShakeTime = -1
+    local blackHoleUUID = self._blackHoleShakeMissileUUID or 0
+    local streamUUID = self._streamShakeMissileUUID or 0
+    if IsClient and (blackHoleUUID ~= 0 or streamUUID ~= 0) then
+        local npcUUID = self._uuid
+        self._proxy:ApplyMagic(npcUUID, npcUUID, AREA_STOP_SHAKE_MAGIC_ID, 1, 0, 1)
+    end
+    self:ClearAreaShakeState()
+    self._lastSmallLightningShakeTime = -1
     self._cameraHardLockTargetUID = 0
     self._cameraUnlockedPlayerUUID = 0
     if IsClient then
         self._proxy:UnregisterEvent(EWorldEvent.LockTargetChanged)
+        self._proxy:UnregisterEvent(EWorldEvent.MissileCreate)
+        self._proxy:UnregisterEvent(EWorldEvent.MissileDead)
     end
     self._lockEffectPendingClear = false
     if IsClient and self._lockUiHidden then
@@ -505,6 +555,7 @@ function XChar8032:OnTerminate()
     -- 不注销同步黑板，也不清除已保存的阶段和信号结果。
     self:ClearCameraBuff()
 end
+
 ---末发反弹弹实际命中自身才请求拼刀受击；子弹碰撞事件早于正常受击和Magic，故延后到Update处理。
 ---@param missileUUID integer
 ---@param targetNpcUUID integer
@@ -704,7 +755,13 @@ function XChar8032:PlayParryFeedback(
         )
     end
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1)
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(
             PARRY_FEEDBACK_DELAY or 0,
             function()
@@ -712,27 +769,11 @@ function XChar8032:PlayParryFeedback(
                     return
                 end
 
-                -- Boss顿帧。
-                self._proxy:ApplyMagic(
-                        self._uuid,
-                        self._uuid,
-                        PARRY_HIT_STOP_MAGIC_ID,
-                        1
-                )
-
                 if not counterNpcUUID
                         or not self._proxy:CheckNpc(counterNpcUUID)
                         or not self._proxy:IsPlayerNpc(counterNpcUUID) then
                     return
                 end
-
-                -- 玩家顿帧。
-                self._proxy:ApplyMagic(
-                        self._uuid,
-                        counterNpcUUID,
-                        PARRY_HIT_STOP_MAGIC_ID,
-                        1
-                )
 
                 -- 玩家震屏。
                 self._proxy:ApplyMagic(
@@ -757,6 +798,95 @@ end
 
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---雷电落地、黑洞出生和湍流判伤均按实际子弹创建触发，不依赖命中玩家。
+---@param missileUUID integer
+---@return nil
+function XChar8032:OnMissileCreateEvent(missileUUID)
+    Base.OnMissileCreateEvent(self, missileUUID)
+    if not IsClient then
+        return
+    end
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    local found, missile = proxy.Level:TryGetActor(missileUUID)
+    if not found then
+        return
+    end
+    local missileId = missile.Template.Id
+    if missileId ~= ARRAY_LIGHTNING_MISSILE_ID and missileId ~= TRACKING_LIGHTNING_MISSILE_ID and missileId ~= LARGE_LIGHTNING_DAMAGE_MISSILE_ID
+            and missileId ~= BLACK_HOLE_SHAKE_MISSILE_ID and missileId ~= STREAM_SHAKE_MISSILE_ID and missileId ~= LASER_SHAKE_MISSILE_ID then
+        return
+    end
+    local launcher = missile.Launcher
+    if not launcher or launcher.UUID ~= npcUUID then
+        return
+    end
+    if missileId == LASER_SHAKE_MISSILE_ID then
+        local actionId = missile.SkillActionId
+        if actionId ~= LASER_SINGLE_ACTION_ID and actionId ~= LASER_CONTINUOUS_ACTION_ID then
+            return
+        end
+        if not self._pendingLaserShakeMissiles then
+            self:InitLaserShakeState()
+        end
+        self._pendingLaserShakeMissiles[missileUUID] = true
+        return
+    end
+    if missileId == BLACK_HOLE_SHAKE_MISSILE_ID then
+        if self._blackHoleShakeMissileUUID == nil then
+            self:ClearAreaShakeState()
+        end
+        self._blackHoleShakeMissileUUID = missileUUID
+        self._blackHoleWeakShakeDelay = BLACK_HOLE_INITIAL_PULL_TIME
+        self._areaShakeRefreshTime = AREA_SHAKE_REFRESH_INTERVAL
+        -- 0.33秒的蓄力不震屏；1.13秒实际创建黑洞时仅强震一次。
+        proxy:ApplyMagic(npcUUID, npcUUID, BLACK_HOLE_CREATE_SHAKE_MAGIC_ID, 1, 0, 1)
+    elseif missileId == STREAM_SHAKE_MISSILE_ID then
+        if self._blackHoleShakeMissileUUID == nil then
+            self:ClearAreaShakeState()
+        end
+        self._streamShakeMissileUUID = missileUUID
+        self._areaShakeRefreshTime = 0
+        self:UpdateAreaShake(0)
+    elseif missileId == LARGE_LIGHTNING_DAMAGE_MISSILE_ID then
+        proxy:ApplyMagic(npcUUID, npcUUID, LARGE_LIGHTNING_SHAKE_MAGIC_ID, 1, 0, 1)
+    else
+        -- 同帧一排5道小雷合并一次；后续排和0.15秒间隔的终结小雷仍逐次震屏。
+        local fightTime = proxy:GetFightTime()
+        if self._lastSmallLightningShakeTime == fightTime then
+            return
+        end
+        self._lastSmallLightningShakeTime = fightTime
+        proxy:ApplyMagic(npcUUID, npcUUID, SMALL_LIGHTNING_SHAKE_MAGIC_ID, 1, 0, 1)
+    end
+end
+
+---子弹死亡时只清理本角色的黑洞/湍流通道；仍存在的另一阶段立即续播。
+---@param missileUUID integer
+---@return nil
+function XChar8032:OnMissileDeadEvent(missileUUID)
+    Base.OnMissileDeadEvent(self, missileUUID)
+    if not IsClient then
+        return
+    end
+    local pendingLasers = self._pendingLaserShakeMissiles
+    if pendingLasers then
+        pendingLasers[missileUUID] = nil
+    end
+    if missileUUID == self._blackHoleShakeMissileUUID then
+        self._blackHoleShakeMissileUUID = 0
+        self._blackHoleWeakShakeDelay = 0
+    elseif missileUUID == self._streamShakeMissileUUID then
+        self._streamShakeMissileUUID = 0
+    else
+        return
+    end
+    local npcUUID = self._uuid
+    self._proxy:ApplyMagic(npcUUID, npcUUID, AREA_STOP_SHAKE_MAGIC_ID, 1, 0, 1)
+    self._areaShakeRefreshTime = 0
+    self:UpdateAreaShake(0)
+end
+
 ---保留基类破韧通知与标记，移除旧版通用瘫痪；一次HIT2结束后仍可在破韧期间战斗。
 ---@param launcherUUID number
 ---@param targetUUID number
@@ -786,6 +916,8 @@ function XChar8032:OnNormalBrokenAfter(launcherUUID, targetUUID, magicId)
     -- 仅控制端启动原生受击，镜像端沿用FSM同步；None逻辑受击不改变位置或朝向。
     local npc = self._proxy.Level:GetActor(self._uuid)
     if npc.IsLocalControl then
+        -- 每次正式进入破韧仅由控制端给自身添加一次8031005，先恢复重力再触发受击。
+        self._proxy:ApplyMagic(self._uuid, self._uuid, NORMAL_BREAK_GRAVITY_RESET_MAGIC_ID, 1)
         npc.HitComponent:NpcBeHit(NORMAL_BREAK_HIT_TEMPLATE_ID, NORMAL_BREAK_HIT_CONFIG_TYPE, NORMAL_BREAK_HIT_LOGIC_TYPE, NORMAL_BREAK_HIT_ANIM_TYPE, _tempNormalBreakHitDirection, _tempNormalBreakHitPosition, 0)
         if not npc.FSMComponent:IsNpcBeHit() then
             XLog.Error("[XChar8032] 正式破韧受击未进入，请检查免疫受击标记或投技状态", self._uuid, NORMAL_BREAK_HIT_TEMPLATE_ID)
@@ -1011,6 +1143,117 @@ function XChar8032:AfterDamageCalc(eventArgs)
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+---只在本角色首次初始化时创建集合，重复初始化原地清空，不保存C#子弹对象。
+---@return nil
+function XChar8032:InitLaserShakeState()
+    local pendingLasers = self._pendingLaserShakeMissiles
+    if pendingLasers then
+        for missileUUID in pairs(pendingLasers) do
+            pendingLasers[missileUUID] = nil
+        end
+    else
+        self._pendingLaserShakeMissiles = {}
+    end
+    self._lastLaserShakeTime = -1
+end
+
+---按原生子弹时钟对齐判定开启；预备期不震屏，销毁的激光不补震，同帧三束只震一次。
+---@return nil
+function XChar8032:UpdateLaserShake()
+    local pendingLasers = self._pendingLaserShakeMissiles
+    if not IsClient or not pendingLasers then
+        return
+    end
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    for missileUUID in pairs(pendingLasers) do
+        local found, missile = proxy.Level:TryGetActor(missileUUID)
+        if not found then
+            pendingLasers[missileUUID] = nil
+        elseif missile.TimeComponent.Time - missile.Template.StartTime >= missile.Template.PhysicsStartTime then
+            -- 移除本弹的待播记录；后续持续伤害不重复震屏，连射的新子弹仍各自触发。
+            pendingLasers[missileUUID] = nil
+            local fightTime = proxy:GetFightTime()
+            if self._lastLaserShakeTime ~= fightTime then
+                self._lastLaserShakeTime = fightTime
+                local shakeMagicId = LASER_CONTINUOUS_FIRE_SHAKE_MAGIC_ID
+                if missile.SkillActionId == LASER_SINGLE_ACTION_ID then
+                    shakeMagicId = LASER_SINGLE_FIRE_SHAKE_MAGIC_ID
+                end
+                proxy:ApplyMagic(npcUUID, npcUUID, shakeMagicId, 1, 0, 1)
+            end
+        end
+    end
+end
+
+---只保存数字状态，不持有C#子弹对象或临时Buff，也不新增定时器。
+---@return nil
+function XChar8032:ClearAreaShakeState()
+    self._blackHoleShakeMissileUUID = 0
+    self._streamShakeMissileUUID = 0
+    self._blackHoleWeakShakeDelay = 0
+    self._areaShakeRefreshTime = 0
+end
+
+---每0.2秒续播0.24秒固定振幅震屏；湍流优先于弱吸附，漏收死亡事件时按Actor存在性补清。
+---@param dt number
+---@return nil
+function XChar8032:UpdateAreaShake(dt)
+    if not IsClient then
+        return
+    end
+    if self._blackHoleShakeMissileUUID == nil then
+        self:ClearAreaShakeState()
+    end
+    local blackHoleUUID = self._blackHoleShakeMissileUUID
+    local streamUUID = self._streamShakeMissileUUID
+    if blackHoleUUID == 0 and streamUUID == 0 then
+        return
+    end
+    local weakDelay = self._blackHoleWeakShakeDelay - dt
+    if weakDelay < 0 then
+        weakDelay = 0
+    end
+    self._blackHoleWeakShakeDelay = weakDelay
+    local refreshTime = self._areaShakeRefreshTime - dt
+    self._areaShakeRefreshTime = refreshTime
+    if refreshTime > 0 then
+        return
+    end
+    local proxy = self._proxy
+    local npcUUID = self._uuid
+    if blackHoleUUID ~= 0 and not proxy:CheckActorExist(blackHoleUUID) then
+        self._blackHoleShakeMissileUUID = 0
+        self._blackHoleWeakShakeDelay = 0
+        weakDelay = 0
+        blackHoleUUID = 0
+    end
+    if streamUUID ~= 0 and not proxy:CheckActorExist(streamUUID) then
+        self._streamShakeMissileUUID = 0
+        streamUUID = 0
+    end
+    if streamUUID ~= 0 then
+        proxy:ApplyMagic(npcUUID, npcUUID, STREAM_SUSTAIN_SHAKE_MAGIC_ID, 1, 0, 1)
+    elseif blackHoleUUID ~= 0 then
+        if weakDelay > 0 then
+            -- 湍流提前结束时，仍等待出生强吸附结束，不提前进入弱吸附阶段。
+            if weakDelay > AREA_SHAKE_REFRESH_INTERVAL then
+                self._areaShakeRefreshTime = AREA_SHAKE_REFRESH_INTERVAL
+            else
+                self._areaShakeRefreshTime = weakDelay
+            end
+            return
+        end
+        proxy:ApplyMagic(npcUUID, npcUUID, BLACK_HOLE_WEAK_SHAKE_MAGIC_ID, 1, 0, 1)
+    else
+        proxy:ApplyMagic(npcUUID, npcUUID, AREA_STOP_SHAKE_MAGIC_ID, 1, 0, 1)
+        self:ClearAreaShakeState()
+        return
+    end
+    -- 不循环补播卡顿期间错过的段，避免一帧密集执行震屏Magic。
+    self._areaShakeRefreshTime = AREA_SHAKE_REFRESH_INTERVAL
+end
+
 ---禁用期间只移除8031101～8031115、8032101～8032115，不按共享Kind误删范围外的技能镜头。
 ---@param target number
 ---@return nil

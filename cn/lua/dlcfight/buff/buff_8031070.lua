@@ -1,4 +1,4 @@
---v3
+--v4
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -55,9 +55,14 @@ function XBuffScript8031070:Update(dt)
 
     -- 首次到达 -5 米时添加后续 Buff；回升阶段不重复添加。
     if elapsedTime >= SINK_DURATION and not self._followupApplied then
-        self._followupApplied = true
-        self._proxy:ApplyMagic(self._uuid, self._uuid, FOLLOWUP_BUFF_ID, 1, 0, 0)
+        local casterUUID = self._casterUUID
+        if not self._proxy:CheckNpc(casterUUID) then
+            casterUUID = self._uuid
+        end
+        -- 后续血球保留投技施加者，供退出流程读取该 Boss 的真实动作时间。
+        self._proxy:ApplyMagic(casterUUID, self._uuid, FOLLOWUP_BUFF_ID, 1, 0, 0)
         self._proxy:ApplyMagic(self._uuid, self._uuid, HIDE_BUFF_ID, 1, 0, 0)
+        self._followupApplied = true
     end
 end
 

@@ -34,12 +34,22 @@ end
 
 function XUiPanelRecommendComboHelp:RefreshBaselineComboButton()
     local comboData = self:GetComboPackageData()
-    self.BtnTongBlack.gameObject:SetActiveEx(comboData ~= nil and not comboData.IsSoldOut)
-    if comboData then
-        local uiObject = self.BtnTongBlack:GetComponent(typeof(CS.UiObject))
-        local priceText = uiObject:GetObject("TxtPrice", false)
-        priceText.text = tostring(comboData.Price)
+    if not comboData then
+        self.BtnTongBlack.gameObject:SetActiveEx(false)
+        return
     end
+
+    -- 礼包全部售罄时保留按钮，置灰并显示“已售罄”
+    -- BtnTongBlack 绑定的是节点而非组件，按钮态需显式取 XUiButton
+    local isSoldOut = comboData.IsSoldOut
+    local uiButton = self.BtnTongBlack:GetComponent(typeof(CS.XUiComponent.XUiButton))
+    self.BtnTongBlack.gameObject:SetActiveEx(true)
+    uiButton:SetDisable(isSoldOut)
+    self:ShowBuyBtnSoldOutOrOwned(self.BtnTongBlack.transform, isSoldOut)
+
+    local uiObject = self.BtnTongBlack:GetComponent(typeof(CS.UiObject))
+    local priceText = uiObject:GetObject("TxtPrice", false)
+    priceText.text = tostring(comboData.Price)
 end
 
 function XUiPanelRecommendComboHelp:SetTacticalData(data, skipFunc, buyFinished)

@@ -1,4 +1,4 @@
---v42
+--v45
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -23,7 +23,7 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _pendingGuardTargetUUID number 格挡请求的伤害来源，0表示无待执行目标
 ---@field _vortexHitMissiles table<number, boolean>|false
 ---@field _vortexRemovalUUIDs number[]|false
----@field _twinParryHitStopTime number 合击顿帧待执行的战斗时间，-1表示无待执行请求
+---@field _twinParryHitStopTime number 合击顿帧Buff待添加的战斗时间，-1表示无待执行请求
 ---@field _twinParryHitStopUntil number 合击顿帧去重截止时间
 ---@field _phaseTimerStage number 0表示尚未开始，1至3对应三个阶段
 ---@field _phaseTimerStartTime number 当前阶段的起始NPC时间
@@ -90,7 +90,7 @@ local PARRY_MARK_MAGIC_ID = 8020095
 ---通用拼刀效果
 local PARRY_FEEDBACK_LAUNCH_ID = 8031000
 local PARRY_FEEDBACK_MISSILE_ID = 8031100
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 -- 玩家拼刀确认成功后立即获得原生0.5秒无敌，自动到期移除。
 local PARRY_INVINCIBLE_MAGIC_ID = 1000479
 local PARRY_SHAKE_MAGIC_ID = 8020031
@@ -98,9 +98,9 @@ local PARRY_FOV_MAGIC_ID = 8020034
 local PARRY_FEEDBACK_DELAY = 0.2
 ---拼刀特效最低高度
 local PARRY_MIN_FEEDBACK_HEIGHT = 1.5
--- 直接执行原顿帧Buff的ChangeTimeScale，避免两个子NPC的独立Buff层数和刷新状态造成单边漏停。
-local TWIN_PARRY_HIT_STOP_MAGIC_ID = 802009600
--- 保留8020096的0.5秒去重窗口；实际暂停时长仍由802009600配置的0.4秒决定。
+-- 双子统一使用延迟顿帧Buff8033101，由PauseFrame执行顿帧，避免独立刷新导致单边漏停。
+local TWIN_PARRY_HIT_STOP_MAGIC_ID = 8033101
+-- 保留实际生效后的0.5秒去重窗口；新Buff8033101延迟0.2秒后暂停0.4秒。
 local TWIN_PARRY_HIT_STOP_COOLDOWN = 0.5
 local TWIN_CHAOS_NPC_ID = 8036
 -- 四种指挥官模板共用脚本8037；事件识别与统一顿帧使用同一模板集合。
@@ -168,6 +168,7 @@ local DEFENSE_BUFF_DURATION = 0.5
 local DEFENSE_DAMAGE_MULTIPLIER = 0.5
 local NORMAL_BREAK_STATE_BUFF_ID = 1000523
 local NORMAL_BREAK_SUPER_ARMOR_BUFF_ID = 8038006
+local NORMAL_BREAK_GRAVITY_RESET_MAGIC_ID = 8031005
 local BROKEN_VULNERABLE_BUFF_ID = 8033001
 local BROKEN_RECOVERY_IMMUNE_BUFF_ID = 1000418
 -- 正式破韧只播放一次右轻受击（Hit2）；使用已有受击模板，不结算伤害、不附加位移或转向。
@@ -568,9 +569,9 @@ function XChar8031:OnLuaEvent(eventType, eventArgs)
         return
     end
 
-    -- 去重按实际执行时刻判断，避免把冷却末尾、延迟后本应生效的下一次拼刀吞掉。
-    local hitStopTime = self._proxy:GetFightTime() + PARRY_FEEDBACK_DELAY
-    if self._twinParryHitStopTime >= 0 or hitStopTime < self._twinParryHitStopUntil then
+    -- 去重仍按最终生效时刻判断；待执行记录只等事件退出，不再叠加Buff的0.2秒延迟。
+    local hitStopTime = self._proxy:GetFightTime()
+    if self._twinParryHitStopTime >= 0 or hitStopTime + PARRY_FEEDBACK_DELAY < self._twinParryHitStopUntil then
         return
     end
     self._twinParryHitStopTime = hitStopTime
@@ -808,6 +809,8 @@ function XChar8031:OnNormalBrokenAfter(launcherUUID, targetUUID, magicId)
     -- 仅控制端启动原生受击，镜像端沿用FSM同步；None逻辑受击不改变位置或朝向。
     local npc = self._proxy.Level:GetActor(self._uuid)
     if npc.IsLocalControl then
+        -- 每次正式进入破韧仅由控制端给自身添加一次8031005，先恢复重力再触发受击。
+        self._proxy:ApplyMagic(self._uuid, self._uuid, NORMAL_BREAK_GRAVITY_RESET_MAGIC_ID, 1)
         npc.HitComponent:NpcBeHit(NORMAL_BREAK_HIT_TEMPLATE_ID, NORMAL_BREAK_HIT_CONFIG_TYPE, NORMAL_BREAK_HIT_LOGIC_TYPE, NORMAL_BREAK_HIT_ANIM_TYPE, _tempNormalBreakHitDirection, _tempNormalBreakHitPosition, 0)
         if not npc.FSMComponent:IsNpcBeHit() then
             Error("[XChar8031] 正式破韧受击未进入，请检查免疫受击标记或投技状态", self._uuid, NORMAL_BREAK_HIT_TEMPLATE_ID)
@@ -904,7 +907,7 @@ function XChar8031:Update(dt)
             self._twinParryHitStopTime = -1
             if not self._proxy:IsNpcDead(self._uuid) then
                 self:ApplyTwinParryHitStop()
-                self._twinParryHitStopUntil = now + TWIN_PARRY_HIT_STOP_COOLDOWN
+                self._twinParryHitStopUntil = now + PARRY_FEEDBACK_DELAY + TWIN_PARRY_HIT_STOP_COOLDOWN
             end
         end
     end
@@ -1276,6 +1279,8 @@ function XChar8031:ApplyTwinParryHitStop()
         if child.ActorType == Npc and not child.IsDead then
             local templateId = child.Template.Id
             if templateId == TWIN_CHAOS_NPC_ID or TWIN_COMMANDER_NPC_IDS[templateId] then
+                -- 旧顿帧Buff可能尚未到期，统一重置双方，避免同ID上限吞掉下一次请求。
+                self._proxy:RemoveBuff(child.UUID, TWIN_PARRY_HIT_STOP_MAGIC_ID)
                 self._proxy:ApplyMagic(self._uuid, child.UUID, TWIN_PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
             end
         end
@@ -1479,21 +1484,22 @@ function XChar8031:PlayParryFeedback(counterNpcUUID, triggerMissileUUID)
     feedbackY = max(feedbackY, bossY + PARRY_MIN_FEEDBACK_HEIGHT)
     self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, PARRY_FEEDBACK_LAUNCH_ID, PARRY_FEEDBACK_MISSILE_ID, feedbackX, feedbackY, feedbackZ, feedbackX, feedbackY, feedbackZ, 1)
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    -- Boss顿帧。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(PARRY_FEEDBACK_DELAY, function()
         if not self._proxy:CheckNpc(self._uuid) then
             return
         end
 
-        -- Boss顿帧。
-        self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-
         if not counterNpcUUID or not self._proxy:CheckNpc(counterNpcUUID) or not self._proxy:IsPlayerNpc(counterNpcUUID) then
             return
         end
-
-        -- 玩家顿帧。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
 
         -- 玩家震屏。
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_SHAKE_MAGIC_ID, 1, 0, 0)

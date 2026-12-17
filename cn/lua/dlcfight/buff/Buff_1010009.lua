@@ -71,6 +71,9 @@ end
 
 function XBuffScript1010009:Terminate()
     Base.Terminate(self)
+    if self.partnerDict == nil then
+        return
+    end
     for partnerUUID, value in pairs(self.partnerDict) do--遍历伙伴组，把所有伙伴干掉
         self:KillPartner(partnerUUID)
     end

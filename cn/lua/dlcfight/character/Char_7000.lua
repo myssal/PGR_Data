@@ -1893,6 +1893,9 @@ function XCharSir:Terminate()
     self:StopAimShotSway()
     self._aimExitPending = false
     self._gunSnipeAimResumePending = false
+    --释放按钮禁用，避免影响下一个角色
+    self._proxy:SetNpcButtonOpEnabled(16, self._uuid, true)
+    self._proxy:SetNpcButtonOpEnabled(4, self._uuid, true)
     Base.Terminate(self)
 end
 

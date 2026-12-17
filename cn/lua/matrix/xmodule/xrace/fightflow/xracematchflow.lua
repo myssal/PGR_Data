@@ -17,6 +17,7 @@ function XRaceMatchFlow:Enter(roundId, mapId, roleIds, mode, reportName)
     if self._Entry then return false end
     local entry = { RoundId = roundId, MapId = mapId, RoleIds = roleIds, Mode = mode, ReportName = reportName }
     self._Entry = entry
+    self._Model:SetMatchMode(mode)
     self._Control:LockRef()
     local root = self:_BuildEntryTree()
     root:SetDoneCallback(self._OnEntryDone, self)
@@ -78,6 +79,7 @@ function XRaceMatchFlow:Exit()
     if not entry then return end
     self._Entry = nil
     self._Model:SetInMatchScene(false)
+    self._Model:SetMatchMode(nil)
     self:_DestroyTree()
     if entry.LoadingOpened then
         self._Control:DispatchEvent(XMVCA.XRace.EventIds.EVENT_MATCH_LOADING_CLOSE)

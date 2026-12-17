@@ -176,9 +176,9 @@ function XSceneCalmStormProxy:ShowState(state, transition, onFinished, node)
         self:PlayIdle(state)
         return
     end
-    local playback = {}
-    self._Playback = playback
     node = node or self._Timelines[state == State.Storm and "ChargeTimeline_1" or "ChargeTimeline_2"]
+    local playback = { Node = node, }
+    self._Playback = playback
     node.gameObject:SetActiveEx(true)
     node:PlayTimelineAnimation(function(isFinished)
         if self._Playback ~= playback then return end

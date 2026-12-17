@@ -1,4 +1,4 @@
---v4
+--v5
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -43,8 +43,9 @@ function XBuffScript8032050:OnDramaCaptionEnd(captionName)
     self._waitingCaptionEnd = false
     local proxy = self._proxy
     proxy:UnregisterEvent(EWorldEvent.DramaCaptionEnd)
-    -- 移除会回收本Buff脚本和代理，必须作为最后一次调用。
-    proxy:RemoveBuff(self._uuid, BUFF_KIND)
+    -- 当前Buff为无限时长，将其标记为到期，由下一次Buff Tick统一移除。
+    -- 不在事件、Update或自身定时器回调中同步删除，避免代理提前回收。
+    proxy:SetBuffTimeByTemplateIdOptimise(BUFF_KIND, 0, EBuffModifyType.Value, EBuffValueRefType.BornTime)
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------

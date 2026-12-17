@@ -373,6 +373,12 @@ function Present:ReleasePositionResetBlackScreen(showSwitchEffect)
     if not transition or not transition.WaitReveal or transition.Released then return end
     transition.Released = true
     transition.RevealElapsed = 0
+    if showSwitchEffect and self._phase == self._cfg.Phase.Switch and self._replaceRole == self._cfg.Npc.Nanami then
+        -- 黑幕下把七实的透明度从 0 切回 1，避免透明度未变时跳过已挂武器的材质刷新。
+        local proxy, player = self._proxy, self._player
+        proxy:SetNpcFade(player, false, 0)
+        proxy:SetNpcFade(player, true, 0)
+    end
     self._proxy:KillStayScreenEffectById(transition.BlackEffectId)
     if showSwitchEffect then self:SendNotice("ResetRevealing", { Serial = transition.Serial }) end
 end

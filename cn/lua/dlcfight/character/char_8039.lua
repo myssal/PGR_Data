@@ -1,4 +1,4 @@
---v7
+--v8
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 
@@ -7,6 +7,7 @@ local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 ---@field _topHpUiInitialized boolean 是否已禁用本单位顶部血条并清除已有绑定
 ---@field _topHpUiFailed boolean 本次初始化的禁用尝试是否失败；失败后不逐帧重试
 ---@field _flightGroundY number|false 召唤者提供的场地地面高度，false表示尚未取得
+---@field private _lastBombingShakeTime number 上次地面轰炸震屏的战斗时间，同帧落地判定只震一次
 local CharacterScript = XDlcScriptManager.RegCharScript(8039, "XChar8039", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -21,6 +22,9 @@ local NONPUBLIC_INSTANCE_BINDING_FLAGS = 36 -- BindingFlags.Instance | BindingFl
 local SUPER_ARMOR_MAGIC_ID = 1000418
 local PULL_IMMUNE_MAGIC_ID = 1000423
 local BOMBING_ACTION_ID = 8039001
+local BOMBING_GROUND_MISSILE_ID = 8039102
+-- 对应源表效果8032406；直接执行震屏，不额外给飞机或玩家添加临时Buff。
+local BOMBING_GROUND_SHAKE_MAGIC_ID = 803240600
 local PREPARE_FLIGHT_EVENT = "8039.Bombing.PrepareFlight"
 local FLIGHT_HEIGHT = 20
 local GROUND_PROBE_HEIGHT = 5
@@ -43,6 +47,7 @@ end
 
 ---@return nil
 function CharacterScript:OnInit()
+    self._lastBombingShakeTime = -1
     self._topHpUiInitialized = false
     self._topHpUiFailed = false
     self._flightGroundY = false
@@ -52,6 +57,7 @@ function CharacterScript:OnInit()
     if IsClient then
         -- 资源完成事件为全局派发；控制权释放和销毁时由代理统一注销。
         proxy:RegisterEvent(EWorldEvent.NpcLoadComplete)
+        proxy:RegisterEvent(EWorldEvent.MissileCreate)
         self:CorrectModelFacing()
     end
 end
@@ -103,6 +109,33 @@ function CharacterScript:OnUpdate(dt)
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---轰炸落地判定生成时震屏，不等待命中玩家，也不在预警或炸弹下落时提前震屏。
+---@param missileUUID integer
+---@return nil
+function CharacterScript:OnMissileCreateEvent(missileUUID)
+    Base.OnMissileCreateEvent(self, missileUUID)
+    if not IsClient then
+        return
+    end
+    local proxy = self._proxy
+    local found, missile = proxy.Level:TryGetActor(missileUUID)
+    if not found or missile.Template.Id ~= BOMBING_GROUND_MISSILE_ID then
+        return
+    end
+    local launcher = missile.Launcher
+    local npcUUID = self._uuid
+    if not launcher or launcher.UUID ~= npcUUID then
+        return
+    end
+    local fightTime = proxy:GetFightTime()
+    if self._lastBombingShakeTime == fightTime then
+        return
+    end
+    -- 同帧同机落地合并一次；正常0.25秒间隔的五次轰炸分别触发。
+    self._lastBombingShakeTime = fightTime
+    proxy:ApplyMagic(npcUUID, npcUUID, BOMBING_GROUND_SHAKE_MAGIC_ID, 1, 0, 1)
+end
+
 ---异步加载完成后补偿飞机模型朝向；逻辑朝向和轰炸路径保持不变。
 ---@param npcUUID number
 ---@param npcPlaceId number

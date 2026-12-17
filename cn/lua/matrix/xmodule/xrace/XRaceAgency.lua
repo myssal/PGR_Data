@@ -516,7 +516,9 @@ function XRaceAgency:NotifyRaceRoundEnd(data)
     -- 本场已结束，立刻关闭当前循环/残留的直播横幅与定时器
     self:CloseTip(XEnumConst.Race.Tip.Main)
     self:CloseTip(XEnumConst.Race.Tip.Chat)
-    if self._Model:IsInMatchScene() then
+    -- 只有"直播场景内"才走局内结算；回放/本地场景 IsInMatchScene 也是 true，
+    -- 但直播结束不能被它们吞掉——否则跳过下面的局外刷新，主界面仍认为"比赛中"，再点观赛撞上已结束的直播→直播异常
+    if self._Model:IsInMatchScene() and self._Model:GetMatchMode() == XEnumConst.Race.GameMode.LiveStream then
         XEventManager.DispatchEvent(XEventId.EVENT_RACE_GAME_END_IN_SCENE, data.RoundId)
         return --走局内的结算逻辑
     end
@@ -526,6 +528,10 @@ function XRaceAgency:NotifyRaceRoundEnd(data)
     XNetwork.CallWithAutoHandleErrorCode("RaceGetAllRoundResultRequest", {}, function(res)
         self._Model:UpdateAllRoundResult(res)
         self:PublishChatRoundResults(res, activityId, playerId, sequence)
+        -- 玩家还在场景内（比如看回放）：只刷新数据，不派发"局外结束"事件——否则 EndGame 会把结算界面强拉到回放上
+        if self._Model:IsInMatchScene() then
+            return
+        end
         XEventManager.DispatchEvent(XEventId.EVENT_RACE_GAME_END, data.RoundId)
         -- 轮次推进到下一场后，若玩家正停留在 UiMain 或合法聊天界面，自动衔接下一场播报定时链
         self:CheckTip(XEnumConst.Race.Tip.Main)

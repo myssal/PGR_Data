@@ -135,8 +135,19 @@ function XRaceModel:IsInMatchScene()
     return self._IsInMatchScene == true
 end
 
+---当前场景模式（XEnumConst.Race.GameMode：LiveStream/Playback/Local）；进出比赛场景时由 XRaceMatchFlow 维护
+function XRaceModel:SetMatchMode(mode)
+    self._MatchMode = mode
+end
+
+---@return number|nil
+function XRaceModel:GetMatchMode()
+    return self._MatchMode
+end
+
 function XRaceModel:ResetAll()
     self._IsInMatchScene = false
+    self._MatchMode = nil
     XRaceConfig.ResetAll(self)
     self._PendingTitleReadLevels = {}
     self:ClearPredictSettlementUiState()

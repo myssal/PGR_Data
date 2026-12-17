@@ -173,7 +173,18 @@ function XUiActivityEntryAnniversary7th:_GetOpenState(config)
         return false, XUiHelper.GetText("CommonActivityNotStart")
     end
     local canOpen, desc = XMVCA.XAnniversary:JudgeCanOpen(config.ActivityId)
-    if canOpen and config.ActivityId == XEnumConst.Anniversary.ActivityType.Review then
+    local activityType = XEnumConst.Anniversary.ActivityType
+    if canOpen and (config.ActivityId == activityType.SignIn or config.ActivityId == activityType.DayDraw) then
+        local skipCfg = XFunctionConfig.GetSkipFuncCfg(cfg.SkipID)
+        local signCfg = skipCfg and XSignInConfigs.GetSignInConfig(skipCfg.ParamId)
+        if not signCfg then
+            return false, XUiHelper.GetText("CommonActivityNotStart")
+        end
+        local openLevel = signCfg.OpenLevel or 0
+        if XPlayer.GetLevel() < openLevel then
+            return false, XUiHelper.GetText("FubenNeedLevel", openLevel)
+        end
+    elseif canOpen and config.ActivityId == activityType.Review then
         canOpen, desc = XMVCA.XAnniversary:CheckHasActivityInTime()
     end
     return canOpen == true, desc or XUiHelper.GetText("CommonActivityNotStart")

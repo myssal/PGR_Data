@@ -1,9 +1,10 @@
---v2
+--v3
 local CommanderFightControlCenter = require("Gameplay/Haru2CommanderFight/XHaru2CommanderFightControlCenter")
 
 ---@class XLevelScript70101
 ---@field _proxy XDlcCSharpFuncs
 ---@field _fightControlCenter XHaru2CommanderFightControlCenter
+---@field _moveTriggerRising boolean 场景触发器是否正在向地面节点移动
 local XLevelScript70101 = XDlcScriptManager.RegLevelPresentScript(70101)
 local Ctx = CS.EnhancedInput.EInputMappingContext
 
@@ -111,6 +112,7 @@ function XLevelScript70101:Init()
     self._underGroundNodeIndex = 2 -- 地下节点
     self._triggerMoveToNodeSpeed = 150 -- 触发器物件移动速度
     self._curMoveTimerTaskId = 0 -- 当前移动计时器任务Id
+    self._moveTriggerRising = false
     self._delayMoveTriggerToUnderGround = false -- 延迟移动触发器到地下节点
 
     self._proxy:RegisterEvent(EWorldEvent.ActorTrigger)
@@ -118,6 +120,7 @@ function XLevelScript70101:Init()
     self._proxy:RegisterEvent(EWorldEvent.DramaBegin)
     self._proxy:RegisterEvent(EWorldEvent.DramaFinish)
     self._proxy:RegisterEvent(EWorldEvent.NpcAddBuff)
+    self._proxy:RegisterEvent(EWorldEvent.NpcRemoveBuff)
     self._proxy:RegisterEvent(EWorldEvent.NpcLoadComplete)
     self._proxy:RegisterEvent(EWorldEvent.NpcDie)
     self._proxy:RegisterEvent(EWorldEvent.RelinkGuideFinish)
@@ -208,7 +211,9 @@ function XLevelScript70101:Init()
     self._bossBuildingMissileTimerTaskId1 = 0
     self._bossBuildingMissileTimerTaskId2 = 0
     self._bossMissileFlowStarted = false
-    self._hasAddedBossHideBuff = false
+    self._bossHideBuffCheckUUID = 0
+    self._hasAddedBossStartBuff = false
+    self._hasLoggedBossBuffsAtFirstShot = false
 
     -- 80000010已经存活时直接终止教学；否则处理80000021并检查教学保底。
     if not self:TryStopTeachForNpc10() then
@@ -308,7 +313,7 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
     if eventType == EWorldEvent.NpcLoadComplete
         and eventArgs.NpcPlaceId == self._BossNpc
     then
-        self:TryAddBossHideBuff()
+        self:OnBossNpcLoadComplete(eventArgs.NpcId)
     end
 
     -- 80000010为延迟加载Npc；其一旦存活，立即终止本轮全部后续教学。
@@ -404,20 +409,16 @@ function XLevelScript70101:HandleEvent(eventType, eventArgs)
         self:TimerMove()
     end
 
-    -- 保留原有移动冲突后的延迟下沉逻辑。
+    -- 上浮结束后消费待处理的下沉请求。
     if eventType == EWorldEvent.SceneObjectMoveStop
-        and self._delayMoveTriggerToUnderGround
         and eventArgs.SceneObjectId == self._MoveTrigger
         and eventArgs.ToNodeId == self._originNodeIndex
     then
-        local success = self._proxy:MoveSceneObjectToNode(
-            self._MoveTrigger,
-            self._underGroundNodeIndex,
-            self._triggerMoveToNodeSpeed
-        )
-        if not success then
+        self._moveTriggerRising = false
+        if self._delayMoveTriggerToUnderGround then
+            self._delayMoveTriggerToUnderGround = false
+            self._proxy:MoveSceneObjectToNode(self._MoveTrigger, self._underGroundNodeIndex, self._triggerMoveToNodeSpeed)
         end
-        self._delayMoveTriggerToUnderGround = false
     end
 
 end
@@ -430,19 +431,30 @@ function XLevelScript70101:StartBossMissileFlow()
 
     self._bossMissileFlowStarted = true
     self:RequestLevelNpcLoad(self._BossNpc)
-    self:TryAddBossHideBuff()
+    self:TryAddBossBuffs()
     self._proxy:LoadSceneObject(self._MoveTrigger)
     self:StartBossMissileTimer()
     self:StartBossScanCycleTimer()
     self:StartBossBuildingMissileTimers()
 end
 
-function XLevelScript70101:TryAddBossHideBuff()
-    -- 80000012可能为延迟加载；仅在有效存活实例上添加一次隐身Buff。
-    if self._hasAddedBossHideBuff then
+---@param npcUUID number
+function XLevelScript70101:OnBossNpcLoadComplete(npcUUID)
+    if self._proxy:GetNpcUUID(self._BossNpc) == npcUUID then
+        self:TryAddBossBuffs()
         return
     end
 
+    -- 资源加载事件可能在PlaceId映射注册之前同步派发，等当前创建流程返回后再挂Buff。
+    self._proxy:AddTimerTask(0, function()
+        if self._proxy:GetNpcUUID(self._BossNpc) == npcUUID then
+            self:TryAddBossBuffs()
+        end
+    end)
+end
+
+function XLevelScript70101:TryAddBossBuffs()
+    -- 80000012可能延迟加载，开战和加载完成时都检查Boss是否存活。
     local bossNpcUUID = self._proxy:GetNpcUUID(self._BossNpc)
     if bossNpcUUID == nil
         or bossNpcUUID <= 0
@@ -452,8 +464,43 @@ function XLevelScript70101:TryAddBossHideBuff()
         return
     end
 
-    self._proxy:AddBuff(bossNpcUUID, 8025052)
-    self._hasAddedBossHideBuff = true
+    if self._bossHideBuffCheckUUID ~= bossNpcUUID then
+        if self._proxy:GetBuffStacks(bossNpcUUID, 8025052) == 0 then
+            self._proxy:AddBuff(bossNpcUUID, 8025052)
+        end
+
+        -- AddBuff可能跨端提交，开战后延迟确认实际层数，缺失时补加一次。
+        if self._bossMissileFlowStarted then
+            self._bossHideBuffCheckUUID = bossNpcUUID
+            local timerId = self._proxy:AddTimerTask(0.5, function()
+                if self._bossHideBuffCheckUUID ~= bossNpcUUID then
+                    return
+                end
+                self._bossHideBuffCheckUUID = 0
+
+                if not self._bossMissileFlowStarted
+                    or self._proxy:GetNpcUUID(self._BossNpc) ~= bossNpcUUID
+                    or not self._proxy:CheckNpc(bossNpcUUID)
+                    or self._proxy:IsNpcDead(bossNpcUUID)
+                then
+                    return
+                end
+
+                if self._proxy:GetBuffStacks(bossNpcUUID, 8025052) == 0 then
+                    self._proxy:AddBuff(bossNpcUUID, 8025052)
+                end
+            end)
+            if timerId == 0 then
+                self._bossHideBuffCheckUUID = 0
+            end
+        end
+    end
+
+    -- 8500401只在Boss战开启后添加一次，Boss迟到时由加载完成事件补加。
+    if self._bossMissileFlowStarted and not self._hasAddedBossStartBuff then
+        self._proxy:AddBuff(bossNpcUUID, 8500401)
+        self._hasAddedBossStartBuff = true
+    end
 end
 
 function XLevelScript70101:StartBossMissileTimer()
@@ -502,6 +549,10 @@ function XLevelScript70101:TryLaunchBossMissile()
     local playerPosition = self._proxy:GetNpcPosition(self._bossPlayerNpcId)
     if playerPosition == nil then
         return true
+    end
+
+    if not self._hasLoggedBossBuffsAtFirstShot then
+        self._hasLoggedBossBuffsAtFirstShot = true
     end
 
     self._proxy:LaunchMissileFromPosToPos(
@@ -795,24 +846,15 @@ function XLevelScript70101:TimerMove()
     if self._curMoveTimerTaskId > 0 then
         return
     end
-    
-    local success = self._proxy:MoveSceneObjectToNode(
-        self._MoveTrigger,
-        self._underGroundNodeIndex,
-        self._triggerMoveToNodeSpeed
-    )
-    if not success then
-        -- 上一次移动未完成时，等待SceneObjectMoveStop事件后再尝试移动到地下。
+
+    -- 上浮中的进入事件先登记，等到达地面后再下沉。
+    if self._moveTriggerRising or not self._proxy:MoveSceneObjectToNode(self._MoveTrigger, self._underGroundNodeIndex, self._triggerMoveToNodeSpeed) then
         self._delayMoveTriggerToUnderGround = true
     end
 
     self._curMoveTimerTaskId = self._proxy:AddTimerTask(150, function()
+        self._moveTriggerRising = self._proxy:MoveSceneObjectToNode(self._MoveTrigger, self._originNodeIndex, self._triggerMoveToNodeSpeed)
         self._curMoveTimerTaskId = 0
-        self._proxy:MoveSceneObjectToNode(
-            self._MoveTrigger,
-            self._originNodeIndex,
-            self._triggerMoveToNodeSpeed
-        )
     end)
 end
 

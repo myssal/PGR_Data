@@ -1,4 +1,4 @@
---v9
+--v10
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -34,8 +34,8 @@ local PARRY_FEEDBACK_LAUNCH_ID = 8031000
 local PARRY_FEEDBACK_MISSILE_ID = 8031100
 local EXTRA_FEEDBACK_LAUNCH_ID = 8005000
 local EXTRA_FEEDBACK_MISSILE_ID = 8005174
-local PARRY_HOLDER_HIT_STOP_MAGIC_ID = 8025048
-local PARRY_TARGET_HIT_STOP_MAGIC_ID = 8025049
+local PARRY_HOLDER_HIT_STOP_MAGIC_ID = 8033104
+local PARRY_TARGET_HIT_STOP_MAGIC_ID = 8033105
 local PARRY_SHAKE_MAGIC_ID = 8025050
 local PARRY_FOV_MAGIC_ID = 8033100
 local PARRY_FEEDBACK_HEIGHT = 1.5

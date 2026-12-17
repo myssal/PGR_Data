@@ -1,4 +1,4 @@
---v34
+--v35
 -- 20261211_523查询与补清理修正：查询失败不消耗移除请求次数；缺失身份核实本轮Buff后补齐；处决与97查询失败继续流程。
 -- 20261211_523容错补全：Buff待移除编号独立保留并按事件确认；查询各自回退，展示按目标隔离，清理完整复位。
 -- 20261211_523单项失败继续：镜头、受击弹和反馈独立保护；伤害异常不重发、不伪造结果；两目标分别结算，清理复位。
@@ -310,6 +310,7 @@ local XBuffScript7100523 = XDlcScriptManager.RegBuffScript(7100523, "XBuffScript
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
 local IsDebug = XMain.IsDebug
+local ENpcCampType = ENpcCampType
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 function XBuffScript7100523:Ctor()
@@ -605,7 +606,7 @@ function XBuffScript7100523:ScriptInit(isGainControl)
             "二枪候选", table.concat(self.SecondSkillCandidates, ","),
             "二枪等待秒数", self.SecondWaitSeconds, "落点特效", self.TeleportArrivalEffect,
             "二枪纯表现动作", self.ExecutionPresentationAction, "后摇动作", self.RecoilAction,
-            "首枪原地起手", true, "二枪加速Buff", 7100651)
+            "首枪原地起手", true, "二枪加速Buff", 7100651, "两枪索敌仅阵营2_v35")
     end
 end
 
@@ -1085,9 +1086,10 @@ end
 
 ---@param targetId number
 ---@param dead boolean
+---@param requireCamp2 boolean|nil 两枪选目标时要求阵营2
 ---@return userdata|boolean
 ---@return string|nil 被筛掉时的原因，用于首枪索敌诊断
-function XBuffScript7100523:GetGunFlashEnemy(targetId, dead)
+function XBuffScript7100523:GetGunFlashEnemy(targetId, dead, requireCamp2)
     if targetId <= 0 or targetId == self._uuid then
         return false, "无效编号或指挥官本人"
     end
@@ -1100,6 +1102,9 @@ function XBuffScript7100523:GetGunFlashEnemy(targetId, dead)
     local kind = self._proxy:GetNpcKind(targetId)
     if kind ~= ENpcKind.NormalMonster and kind ~= ENpcKind.EliteMonster and kind ~= ENpcKind.BossMonster then
         return false, "NPC类型不符"
+    end
+    if requireCamp2 and self._proxy:GetNpcCamp(targetId) ~= ENpcCampType.Camp2 then
+        return false, "非阵营2"
     end
     -- 7.0版本冲锋临时实现：保留关卡敌我关系和实体身份核对，等待语义等价的公开查询。
     local owner = self._proxy.Level:GetActor(self._uuid)
@@ -1140,7 +1145,7 @@ function XBuffScript7100523:FindGunFlashTarget(stage, requireBroken)
         -- 二枪按玩家10米与首目标10米的并集选敌，排序规则与529一致。
         for index = 1, #self._scanIds do
             local targetId = self._scanIds[index]
-            local target = self:GetGunFlashEnemy(targetId, false)
+            local target = self:GetGunFlashEnemy(targetId, false, true)
             if target and targetId ~= firstTargetId and self._proxy:GetNpcAttribValueOptimise(targetId, 0) > 0 then
                 local playerDistance = self._proxy:GetNpcDistance(self._uuid, targetId, true)
                 local firstTargetDistance = self._proxy:GetNpcDistance(firstTargetId, targetId, true)
@@ -1171,7 +1176,8 @@ function XBuffScript7100523:FindGunFlashTarget(stage, requireBroken)
             end
         end
 
-        if bestId == 0 and self.AllowRepeatWhenNoSecondTarget and firstTarget == self._targetActors[1]
+        if bestId == 0 and self.AllowRepeatWhenNoSecondTarget and firstTarget and firstTarget == self._targetActors[1]
+            and self._proxy:GetNpcCamp(firstTargetId) == ENpcCampType.Camp2
             and self._proxy:GetNpcAttribValueOptimise(firstTargetId, 0) > 0
             and (not requireBroken or self._proxy:GetNpcInBrokenState(firstTargetId)) then
             bestId = firstTargetId
@@ -1191,7 +1197,7 @@ function XBuffScript7100523:FindGunFlashTarget(stage, requireBroken)
     local bestDistance = math.huge
     for index = 1, #self._scanIds do
         local targetId = self._scanIds[index]
-        if self:GetGunFlashEnemy(targetId, false) then
+        if self:GetGunFlashEnemy(targetId, false, true) then
             local position = self._proxy:GetNpcPosition(targetId)
             local dx, dy, dz = position.x - centerX, position.y - centerY, position.z - centerZ
             local distance = dx * dx + dy * dy + dz * dz
@@ -3495,7 +3501,7 @@ function XBuffScript7100523:DiagnoseGunFlashFirstTargetFailure()
     for index = 1, #ids do
         local id = ids[index]
         if id ~= self._uuid and id ~= self._sourceTarget then
-            local _, reject = self:GetGunFlashEnemy(id, false)
+            local _, reject = self:GetGunFlashEnemy(id, false, true)
             if self._proxy:CheckNpc(id) then
                 local x, y, z = self._proxy:GetNpcPositionOptimise(id)
                 local px, py, pz = x - playerX, y - playerY, z - playerZ

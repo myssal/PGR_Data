@@ -1,4 +1,4 @@
---v5
+--v6
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Buff/BuffBase/XBuffBase")
 
@@ -22,6 +22,8 @@ local CENTER_Z = 1683.07
 -- 两侧边墙X内沿1657.341786与1705.978214的中线；后侧内沿Z=1719.0582135，原点留在墙内。
 local STREAM_ORIGIN_X = 1681.66
 local STREAM_ORIGIN_Z = 1718
+-- 以原伤害轴向包围范围中点Z=1693反转180度，保留原50米范围，不把湍流翻到场地外。
+local STREAM_DAMAGE_ORIGIN_Z = 1668
 
 --------------------------------------------------------------------生命周期--------------------------------------------------------------------
 ---@param isGainControl boolean
@@ -70,9 +72,15 @@ function BuffScript:ScriptInit(isGainControl)
             return
         end
         local _, posY = proxy:GetNpcPositionOptimise(npcUUID)
-        -- 预警与伤害固定在场地中轴后侧，沿世界-Z铺开；不再随Boss位置横向偏移或朝偏心黑洞旋转。
-        -- 保留原高度、范围和触发时机；预警不延迟或补发伤害，技能被中断后不生成新的伤害子弹。
-        local success = proxy:LaunchMissileFromPosToPosOptimise(npcUUID, POSITION_LAUNCH_ID, missileId, STREAM_ORIGIN_X, posY, STREAM_ORIGIN_Z, STREAM_ORIGIN_X, posY, centerZ, proxy:GetBuffLevel())
+        local streamOriginZ = STREAM_ORIGIN_Z
+        local streamTargetZ = centerZ
+        if buffId == STREAM_BUFF_ID then
+            streamOriginZ = STREAM_DAMAGE_ORIGIN_Z
+            streamTargetZ = STREAM_ORIGIN_Z
+        end
+        -- 伤害沿世界+Z展开，与预警网格由窄到宽的方向一致；旧预警分支仍保持原发射方向。
+        -- 保留原高度、半径、夹角和触发时机；预警不延迟或补发伤害，技能被中断后不生成新的伤害子弹。
+        local success = proxy:LaunchMissileFromPosToPosOptimise(npcUUID, POSITION_LAUNCH_ID, missileId, STREAM_ORIGIN_X, posY, streamOriginZ, STREAM_ORIGIN_X, posY, streamTargetZ, proxy:GetBuffLevel())
         if not success then
             XLog.Error("[Buff_8032064] 固定中轴湍流发射失败，发射ID8032002，子弹ID:" .. missileId)
         end

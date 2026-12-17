@@ -1,4 +1,4 @@
---v36
+--v38
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 
 ---@type XRelinkCharBase
@@ -11,6 +11,7 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@class XChar1052 : XRelinkCharBase
 ---@field _skill1CountdownOwned boolean 是否正在显示剑盾技能1的派生倒计时。
 ---@field _pendingFormRecovery boolean 是否等待初始化完成后恢复形态。
+---@field _pendingCoreEnergyBuffCheck boolean 是否需要在下一次Update检查星芯上限Buff。
 ---@field _overReleaseHintOwned boolean 是否需要在切离本地角色时收回普攻超解提示。
 ---@field _lastDefendHitTime number 上次有效防御结算的战斗时间，-1表示尚未结算。
 ---@field _defendInputUnlockTime number 普通格挡后允许再次进入举盾起手或loop的战斗时间。
@@ -133,6 +134,8 @@ local FORM_STATE_BB_KEY = 1052005
 local SWORD_SHIELD_FORM_BUFF_ID = 105217
 local AXE_FORM_BUFF_ID = 105218
 local SWORD_SKILL1_WINDOW_BUFF = 105219
+-- 星芯上限初始化的Buff模板、Kind和添加Magic同号。
+local CORE_ENERGY_INIT_ID = 105239
 local OVER_RELEASE_ATTACK_HINT_BUFF = 1052438
 local OVER_RELEASE_ATTACK_ENTRIES = {
     { SkillId = 105208, ActionId = 1052019 }, -- 斧长按超解
@@ -169,6 +172,7 @@ local CanFinishMeteorJumpGroup
 function XCharR5Nanami1:ScriptInit(isGainControl)
     Base.ScriptInit(self, isGainControl)
     self._skill1CountdownOwned = false
+    self._pendingCoreEnergyBuffCheck = true
     self._overReleaseHintOwned = false
     self._wrestleDashImpact = false
     self._wrestleTierSoundCurrent = false
@@ -650,6 +654,10 @@ end
 ---@param buffUUId number
 function XCharR5Nanami1:OnNpcRemoveBuffEvent(casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
     Base.OnNpcRemoveBuffEvent(self, casterNpcUUID, npcUUID, buffId, buffKinds, buffUUId)
+    if npcUUID == self._uuid and buffId == CORE_ENERGY_INIT_ID then
+        -- 回调触发时Kind索引尚未清理，在下一次Update确认缺失后再补。
+        self._pendingCoreEnergyBuffCheck = true
+    end
     if npcUUID == self._uuid and buffId == 1052949 then
         self:ResetMeteorState()
     end
@@ -1033,6 +1041,14 @@ end
 ---@param dt number @ delta time
 function XCharR5Nanami1:Update(dt)
     Base.Update(self, dt)
+    if self._pendingCoreEnergyBuffCheck then
+        self._pendingCoreEnergyBuffCheck = false
+        local proxy = self._proxy
+        local uuid = self._uuid
+        if not proxy:CheckBuffByKind(uuid, CORE_ENERGY_INIT_ID) then
+            proxy:ApplyMagic(uuid, uuid, CORE_ENERGY_INIT_ID, 1, 0, 1)
+        end
+    end
     if self._pendingFormRecovery and not self._proxy:IsNpcDead(self._uuid) then
         self._pendingFormRecovery = false
         self:ReconnectedCheckSkillGroup()
@@ -1312,6 +1328,7 @@ end
 
 function XCharR5Nanami1:OnSelfReviveEvent()
     Base.OnSelfReviveEvent(self)
+    self._pendingCoreEnergyBuffCheck = true
     -- 仅在自身真正复活后恢复挡泥板，出生和断线重连不触发。
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1052054, 1, 0, 0)
 end

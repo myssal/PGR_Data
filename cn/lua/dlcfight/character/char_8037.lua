@@ -1,4 +1,4 @@
---v20
+--v27
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XHaru20MonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -8,6 +8,8 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _topHpUiInitialized boolean 是否已成功禁用本单位原生顶部血条标记
 ---@field _parryMissileBlockUntil number
 ---@field _parryRemovalUUIDs number[]
+---@field _parryPendingRemovalUUIDs number[] 出生回调登记的待清理子弹，不与现有子弹收集缓冲共用
+---@field _parryPendingRemovalCount number
 ---@field _twinFrameHitchImmune boolean
 ---@field _twinFrameHitchRestoreOnInit boolean
 ---@field _summonAppearanceInitialized boolean
@@ -22,6 +24,9 @@ local EGameplayTag = require("Enum/XGameplayTag")
 ---@field _summonPartLoadCount number
 ---@field _summonPartLoadFailed boolean
 ---@field _summonPartsApplied boolean
+---@field _summonEquipOwnerModelInstanceId number
+---@field _summonGunModelInstanceId number
+---@field _summonGunEquipUUID number
 local XChar8037 = XDlcScriptManager.RegCharScript(8037, "XChar8037", Base)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -37,6 +42,16 @@ local FIRST_SKILL_ACTION_ID = 8037001
 local LAST_SKILL_ACTION_ID = 8037008
 local SUMMON_BLADE_EQUIP_ID = 700001
 local SUMMON_GUN_EQUIP_ID = 700002
+local SUMMON_GUN_ONLY_ACTION_ID = 8037002
+local SUMMON_GUN_ONLY_DURATION = 5.2
+local SUMMON_BLADE_NODE_NAME = "WeaponCase1"
+local SUMMON_GUN_NODE_NAME = "WeaponCase2"
+local SUMMON_GUN_HAND_NODE_NAME = "Bip001LHand"
+local SUMMON_GUN_BONE_NAME = "GunBone08"
+local SUMMON_GUN_BONE_POSITION_X = 0.0011
+local SUMMON_GUN_BONE_POSITION_Y = -0.0994
+local SUMMON_GUN_BONE_POSITION_Z = -0.0441
+local SUMMON_GUN_BONE_ROTATION_Z = -18.953
 local SUMMON_BLADE_EQUIP_IDS = { SUMMON_BLADE_EQUIP_ID }
 local SUMMON_GUN_EQUIP_IDS = { SUMMON_GUN_EQUIP_ID }
 local FEMALE_01_MODEL_ID = "Com1ChieffMd01001SG"
@@ -50,6 +65,7 @@ local MALE_02_FACE_PART_ID = "Com1ChiefmMd02001Face"
 local MALE_02_HAIR_PART_ID = "Com1ChiefmMd02001Hair"
 local FEMALE_02_FACE_PART_ID = "Com1ChieffMd02001Face"
 local FEMALE_02_HAIR_PART_ID = "Com1ChieffMd02001Hair"
+local DAMAGE_IMMUNITY_MAGIC_ID = 1000419
 local COMMON_TARGET_UI_TYPE = 30 -- EFightUiType.CommonTargetInfo。
 local HARU2_TARGET_UI_TYPE = 46 -- EFightUiType.Haru2TargetInfo。
 local PARRY_TRIGGER_TAGS = { EGameplayTag.Missile_Parry_Trigger_Sustain }
@@ -72,7 +88,7 @@ local PARRY_KEEP_ACTION_BUFF_ID = 8031025
 local PARRY_FEEDBACK_MISSILE_ID = 8036011
 ---二人合击拼刀成功表现，与普通拼刀独立配置。
 local TWIN_PARRY_FEEDBACK_MISSILE_ID = 8036012
-local PARRY_HIT_STOP_MAGIC_ID = 8020096
+local PARRY_HIT_STOP_MAGIC_ID = 8033101
 local PARRY_PARTNER_TEMPLATE_ID = 8036
 local PARRY_SYNC_OWNER_NPC_ID = 8031
 local TWIN_FRAME_HITCH_BB_DOMAIN = 1 -- XVarDomain.Npc。
@@ -125,6 +141,11 @@ function XChar8037:OnInit()
     if not self._parryRemovalUUIDs then
         self._parryRemovalUUIDs = {}
     end
+    -- 同一实例控制权重入保留待清理UUID，交给下一次Update处理；只初始化一次缓冲。
+    if not self._parryPendingRemovalUUIDs then
+        self._parryPendingRemovalUUIDs = {}
+        self._parryPendingRemovalCount = 0
+    end
     proxy:RegisterEvent(EWorldEvent.MissileCreate)
     proxy:SetNpcBreakGaugeActive(npcUUID, false)
     if IsClient then
@@ -141,6 +162,8 @@ function XChar8037:ScriptInit(isGainControl)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000418, 0, 0, 0)
     --添加免疫牵引
     self._proxy:ApplyMagic(self._uuid, self._uuid, 1000423, 0, 0, 0)
+    -- 出生及控制权接管时补充常驻免疫伤害，叠加上限由通用Buff配置管理。
+    self._proxy:ApplyMagic(self._uuid, self._uuid, DAMAGE_IMMUNITY_MAGIC_ID, 1)
 end
 
 ---按实际加载的UI关闭本单位血条；缺少Relink面板时不进入原生禁用链。
@@ -182,6 +205,13 @@ end
 ---归还本脚本普通顿帧免疫并释放头部资源，保留基类结束流程。
 ---@return nil
 function XChar8037:OnTerminate()
+    self._parryMissileBlockUntil = 0
+    -- 子弹实体仍交给原生父子生命周期清理，此处只释放脚本持有的UUID。
+    local removalUUIDs = self._parryPendingRemovalUUIDs
+    for index = 1, self._parryPendingRemovalCount do
+        removalUUIDs[index] = nil
+    end
+    self._parryPendingRemovalCount = 0
     self:SetTwinFrameHitchImmunity(false)
     Base.OnTerminate(self)
     self:ReleaseSummonPartResources()
@@ -318,7 +348,7 @@ function XChar8037:OnAfterParry(context)
     self:MovePlayerAlongWorldZ(context.CounterNpcUUID, offsetZ)
 end
 
----原生无创建前否决接口；在出生通知中立即销毁本单位新弹，只放行纯拼刀反馈。
+---出生通知只屏蔽NPC命中并登记延迟清理，避免技能绑定拿到回收后UUID；纯拼刀反馈仍放行。
 ---@param missileUUID number
 function XChar8037:OnMissileCreateEvent(missileUUID)
     Base.OnMissileCreateEvent(self, missileUUID)
@@ -333,15 +363,30 @@ function XChar8037:OnMissileCreateEvent(missileUUID)
     local found, missile = proxy.Level:TryGetActor(missileUUID)
     if found and missile.ActorType == Missile and missile.Launcher ~= nil and missile.Launcher.UUID == self._uuid
         and missile.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID and missile.Template.Id ~= TWIN_PARRY_FEEDBACK_MISSILE_ID then
-        proxy:DestroyMissileByUUID(missileUUID)
+        -- 出生事件先于技能绑定，不能在此回收对象；先登记UUID，待发射调用返回后清理。
+        local removalCount = self._parryPendingRemovalCount + 1
+        self._parryPendingRemovalCount = removalCount
+        self._parryPendingRemovalUUIDs[removalCount] = missileUUID
+        -- 原生使用手动碰撞查询，仅关闭GameObject或Collider不能阻止伤害。
+        -- 只修改此弹的命中忽略集合，不改共享模板、预制体或碰撞组，回收时由原生清理。
+        local colliderComponent = missile.ColliderComponent
+        local actors = proxy.Level:GetActors():GetEnumerator()
+        while actors:MoveNext() do
+            local actor = actors.Current
+            if actor.ActorType == Npc then
+                colliderComponent:IgnoreHitColliders(actor:GetColliders(), true)
+            end
+        end
+        actors:Dispose()
     end
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
----帧更新入口：不添加任何角色玩法，只转调 Base Update。
+---保留Base更新；即使dt=0也清理出生回调登记的禁发子弹。
 ---@param dt number
 function XChar8037:Update(dt)
     Base.Update(self, dt)
+    self:RemovePendingParryMissiles()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
@@ -427,6 +472,9 @@ function XChar8037:InitSummonAppearance(npc)
     self._summonPartLoadFailed = false
     self._summonPartsApplied = false
     self._summonModelInstanceId = 0
+    self._summonEquipOwnerModelInstanceId = 0
+    self._summonGunModelInstanceId = 0
+    self._summonGunEquipUUID = 0
 
     if npc.RolePartModelData ~= nil and npc.RolePartModelData.Count > 0 then
         self._summonNativeParts = true
@@ -481,7 +529,7 @@ function XChar8037:InitSummonAppearance(npc)
     self._summonHairResource:LoadAsync(self._summonPartLoadCallback)
 end
 
----补齐旧出生实例缺失的刀枪，恢复显隐；头部优先由原生部件流程维护。
+---补齐旧出生实例缺失的刀枪，按8037002动作时间切换显隐；头部优先由原生部件流程维护。
 ---@return nil
 function XChar8037:UpdateSummonAppearance()
     local proxy = self._proxy
@@ -496,13 +544,20 @@ function XChar8037:UpdateSummonAppearance()
             npc:CreateEquip(SUMMON_GUN_EQUIP_IDS)
         end
     end
+    -- 使用当前动作自身的时间，随技能变速与顿帧推进；打断、结束或切换技能后默认只显示刀。
+    local showGun = false
+    if proxy:CheckNpcCurrentAction(npcUUID, SUMMON_GUN_ONLY_ACTION_ID) then
+        local hasActionTime, actionElapsedTime = proxy:TryGetNpcCurrentActionElapsedTime(npcUUID)
+        showGun = hasActionTime and actionElapsedTime < SUMMON_GUN_ONLY_DURATION
+    end
     local blade = npc:GetEquipById(SUMMON_BLADE_EQUIP_ID)
-    if blade and blade.IsHide then
-        proxy:SetNpcEquipHide(npcUUID, blade.UUID, false)
+    if blade and blade.IsHide ~= showGun then
+        proxy:SetNpcEquipHide(npcUUID, blade.UUID, showGun)
     end
     local gun = npc:GetEquipById(SUMMON_GUN_EQUIP_ID)
-    if gun and gun.IsHide then
-        proxy:SetNpcEquipHide(npcUUID, gun.UUID, false)
+    local hideGun = not showGun
+    if gun and gun.IsHide ~= hideGun then
+        proxy:SetNpcEquipHide(npcUUID, gun.UUID, hideGun)
     end
 
     -- 热更新只替换方法，不会对已出生的单位重新调用 OnInit。
@@ -515,6 +570,44 @@ function XChar8037:UpdateSummonAppearance()
         self._summonModelInstanceId = 0
         self._summonPartsApplied = false
         return
+    end
+
+    -- 原生刀枪共用WeaponCase1渲染名，会在异步加载时互相移除；只为召唤实例分开登记，不改共享装备配置。
+    if blade and gun then
+        local rlBlade = blade.RLEquip
+        local rlGun = gun.RLEquip
+        if rlBlade.LoadCompleted and rlGun.LoadCompleted then
+            local ownerModelInstanceId = rlNpc.Transform:GetInstanceID()
+            local gunModelInstanceId = rlGun.Transform:GetInstanceID()
+            if self._summonEquipOwnerModelInstanceId ~= ownerModelInstanceId or self._summonGunModelInstanceId ~= gunModelInstanceId or self._summonGunEquipUUID ~= gun.UUID then
+                local rendering = rlNpc.Rendering:GetRendering()
+                local gunNode = npc.NodeComponent:GetNode(SUMMON_GUN_NODE_NAME)
+                if rendering and gunNode then
+                    -- 保留Prop2的原生旋转和装备跟随链；实际枪位在下方按渲染左手校正。
+                    gun:SetNode(gunNode, npc)
+                    -- 按确认的局部参数调整召唤实例枪骨，不改装备根节点、原始模型和玩家装备。
+                    local gunBone = rlGun.Transform:Find(SUMMON_GUN_BONE_NAME)
+                    gunBone:SetLocalPosition(SUMMON_GUN_BONE_POSITION_X, SUMMON_GUN_BONE_POSITION_Y, SUMMON_GUN_BONE_POSITION_Z)
+                    gunBone:SetLocalRotation(0, 0, SUMMON_GUN_BONE_ROTATION_Z)
+                    local weaponModelPart = CS.XMaterialAnimation3StepData.ModelPart.Weapon
+                    rendering:RemovePart(SUMMON_BLADE_NODE_NAME)
+                    rendering:RemovePart(SUMMON_GUN_NODE_NAME)
+                    rendering:AddPart(SUMMON_BLADE_NODE_NAME, rlBlade.Transform.gameObject, nil, weaponModelPart)
+                    rendering:AddPart(SUMMON_GUN_NODE_NAME, rlGun.Transform.gameObject, nil, weaponModelPart)
+                    self._summonEquipOwnerModelInstanceId = ownerModelInstanceId
+                    self._summonGunModelInstanceId = gunModelInstanceId
+                    self._summonGunEquipUUID = gun.UUID
+                end
+            end
+            -- Prop2挂点在双持动作中不贴合左手；使用实际渲染手骨校正位置，同时包含渲染缩放与浮动原点偏移。
+            -- 仅修正本实例的位置偏移，保留原生Prop2旋转、枪械动画和刀枪独立的渲染登记。
+            local renderHand = rlNpc:GetJoint(SUMMON_GUN_HAND_NODE_NAME)
+            local gunNode = gun.ModelComponent.Node
+            if renderHand and gunNode then
+                local worldHandPosition = npc.Fight.RLManager:GetWorldPos(renderHand.position - npc.RLOffset)
+                gun:SetPositionOffset(gunNode:InverseTransformPoint(worldHandPosition))
+            end
+        end
     end
 
     if self._summonNativeParts then
@@ -536,6 +629,34 @@ function XChar8037:UpdateSummonAppearance()
         self._summonAppearanceLogged = true
         Debug("Char_8037 装配检查：NpcUUID=", npcUUID, "，模板=", npc.Template.Id, "，原生部件=", self._summonNativeParts, "，刀已创建=", blade ~= nil, "，枪已创建=", gun ~= nil)
     end
+end
+
+---发射绑定完成后的Update清理待销毁弹；快照批次不包含销毁过程中再次出生的子弹。
+---@return nil
+function XChar8037:RemovePendingParryMissiles()
+    local removalCount = self._parryPendingRemovalCount
+    if removalCount == 0 then
+        return
+    end
+    local removalUUIDs = self._parryPendingRemovalUUIDs
+    local proxy = self._proxy
+    for index = 1, removalCount do
+        local missileUUID = removalUUIDs[index]
+        removalUUIDs[index] = nil
+        -- 技能结束或其他拼刀清弹可能已移除实体，先查询避免重复销毁。
+        local found, missile = proxy.Level:TryGetActor(missileUUID)
+        if found and missile.ActorType == Missile and missile.Launcher ~= nil and missile.Launcher.UUID == self._uuid
+            and missile.Template.Id ~= PARRY_FEEDBACK_MISSILE_ID and missile.Template.Id ~= TWIN_PARRY_FEEDBACK_MISSILE_ID then
+            proxy:DestroyMissileByUUID(missileUUID)
+        end
+    end
+    -- 销毁可能生成死亡子弹并再次入队；保留它们到后续Update，不覆盖或丢弃新登记。
+    local pendingCount = self._parryPendingRemovalCount - removalCount
+    for index = 1, pendingCount do
+        removalUUIDs[index] = removalUUIDs[removalCount + index]
+        removalUUIDs[removalCount + index] = nil
+    end
+    self._parryPendingRemovalCount = pendingCount
 end
 
 ---使用战斗时钟，单位顿帧不会把窗口拉长；重复成功从最新一次重新计满 0.5 秒。
@@ -626,23 +747,24 @@ function XChar8037:PlayParryFeedback(counterNpcUUID, triggerMissileUUID)
     feedbackY = max(feedbackY, bossY + PARRY_MIN_FEEDBACK_HEIGHT)
     self._proxy:LaunchMissileFromPosToPosOptimise(self._uuid, PARRY_FEEDBACK_MISSILE_ID, PARRY_FEEDBACK_MISSILE_ID, feedbackX, feedbackY, feedbackZ, feedbackX, feedbackY, feedbackZ, 1)
 
-    -- 延迟一点执行，与8020的拼刀反馈保持一致。
+    -- 立即添加顿帧Buff，由配置延迟0.2秒生效；镜头反馈仍保留原延迟。
+    -- 8031召唤的双子由召唤者统一顿帧；独立放置或召唤者离场时保留本地反馈。
+    if not self:HasParrySyncOwner() then
+        self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+    if counterNpcUUID and self._proxy:CheckNpc(counterNpcUUID) and self._proxy:IsPlayerNpc(counterNpcUUID) then
+        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
+    end
+
+    -- 震屏和FOV仍在0.2秒后播放，不重复延迟顿帧Buff。
     self._proxy:AddTimerTask(PARRY_FEEDBACK_DELAY, function()
         if not self._proxy:CheckNpc(self._uuid) then
             return
         end
 
-        -- 8031召唤的双子由召唤者统一顿帧；独立放置或召唤者离场时保留本地反馈。
-        if not self:HasParrySyncOwner() then
-            self._proxy:ApplyMagic(self._uuid, self._uuid, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
-        end
-
         if not counterNpcUUID or not self._proxy:CheckNpc(counterNpcUUID) or not self._proxy:IsPlayerNpc(counterNpcUUID) then
             return
         end
-
-        -- 玩家顿帧。
-        self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_HIT_STOP_MAGIC_ID, 1, 0, 0)
 
         -- 玩家震屏。
         self._proxy:ApplyMagic(self._uuid, counterNpcUUID, PARRY_SHAKE_MAGIC_ID, 1, 0, 0)

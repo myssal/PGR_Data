@@ -198,6 +198,9 @@ function XUiGachaAlpha700StageLine:PlayStory(stageId)
                     CS.XGraphicManager.BindScene(setting)
                     setting:ReapplyLighting()
                 end
+
+                -- 默认光照恢复后，立即重新应用当前天气。
+                ui._Scene:ReapplySceneWeather()
                 ui:RefreshChapter(true)
             end
         end, nil, nil, nil, nil, nil, stageId)

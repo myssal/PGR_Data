@@ -1,4 +1,4 @@
---v15
+--v23
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local FightBase = require("Common/XFightBase")
 local CommanderAimBuff = require("Buff/Buff_8032080")
@@ -25,7 +25,7 @@ local CommanderLevelBase = require("Gameplay/Haru2CommanderFight/XHaru2Commander
 ---@field _commanderAimInputRestoreRequests table<number, boolean> 8032080结束后仍待恢复输入的原指挥官UUID。
 ---@field _commanderAimUiRestorePending boolean 是否仍待恢复8032080的全局Player来源UI。
 ---@field _commanderAimUiRestoreNpcUUID number 待恢复UI优先使用的原指挥官UUID。
----@field _localAimInputUiSyncPending boolean 本端切人或8032080屏蔽释放后待同步技能2的Input来源UI。
+---@field _localAimInputUiSyncPending boolean 本端切人或8032080屏蔽释放后待同步技能2、技能3与奥义的Input来源UI。
 local XLevelScript100108Present = XDlcScriptManager.RegLevelPresentScript(100108, "XLevelScript100108Present", CommanderLevelBase)
 
 --------------------------------------------------------------------_G常量缓存--------------------------------------------------------------------
@@ -54,11 +54,13 @@ local PORTRAIT_WEAK_LINK_STATE = 4
 -- 三段奥义使用独立动作；按完整动作寿命等待，不以可打断后摇或固定秒数放行。
 local CHAOS_ULTIMATE_ACTION_IDS = { [7013501] = true, [7013502] = true, [7013503] = true }
 local PT_RETURN_START_TIMEOUT = 1
-local PT_SYSTEM_FUNCTION = CS.StatusSyncFight.ESystemFunctionType.Haru2PowerTime
-local COMMANDER_PT_BLOCK_BUFF_KIND = 7000207
 -- 底层重载按C#枚举类型匹配，不能传XDlcFightEnum中的Lua数字。
 local AIM_INPUT_KEY = CS.StatusSyncFight.ENpcOperationKey.Ball2
-local INPUT_UI_TYPE = CS.StatusSyncFight.EFightUiType.Haru2MainLineControl
+local ULTIMATE_INPUT_KEY = CS.StatusSyncFight.ENpcOperationKey.ExSkill
+local SPECIAL_BALL_INPUT_KEY = CS.StatusSyncFight.ENpcOperationKey.Ball3
+local CONTROL_PANEL_PROXY_TYPE = typeof(CS.StatusSyncFight.XUiHaru2FightMainLineControlPanel)
+local CONTROL_PANEL_NODE_TYPE = typeof(CS.StatusSyncFight.XUiHaru2MainLineControlPanelNode)
+local CHANGE_NPC_UI_SOURCE = CS.StatusSyncFight.EUiStateControlSource.ChangeNpc
 local INPUT_UI_CONTROL_SOURCE = CS.StatusSyncFight.EUiStateControlSource.Input
 local INPUT_UI_SHOW_STATE = CS.StatusSyncFight.EUiState.Show
 local INPUT_UI_DISABLE_STATE = CS.StatusSyncFight.EUiState.Disable
@@ -165,7 +167,9 @@ function XLevelScript100108Present:Update(deltaTime)
     -- 只消费进入本次Update前登记的切人或屏蔽释放请求；更新中新登记的请求留到下一次处理。
     if self._localAimInputUiSyncPending then
         self._localAimInputUiSyncPending = false
-        self:SyncLocalAimButtonInputUi()
+        if not self:SyncLocalAimButtonInputUi() then
+            self._localAimInputUiSyncPending = true
+        end
     end
     -- Buff结束后由关卡继续恢复；放在PT初始化前，避免等待模型或控制中心时漏处理。
     if self._commanderAimUiRestorePending or next(self._commanderAimInputRestoreRequests) then
@@ -213,22 +217,10 @@ function XLevelScript100108Present:Update(deltaTime)
             return
         end
         self._commanderUUID = commanderUUID
+        -- 仅建立指挥官PT配置，是否开放由关卡流程控制，不主动解除出生Buff或系统功能屏蔽。
         center._commanderInitialized = proxy:Haru2ConfigureCommanderPT(commanderUUID)
         if not center._commanderInitialized then
             return
-        end
-        -- 指挥官出生脚本默认添加7000207，它既回退PT充能又隐藏/禁用按钮53；本关就绪后解除一次。
-        -- 通过原Buff移除流程恢复按钮，不修改通用Buff，也不主动充能或添加8032031。
-        if proxy:CheckBuffByKind(commanderUUID, COMMANDER_PT_BLOCK_BUFF_KIND) then
-            proxy:RemoveBuff(commanderUUID, COMMANDER_PT_BLOCK_BUFF_KIND)
-        end
-        -- 本关PT默认开放，不依赖8032031；复用一次性初始化分支，不逐帧消耗功能屏蔽计数。
-        local powerTime = controller.Player.PowerTimeComponent
-        if not powerTime.IsSystemEnabled then
-            proxy:SetSystemFuncEntryEnable(PT_SYSTEM_FUNCTION, true)
-            if not powerTime.IsSystemEnabled then
-                XLog.Error("[100108] 初始化时已解除一层PT屏蔽，但PT仍被其他来源关闭；请检查功能23的屏蔽来源，不循环强制解除。")
-            end
         end
     end
     if self._chaosPortraitSyncPending then
@@ -376,28 +368,95 @@ function XLevelScript100108Present:UpdateCommanderAimButtonRestores()
     end
 end
 
--- 按当前本端角色的真实输入状态补同步技能2；只更新Input来源，不清除其他来源的屏蔽。
----@return nil
+-- 主干直接同步当前节点；7.0使用按NPC接口，避免读取该分支不存在的SwitchManager。
+---@return boolean 是否已处理；当前角色UI尚未就绪时保留请求。
 function XLevelScript100108Present:SyncLocalAimButtonInputUi()
     local proxy = self._proxy
     local npcUUID = proxy:GetLocalPlayerNpcId()
     if npcUUID == 0 or not proxy:CheckNpc(npcUUID) then
-        return
+        return true
     end
     local npc = proxy.Level:GetActor(npcUUID)
     if not npc.IsLocalControl then
-        return
+        return true
     end
     local fight = proxy.Level.Fight
-    local inputEnabled = fight.InputManager:CheckOperationEnabled(npc, AIM_INPUT_KEY)
-    local uiState = INPUT_UI_SHOW_STATE
-    if not inputEnabled then
-        uiState = INPUT_UI_DISABLE_STATE
+    local uiManager = fight.UiManager
+    if not uiManager.UiFightDLC then
+        return false
     end
-    fight.UiManager:SetUiState(npc, INPUT_UI_TYPE, AIM_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, uiState)
-    if IsDebug then
-        XLog.Warning("[Skill2Diag][100108][InputUiSync] v13；当前主控UUID/技能2真实输入/UI请求状态：", npcUUID, inputEnabled, uiState)
+    -- 按已注册Proxy类型查询，避开枚举中旧子UI名称；未创建时静默等待下一次Update。
+    local controlUi = uiManager:GetUi(CONTROL_PANEL_PROXY_TYPE)
+    if not controlUi then
+        return false
     end
+    local switchManager = uiManager.SwitchManager
+    if not switchManager then
+        -- 7.0按NPC定向写入；只检查节点是否存在，不以按钮显隐作为恢复条件。
+        local hasNpcUi = controlUi:GetNpcUiState(npc)
+        if not hasNpcUi then
+            return false
+        end
+        local inputEnabled = fight.InputManager:CheckOperationEnabled(npc, AIM_INPUT_KEY)
+        local uiState = INPUT_UI_SHOW_STATE
+        if not inputEnabled then
+            uiState = INPUT_UI_DISABLE_STATE
+        end
+        controlUi:SetUiState(npc, AIM_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, uiState)
+        local ultimateInputEnabled = fight.InputManager:CheckOperationEnabled(npc, ULTIMATE_INPUT_KEY)
+        local ultimateUiState = INPUT_UI_SHOW_STATE
+        if not ultimateInputEnabled then
+            ultimateUiState = INPUT_UI_DISABLE_STATE
+        end
+        controlUi:SetUiState(npc, ULTIMATE_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, ultimateUiState)
+        local specialBallInputEnabled = fight.InputManager:CheckOperationEnabled(npc, SPECIAL_BALL_INPUT_KEY)
+        local specialBallUiState = INPUT_UI_SHOW_STATE
+        if not specialBallInputEnabled then
+            specialBallUiState = INPUT_UI_DISABLE_STATE
+        end
+        controlUi:SetUiState(npc, SPECIAL_BALL_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, specialBallUiState)
+        if IsDebug then
+            XLog.Warning("[Skill2Diag][100108][InputUiSync] 7.0兼容v21；主控UUID/技能2输入/UI状态/奥义输入/UI状态/技能3输入/UI状态：", npcUUID, inputEnabled, uiState, ultimateInputEnabled, ultimateUiState, specialBallInputEnabled, specialBallUiState)
+        end
+        return true
+    end
+    -- 主干同签名Proxy接口会写公共Input开关，继续定向写当前节点。
+    local nodes = controlUi.UiNodes
+    if not nodes then
+        return false
+    end
+    for index = 0, nodes.Count - 1 do
+        local node = nodes[index]
+        if node:GetType() == CONTROL_PANEL_NODE_TYPE then
+            -- 后台节点由ChangeNpc来源禁用；只处理当前节点，不以按钮本身的可见性筛选。
+            local hasState, rootState = switchManager:TryGetState(node, node.GameObject)
+            if hasState and not rootState.DisableControlSource:HasFlag(CHANGE_NPC_UI_SOURCE) then
+                local inputEnabled = fight.InputManager:CheckOperationEnabled(npc, AIM_INPUT_KEY)
+                local uiState = INPUT_UI_SHOW_STATE
+                if not inputEnabled then
+                    uiState = INPUT_UI_DISABLE_STATE
+                end
+                node:SetUiState(AIM_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, uiState)
+                local ultimateInputEnabled = fight.InputManager:CheckOperationEnabled(npc, ULTIMATE_INPUT_KEY)
+                local ultimateUiState = INPUT_UI_SHOW_STATE
+                if not ultimateInputEnabled then
+                    ultimateUiState = INPUT_UI_DISABLE_STATE
+                end
+                node:SetUiState(ULTIMATE_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, ultimateUiState)
+                local specialBallInputEnabled = fight.InputManager:CheckOperationEnabled(npc, SPECIAL_BALL_INPUT_KEY)
+                local specialBallUiState = INPUT_UI_SHOW_STATE
+                if not specialBallInputEnabled then
+                    specialBallUiState = INPUT_UI_DISABLE_STATE
+                end
+                node:SetUiState(SPECIAL_BALL_INPUT_KEY, INPUT_UI_CONTROL_SOURCE, specialBallUiState)
+                if IsDebug then
+                    XLog.Warning("[Skill2Diag][100108][InputUiSync] 主干v21；主控UUID/技能2输入/UI状态/奥义输入/UI状态/技能3输入/UI状态：", npcUUID, inputEnabled, uiState, ultimateInputEnabled, ultimateUiState, specialBallInputEnabled, specialBallUiState)
+                end
+                return true
+            end
+        end
+    end
+    return false
 end
 
 -- 通用控制中心先读取已有登场表；只在指挥官普通登场缺少配置时使用此回调。
