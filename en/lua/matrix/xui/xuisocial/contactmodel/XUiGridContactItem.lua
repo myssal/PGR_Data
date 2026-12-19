@@ -148,21 +148,21 @@ function XUiGridContactItem:Refresh(data, isDelete, selectDelete)
 
     self.TxtFetterLevel.text = XDataCenter.SocialManager.GetFriendExpLevel(data.FriendId)
 
+    -- RefreshOrInitCommonPlayerHead会重新打开根节点,故只在对应的节点刷新时调用
     if data.IsOnline then
         self.TxtOnline.gameObject:SetActiveEx(true)
         self.PanelRoleOffLine.gameObject:SetActiveEx(false)
         self.PanelRoleOnLine.gameObject:SetActiveEx(true)
+        self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, data.Icon, data.HeadFrameId, true)
         self.TxtRecentLoginTime.text = ""
     else
         self.TxtOnline.gameObject:SetActiveEx(false)
-        self.PanelRoleOffLine.gameObject:SetActiveEx(true)
         self.PanelRoleOnLine.gameObject:SetActiveEx(false)
+        self.PanelRoleOffLine.gameObject:SetActiveEx(true)
+        self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
         self.TxtRecentLoginTime.text = CS.XTextManager.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTimeEx(data.LastLoginTime)
     end
 
-    self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, data.Icon, data.HeadFrameId, true)
-    self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
-    
     self:ShowDeleteState(isDelete, selectDelete)
 end
 

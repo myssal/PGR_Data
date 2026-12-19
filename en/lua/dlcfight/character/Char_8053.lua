@@ -1,4 +1,4 @@
---v78
+--v79
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XFightBase
 local Base = require("Common/XFightBase")
@@ -212,6 +212,7 @@ local BLACK_BALL_SKIP_TASKS = {
 local FC_PARALYSIS_ACTIVE_KEY = "FCParalysisActive"
 local BREAK_FC_HOLD_KEY = "BreakFcHoldActive"
 local OD_BREAK_ACTIVE_KEY = "ODBreakActive"
+local OD_BREAK_HATCH_HANDOFF = 2
 local OD_BREAK_EFFECTS_KEY = "ODBreakEffectsSent"
 local OD_BREAK_LOCKS_KEY = "ODBreakOwnedLocks"
 local OD_ATTRIB = ENpcAttrib.OverDrive
@@ -4405,7 +4406,8 @@ function XChar8053:RefreshCombatPhaseBuffs()
     if effects == 0 then
         self:RefreshOdEntryRequest(odState)
     end
-    local breakHolding = (odState == Break or effects == 1) and effects ~= 2 and not self._proxy:CheckNpcCurrentAction(self._uuid, 8053036)
+    local breakHolding = (odState == Break or effects == 1) and effects ~= 2 and context.Blackboard:GetInt(OD_BREAK_ACTIVE_KEY) ~= OD_BREAK_HATCH_HANDOFF
+        and not self._proxy:CheckNpcCurrentAction(self._uuid, 8053036)
     if breakHolding then
         if self._proxy:CheckBuffByKind(self._uuid, 8005552) then
             self._proxy:ApplyMagic(self._uuid, self._uuid, 8005553, 1, 0, 0)
@@ -4711,8 +4713,7 @@ function XChar8053:ApplyBreakStartEffects(contextId)
     end
 end
 
----循环叶唯一的恢复入口：FC和原生Break都结束才恢复。
----未与FC重叠的1血孵化沿用原有提前收尾；重叠过则完整等到两个条件都结束。
+---循环叶唯一的恢复入口：FC尚在播放时继续保持；1血孵化放行后，不再额外等原生Break计时。
 ---@param contextId number
 function XChar8053:PollBreakRecovery(contextId)
     local context = self:GetSequenceContext()
@@ -4724,9 +4725,8 @@ function XChar8053:PollBreakRecovery(contextId)
         self:SetSequenceInt(context, BREAK_FC_HOLD_KEY, 1)
         self:SetSequenceBool(context, "BreakRecoveryReady", false)
     else
-        local hatchReady = self._hatchRequested and context.Blackboard:GetInt(BREAK_FC_HOLD_KEY) == 0
-            and self._proxy:CheckBuffByKind(self._uuid, 8053044)
-        self:SetSequenceBool(context, "BreakRecoveryReady", self:GetOverDriveStateValue() == Accumulate or hatchReady == true)
+        local hatchReady = self._hatchRequested == true and self._proxy:CheckBuffByKind(self._uuid, 8053044)
+        self:SetSequenceBool(context, "BreakRecoveryReady", self:GetOverDriveStateValue() == Accumulate or hatchReady)
     end
     self:SetTaskStatus(contextId, Running)
 end
@@ -4739,14 +4739,16 @@ function XChar8053:HoldBreakState(contextId)
 end
 
 ---8053036完整结束或恢复期间被真实破韧接管时，清理原Break阶段。
----状态树紧接着清除 ODBreakFlowLocked；在此之前触手炼狱始终不能参与选择。
+---正常结束由状态树解除流程锁；1血放行时由此处解除流程锁并直接交接孵化。
 ---@param contextId number
 ---@param interruptedForBroken boolean|nil 恢复动作被真实破韧接管时立即完成原Break收尾。
 ---@return nil
 function XChar8053:FinishBreak(contextId, interruptedForBroken)
+    local context = self:GetSequenceContext()
+    local hatchReady = context ~= nil and self._hatchRequested == true and self._proxy:CheckBuffByKind(self._uuid, 8053044)
     -- 原生动作任务可能在IsDone时已成功，但8053036尚未OnExit；此时不得清流程锁。
-    -- 未到1血时还要等待引擎真正退出Break；1血仍允许沿用“播完退出动作立即孵化”。
-    if not interruptedForBroken and (self._proxy:CheckBuffByKind(self._uuid, FC_PARALYSIS_BUFF_ID) or self._proxy:CheckNpcCurrentAction(self._uuid, 8053036) or self:GetOverDriveStateValue() == Break and not self:HasHatchRequest()) then
+    if not interruptedForBroken and (self:IsFcParalysisPending() or self._proxy.Level:IsPerformScaleActive() or self._proxy:CheckNpcCurrentAction(self._uuid, 8053036)
+        or self:GetOverDriveStateValue() == Break and not hatchReady) then
         self:SetTaskStatus(contextId, Running)
         return
     end
@@ -4762,14 +4764,18 @@ function XChar8053:FinishBreak(contextId, interruptedForBroken)
     -- 不能在 OD 或 Break 中途清除，否则同一轮残留的 NpcOverDriveFull 会再次触发 8053023。
     self:SetSyncValue("_odActivated", false)
     self:SetSyncValue("_breakFlowActive", false)
-    local context = self:GetSequenceContext()
     if context then
         -- Break接管前若还停在机制序号4-9，取消这段续播；不改常态技能序号。
         local step = context.Blackboard:GetInt("ODSkillStep")
         if step >= 4 and step < 10 then
             self:SetSequenceInt(context, "ODSkillStep", 10)
         end
-        self:SetSequenceInt(context, OD_BREAK_ACTIVE_KEY, 0)
+        -- 在引擎仍是Break时也不能把Active写成0，否则根节点会把本轮当成还没播起手。
+        self:SetSequenceInt(context, OD_BREAK_ACTIVE_KEY, hatchReady and OD_BREAK_HATCH_HANDOFF or 0)
+        if hatchReady then
+            self:SetSequenceBool(context, "ODBreakFlowLocked", false)
+            self:SetSequenceBool(context, "ReactiveFlowLocked", false)
+        end
         self:SetSequenceInt(context, OD_BREAK_EFFECTS_KEY, 0)
     end
     -- 兜住旧动作FinalMagic在Break入口清理后才生效的阶段标记，不让常态重选OD分支。

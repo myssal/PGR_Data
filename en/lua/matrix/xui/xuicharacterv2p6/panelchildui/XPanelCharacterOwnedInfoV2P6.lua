@@ -266,17 +266,18 @@ function XPanelCharacterOwnedInfoV2P6:_IsEvolutionApplicable(characterId)
         and not XTool.IsNumberValid(linkageType)
 end
 
--- 满进化闪光: 适用机体且3S+品质时激活, 其余无条件隐藏
+-- 满进化闪光: 适用机体且3S+品质时激活; 装备栏展开时进化入口被遮挡, 不激活; 其余无条件隐藏
 ---@param characterId number
 function XPanelCharacterOwnedInfoV2P6:_RefreshFullEvolutionFlashEffect(characterId)
     local isFullEvolution = self:_IsEvolutionApplicable(characterId)
         and XMVCA.XCharacter:GetCharacterQuality(characterId) >= XEnumConst.CHARACTER.MAX_QUALITY
+    local isEquipPanelUnfolded = self.PanelEquips.IsShowPanelAwareness
 
     if self.FullEvolutionFlashEffect then
         -- 无条件隐藏一次
         self.FullEvolutionFlashEffect.gameObject:SetActiveEx(false)
 
-        if isFullEvolution then
+        if isFullEvolution and not isEquipPanelUnfolded then
             self.FullEvolutionFlashEffect.gameObject:SetActiveEx(true)
         end
     end

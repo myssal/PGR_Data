@@ -33,6 +33,20 @@ function XBuffScript10581208:InitEventCallBackRegister()
     self._proxy:RegisterEvent(EWorldEvent.NpcDamage)
 end
 
+-- 非主控怪清层走RPC；即使没有命中，也要观察清层回同步，避免漏掉下一轮满层。
+function XBuffScript10581208:Update(dt)
+    Base.Update(self, dt)
+    local pending = self._pendingDetonations
+    if not pending then
+        return
+    end
+    for targetId in pairs(pending) do
+        if not self._proxy:CheckNpc(targetId) or (self._proxy:GetBuffStacks(targetId, JudgementMarkBuff) or 0) < MaxStacks then
+            pending[targetId] = nil
+        end
+    end
+end
+
 -- 极昼所有攻击命中：满层技能1命中→引爆；否则→概率叠印记
 function XBuffScript10581208:OnNpcDamageEvent(launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical, skillActionId, magicTags, customValue, partId)
     Base.OnNpcDamageEvent(self, launcherId, targetId, magicId, kind, physicalDamage, elementDamage, elementType, realDamage, isCritical, skillActionId, magicTags, customValue, partId)
@@ -51,9 +65,18 @@ function XBuffScript10581208:OnNpcDamageEvent(launcherId, targetId, magicId, kin
     end
 
     --②引爆判定（先于叠层）：光羽弥撒命中满10层的怪 → 清层+引爆子弹
-    if magicId == Skill1DamageMagic then
+    local pending = self._pendingDetonations
+    if magicId == Skill1DamageMagic or (pending and pending[targetId]) then
         local stacks = self._proxy:GetBuffStacks(targetId, JudgementMarkBuff) or 0
-        if stacks >= MaxStacks then
+        if stacks < MaxStacks then
+            if pending then
+                pending[targetId] = nil
+            end
+        elseif magicId == Skill1DamageMagic and not (pending and pending[targetId]) then
+            -- 先占用该怪本轮满层，再清层和发射；等待期间的后续命中仍可正常叠印记。
+            pending = pending or {}
+            self._pendingDetonations = pending
+            pending[targetId] = true
             self._proxy:RemoveBuffByKindAndCount(targetId, JudgementMarkBuff, 0)
             --2026-10-14 用户定：发射走LaunchMissileToSearchTarget（保留部位瞄准，与技能帧事件发射同体系）
             --searchTarget UID = npcUUID<<36 | Part类型(1)<<32 | partId（C# XSearchTargetManager.CreateSearchTargetUID:198 实锤）

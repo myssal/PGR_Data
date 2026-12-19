@@ -61,7 +61,7 @@ function XBigWorldNewsAgency:CheckAutoPopup(targetNewsId)
     end
 
     local newsIds = self:GetNewsIds()
-    local popupIds = { targetNewsId }
+    local popupIds = {}
 
     for _, newsId in pairs(newsIds) do
         if self:CheckNewsPopup(newsId) then
@@ -69,14 +69,19 @@ function XBigWorldNewsAgency:CheckAutoPopup(targetNewsId)
         end
     end
 
+    --targetNewsId 来自进入操作配置，只用于打开界面，不上报服务端
+    if XTool.IsTableEmpty(popupIds) and targetNewsId == nil then
+        return false
+    end
+
     if not XTool.IsTableEmpty(popupIds) then
         self:RequestMarkNewsPopped(popupIds)
         self._Model:SetMultipleNewsPopup(popupIds)
-        self:OpenNewsUi(popupIds[1])
-        return true
     end
 
-    return false
+    self:OpenNewsUi(targetNewsId or popupIds[1])
+
+    return true
 end
 
 function XBigWorldNewsAgency:OpenNewsUi(newsId, isActiveClick)

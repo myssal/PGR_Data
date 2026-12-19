@@ -8,12 +8,27 @@ function XRedPointConditionTaskLimited.GetSubEvents()
     return Events
 end
 
+---@param taskGroupId number|string
+---@return boolean
+function XRedPointConditionTaskLimited.CheckTaskGroupCanReceive(taskGroupId)
+    local groupId = tonumber(taskGroupId)
+    if not XTool.IsNumberValid(groupId) then
+        return false
+    end
+    return XDataCenter.TaskManager.CheckLimitTaskList(groupId)
+end
+
+---支持单任务组 Id，也兼容旧的多个任务组 Id 列表
+---@param limitedId number|string|table
 function XRedPointConditionTaskLimited.Check(limitedId)
     if not limitedId then
         return false
     end
+    if type(limitedId) ~= "table" then
+        return XRedPointConditionTaskLimited.CheckTaskGroupCanReceive(limitedId)
+    end
     for _, taskGroupId in pairs(limitedId) do
-        if XDataCenter.TaskManager.CheckLimitTaskList(taskGroupId) then
+        if XRedPointConditionTaskLimited.CheckTaskGroupCanReceive(taskGroupId) then
             return true
         end
     end

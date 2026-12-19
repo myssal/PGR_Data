@@ -57,16 +57,15 @@ function XUiBlackGrid:Refresh(playerId, index)
         self.TxtOnline.gameObject:SetActiveEx(true)
         self.PanelRoleOffLine.gameObject:SetActiveEx(false)
         self.PanelRoleOnLine.gameObject:SetActiveEx(true)
+        self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, data.Icon, data.HeadFrameId, true)
         self.TxtTime.gameObject:SetActiveEx(false)
     else
         self.TxtOnline.gameObject:SetActiveEx(false)
-        self.PanelRoleOffLine.gameObject:SetActiveEx(true)
         self.PanelRoleOnLine.gameObject:SetActiveEx(false)
+        self.PanelRoleOffLine.gameObject:SetActiveEx(true)
+        self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
         self.TxtTime.gameObject:SetActiveEx(true)
     end
-
-    self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, data.Icon, data.HeadFrameId, true)
-    self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
 
     self.CanvasGroup.alpha = 1
     self.Transform.localScale = CS.UnityEngine.Vector3.one
