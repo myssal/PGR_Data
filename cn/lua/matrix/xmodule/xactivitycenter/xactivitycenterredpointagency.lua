@@ -8,7 +8,8 @@ local RedPointLogicType = XActivityCenterEnum.RedPointLogic
 
 -- 主表 RedPointLogic 语义（对齐旧 SpecialActivity.RedPointConditions 单值，非数组）：
 -- 直接填 XRedPointConditions 条件名（CONDITION_XXX），RedPointParam1 为该条件的检测参数；空或 "None" 表示无配置红点。
--- 特殊逻辑名仅保留 EndingSoon（即将结束，阈值读 ActivityCenterConfig.EndingSoonDays，缺省走常量）。
+-- 特殊逻辑名：EndingSoon（即将结束，阈值读 ActivityCenterConfig.EndingSoonDays，缺省走常量）、
+-- TaskGroup（按 SubTableKey 对应的 TaskTimeLimit 任务组判定可领红点，不读 RedPointParam1）。
 -- 业务自身红点（如 Theatre6 任务、Arena 任务、签到领奖）放到具体 RedNode 子类 CheckEntryRedPoint 中实现（见 Entry/RedNode/ 目录）。
 -- UI 入口红点由 XUiActivityCenter:IsActivityRedPointShow 将 RedPointLogic 结果与 Entry 业务红点做 or 聚合。
 -- 旧 checker（_CheckNewActivity/_CheckHasReward/_CheckConditionMet/_CheckRedPointCondition）已停止分发，代码保留待后续接线。
@@ -54,7 +55,8 @@ function XActivityCenterAgency:_CheckSimplyRedPointConditions(config)
 end
 
 ---检查主表配置的通用红点逻辑
----条件名直判 SafeCheckSingleRedCondition(条件名, RedPointParam1)；特殊逻辑名 EndingSoon 走 _CheckEndingSoon；
+---条件名直判 SafeCheckSingleRedCondition(条件名, RedPointParam1)；特殊逻辑名 EndingSoon 走 _CheckEndingSoon，
+---TaskGroup 走 _CheckTaskGroupRedPoint（按 SubTableKey 判定任务组可领）；
 ---填了不存在的条件名由 SafeCheckSingleRedCondition 报"红点不存在"暴露配表错误
 ---配置红点只搭在"当前开放"的活动上：未开放的活动要么不在列表、要么是可预告的常驻活动，
 ---其红点由业务 RedNode 判断，这里不按配表条件对全量配表行求值（未开放行求值可能直崩在旧条件里）
@@ -79,6 +81,15 @@ function XActivityCenterAgency:_CalcConfigRedPoint(config)
         return result and true or false
     end
 
+    if logic == RedPointLogicType.TaskGroup then
+        local ok, result = xpcall(self._CheckTaskGroupRedPoint, debug.traceback, self, config)
+        if not ok then
+            XLog.Error("XActivityCenterAgency: RedPointLogic " .. tostring(logic) .. " checker 报错, activity " .. tostring(config.Id) .. ": " .. tostring(result))
+            return false
+        end
+        return result and true or false
+    end
+
     local param = self:_GetConfigRedPointParam(config)
 
     local ok, result = xpcall(XRedPointManager.SafeCheckSingleRedCondition, debug.traceback, logic, param)
@@ -90,6 +101,19 @@ function XActivityCenterAgency:_CalcConfigRedPoint(config)
         result = result > 0
     end
     return result and true or false
+end
+
+---任务组可领红点：配置 RedPointLogic = TaskGroup 时，按 SubTableKey 对应的限时任务组判定
+---@param config table 主表整行
+---@return boolean
+function XActivityCenterAgency:_CheckTaskGroupRedPoint(config)
+    local taskGroupId = tonumber(config.SubTableKey)
+    if not XTool.IsNumberValid(taskGroupId) then
+        XLog.Error("XActivityCenterAgency: RedPointLogic TaskGroup 缺少有效 SubTableKey, activity=" .. tostring(config.Id))
+        return false
+    end
+    return XRedPointManager.SafeCheckSingleRedCondition(
+        XRedPointConditions.Types.CONDITION_TASK_LIMIT_TYPE, taskGroupId) and true or false
 end
 
 --region 配置红点已读

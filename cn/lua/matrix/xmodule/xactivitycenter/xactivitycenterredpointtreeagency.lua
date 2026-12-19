@@ -427,9 +427,12 @@ function XActivityCenterAgency:_BindNodeRedPointEvents(node)
     local config = node.Config
     local logic = config and config.RedPointLogic
     if not string.IsNilOrEmpty(logic)
-            and logic ~= XActivityCenterEnum.RedPointLogic.None
-            and XRedPointConditions.Conditions[logic] then
-        self:_BindConditionEventsToNode(logic, node.Key)
+            and logic ~= XActivityCenterEnum.RedPointLogic.None then
+        if logic == XActivityCenterEnum.RedPointLogic.TaskGroup then
+            self:_BindConditionEventsToNode(XRedPointConditions.Types.CONDITION_TASK_LIMIT_TYPE, node.Key)
+        elseif XRedPointConditions.Conditions[logic] then
+            self:_BindConditionEventsToNode(logic, node.Key)
+        end
     end
 
     local simpleConditions = self:_GetSimplyRedPointConditions(config)

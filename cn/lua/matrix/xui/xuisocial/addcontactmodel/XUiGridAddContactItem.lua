@@ -123,21 +123,19 @@ function XUiGridAddContactItem:Refresh(info)
     end
 
     if info.IsOnline then
-        self.TxtOnline.gameObject:SetActive(true)
-        self.PanelRoleOffLine.gameObject:SetActive(false)
-        self.PanelRoleOnLine.gameObject:SetActive(true)
+        self.TxtOnline.gameObject:SetActiveEx(true)
+        self.PanelRoleOffLine.gameObject:SetActiveEx(false)
+        self.PanelRoleOnLine.gameObject:SetActiveEx(true)
+        self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, info.Icon, info.HeadFrameId, true)
         self.TxtTime.text = ""
     else
-        self.TxtOnline.gameObject:SetActive(false)
-        self.PanelRoleOffLine.gameObject:SetActive(true)
-        self.PanelRoleOnLine.gameObject:SetActive(false)
+        self.TxtOnline.gameObject:SetActiveEx(false)
+        self.PanelRoleOnLine.gameObject:SetActiveEx(false)
+        self.PanelRoleOffLine.gameObject:SetActiveEx(true)
+        self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, info.Icon, info.HeadFrameId, true)
         self.TxtTime.text = CS.XTextManager.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTime(info.LastLoginTime)
     end
-    
-    self.CommonPlayerHeadOn = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOnLine, self, self.CommonPlayerHeadOn, info.Icon, info.HeadFrameId, true)
-    self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, info.Icon, info.HeadFrameId, true)
-    
-    
+
     self:Show()
 end
 

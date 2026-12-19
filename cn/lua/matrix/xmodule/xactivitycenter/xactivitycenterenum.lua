@@ -38,6 +38,7 @@ XActivityCenterEnum.RedPointLogic = {
     None        = "None",        -- 无配置红点
     EndingSoon  = "EndingSoon",  -- 即将结束（阈值读 ActivityCenterConfig.EndingSoonDays，缺省走常量）
     NewActivity = "NewActivity", -- 新活动未读红点（checker 代码保留，当前未接线）
+    TaskGroup   = "TaskGroup",   -- 任务组可领红点：SubTableKey 即 TaskTimeLimit.Id，组内任一任务可领即亮
 }
 
 -- 主表 LoadLayer 列：子 Prefab 内容层（原列名 IsPopup，2026-10-29 随取值纪律批次改名；取值见本枚举）
