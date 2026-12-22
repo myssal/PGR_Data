@@ -5,15 +5,22 @@ local Timer = require("Level/Common/XTaskScheduler")
 local TutorialConfig = require("Level/LevelConfig/RelinkTutorial9021Config")
 local Settlement = require("Level/Common/XRelinkLevelSettlement")
 local FightCVAction = require("Enum/XFightCVAction")
+local XRelinkLevelAudioPlayer = require("Tools/Audio/XRelinkLevelAudioPlayer")
 
--- 构造代理和关卡计时器；业务配置及运行状态在Init中初始化。
+-- 构造代理、关卡计时器和统一CV调度；业务配置及运行状态在Init中初始化。
 function Level:Ctor(proxy)
     self._proxy = proxy
     self._timer = Timer.New()
+    ---@type XRelinkLevelAudioPlayer
+    self._audioPlayer = XRelinkLevelAudioPlayer.New(proxy)
 end
 
 -- 初始化共享键、教学状态及本关退出等待配置，预先创建四个单位并隐藏，再允许通知进入。
 function Level:Init()
+    -- 必须在任何GenerateNpc/ApplyMagic之前初始化，NPC出生Buff会立即触发音频事件。
+    self._audioPlayer:Init(1200)
+    -- FC/TC分句语音由表现端XRelinkChainAudioPlayer播放，关闭Logic旧分句避免双响。
+    self._audioPlayer:DisableLegacyChainCastCv()
     self._cfg = TutorialConfig.New()
     self._phase = -1
     self._player = 0
@@ -99,6 +106,7 @@ end
 
 -- 更新教学战斗与承伤保护；极限技引导完成后计时进入FC，仅终结阶段检查仍存在的白龙死亡状态。
 function Level:Update(dt)
+    self._audioPlayer:Update(dt)
     self:HideTutorialAggroLines()
     if self._phase < 0 then return end
     self:UpdateVictorySettlement(dt)
@@ -132,6 +140,7 @@ end
 
 -- 屏蔽队友镜头Buff，处理极限技起手与击破；玩家FC大招起始帧同步触发两名队友接入原生连携。
 function Level:HandleEvent(eventType, args)
+    self._audioPlayer:HandleEvent(eventType, args)
     if eventType == EWorldEvent.NpcAddBuff and self._precreatedNpcs
         and (args.NpcUUID == self._precreatedNpcs.Partner1 or args.NpcUUID == self._precreatedNpcs.Partner2)
         and self._cfg.PartnerCameraBuffs[args.BuffTableId] then
@@ -885,6 +894,10 @@ function Level:FinishBoss()
     self._finalDamageDone = true
     self._proxy:ApplyMagic(self._boss, self._boss, self._cfg.Magic.UnlockLife, 1)
     self._proxy:ApplyMagic(self._player, self._boss, self._cfg.Magic.FinishDamage, 1)
+end
+
+function Level:Terminate()
+    self._audioPlayer:Terminate()
 end
 
 return Level

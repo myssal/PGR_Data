@@ -1833,8 +1833,7 @@ end
 ---@param eventArgs table
 function XCharSir:HandleEvent(eventType, eventArgs)
     Base.HandleEvent(self, eventType, eventArgs)
-    if eventType == Haru2AimBulletClick and eventArgs.ItemId ~= BULLET_ITEM_IDS[self._bulletType] then --如果是有效点击，且是切换子弹
-    --if eventType == Haru2AimBulletClick and (eventArgs.ItemId ~= BULLET_ITEM_IDS[self._bulletType] or (eventArgs.ItemId == BULLET_ITEM_IDS[self._bulletType]) and self._proxy:GetNpcAttribValueOptimise(self._uuid, 51) < 7) then --如果是有效点击，且是切换子弹or当前子弹没满
+    if eventType == Haru2AimBulletClick and (eventArgs.ItemId ~= BULLET_ITEM_IDS[self._bulletType] or (eventArgs.ItemId == BULLET_ITEM_IDS[self._bulletType]) and self._proxy:GetNpcAttribValueOptimise(self._uuid, 51) < 7) then --如果是有效点击，且是切换子弹or当前子弹没满
         if eventArgs.ItemId == 0 then                                                                  --子弹：默认
             self._proxy:ApplyMagic(self._uuid, self._uuid, 7000077, 0, 0, 0)
         elseif eventArgs.ItemId == 36000100 then                                                       --子弹：Ω强化

@@ -142,9 +142,8 @@ function XUiGridStrongholdTeam:UpdateTeam()
     for index = 1, requireMemberNum do
         local grid = self.MemberGrids[index]
         if not grid then
-            local go =
-                index == 1 and self.GridDeployMember or
-                CSUnityEngineObjectInstantiate(self.GridDeployMember, self.PanelDeployMembers)
+            -- 成员刷新时会动态创建效应图标，模板只用于复制
+            local go = CSUnityEngineObjectInstantiate(self.GridDeployMember, self.PanelDeployMembers)
             grid = XUiGridStrongHoldTeamMember.New(go)
             self.MemberGrids[index] = grid
         end

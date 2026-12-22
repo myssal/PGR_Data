@@ -14,6 +14,8 @@ local XUiCommonPlayerHead = XClass(nil, "XUiCommonPlayerHead")
 
 local XUiHeadPortraitDisplayHelper = require("XUi/XUiCommon/XUiHeadPortraitDisplay/XUiHeadPortraitDisplayHelper")
 
+local SPINE_GRAPHIC_TYPE = typeof(CS.Spine.Unity.SkeletonGraphic)
+
 ---@param ui UnityEngine.Component 头像预制节点引用
 ---@param parent XLuaUi|XUiNode|nil XUiNode 时代 (ui, parent) 签名兼容保留, 转普通类后不再消费
 function XUiCommonPlayerHead:Ctor(ui, parent)
@@ -53,6 +55,93 @@ function XUiCommonPlayerHead:PlayAnimation(animeName, finCb, beginCb, wrapMode)
     end
 
     animTrans:PlayTimelineAnimation(finCb, nil, wrapMode or CS.UnityEngine.Playables.DirectorWrapMode.Hold)
+end
+
+--- 把节点下 Animation/<animeName> 的 TimeLine 动画同步推到末帧并结束播放状态, 接口与 XUiNode:FinishAnimation 一致
+--- 有 XUiPlayTimelineAnimation 组件时走其 Finish(保留回调), 否则直接采样到末帧
+---@param animeName string Animation 下的动画节点名
+function XUiCommonPlayerHead:FinishAnimation(animeName)
+    local animTrans = self:GetTimelineTransform(animeName)
+    if not animTrans then
+        return
+    end
+
+    local timelineAnimation = animTrans.gameObject:GetComponent(typeof(CS.XUiPlayTimelineAnimation))
+    if timelineAnimation ~= nil then
+        timelineAnimation:Finish()
+        return
+    end
+
+    -- 进度采样路径不挂 XUiPlayTimelineAnimation, 直接采样到末帧 alpha=1, 兜底被采样在中间进度后回收复用的头像
+    self:_EvaluateTimelineProgress(animTrans, 1)
+end
+
+--- 把节点下 Animation/<animeName> 的 TimeLine 动画采样到指定归一化进度(不播放)
+---@param animeName string Animation 下的动画节点名
+---@param progress number|nil 归一化进度(0~1), 越界会被钳制
+function XUiCommonPlayerHead:SetAnimationProgress(animeName, progress)
+    local animTrans = self:GetTimelineTransform(animeName)
+    if not animTrans then
+        return
+    end
+
+    self:_EvaluateTimelineProgress(animTrans, progress)
+end
+
+--- 把节点下 Animation/<animeName> 的 TimeLine 动画按已播放时长采样(固定速度模式, 不按顶层比例缩放)
+---@param animeName string Animation 下的动画节点名
+---@param elapsedTime number|nil 已播放时间(秒), 超过自身时长后钳制到末帧
+function XUiCommonPlayerHead:SetAnimationProgressByElapsedTime(animeName, elapsedTime)
+    local animTrans = self:GetTimelineTransform(animeName)
+    if not animTrans then
+        return
+    end
+
+    local director = self:_GetTimelineDirector(animTrans)
+    if director == nil then
+        return
+    end
+
+    self:_EvaluateDirectorProgress(director, (elapsedTime or 0) / director.duration)
+end
+
+---@param animTrans UnityEngine.Transform 动画节点
+---@param progress number|nil 归一化进度(0~1)
+function XUiCommonPlayerHead:_EvaluateTimelineProgress(animTrans, progress)
+    local director = self:_GetTimelineDirector(animTrans)
+    if director == nil then
+        return
+    end
+
+    self:_EvaluateDirectorProgress(director, progress)
+end
+
+---@param animTrans UnityEngine.Transform
+---@return UnityEngine.Playables.PlayableDirector|nil
+function XUiCommonPlayerHead:_GetTimelineDirector(animTrans)
+    if XTool.UObjIsNil(animTrans) then
+        return nil
+    end
+
+    local director = animTrans:GetComponent(typeof(CS.UnityEngine.Playables.PlayableDirector))
+    if XTool.UObjIsNil(director) then
+        return nil
+    end
+
+    local duration = director.duration
+    if duration == nil or duration <= 0 then
+        return nil
+    end
+
+    return director
+end
+
+---@param director UnityEngine.Playables.PlayableDirector
+---@param progress number|nil 归一化进度(0~1)
+function XUiCommonPlayerHead:_EvaluateDirectorProgress(director, progress)
+    local clampedProgress = math.max(0, math.min(1, progress or 0))
+    director.time = director.duration * clampedProgress
+    director:Evaluate()
 end
 
 ---@param animeName string Animation 下的动画节点名
@@ -110,6 +199,36 @@ function XUiCommonPlayerHead:RedirectUiObject(imgIcon, portraitEffectRoot, imgIc
 end
 
 --region 头像
+
+local function SetGraphicColor(graphic, color)
+    if XTool.UObjIsNil(graphic) then
+        return
+    end
+
+    local current = graphic.color
+    current.r, current.g, current.b = color.r, color.g, color.b
+    graphic.color = current
+end
+
+local function SetSpineColor(root, color)
+    if XTool.UObjIsNil(root) or not root.gameObject.activeSelf then
+        return
+    end
+
+    local graphics = root:GetComponentsInChildren(SPINE_GRAPHIC_TYPE, true)
+    for i = 0, graphics.Length - 1 do
+        SetGraphicColor(graphics[i], color)
+    end
+end
+
+---@param color UnityEngine.Color
+function XUiCommonPlayerHead:SetColor(color)
+    SetGraphicColor(self.ImgIcon, color)
+    SetGraphicColor(self.ImgIconFrame, color)
+    SetSpineColor(self.SpineMainRoot, color)
+    SetSpineColor(self.SpineFrontRoot, color)
+    SetSpineColor(self.SpineFrameRoot, color)
+end
 
 function XUiCommonPlayerHead:OnHeadPortraitStaticSet(imgPath, effectPath)
     if not XTool.UObjIsNil(self.ImgIcon) then

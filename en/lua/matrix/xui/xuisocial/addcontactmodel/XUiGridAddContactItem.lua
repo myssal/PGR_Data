@@ -1,4 +1,6 @@
 local XUiPlayerLevel = require("XUi/XUiCommon/XUiPlayerLevel")
+local hasColor, hexColor = CS.XGame.ClientConfig:TryGetString("SocialOfflineHeadColor", false)
+local OFFLINE_HEAD_COLOR = XUiHelper.Hexcolor2Color(hasColor and string.match(hexColor, "^%x%x%x%x%x%x$") or "828282")
 local XUiGridAddContactItem = XClass(nil, "XUiGridAddContactItem")
 
 function XUiGridAddContactItem:Ctor(ui)
@@ -133,6 +135,7 @@ function XUiGridAddContactItem:Refresh(info)
         self.PanelRoleOnLine.gameObject:SetActiveEx(false)
         self.PanelRoleOffLine.gameObject:SetActiveEx(true)
         self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, info.Icon, info.HeadFrameId, true)
+        self.CommonPlayerHeadOff:SetColor(OFFLINE_HEAD_COLOR)
         self.TxtTime.text = CS.XTextManager.GetText("FriendLatelyLogin") .. XUiHelper.CalcLatelyLoginTime(info.LastLoginTime)
     end
 

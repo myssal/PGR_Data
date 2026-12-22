@@ -1,4 +1,6 @@
 local XUiPlayerLevel = require("XUi/XUiCommon/XUiPlayerLevel")
+local hasColor, hexColor = CS.XGame.ClientConfig:TryGetString("SocialOfflineHeadColor", false)
+local OFFLINE_HEAD_COLOR = XUiHelper.Hexcolor2Color(hasColor and string.match(hexColor, "^%x%x%x%x%x%x$") or "828282")
 local XUiBlackGrid = XClass(nil, "XUiBlackGrid")
 
 function XUiBlackGrid:Ctor(ui)
@@ -64,6 +66,7 @@ function XUiBlackGrid:Refresh(playerId, index)
         self.PanelRoleOnLine.gameObject:SetActiveEx(false)
         self.PanelRoleOffLine.gameObject:SetActiveEx(true)
         self.CommonPlayerHeadOff = XUiHelper.RefreshOrInitCommonPlayerHead(self.PanelRoleOffLine, self, self.CommonPlayerHeadOff, data.Icon, data.HeadFrameId, true)
+        self.CommonPlayerHeadOff:SetColor(OFFLINE_HEAD_COLOR)
         self.TxtTime.gameObject:SetActiveEx(true)
     end
 

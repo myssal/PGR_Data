@@ -1,4 +1,4 @@
---v87
+--v89
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 local Base = require("Character/FightCharBase/XRelinkMonsterBase")
 local EGameplayTag = require("Enum/XGameplayTag")
@@ -62,6 +62,10 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@field _newEagleLink1 number
 ---@field _newEagleLink2 number
 ---@field _newEagleLink3 number
+---@field _rank3SelfLink1 number|nil
+---@field _rank3SelfLink2 number|nil
+---@field _rank3SelfLink3 number|nil
+---@field _rank3SelfLink4 number|nil
 ---@field _newEagleLinkMode1 number
 ---@field _newEagleLinkMode2 number
 ---@field _newEagleLinkMode3 number
@@ -489,6 +493,8 @@ local NEW_EAGLE_TARGET_KEYS = { [0] = "_newEagleTarget0", "_newEagleTarget1", "_
 local NEW_EAGLE_LEG_TARGET_KEYS = { [0] = "_newEagleLegTarget0", "_newEagleLegTarget1", "_newEagleLegTarget2", "_newEagleLegTarget3", "_newEagleLegTarget4" }
 local NEW_EAGLE_LINK_MODE_KEYS = { [0] = "_newEagleLinkMode0", "_newEagleLinkMode1", "_newEagleLinkMode2", "_newEagleLinkMode3", "_newEagleLinkMode4" }
 local NEW_EAGLE_LINK_KEYS = { [0] = "_newEagleLink0", "_newEagleLink1", "_newEagleLink2", "_newEagleLink3", "_newEagleLink4" }
+XChar8112.RANK3_SELF_LINK_KEYS = { "_rank3SelfLink1", "_rank3SelfLink2", "_rank3SelfLink3", "_rank3SelfLink4" }
+XChar8112.PLAYER_ULT_STUN_IMMUNITY = 81120067 -- Magic ID与Buff Kind相同。
 local HONG_ZHA_LINE_CENTER_X_KEYS = { "_stateTreeHongZhaLine1CenterX", "_stateTreeHongZhaLine2CenterX" }
 local HONG_ZHA_LINE_CENTER_Y_KEYS = { "_stateTreeHongZhaLine1CenterY", "_stateTreeHongZhaLine2CenterY" }
 local HONG_ZHA_LINE_CENTER_Z_KEYS = { "_stateTreeHongZhaLine1CenterZ", "_stateTreeHongZhaLine2CenterZ" }
@@ -568,6 +574,7 @@ function XChar8112:ScriptInit(isGainControl)
         return
     end
     self:TryApplyOpeningCameraProtection()
+    self:ReserveRank3SelfLinks()
     self._newEagleHandoverPending = isGainControl and (self._newEagleODSource == 2 or self._newEagleActive
         or self._proxy:CheckNpcCurrentAction(self._uuid, 8112028) or self._proxy:CheckNpcCurrentAction(self._uuid, 8112029)
         or self._proxy:CheckNpcCurrentAction(self._uuid, 8112030) or self._proxy:CheckNpcCurrentAction(self._uuid, 8112031) or self._proxy:CheckNpcCurrentAction(self._uuid, 8112032))
@@ -1766,6 +1773,39 @@ function XChar8112:OnNpcEnterOverDrive(targetUUID)
     self._proxy:ApplyMagic(self._uuid, self._uuid, 8005552, 1, 0, 0)
 end
 
+---大招起始事件只给本次施法者上免眩晕，不给整个连携名单发放。
+---@param gameplayActive boolean|nil
+---@param isInChain boolean|nil
+---@param chainRemainTime number
+---@param chainNpcList userdata
+---@param chainLevel number
+---@param curChainStartNpcId number|nil
+---@return nil
+function XChar8112:OnFullChainSkillStart(gameplayActive, isInChain, chainRemainTime, chainNpcList, chainLevel, curChainStartNpcId)
+    local proxy = self._proxy
+    if self._leavingControl or self._deathBehaviorStopped or not curChainStartNpcId
+        or not proxy:CheckActorExist(curChainStartNpcId) or not proxy:IsPlayerNpc(curChainStartNpcId) then
+        return
+    end
+    proxy:ApplyMagic(self._uuid, curChainStartNpcId, XChar8112.PLAYER_ULT_STUN_IMMUNITY, 1)
+end
+
+---按个人大招结束事件清理；配表的结束帧在打断时也执行。
+---@param gameplayActive boolean|nil
+---@param isInChain boolean|nil
+---@param chainRemainTime number
+---@param chainNpcList userdata
+---@param chainLevel number
+---@param curChainEndNpcId number|nil
+---@return nil
+function XChar8112:OnFullChainSkillEnd(gameplayActive, isInChain, chainRemainTime, chainNpcList, chainLevel, curChainEndNpcId)
+    local proxy = self._proxy
+    if self._leavingControl or not curChainEndNpcId or not proxy:CheckActorExist(curChainEndNpcId) or not proxy:IsPlayerNpc(curChainEndNpcId) then
+        return
+    end
+    proxy:RemoveBuff(curChainEndNpcId, XChar8112.PLAYER_ULT_STUN_IMMUNITY)
+end
+
 ---覆盖基类的Break放技能入口；移除OD减伤并维护元数据，动作仍由状态树负责。
 ---@param targetUUID number
 ---@return nil
@@ -2076,12 +2116,13 @@ function XChar8112:OnNpcSkillActionKeyframeSendEvent(launcher, eventName, skillA
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
----死亡后保留死亡叶任务和本端角力清理事件，停止其他业务事件。
+---死亡后仍处理死亡叶任务、角力清理和已发放的大招保护收尾。
 ---@param eventType number
 ---@param eventArgs userdata
 ---@return nil
 function XChar8112:HandleEvent(eventType, eventArgs)
-    if self._deathBehaviorStopped and eventType ~= StateTreeTask and eventType ~= EWorldEvent.EnterLevel and eventType ~= EWorldEvent.MasterControllerChanged and eventType ~= Wrestle2End then
+    if self._deathBehaviorStopped and eventType ~= StateTreeTask and eventType ~= EWorldEvent.EnterLevel and eventType ~= EWorldEvent.MasterControllerChanged
+        and eventType ~= Wrestle2End and eventType ~= EWorldEvent.FullChainSkillEnd then
         return
     end
     Base.HandleEvent(self, eventType, eventArgs)
@@ -2193,6 +2234,7 @@ end
 
 ---@return nil
 function XChar8112:Terminate()
+    self:ClearRank3SelfLinks()
     if XMain.IsClient then
         self:ClearInterruptedWrestle2Camera(self._proxy:GetLocalPlayerNpcId())
     end
@@ -2594,6 +2636,13 @@ function XChar8112:MonsterConfigMain(isGainControl)
         self.monsterSubVarSyncKeyDicInitial[varName] = 174 + i
         self.monsterSubSyncValueDic[varName] = { Base.SyncValueType.int, 0 }
     end
+    -- 仅Rank3巴拉德注册，直进或重连时也能接收已有自连ID。
+    if self._proxy:GetCurrentLevelId() == 9035 then
+        for i, name in ipairs(XChar8112.RANK3_SELF_LINK_KEYS) do
+            self.monsterSubVarSyncKeyDicInitial[name] = 182 + i
+            self.monsterSubSyncValueDic[name] = { Base.SyncValueType.int, 0 }
+        end
+    end
     local lineFields = MONSTER_CONFIG_MAIN_LINE_FIELDS
     for i = 1, STATE_TREE_HONG_ZHA_LINE_CAPACITY do
         for fieldIndex, field in ipairs(lineFields) do
@@ -2619,6 +2668,8 @@ function XChar8112:InitEventCallBackRegister()
     self._proxy:RegisterEvent(NpcCastActionBefore) -- 监听Npc释放Action前事件
     self._proxy:RegisterEvent(NpcCastActionAfter) -- 监听Npc释放Action后事件
     self._proxy:RegisterEvent(NpcExitAction) -- 监听Npc退出Action事件
+    self._proxy:RegisterEvent(EWorldEvent.FullChainSkillStart) -- 玩家大招开始时给施法者免眩晕。
+    self._proxy:RegisterEvent(EWorldEvent.FullChainSkillEnd) -- 个人大招结束即移除。
     self._proxy:RegisterEvent(NpcOverDriveFull) -- 监听Npc的OD值蓄满事件
     self._proxy:RegisterEvent(NpcEnterOverDrive) -- 实际进入OD时添加减伤。
     self._proxy:RegisterEvent(NpcODBreakBefore) -- 监听Npc进入OD Break前事件
@@ -3487,6 +3538,41 @@ end
 ---@return number 首轮固定使用1/2/1模式。
 function XChar8112:GetNewEagleAttackMode(leg)
     return leg == 2 and 2 or 1
+end
+
+---前关四条围墙坐标线可能残留坐标模式。切关出场时用同骨骼自连占住，立即移除会让正式连线再次取到它们。
+---@return nil
+function XChar8112:ReserveRank3SelfLinks()
+    local proxy = self._proxy
+    if proxy:GetCurrentLevelId() ~= 9035 or proxy:GetLevelEnterType() ~= 2 then
+        return
+    end
+    local uuid = self._uuid
+    local keys = XChar8112.RANK3_SELF_LINK_KEYS
+    for i = 1, #keys do
+        local key = keys[i]
+        local id = self[key] or 0
+        if id <= 0 or not proxy:CheckLink(id) then
+            self:SetHongZhaSyncValue(key, proxy:AddLink(uuid, uuid, uuid, "HitCase", "HitCase", "FxRelinkLianxianDianming03", true))
+        end
+    end
+end
+
+---自连独立于技能连线，换端交给新主控，只在死亡或退场时释放。
+---@return nil
+function XChar8112:ClearRank3SelfLinks()
+    if self._leavingControl then
+        return
+    end
+    local keys = XChar8112.RANK3_SELF_LINK_KEYS
+    for i = 1, #keys do
+        local key = keys[i]
+        local id = self[key] or 0
+        if id > 0 then
+            self._proxy:RemoveLink(self._uuid, id)
+            self:SetHongZhaSyncValue(key, 0)
+        end
+    end
 end
 
 ---只删除指定攻击序位的连线，保留尚未轮到的开场串联线。
@@ -6189,6 +6275,7 @@ function XChar8112:StopDeathBehaviors()
         return
     end
     self._deathBehaviorStopped = true
+    self:ClearRank3SelfLinks()
     self._birthArmorCheckPending = false
     self._newEagleHandoverPending = false
     self:SetHongZhaSyncValue("_newEagleODSource", 0)

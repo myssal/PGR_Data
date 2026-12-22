@@ -15,6 +15,12 @@ local CG_BOARD_START_TIMEOUT_MS = 5000
 local WATCHDOG_INTERVAL_MS = 500
 -- 连续命中的周期数：排除 Stop 与下一次 Play 之间的同帧空窗
 local WATCHDOG_HIT_LIMIT = 3
+local MAIN_UI_NAME = "UiMain"
+-- 全屏看板动作自身打开的交互层，打开它们不代表已离开看板收尾期，不能终止保底
+local ACTION_SELF_UI_NAMES = {
+    UiFullScreenCharacterActionBreakTip = true,
+    UiFullScreenSpecialActionTip = true,
+}
 -- 「静止黑屏」判定阈值：皮肤根 alpha 低于这个值且有状态已解除，即认为界面不可见
 local WATCHDOG_BLACK_ALPHA_THRESHOLD = 0.95
 -- 入场/菜单动画：它们本身把皮肤根 alpha 从 0 拉到 1（XUiMain:OnEnable→PlayEnterAnim），
@@ -49,12 +55,21 @@ function XUiMainSkinRoleAction:OnEnable()
     self.SpecialActionConfig = nil
     self.IsPlayingSpecialActionOption = false
     XEventManager.AddEventListener(XEventId.EVENT_MAINUI_CHANGE_MODEL, self.PlayChangeModelEffect, self)
+    if self._OnOtherUiEnableHandler == nil then
+        self._OnOtherUiEnableHandler = function(evt, args)
+            self:_OnOtherUiEnable(evt, args)
+        end
+    end
+    CS.XGameEventManager.Instance:RegisterEvent(CS.XEventId.EVENT_UI_ENABLE, self._OnOtherUiEnableHandler)
     self:_StartInterruptWatchdog()
 end
 
 function XUiMainSkinRoleAction:OnDisable()
     XScheduleManagerPro.UnSchedule(self._OnCgStartTimeout, self)
     XEventManager.RemoveEventListener(XEventId.EVENT_MAINUI_CHANGE_MODEL, self.PlayChangeModelEffect, self)
+    if self._OnOtherUiEnableHandler ~= nil then
+        CS.XGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_ENABLE, self._OnOtherUiEnableHandler)
+    end
     self:_StopInterruptWatchdog()
     self:_CancelDarkFade()
     self:_ReleaseBreakMask()
@@ -62,6 +77,9 @@ end
 
 function XUiMainSkinRoleAction:OnDestroy()
     XScheduleManagerPro.UnSchedule(self._OnCgStartTimeout, self)
+    if self._OnOtherUiEnableHandler ~= nil then
+        CS.XGameEventManager.Instance:RemoveEvent(CS.XEventId.EVENT_UI_ENABLE, self._OnOtherUiEnableHandler)
+    end
     -- 补间回调链被丢弃时 Mask 会卡开（最长 40s 并阻断输入），按持有标记兜底释放
     self:_StopInterruptWatchdog()
     self:_CancelDarkFade()
@@ -172,6 +190,29 @@ function XUiMainSkinRoleAction:_StopInterruptWatchdog()
     self._WatchdogArmedByAction = false
 end
 
+---全屏动作收尾后打开其他界面（如聊天等），说明主界面已进入其他业务交互，终止静止黑屏保底
+function XUiMainSkinRoleAction:_OnOtherUiEnable(_, args)
+    if not self._WatchdogArmedByAction then
+        return
+    end
+    if self.IsInFullScreenCharacterAction or self:IsHiddenUiFlowExpected() then
+        return
+    end
+    if not args or args.Length == 0 then
+        return
+    end
+    local ui = args[0]
+    if not ui or not ui.UiData then
+        return
+    end
+    local uiName = ui.UiData.UiName
+    if string.IsNilOrEmpty(uiName) or uiName == MAIN_UI_NAME or ACTION_SELF_UI_NAMES[uiName] then
+        return
+    end
+    self._WatchdogArmedByAction = false
+    self._WatchdogHitCount = 0
+end
+
 ---@return table|nil player 看板播放器（无看板/空态时 nil）, table|nil playingElement
 function XUiMainSkinRoleAction:_GetSignBoardPlayState()
     local other = self.Node and self.Node.Other
@@ -238,10 +279,14 @@ function XUiMainSkinRoleAction:_IsAnyTimelinePlaying(names)
 end
 
 ---「静止黑屏」指纹：没有动作在播、没有补间在跑、状态已解除，但皮肤根 alpha 仍然很低。
----两道闸：①必须真的进过一次全屏动作（主界面刚打开时入场动画把根 alpha 从 0 拉到 1，不能判）；
----        ②入场/菜单动画正在播时不判（它们本身就在驱动根 alpha）。
+---三道闸：①必须真的进过一次全屏动作（主界面刚打开时入场动画把根 alpha 从 0 拉到 1，不能判）；
+---        ②当前栈顶必须为 UiMain（聊天等覆盖型 UI 叠在主界面上隐藏主界面属正常）；
+---        ③入场/菜单动画正在播时不判（它们本身就在驱动根 alpha）。
 function XUiMainSkinRoleAction:_IsStaticBlackScreen(player)
     if not self._WatchdogArmedByAction then
+        return false
+    end
+    if XLuaUiManager.GetTopUiName() ~= MAIN_UI_NAME then
         return false
     end
     if self:_IsAnyTimelinePlaying(ENTRANCE_TIMELINE_NAMES) then

@@ -224,8 +224,27 @@ function XUiPanelSignBoard:OnNotify(event, ...)
     XMVCA.XFavorability:OnNotify(event, ...)
 end
 
+---当前看板是否允许响应交互（摇晃/点击）：禁用态、全局遮罩激活（如 RightMid 展开收起/入场等过渡动画）或宿主界面不在栈顶（聊天/弹窗覆盖）时禁止触发
+---@return boolean
+function XUiPanelSignBoard:_CanTriggerInteraction()
+    if not self.Enable then
+        return false
+    end
+    if CS.XUiManager.Instance:GetMaskVisible() then
+        return false
+    end
+    local hostUiName = self.Parent and self.Parent.Name
+    if not string.IsNilOrEmpty(hostUiName) and XLuaUiManager.GetTopUiName() ~= hostUiName then
+        return false
+    end
+    return true
+end
+
 --晃动手机
 function XUiPanelSignBoard:OnRoll(time)
+    if not self:_CanTriggerInteraction() then
+        return
+    end
     if self.SignBoardPlayer:IsPlaying() and not self.CanBreakTrigger then
         return
     end
@@ -836,7 +855,7 @@ end
 --点击
 ---@param eventData UnityEngine.EventSystems.PointerEventData
 function XUiPanelSignBoard:OnBtnRoleClick(eventData)
-    if not self.ClickTrigger then
+    if not self.ClickTrigger or not self:_CanTriggerInteraction() then
         return
     end
 
@@ -906,6 +925,9 @@ end
 --多点回调
 ---@param isIgnoreFashion @播放动画对应角色是否要查找涂装（有些特殊npc角色没有相关配置，需要忽略）
 function XUiPanelSignBoard:OnMultClick(clickTimes, isIgnoreFashion)
+    if not self.ClickTrigger or not self:_CanTriggerInteraction() then
+        return false
+    end
     local dict = {}
     dict["ui_first_button"] = XGlobalVar.BtnBuriedSpotTypeLevelOne.BtnUiMainBtnRole
     dict["role_level"] = XPlayer.GetLevel()
@@ -1023,6 +1045,9 @@ end
 -- 开关角色看板动作功能
 function XUiPanelSignBoard:SetEnable(enable)
     self.Enable = enable
+    if not enable and self.MultClickHelper then
+        self.MultClickHelper:Reset()
+    end
     if enable and self.SignBoardPlayer and self.SignBoardPlayer.LastPlayTime > 0 then
         -- 处理长待机计时
         self.SignBoardPlayer.LastPlayTime = XTime.GetServerNowTimestamp()
