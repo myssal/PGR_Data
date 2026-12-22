@@ -1,5 +1,6 @@
 Missile.json
-BehaviorNode.json
+# fight behavior trees (in-battle dialogue); too large for git
+*/bytes/share/fight/behavior/
 en/bytes/client/bigworld/mapdata/
 en/bytes/client/bigworld/xhierarchicalcellinfo/
 en/bytes/client/statussyncfight/dramasystem/dramaanimation/
@@ -8,6 +9,12 @@ cn/bytes/client/bigworld/mapdata/
 cn/bytes/client/bigworld/xhierarchicalcellinfo/
 cn/bytes/client/statussyncfight/dramasystem/dramaanimation/
 cn/bytes/share/fight/map/info/
-# never converted; nothing reads them
-*/bytes/client/statussyncfight/
-*/bytes/share/statussyncfight/
+# never converted; nothing reads them, except the BigWorld in-battle captions and their stage -> level map
+*/bytes/client/statussyncfight/*
+!*/bytes/client/statussyncfight/dramasystem/
+*/bytes/client/statussyncfight/dramasystem/*
+!*/bytes/client/statussyncfight/dramasystem/dramacaption.json
+*/bytes/share/statussyncfight/*
+!*/bytes/share/statussyncfight/level/
+*/bytes/share/statussyncfight/level/*
+!*/bytes/share/statussyncfight/level/bigworldstagelevel.json
