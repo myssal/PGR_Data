@@ -1,8 +1,11 @@
 local XUiPanelChatPools = require("XUi/XUiChatServe/XUiPanelChatPools")
+local XUiChatHeadAnimScheduler = require("XUi/XUiChatServe/XUiChatHeadAnimScheduler")
 
 -- 条目内头像预制体(HeadV2P0)的进出场动画节点名, 退场节点实际拼写为 DisEnable
 local HEAD_ANIM_ENABLE_NAME = "Enable"
 local HEAD_ANIM_DISABLE_NAME = "DisEnable"
+-- 头像动画实际比顶层动画短约0.1~0.2s, 采用固定速度模式: 头像按自身时长正常播完, 顶层结束时统一强制到末帧截断
+local HEAD_ANIM_IS_FIXED_SPEED = true
 ---@class XUiPanelChatContent : XUiNode
 ---@field RootUi XUiChatServeMain 聊天主界面
 ---@field DynamicListManager XDynamicList 聊天动态列表
@@ -14,7 +17,8 @@ local HEAD_ANIM_DISABLE_NAME = "DisEnable"
 ---@field AutoCreateListeners table 控件监听映射
 ---@field private _ShowedChatItemList XUiNode[] 已显示的气泡节点
 ---@field private _ChatScrollbarListener function|nil 聊天滚动条变化回调
----@field private _ShouldPlayHeadEnableAnim boolean 打开界面后的刷新中, 新建气泡头像播放入场动画
+---@field private _HeadAnimScheduler XUiChatHeadAnimScheduler 聊天界面进出场头像动画进度同步调度器
+---@field private _HeadAnimStageName string 当前阶段对应的头像动画节点名(调度不可用时用于按阶段对齐终态)
 local XUiPanelChatContent = XClass(XUiNode, "XUiPanelChatContent")
 
 XUiPanelChatContent.WorldChatBoxType = {
@@ -36,7 +40,8 @@ function XUiPanelChatContent:OnStart(rootUi)
     self.UnreadMsgCount = 0
     
     self._ShowedChatItemList = {}
-    self._ShouldPlayHeadEnableAnim = false
+    self._HeadAnimScheduler = XUiChatHeadAnimScheduler.New()
+    self._HeadAnimStageName = HEAD_ANIM_ENABLE_NAME
 end
 
 function XUiPanelChatContent:OnEnable()
@@ -52,6 +57,8 @@ function XUiPanelChatContent:OnDisable()
     if scrollbar and self._ChatScrollbarListener then
         scrollbar.onValueChanged:RemoveListener(self._ChatScrollbarListener)
     end
+    -- 释放同步调度定时器, 防异常隐藏后仍写隐藏头像
+    self:StopHeadAnimSync()
     -- XDynamicList内部在显示前会回收所有gameobject, 外部无法在回收期间获得对应grid，需要先手动关闭XUiNode
     if not XTool.IsTableEmpty(self._ShowedChatItemList) then
         for i = #self._ShowedChatItemList, 1, -1 do
@@ -59,6 +66,11 @@ function XUiPanelChatContent:OnDisable()
             table.remove(self._ShowedChatItemList, i)
         end
     end
+end
+
+function XUiPanelChatContent:OnDestroy()
+    -- XUiNode OnDestroyUi 不保证经过 OnDisable, 这里兜底停止同步调度
+    self:StopHeadAnimSync()
 end
 
 
@@ -138,10 +150,68 @@ function XUiPanelChatContent:RefreshChatList(channelType)
     self.RootUi:ShowUnreadMsgCount(self.UnreadMsgCount)
 end
 
---- 打开界面期间的刷新: 本次新建的气泡头像播放入场动画
----@param isPlay boolean
-function XUiPanelChatContent:SetPlayHeadEnableAnimOnRefresh(isPlay)
-    self._ShouldPlayHeadEnableAnim = isPlay == true
+--- 开始把已刷新气泡头像的入场进度与顶层入场动画同步
+---@param rootDirector UnityEngine.Playables.PlayableDirector|nil 顶层动画的播放器
+function XUiPanelChatContent:StartHeadEnableSync(rootDirector)
+    self._HeadAnimStageName = HEAD_ANIM_ENABLE_NAME
+    if self._HeadAnimScheduler == nil then
+        return
+    end
+    if self._HeadAnimScheduler:Start(rootDirector, HEAD_ANIM_ENABLE_NAME, HEAD_ANIM_IS_FIXED_SPEED) then
+        self:_SyncShownHeadAnims()
+    end
+end
+
+--- 开始把当前显示中气泡头像的退场进度与顶层退场动画同步
+---@param rootDirector UnityEngine.Playables.PlayableDirector|nil 顶层动画的播放器
+function XUiPanelChatContent:StartHeadDisableSync(rootDirector)
+    self._HeadAnimStageName = HEAD_ANIM_DISABLE_NAME
+    if self._HeadAnimScheduler == nil then
+        -- 调度器已切除: 保持退场动画逐个头像独立播放
+        self:PlayHeadDisableAnim()
+        return
+    end
+    if not self._HeadAnimScheduler:Start(rootDirector, HEAD_ANIM_DISABLE_NAME, HEAD_ANIM_IS_FIXED_SPEED) then
+        -- 顶层退场未进入播放态: 兜底为逐个头像独立播放退场动画
+        self:PlayHeadDisableAnim()
+        return
+    end
+    self:_SyncShownHeadAnims()
+end
+
+--- 强制所有已同步头像对齐当前阶段动画终态并停止调度
+function XUiPanelChatContent:FinishHeadAnimSync()
+    if self._HeadAnimScheduler == nil then
+        return
+    end
+    self._HeadAnimScheduler:Finish()
+end
+
+--- 停止头像动画进度同步调度(不写头像表现)
+function XUiPanelChatContent:StopHeadAnimSync()
+    if self._HeadAnimScheduler == nil then
+        return
+    end
+    self._HeadAnimScheduler:Stop()
+end
+
+--- 把当前显示中的气泡头像全部纳入当前阶段的进度同步
+function XUiPanelChatContent:_SyncShownHeadAnims()
+    if self._HeadAnimScheduler == nil then
+        return
+    end
+    -- 气泡脚本按池复用, 同一实例会多次进入已显示列表, 去重避免重复登记
+    local syncedItems = {}
+    for index = #self._ShowedChatItemList, 1, -1 do
+        local item = self._ShowedChatItemList[index]
+        if item and not syncedItems[item] then
+            syncedItems[item] = true
+            local playerHead = item.CommonPlayerHead
+            if playerHead ~= nil then
+                self._HeadAnimScheduler:SyncPlayerHead(playerHead)
+            end
+        end
+    end
 end
 
 --- 聊天界面开始关闭: 当前显示中的气泡头像统一播放退场动画
@@ -166,6 +236,23 @@ function XUiPanelChatContent:_PlayItemHeadAnim(item, animName)
     end
 
     playerHead:PlayAnimation(animName)
+end
+
+--- 同步单个气泡头像的当前阶段动画进度; 不在同步阶段或调度器已切除时按当前阶段对齐动画终态(入场不透明/退场隐藏)
+---@param item XUiNode
+function XUiPanelChatContent:_SyncItemHeadAnim(item)
+    local playerHead = item and item.CommonPlayerHead
+    if playerHead == nil then
+        return
+    end
+
+    if self._HeadAnimScheduler ~= nil and self._HeadAnimScheduler:SyncPlayerHead(playerHead) then
+        return
+    end
+
+    -- 调度不可用时按当前阶段对齐终态, 避免退场期间刷新出的头像被推到 Enable 末帧而常亮
+    local fallbackAnimName = self._HeadAnimStageName or HEAD_ANIM_ENABLE_NAME
+    playerHead:FinishAnimation(fallbackAnimName)
 end
 
 function XUiPanelChatContent:ReceiveChatHandler(chatData)
@@ -239,10 +326,7 @@ function XUiPanelChatContent:InitWorldChatDynamicList(msgData)
             item:Refresh(data, handler(self, self.LongClickCb))
             -- 加入到列表以便控制其生命周期
             table.insert(self._ShowedChatItemList, item)
-
-            if self._ShouldPlayHeadEnableAnim then
-                self:_PlayItemHeadAnim(item, HEAD_ANIM_ENABLE_NAME)
-            end
+            self:_SyncItemHeadAnim(item)
         else
             XLog.Error("------Init social worldChatData item is error!------")
         end

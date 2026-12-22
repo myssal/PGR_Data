@@ -187,7 +187,7 @@ function XUiPurchaseSceneMainPreview:OnTogPreviewClick()
         self:PlayUiShowAnim()
         self.TogPreview.isOn = true
     else
-        self:_ClearThemePackPreview()
+        -- 仅切回纯场景预览（非退出预览），保留主题包皮肤预览态避免再次打开开关丢失
         XDataCenter.PhotographManager.ClearPreviewSceneId()
         XLuaUiManager.Open("UiPurchaseSceneTip", self.SceneId,self.OpenType, self.Data, self.CheckBuyFun, self.UpdateCb, self.BeforeBuyReqFun, self.UiTypeList)
         XDataCenter.GuideManager.SetDisableGuide(false)

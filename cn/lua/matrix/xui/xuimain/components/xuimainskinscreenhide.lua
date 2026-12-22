@@ -410,6 +410,11 @@ function XUiMainSkinScreenHide:_CancelRestoreSettle()
     XScheduleManagerPro.UnSchedule(self._OnRestoreSettle, self)
 end
 
+---对外：主界面主动切入其他隐藏态动画（如 AnimChatOut）前取消未到点的延迟落锁，避免 600ms 后强拉可见态覆写
+function XUiMainSkinScreenHide:CancelRestoreSettle()
+    self:_CancelRestoreSettle()
+end
+
 ---恢复完成后的延迟终态落锁：停写持末帧续评估的 Timeline 并重落可见终态（含 RoleAction 重播 UiEnable 的末位写者）
 function XUiMainSkinScreenHide:_OnRestoreSettle()
     if self._SkinRootFadeHandler ~= nil then

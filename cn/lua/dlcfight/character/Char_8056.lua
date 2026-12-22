@@ -1,4 +1,4 @@
---v81
+--v86
 --------------------------------------------------------------------require文件--------------------------------------------------------------------
 ---@type XFightBase
 local Base = require("Common/XFightBase")
@@ -10,6 +10,9 @@ local GameplayTag = require("Tools/GameplayTag/GameplayTag")
 ---@class XChar8056 : XFightBase
 ---@field _combatPhaseBuffNextPollTime number
 ---@field _offlineThreatNextCheckTime number
+---@field _teamWipeActive boolean
+---@field _teamWipePauseOwned boolean
+---@field _teamWipeNextCheckTime number
 ---@field _offlineThreatBuffIds number[]
 ---@field _mechanismImmunityRebindPending boolean 换端后首次Update重建独立Lua免疫。
 ---@field _bb XFastBlackboard|false
@@ -164,6 +167,7 @@ local sqrt = math.sqrt
 
 --------------------------------------------------------------------常量定义--------------------------------------------------------------------
 local OFFLINE_THREAT_CHECK_INTERVAL = 0.25
+local TEAM_WIPE_CHECK_INTERVAL = 0.25
 local OFFLINE_FORCE_THREAT_END_TYPE = CS.StatusSyncFight.EBuffEndType.RemoveByForceThreat
 -- Magic表的MockingTarget：施放者是强仇目标，Buff挂在本体上。
 local FORCE_THREAT_TAUNT_MAGICS = {
@@ -350,6 +354,8 @@ local DEAD_FIGHT_WALL_CLOSE_DURATION = DEAD_FIGHT_RESULT_TIME - DEAD_FIGHT_WALL_
 local DEAD_FIGHT_END_EXPLOSION_LEAD_TIME = 0.5
 local DEAD_FIGHT_END_EXPLOSION_LAUNCH_ID = 80530118
 local DEAD_FIGHT_END_EXPLOSION_MISSILE_ID = 80720002
+local PLAYER_ULT_JAIL_BUFF_ID = 8072011 -- 水牢免疫，Magic ID与Buff Kind相同。
+local PLAYER_JAIL_IMMUNE_ACTION_ID = 1055035 -- 此动作没有个人大招起止帧，单独监听动作事件。
 -- 玩家倒地不一定派发最终NpcDie事件，因此水牢期间同时按该间隔主动检查目标死亡状态。
 local DEAD_FIGHT_TARGET_DEATH_POLL_INTERVAL = 0.1
 -- 8056出生后给每个玩家添加一次随机初始仇恨；玩家晚生成时持续低频补查。
@@ -512,6 +518,9 @@ function XChar8056:ScriptInit(isGainControl)
     self._combatPhaseBuffNextPollTime = 0
     self._offlineThreatNextCheckTime = 0
     self._offlineThreatBuffIds = self._offlineThreatBuffIds or {}
+    self._teamWipeActive = false
+    self._teamWipePauseOwned = false
+    self._teamWipeNextCheckTime = 0
     self._mechanismImmunityRebindPending = isGainControl
     self._deadFightFieldNextPollTime = 0
     self._wrestle2NativeExitDeadline = 0
@@ -611,6 +620,30 @@ function XChar8056:ScriptInit(isGainControl)
 end
 
 --------------------------------------------------------------------事件回调--------------------------------------------------------------------
+---玩家个人大招开始时，只给本次施法者加水牢Buff。
+---@param gameplayActive boolean|nil
+---@param isInChain boolean|nil
+---@param chainRemainTime number
+---@param chainNpcList userdata
+---@param chainLevel number
+---@param curChainStartNpcId number|nil
+---@return nil
+function XChar8056:OnFullChainSkillStart(gameplayActive, isInChain, chainRemainTime, chainNpcList, chainLevel, curChainStartNpcId)
+    self:SetPlayerJailImmunity(curChainStartNpcId, true)
+end
+
+---个人大招结束时只清理该施法者，不等待整轮连携结束。
+---@param gameplayActive boolean|nil
+---@param isInChain boolean|nil
+---@param chainRemainTime number
+---@param chainNpcList userdata
+---@param chainLevel number
+---@param curChainEndNpcId number|nil
+---@return nil
+function XChar8056:OnFullChainSkillEnd(gameplayActive, isInChain, chainRemainTime, chainNpcList, chainLevel, curChainEndNpcId)
+    self:SetPlayerJailImmunity(curChainEndNpcId, false)
+end
+
 function XChar8056:OnEnterLevel(npcUUID, isPlayer, isMasterPlayer, levelId)
     Base.OnEnterLevel(self, npcUUID, isPlayer, isMasterPlayer, levelId)
     if XMain.IsClient and npcUUID == self._proxy:GetLocalPlayerNpcId() then
@@ -654,6 +687,13 @@ function XChar8056:OnNpcBeforeTriggerCounter(triggerNpcUUID, counterNpcUUID, tri
         if not self:CanAcceptNormalCounter(counterNpcUUID) then
             self._proxy:SetTriggerCounterContextValue(contextId, false)
         end
+        return
+    end
+    -- 水牢三段角力子弹只接受本轮选中的玩家；先拒绝场外请求，再判断正式角力或多人弹刀。
+    if (self._deadFightActiveStartTime > 0 or self._deadFightTargetDeathPenaltyPending)
+        and (triggerMissileTemplateId == 80566405 or triggerMissileTemplateId == 80566504 or triggerMissileTemplateId == 80560102)
+        and (counterNpcUUID ~= self._deadFightTargetUUID or self._proxy:IsNpcDead(counterNpcUUID) or self._proxy:CheckNpcIsDisconnect(counterNpcUUID)) then
+        self._proxy:SetTriggerCounterContextValue(contextId, false)
         return
     end
     if self._wrestle2Active or self._wrestle2CounterDeadline > self._proxy:GetFightTime() then
@@ -1006,6 +1046,12 @@ end
 ---@param isAbort boolean
 ---@return nil
 function XChar8056:OnNpcCastActionAfterEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
+    if skillId == PLAYER_JAIL_IMMUNE_ACTION_ID then
+        if not isAbort then
+            self:SetPlayerJailImmunity(launcherId, true)
+        end
+        return
+    end
     if isAbort ~= true then
         self:MarkSequenceActionStarted(launcherId, skillId)
     end
@@ -1152,6 +1198,10 @@ end
 ---@param isAbort number
 ---@return nil
 function XChar8056:OnNpcExitActionEvent(skillId, launcherId, targetId, targetSceneObjId, isAbort)
+    if skillId == PLAYER_JAIL_IMMUNE_ACTION_ID then
+        self:SetPlayerJailImmunity(launcherId, false)
+        return
+    end
     if launcherId == self._uuid and isAbort == true and skillId >= 8056022 and skillId <= 8056027 then
         self:ClearSteelMoonWarningMissiles()
     end
@@ -1506,13 +1556,19 @@ function XChar8056:StateTreeTask(npcUUID, contextId, eventName)
 end
 
 --------------------------------------------------------------------ILuaFightScript--------------------------------------------------------------------
----死亡后保留死亡叶任务和本端角力清理事件，停止其他业务事件。
+---死亡后仍处理死亡叶任务、角力清理和已发放的大招Buff收尾。
 ---@param eventType number
 ---@param eventArgs userdata
 ---@return nil
 function XChar8056:HandleEvent(eventType, eventArgs)
-    if self._deathBehaviorStopped and eventType ~= StateTreeTask and eventType ~= EWorldEvent.EnterLevel and eventType ~= EWorldEvent.MasterControllerChanged and eventType ~= Wrestle2End then
+    if self._deathBehaviorStopped and eventType ~= StateTreeTask and eventType ~= EWorldEvent.EnterLevel and eventType ~= EWorldEvent.MasterControllerChanged
+        and eventType ~= Wrestle2End and eventType ~= EWorldEvent.FullChainSkillEnd
+        and not (eventType == NpcExitAction and eventArgs.SkillActionId == PLAYER_JAIL_IMMUNE_ACTION_ID) then
         return
+    end
+    if (eventType == NpcGoingDie or eventType == NpcDie or eventType == NpcWaitRescue or eventType == NpcWaitRevive) and eventArgs.IsPlayer then
+        -- GoingDie 早于死亡状态写入；按事件中的死亡玩家判定，不等下一帧选招。
+        self:RefreshTeamWipePause(eventArgs.NpcId)
     end
     Base.HandleEvent(self, eventType, eventArgs)
 end
@@ -1525,6 +1581,14 @@ function XChar8056:Update(dt)
         return
     end
     Base.Update(self, dt)
+    local now = self._proxy:GetFightTime()
+    if now >= self._teamWipeNextCheckTime then
+        self._teamWipeNextCheckTime = now + TEAM_WIPE_CHECK_INTERVAL
+        self:RefreshTeamWipePause(0)
+    end
+    if self._teamWipeActive then
+        return
+    end
     if self._taggedHitDeadline and self._proxy:GetFightTime() >= self._taggedHitDeadline then
         local context = self:GetSequenceContext()
         if context then
@@ -1663,6 +1727,57 @@ function XChar8056:Terminate()
 end
 
 --------------------------------------------------------------------自定义函数--------------------------------------------------------------------
+
+---大招和指定动作共用水牢免疫；只修改事件中的施法玩家。
+---@param playerUUID number|nil
+---@param enabled boolean
+---@return nil
+function XChar8056:SetPlayerJailImmunity(playerUUID, enabled)
+    local proxy = self._proxy
+    if not playerUUID or not proxy:CheckActorExist(playerUUID) or not proxy:IsPlayerNpc(playerUUID) then
+        return
+    end
+    if enabled then
+        proxy:ApplyMagic(self._uuid, playerUUID, PLAYER_ULT_JAIL_BUFF_ID, 1)
+    else
+        proxy:RemoveBuff(playerUUID, PLAYER_ULT_JAIL_BUFF_ID)
+    end
+end
+
+---仅当已有上场玩家且全部死亡时暂停战斗树；空名单不触发全灭，复活后只归还本逻辑持有的暂停。
+---@param dyingPlayerUUID number 本次死亡事件的玩家，定时补查时传0。
+---@return nil
+function XChar8056:RefreshTeamWipePause(dyingPlayerUUID)
+    local proxy = self._proxy
+    local boss = proxy.Level:GetActor(self._uuid)
+    if not boss or not boss.IsLocalControl then
+        return
+    end
+
+    local players = proxy:GetPlayerNpcList()
+    local allDead = #players > 0 or self._teamWipeActive
+    for i = 1, #players do
+        local playerUUID = players[i]
+        if playerUUID ~= dyingPlayerUUID and not proxy:IsNpcDead(playerUUID) then
+            allDead = false
+            break
+        end
+    end
+    self._teamWipeActive = allDead
+
+    local tree = boss.StateTreeComponent
+    if allDead then
+        if tree and tree:PauseTree() then
+            self._teamWipePauseOwned = true
+        end
+    elseif self._teamWipePauseOwned then
+        local ai = boss.AIComponent
+        if tree and tree.IsPaused and not self._wrestle2TreePauseOwned and (not ai or ai.ShouldRunFightStateTree) then
+            tree:ResumeTree()
+        end
+        self._teamWipePauseOwned = false
+    end
+end
 
 ---破韧成立和破韧QTE命中共用特效；仅由Boss主控施加。
 ---@return nil
@@ -2059,6 +2174,8 @@ function XChar8056:InitEventCallBackRegister()
     self._proxy:RegisterEvent(NpcCastActionBefore)
     self._proxy:RegisterEvent(NpcCastActionAfter)
     self._proxy:RegisterEvent(NpcExitAction)
+    self._proxy:RegisterEvent(EWorldEvent.FullChainSkillStart)
+    self._proxy:RegisterEvent(EWorldEvent.FullChainSkillEnd)
     -- 玩家倒地可能依次进入濒死、等待救援、等待复活或最终死亡；任一阶段都应终止水牢。
     self._proxy:RegisterEvent(NpcDying)
     -- 同时接收本体与召唤触手的死亡起始事件，及时关闭触手攻击倒计时。
@@ -2120,6 +2237,14 @@ end
 function XChar8056:ResumeWrestle2StateTree()
     if self._wrestle2TreePauseOwned then
         local tree = self:GetWrestle2StateTree()
+        if self._teamWipeActive then
+            -- 全灭期间角力收尾不能重新开树；由全灭暂停接手原有的暂停。
+            if tree and tree.IsPaused then
+                self._teamWipePauseOwned = true
+            end
+            self:SetSyncValue("_wrestle2TreePauseOwned", false)
+            return
+        end
         if tree and tree.IsPaused and not tree:ResumeTree() then
             -- 非主控收到End时不能恢复；保留所有权，接管后再处理。
             return
@@ -3881,7 +4006,7 @@ end
 
 ---把未被水牢选中的玩家传送到场外两处固定落点。
 ---最近者对应第一处，次近者对应第二处，其余交替落点；被选中者留在水牢内。
----死亡、掉线角色也移出，但死亡角色只改位置，不重置为待机；目标为0时移出全部角色。
+---死亡、掉线角色也移出；传送只设置位置，不重置当前动作；目标为0时移出全部角色。
 ---@param targetUUID number
 ---@return number padPlayer1
 ---@return number padPlayer2
@@ -3907,7 +4032,7 @@ function XChar8056:MoveOtherPlayersOutside(targetUUID)
     if firstUUID ~= 0 then
         local position = DEAD_FIGHT_OUTSIDE_POSITIONS[1]
         local alive = not proxy:IsNpcDead(firstUUID)
-        proxy:SetNpcPositionOptimise(firstUUID, position.x, position.y, position.z, alive)
+        proxy:SetNpcPositionOptimise(firstUUID, position.x, position.y, position.z, false)
         if alive and not proxy:CheckNpcIsDisconnect(firstUUID) then
             padPlayer1 = firstUUID
         end
@@ -3915,7 +4040,7 @@ function XChar8056:MoveOtherPlayersOutside(targetUUID)
     if secondUUID ~= 0 then
         local position = DEAD_FIGHT_OUTSIDE_POSITIONS[2]
         local alive = not proxy:IsNpcDead(secondUUID)
-        proxy:SetNpcPositionOptimise(secondUUID, position.x, position.y, position.z, alive)
+        proxy:SetNpcPositionOptimise(secondUUID, position.x, position.y, position.z, false)
         if alive and not proxy:CheckNpcIsDisconnect(secondUUID) then
             padPlayer2 = secondUUID
         end
@@ -3927,7 +4052,7 @@ function XChar8056:MoveOtherPlayersOutside(targetUUID)
         if player ~= targetUUID and player ~= firstUUID and player ~= secondUUID and self:ActorExists(player) then
             local position = DEAD_FIGHT_OUTSIDE_POSITIONS[outsidePositionIndex]
             local alive = not proxy:IsNpcDead(player)
-            proxy:SetNpcPositionOptimise(player, position.x, position.y, position.z, alive)
+            proxy:SetNpcPositionOptimise(player, position.x, position.y, position.z, false)
             if alive and not proxy:CheckNpcIsDisconnect(player) then
                 if outsidePositionIndex == 1 and padPlayer1 == 0 then
                     padPlayer1 = player

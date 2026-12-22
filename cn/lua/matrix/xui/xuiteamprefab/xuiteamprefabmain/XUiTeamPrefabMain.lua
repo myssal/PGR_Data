@@ -269,11 +269,25 @@ end
 
 function XUiTeamPrefabMain:OnBtnUseClick()
     local curTeamPrefabEntity = self:GetCurTeamPrefabEntity()
+    -- 拦截空队伍预设
     if curTeamPrefabEntity:GetIsEmpty() then
         XUiManager.TipText("TeamPrefabNoMembers")
         return
     end
 
+    -- 拦截多个角色携带同一辅助机的旧预设
+    local partnerData = curTeamPrefabEntity:GetPartnerData()
+    local usedPartnerIds = {}
+    for pos, charId in ipairs(curTeamPrefabEntity:GetEntityIds()) do
+        local partnerId = partnerData:GetPartnerIdByPos(pos)
+        if XTool.IsNumberValid(charId) and XTool.IsNumberValid(partnerId) then
+            if usedPartnerIds[partnerId] then
+                XUiManager.TipText("TeamPrefabDuplicatePartner")
+                return
+            end
+            usedPartnerIds[partnerId] = true
+        end
+    end
 
     -- 最终执行应用
     local function ApplyTeamPrefab()

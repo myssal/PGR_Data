@@ -207,10 +207,7 @@ function XUiChatServeMain:OnEnable()
     self._IsChatActive = true
     -- 有坑：必须先于 Refresh
     XDataCenter.ChatManager.SetChatBoardNeedPlayEnableAnim(true)
-    -- 打开界面后的首次刷新：新建气泡的头像播放入场动画
-    self.UiPanelChatContent:SetPlayHeadEnableAnimOnRefresh(true)
     self:Refresh()
-    self.UiPanelChatContent:SetPlayHeadEnableAnimOnRefresh(false)
     XDataCenter.ChatManager.SetChatBoardNeedPlayEnableAnim(false)
     XEventManager.DispatchEvent(XEventId.EVENT_SCENE_UICHAT_ENABLE)
 end
@@ -472,13 +469,21 @@ function XUiChatServeMain:Close()
         return
     end
     XEventManager.DispatchEvent(XEventId.EVENT_CHAT_BOARD_PLAY_DISABLE)
-    -- 界面开始关闭：当前显示中的气泡头像统一播放退场动画
-    self.UiPanelChatContent:PlayHeadDisableAnim()
+    -- 先结束入场阶段同步(强制到末帧并清空调度)
+    self.UiPanelChatContent:FinishHeadAnimSync()
     --关闭聊天
+    local isCloseAnimFinished = false
     self:PlayAnimationWithMask("AnimChatOut", function()
+        isCloseAnimFinished = true
+        -- 退场结束强制头像进度到末帧, 规避每帧采样间隔/浮点误差
+        self.UiPanelChatContent:FinishHeadAnimSync()
         self.Super.Close(self)
         XEventManager.DispatchEvent(XEventId.EVENT_CARD_REFRESH_WELFARE_BTN)
     end)
+    if not isCloseAnimFinished then
+        -- 顶层退场动画未同步结束(正常异步播放): 启动退场阶段头像进度同步
+        self.UiPanelChatContent:StartHeadDisableSync(self:FindPlayable("AnimChatOut"))
+    end
 
     XEventManager.DispatchEvent(XEventId.EVENT_CHAT_CLOSE_NAMEPLATE)
     XEventManager.DispatchEvent(XEventId.EVENT_CHAT_CLOSE)
@@ -508,6 +513,8 @@ function XUiChatServeMain:InitializationView()
 
     XLuaUiManager.SetMask(true)
     self:PlayAnimation("AnimChatEnter", function()
+        -- 入场结束强制头像进度到末帧, 规避每帧采样间隔/浮点误差
+        self.UiPanelChatContent:FinishHeadAnimSync()
         XLuaUiManager.SetMask(false)
 
         --活动频道号码取组内序号，与世界分片各走一套提示
@@ -517,6 +524,7 @@ function XUiChatServeMain:InitializationView()
             self:ShowChangeActivityChatChannel()
         end
     end)
+    self.UiPanelChatContent:StartHeadEnableSync(self:FindPlayable("AnimChatEnter"))
     XEventManager.DispatchEvent(XEventId.EVENT_CHAT_OPEN)
     CsXGameEventManager.Instance:Notify(XEventId.EVENT_CHAT_OPEN)
 end

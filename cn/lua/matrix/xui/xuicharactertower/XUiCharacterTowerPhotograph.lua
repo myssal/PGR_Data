@@ -202,18 +202,21 @@ function XUiCharacterTowerPhotograph:ChangeAnimationState(pause)
     local speed
     if pause then
         speed = 0
+        self.RoleModel:PauseCurrentAnimationSfx()
         self.SignBoardPlayer:Pause()
         if self.PlayingCv then
             self.PlayingCv:Pause()
         end
     else
         speed = 1
+        self.RoleModel:ResumeCurrentAnimationSfx()
         self.SignBoardPlayer:Resume()
         if self.PlayingCv then
             self.PlayingCv:Resume()
         end
     end
     self.RoleAnimator.speed = speed
+    self.RoleModel:SetUiEffectPaused(pause)
 end
 
 -- 播放场景动画

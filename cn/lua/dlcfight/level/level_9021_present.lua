@@ -1,7 +1,9 @@
 --v1
 -- 9021单机教学表现：本地进入通知、按阶段开放UI、文本黑屏高亮及教学CV播放。
 ---@class XLevelScript9021_Present
+---@field _chainAudioPlayer XRelinkChainAudioPlayer
 local Present = XDlcScriptManager.RegLevelPresentScript(9021, "XLevelPresentScript9021")
+local XRelinkChainAudioPlayer = require("Tools/Audio/XRelinkChainAudioPlayer")
 local TutorialConfig = require("Level/LevelConfig/RelinkTutorial9021Config")
 local LevelUI = require("Level/Common/XRelinkLevelUI")
 local LevelEntry = require("Level/Common/XRelinkLevelEntry")
@@ -10,6 +12,7 @@ local FightCVAction = require("Enum/XFightCVAction")
 -- 保存客户端代理并创建公共入场表现实例，入场结束仍保持UI与输入关闭，等待首个小怪出场。
 function Present:Ctor(proxy)
     self._proxy = proxy
+    self._chainAudioPlayer = XRelinkChainAudioPlayer.New(proxy)
     self._entryUI = LevelUI.New(proxy)
     -- 公共入场结束不恢复操作，所有输入与玩家UI由本关教学阶段统一开放。
     self._entryUI.ControlLevelUI = function(entry, isShow)
@@ -19,6 +22,7 @@ end
 
 -- 初始化教学UI权限和退出横幅状态，注册进入、文本结束及玩家大招起手事件用于交还UI控制。
 function Present:Init()
+    self._chainAudioPlayer:Init()
     self._cfg = TutorialConfig.New()
     self._player = 0
     self._phase = -2
@@ -58,6 +62,7 @@ end
 
 -- 本地进入隐藏UI；玩家真实大招起手后交还战斗UI控制；此前教程结束恢复阶段操作。
 function Present:HandleEvent(eventType, args)
+    self._chainAudioPlayer:HandleEvent(eventType, args)
     if eventType == EWorldEvent.EnterLevel then
         self._player = self._proxy:GetLocalPlayerNpcId()
         self:ControlLevelUI(-1)
@@ -79,6 +84,7 @@ end
 
 -- 同步出场锁定与设备对应轮盘文本、教学任务和退出表现；大招起手后不再接管战斗UI。
 function Present:Update(dt)
+    self._chainAudioPlayer:Update(dt)
     if not self._entered or self._player <= 0 then return end
     local m = self._cfg.Memory
     if not self._proxy:CheckLevelMemoryInt(m.Phase) then return end
@@ -274,6 +280,7 @@ end
 
 -- 离关时解除公共入场持有的相机输入禁用，防止残留到下一关。
 function Present:Terminate()
+    self._chainAudioPlayer:Terminate()
     self._entryUI:Terminate()
 end
 

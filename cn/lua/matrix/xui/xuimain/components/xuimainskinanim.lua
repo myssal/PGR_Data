@@ -31,6 +31,7 @@ end
 function XUiMainSkinAnim:PlayMainChatIn()
     self:SetSignPanelEnable(false)
     self.Node.Other:Stop()
+    self.Node:GetSystem("ScreenHide"):CancelRestoreSettle()
     XEventManager.DispatchEvent(XEventId.EVENT_MAINUI_CAMERA_CHANGE, XUiMainCamera.CameraIndex.MainChatEnter)
     self.Node:PlayAnimation("AnimChatOut")
 end
